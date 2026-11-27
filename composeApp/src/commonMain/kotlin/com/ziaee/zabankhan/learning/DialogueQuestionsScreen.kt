@@ -2,6 +2,8 @@ package com.ziaee.zabankhan.learning
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,7 +13,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -43,7 +47,7 @@ private val mapSaver = androidx.compose.runtime.saveable.Saver<androidx.compose.
 )
 
 internal fun scoreAnswers(questions: List<DialogueQuestion>, selected: Map<String, String>): Int =
-    questions.count { selected[it.id]?.let { option -> it.exercise.evaluate(option)?.isCorrect } == true }
+    questions.count { it.isCorrect(selected[it.id]) }
 
 @Composable
 internal fun DialogueQuestionsScreen(
@@ -64,7 +68,11 @@ internal fun DialogueQuestionsScreen(
         )
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(questions, key = { it.id }) { question ->
-                val exercise = question.exercise
+                question.reorder?.let { reorder ->
+                    ReorderCard(reorder, selected[question.id].orEmpty(), submitted) { selected[question.id] = it }
+                    return@items
+                }
+                val exercise = question.choice
                 val language = Locale.current.language
                 val prompt = exercise.prompt[language] ?: exercise.prompt["fa"] ?: exercise.prompt.values.first()
                 EditorialCard {
@@ -118,9 +126,45 @@ internal fun DialogueQuestionsScreen(
                     Button(
                         { submitted = true; record(correct) },
                         Modifier.fillMaxWidth(),
-                        enabled = questions.all { it.id in selected },
+                        enabled = questions.all { it.answered(selected[it.id]) },
                     ) { Text(stringResource(Res.string.learn_dialogue_check)) }
                 }
+            }
+        }
+    }
+}
+
+/** Tokens are tapped from the pool into the answer line; a tapped answer token goes back. Chips wrap, nothing scrolls sideways. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ReorderCard(reorder: ReorderExercise, selected: String, submitted: Boolean, change: (String) -> Unit) {
+    val chosen = reorder.chosen(selected)
+    val language = Locale.current.language
+    val prompt = reorder.prompt[language] ?: reorder.prompt.getValue("fa")
+    EditorialCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(prompt, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(prompt)))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                chosen.forEach { index ->
+                    AssistChip({ change((chosen - index).joinToString(",")) }, { Text(reorder.tokens[index], style = contentStyle(reorder.tokens[index])) }, enabled = !submitted)
+                }
+            }
+            HorizontalDivider()
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                reorder.tokens.indices.filter { it !in chosen }.forEach { index ->
+                    OutlinedButton({ change((chosen + index).joinToString(",")) }, enabled = !submitted) {
+                        Text(reorder.tokens[index], style = contentStyle(reorder.tokens[index]))
+                    }
+                }
+            }
+            if (submitted) {
+                val correct = reorder.isCorrect(chosen)
+                Text(
+                    stringResource(if (correct) Res.string.learn_answer_correct else Res.string.learn_answer_incorrect),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (correct) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                )
+                Text(reorder.sentence, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(reorder.sentence)))
             }
         }
     }

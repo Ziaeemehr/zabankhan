@@ -1,6 +1,7 @@
 package com.ziaee.zabankhan.learning
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -83,6 +84,10 @@ internal suspend fun saveLessonVocabulary(vocab: VocabDao, lang: String, lesson:
     return added
 }
 
+/** Union of two best-score maps keeping the larger value per id. */
+internal fun mergeBest(a: Map<String, Int>, b: Map<String, Int>): Map<String, Int> =
+    (a.keys + b.keys).associateWith { maxOf(a[it] ?: 0, b[it] ?: 0) }
+
 /** Best number of correct answers per id (lesson id, or unit id for recaps), kept in the app preferences DataStore. */
 class LessonAnswerPrefs(private val store: DataStore<Preferences>, keyName: String = "learning_lesson_best_correct") {
     private val key = stringPreferencesKey(keyName)
@@ -95,6 +100,11 @@ class LessonAnswerPrefs(private val store: DataStore<Preferences>, keyName: Stri
             val current = read(prefs)
             if (correct > (current[lessonId] ?: 0)) prefs[key] = Json.encodeToString(serializer, current + (lessonId to correct))
         }
+    }
+
+    /** Backup restore: keeps the larger score per id between the restored [prefs] and the [current] device scores. */
+    internal fun mergeInto(prefs: MutablePreferences, current: Map<String, Int>) {
+        prefs[key] = Json.encodeToString(serializer, mergeBest(read(prefs), current))
     }
 
     private fun read(prefs: Preferences): Map<String, Int> =

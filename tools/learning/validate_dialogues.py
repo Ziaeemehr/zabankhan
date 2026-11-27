@@ -36,6 +36,21 @@ def check_locales(value, where):
     require(all(nonblank(k) and nonblank(v) for k, v in value.items()), f"{where}: blank locale or text")
 
 
+BLANK = "___"
+
+
+def validate_reorder(ex, lesson, where):
+    exact_keys(ex, {"id", "sentence", "tokens", "prompt"}, where)
+    require(nonblank(ex["id"]) and nonblank(ex["sentence"]), f"{where}: id/sentence")
+    check_locales(ex["prompt"], f"{where}.prompt")
+    tokens = ex["tokens"]
+    require(isinstance(tokens, list) and len(tokens) >= 3 and all(nonblank(t) and " " not in t for t in tokens),
+            f"{where}: needs >= 3 tokens without spaces")
+    require(sorted(tokens) == sorted(ex["sentence"].split(" ")), f"{where}: tokens must be the sentence words")
+    require(" ".join(tokens) != ex["sentence"], f"{where}: tokens must be shuffled")
+    require(any(ex["sentence"] in t["french"] for t in lesson["turns"]), f"{where}: sentence must quote a dialogue turn")
+
+
 def validate_exercise(ex, lesson, where):
     exact_keys(ex, EXERCISE_KEYS, where)
     require(nonblank(ex["id"]) and isinstance(ex["revision"], int) and ex["revision"] > 0, f"{where}: id/revision")
@@ -43,7 +58,6 @@ def validate_exercise(ex, lesson, where):
     for key in ("objective", "prompt", "feedback"):
         check_locales(ex[key], f"{where}.{key}")
     require(nonblank(ex["evidence"]) and ex["evidence"] in ex["stimulus"], f"{where}: evidence must be inside stimulus")
-    require(any(ex["stimulus"] in t["french"] for t in lesson["turns"]), f"{where}: stimulus must quote a dialogue turn")
     options = ex["options"]
     require(isinstance(options, dict) and len(options) >= 2, f"{where}: needs >= 2 options")
     require(all(nonblank(k) and nonblank(v) for k, v in options.items()), f"{where}: blank option")
@@ -54,6 +68,9 @@ def validate_exercise(ex, lesson, where):
     require(isinstance(distractors, dict) and set(distractors) == set(options) - {accepted[0]},
             f"{where}: distractorFeedback must cover every wrong option")
     require(all(nonblank(v) for v in distractors.values()), f"{where}: blank distractor feedback")
+    # A stimulus with a blank is a fill-in-the-blank: the right option must complete a dialogue line.
+    quoted = ex["stimulus"].replace(BLANK, options[accepted[0]]) if BLANK in ex["stimulus"] else ex["stimulus"]
+    require(any(quoted in t["french"] for t in lesson["turns"]), f"{where}: stimulus must quote a dialogue turn")
 
 
 def validate_lesson(lesson, where):
@@ -78,12 +95,14 @@ def validate_lesson(lesson, where):
         exact_keys(pair, {"french", "persian"}, f"{where}.vocabulary[{i}]")
         require(nonblank(pair["french"]) and nonblank(pair["persian"]), f"{where}.vocabulary[{i}]: blank")
     questions = lesson["questions"]
-    require(isinstance(questions, list) and len(questions) == 2, f"{where}: needs exactly 2 questions")
+    require(isinstance(questions, list) and len(questions) >= 2, f"{where}: needs at least 2 questions")
     for i, q in enumerate(questions):
-        exact_keys(q, {"id", "exercise"}, f"{where}.questions[{i}]")
-        require(nonblank(q["id"]) and isinstance(q["exercise"], dict) and q["id"] == q["exercise"].get("id"),
-                f"{where}.questions[{i}]: id must equal exercise.id")
-        validate_exercise(q["exercise"], lesson, f"{where}.questions[{i}].exercise")
+        # Exactly one of "exercise" (choice / fill-in-the-blank) or "reorder".
+        kind = "reorder" if isinstance(q, dict) and "reorder" in q else "exercise"
+        exact_keys(q, {"id", kind}, f"{where}.questions[{i}]")
+        require(nonblank(q["id"]) and isinstance(q[kind], dict) and q["id"] == q[kind].get("id"),
+                f"{where}.questions[{i}]: id must equal {kind}.id")
+        (validate_reorder if kind == "reorder" else validate_exercise)(q[kind], lesson, f"{where}.questions[{i}].{kind}")
     require(lesson["generation"] == "llm" and lesson["status"] == "draft", f"{where}: generation=llm, status=draft")
 
 

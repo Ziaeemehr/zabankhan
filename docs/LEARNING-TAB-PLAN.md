@@ -69,6 +69,21 @@ All rights and curriculum mappings require item-level verification. Candidate re
 | B1 | Explain a past expectation and compare it with events | Read an original concert account and explain the contrast. |
 | B2 | Support a position and answer a counterargument | Compare original viewpoints and write a response. |
 
+### Planned A2 units (no content yet)
+
+The bundle requires every unit to have at least one lesson, so these units are not in `dialogues.json` yet. Each becomes a unit (`fr.a2.uN`) when its first lesson is authored. Grammar is illustrative and must be mapped to existing grammar note IDs.
+
+| # | Unit | Communicative outcome | Key grammar |
+| --- | --- | --- | --- |
+| 1 | Fixer un rendez-vous | Propose, accept or decline a time and place | Futur proche, pronoms COD (le, la, les), questions avec « quand / où / à quelle heure » |
+| 2 | Faire les courses | Ask for quantities, prices and alternatives in shops | Articles partitifs, adverbes de quantité, pronom « en » |
+| 3 | Raconter le week-end | Tell what happened in a simple sequence | Passé composé (avoir / être), accord du participe avec être, marqueurs de temps |
+| 4 | Se souvenir de l'enfance | Describe habits and situations in the past | Imparfait, contraste imparfait / passé composé (introduction) |
+| 5 | Se loger | Describe a home, ask for and give information about renting | Prépositions de lieu, comparatif et superlatif, adjectifs possessifs |
+| 6 | Voyager | Buy tickets, book a room, ask about schedules | Futur simple (verbes courants), impératif, pronoms COI (lui, leur) |
+| 7 | Aller chez le médecin | Describe symptoms and understand simple advice | Il faut / devoir + infinitif, expressions de la douleur, pronom « y » |
+| 8 | Parler de ses projets | Express plans, wishes and simple conditions | Vouloir / pouvoir / savoir, « si » + présent, connecteurs (parce que, donc, mais) |
+
 ## 4. UX and navigation
 The bottom bar is already full (§0). Decision: move Settings to a Home toolbar action and place Learn in the center slot; keep Review as its own destination. Do not ship a sixth tab.
 Landing: active language/level, continue last activity, daily plan, three paths, downloaded content, progress and error review. Empty state offers a small starter pack and its download size. Allow browsing without enrollment. Lesson: objective, short explanation, tappable text, TTS, examples, common errors, practice, summary. Reuse existing reader/dictionary/Leitner interactions (`TappableLearningText`, dictionary sheet, vocab save) rather than duplicate them. Exercise UI: progress, answer input, submit, feedback explaining why, next, retry later. Exam UI: timer, section navigation, submission confirmation, post-exam review.

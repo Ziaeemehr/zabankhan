@@ -78,7 +78,11 @@ internal data class DialoguePreviewLesson(
         require(turns.size in 6..10 && turns.map { it.id }.toSet().size == turns.size)
         require(turns.all { it.speaker.isNotBlank() && it.french.isNotBlank() && it.persian.isNotBlank() })
         require(vocabulary.size in 4..6 && vocabulary.all { it.french.isNotBlank() && it.persian.isNotBlank() })
-        require(usageNoteFa.isNotBlank() && questions.size == 2)
+        require(usageNoteFa.isNotBlank() && questions.size >= 2)
+        questions.forEach { question ->
+            val sentence = question.reorder?.sentence ?: question.choice.blankFilled()
+            require(sentence == null || turns.any { sentence in it.french })
+        }
         require(generation == "llm" && status == "draft")
     }
 
@@ -130,9 +134,52 @@ internal fun DialoguePreviewLesson.spokenParagraphs(): List<String> = turns.map 
 @Serializable
 internal data class VocabularyPair(val french: String, val persian: String)
 
+/** Marks the gap in a fill-in-the-blank stimulus (a choice exercise whose options complete the line). */
+internal const val BLANK_MARK = "___"
+
+/** The stimulus with the correct option put in the gap, or null when this is not a fill-in-the-blank. */
+internal fun LearningReadingExercise?.blankFilled(): String? {
+    if (this == null || BLANK_MARK !in stimulus) return null
+    val answer = options.entries.first { evaluate(it.key)?.isCorrect == true }.value
+    return stimulus.replace(BLANK_MARK, answer)
+}
+
+/** Exactly one of [exercise] (multiple choice or fill-in-the-blank) and [reorder] is set. */
 @Serializable
-internal data class DialogueQuestion(val id: String, val exercise: LearningReadingExercise) {
-    init { require(id.isNotBlank() && id == exercise.id) }
+internal data class DialogueQuestion(
+    val id: String,
+    val exercise: LearningReadingExercise? = null,
+    val reorder: ReorderExercise? = null,
+) {
+    init { require(id.isNotBlank() && (exercise == null) != (reorder == null) && id == (exercise?.id ?: reorder?.id)) }
+
+    val choice get() = requireNotNull(exercise)
+
+    /** True when [selected] (option id, or comma-separated token positions for reorder) answers this question completely. */
+    fun answered(selected: String?) = selected != null && (reorder == null || reorder.chosen(selected).size == reorder.tokens.size)
+
+    fun isCorrect(selected: String?): Boolean = selected != null &&
+        (reorder?.isCorrect(reorder.chosen(selected)) ?: (choice.evaluate(selected)?.isCorrect == true))
+}
+
+/** Put the shuffled [tokens] back into [sentence], a line quoted from the dialogue. */
+@Serializable
+internal data class ReorderExercise(
+    val id: String,
+    val sentence: String,
+    val tokens: List<String>,
+    val prompt: Map<String, String>,
+) {
+    init {
+        require(id.isNotBlank() && !prompt["fa"].isNullOrBlank())
+        require(tokens.size >= 3 && tokens.all { it.isNotBlank() && ' ' !in it })
+        require(tokens.sorted() == sentence.split(' ').sorted() && tokens.joinToString(" ") != sentence)
+    }
+
+    /** Token positions from a stored answer such as "2,0,1". */
+    fun chosen(selected: String): List<Int> = selected.split(',').mapNotNull { it.toIntOrNull()?.takeIf { i -> i in tokens.indices } }
+
+    fun isCorrect(chosen: List<Int>) = matchesLearningAnswer(chosen.joinToString(" ") { tokens[it] }, setOf(sentence))
 }
 
 

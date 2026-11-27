@@ -30,7 +30,7 @@ class DialoguePreviewTest {
             assertEquals(2, lesson.questions.size)
             assertTrue(lesson.usageNoteFa.isNotBlank())
             lesson.questions.forEach { question ->
-                val exercise = question.exercise
+                val exercise = question.choice
                 assertEquals(lesson.targetLanguage, exercise.targetLanguage)
                 assertTrue(lesson.turns.any { exercise.stimulus in it.french })
                 assertEquals(1, exercise.options.keys.count { exercise.evaluate(it)?.isCorrect == true })
@@ -43,11 +43,11 @@ class DialoguePreviewTest {
     fun rejectsInvalidEvidenceAndAcceptedOptionKeysAndScoresWithFeedback() = kotlinx.coroutines.test.runTest {
         val raw = readDialoguePreviewFixture()
         val valid = bundle().lessons.first().questions.first()
-        val correct = valid.exercise.options.keys.first { valid.exercise.evaluate(it)?.isCorrect == true }
-        assertTrue(requireNotNull(valid.exercise.evaluate(correct)).feedback.isNotBlank())
-        assertNull(valid.exercise.evaluate("unknown"))
-        val wrong = valid.exercise.options.keys.first { valid.exercise.evaluate(it)?.isCorrect == false }
-        assertFalse(requireNotNull(valid.exercise.evaluate(wrong)).isCorrect)
+        val correct = valid.choice.options.keys.first { valid.choice.evaluate(it)?.isCorrect == true }
+        assertTrue(requireNotNull(valid.choice.evaluate(correct)).feedback.isNotBlank())
+        assertNull(valid.choice.evaluate("unknown"))
+        val wrong = valid.choice.options.keys.first { valid.choice.evaluate(it)?.isCorrect == false }
+        assertFalse(requireNotNull(valid.choice.evaluate(wrong)).isCorrect)
         assertFailsWith<IllegalArgumentException> {
             DialoguePreviewBundle.fromJson(raw.replaceFirst(Regex("\"acceptedOptionIds\"\\s*:\\s*\\[\\s*\""), "\"acceptedOptionIds\":[\"missing_"))
         }
@@ -94,8 +94,8 @@ class DialoguePreviewTest {
     @Test
     fun scoresSelectedAnswers() = kotlinx.coroutines.test.runTest {
         val questions = bundle().lessons.first().questions
-        val right = questions.associate { q -> q.id to q.exercise.options.keys.first { q.exercise.evaluate(it)?.isCorrect == true } }
-        val wrong = questions.associate { q -> q.id to q.exercise.options.keys.first { q.exercise.evaluate(it)?.isCorrect == false } }
+        val right = questions.associate { q -> q.id to q.choice.options.keys.first { q.choice.evaluate(it)?.isCorrect == true } }
+        val wrong = questions.associate { q -> q.id to q.choice.options.keys.first { q.choice.evaluate(it)?.isCorrect == false } }
         assertEquals(2, scoreAnswers(questions, right))
         assertEquals(0, scoreAnswers(questions, wrong))
         assertEquals(1, scoreAnswers(questions, right - questions.last().id))
@@ -135,4 +135,50 @@ class DialoguePreviewTest {
         assertEquals(100 * inFirst / b.lessons.size, progress.lessons.score)
         assertEquals(GroupProgress(0, 0, 0), groupProgress(emptyList()))
     }
+
+    private fun quoted(text: String) = kotlinx.serialization.json.JsonPrimitive(text).toString()
+
+    private fun blankQuestion(lesson: DialoguePreviewLesson): DialogueQuestion {
+        val turn = lesson.turns.first { it.french.split(' ').size >= 2 }.french
+        val word = turn.split(' ').first()
+        val json = """{"id":"x.blank","revision":1,"level":"A1","targetLanguage":${quoted(lesson.targetLanguage)},
+            "objective":{"fa":"o"},"stimulus":${quoted(turn.replaceFirst(word, BLANK_MARK))},"prompt":{"fa":"p"},
+            "options":{"a":${quoted(word)},"b":"zzz"},"acceptedOptionIds":["a"],"evidence":"$BLANK_MARK",
+            "feedback":{"fa":"f"},"distractorFeedback":{"b":"d"}}"""
+        return DialogueQuestion("x.blank", LearningReadingExercise.fromJson(json))
+    }
+
+    private fun reorderQuestion(lesson: DialoguePreviewLesson): DialogueQuestion {
+        val sentence = lesson.turns.map { it.french }.first { it.split(' ').size >= 3 && it.split(' ').reversed().joinToString(" ") != it }
+        return DialogueQuestion("x.reorder", reorder = ReorderExercise("x.reorder", sentence, sentence.split(' ').reversed(), mapOf("fa" to "p")))
+    }
+
+    @Test
+    fun fillInBlankAndReorderScoreOfflineAndCountInLesson() = kotlinx.coroutines.test.runTest {
+        val lesson = bundle().lessons.first()
+        val blank = blankQuestion(lesson)
+        val reorder = reorderQuestion(lesson)
+        val extended = lesson.copy(questions = lesson.questions + blank + reorder)
+        assertEquals(4, extended.questions.size)
+        val tokens = requireNotNull(reorder.reorder).tokens
+        val right = tokens.indices.sortedBy { i -> -i }.joinToString(",")
+        assertTrue(reorder.isCorrect(right))
+        assertFalse(reorder.isCorrect(tokens.indices.joinToString(",")))
+        assertFalse(reorder.answered("0"))
+        assertTrue(reorder.answered(right))
+        assertTrue(blank.isCorrect("a"))
+        assertFalse(blank.isCorrect("b"))
+        assertEquals(2, scoreAnswers(listOf(blank, reorder), mapOf(blank.id to "a", reorder.id to right)))
+        assertEquals(0, scoreAnswers(listOf(blank, reorder), mapOf(blank.id to "b", reorder.id to "0")))
+        assertFailsWith<IllegalArgumentException> {
+            lesson.copy(questions = lesson.questions + DialogueQuestion("x.blank", LearningReadingExercise.fromJson(blankOutsideDialogue())))
+        }
+        assertFailsWith<IllegalArgumentException> { reorder.reorder!!.copy(tokens = tokens.drop(1)) }
+        assertFailsWith<IllegalArgumentException> { DialogueQuestion("x", null, null) }
+    }
+
+    private fun blankOutsideDialogue() = """{"id":"x.blank","revision":1,"level":"A1","targetLanguage":"fr",
+        "objective":{"fa":"o"},"stimulus":"Pas dans le dialogue $BLANK_MARK","prompt":{"fa":"p"},
+        "options":{"a":"mot","b":"zzz"},"acceptedOptionIds":["a"],"evidence":"$BLANK_MARK",
+        "feedback":{"fa":"f"},"distractorFeedback":{"b":"d"}}"""
 }

@@ -196,12 +196,17 @@ suspend fun restoreLocalBackup(container: AppContainer, path: String, driveToken
         // Validate the staged protobuf with DataStore's serializer before replacing
         // the current preferences; use a separate scope and stop its file actor first.
         val stagedPrefsJob = SupervisorJob()
+        val currentLessons = container.settings.lessonAnswers.best.first()
+        val currentRecaps = container.settings.recapAnswers.best.first()
         try {
             createPrefsStore((stage / PREFS_FILE).toString(), CoroutineScope(stagedPrefsJob + Dispatchers.IO)).edit {
                 // Older archives included this credential; never restore it.
                 it.remove(stringPreferencesKey("llm_api_key"))
                 it.remove(stringPreferencesKey("backup:auto_counts"))
                 it.remove(stringPreferencesKey("backup:database_stamp"))
+                // Learning progress only grows: keep the higher score per lesson/unit across device and backup.
+                container.settings.lessonAnswers.mergeInto(it, currentLessons)
+                container.settings.recapAnswers.mergeInto(it, currentRecaps)
             }
         } finally { stagedPrefsJob.cancelAndJoin() }
         val base = paths.files.toPath()

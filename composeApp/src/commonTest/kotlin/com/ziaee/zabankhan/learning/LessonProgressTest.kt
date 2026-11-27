@@ -28,3 +28,11 @@ class LessonProgressTest {
         assertNull(nextLessonAfter(lessons, "missing"))
     }
 }
+
+class MergeBestTest {
+    @Test
+    fun keepsMaxPerIdAndUnionsKeys() {
+        assertEquals(mapOf("a" to 2, "b" to 3, "c" to 1), mergeBest(mapOf("a" to 2, "b" to 1), mapOf("a" to 1, "b" to 3, "c" to 1)))
+        assertEquals(emptyMap(), mergeBest(emptyMap(), emptyMap()))
+    }
+}
