@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import com.ziaee.zabankhan.pdf.AppFiles
+import com.ziaee.zabankhan.resources.Res
+import org.jetbrains.compose.resources.decodeToImageBitmap
 import com.ziaee.zabankhan.ui.loadImportImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -28,10 +30,17 @@ internal fun resolveReaderImage(filesDir: String, reference: String): String? {
     }?.toString()
 }
 
+/** Image reference for a bundled lesson cover: `drawable/lesson_<key>.jpg` in compose resources. */
+internal const val READER_LESSON_COVER_PREFIX = "lessoncover:"
+
 @Composable
 internal fun rememberReaderImage(reference: String): ImageBitmap? {
     val bitmap by produceState<ImageBitmap?>(null, reference) {
-        value = withContext(Dispatchers.IO) {
+        value = if (reference.startsWith(READER_LESSON_COVER_PREFIX)) {
+            runCatching {
+                Res.readBytes("drawable/lesson_${reference.removePrefix(READER_LESSON_COVER_PREFIX)}.jpg").decodeToImageBitmap()
+            }.getOrNull()
+        } else withContext(Dispatchers.IO) {
             runCatching { resolveReaderImage(AppFiles.filesDir, reference)?.let(::loadImportImage) }.getOrNull()
         }
     }

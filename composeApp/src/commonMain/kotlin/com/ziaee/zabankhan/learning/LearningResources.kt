@@ -105,6 +105,7 @@ class LocalLearningResources private constructor(
                 require(entry.series.isNotBlank() && entry.provenance.isNotBlank()) { "Missing resource metadata" }
                 require(entry.levels.isNotEmpty() && entry.levels.all { it in levels } &&
                     entry.levels.size == entry.levels.toSet().size) { "Invalid resource levels" }
+                entry.officialUrl?.let { require(isOfficialHttpsUrl(it)) { "Invalid official resource URL" } }
                 if (entry.status == LearningResourceStatus.APPROVED) {
                     val officialUrl = entry.officialUrl
                     require(entry.rights != LearningResourceRights.UNKNOWN &&

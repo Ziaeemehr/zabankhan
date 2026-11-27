@@ -2,6 +2,9 @@ package com.ziaee.zabankhan.ui.reader
 
 import com.ziaee.zabankhan.ui.TranslationSourceIcon
 import com.ziaee.zabankhan.translate.ExampleTranslation
+import com.ziaee.zabankhan.translate.ExampleSource
+import com.ziaee.zabankhan.learning.DialogueLine
+import com.ziaee.zabankhan.learning.dialogueReadingPercent
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -132,8 +135,8 @@ private val LocalReaderFindRevision = staticCompositionLocalOf { 0 }
 
 @OptIn(ExperimentalMaterial3Api::class, kotlinx.coroutines.FlowPreview::class)
 @Composable
-fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack: () -> Unit,
-    onOpenVocab: () -> Unit = {}, initialQuery: String = "", speechBodyOverride: String? = null) {
+internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack: () -> Unit,
+    onOpenVocab: () -> Unit = {}, initialQuery: String = "", lessonLines: Map<String, DialogueLine>? = null) {
     val document by remember(textId) { vm.container.texts.observeById(textId) }.collectAsState(null)
     var loaded by remember(textId) { mutableStateOf(false) }
     LaunchedEffect(textId) { loaded = vm.container.texts.getById(textId) == null }
@@ -145,8 +148,23 @@ fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack:
     }
     if (text.pdfPath != null) { com.ziaee.zabankhan.pdf.PdfReaderScreen(vm, settings, text, onBack); return }
     val lang = requireNotNull(Languages.byCode(text.lang))
+    val isDialogue = text.externalKey?.startsWith("learning:dialogue:") == true
+    val lessonProgress = if (isDialogue) dialogueReadingPercent(text) else null
     val parts = remember(text.body) { paragraphs(text.body) }
-    val speechParts = remember(textId, text.body, speechBodyOverride) { speechBodyOverride?.let(::paragraphs) ?: parts }
+    val speechParts = remember(parts, lessonLines) {
+        parts.map { part ->
+            val line = lessonLines?.get(part.text)
+            when {
+                lessonLines == null -> SpokenParagraph(part.block.plainText, part.offset, part.sourceOffsets)
+                line == null -> SpokenParagraph("", part.offset)
+                else -> {
+                    val start = part.block.plainText.lastIndexOf(line.spokenText)
+                    if (start < 0) SpokenParagraph(part.block.plainText, part.offset, part.sourceOffsets)
+                    else SpokenParagraph(line.spokenText, part.offset, part.sourceOffsets.drop(start))
+                }
+            }
+        }
+    }
     val words by remember(text.lang) { vm.container.vocab.observeAll(text.lang) }.collectAsState(emptyList())
     val highlights by remember(textId) { vm.container.highlights.observeForText(textId) }.collectAsState(emptyList())
     val savedVocabStatuses = remember(words, lang) { words.associate { it.word to it.srsState().status() } }
@@ -161,9 +179,9 @@ fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack:
         HighlightColor.entries.firstOrNull { it.name == settings.readingHighlightColor } ?: HighlightColor.YELLOW)
     val fontScale = FontScale.entries.firstOrNull { it.name == settings.readerFontScale } ?: FontScale.MEDIUM
     val tts = remember { createTts() }
-    val playback = remember(textId, speechParts, lang, settings.voiceEngine) { ReaderPlayback(tts, speechParts.map {
-        SpokenParagraph(it.block.plainText, it.offset, it.sourceOffsets)
-    }, lang, textId) }
+    val playback = remember(textId, speechParts, lang, settings.voiceEngine) {
+        ReaderPlayback(tts, speechParts, lang, textId)
+    }
     val speaking by playback.isSpeaking.collectAsState()
     val spokenSentence by playback.sentence.collectAsState()
     val currentParagraph by playback.currentParagraph.collectAsState()
@@ -235,6 +253,9 @@ fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack:
     }
     val targetLang = settings.meaningLang.takeUnless { it == text.lang } ?: Languages.PERSIAN.code
     val repository = vm.container.translations(settings)
+    val lessonTranslations = remember(lessonLines, parts) {
+        parts.map { part -> lessonLines?.get(part.text)?.translation?.let { ExampleTranslation(it, ExampleSource.BUNDLED) } }
+    }
     val chunks = parts.mapIndexed { index, part ->
         val status = when (if (index == currentParagraph && audioStatus != SpeechAudioStatus.IDLE) audioStatus else paragraphAudioStatuses[index] ?: SpeechAudioStatus.IDLE) {
             SpeechAudioStatus.PREPARING -> ChunkStatus.LOADING
@@ -242,10 +263,12 @@ fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack:
             SpeechAudioStatus.READY -> ChunkStatus.READY
             else -> ChunkStatus.PENDING
         }
+        val translation = lessonTranslations[index] ?: translations[index]?.second
+        val translationStatus = if (lessonTranslations[index] != null) ChunkStatus.READY else translations[index]?.first ?: ChunkStatus.PENDING
         ChunkState(part.block, part.sourceOffsets, status,
             splitSentences(part.block.plainText, lang).map { range ->
                 SentenceBoundary(part.block.plainText.substring(range), range.first.toDouble(), (range.last + 1 - range.first).toDouble())
-            }, translations[index]?.second?.text, translations[index]?.first ?: ChunkStatus.PENDING, translations[index]?.second)
+            }, translation?.text, translationStatus, translation)
     }
     val findMatches = remember(parts, findQuery) { parts.flatMapIndexed { index, part ->
         findTextMatches(part.block.plainText, findQuery).map { index to it }
@@ -374,21 +397,15 @@ fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack:
             listState.animateScrollBy(it)
         }
     }
-    LaunchedEffect(showTranslations, repository, targetLang, pageNavigation, parts, translations) {
-        if (!showTranslations) return@LaunchedEffect
+    LaunchedEffect(showTranslations, repository, targetLang, pageNavigation, parts, translations, isDialogue) {
+        if (!showTranslations || isDialogue) return@LaunchedEffect
         snapshotFlow { if (pageNavigation == PageNavigation.SCROLL) listState.layoutInfo.visibleItemsInfo.map { it.index } else visiblePage?.chunkIndices().orEmpty() }.distinctUntilChanged().debounce(300).collect { visible ->
             visible.forEach { index ->
                 val part = parts.getOrNull(index) ?: return@forEach
                 if (part.block.type != BlockType.IMAGE && translations[index] == null) {
                     translations[index] = ChunkStatus.LOADING to null
                     scope.launch {
-                        val sourceText = if (text.externalKey?.startsWith("learning:dialogue:") == true && part.block.type == BlockType.TABLE) {
-                            val vocabulary = part.block.tableRows.drop(1).mapNotNull { row ->
-                                row.firstOrNull()?.let { part.block.plainText.substring(it.start, it.end).trim() }
-                            }.filter { it.isNotBlank() }
-                            if (vocabulary.isNotEmpty()) vocabulary.joinToString("\n") else part.block.spokenText
-                        } else part.block.spokenText
-                        val result = repository.translateTextWithSource(sourceText, text.lang, targetLang)
+                        val result = repository.translateTextWithSource(part.block.spokenText, text.lang, targetLang)
                         translations[index] = (if (result.isSuccess) ChunkStatus.READY else ChunkStatus.ERROR) to result.getOrNull()
                     }
                 }
@@ -496,7 +513,10 @@ fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack:
                         // Titles taken from a Markdown first line may still carry heading markers.
                         Text(text.title.trimStart('#').trim(), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        if (spokenProgress.second > 0) Text(stringResource(Res.string.reading_position,
+                        if (lessonProgress != null) Text(
+                            stringResource(Res.string.learn_dialogue_progress, formatReaderNumber(lessonProgress)),
+                            style = MaterialTheme.typography.labelSmall, color = palette.inkFaded,
+                        ) else if (spokenProgress.second > 0) Text(stringResource(Res.string.reading_position,
                             spokenProgress.first.coerceAtLeast(1), spokenProgress.second),
                             style = MaterialTheme.typography.labelSmall, color = palette.inkFaded)
                     }
@@ -508,7 +528,11 @@ fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack:
                         Icon(Icons.Default.Toc, stringResource(Res.string.reading_contents))
                     }
                     IconButton(onClick = { showTranslations = !showTranslations }) {
-                        Icon(Icons.Default.Translate, stringResource(Res.string.accessibility_toggle_translation),
+                        Icon(Icons.Default.Translate, stringResource(when {
+                            !isDialogue -> Res.string.accessibility_toggle_translation
+                            showTranslations -> Res.string.learn_dialogue_hide_translation
+                            else -> Res.string.learn_dialogue_show_translation
+                        }),
                             tint = if (showTranslations) palette.accent else palette.inkFaded)
                     }
                     Box {
@@ -633,7 +657,7 @@ fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack:
                 }, colors = TopAppBarDefaults.topAppBarColors(containerColor = palette.background,
                     titleContentColor = palette.ink, navigationIconContentColor = palette.ink, actionIconContentColor = palette.ink))
                 if (spokenProgress.second > 0) Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
-                    LinearProgressIndicator(progress = { spokenProgress.first.toFloat() / spokenProgress.second },
+                    LinearProgressIndicator(progress = { lessonProgress?.div(100f) ?: spokenProgress.first.toFloat() / spokenProgress.second },
                         modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)), color = palette.accent, trackColor = palette.divider)
                 }
                 if (findOpen) ReadingFindBar(findQuery, { findQuery = it }, if (findMatches.isEmpty()) 0 else findIndex + 1,
@@ -743,9 +767,10 @@ fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack:
                         val localPosition = if (active) spokenSentence?.first?.let { offset ->
                             chunk.sourceOffsets.indexOfFirst { it >= offset }.coerceAtLeast(0).toLong()
                         } ?: -1L else -1L
-                        ChunkParagraph(chunk, active, localPosition, showTranslations, savedVocabStatuses, highlights,
+                        ChunkParagraph(chunk, active, localPosition, showTranslations && (!isDialogue || chunk.translation != null), savedVocabStatuses, highlights,
                             parts[index].offset, palette, fontScale.multiplier,
                             paragraphIndex = index,
+                            lessonLayout = isDialogue,
                             findRanges = findMatches.filter { it.first == index }.map { it.second }, activeFindRange = activeFind?.takeIf { it.first == index }?.second,
                             onRetry = { playback.start(index, rate, settings.ttsVoices[lang.code], settings.speechRepeat) },
                             onWordLookup = { word, sentence, range -> select(word, sentence, range, true) },
@@ -775,7 +800,8 @@ fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack:
                         fontScale = fontScale.multiplier,
                         showTranslations = showTranslations,
                         density = pageDensity,
-                        geometryThemeKey = settings.readingBackground
+                        geometryThemeKey = settings.readingBackground,
+                        lessonLayout = isDialogue
                     )
                     val bookDirection = if (dominantReadingDirectionIsRtl(chunks)) {
                         LayoutDirection.Rtl
@@ -842,7 +868,8 @@ fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack:
                                         currentPositionMs = if (fragment.chunkIndex == currentParagraph) spokenSentence?.first?.let { offset ->
                                             chunk.sourceOffsets.indexOfFirst { it >= offset }.coerceAtLeast(0).toLong()
                                         } ?: -1L else -1L,
-                                        showTranslation = showTranslations && fragment.showTranslation,
+                                        showTranslation = showTranslations && fragment.showTranslation && (!isDialogue || chunk.translation != null),
+                                        lessonLayout = isDialogue,
                                         savedVocabStatuses = savedVocabStatuses,
                                         highlights = highlights,
                                         documentStartOffset = chunk.sourceOffsets.getOrElse(start) { parts[fragment.chunkIndex].offset + start },
@@ -970,7 +997,8 @@ private fun ChunkParagraph(
     onSelectionActiveChange: (Boolean) -> Unit = {},
     paragraphIndex: Int,
     textStartOffset: Int = 0,
-    textEndOffset: Int? = null
+    textEndOffset: Int? = null,
+    lessonLayout: Boolean = false,
 ) {
     // Not-yet-synthesized chunks have no sentence timings, but must still render with
     // their Markdown structure (headings, lists, emphasis) -- so show the whole block as
@@ -996,6 +1024,9 @@ private fun ChunkParagraph(
             when (chunk.block.type) {
                 BlockType.HEADER -> Column {
                     if (textStartOffset == 0) {
+                        if (lessonLayout && chunk.block.headerLevel == 2) {
+                            HorizontalDivider(Modifier.padding(bottom = 12.dp), color = palette.divider)
+                        }
                         Spacer(Modifier.height(if (chunk.block.headerLevel == 1) 12.dp else 4.dp))
                     }
                     SentenceFlowText(
@@ -1137,7 +1168,7 @@ private fun ChunkParagraph(
                             style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
                             modifier = Modifier.fillMaxWidth()
                         )
-                        TranslationSourceIcon(chunk.translationSource)
+                        if (!lessonLayout) TranslationSourceIcon(chunk.translationSource)
                     }
                     ChunkStatus.LOADING -> Text(
                         stringResource(Res.string.translation_loading),

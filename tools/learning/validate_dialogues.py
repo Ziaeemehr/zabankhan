@@ -10,7 +10,9 @@ import sys
 DEFAULT = Path(__file__).resolve().parents[2] / (
     "composeApp/src/commonMain/composeResources/files/learning/previews/dialogues.json")
 LESSON_KEYS = {"id", "targetLanguage", "titleFr", "objectiveFr", "turns", "vocabulary",
-               "usageNoteFa", "questions", "generation", "status"}
+               "usageNoteFa", "questions", "generation", "status", "unitId", "order"}
+UNIT_KEYS = {"id", "level", "titleFr", "titleFa", "order"}
+LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
 EXERCISE_KEYS = {"id", "revision", "level", "targetLanguage", "objective", "stimulus", "prompt",
                  "options", "acceptedOptionIds", "evidence", "feedback", "distractorFeedback"}
 
@@ -55,7 +57,13 @@ def validate_exercise(ex, lesson, where):
 
 
 def validate_lesson(lesson, where):
-    exact_keys(lesson, LESSON_KEYS, where)
+    optional = {"level", "cover", "grammarNoteId"}
+    exact_keys(lesson, LESSON_KEYS | (set(lesson) & optional) if isinstance(lesson, dict) else LESSON_KEYS, where)
+    require(lesson.get("level", "A1") in LEVELS, f"{where}: invalid level")
+    require(nonblank(lesson["unitId"]) and isinstance(lesson["order"], int) and lesson["order"] > 0, f"{where}: unitId/order")
+    for key in ("cover", "grammarNoteId"):
+        if key in lesson:
+            require(nonblank(lesson[key]), f"{where}: blank {key}")
     for key in ("id", "targetLanguage", "titleFr", "objectiveFr", "usageNoteFa"):
         require(nonblank(lesson[key]), f"{where}: blank {key}")
     turns = lesson["turns"]
@@ -79,13 +87,33 @@ def validate_lesson(lesson, where):
     require(lesson["generation"] == "llm" and lesson["status"] == "draft", f"{where}: generation=llm, status=draft")
 
 
+def validate_unit(unit, where):
+    exact_keys(unit, UNIT_KEYS | (set(unit) & {"cover"}) if isinstance(unit, dict) else UNIT_KEYS, where)
+    require(unit["level"] in LEVELS, f"{where}: invalid level")
+    require(all(nonblank(unit[k]) for k in ("id", "titleFr", "titleFa")), f"{where}: blank field")
+    require(isinstance(unit["order"], int) and unit["order"] > 0, f"{where}: order")
+    require("cover" not in unit or nonblank(unit["cover"]), f"{where}: blank cover")
+
+
 def validate_bundle(bundle):
-    exact_keys(bundle, {"lessons"}, "bundle")
+    exact_keys(bundle, {"units", "lessons"}, "bundle")
+    units = bundle["units"]
+    require(isinstance(units, list) and units, "bundle: needs at least one unit")
+    for i, unit in enumerate(units):
+        validate_unit(unit, f"units[{i}]")
+    level_of = {u["id"]: u["level"] for u in units}
+    require(len(level_of) == len(units), "bundle: duplicate unit id")
     lessons = bundle["lessons"]
     require(isinstance(lessons, list) and lessons, "bundle: needs at least one lesson")
     for i, lesson in enumerate(lessons):
         validate_lesson(lesson, f"lessons[{i}]")
     require(len({l["id"] for l in lessons}) == len(lessons), "bundle: duplicate lesson id")
+    for l in lessons:
+        require(l["unitId"] in level_of, f"{l['id']}: unknown unitId {l['unitId']}")
+        require(l.get("level", "A1") == level_of[l["unitId"]], f"{l['id']}: level differs from unit level")
+    orders = [(l["unitId"], l["order"]) for l in lessons]
+    require(len(set(orders)) == len(orders), "bundle: duplicate lesson order within unit")
+    require({l["unitId"] for l in lessons} == set(level_of), "bundle: every unit needs at least one lesson")
     question_ids = [q["id"] for l in lessons for q in l["questions"]]
     require(len(set(question_ids)) == len(question_ids), "bundle: duplicate question id")
 

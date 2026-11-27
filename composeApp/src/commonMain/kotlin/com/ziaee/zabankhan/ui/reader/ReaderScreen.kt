@@ -4,14 +4,15 @@ import androidx.compose.runtime.Composable
 import com.ziaee.zabankhan.ui.theme.ReaderReferenceTheme
 import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.data.AppSettings
+import com.ziaee.zabankhan.learning.DialogueLine
 
 /** Selection ranges always refer to the original imported document, including Markdown syntax. */
 data class ReaderSelection(val word: String, val sentence: String, val range: IntRange,
     val sentenceActions: Boolean, val sentenceRange: IntRange = range)
 
 @Composable
-fun ReaderScreen(vm: AppViewModel, settings: AppSettings, id: Long,
+internal fun ReaderScreen(vm: AppViewModel, settings: AppSettings, id: Long,
     onOpenVocab: () -> Unit = {}, initialQuery: String = "", back: () -> Unit,
-    speechBodyOverride: String? = null) = ReaderReferenceTheme(settings.uiLang, settings.themeMode) {
-        ReadingScreen(vm, settings, id, back, onOpenVocab, initialQuery, speechBodyOverride)
+    lessonLines: Map<String, DialogueLine>? = null) = ReaderReferenceTheme(settings.uiLang, settings.themeMode) {
+        ReadingScreen(vm, settings, id, back, onOpenVocab, initialQuery, lessonLines)
     }

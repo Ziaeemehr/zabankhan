@@ -1,14 +1,31 @@
 package com.ziaee.zabankhan.learning
 
+import com.ziaee.zabankhan.data.TextDocument
+import com.ziaee.zabankhan.ui.READ_MARK_FINISHED
+import com.ziaee.zabankhan.ui.reader.READER_LESSON_COVER_PREFIX
+import com.ziaee.zabankhan.ui.readingFraction
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
+internal val learningLevels = listOf("A1", "A2", "B1", "B2", "C1", "C2")
+
 @Serializable
-internal data class DialoguePreviewBundle(val lessons: List<DialoguePreviewLesson>) {
+internal data class DialoguePreviewBundle(val units: List<DialoguePreviewUnit>, val lessons: List<DialoguePreviewLesson>) {
     init {
         require(lessons.isNotEmpty())
         require(lessons.map { it.id }.toSet().size == lessons.size)
+        require(units.map { it.id }.toSet().size == units.size)
+        val levelByUnit = units.associate { it.id to it.level }
+        require(lessons.all { levelByUnit[it.unitId] == it.level })
+        require(lessons.map { it.unitId to it.order }.toSet().size == lessons.size)
+        require(units.all { unit -> lessons.any { it.unitId == unit.id } })
     }
+
+    fun unitsFor(language: String, level: String) = forLanguage(language).map { it.unitId }.toSet().let { used ->
+        units.filter { it.level == level && it.id in used }.sortedBy { it.order }
+    }
+
+    fun lessonsIn(language: String, unitId: String) = forLanguage(language).filter { it.unitId == unitId }.sortedBy { it.order }
 
     fun forLanguage(language: String) = lessons.filter { it.targetLanguage == language }
 
@@ -17,6 +34,22 @@ internal data class DialoguePreviewBundle(val lessons: List<DialoguePreviewLesso
             ignoreUnknownKeys = false
             isLenient = false
         }.decodeFromString(text)
+    }
+}
+
+@Serializable
+internal data class DialoguePreviewUnit(
+    val id: String,
+    val level: String,
+    val titleFr: String,
+    val titleFa: String,
+    val order: Int,
+    val cover: String? = null,
+) {
+    init {
+        require(level in learningLevels && order > 0)
+        require(id.isNotBlank() && titleFr.isNotBlank() && titleFa.isNotBlank())
+        require(cover == null || cover.isNotBlank())
     }
 }
 
@@ -32,41 +65,62 @@ internal data class DialoguePreviewLesson(
     val questions: List<DialogueQuestion>,
     val generation: String,
     val status: String,
+    val unitId: String,
+    val order: Int,
+    val level: String = "A1",
+    val cover: String? = null,
+    val grammarNoteId: String? = null,
 ) {
     init {
+        require(level in learningLevels && order > 0 && unitId.isNotBlank())
         require(id.isNotBlank() && targetLanguage.isNotBlank())
         require(titleFr.isNotBlank() && objectiveFr.isNotBlank())
         require(turns.size in 6..10 && turns.map { it.id }.toSet().size == turns.size)
         require(turns.all { it.speaker.isNotBlank() && it.french.isNotBlank() && it.persian.isNotBlank() })
-    require(vocabulary.size in 4..6 && vocabulary.all { it.french.isNotBlank() && it.persian.isNotBlank() })
+        require(vocabulary.size in 4..6 && vocabulary.all { it.french.isNotBlank() && it.persian.isNotBlank() })
         require(usageNoteFa.isNotBlank() && questions.size == 2)
         require(generation == "llm" && status == "draft")
     }
 
+    val externalKey get() = "learning:dialogue:$id"
+
     fun asMarkdown(): String = buildString {
-        append("# ").appendLine(titleFr)
+        cover?.let {
+            appendLine("![](epubimg:$READER_LESSON_COVER_PREFIX$it)")
+            appendLine()
+        }
+        appendLine("# $titleFr")
         appendLine()
-        appendLine("<span style=\"color: #6875D8\">**Objectif**</span>")
-        appendLine("<span style=\"color: #344054\">$objectiveFr</span>")
+        appendLine("## Objectif")
+        appendLine()
+        appendLine("*$objectiveFr*")
         appendLine()
         appendLine("## Dialogue")
         appendLine()
         turns.forEach { turn ->
-            append("<span style=\"color: #6875D8\">**").append(turn.speaker).append("**</span>  ")
-            appendLine(turn.french)
+            appendLine(turn.markdown())
             appendLine()
         }
         appendLine("## Vocabulaire et expressions")
         appendLine()
-        appendLine("| Français | Sens |")
-        appendLine("| --- | --- |")
-        vocabulary.forEach { pair -> append("| <span style=\"color: #168A78\">**").append(pair.french).append("**</span> | _برای دیدن معنی، ترجمهٔ بالای صفحه را بزنید_ |").appendLine() }
+        vocabulary.forEach { appendLine(it.markdown()) }
         appendLine()
         appendLine("## À retenir")
         appendLine()
         appendLine(usageNoteFa)
     }
+
+    fun linesByBlock(): Map<String, DialogueLine> = buildMap {
+        turns.forEach { put(it.markdown(), DialogueLine(it.french, it.persian)) }
+        vocabulary.forEach { put(it.markdown(), DialogueLine(it.french, it.persian)) }
+    }
+
+    private fun DialogueTurn.markdown() = "**$speaker** — $french"
+
+    private fun VocabularyPair.markdown() = "- **$french**"
 }
+
+internal data class DialogueLine(val spokenText: String, val translation: String)
 
 @Serializable
 internal data class DialogueTurn(val id: String, val speaker: String, val french: String, val persian: String)
@@ -79,4 +133,11 @@ internal data class VocabularyPair(val french: String, val persian: String)
 @Serializable
 internal data class DialogueQuestion(val id: String, val exercise: LearningReadingExercise) {
     init { require(id.isNotBlank() && id == exercise.id) }
+}
+
+
+internal fun dialogueReadingPercent(document: TextDocument?): Int = when {
+    document == null -> 0
+    document.readMark == READ_MARK_FINISHED -> 100
+    else -> (readingFraction(document) * 100).toInt()
 }

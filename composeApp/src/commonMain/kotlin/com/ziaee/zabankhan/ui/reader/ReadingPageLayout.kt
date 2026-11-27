@@ -30,7 +30,8 @@ internal fun rememberReadingPages(
     fontScale: Float,
     showTranslations: Boolean,
     density: Density,
-    geometryThemeKey: Any?
+    geometryThemeKey: Any?,
+    lessonLayout: Boolean = false,
 ): State<List<ReadingPage>> {
     val textMeasurer = rememberTextMeasurer(cacheSize = 32)
     val mediumSpacing = ZabankhanDesign.spacing.medium
@@ -50,6 +51,7 @@ internal fun rememberReadingPages(
         density.density,
         density.fontScale,
         geometryThemeKey,
+        lessonLayout,
         mediumSpacing,
         largeSpacing,
         headingFontFamily
@@ -97,7 +99,11 @@ internal fun rememberReadingPages(
                     layoutDirection = if (isRtlText(displayText)) LayoutDirection.Rtl else LayoutDirection.Ltr
                 )
                 val topExtra = if (block.type == BlockType.HEADER) with(density) {
-                    (if (block.headerLevel == 1) 12.dp else 4.dp).roundToPx()
+                    when {
+                        block.headerLevel == 1 -> 12.dp.roundToPx()
+                        lessonLayout && block.headerLevel == 2 -> 4.dp.roundToPx() + 12.dp.roundToPx() + 1.dp.roundToPx()
+                        else -> 4.dp.roundToPx()
+                    }
                 } else 0
                 val lines = (0 until layout.lineCount).map { line ->
                     MeasuredReadingLine(
@@ -107,7 +113,7 @@ internal fun rememberReadingPages(
                             if (line == 0) topExtra else 0
                     )
                 }
-                val translationHeight = if (showTranslations) {
+                val translationHeight = if (showTranslations && (!lessonLayout || chunk.translation != null)) {
                     val translated = when (chunk.translationStatus) {
                         ChunkStatus.READY -> chunk.translation
                         ChunkStatus.LOADING, ChunkStatus.ERROR -> "…"

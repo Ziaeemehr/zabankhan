@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "fr.website.premiere-classe",
+      "language": "fr",
+      "type": "website",
+      "audience": "general",
+      "illustrated": false,
+      "series": "TV5MONDE · Première classe",
+      "levels": [
+        "A1"
+      ],
+      "descriptions": {
+        "fa": "تمرین ویدیویی برای معرفی خود، خانواده، خرید و سفر.",
+        "en": "Video exercises on introductions, family, shopping and travel.",
+        "fr": "Exercices vidéo pour se présenter, parler de sa famille, faire des achats et voyager."
+      },
+      "provenance": "TV5MONDE",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://apprendre.tv5monde.com/fr/exercices/premiere-classe",
+      "generation": "llm"
+    },
+    {
+      "id": "fr.website.a2-grammar",
+      "language": "fr",
+      "type": "website",
+      "audience": "general",
+      "illustrated": false,
+      "series": "TV5MONDE · La grammaire en A2",
+      "levels": [
+        "A2"
+      ],
+      "descriptions": {
+        "fa": "مرور گرامر سطح A2 با تمرین‌های ویدیویی.",
+        "en": "Review A2 grammar with video exercises.",
+        "fr": "Révisez la grammaire A2 avec des exercices vidéo."
+      },
+      "provenance": "TV5MONDE",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://apprendre.tv5monde.com/fr/exercices/la-grammaire-en-a2",
+      "generation": "llm"
+    },
+    {
+      "id": "fr.website.exercises",
+      "language": "fr",
+      "type": "website",
+      "audience": "general",
+      "illustrated": false,
+      "series": "TV5MONDE · Exercices",
+      "levels": [
+        "A1",
+        "A2",
+        "B1",
+        "B2",
+        "C1",
+        "C2"
+      ],
+      "descriptions": {
+        "fa": "تمرین‌های فرانسوی به تفکیک سطح و موضوع.",
+        "en": "French exercises by level and topic.",
+        "fr": "Exercices de français par niveau et par thème."
+      },
+      "provenance": "TV5MONDE",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://apprendre.tv5monde.com/fr/collection-all",
+      "generation": "llm"
+    },
+    {
+      "id": "fr.website.delf-a1",
+      "language": "fr",
+      "type": "website",
+      "audience": "general",
+      "illustrated": false,
+      "series": "France Éducation international · DELF A1",
+      "levels": [
+        "A1"
+      ],
+      "descriptions": {
+        "fa": "نمونه‌سؤال و توضیح بخش‌های آزمون DELF A1.",
+        "en": "Sample papers and a guide to the DELF A1 exam.",
+        "fr": "Exemples de sujets et présentation des épreuves du DELF A1."
+      },
+      "provenance": "France Éducation international",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://www.france-education-international.fr/diplome/delf-tout-public/niveau-a1?langue=en",
+      "generation": "llm"
+    },
+    {
+      "id": "fr.magazine.je-lis-deja",
+      "language": "fr",
+      "type": "magazine",
+      "audience": "children",
+      "illustrated": true,
+      "series": "Je lis déjà !",
+      "levels": [
+        "A2",
+        "B1"
+      ],
+      "descriptions": {
+        "fa": "داستان و کمیک برای کودکان. سطح پیشنهادی A2 تا B1 تخمینی است.",
+        "en": "Stories and comics for children. A2–B1 is a suggested range.",
+        "fr": "Récits et bandes dessinées pour enfants. Niveau A2–B1 indicatif."
+      },
+      "provenance": "Discovered through Sorbonne; publisher page verified. CEFR estimate.",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://www.fleuruspresse.com/titre/je-lis-deja",
+      "generation": "llm"
+    },
+    {
+      "id": "fr.website.sorbonne-telegram",
+      "language": "fr",
+      "type": "website",
+      "audience": "general",
+      "illustrated": false,
+      "series": "SORBONNE · Telegram",
+      "levels": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "descriptions": {
+        "fa": "کانال عمومی برای پیدا کردن منابع فرانسه. سطح هر مطلب را جداگانه بررسی کنید.",
+        "en": "Public channel for discovering French resources. Check the level of individual posts.",
+        "fr": "Canal public de découverte de ressources en français. Vérifiez le niveau de chaque publication."
+      },
+      "provenance": "Public Telegram channel profile",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://t.me/sorbonne_fr",
+      "generation": "llm"
+    },
+    {
+      "id": "fr.website.sorbonne-je-lis-november",
+      "language": "fr",
+      "type": "website",
+      "audience": "children",
+      "illustrated": true,
+      "series": "Je lis déjà ! · Novembre 2026 · Telegram",
+      "levels": [
+        "A2",
+        "B1"
+      ],
+      "descriptions": {
+        "fa": "پست فایل در کانال سوربون. در تلگرام فایل را با زبان‌خوان به اشتراک بگذارید.",
+        "en": "File post from Sorbonne. In Telegram, share the PDF with Zabankhan.",
+        "fr": "Publication du canal Sorbonne. Dans Telegram, partagez le PDF avec Zabankhan."
+      },
+      "provenance": "Sorbonne public post link and matching issue metadata from the local export",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://t.me/sorbonne_fr/40584",
+      "generation": "llm"
+    },
+    {
+      "id": "fr.website.sorbonne-je-lis-october",
+      "language": "fr",
+      "type": "website",
+      "audience": "children",
+      "illustrated": true,
+      "series": "Je lis déjà ! · Octobre 2026 · Telegram",
+      "levels": [
+        "A2",
+        "B1"
+      ],
+      "descriptions": {
+        "fa": "پست فایل در کانال سوربون. در تلگرام فایل را با زبان‌خوان به اشتراک بگذارید.",
+        "en": "File post from Sorbonne. In Telegram, share the PDF with Zabankhan.",
+        "fr": "Publication du canal Sorbonne. Dans Telegram, partagez le PDF avec Zabankhan."
+      },
+      "provenance": "Sorbonne public post link and matching issue metadata from the local export",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://t.me/sorbonne_fr/40476",
+      "generation": "llm"
+    }
+  ]
+}
