@@ -31,11 +31,13 @@ import com.ziaee.zabankhan.files.PickedFile
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.learning.LearnScreen
+import com.ziaee.zabankhan.learning.saveLessonVocabulary
 import com.ziaee.zabankhan.learning.addPdfToDefaultFolder
 import com.ziaee.zabankhan.learning.downloadLibraryPdf
 import com.ziaee.zabankhan.learning.dialogueReadingPercent
 import com.ziaee.zabankhan.learning.DialoguePreviewScreen
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import com.ziaee.zabankhan.learning.DialoguePreviewLesson
 import com.ziaee.zabankhan.learning.DialoguePreviewBundle
 import com.ziaee.zabankhan.learning.LearningResourceScreen
@@ -141,6 +143,7 @@ private fun NavHostController.navigateToTab(route: String) {
             val routes = listOf("home", "library", "learn", "words", "review")
             val icons = listOf(Icons.Default.Home, Icons.AutoMirrored.Filled.LibraryBooks, Icons.Default.School, Icons.Default.Translate, Icons.Default.Style)
             val snackbar = remember { SnackbarHostState() }
+            val scope = androidx.compose.runtime.rememberCoroutineScope()
             com.ziaee.zabankhan.update.UpdateReminder(container.http, snackbar, show = route == "home")
             val errorMessage = stringResource(Res.string.error_save)
             LaunchedEffect(vm.failed) { if (vm.failed) { snackbar.showSnackbar(errorMessage); vm.clearError() } }
@@ -160,6 +163,27 @@ private fun NavHostController.navigateToTab(route: String) {
                         } catch (error: kotlinx.coroutines.CancellationException) { throw error }
                         catch (_: Exception) { vm.action { throw IllegalStateException("Could not save progress celebration") } }
                     }
+                }
+            }
+            val openDialogueLesson: (DialoguePreviewLesson) -> Unit = { lesson ->
+                vm.action {
+                    val externalKey = lesson.externalKey
+                    val markdown = lesson.asMarkdown()
+                    val id = container.database.useWriterConnection { connection -> connection.immediateTransaction {
+                        val dao = container.texts
+                        val existing = dao.getByExternalKey(externalKey)
+                        // Highlights are stored as body offsets, so a document that has any keeps its old body.
+                        if (existing != null && existing.body != markdown && container.highlights.observeForText(existing.id).first().isEmpty()) {
+                            val fraction = com.ziaee.zabankhan.ui.readingFraction(existing)
+                            dao.update(existing.copy(body = markdown, lastOffset = (fraction * markdown.length).toInt()))
+                        }
+                        existing?.id ?: dao.insert(TextDocument(
+                            lang = prefs.learningLang.orEmpty(), title = lesson.titleFr, body = markdown,
+                            level = lesson.level, externalKey = externalKey, pinned = true,
+                            sourceName = "Leçons dialoguées ${lesson.level}",
+                        ))
+                    } }
+                    nav.navigate(readerRoute(id)) { launchSingleTop = true }
                 }
             }
             Scaffold(snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
@@ -209,18 +233,13 @@ private fun NavHostController.navigateToTab(route: String) {
                     composable("learn") {
                         val language = prefs.learningLang.orEmpty()
                         val documents by remember(language) { container.texts.observeAll(language) }.collectAsState(emptyList())
-                        val nextLesson = documents.asSequence()
-                            .filter { it.externalKey?.startsWith("learning:dialogue:") == true }
-                            .filter { it.lastAccessedAtMs > 0 && dialogueReadingPercent(it) < 100 }
-                            .maxByOrNull { it.lastAccessedAtMs }
                         val bestCorrect by container.settings.lessonAnswers.best.collectAsState(emptyMap())
                         LearnScreen(
                             language = language,
                             documents = documents,
                             bestCorrect = bestCorrect,
                             back = { nav.popBackStack() },
-                            nextLesson = nextLesson,
-                            resumeLesson = { nav.navigate(readerRoute(it)) },
+                            openLesson = openDialogueLesson,
                             openGeneral = { nav.navigate("learn/dialogues") },
                             openExams = if (LanguageDataPacks.available(language)) ({ nav.navigate("exams") }) else null,
                             openResources = { nav.navigate("learn/resources") },
@@ -231,6 +250,7 @@ private fun NavHostController.navigateToTab(route: String) {
                         val language = prefs.learningLang.orEmpty()
                         val documents by remember(language) { container.texts.observeAll(language) }.collectAsState(emptyList())
                         val bestCorrect by container.settings.lessonAnswers.best.collectAsState(emptyMap())
+                        val bestRecap by container.settings.recapAnswers.best.collectAsState(emptyMap())
                         DialoguePreviewScreen(
                             language,
                             documents,
@@ -240,27 +260,15 @@ private fun NavHostController.navigateToTab(route: String) {
                             openLevelResources = { level -> nav.navigate("learn/resources?level=$level") },
                             bestCorrect = bestCorrect,
                             recordCorrect = { lessonId, correct -> vm.action { container.settings.lessonAnswers.record(lessonId, correct) } },
-                        ) { lesson ->
-                            vm.action {
-                                val externalKey = lesson.externalKey
-                                val markdown = lesson.asMarkdown()
-                                val id = container.database.useWriterConnection { connection -> connection.immediateTransaction {
-                                    val dao = container.texts
-                                    val existing = dao.getByExternalKey(externalKey)
-                                    // Highlights are stored as body offsets, so a document that has any keeps its old body.
-                                    if (existing != null && existing.body != markdown && container.highlights.observeForText(existing.id).first().isEmpty()) {
-                                        val fraction = com.ziaee.zabankhan.ui.readingFraction(existing)
-                                        dao.update(existing.copy(body = markdown, lastOffset = (fraction * markdown.length).toInt()))
-                                    }
-                                    existing?.id ?: dao.insert(TextDocument(
-                                        lang = prefs.learningLang.orEmpty(), title = lesson.titleFr, body = markdown,
-                                        level = lesson.level, externalKey = externalKey, pinned = true,
-                                        sourceName = "Leçons dialoguées ${lesson.level}",
-                                    ))
-                                } }
-                                nav.navigate(readerRoute(id)) { launchSingleTop = true }
-                            }
-                        }
+                            bestRecap = bestRecap,
+                            recordRecap = { unitId, correct -> vm.action { container.settings.recapAnswers.record(unitId, correct) } },
+                            saveWords = { lesson ->
+                                vm.action {
+                                    val added = saveLessonVocabulary(container.vocab, prefs.learningLang.orEmpty(), lesson)
+                                    scope.launch { snackbar.showSnackbar(org.jetbrains.compose.resources.getString(Res.string.learn_words_added, added, lesson.vocabulary.size - added)) }
+                                }
+                            },
+                        ) { lesson -> openDialogueLesson(lesson) }
                     }
                     composable("learn/resources?level={level}", arguments = listOf(navArgument("level") { type = NavType.StringType; defaultValue = "" })) { entry ->
                         val language = requireNotNull(prefs.learningLang)

@@ -49,4 +49,9 @@
     <string name="learn_lesson_score">Score %1$s%</string>
     <string name="learn_units_completed">%1$s of %2$s units complete</string>
     <string name="learn_lesson_complete">Lesson complete</string>
+    <string name="learn_next_lesson">Next lesson</string>
+    <string name="learn_add_lesson_words">Add lesson words to review</string>
+    <string name="learn_unit_recap">Unit recap</string>
+    <string name="learn_recap_result">Recap: %1$s of %2$s</string>
+    <string name="learn_words_added">Added %1$s words to review (%2$s already saved)</string>
 </resources>

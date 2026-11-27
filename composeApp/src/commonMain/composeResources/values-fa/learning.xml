@@ -49,4 +49,9 @@
     <string name="learn_lesson_score">امتیاز %1$s٪</string>
     <string name="learn_units_completed">%1$s از %2$s واحد کامل شده</string>
     <string name="learn_lesson_complete">درس کامل شده</string>
+    <string name="learn_next_lesson">درس بعدی</string>
+    <string name="learn_add_lesson_words">افزودن واژه‌های درس به مرور</string>
+    <string name="learn_unit_recap">مرور واحد</string>
+    <string name="learn_recap_result">مرور: %1$s از %2$s</string>
+    <string name="learn_words_added">%1$s واژه به مرور اضافه شد (%2$s واژه از قبل ذخیره بود)</string>
 </resources>

@@ -3,6 +3,7 @@ package com.ziaee.zabankhan.learning
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
@@ -62,6 +63,9 @@ internal fun DialoguePreviewScreen(
     openLevelResources: (String) -> Unit,
     bestCorrect: Map<String, Int>,
     recordCorrect: (String, Int) -> Unit,
+    bestRecap: Map<String, Int>,
+    recordRecap: (String, Int) -> Unit,
+    saveWords: (DialoguePreviewLesson) -> Unit,
     openLesson: (DialoguePreviewLesson) -> Unit,
 ) {
     val result by produceState<Result<DialoguePreviewBundle>?>(null) {
@@ -84,17 +88,37 @@ internal fun DialoguePreviewScreen(
     val documentsByKey = documents.associateBy { it.externalKey }
     var questionsLessonId by rememberSaveable(language) { mutableStateOf<String?>(null) }
     val questionsLesson = lessonsForLanguage.firstOrNull { it.id == questionsLessonId }
+    var recapUnitId by rememberSaveable(language) { mutableStateOf<String?>(null) }
+    val recapUnit = units.firstOrNull { it.id == recapUnitId }
     fun percent(lesson: DialoguePreviewLesson) = dialogueReadingPercent(documentsByKey[lesson.externalKey])
     fun stateOf(lesson: DialoguePreviewLesson): LessonState {
         val reading = percent(lesson)
         val correct = bestCorrect[lesson.id] ?: 0
         return LessonState(lessonScore(reading, correct, lesson.questions.size), lessonComplete(reading, correct, lesson.questions.size))
     }
-    BackHandler(enabled = questionsLesson != null || selectedUnit != null) {
-        if (questionsLesson != null) questionsLessonId = null else selectedUnitId = null
+    BackHandler(enabled = questionsLesson != null || recapUnit != null || selectedUnit != null) {
+        when {
+            questionsLesson != null -> questionsLessonId = null
+            recapUnit != null -> recapUnitId = null
+            else -> selectedUnitId = null
+        }
     }
     if (questionsLesson != null) {
-        DialogueQuestionsScreen(questionsLesson, { recordCorrect(questionsLesson.id, it) }) { questionsLessonId = null }
+        val ordered = requireNotNull(bundle).orderedLessons(language, questionsLesson.level)
+        val following = nextLessonAfter(ordered, questionsLesson.id)
+        DialogueQuestionsScreen(
+            questionsLesson.id, questionsLesson.titleFr, questionsLesson.questions,
+            { recordCorrect(questionsLesson.id, it) }, { questionsLessonId = null },
+            next = following?.let { target -> { questionsLessonId = null; openLesson(target) } },
+        )
+        return
+    }
+    if (recapUnit != null) {
+        DialogueQuestionsScreen(
+            "recap:${recapUnit.id}", recapUnit.titleFr,
+            requireNotNull(bundle).lessonsIn(language, recapUnit.id).flatMap { it.questions },
+            { recordRecap(recapUnit.id, it) }, { recapUnitId = null },
+        )
         return
     }
     Column(Modifier.fillMaxSize()) {
@@ -178,6 +202,12 @@ internal fun DialoguePreviewScreen(
                                         unitProgress.fraction,
                                         stringResource(Res.string.learn_unit_lessons_count, formatReaderNumber(unitProgress.completed), formatReaderNumber(unitProgress.total)),
                                     )
+                                    bestRecap[unit.id]?.let { best ->
+                                        Text(
+                                            stringResource(Res.string.learn_recap_result, formatReaderNumber(best), formatReaderNumber(unitLessons.sumOf { it.questions.size })),
+                                            style = MaterialTheme.typography.labelMedium,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -237,11 +267,26 @@ internal fun DialoguePreviewScreen(
                                 stringResource(Res.string.learn_lesson_score, formatReaderNumber(state.score)) + " · " +
                                     stringResource(Res.string.learn_dialogue_progress, formatReaderNumber(progress)),
                             )
-                            OutlinedButton({ questionsLessonId = lesson.id }) {
-                                Text(stringResource(Res.string.learn_lesson_questions))
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton({ questionsLessonId = lesson.id }) {
+                                    Text(stringResource(Res.string.learn_lesson_questions))
+                                }
+                                OutlinedButton({ saveWords(lesson) }) {
+                                    Text(stringResource(Res.string.learn_add_lesson_words))
+                                }
                             }
                         }
                         if (index != unitLessons.lastIndex) HorizontalDivider()
+                    }
+                    item {
+                        val recapTotal = unitLessons.sumOf { it.questions.size }
+                        val best = bestRecap[selectedUnit.id]
+                        OutlinedButton({ recapUnitId = selectedUnit.id }, Modifier.fillMaxWidth()) {
+                            Text(
+                                stringResource(Res.string.learn_unit_recap) +
+                                    (best?.let { " · " + stringResource(Res.string.learn_recap_result, formatReaderNumber(it), formatReaderNumber(recapTotal)) }.orEmpty()),
+                            )
+                        }
                     }
                 }
             }

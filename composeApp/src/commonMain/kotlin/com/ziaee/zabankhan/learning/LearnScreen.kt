@@ -53,8 +53,7 @@ internal fun LearnScreen(
     documents: List<TextDocument>,
     bestCorrect: Map<String, Int>,
     back: () -> Unit,
-    nextLesson: TextDocument?,
-    resumeLesson: (Long) -> Unit,
+    openLesson: (DialoguePreviewLesson) -> Unit,
     openGeneral: () -> Unit,
     openExams: (() -> Unit)?,
     openResources: () -> Unit,
@@ -70,15 +69,19 @@ internal fun LearnScreen(
         }
     }
     val documentsByKey = documents.associateBy { it.externalKey }
+    fun readingOf(lesson: DialoguePreviewLesson) = dialogueReadingPercent(documentsByKey[lesson.externalKey])
+    fun stateOf(lesson: DialoguePreviewLesson): LessonState {
+        val reading = readingOf(lesson)
+        val correct = bestCorrect[lesson.id] ?: 0
+        return LessonState(lessonScore(reading, correct, lesson.questions.size), lessonComplete(reading, correct, lesson.questions.size))
+    }
     val levelProgress = bundle?.let { loaded ->
-        fun stateOf(lesson: DialoguePreviewLesson): LessonState {
-            val reading = dialogueReadingPercent(documentsByKey[lesson.externalKey])
-            val correct = bestCorrect[lesson.id] ?: 0
-            return LessonState(lessonScore(reading, correct, lesson.questions.size), lessonComplete(reading, correct, lesson.questions.size))
-        }
         val levels = loaded.forLanguage(language).map { it.level }.distinct().sortedBy { learningLevels.indexOf(it) }
         val all = levels.map { it to loaded.levelProgress(language, it, ::stateOf) }
         all.firstOrNull { it.second.lessons.completed < it.second.lessons.total } ?: all.lastOrNull()
+    }
+    val nextLesson = levelProgress?.let { (level, _) ->
+        bundle?.let { resumeLesson(it.orderedLessons(language, level), ::readingOf, ::stateOf) }
     }
     Column(Modifier.fillMaxSize()) {
         EditorialTopAppBar(stringResource(Res.string.learn_title), back = back)
@@ -105,7 +108,7 @@ internal fun LearnScreen(
             }
             nextLesson?.let { lesson ->
                 item {
-                    val progress = dialogueReadingPercent(lesson)
+                    val progress = readingOf(lesson)
                     EditorialCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(
@@ -114,15 +117,15 @@ internal fun LearnScreen(
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                             Text(
-                                lesson.title,
-                                style = MaterialTheme.typography.titleLarge.merge(contentStyle(lesson.title)),
+                                lesson.titleFr,
+                                style = MaterialTheme.typography.titleLarge.merge(contentStyle(lesson.titleFr)),
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                             EditorialProgressIndicator(
                                 progress / 100f,
                                 stringResource(Res.string.learn_dialogue_progress, formatReaderNumber(progress)),
                             )
-                            Button({ resumeLesson(lesson.id) }, Modifier.fillMaxWidth()) {
+                            Button({ openLesson(lesson) }, Modifier.fillMaxWidth()) {
                                 Text(stringResource(Res.string.learn_continue_lesson))
                             }
                         }

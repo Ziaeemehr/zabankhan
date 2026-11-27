@@ -86,6 +86,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     private val progressPrefs = com.ziaee.zabankhan.progress.ProgressPreferences(store)
     val backupPrefs = com.ziaee.zabankhan.backup.BackupPrefs(store)
     val lessonAnswers = com.ziaee.zabankhan.learning.LessonAnswerPrefs(store)
+    val recapAnswers = com.ziaee.zabankhan.learning.LessonAnswerPrefs(store, "learning_unit_recap_best_correct")
     private val secretMutex = Mutex()
     private val secretRevision = MutableStateFlow(0)
 

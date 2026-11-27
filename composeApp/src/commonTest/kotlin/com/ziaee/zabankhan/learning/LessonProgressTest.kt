@@ -1,0 +1,30 @@
+package com.ziaee.zabankhan.learning
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class LessonProgressTest {
+    private val ordered get() = DialoguePreviewBundle.fromJson(readDialoguePreviewFixture()).orderedLessons("fr", "A1")
+
+    @Test
+    fun resumePrefersStartedLessonThenFirstOpenOne() {
+        val lessons = ordered
+        assertTrue(lessons.size >= 3)
+        val done = LessonState(100, true)
+        val open = LessonState(0, false)
+        assertEquals(lessons[0].id, resumeLesson(lessons, { 0 }) { open }?.id)
+        assertEquals(lessons[1].id, resumeLesson(lessons, { 0 }) { if (it.id == lessons[0].id) done else open }?.id)
+        assertEquals(lessons[2].id, resumeLesson(lessons, { if (it.id == lessons[2].id) 40 else 0 }) { open }?.id)
+        assertNull(resumeLesson(lessons, { 100 }) { done })
+    }
+
+    @Test
+    fun nextLessonFollowsOrderAndEndsAtLast() {
+        val lessons = ordered
+        assertEquals(lessons[1].id, nextLessonAfter(lessons, lessons[0].id)?.id)
+        assertNull(nextLessonAfter(lessons, lessons.last().id))
+        assertNull(nextLessonAfter(lessons, "missing"))
+    }
+}

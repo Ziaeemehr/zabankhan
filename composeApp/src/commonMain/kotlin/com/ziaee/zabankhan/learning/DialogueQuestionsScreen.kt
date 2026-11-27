@@ -47,20 +47,23 @@ internal fun scoreAnswers(questions: List<DialogueQuestion>, selected: Map<Strin
 
 @Composable
 internal fun DialogueQuestionsScreen(
-    lesson: DialoguePreviewLesson,
+    key: String,
+    title: String,
+    questions: List<DialogueQuestion>,
     record: (Int) -> Unit,
     back: () -> Unit,
+    next: (() -> Unit)? = null,
 ) {
-    val selected = rememberSaveable(lesson.id, saver = mapSaver) { mutableStateMapOf<String, String>() }
-    var submitted by rememberSaveable(lesson.id) { mutableStateOf(false) }
-    val correct = scoreAnswers(lesson.questions, selected)
+    val selected = rememberSaveable(key, saver = mapSaver) { mutableStateMapOf<String, String>() }
+    var submitted by rememberSaveable(key) { mutableStateOf(false) }
+    val correct = scoreAnswers(questions, selected)
     Column(Modifier.fillMaxSize()) {
         EditorialTopAppBar(
-            lesson.titleFr, back,
-            titleStyle = MaterialTheme.typography.titleMedium.merge(contentStyle(lesson.titleFr)),
+            title, back,
+            titleStyle = MaterialTheme.typography.titleMedium.merge(contentStyle(title)),
         )
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(lesson.questions, key = { it.id }) { question ->
+            items(questions, key = { it.id }) { question ->
                 val exercise = question.exercise
                 val language = Locale.current.language
                 val prompt = exercise.prompt[language] ?: exercise.prompt["fa"] ?: exercise.prompt.values.first()
@@ -102,9 +105,12 @@ internal fun DialogueQuestionsScreen(
             item {
                 if (submitted) {
                     Text(
-                        stringResource(Res.string.learn_questions_result, correct, lesson.questions.size),
+                        stringResource(Res.string.learn_questions_result, correct, questions.size),
                         style = MaterialTheme.typography.titleMedium,
                     )
+                    if (next != null && correct == questions.size) {
+                        Button(next, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_next_lesson)) }
+                    }
                     OutlinedButton({ selected.clear(); submitted = false }, Modifier.fillMaxWidth()) {
                         Text(stringResource(Res.string.learn_dialogue_retry))
                     }
@@ -112,7 +118,7 @@ internal fun DialogueQuestionsScreen(
                     Button(
                         { submitted = true; record(correct) },
                         Modifier.fillMaxWidth(),
-                        enabled = lesson.questions.all { it.id in selected },
+                        enabled = questions.all { it.id in selected },
                     ) { Text(stringResource(Res.string.learn_dialogue_check)) }
                 }
             }

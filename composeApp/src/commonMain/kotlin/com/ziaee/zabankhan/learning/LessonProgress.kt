@@ -4,6 +4,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.ziaee.zabankhan.data.VocabDao
+import com.ziaee.zabankhan.data.VocabEntry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -50,8 +52,40 @@ internal fun DialoguePreviewBundle.levelProgress(
     )
 }
 
-/** Best number of correct answers per lesson id, kept in the app preferences DataStore. */
-class LessonAnswerPrefs(private val store: DataStore<Preferences>) {
+/** Lessons of one level in study order: units by order, lessons by order inside each unit. */
+internal fun DialoguePreviewBundle.orderedLessons(language: String, level: String): List<DialoguePreviewLesson> =
+    unitsFor(language, level).flatMap { lessonsIn(language, it.id) }
+
+/** First incomplete lesson; one already started but not fully read wins over the next untouched one. */
+internal fun resumeLesson(
+    ordered: List<DialoguePreviewLesson>,
+    readingOf: (DialoguePreviewLesson) -> Int,
+    stateOf: (DialoguePreviewLesson) -> LessonState,
+): DialoguePreviewLesson? {
+    val open = ordered.filterNot { stateOf(it).complete }
+    return open.firstOrNull { readingOf(it) in 1..99 } ?: open.firstOrNull()
+}
+
+internal fun nextLessonAfter(ordered: List<DialoguePreviewLesson>, lessonId: String): DialoguePreviewLesson? =
+    ordered.indexOfFirst { it.id == lessonId }.takeIf { it >= 0 }?.let { ordered.getOrNull(it + 1) }
+
+/** Saves the lesson's vocabulary through the same VocabDao.insert the dictionary uses; words already saved are skipped. Returns the number added. */
+internal suspend fun saveLessonVocabulary(vocab: VocabDao, lang: String, lesson: DialoguePreviewLesson): Int {
+    val known = vocab.getAll(lang).mapTo(mutableSetOf()) { it.word.lowercase() }
+    var added = 0
+    lesson.vocabulary.forEach { pair ->
+        if (known.add(pair.french.lowercase())) {
+            val sentence = lesson.turns.firstOrNull { pair.french in it.french }?.french.orEmpty()
+            vocab.insert(VocabEntry(lang = lang, word = pair.french, sentence = sentence, meaning = pair.persian, meaningLang = "fa"))
+            added++
+        }
+    }
+    return added
+}
+
+/** Best number of correct answers per id (lesson id, or unit id for recaps), kept in the app preferences DataStore. */
+class LessonAnswerPrefs(private val store: DataStore<Preferences>, keyName: String = "learning_lesson_best_correct") {
+    private val key = stringPreferencesKey(keyName)
     private val serializer = MapSerializer(String.serializer(), Int.serializer())
 
     val best: Flow<Map<String, Int>> = store.data.map { read(it) }.distinctUntilChanged()
@@ -65,8 +99,4 @@ class LessonAnswerPrefs(private val store: DataStore<Preferences>) {
 
     private fun read(prefs: Preferences): Map<String, Int> =
         runCatching { Json.decodeFromString(serializer, prefs[key] ?: "{}") }.getOrDefault(emptyMap())
-
-    private companion object {
-        val key = stringPreferencesKey("learning_lesson_best_correct")
-    }
 }
