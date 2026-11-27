@@ -8,4 +8,18 @@
     <string name="learn_catalog_empty">هنوز منبعی برای این زبان در فهرست نیست.</string>
     <string name="learn_no_matches">منبعی مطابق جست‌وجوی شما یافت نشد.</string>
     <string name="learn_official_source">منبع رسمی</string>
+    <string name="learn_dialogue_preview">پیش‌نمایش درس گفت‌وگو</string>
+    <string name="learn_dialogue_download_audio">دانلود صوت کامل درس</string>
+    <string name="learn_dialogue_experimental">نمونهٔ آزمایشی درس · محتوای نهایی‌نشده</string>
+    <string name="learn_dialogue_a1_preview">سطح تخمینی A1 · آزمایشی</string>
+    <string name="learn_dialogue_error">پیش‌نمایش درس باز نشد.</string>
+    <string name="learn_dialogue_empty">برای زبان در حال یادگیری پیش‌نمایشی موجود نیست.</string>
+    <string name="learn_dialogue_show_translation">نمایش ترجمهٔ فارسی</string>
+    <string name="learn_dialogue_hide_translation">پنهان‌کردن ترجمهٔ فارسی</string>
+    <string name="learn_dialogue_play_device">پخش با گفتار دستگاه</string>
+    <string name="learn_dialogue_speech_error">پخش این جمله با گفتار دستگاه ناموفق بود.</string>
+    <string name="learn_dialogue_vocabulary">واژگان</string>
+    <string name="learn_dialogue_check">بررسی پاسخ</string>
+    <string name="learn_dialogue_retry">تلاش دوباره</string>
+    <string name="learn_dialogue_stop">توقف پخش</string>
 </resources>

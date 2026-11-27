@@ -133,7 +133,7 @@ private val LocalReaderFindRevision = staticCompositionLocalOf { 0 }
 @OptIn(ExperimentalMaterial3Api::class, kotlinx.coroutines.FlowPreview::class)
 @Composable
 fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack: () -> Unit,
-    onOpenVocab: () -> Unit = {}, initialQuery: String = "") {
+    onOpenVocab: () -> Unit = {}, initialQuery: String = "", speechBodyOverride: String? = null) {
     val document by remember(textId) { vm.container.texts.observeById(textId) }.collectAsState(null)
     var loaded by remember(textId) { mutableStateOf(false) }
     LaunchedEffect(textId) { loaded = vm.container.texts.getById(textId) == null }
@@ -146,6 +146,7 @@ fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack:
     if (text.pdfPath != null) { com.ziaee.zabankhan.pdf.PdfReaderScreen(vm, settings, text, onBack); return }
     val lang = requireNotNull(Languages.byCode(text.lang))
     val parts = remember(text.body) { paragraphs(text.body) }
+    val speechParts = remember(textId, text.body, speechBodyOverride) { speechBodyOverride?.let(::paragraphs) ?: parts }
     val words by remember(text.lang) { vm.container.vocab.observeAll(text.lang) }.collectAsState(emptyList())
     val highlights by remember(textId) { vm.container.highlights.observeForText(textId) }.collectAsState(emptyList())
     val savedVocabStatuses = remember(words, lang) { words.associate { it.word to it.srsState().status() } }
@@ -160,7 +161,7 @@ fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack:
         HighlightColor.entries.firstOrNull { it.name == settings.readingHighlightColor } ?: HighlightColor.YELLOW)
     val fontScale = FontScale.entries.firstOrNull { it.name == settings.readerFontScale } ?: FontScale.MEDIUM
     val tts = remember { createTts() }
-    val playback = remember(textId, parts, lang, settings.voiceEngine) { ReaderPlayback(tts, parts.map {
+    val playback = remember(textId, speechParts, lang, settings.voiceEngine) { ReaderPlayback(tts, speechParts.map {
         SpokenParagraph(it.block.plainText, it.offset, it.sourceOffsets)
     }, lang, textId) }
     val speaking by playback.isSpeaking.collectAsState()
@@ -381,7 +382,13 @@ fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack:
                 if (part.block.type != BlockType.IMAGE && translations[index] == null) {
                     translations[index] = ChunkStatus.LOADING to null
                     scope.launch {
-                        val result = repository.translateTextWithSource(part.block.spokenText, text.lang, targetLang)
+                        val sourceText = if (text.externalKey?.startsWith("learning:dialogue:") == true && part.block.type == BlockType.TABLE) {
+                            val vocabulary = part.block.tableRows.drop(1).mapNotNull { row ->
+                                row.firstOrNull()?.let { part.block.plainText.substring(it.start, it.end).trim() }
+                            }.filter { it.isNotBlank() }
+                            if (vocabulary.isNotEmpty()) vocabulary.joinToString("\n") else part.block.spokenText
+                        } else part.block.spokenText
+                        val result = repository.translateTextWithSource(sourceText, text.lang, targetLang)
                         translations[index] = (if (result.isSuccess) ChunkStatus.READY else ChunkStatus.ERROR) to result.getOrNull()
                     }
                 }
@@ -594,7 +601,7 @@ fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack:
                                 }
                             }, onClick = { moreMenuExpanded = false; vm.action { vm.container.texts.setPinned(textId, !text.pinned) } })
                             // Full-document synthesis is available with the cached online engine.
-                            if (settings.voiceEngine == "online") DropdownMenuItem(text = { Text(stringResource(Res.string.settings_synthesize_full_document)) },
+                            if (settings.voiceEngine == "online") DropdownMenuItem(text = { Text(stringResource(if (text.externalKey?.startsWith("learning:dialogue:") == true) Res.string.learn_dialogue_download_audio else Res.string.settings_synthesize_full_document)) },
                                 leadingIcon = { Icon(Icons.Default.CloudDownload, null) }, enabled = synthesisProgress == null,
                                 onClick = { moreMenuExpanded = false; scope.launch { playback.prepareAll(rate, settings.ttsVoices[lang.code]) } })
                             DropdownMenuItem(text = { Text(stringResource(Res.string.accessibility_source_info)) }, leadingIcon = { Icon(Icons.Default.Info, null) },

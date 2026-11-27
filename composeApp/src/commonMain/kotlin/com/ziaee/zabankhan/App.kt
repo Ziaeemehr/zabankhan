@@ -24,10 +24,16 @@ import com.ziaee.zabankhan.watch.*
 import com.ziaee.zabankhan.ui.theme.*
 import org.jetbrains.compose.resources.stringResource
 import com.ziaee.zabankhan.content.ImportRepository
+import com.ziaee.zabankhan.data.TextDocument
+import androidx.room.immediateTransaction
+import androidx.room.useWriterConnection
 import com.ziaee.zabankhan.files.PickedFile
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.learning.LearnScreen
+import com.ziaee.zabankhan.learning.DialoguePreviewScreen
+import com.ziaee.zabankhan.learning.DialoguePreviewLesson
+import com.ziaee.zabankhan.learning.DialoguePreviewBundle
 import com.ziaee.zabankhan.learning.LearningResourceScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -202,8 +208,29 @@ private fun NavHostController.navigateToTab(route: String) {
                             openGrammar = if (available) ({ nav.navigate("grammar") }) else null,
                             openExams = if (available) ({ nav.navigate("exams") }) else null,
                             openReview = { nav.navigate("review") },
+                            openDialoguePreview = { nav.navigate("learn/dialogues") },
                         )
                     }
+                    composable("learn/dialogues") { DialoguePreviewScreen(prefs.learningLang.orEmpty(), { nav.popBackStack() }) { lesson ->
+                        vm.action {
+                            val externalKey = "learning:dialogue:${lesson.id}"
+                            val id = container.database.useWriterConnection { connection -> connection.immediateTransaction {
+                                val dao = container.texts
+                                val existing = dao.getByExternalKey(externalKey)
+                                if (existing != null) {
+                                    if (existing.body != lesson.asMarkdown()) {
+                                        dao.update(existing.copy(body = lesson.asMarkdown(), lastOffset = 0))
+                                    }
+                                    existing.id
+                                } else dao.insert(TextDocument(
+                                    lang = prefs.learningLang.orEmpty(), title = lesson.titleFr, body = lesson.asMarkdown(),
+                                    level = "A1", externalKey = externalKey, pinned = true,
+                                    sourceName = "Leçons dialoguées A1",
+                                ))
+                            } }
+                            nav.navigate(readerRoute(id)) { launchSingleTop = true }
+                        }
+                    } }
                     composable("learn/resources") {
                         val language = requireNotNull(prefs.learningLang)
                         val importPdf = rememberPdfLibraryImport(vm, language, { nav.navigate("pdf/$it") })
@@ -231,10 +258,21 @@ private fun NavHostController.navigateToTab(route: String) {
                     composable("settings") { SettingsScreen(vm, prefs, { nav.navigate("statistics") }, { nav.navigate("grammar") }, { nav.navigate("exams") }) }
                     composable("add") { AddTextScreen(vm, prefs, { sharedText = ""; nav.popBackStack() }, { id -> sharedText = ""; nav.navigate("reader/$id") { popUpTo("add") { inclusive = true } } }, initialText = sharedText) }
                     composable("pdf/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
-                        ReaderScreen(vm, prefs, requireNotNull(it.arguments?.read { getLong("id") }), onOpenVocab = { nav.navigate("words") }) { nav.popBackStack() }
+                        ReaderScreen(vm, prefs, requireNotNull(it.arguments?.read { getLong("id") }), onOpenVocab = { nav.navigate("words") }, back = { nav.popBackStack() })
                     }
-                    composable("reader/{id}?find={find}", arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("find") { type = NavType.StringType; defaultValue = "" })) {
-                        ReaderScreen(vm, prefs, requireNotNull(it.arguments?.read { getLong("id") }), onOpenVocab = { nav.navigate("words") }, initialQuery = it.arguments?.read { getString("find") }.orEmpty()) { nav.popBackStack() }
+                    composable("reader/{id}?find={find}", arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("find") { type = NavType.StringType; defaultValue = "" })) { entry ->
+                        val id = requireNotNull(entry.arguments?.read { getLong("id") })
+                        val document by remember(id) { container.texts.observeById(id) }.collectAsState(null)
+                        val lesson by produceState<DialoguePreviewLesson?>(null, document?.externalKey) {
+                            val key = document?.externalKey?.takeIf { it.startsWith("learning:dialogue:") }
+                            value = if (key == null) null else runCatching {
+                                DialoguePreviewBundle.fromJson(Res.readBytes("files/learning/previews/dialogues.json").decodeToString())
+                                    .lessons.firstOrNull { "learning:dialogue:${it.id}" == key }
+                            }.getOrNull()
+                        }
+                        ReaderScreen(vm, prefs, id, onOpenVocab = { nav.navigate("words") }, initialQuery = entry.arguments?.read { getString("find") }.orEmpty(), back = { nav.popBackStack() }, speechBodyOverride = lesson?.let { lesson ->
+                            (lesson.turns.map { it.french } + lesson.vocabulary.map { it.french }).joinToString("\n\n")
+                        })
                     }
                 }
             }

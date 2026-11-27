@@ -8,4 +8,18 @@
     <string name="learn_catalog_empty">Le catalogue ne contient encore aucune ressource pour cette langue.</string>
     <string name="learn_no_matches">Aucune ressource ne correspond à votre recherche.</string>
     <string name="learn_official_source">Source officielle</string>
+    <string name="learn_dialogue_preview">Aperçu de leçons dialoguées</string>
+    <string name="learn_dialogue_download_audio">Télécharger l’audio complet de la leçon</string>
+    <string name="learn_dialogue_experimental">Aperçu expérimental · contenu non finalisé</string>
+    <string name="learn_dialogue_a1_preview">Niveau estimé A1 · expérimental</string>
+    <string name="learn_dialogue_error">Impossible de charger l’aperçu.</string>
+    <string name="learn_dialogue_empty">Aucun aperçu pour cette langue d’apprentissage.</string>
+    <string name="learn_dialogue_show_translation">Afficher les traductions persanes</string>
+    <string name="learn_dialogue_hide_translation">Masquer les traductions persanes</string>
+    <string name="learn_dialogue_play_device">Lire avec la synthèse de l’appareil</string>
+    <string name="learn_dialogue_speech_error">La synthèse vocale de l’appareil a échoué.</string>
+    <string name="learn_dialogue_vocabulary">Vocabulaire</string>
+    <string name="learn_dialogue_check">Vérifier</string>
+    <string name="learn_dialogue_retry">Réessayer</string>
+    <string name="learn_dialogue_stop">Arrêter la lecture</string>
 </resources>

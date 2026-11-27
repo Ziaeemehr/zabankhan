@@ -8,4 +8,18 @@
     <string name="learn_catalog_empty">There are no catalog entries for this language yet.</string>
     <string name="learn_no_matches">No resources match your search.</string>
     <string name="learn_official_source">Official source</string>
+    <string name="learn_dialogue_preview">Dialogue lesson preview</string>
+    <string name="learn_dialogue_download_audio">Download full lesson audio</string>
+    <string name="learn_dialogue_experimental">Experimental lesson preview · content not finalized</string>
+    <string name="learn_dialogue_a1_preview">Estimated level A1 · experimental</string>
+    <string name="learn_dialogue_error">The lesson preview could not be loaded.</string>
+    <string name="learn_dialogue_empty">No dialogue previews are available for this learning language.</string>
+    <string name="learn_dialogue_show_translation">Show Persian translations</string>
+    <string name="learn_dialogue_hide_translation">Hide Persian translations</string>
+    <string name="learn_dialogue_play_device">Play with device speech</string>
+    <string name="learn_dialogue_speech_error">Device speech could not play this line.</string>
+    <string name="learn_dialogue_vocabulary">Vocabulary</string>
+    <string name="learn_dialogue_check">Check answer</string>
+    <string name="learn_dialogue_retry">Retry</string>
+    <string name="learn_dialogue_stop">Stop playback</string>
 </resources>

@@ -1,4 +1,6 @@
-# Resource discovery MVP
+# Resource discovery notes
+
+This file contains operational details for the resource discovery tool and draft catalog only. It is not a separate product plan or roadmap. The single source of truth for Learning scope, all three paths, phase order, status and acceptance gates is the [Learning Tab plan](LEARNING-TAB-PLAN.md).
 
 The initial implementation is an offline maintainer tool, not a runtime Telegram client.
 
@@ -22,10 +24,20 @@ python3 tools/learning/validate_catalog.py tools/learning/fixtures/resource-cata
 
 Use `--release` on a proposed public catalog. Every entry must be approved and carry an official HTTPS URL, dated rights evidence and owner approval for its current content hash. LLM-assisted descriptions also need passing blind, adversarial and pedagogical review records from three distinct reviewers. Compute the digest with `content_hash(entry)` from the validator. It hashes sorted, compact UTF-8 JSON of all entry fields except the status and review records.
 
-The fixtures contain draft candidates for illustrated children's and teen magazines. Rights, Persian descriptions and CEFR estimates still need review. The fixtures live under `tools/learning` and stay outside application resources.
+The fixtures contain draft candidates for illustrated children's and teen magazines. Rights, Persian descriptions and CEFR estimates still need review. The fixtures live under `tools/learning` and stay outside application resources. Three additional source records were checked on 2026-11-27:
+
+- [Je lis déjà !](https://www.fleuruspresse.com/titre/je-lis-deja): the Fleurus Presse page heading gives ages 6–10 and lists novels, comics and word games.
+- [Mille et une histoires](https://www.fleuruspresse.com/titre/mille-et-une-histoires): the main heading gives ages 3–8 and lists illustrated traditional tales, comics, art and an audio app. The page SEO says 3–5 and image alt text says 1–5; the main heading is preferred and the conflict is retained in the fixture.
+- [Science & Vie Découvertes](https://www.kiosquemag.com/titres/science-vie-decouvertes/offres): the official Reworld Media shop FAQ gives ages 7–10 and describes animals, space, the planet, the human body and comics. SEO says 7–12; the FAQ is preferred and the conflict is retained in the fixture.
+
+The draft CEFR estimates are A2–B1 for the two story series and B1–B2 for the science magazine. These are unvalidated editorial estimates, not publisher claims or age conversions; the texts were not inspected. All three entries are LLM-assisted drafts dated 2026-11-27 with `link_only` rights: online links only, with no offline or redistribution permission established. No downloads, approvals or reviews are recorded. Triple independent GPT-6 Luna Low reviews and owner approval remain pending. Telegram was used only for discovery; no private message data or files are included in the catalog.
 
 ## App entry point
 
 Open Learn from the center of the bottom navigation bar, then Learning resources. The browser reads bundled metadata for the active learning language, with search and a CEFR level filter. Illustrated children's and teen magazines appear first. The PDF action opens the existing Library import and reader flow.
 
 The bundled public catalog is empty pending review of the first entries. Release CI validates it. The draft catalog records publisher subscription listings for Pomme d’Api and Okapi and treats them as link-only candidates. Publisher age ranges are separate from the draft CEFR estimates. [Pomme d’Api](https://www.bayard-jeunesse.com/p/abonnement-pomme-d-api) · [Okapi](https://www.bayard-jeunesse.com/p/abonnement-okapi)
+
+## Dialogue lesson preview
+
+The opt-in three-dialogue French A1 preview and its non-production status are documented in the canonical [Learning Tab plan](LEARNING-TAB-PLAN.md#92-three-dialogue-a1-preview).

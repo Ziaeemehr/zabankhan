@@ -39,6 +39,7 @@ fun LearnScreen(
     openGrammar: (() -> Unit)?,
     openExams: (() -> Unit)?,
     openReview: () -> Unit,
+    openDialoguePreview: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
         EditorialTopAppBar(stringResource(Res.string.learn_title), back = back)
@@ -63,6 +64,11 @@ fun LearnScreen(
                     OutlinedButton(it, Modifier.fillMaxWidth()) {
                         Text(stringResource(Res.string.learn_exam_practice))
                     }
+                }
+            }
+            item {
+                OutlinedButton(openDialoguePreview, Modifier.fillMaxWidth()) {
+                    Text(stringResource(Res.string.learn_dialogue_preview))
                 }
             }
             item {

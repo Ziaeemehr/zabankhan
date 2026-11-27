@@ -44,6 +44,63 @@
       "officialUrl": "https://www.bayard-jeunesse.com/p/abonnement-okapi",
       "rightsEvidence": "Official subscription listing; the catalog entry links to the publisher.",
       "verifiedOn": "2026-11-25"
+    },
+    {
+      "id": "fr.magazine.je-lis-deja",
+      "language": "fr",
+      "type": "magazine",
+      "audience": "children",
+      "illustrated": true,
+      "series": "Je lis déjà !",
+      "levels": ["A2", "B1"],
+      "descriptions": {
+        "fa": "مجموعه‌ای برای کودکان ۶ تا ۱۰ سال با رمان، کمیک و بازی‌های واژگانی."
+      },
+      "provenance": "Fleurus Presse publisher page heading: ages 6–10; novels, comics and word games. CEFR levels are unvalidated editorial estimates, not publisher claims or age conversions; texts were not inspected.",
+      "rights": "link_only",
+      "generation": "llm",
+      "status": "draft",
+      "officialUrl": "https://www.fleuruspresse.com/titre/je-lis-deja",
+      "rightsEvidence": "Publisher page verified for source facts only; online link-only, with no offline or redistribution permission established.",
+      "verifiedOn": "2026-11-27"
+    },
+    {
+      "id": "fr.magazine.mille-et-une-histoires",
+      "language": "fr",
+      "type": "magazine",
+      "audience": "children",
+      "illustrated": true,
+      "series": "Mille et une histoires",
+      "levels": ["A2", "B1"],
+      "descriptions": {
+        "fa": "قصه‌های سنتیِ مصور، کمیک، هنر و محتوای صوتی در اپ؛ عنوان ناشر بازهٔ ۳ تا ۸ سال را ذکر می‌کند."
+      },
+      "provenance": "Fleurus Presse main page heading: ages 3–8; illustrated traditional tales, comics, art and audio app. Page SEO says 3–5 and image alt text says 1–5; conflict recorded, main heading preferred. CEFR levels are unvalidated editorial estimates, not publisher claims or age conversions; texts were not inspected.",
+      "rights": "link_only",
+      "generation": "llm",
+      "status": "draft",
+      "officialUrl": "https://www.fleuruspresse.com/titre/mille-et-une-histoires",
+      "rightsEvidence": "Publisher page verified for source facts only; online link-only, with no offline or redistribution permission established.",
+      "verifiedOn": "2026-11-27"
+    },
+    {
+      "id": "fr.magazine.science-vie-decouvertes",
+      "language": "fr",
+      "type": "magazine",
+      "audience": "children",
+      "illustrated": true,
+      "series": "Science & Vie Découvertes",
+      "levels": ["B1", "B2"],
+      "descriptions": {
+        "fa": "مجله‌ای دربارهٔ جانوران، فضا، سیاره و بدن انسان، همراه با کمیک؛ فروشگاه ناشر گروه سنی ۷ تا ۱۰ سال را ذکر می‌کند."
+      },
+      "provenance": "Official Reworld Media shop FAQ: ages 7–10; animals, space, planet, human body and comics. SEO says 7–12; conflict recorded, FAQ preferred. CEFR levels are unvalidated editorial estimates, not publisher claims or age conversions; texts were not inspected.",
+      "rights": "link_only",
+      "generation": "llm",
+      "status": "draft",
+      "officialUrl": "https://www.kiosquemag.com/titres/science-vie-decouvertes/offres",
+      "rightsEvidence": "Official shop verified for source facts only; online link-only, with no offline or redistribution permission established.",
+      "verifiedOn": "2026-11-27"
     }
   ]
 }
