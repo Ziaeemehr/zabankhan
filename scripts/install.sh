@@ -53,10 +53,17 @@ case $TARGET in
   android)
     # Release needs ~/.android/zabankhan-release.properties; without it the APK is unsigned and install fails.
     cd "$ROOT"
+    IP_FILE=~/.android/zabankhan-phone-ip
+    # USB phone attached: install over USB, and remember its current Wi-Fi IP + enable Wi-Fi adb for later.
+    if [[ -z ${ANDROID_SERIAL:-} ]] && USB_SERIAL=$(adb -d get-serialno 2>/dev/null); then
+      export ANDROID_SERIAL=$USB_SERIAL
+      IP=$(adb -s "$USB_SERIAL" shell ip -f inet addr show wlan0 2>/dev/null | awk '/inet /{sub(/\/.*/,"",$2); print $2}')
+      [[ -n $IP ]] && echo "$IP" > "$IP_FILE" && adb -s "$USB_SERIAL" tcpip 5555 >/dev/null 2>&1 && sleep 2
+    fi
     if [[ -z ${ANDROID_SERIAL:-} ]]; then
-      PHONE="${PHONE_IP:-192.168.1.71}:5555"
-      # USB attached: switch it to Wi-Fi mode (needed once after each phone reboot).
-      adb devices | grep -qv -e '^List' -e ':5555' -e '^$' && { adb -d tcpip 5555 || true; sleep 2; }
+      # Already connected over Wi-Fi? Use it.
+      PHONE=$(adb devices | awk '$1 ~ /:5555$/ && $2=="device"{print $1; exit}')
+      [[ -z $PHONE ]] && PHONE="${PHONE_IP:-$(cat "$IP_FILE" 2>/dev/null || echo 192.168.1.71)}:5555"
       if ! adb connect "$PHONE" | grep -q connected; then
         # A sandboxed adb server reports "No route to host"; a fresh server fixes it.
         adb kill-server; adb start-server
