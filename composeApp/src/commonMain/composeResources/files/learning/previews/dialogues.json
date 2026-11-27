@@ -1,5 +1,834 @@
-{"lessons":[
-{"id":"fr.a1.meeting","targetLanguage":"fr","titleFr":"Faire connaissance","objectiveFr":"Se présenter et demander le prénom de quelqu’un.","turns":[{"id":"m1","speaker":"Lina","french":"Bonjour ! Je m’appelle Lina. Et toi ?","persian":"سلام! من لینا هستم. تو چطور؟"},{"id":"m2","speaker":"Noé","french":"Salut, moi c’est Noé.","persian":"سلام، من نوئه هستم."},{"id":"m3","speaker":"Lina","french":"Tu habites à Paris ?","persian":"پاریس زندگی می‌کنی؟"},{"id":"m4","speaker":"Noé","french":"Non, j’habite à Lyon. Et toi ?","persian":"نه، لیون زندگی می‌کنم. تو چطور؟"},{"id":"m5","speaker":"Lina","french":"J’habite à Paris, près du parc.","persian":"پاریس، نزدیک پارک زندگی می‌کنم."},{"id":"m6","speaker":"Noé","french":"Enchanté, Lina !","persian":"از آشنایی با تو خوشوقتم، لینا!"}],"vocabulary":[{"french":"s’appeler","persian":"نام داشتن"},{"french":"habiter","persian":"زندگی کردن"},{"french":"près de","persian":"نزدیکِ"},{"french":"enchanté","persian":"خوشوقتم"}],"usageNoteFa":"در گفت‌وگوی دوستانه، «Et toi ?» برای برگرداندن همان پرسش به طرف مقابل به کار می‌رود.","questions":[{"id":"fr.a1.meeting.q1","exercise":{"id":"fr.a1.meeting.q1","revision":1,"level":"A1","targetLanguage":"fr","objective":{"fa":"درک محل زندگی نوئه"},"stimulus":"Non, j’habite à Lyon.","prompt":{"fa":"نوئه کجا زندگی می‌کند؟"},"options":{"lyon":"À Lyon","paris":"À Paris"},"acceptedOptionIds":["lyon"],"evidence":"j’habite à Lyon","feedback":{"fa":"درست است؛ نوئه می‌گوید که در لیون زندگی می‌کند."},"distractorFeedback":{"paris":"لینا در پاریس زندگی می‌کند؛ نوئه می‌گوید لیون."}}},{"id":"fr.a1.meeting.q2","exercise":{"id":"fr.a1.meeting.q2","revision":1,"level":"A1","targetLanguage":"fr","objective":{"fa":"درک محل زندگی لینا"},"stimulus":"J’habite à Paris, près du parc.","prompt":{"fa":"لینا نزدیک چه چیزی زندگی می‌کند؟"},"options":{"park":"Du parc","station":"De la gare"},"acceptedOptionIds":["park"],"evidence":"près du parc","feedback":{"fa":"درست است؛ لینا زندگی‌اش را نزدیک پارک توصیف می‌کند."},"distractorFeedback":{"station":"در گفت‌وگو ایستگاهی ذکر نشده؛ لینا می‌گوید نزدیک پارک."}}}],"generation":"llm","status":"draft"},
-{"id":"fr.a1.cafe","targetLanguage":"fr","titleFr":"Au café","objectiveFr":"Commander une boisson et comprendre le prix.","turns":[{"id":"c1","speaker":"Serveuse","french":"Bonjour, vous désirez ?","persian":"سلام، چه میل دارید؟"},{"id":"c2","speaker":"Amir","french":"Un café, s’il vous plaît.","persian":"یک قهوه لطفاً."},{"id":"c3","speaker":"Serveuse","french":"Un café. Et avec ça ?","persian":"یک قهوه. چیز دیگری هم میل دارید؟"},{"id":"c4","speaker":"Amir","french":"Une eau, merci.","persian":"یک آب، ممنون."},{"id":"c5","speaker":"Serveuse","french":"Voilà. Ça fait quatre euros.","persian":"بفرمایید. می‌شود چهار یورو."},{"id":"c6","speaker":"Amir","french":"Je paie par carte.","persian":"با کارت پرداخت می‌کنم."},{"id":"c7","speaker":"Serveuse","french":"Bien sûr. Merci et bonne journée !","persian":"حتماً. ممنون و روز خوبی داشته باشید!"}],"vocabulary":[{"french":"désirer","persian":"خواستن (مودبانه)"},{"french":"s’il vous plaît","persian":"لطفاً"},{"french":"avec ça","persian":"همراه آن"},{"french":"ça fait","persian":"می‌شود / قیمتش است"},{"french":"payer par carte","persian":"با کارت پرداخت کردن"}],"usageNoteFa":"در سفارش مودبانه، «Un café, s’il vous plaît» کافی است؛ فروشنده ممکن است «Et avec ça ?» بپرسد.","questions":[{"id":"fr.a1.cafe.q1","exercise":{"id":"fr.a1.cafe.q1","revision":1,"level":"A1","targetLanguage":"fr","objective":{"fa":"درک سفارش امیر"},"stimulus":"Un café, s’il vous plaît.","prompt":{"fa":"امیر چه چیزی سفارش می‌دهد؟"},"options":{"coffee":"Un café","tea":"Un thé"},"acceptedOptionIds":["coffee"],"evidence":"Un café","feedback":{"fa":"درست است؛ امیر یک قهوه سفارش می‌دهد."},"distractorFeedback":{"tea":"امیر چای نمی‌خواهد؛ او یک قهوه سفارش می‌دهد."}}},{"id":"fr.a1.cafe.q2","exercise":{"id":"fr.a1.cafe.q2","revision":1,"level":"A1","targetLanguage":"fr","objective":{"fa":"درک مبلغ سفارش"},"stimulus":"Ça fait quatre euros.","prompt":{"fa":"مبلغ سفارش چقدر است؟"},"options":{"four":"Quatre euros","five":"Cinq euros"},"acceptedOptionIds":["four"],"evidence":"quatre euros","feedback":{"fa":"درست است؛ مبلغ چهار یورو است."},"distractorFeedback":{"five":"فروشنده می‌گوید چهار یورو، نه پنج یورو."}}}],"generation":"llm","status":"draft"},
-{"id":"fr.a1.directions","targetLanguage":"fr","titleFr":"Dans la rue","objectiveFr":"Demander et comprendre un chemin simple.","turns":[{"id":"d1","speaker":"Sara","french":"Excusez-moi, où est la gare ?","persian":"ببخشید، ایستگاه قطار کجاست؟"},{"id":"d2","speaker":"Passant","french":"La gare est près de la banque.","persian":"ایستگاه نزدیک بانک است."},{"id":"d3","speaker":"Sara","french":"C’est loin d’ici ?","persian":"از اینجا دور است؟"},{"id":"d4","speaker":"Passant","french":"Non, c’est à cinq minutes à pied.","persian":"نه، پنج دقیقه پیاده راه است."},{"id":"d5","speaker":"Sara","french":"Je tourne à gauche ?","persian":"به چپ بپیچم؟"},{"id":"d6","speaker":"Passant","french":"Oui, puis allez tout droit.","persian":"بله، بعد مستقیم بروید."},{"id":"d7","speaker":"Sara","french":"Merci beaucoup !","persian":"خیلی ممنون!"}],"vocabulary":[{"french":"où est","persian":"کجاست"},{"french":"près de","persian":"نزدیکِ"},{"french":"à pied","persian":"پیاده"},{"french":"tourner à gauche","persian":"به چپ پیچیدن"},{"french":"tout droit","persian":"مستقیم"}],"usageNoteFa":"«Excusez-moi» راهی مودبانه برای شروع پرسیدن مسیر از فردی ناآشناست.","questions":[{"id":"fr.a1.directions.q1","exercise":{"id":"fr.a1.directions.q1","revision":1,"level":"A1","targetLanguage":"fr","objective":{"fa":"درک موقعیت ایستگاه"},"stimulus":"La gare est près de la banque.","prompt":{"fa":"ایستگاه نزدیک کجاست؟"},"options":{"bank":"La banque","park":"Le parc"},"acceptedOptionIds":["bank"],"evidence":"près de la banque","feedback":{"fa":"درست است؛ ایستگاه نزدیک بانک است."},"distractorFeedback":{"park":"پارک در پاسخ ذکر نشده؛ ایستگاه نزدیک بانک است."}}},{"id":"fr.a1.directions.q2","exercise":{"id":"fr.a1.directions.q2","revision":1,"level":"A1","targetLanguage":"fr","objective":{"fa":"درک زمان پیاده‌روی"},"stimulus":"Non, c’est à cinq minutes à pied.","prompt":{"fa":"پیاده تا ایستگاه چند دقیقه است؟"},"options":{"five":"Cinq minutes","ten":"Dix minutes"},"acceptedOptionIds":["five"],"evidence":"cinq minutes à pied","feedback":{"fa":"درست است؛ پاسخ می‌گوید پنج دقیقه پیاده."},"distractorFeedback":{"ten":"پاسخ می‌گوید پنج دقیقه پیاده، نه ده دقیقه."}}}],"generation":"llm","status":"draft"}
-]}
+{
+  "lessons": [
+    {
+      "id": "fr.a1.meeting",
+      "targetLanguage": "fr",
+      "titleFr": "Faire connaissance",
+      "objectiveFr": "Se présenter et demander le prénom de quelqu’un.",
+      "turns": [
+        {
+          "id": "m1",
+          "speaker": "Lina",
+          "french": "Bonjour ! Je m’appelle Lina. Et toi ?",
+          "persian": "سلام! من لینا هستم. تو چطور؟"
+        },
+        {
+          "id": "m2",
+          "speaker": "Noé",
+          "french": "Salut, moi c’est Noé.",
+          "persian": "سلام، من نوئه هستم."
+        },
+        {
+          "id": "m3",
+          "speaker": "Lina",
+          "french": "Tu habites à Paris ?",
+          "persian": "پاریس زندگی می‌کنی؟"
+        },
+        {
+          "id": "m4",
+          "speaker": "Noé",
+          "french": "Non, j’habite à Lyon. Et toi ?",
+          "persian": "نه، لیون زندگی می‌کنم. تو چطور؟"
+        },
+        {
+          "id": "m5",
+          "speaker": "Lina",
+          "french": "J’habite à Paris, près du parc.",
+          "persian": "پاریس، نزدیک پارک زندگی می‌کنم."
+        },
+        {
+          "id": "m6",
+          "speaker": "Noé",
+          "french": "Enchanté, Lina !",
+          "persian": "از آشنایی با تو خوشوقتم، لینا!"
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "s’appeler",
+          "persian": "نام داشتن"
+        },
+        {
+          "french": "habiter",
+          "persian": "زندگی کردن"
+        },
+        {
+          "french": "près de",
+          "persian": "نزدیکِ"
+        },
+        {
+          "french": "enchanté",
+          "persian": "خوشوقتم"
+        }
+      ],
+      "usageNoteFa": "در گفت‌وگوی دوستانه، «Et toi ?» برای برگرداندن همان پرسش به طرف مقابل به کار می‌رود.",
+      "questions": [
+        {
+          "id": "fr.a1.meeting.q1",
+          "exercise": {
+            "id": "fr.a1.meeting.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک محل زندگی نوئه"
+            },
+            "stimulus": "Non, j’habite à Lyon.",
+            "prompt": {
+              "fa": "نوئه کجا زندگی می‌کند؟"
+            },
+            "options": {
+              "lyon": "À Lyon",
+              "paris": "À Paris"
+            },
+            "acceptedOptionIds": [
+              "lyon"
+            ],
+            "evidence": "j’habite à Lyon",
+            "feedback": {
+              "fa": "درست است؛ نوئه می‌گوید که در لیون زندگی می‌کند."
+            },
+            "distractorFeedback": {
+              "paris": "لینا در پاریس زندگی می‌کند؛ نوئه می‌گوید لیون."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.meeting.q2",
+          "exercise": {
+            "id": "fr.a1.meeting.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک محل زندگی لینا"
+            },
+            "stimulus": "J’habite à Paris, près du parc.",
+            "prompt": {
+              "fa": "لینا نزدیک چه چیزی زندگی می‌کند؟"
+            },
+            "options": {
+              "park": "Du parc",
+              "station": "De la gare"
+            },
+            "acceptedOptionIds": [
+              "park"
+            ],
+            "evidence": "près du parc",
+            "feedback": {
+              "fa": "درست است؛ لینا زندگی‌اش را نزدیک پارک توصیف می‌کند."
+            },
+            "distractorFeedback": {
+              "station": "در گفت‌وگو ایستگاهی ذکر نشده؛ لینا می‌گوید نزدیک پارک."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft"
+    },
+    {
+      "id": "fr.a1.cafe",
+      "targetLanguage": "fr",
+      "titleFr": "Au café",
+      "objectiveFr": "Commander une boisson et comprendre le prix.",
+      "turns": [
+        {
+          "id": "c1",
+          "speaker": "Serveuse",
+          "french": "Bonjour, vous désirez ?",
+          "persian": "سلام، چه میل دارید؟"
+        },
+        {
+          "id": "c2",
+          "speaker": "Amir",
+          "french": "Un café, s’il vous plaît.",
+          "persian": "یک قهوه لطفاً."
+        },
+        {
+          "id": "c3",
+          "speaker": "Serveuse",
+          "french": "Un café. Et avec ça ?",
+          "persian": "یک قهوه. چیز دیگری هم میل دارید؟"
+        },
+        {
+          "id": "c4",
+          "speaker": "Amir",
+          "french": "Une eau, merci.",
+          "persian": "یک آب، ممنون."
+        },
+        {
+          "id": "c5",
+          "speaker": "Serveuse",
+          "french": "Voilà. Ça fait quatre euros.",
+          "persian": "بفرمایید. می‌شود چهار یورو."
+        },
+        {
+          "id": "c6",
+          "speaker": "Amir",
+          "french": "Je paie par carte.",
+          "persian": "با کارت پرداخت می‌کنم."
+        },
+        {
+          "id": "c7",
+          "speaker": "Serveuse",
+          "french": "Bien sûr. Merci et bonne journée !",
+          "persian": "حتماً. ممنون و روز خوبی داشته باشید!"
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "désirer",
+          "persian": "خواستن (مودبانه)"
+        },
+        {
+          "french": "s’il vous plaît",
+          "persian": "لطفاً"
+        },
+        {
+          "french": "avec ça",
+          "persian": "همراه آن"
+        },
+        {
+          "french": "ça fait",
+          "persian": "می‌شود / قیمتش است"
+        },
+        {
+          "french": "payer par carte",
+          "persian": "با کارت پرداخت کردن"
+        }
+      ],
+      "usageNoteFa": "در سفارش مودبانه، «Un café, s’il vous plaît» کافی است؛ فروشنده ممکن است «Et avec ça ?» بپرسد.",
+      "questions": [
+        {
+          "id": "fr.a1.cafe.q1",
+          "exercise": {
+            "id": "fr.a1.cafe.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک سفارش امیر"
+            },
+            "stimulus": "Un café, s’il vous plaît.",
+            "prompt": {
+              "fa": "امیر چه چیزی سفارش می‌دهد؟"
+            },
+            "options": {
+              "coffee": "Un café",
+              "tea": "Un thé"
+            },
+            "acceptedOptionIds": [
+              "coffee"
+            ],
+            "evidence": "Un café",
+            "feedback": {
+              "fa": "درست است؛ امیر یک قهوه سفارش می‌دهد."
+            },
+            "distractorFeedback": {
+              "tea": "امیر چای نمی‌خواهد؛ او یک قهوه سفارش می‌دهد."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.cafe.q2",
+          "exercise": {
+            "id": "fr.a1.cafe.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک مبلغ سفارش"
+            },
+            "stimulus": "Ça fait quatre euros.",
+            "prompt": {
+              "fa": "مبلغ سفارش چقدر است؟"
+            },
+            "options": {
+              "four": "Quatre euros",
+              "five": "Cinq euros"
+            },
+            "acceptedOptionIds": [
+              "four"
+            ],
+            "evidence": "quatre euros",
+            "feedback": {
+              "fa": "درست است؛ مبلغ چهار یورو است."
+            },
+            "distractorFeedback": {
+              "five": "فروشنده می‌گوید چهار یورو، نه پنج یورو."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft"
+    },
+    {
+      "id": "fr.a1.directions",
+      "targetLanguage": "fr",
+      "titleFr": "Dans la rue",
+      "objectiveFr": "Demander et comprendre un chemin simple.",
+      "turns": [
+        {
+          "id": "d1",
+          "speaker": "Sara",
+          "french": "Excusez-moi, où est la gare ?",
+          "persian": "ببخشید، ایستگاه قطار کجاست؟"
+        },
+        {
+          "id": "d2",
+          "speaker": "Passant",
+          "french": "La gare est près de la banque.",
+          "persian": "ایستگاه نزدیک بانک است."
+        },
+        {
+          "id": "d3",
+          "speaker": "Sara",
+          "french": "C’est loin d’ici ?",
+          "persian": "از اینجا دور است؟"
+        },
+        {
+          "id": "d4",
+          "speaker": "Passant",
+          "french": "Non, c’est à cinq minutes à pied.",
+          "persian": "نه، پنج دقیقه پیاده راه است."
+        },
+        {
+          "id": "d5",
+          "speaker": "Sara",
+          "french": "Je tourne à gauche ?",
+          "persian": "به چپ بپیچم؟"
+        },
+        {
+          "id": "d6",
+          "speaker": "Passant",
+          "french": "Oui, puis allez tout droit.",
+          "persian": "بله، بعد مستقیم بروید."
+        },
+        {
+          "id": "d7",
+          "speaker": "Sara",
+          "french": "Merci beaucoup !",
+          "persian": "خیلی ممنون!"
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "où est",
+          "persian": "کجاست"
+        },
+        {
+          "french": "près de",
+          "persian": "نزدیکِ"
+        },
+        {
+          "french": "à pied",
+          "persian": "پیاده"
+        },
+        {
+          "french": "tourner à gauche",
+          "persian": "به چپ پیچیدن"
+        },
+        {
+          "french": "tout droit",
+          "persian": "مستقیم"
+        }
+      ],
+      "usageNoteFa": "«Excusez-moi» راهی مودبانه برای شروع پرسیدن مسیر از فردی ناآشناست.",
+      "questions": [
+        {
+          "id": "fr.a1.directions.q1",
+          "exercise": {
+            "id": "fr.a1.directions.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک موقعیت ایستگاه"
+            },
+            "stimulus": "La gare est près de la banque.",
+            "prompt": {
+              "fa": "ایستگاه نزدیک کجاست؟"
+            },
+            "options": {
+              "bank": "La banque",
+              "park": "Le parc"
+            },
+            "acceptedOptionIds": [
+              "bank"
+            ],
+            "evidence": "près de la banque",
+            "feedback": {
+              "fa": "درست است؛ ایستگاه نزدیک بانک است."
+            },
+            "distractorFeedback": {
+              "park": "پارک در پاسخ ذکر نشده؛ ایستگاه نزدیک بانک است."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.directions.q2",
+          "exercise": {
+            "id": "fr.a1.directions.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک زمان پیاده‌روی"
+            },
+            "stimulus": "Non, c’est à cinq minutes à pied.",
+            "prompt": {
+              "fa": "پیاده تا ایستگاه چند دقیقه است؟"
+            },
+            "options": {
+              "five": "Cinq minutes",
+              "ten": "Dix minutes"
+            },
+            "acceptedOptionIds": [
+              "five"
+            ],
+            "evidence": "cinq minutes à pied",
+            "feedback": {
+              "fa": "درست است؛ پاسخ می‌گوید پنج دقیقه پیاده."
+            },
+            "distractorFeedback": {
+              "ten": "پاسخ می‌گوید پنج دقیقه پیاده، نه ده دقیقه."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft"
+    },
+    {
+      "id": "fr.a1.market",
+      "targetLanguage": "fr",
+      "titleFr": "Au marché",
+      "objectiveFr": "Acheter des fruits et demander le prix au marché.",
+      "turns": [
+        {
+          "id": "ma1",
+          "speaker": "Nora",
+          "french": "Bonjour, je voudrais des pommes, s’il vous plaît.",
+          "persian": "سلام، لطفاً چند سیب می‌خواهم."
+        },
+        {
+          "id": "ma2",
+          "speaker": "Marchand",
+          "french": "Bien sûr. Combien de pommes ?",
+          "persian": "حتماً. چند تا سیب؟"
+        },
+        {
+          "id": "ma3",
+          "speaker": "Nora",
+          "french": "Un kilo, s’il vous plaît.",
+          "persian": "لطفاً یک کیلو."
+        },
+        {
+          "id": "ma4",
+          "speaker": "Marchand",
+          "french": "Vous voulez aussi des poires ?",
+          "persian": "گلابی هم می‌خواهید؟"
+        },
+        {
+          "id": "ma5",
+          "speaker": "Nora",
+          "french": "Oui, deux poires. Combien ça coûte ?",
+          "persian": "بله، دو تا گلابی. قیمتش چقدر می‌شود؟"
+        },
+        {
+          "id": "ma6",
+          "speaker": "Marchand",
+          "french": "Ça fait cinq euros en tout.",
+          "persian": "روی هم پنج یورو می‌شود."
+        },
+        {
+          "id": "ma7",
+          "speaker": "Nora",
+          "french": "Voilà cinq euros. Merci !",
+          "persian": "بفرمایید، پنج یورو. ممنون!"
+        },
+        {
+          "id": "ma8",
+          "speaker": "Marchand",
+          "french": "Merci, bonne journée !",
+          "persian": "ممنون، روز خوبی داشته باشید!"
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "je voudrais",
+          "persian": "می‌خواهم (مودبانه)"
+        },
+        {
+          "french": "un kilo",
+          "persian": "یک کیلو"
+        },
+        {
+          "french": "une poire",
+          "persian": "یک گلابی"
+        },
+        {
+          "french": "combien ça coûte ?",
+          "persian": "قیمتش چقدر است؟"
+        },
+        {
+          "french": "en tout",
+          "persian": "روی هم"
+        }
+      ],
+      "usageNoteFa": "برای درخواست مودبانه در بازار می‌توان گفت «Je voudrais…». عبارت «en tout» مبلغ کل را بیان می‌کند.",
+      "questions": [
+        {
+          "id": "fr.a1.market.q1",
+          "exercise": {
+            "id": "fr.a1.market.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک مقدار سیب درخواستی"
+            },
+            "stimulus": "Un kilo, s’il vous plaît.",
+            "prompt": {
+              "fa": "نورا چه مقدار سیب می‌خواهد؟"
+            },
+            "options": {
+              "one_kilo": "Un kilo",
+              "two_kilos": "Deux kilos"
+            },
+            "acceptedOptionIds": [
+              "one_kilo"
+            ],
+            "evidence": "Un kilo",
+            "feedback": {
+              "fa": "درست است؛ نورا یک کیلو سیب می‌خواهد."
+            },
+            "distractorFeedback": {
+              "two_kilos": "در گفت‌وگو نورا یک کیلو می‌خواهد، نه دو کیلو."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.market.q2",
+          "exercise": {
+            "id": "fr.a1.market.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک مبلغ کل خرید"
+            },
+            "stimulus": "Ça fait cinq euros en tout.",
+            "prompt": {
+              "fa": "مبلغ کل خرید چقدر است؟"
+            },
+            "options": {
+              "five": "Cinq euros",
+              "six": "Six euros"
+            },
+            "acceptedOptionIds": [
+              "five"
+            ],
+            "evidence": "cinq euros en tout",
+            "feedback": {
+              "fa": "درست است؛ مبلغ کل پنج یورو است."
+            },
+            "distractorFeedback": {
+              "six": "فروشنده می‌گوید پنج یورو روی هم، نه شش یورو."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft"
+    },
+    {
+      "id": "fr.a1.train_station",
+      "targetLanguage": "fr",
+      "titleFr": "À la gare",
+      "objectiveFr": "Acheter un billet et trouver la voie de son train.",
+      "turns": [
+        {
+          "id": "ts1",
+          "speaker": "Hugo",
+          "french": "Bonjour, je voudrais un billet pour Nantes.",
+          "persian": "سلام، یک بلیت برای نانت می‌خواهم."
+        },
+        {
+          "id": "ts2",
+          "speaker": "Employée",
+          "french": "Aller simple ou aller-retour ?",
+          "persian": "یک‌طرفه یا رفت‌وبرگشت؟"
+        },
+        {
+          "id": "ts3",
+          "speaker": "Hugo",
+          "french": "Un aller simple, s’il vous plaît.",
+          "persian": "لطفاً یک بلیت یک‌طرفه."
+        },
+        {
+          "id": "ts4",
+          "speaker": "Employée",
+          "french": "Le train part à dix heures.",
+          "persian": "قطار ساعت ده حرکت می‌کند."
+        },
+        {
+          "id": "ts5",
+          "speaker": "Hugo",
+          "french": "De quelle voie part le train ?",
+          "persian": "قطار از کدام سکو حرکت می‌کند؟"
+        },
+        {
+          "id": "ts6",
+          "speaker": "Employée",
+          "french": "Il part de la voie trois.",
+          "persian": "از سکوی سه حرکت می‌کند."
+        },
+        {
+          "id": "ts7",
+          "speaker": "Hugo",
+          "french": "Merci. Où est la voie trois ?",
+          "persian": "ممنون. سکوی سه کجاست؟"
+        },
+        {
+          "id": "ts8",
+          "speaker": "Employée",
+          "french": "À gauche, au bout du couloir.",
+          "persian": "سمت چپ، انتهای راهرو."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "un billet",
+          "persian": "یک بلیت"
+        },
+        {
+          "french": "aller simple",
+          "persian": "یک‌طرفه"
+        },
+        {
+          "french": "aller-retour",
+          "persian": "رفت‌وبرگشت"
+        },
+        {
+          "french": "partir",
+          "persian": "حرکت کردن"
+        },
+        {
+          "french": "une voie",
+          "persian": "سکو (قطار)"
+        }
+      ],
+      "usageNoteFa": "در ایستگاه، «aller simple» یعنی بلیت یک‌طرفه و «aller-retour» یعنی بلیت رفت‌وبرگشت.",
+      "questions": [
+        {
+          "id": "fr.a1.train_station.q1",
+          "exercise": {
+            "id": "fr.a1.train_station.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک مقصد بلیت"
+            },
+            "stimulus": "Bonjour, je voudrais un billet pour Nantes.",
+            "prompt": {
+              "fa": "هوگو برای کجا بلیت می‌خواهد؟"
+            },
+            "options": {
+              "nantes": "Pour Nantes",
+              "rennes": "Pour Rennes"
+            },
+            "acceptedOptionIds": [
+              "nantes"
+            ],
+            "evidence": "un billet pour Nantes",
+            "feedback": {
+              "fa": "درست است؛ مقصد هوگو نانت است."
+            },
+            "distractorFeedback": {
+              "rennes": "هوگو بلیت نانت می‌خواهد؛ رن در گفت‌وگو نیامده است."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.train_station.q2",
+          "exercise": {
+            "id": "fr.a1.train_station.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک شماره سکو"
+            },
+            "stimulus": "Il part de la voie trois.",
+            "prompt": {
+              "fa": "قطار از کدام سکو حرکت می‌کند؟"
+            },
+            "options": {
+              "three": "La voie trois",
+              "two": "La voie deux"
+            },
+            "acceptedOptionIds": [
+              "three"
+            ],
+            "evidence": "voie trois",
+            "feedback": {
+              "fa": "درست است؛ قطار از سکوی سه حرکت می‌کند."
+            },
+            "distractorFeedback": {
+              "two": "کارمند می‌گوید سکوی سه، نه سکوی دو."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft"
+    },
+    {
+      "id": "fr.a1.family",
+      "targetLanguage": "fr",
+      "titleFr": "Ma famille",
+      "objectiveFr": "Présenter sa famille et parler de ses frères et sœurs.",
+      "turns": [
+        {
+          "id": "fa1",
+          "speaker": "Mina",
+          "french": "Tu as des frères et sœurs ?",
+          "persian": "خواهر و برادر داری؟"
+        },
+        {
+          "id": "fa2",
+          "speaker": "Paul",
+          "french": "Oui, j’ai une sœur et un frère.",
+          "persian": "بله، یک خواهر و یک برادر دارم."
+        },
+        {
+          "id": "fa3",
+          "speaker": "Mina",
+          "french": "Comment s’appelle ta sœur ?",
+          "persian": "اسم خواهرت چیست؟"
+        },
+        {
+          "id": "fa4",
+          "speaker": "Paul",
+          "french": "Elle s’appelle Léa. Elle a dix ans.",
+          "persian": "اسمش لئا است. ده سال دارد."
+        },
+        {
+          "id": "fa5",
+          "speaker": "Mina",
+          "french": "Et ton frère ?",
+          "persian": "برادرت چطور؟"
+        },
+        {
+          "id": "fa6",
+          "speaker": "Paul",
+          "french": "Mon frère s’appelle Tom. Il est étudiant.",
+          "persian": "اسم برادرم تام است. او دانشجو است."
+        },
+        {
+          "id": "fa7",
+          "speaker": "Mina",
+          "french": "Vous habitez ensemble ?",
+          "persian": "با هم زندگی می‌کنید؟"
+        },
+        {
+          "id": "fa8",
+          "speaker": "Paul",
+          "french": "Oui, nous habitons avec nos parents.",
+          "persian": "بله، با پدر و مادرمان زندگی می‌کنیم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "un frère",
+          "persian": "یک برادر"
+        },
+        {
+          "french": "une sœur",
+          "persian": "یک خواهر"
+        },
+        {
+          "french": "s’appeler",
+          "persian": "نام داشتن"
+        },
+        {
+          "french": "étudiant",
+          "persian": "دانشجو"
+        },
+        {
+          "french": "les parents",
+          "persian": "پدر و مادر"
+        }
+      ],
+      "usageNoteFa": "برای گفتن «خواهر و برادر»، در فرانسوی از عبارت «frères et sœurs» استفاده می‌شود.",
+      "questions": [
+        {
+          "id": "fr.a1.family.q1",
+          "exercise": {
+            "id": "fr.a1.family.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک تعداد خواهر و برادرهای پل"
+            },
+            "stimulus": "Oui, j’ai une sœur et un frère.",
+            "prompt": {
+              "fa": "پل چند خواهر و برادر دارد؟"
+            },
+            "options": {
+              "two": "Une sœur et un frère",
+              "one": "Une sœur"
+            },
+            "acceptedOptionIds": [
+              "two"
+            ],
+            "evidence": "une sœur et un frère",
+            "feedback": {
+              "fa": "درست است؛ پل یک خواهر و یک برادر دارد."
+            },
+            "distractorFeedback": {
+              "one": "پل علاوه بر یک خواهر، یک برادر هم دارد."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.family.q2",
+          "exercise": {
+            "id": "fr.a1.family.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک محل زندگی پل و خانواده‌اش"
+            },
+            "stimulus": "Oui, nous habitons avec nos parents.",
+            "prompt": {
+              "fa": "پل با چه کسانی زندگی می‌کند؟"
+            },
+            "options": {
+              "parents": "Avec ses parents",
+              "friends": "Avec ses amis"
+            },
+            "acceptedOptionIds": [
+              "parents"
+            ],
+            "evidence": "avec nos parents",
+            "feedback": {
+              "fa": "درست است؛ پل با پدر و مادرش زندگی می‌کند."
+            },
+            "distractorFeedback": {
+              "friends": "پل می‌گوید با پدر و مادرش زندگی می‌کند، نه با دوستانش."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft"
+    }
+  ]
+}
