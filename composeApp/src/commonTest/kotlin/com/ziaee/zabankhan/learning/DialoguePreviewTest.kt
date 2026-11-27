@@ -49,12 +49,12 @@ class DialoguePreviewTest {
         val wrong = valid.exercise.options.keys.first { valid.exercise.evaluate(it)?.isCorrect == false }
         assertFalse(requireNotNull(valid.exercise.evaluate(wrong)).isCorrect)
         assertFailsWith<IllegalArgumentException> {
-            DialoguePreviewBundle.fromJson(raw.replaceFirst("\"acceptedOptionIds\":[\"", "\"acceptedOptionIds\":[\"missing_"))
+            DialoguePreviewBundle.fromJson(raw.replaceFirst(Regex("\"acceptedOptionIds\"\\s*:\\s*\\[\\s*\""), "\"acceptedOptionIds\":[\"missing_"))
         }
-        val evidence = Regex("\\\"evidence\\\":\\\"([^\\\"]+)\\\"").find(raw)?.groupValues?.get(1)
+        val evidence = Regex("\"evidence\"\\s*:\\s*\"([^\"]+)\"").find(raw)?.groupValues?.get(1)
         assertTrue(evidence != null)
         assertFailsWith<IllegalArgumentException> {
-            DialoguePreviewBundle.fromJson(raw.replace("\"evidence\":\"${evidence!!}\"", "\"evidence\":\"not present in dialogue\""))
+            DialoguePreviewBundle.fromJson(raw.replaceFirst(Regex("\"evidence\"\\s*:\\s*\"${Regex.escape(evidence!!)}\""), "\"evidence\":\"not present in dialogue\""))
         }
     }
 }
