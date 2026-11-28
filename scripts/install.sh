@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Build and install zabankhan on a device.
-# Usage: scripts/install.sh <android|ipad|mac> <debug|release> [play|bazaar]
+# Usage: scripts/install.sh <android|ipad|mac> <debug|release> [play]
 #   android: flavor defaults to play. Pick the phone with ANDROID_SERIAL if several are connected.
 #   ipad:    DEVICE_ID overrides the iPad id.
 #   mac:     runs the iPad app on this Apple Silicon Mac (Designed for iPad), installed in ~/Applications.
@@ -10,7 +10,7 @@ set -euo pipefail
 
 usage() {
   cat >&2 <<'HELP'
-Usage: scripts/install.sh <android|ipad|mac> <debug|release> [play|bazaar]
+Usage: scripts/install.sh <android|ipad|mac> <debug|release> [play]
 
 Targets:
   android   Install on the connected Android phone (adb).
@@ -23,7 +23,6 @@ Builds:
 
 Android flavors (ignored for ipad and mac):
   play      Default. Uses Google Play services (Google Drive backup).
-  bazaar    No Google services at all, for Cafe Bazaar / Myket.
             Same package name as play: installing one replaces the other.
 
 Environment:
@@ -34,7 +33,6 @@ Environment:
 
 Examples:
   scripts/install.sh android debug
-  scripts/install.sh android release bazaar
   scripts/install.sh ipad release
   scripts/install.sh mac debug
 HELP
@@ -44,7 +42,7 @@ HELP
 [[ $# -ge 2 ]] || usage
 TARGET=$1 BUILD=$2 FLAVOR=${3:-play}
 [[ $BUILD == debug || $BUILD == release ]] || usage
-[[ $FLAVOR == play || $FLAVOR == bazaar ]] || usage
+[[ $FLAVOR == play ]] || usage
 
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

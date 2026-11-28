@@ -52,7 +52,7 @@ kotlin {
             implementation(libs.kotlinx.datetime)
         }
         androidMain.dependencies {
-            // Apache-2.0 Vosk native runtime, shared by Play/Bazaar; language models download separately (~40 MB).
+            // Apache-2.0 Vosk native runtime, shared; language models download separately (~40 MB).
             implementation("com.alphacephei:vosk-android:0.3.47")
             implementation("androidx.work:work-runtime-ktx:2.10.1")
             implementation(libs.media3.exoplayer)
@@ -118,9 +118,8 @@ android {
     }
     flavorDimensions += "store"
     productFlavors {
-        // play: may use Google Play services (Drive backup). bazaar: no GMS (Cafe Bazaar / Myket).
+        // play: may use Google Play services (Drive backup).
         create("play") { dimension = "store" }
-        create("bazaar") { dimension = "store" }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -139,7 +138,7 @@ room {
 
 dependencies {
     listOf("kspAndroid", "kspIosArm64", "kspIosSimulatorArm64").forEach { add(it, libs.room.compiler) }
-    // Google sign-in for Drive backup ships only in the Play flavour; bazaar stays free of it (src/androidPlay vs src/androidBazaar).
+    // Google sign-in for Drive backup ships only in the Play flavour.
     add("playImplementation", "com.google.android.gms:play-services-auth:21.4.0")
 }
 
