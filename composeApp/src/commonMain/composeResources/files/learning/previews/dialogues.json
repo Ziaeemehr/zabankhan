@@ -30,6 +30,13 @@
       "titleFr": "Ma journée",
       "titleFa": "روز من",
       "order": 4
+    },
+    {
+      "id": "fr.a1.u5",
+      "level": "A1",
+      "titleFr": "Chez moi",
+      "titleFa": "خانهٔ من",
+      "order": 5
     }
   ],
   "lessons": [
@@ -153,6 +160,52 @@
             },
             "distractorFeedback": {
               "station": "در گفت‌وگو ایستگاهی ذکر نشده؛ لینا می‌گوید نزدیک پارک."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.meeting.q3",
+          "exercise": {
+            "id": "fr.a1.meeting.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ درست"
+            },
+            "stimulus": "Non, j’habite à ___.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "lyon": "Lyon",
+              "paris": "Paris"
+            },
+            "acceptedOptionIds": [
+              "lyon"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ نوئه می‌گوید در لیون زندگی می‌کند."
+            },
+            "distractorFeedback": {
+              "paris": "نوئه در پاریس زندگی نمی‌کند؛ او در لیون زندگی می‌کند."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.meeting.q4",
+          "reorder": {
+            "id": "fr.a1.meeting.q4",
+            "sentence": "Non, j’habite à Lyon.",
+            "tokens": [
+              "Lyon.",
+              "à",
+              "j’habite",
+              "Non,"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
             }
           }
         }
@@ -297,6 +350,52 @@
               "five": "فروشنده می‌گوید چهار یورو، نه پنج یورو."
             }
           }
+        },
+        {
+          "id": "fr.a1.cafe.q3",
+          "exercise": {
+            "id": "fr.a1.cafe.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ درست"
+            },
+            "stimulus": "Un café, s’il vous ___.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "plaît": "plaît",
+              "merci": "merci"
+            },
+            "acceptedOptionIds": [
+              "plaît"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ عبارت مؤدبانه «s’il vous plaît» است."
+            },
+            "distractorFeedback": {
+              "merci": "در اینجا «merci» جای عبارت درخواست را نمی‌گیرد."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.cafe.q4",
+          "reorder": {
+            "id": "fr.a1.cafe.q4",
+            "sentence": "Je paie par carte.",
+            "tokens": [
+              "carte.",
+              "Je",
+              "par",
+              "paie"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
+            }
+          }
         }
       ],
       "generation": "llm",
@@ -437,6 +536,55 @@
             },
             "distractorFeedback": {
               "ten": "پاسخ می‌گوید پنج دقیقه پیاده، نه ده دقیقه."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.directions.q3",
+          "exercise": {
+            "id": "fr.a1.directions.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ درست"
+            },
+            "stimulus": "La gare est près de la ___.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "banque": "banque",
+              "gare": "gare"
+            },
+            "acceptedOptionIds": [
+              "banque"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ ایستگاه نزدیک بانک است."
+            },
+            "distractorFeedback": {
+              "gare": "ایستگاه نزدیک بانک است، نه خود ایستگاه."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.directions.q4",
+          "reorder": {
+            "id": "fr.a1.directions.q4",
+            "sentence": "La gare est près de la banque.",
+            "tokens": [
+              "banque.",
+              "près",
+              "La",
+              "de",
+              "gare",
+              "la",
+              "est"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
             }
           }
         }
@@ -587,6 +735,53 @@
               "six": "فروشنده می‌گوید پنج یورو روی هم، نه شش یورو."
             }
           }
+        },
+        {
+          "id": "fr.a1.market.q3",
+          "exercise": {
+            "id": "fr.a1.market.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ درست"
+            },
+            "stimulus": "Un ___, s’il vous plaît.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "kilo": "kilo",
+              "euro": "euro"
+            },
+            "acceptedOptionIds": [
+              "kilo"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ نورا یک کیلو می‌خواهد."
+            },
+            "distractorFeedback": {
+              "euro": "در گفت‌وگو مقدار سیب یک کیلو است، نه یک یورو."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.market.q4",
+          "reorder": {
+            "id": "fr.a1.market.q4",
+            "sentence": "Un kilo, s’il vous plaît.",
+            "tokens": [
+              "plaît.",
+              "vous",
+              "Un",
+              "s’il",
+              "kilo,"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
+            }
+          }
         }
       ],
       "generation": "llm",
@@ -733,6 +928,54 @@
             },
             "distractorFeedback": {
               "two": "کارمند می‌گوید سکوی سه، نه سکوی دو."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.train_station.q3",
+          "exercise": {
+            "id": "fr.a1.train_station.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ درست"
+            },
+            "stimulus": "Le train part à dix ___.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "heures": "heures",
+              "minutes": "minutes"
+            },
+            "acceptedOptionIds": [
+              "heures"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ زمان حرکت ساعت ده است."
+            },
+            "distractorFeedback": {
+              "minutes": "در پاسخ زمان حرکت با ساعت گفته می‌شود، نه دقیقه."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.train_station.q4",
+          "reorder": {
+            "id": "fr.a1.train_station.q4",
+            "sentence": "Le train part à dix heures.",
+            "tokens": [
+              "heures.",
+              "à",
+              "train",
+              "Le",
+              "dix",
+              "part"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
             }
           }
         }
@@ -883,6 +1126,54 @@
               "friends": "پل می‌گوید با پدر و مادرش زندگی می‌کند، نه با دوستانش."
             }
           }
+        },
+        {
+          "id": "fr.a1.family.q3",
+          "exercise": {
+            "id": "fr.a1.family.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ درست"
+            },
+            "stimulus": "Elle a dix ___.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "ans": "ans",
+              "frères": "frères"
+            },
+            "acceptedOptionIds": [
+              "ans"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ لیا ده سال دارد."
+            },
+            "distractorFeedback": {
+              "frères": "گفت‌وگو سن لیا را می‌گوید، نه تعداد خواهر و برادر را."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.family.q4",
+          "reorder": {
+            "id": "fr.a1.family.q4",
+            "sentence": "Oui, nous habitons avec nos parents.",
+            "tokens": [
+              "parents.",
+              "Oui,",
+              "avec",
+              "habitons",
+              "nos",
+              "nous"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
+            }
+          }
         }
       ],
       "generation": "llm",
@@ -1029,6 +1320,53 @@
             },
             "distractorFeedback": {
               "six": "او ساعت پنج کارش را تمام می‌کند، نه ساعت شش."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.routine.q3",
+          "exercise": {
+            "id": "fr.a1.routine.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ درست"
+            },
+            "stimulus": "Je me lève à sept ___.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "heures": "heures",
+              "jours": "jours"
+            },
+            "acceptedOptionIds": [
+              "heures"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ آدم ساعت هفت بیدار می‌شود."
+            },
+            "distractorFeedback": {
+              "jours": "برای گفتن ساعت از «heures» استفاده شده است."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.routine.q4",
+          "reorder": {
+            "id": "fr.a1.routine.q4",
+            "sentence": "Je commence à neuf heures.",
+            "tokens": [
+              "heures.",
+              "neuf",
+              "Je",
+              "à",
+              "commence"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
             }
           }
         }
@@ -1178,6 +1516,51 @@
               "sport": "او می‌گوید به دیدن مادربزرگش می‌رود؛ ورزش در پاسخ نیامده است."
             }
           }
+        },
+        {
+          "id": "fr.a1.semaine.q3",
+          "exercise": {
+            "id": "fr.a1.semaine.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ درست"
+            },
+            "stimulus": "Nous sommes ___.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "mardi": "mardi",
+              "samedi": "samedi"
+            },
+            "acceptedOptionIds": [
+              "mardi"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ امروز سه‌شنبه است."
+            },
+            "distractorFeedback": {
+              "samedi": "شنبه در پرسش آمده؛ پاسخ می‌گوید سه‌شنبه است."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.semaine.q4",
+          "reorder": {
+            "id": "fr.a1.semaine.q4",
+            "sentence": "Nous sommes mardi.",
+            "tokens": [
+              "mardi.",
+              "Nous",
+              "sommes"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
+            }
+          }
         }
       ],
       "generation": "llm",
@@ -1322,6 +1705,60 @@
             },
             "distractorFeedback": {
               "yes": "پاول می‌گوید فردا باران نمی‌آید."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.meteo.q3",
+          "exercise": {
+            "id": "fr.a1.meteo.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ درست"
+            },
+            "stimulus": "Il fait ___ et il y a du soleil.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "beau": "beau",
+              "froid": "froid"
+            },
+            "acceptedOptionIds": [
+              "beau"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ هوا خوب و آفتابی است."
+            },
+            "distractorFeedback": {
+              "froid": "گفت‌وگو هوا را خوب توصیف می‌کند، نه سرد."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.meteo.q4",
+          "reorder": {
+            "id": "fr.a1.meteo.q4",
+            "sentence": "Non, demain il y a des nuages, mais il ne pleut pas.",
+            "tokens": [
+              "pleut",
+              "Non,",
+              "demain",
+              "pas.",
+              "il",
+              "y",
+              "a",
+              "des",
+              "nuages,",
+              "mais",
+              "il",
+              "ne"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
             }
           }
         }
@@ -1470,6 +1907,55 @@
               "cake": "نبیل می‌گوید ساندویچ می‌برند؛ کیک ذکر نشده است."
             }
           }
+        },
+        {
+          "id": "fr.a1.weekend.q3",
+          "exercise": {
+            "id": "fr.a1.weekend.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ درست"
+            },
+            "stimulus": "Samedi, je vais rester à la ___.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "maison": "maison",
+              "parc": "parc"
+            },
+            "acceptedOptionIds": [
+              "maison"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ نبیل شنبه در خانه می‌ماند."
+            },
+            "distractorFeedback": {
+              "parc": "رفتن به پارک مربوط به یکشنبه است، نه شنبه."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.weekend.q4",
+          "reorder": {
+            "id": "fr.a1.weekend.q4",
+            "sentence": "Nous allons au parc avec des amis.",
+            "tokens": [
+              "amis.",
+              "au",
+              "Nous",
+              "des",
+              "parc",
+              "allons",
+              "avec"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
+            }
+          }
         }
       ],
       "generation": "llm",
@@ -1478,6 +1964,742 @@
       "unitId": "fr.a1.u4",
       "order": 4,
       "grammarNoteId": "futur"
+    },
+    {
+      "id": "fr.a1.maison",
+      "targetLanguage": "fr",
+      "titleFr": "Ma maison",
+      "objectiveFr": "Décrire sa maison et dire où l’on habite.",
+      "turns": [
+        {
+          "id": "maison1",
+          "speaker": "Nina",
+          "french": "Tu habites où, Sami ?",
+          "persian": "کجا زندگی می‌کنی، سامی؟"
+        },
+        {
+          "id": "maison2",
+          "speaker": "Sami",
+          "french": "J’habite dans une petite maison.",
+          "persian": "در یک خانهٔ کوچک زندگی می‌کنم."
+        },
+        {
+          "id": "maison3",
+          "speaker": "Nina",
+          "french": "Elle est près du centre ?",
+          "persian": "نزدیک مرکز شهر است؟"
+        },
+        {
+          "id": "maison4",
+          "speaker": "Sami",
+          "french": "Oui, elle est près du centre-ville.",
+          "persian": "بله، نزدیک مرکز شهر است."
+        },
+        {
+          "id": "maison5",
+          "speaker": "Nina",
+          "french": "Le jardin est derrière la maison.",
+          "persian": "باغچه پشت خانه است."
+        },
+        {
+          "id": "maison6",
+          "speaker": "Sami",
+          "french": "Oui, le jardin est derrière la maison.",
+          "persian": "بله، باغچه پشت خانه است."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "une maison",
+          "persian": "خانه"
+        },
+        {
+          "french": "petit / petite",
+          "persian": "کوچک"
+        },
+        {
+          "french": "près de",
+          "persian": "نزدیکِ"
+        },
+        {
+          "french": "un jardin",
+          "persian": "باغچه"
+        },
+        {
+          "french": "derrière",
+          "persian": "پشتِ"
+        }
+      ],
+      "usageNoteFa": "برای گفتن محل زندگی از «habiter à» برای شهر و «habiter dans» برای نوع خانه استفاده می‌شود.",
+      "questions": [
+        {
+          "id": "fr.a1.maison.q1",
+          "exercise": {
+            "id": "fr.a1.maison.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک اطلاعات اصلی گفت‌وگو"
+            },
+            "stimulus": "J’habite dans une petite maison.",
+            "prompt": {
+              "fa": "سامی در چه نوع خانه‌ای زندگی می‌کند؟"
+            },
+            "options": {
+              "small": "در یک خانهٔ کوچک",
+              "flat": "در یک آپارتمان"
+            },
+            "acceptedOptionIds": [
+              "small"
+            ],
+            "evidence": "petite maison",
+            "feedback": {
+              "fa": "درست است؛ سامی در خانه‌ای کوچک زندگی می‌کند."
+            },
+            "distractorFeedback": {
+              "flat": "سامی می‌گوید در خانهٔ کوچک زندگی می‌کند."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.maison.q2",
+          "exercise": {
+            "id": "fr.a1.maison.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک جزئیات گفت‌وگو"
+            },
+            "stimulus": "Oui, elle est près du centre-ville.",
+            "prompt": {
+              "fa": "خانه نزدیک کجاست؟"
+            },
+            "options": {
+              "center": "مرکز شهر",
+              "gare": "ایستگاه"
+            },
+            "acceptedOptionIds": [
+              "center"
+            ],
+            "evidence": "près du centre-ville",
+            "feedback": {
+              "fa": "خانه نزدیک مرکز شهر است."
+            },
+            "distractorFeedback": {
+              "gare": "ایستگاه در گفت‌وگو ذکر نشده است."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.maison.q3",
+          "exercise": {
+            "id": "fr.a1.maison.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ مناسب"
+            },
+            "stimulus": "J’habite dans une petite ___.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "maison": "maison",
+              "appartement": "appartement"
+            },
+            "acceptedOptionIds": [
+              "maison"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ سامی در یک خانهٔ کوچک زندگی می‌کند."
+            },
+            "distractorFeedback": {
+              "appartement": "او از خانه می‌گوید، نه آپارتمان."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.maison.q4",
+          "reorder": {
+            "id": "fr.a1.maison.q4",
+            "sentence": "Le jardin est derrière la maison.",
+            "tokens": [
+              "maison.",
+              "derrière",
+              "Le",
+              "jardin",
+              "la",
+              "est"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1",
+      "unitId": "fr.a1.u5",
+      "order": 1,
+      "grammarNoteId": "prepositions-de-lieu"
+    },
+    {
+      "id": "fr.a1.pieces",
+      "targetLanguage": "fr",
+      "titleFr": "Les pièces",
+      "objectiveFr": "Nommer les pièces d’un logement et indiquer leur emplacement.",
+      "turns": [
+        {
+          "id": "pieces1",
+          "speaker": "Léo",
+          "french": "Où est la cuisine ?",
+          "persian": "آشپزخانه کجاست؟"
+        },
+        {
+          "id": "pieces2",
+          "speaker": "Mina",
+          "french": "La cuisine est à côté du salon.",
+          "persian": "آشپزخانه کنار اتاق نشیمن است."
+        },
+        {
+          "id": "pieces3",
+          "speaker": "Léo",
+          "french": "Et la chambre ?",
+          "persian": "اتاق خواب چطور؟"
+        },
+        {
+          "id": "pieces4",
+          "speaker": "Mina",
+          "french": "Elle est au premier étage.",
+          "persian": "در طبقهٔ اول قرار دارد."
+        },
+        {
+          "id": "pieces5",
+          "speaker": "Léo",
+          "french": "Il y a une salle de bains en haut ?",
+          "persian": "بالا حمام هست؟"
+        },
+        {
+          "id": "pieces6",
+          "speaker": "Mina",
+          "french": "Oui, elle est près de la chambre.",
+          "persian": "بله، نزدیک اتاق خواب است."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "une cuisine",
+          "persian": "آشپزخانه"
+        },
+        {
+          "french": "un salon",
+          "persian": "اتاق نشیمن"
+        },
+        {
+          "french": "une chambre",
+          "persian": "اتاق خواب"
+        },
+        {
+          "french": "une salle de bains",
+          "persian": "حمام"
+        },
+        {
+          "french": "à côté de",
+          "persian": "کنارِ"
+        }
+      ],
+      "usageNoteFa": "برای مکان یک اتاق، از «dans» برای داخل فضا و «à côté de» برای همسایگی استفاده می‌کنیم.",
+      "questions": [
+        {
+          "id": "fr.a1.pieces.q1",
+          "exercise": {
+            "id": "fr.a1.pieces.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک اطلاعات اصلی گفت‌وگو"
+            },
+            "stimulus": "La cuisine est à côté du salon.",
+            "prompt": {
+              "fa": "آشپزخانه کنار کجاست؟"
+            },
+            "options": {
+              "salon": "اتاق نشیمن",
+              "chambre": "اتاق خواب"
+            },
+            "acceptedOptionIds": [
+              "salon"
+            ],
+            "evidence": "à côté du salon",
+            "feedback": {
+              "fa": "درست است؛ آشپزخانه کنار اتاق نشیمن است."
+            },
+            "distractorFeedback": {
+              "chambre": "اتاق خواب در پاسخ به پرسش دیگری آمده است."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.pieces.q2",
+          "exercise": {
+            "id": "fr.a1.pieces.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک جزئیات گفت‌وگو"
+            },
+            "stimulus": "Elle est au premier étage.",
+            "prompt": {
+              "fa": "اتاق خواب در کدام طبقه است؟"
+            },
+            "options": {
+              "first": "طبقهٔ اول",
+              "ground": "طبقهٔ همکف"
+            },
+            "acceptedOptionIds": [
+              "first"
+            ],
+            "evidence": "premier étage",
+            "feedback": {
+              "fa": "اتاق خواب در طبقهٔ اول است."
+            },
+            "distractorFeedback": {
+              "ground": "پاسخ طبقهٔ اول را می‌گوید."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.pieces.q3",
+          "exercise": {
+            "id": "fr.a1.pieces.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ مناسب"
+            },
+            "stimulus": "La cuisine est à côté du ___.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "salon": "salon",
+              "jardin": "jardin"
+            },
+            "acceptedOptionIds": [
+              "salon"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ آشپزخانه کنار اتاق نشیمن است."
+            },
+            "distractorFeedback": {
+              "jardin": "باغچه در این جمله مکان آشپزخانه نیست."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.pieces.q4",
+          "reorder": {
+            "id": "fr.a1.pieces.q4",
+            "sentence": "Elle est au premier étage.",
+            "tokens": [
+              "étage.",
+              "premier",
+              "Elle",
+              "au",
+              "est"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1",
+      "unitId": "fr.a1.u5",
+      "order": 2,
+      "grammarNoteId": "prepositions-de-lieu"
+    },
+    {
+      "id": "fr.a1.meubles",
+      "targetLanguage": "fr",
+      "titleFr": "Les meubles",
+      "objectiveFr": "Nommer quelques meubles et indiquer leur place dans une pièce.",
+      "turns": [
+        {
+          "id": "meubles1",
+          "speaker": "Sara",
+          "french": "Qu’est-ce qu’il y a dans ta chambre ?",
+          "persian": "در اتاقت چه چیزهایی هست؟"
+        },
+        {
+          "id": "meubles2",
+          "speaker": "Yanis",
+          "french": "Il y a un lit et une armoire.",
+          "persian": "یک تخت و یک کمد هست."
+        },
+        {
+          "id": "meubles3",
+          "speaker": "Sara",
+          "french": "Où est la lampe ?",
+          "persian": "چراغ کجاست؟"
+        },
+        {
+          "id": "meubles4",
+          "speaker": "Yanis",
+          "french": "La lampe est sur la table.",
+          "persian": "چراغ روی میز است."
+        },
+        {
+          "id": "meubles5",
+          "speaker": "Sara",
+          "french": "Et le fauteuil ?",
+          "persian": "صندلی راحتی چطور؟"
+        },
+        {
+          "id": "meubles6",
+          "speaker": "Yanis",
+          "french": "Il est à côté de la fenêtre.",
+          "persian": "کنار پنجره است."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "un lit",
+          "persian": "تخت"
+        },
+        {
+          "french": "une armoire",
+          "persian": "کمد"
+        },
+        {
+          "french": "une lampe",
+          "persian": "چراغ"
+        },
+        {
+          "french": "une table",
+          "persian": "میز"
+        },
+        {
+          "french": "un fauteuil",
+          "persian": "صندلی راحتی"
+        },
+        {
+          "french": "une fenêtre",
+          "persian": "پنجره"
+        }
+      ],
+      "usageNoteFa": "برای جای اشیا می‌توان از «sur» به معنی روی و «à côté de» به معنی کنار استفاده کرد.",
+      "questions": [
+        {
+          "id": "fr.a1.meubles.q1",
+          "exercise": {
+            "id": "fr.a1.meubles.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک اطلاعات اصلی گفت‌وگو"
+            },
+            "stimulus": "La lampe est sur la table.",
+            "prompt": {
+              "fa": "چراغ کجاست؟"
+            },
+            "options": {
+              "table": "روی میز",
+              "fenetre": "کنار پنجره"
+            },
+            "acceptedOptionIds": [
+              "table"
+            ],
+            "evidence": "sur la table",
+            "feedback": {
+              "fa": "درست است؛ چراغ روی میز است."
+            },
+            "distractorFeedback": {
+              "fenetre": "کنار پنجره جای صندلی راحتی است."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.meubles.q2",
+          "exercise": {
+            "id": "fr.a1.meubles.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک جزئیات گفت‌وگو"
+            },
+            "stimulus": "La lampe est sur la table.",
+            "prompt": {
+              "fa": "چراغ کجاست؟"
+            },
+            "options": {
+              "table": "میز",
+              "lit": "تخت"
+            },
+            "acceptedOptionIds": [
+              "table"
+            ],
+            "evidence": "sur la table",
+            "feedback": {
+              "fa": "چراغ روی میز است."
+            },
+            "distractorFeedback": {
+              "lit": "تخت در گفت‌وگو جای چراغ نیست."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.meubles.q3",
+          "exercise": {
+            "id": "fr.a1.meubles.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ مناسب"
+            },
+            "stimulus": "La lampe est sur la ___.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "table": "table",
+              "chaise": "chaise"
+            },
+            "acceptedOptionIds": [
+              "table"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ چراغ روی میز است."
+            },
+            "distractorFeedback": {
+              "chaise": "چراغ روی میز قرار دارد، نه صندلی."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.meubles.q4",
+          "reorder": {
+            "id": "fr.a1.meubles.q4",
+            "sentence": "Il est à côté de la fenêtre.",
+            "tokens": [
+              "fenêtre.",
+              "la",
+              "à",
+              "Il",
+              "de",
+              "côté",
+              "est"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1",
+      "unitId": "fr.a1.u5",
+      "order": 3,
+      "grammarNoteId": "prepositions-de-lieu"
+    },
+    {
+      "id": "fr.a1.demenager",
+      "targetLanguage": "fr",
+      "titleFr": "Mon nouveau logement",
+      "objectiveFr": "Dire où l’on habite et décrire simplement son nouveau logement.",
+      "turns": [
+        {
+          "id": "demenager1",
+          "speaker": "Emma",
+          "french": "Tu as déménagé ?",
+          "persian": "اسباب‌کشی کردی؟"
+        },
+        {
+          "id": "demenager2",
+          "speaker": "Paul",
+          "french": "J’habite dans un appartement.",
+          "persian": "بله، در یک آپارتمان زندگی می‌کنم."
+        },
+        {
+          "id": "demenager3",
+          "speaker": "Emma",
+          "french": "Il est grand ?",
+          "persian": "بزرگ است؟"
+        },
+        {
+          "id": "demenager4",
+          "speaker": "Paul",
+          "french": "Non, mais il est très lumineux.",
+          "persian": "نه، اما خیلی پرنور است."
+        },
+        {
+          "id": "demenager5",
+          "speaker": "Emma",
+          "french": "Tu habites près de ton travail ?",
+          "persian": "نزدیک محل کارت زندگی می‌کنی؟"
+        },
+        {
+          "id": "demenager6",
+          "speaker": "Paul",
+          "french": "Oui, je vais au travail à pied.",
+          "persian": "بله، پیاده به محل کار می‌روم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "déménager",
+          "persian": "اسباب‌کشی کردن"
+        },
+        {
+          "french": "un appartement",
+          "persian": "آپارتمان"
+        },
+        {
+          "french": "grand / grande",
+          "persian": "بزرگ"
+        },
+        {
+          "french": "lumineux / lumineuse",
+          "persian": "پرنور"
+        },
+        {
+          "french": "à pied",
+          "persian": "پیاده"
+        }
+      ],
+      "usageNoteFa": "پس از «dans» برای معرفی نوع خانه از حرف تعریف نامعین «un» یا «une» استفاده می‌شود.",
+      "questions": [
+        {
+          "id": "fr.a1.demenager.q1",
+          "exercise": {
+            "id": "fr.a1.demenager.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک اطلاعات اصلی گفت‌وگو"
+            },
+            "stimulus": "Oui, je vais au travail à pied.",
+            "prompt": {
+              "fa": "پل چگونه به محل کار می‌رود؟"
+            },
+            "options": {
+              "walk": "پیاده",
+              "bus": "با اتوبوس"
+            },
+            "acceptedOptionIds": [
+              "walk"
+            ],
+            "evidence": "à pied",
+            "feedback": {
+              "fa": "درست است؛ پل پیاده به محل کار می‌رود."
+            },
+            "distractorFeedback": {
+              "bus": "در گفت‌وگو از اتوبوس نامی برده نشده است."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.demenager.q2",
+          "exercise": {
+            "id": "fr.a1.demenager.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک جزئیات گفت‌وگو"
+            },
+            "stimulus": "Non, mais il est très lumineux.",
+            "prompt": {
+              "fa": "آپارتمان چه ویژگی‌ای دارد؟"
+            },
+            "options": {
+              "bright": "خیلی پرنور",
+              "big": "بزرگ"
+            },
+            "acceptedOptionIds": [
+              "bright"
+            ],
+            "evidence": "très lumineux",
+            "feedback": {
+              "fa": "آپارتمان خیلی پرنور است."
+            },
+            "distractorFeedback": {
+              "big": "پل می‌گوید آپارتمان بزرگ نیست."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.demenager.q3",
+          "exercise": {
+            "id": "fr.a1.demenager.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ مناسب"
+            },
+            "stimulus": "J’habite dans un ___.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "appartement": "appartement",
+              "maison": "maison"
+            },
+            "acceptedOptionIds": [
+              "appartement"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ پل در یک آپارتمان زندگی می‌کند."
+            },
+            "distractorFeedback": {
+              "maison": "پل می‌گوید در آپارتمان زندگی می‌کند، نه در خانه."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.demenager.q4",
+          "reorder": {
+            "id": "fr.a1.demenager.q4",
+            "sentence": "Non, mais il est très lumineux.",
+            "tokens": [
+              "lumineux.",
+              "très",
+              "Non,",
+              "est",
+              "il",
+              "mais"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1",
+      "unitId": "fr.a1.u5",
+      "order": 4,
+      "grammarNoteId": "articles"
     }
   ]
 }

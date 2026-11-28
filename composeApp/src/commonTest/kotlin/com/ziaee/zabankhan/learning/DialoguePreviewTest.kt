@@ -27,12 +27,12 @@ class DialoguePreviewTest {
             assertEquals(lesson.turns.size, lesson.turns.map { it.id }.toSet().size)
             assertTrue(lesson.turns.all { it.speaker.isNotBlank() && it.french.isNotBlank() && it.persian.isNotBlank() })
             assertTrue(lesson.vocabulary.size in 4..6)
-            assertEquals(2, lesson.questions.size)
+            assertTrue(lesson.questions.size >= 2)
             assertTrue(lesson.usageNoteFa.isNotBlank())
             lesson.questions.forEach { question ->
-                val exercise = question.choice
+                val exercise = question.exercise ?: return@forEach
                 assertEquals(lesson.targetLanguage, exercise.targetLanguage)
-                assertTrue(lesson.turns.any { exercise.stimulus in it.french })
+                if (BLANK_MARK !in exercise.stimulus) assertTrue(lesson.turns.any { exercise.stimulus in it.french })
                 assertEquals(1, exercise.options.keys.count { exercise.evaluate(it)?.isCorrect == true })
                 assertTrue(exercise.options.keys.all { requireNotNull(exercise.evaluate(it)).feedback.isNotBlank() })
             }
@@ -93,12 +93,12 @@ class DialoguePreviewTest {
 
     @Test
     fun scoresSelectedAnswers() = kotlinx.coroutines.test.runTest {
-        val questions = bundle().lessons.first().questions
+        val questions = bundle().lessons.first().questions.filter { it.exercise != null }
         val right = questions.associate { q -> q.id to q.choice.options.keys.first { q.choice.evaluate(it)?.isCorrect == true } }
         val wrong = questions.associate { q -> q.id to q.choice.options.keys.first { q.choice.evaluate(it)?.isCorrect == false } }
-        assertEquals(2, scoreAnswers(questions, right))
+        assertEquals(questions.size, scoreAnswers(questions, right))
         assertEquals(0, scoreAnswers(questions, wrong))
-        assertEquals(1, scoreAnswers(questions, right - questions.last().id))
+        assertEquals(questions.size - 1, scoreAnswers(questions, right - questions.last().id))
     }
 
     @Test
@@ -159,7 +159,7 @@ class DialoguePreviewTest {
         val blank = blankQuestion(lesson)
         val reorder = reorderQuestion(lesson)
         val extended = lesson.copy(questions = lesson.questions + blank + reorder)
-        assertEquals(4, extended.questions.size)
+        assertEquals(lesson.questions.size + 2, extended.questions.size)
         val tokens = requireNotNull(reorder.reorder).tokens
         val right = tokens.indices.sortedBy { i -> -i }.joinToString(",")
         assertTrue(reorder.isCorrect(right))
