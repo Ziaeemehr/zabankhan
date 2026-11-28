@@ -184,7 +184,9 @@
       "status": "draft",
       "level": "A1",
       "cover": "cafe",
-      "grammarNoteId": "articles",
+      "grammarNoteIds": [
+        "articles"
+      ],
       "unitId": "fr.a1.u2",
       "order": 1
     },
@@ -379,7 +381,9 @@
       "status": "draft",
       "level": "A1",
       "cover": "market",
-      "grammarNoteId": "quantite",
+      "grammarNoteIds": [
+        "quantite"
+      ],
       "unitId": "fr.a1.u2",
       "order": 2
     }

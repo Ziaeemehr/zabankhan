@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.EditorialTopAppBar
 import com.ziaee.zabankhan.ui.reader.formatReaderNumber
@@ -24,13 +25,29 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Shown after the last block of an open lesson: two equal full-width actions, stacked. */
 @Composable
-internal fun LessonEndPanel(lesson: DialoguePreviewLesson, savedWords: Int, practice: () -> Unit, saveWords: () -> Unit) {
+internal fun LessonEndPanel(
+    lesson: DialoguePreviewLesson,
+    savedWords: Int,
+    practice: () -> Unit,
+    saveWords: () -> Unit,
+    openGrammarNote: ((String) -> Unit)?,
+) {
+    val notes = if (openGrammarNote == null) emptyList() else lesson.linkedGrammarNotes
+    val titles by produceState(emptyMap<String, String>(), lesson.targetLanguage) {
+        value = LanguageDataPacks.load(lesson.targetLanguage)?.grammar.orEmpty().associate { it.id to it.titleLearning }
+    }
     val total = lesson.vocabulary.size
     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HorizontalDivider(Modifier.padding(bottom = 8.dp))
         Button(practice, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_practice_questions)) }
         OutlinedButton(saveWords, Modifier.fillMaxWidth(), enabled = savedWords < total) {
             Text(stringResource(if (savedWords < total) Res.string.learn_add_lesson_words else Res.string.learn_words_all_added))
+        }
+        notes.forEach { noteId ->
+            OutlinedButton({ openGrammarNote?.invoke(noteId) }, Modifier.fillMaxWidth()) {
+                val title = titles[noteId]
+                Text(stringResource(Res.string.learn_related_grammar) + if (notes.size > 1 && title != null) ": $title" else "")
+            }
         }
         Text(
             stringResource(Res.string.learn_words_saved_count, formatReaderNumber(savedWords), formatReaderNumber(total)),

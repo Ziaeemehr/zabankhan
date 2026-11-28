@@ -59,7 +59,6 @@ internal fun DialoguePreviewScreen(
     documents: List<TextDocument>,
     back: () -> Unit,
     openGrammar: (() -> Unit)?,
-    openGrammarNote: ((String) -> Unit)?,
     openLevelResources: (String) -> Unit,
     bestCorrect: Map<String, Int>,
     bestRecap: Map<String, Int>,
@@ -216,14 +215,6 @@ internal fun DialoguePreviewScreen(
                                         )
                                         if (state.complete) {
                                             Icon(Icons.Default.CheckCircle, stringResource(Res.string.learn_lesson_complete), tint = MaterialTheme.colorScheme.primary)
-                                        }
-                                        val grammarId = lesson.grammarNoteId
-                                        if (grammarId != null && openGrammarNote != null) {
-                                            EditorialIconButton(
-                                                { openGrammarNote(grammarId) },
-                                                Icons.Default.MenuBook,
-                                                stringResource(Res.string.learn_related_grammar),
-                                            )
                                         }
                                     }
                                     Text(

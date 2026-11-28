@@ -192,7 +192,9 @@
       "level": "A1",
       "unitId": "fr.a1.u4",
       "order": 1,
-      "grammarNoteId": "date-et-heure"
+      "grammarNoteIds": [
+        "date-et-heure"
+      ]
     },
     {
       "id": "fr.a1.semaine",
@@ -779,7 +781,9 @@
       "level": "A1",
       "unitId": "fr.a1.u4",
       "order": 4,
-      "grammarNoteId": "futur"
+      "grammarNoteIds": [
+        "futur"
+      ]
     }
   ]
 }

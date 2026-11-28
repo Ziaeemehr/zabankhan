@@ -84,4 +84,5 @@
     <string name="learn_practice_questions">Faire les exercices</string>
     <string name="learn_words_all_added">Mots de la leçon ajoutés à la révision</string>
     <string name="learn_words_saved_count">%1$s mots sur %2$s dans la révision</string>
+    <string name="learn_grammar_practice">Exercices de grammaire</string>
 </resources>

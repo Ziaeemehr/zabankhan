@@ -84,4 +84,5 @@
     <string name="learn_practice_questions">Practice questions</string>
     <string name="learn_words_all_added">Lesson words added to review</string>
     <string name="learn_words_saved_count">%1$s of %2$s lesson words in review</string>
+    <string name="learn_grammar_practice">Grammar practice</string>
 </resources>

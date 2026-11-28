@@ -5,7 +5,7 @@ import unittest
 import tempfile
 from pathlib import Path
 
-from validate_dialogues import DEFAULT, MAX_IMAGE_BYTES, load_bundle, validate_bundle
+from validate_dialogues import DEFAULT, FILES, MAX_IMAGE_BYTES, load_bundle, validate_bundle
 
 
 class ValidateDialoguesTest(unittest.TestCase):
@@ -76,6 +76,38 @@ class ValidateDialoguesTest(unittest.TestCase):
             (root / "index.json").write_text(json.dumps({"units": [{"id": "fr.a1.u1", "file": "u.json"}]}), encoding="utf-8")
             with self.assertRaises(ValueError):
                 load_bundle(root / "index.json")
+
+    def with_grammar(self, **fields):
+        bundle = copy.deepcopy(self.bundle)
+        bundle["lessons"][0].update(fields)
+        return bundle
+
+    def test_bundled_grammar_ids_exist(self):
+        validate_bundle(self.bundle, files_root=FILES)
+
+    def test_grammar_note_ids_must_exist(self):
+        tip = {"noteId": "articles", "tipFa": "t", "examplesFr": ["Un café."]}
+        validate_bundle(self.with_grammar(grammarNoteIds=["articles"], grammarTips=[tip]), files_root=FILES)
+        for bad in (dict(grammarNoteIds=["nope"]), dict(grammarNoteId="nope"),
+                    dict(grammarTips=[{**tip, "noteId": "nope"}])):
+            with self.assertRaises(ValueError):
+                validate_bundle(self.with_grammar(**bad), files_root=FILES)
+
+    def test_grammar_tip_rules(self):
+        tip = {"tipFa": "t", "examplesFr": ["Un café."]}
+        validate_bundle(self.with_grammar(grammarTips=[tip] * 3))
+        for bad in ([tip] * 4, [{**tip, "examplesFr": []}], [{**tip, "examplesFr": [" "]}],
+                    [{**tip, "tipFa": ""}], [{**tip, "extra": 1}]):
+            with self.assertRaises(ValueError):
+                validate_bundle(self.with_grammar(grammarTips=bad))
+
+    def test_question_skill(self):
+        bundle = copy.deepcopy(self.bundle)
+        bundle["lessons"][0]["questions"][0]["skill"] = "grammar"
+        validate_bundle(bundle)
+        bundle["lessons"][0]["questions"][0]["skill"] = "speaking"
+        with self.assertRaises(ValueError):
+            validate_bundle(bundle)
 
     def test_rejects_duplicate_lesson_id(self):
         bad = copy.deepcopy(self.bundle)

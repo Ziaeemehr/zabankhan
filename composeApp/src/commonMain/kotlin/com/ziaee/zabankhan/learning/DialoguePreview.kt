@@ -98,6 +98,8 @@ internal data class DialoguePreviewLesson(
     val level: String = "A1",
     val cover: String? = null,
     val grammarNoteId: String? = null,
+    val grammarNoteIds: List<String> = emptyList(),
+    val grammarTips: List<GrammarTip> = emptyList(),
 ) {
     init {
         require(level in learningLevels && order > 0 && unitId.isNotBlank())
@@ -112,7 +114,11 @@ internal data class DialoguePreviewLesson(
             require(sentence == null || turns.any { sentence in it.french })
         }
         require(generation == "llm" && status == "draft")
+        require(grammarTips.size <= MAX_GRAMMAR_TIPS && grammarNoteIds.all { it.isNotBlank() } && grammarNoteId?.isNotBlank() != false)
     }
+
+    /** Grammar notes linked from the lesson: the list, the legacy single id and every tip's note, without duplicates. */
+    val linkedGrammarNotes get() = (grammarNoteIds + listOfNotNull(grammarNoteId) + grammarTips.mapNotNull { it.noteId }).distinct()
 
     val externalKey get() = "learning:dialogue:$id"
 
@@ -141,6 +147,16 @@ internal data class DialoguePreviewLesson(
         appendLine()
         vocabulary.forEach { appendLine(it.markdown()) }
         appendLine()
+        if (grammarTips.isNotEmpty()) {
+            appendLine("## Grammaire")
+            appendLine()
+            grammarTips.forEach { tip ->
+                appendLine(tip.tipFa)
+                appendLine()
+                tip.examplesFr.forEach { appendLine("- $it") }
+                appendLine()
+            }
+        }
         appendLine("## À retenir")
         appendLine()
         appendLine(usageNoteFa)
@@ -154,6 +170,17 @@ internal data class DialoguePreviewLesson(
     private fun DialogueTurn.markdown() = "**$speaker** — $french"
 
     private fun VocabularyPair.markdown() = "- **$french**"
+}
+
+internal const val MAX_GRAMMAR_TIPS = 3
+
+/** A short Persian grammar tip with French examples; [noteId] links an existing grammar note. */
+@Serializable
+internal data class GrammarTip(val noteId: String? = null, val tipFa: String, val examplesFr: List<String>) {
+    init {
+        require(noteId == null || noteId.isNotBlank())
+        require(tipFa.isNotBlank() && examplesFr.isNotEmpty() && examplesFr.all { it.isNotBlank() })
+    }
 }
 
 internal data class DialogueLine(val spokenText: String, val translation: String)
@@ -184,14 +211,23 @@ internal fun LearningReadingExercise?.blankFilled(): String? {
     return stimulus.replace(BLANK_MARK, answer)
 }
 
+internal const val SKILL_COMPREHENSION = "comprehension"
+internal const val SKILL_GRAMMAR = "grammar"
+
 /** Exactly one of [exercise] (multiple choice or fill-in-the-blank) and [reorder] is set. */
 @Serializable
 internal data class DialogueQuestion(
     val id: String,
     val exercise: LearningReadingExercise? = null,
     val reorder: ReorderExercise? = null,
+    val skill: String = SKILL_COMPREHENSION,
 ) {
-    init { require(id.isNotBlank() && (exercise == null) != (reorder == null) && id == (exercise?.id ?: reorder?.id)) }
+    init {
+        require(id.isNotBlank() && (exercise == null) != (reorder == null) && id == (exercise?.id ?: reorder?.id))
+        require(skill == SKILL_COMPREHENSION || skill == SKILL_GRAMMAR)
+    }
+
+    val isGrammar get() = skill == SKILL_GRAMMAR
 
     val choice get() = requireNotNull(exercise)
 

@@ -181,7 +181,9 @@
       "level": "A1",
       "unitId": "fr.a1.u5",
       "order": 1,
-      "grammarNoteId": "prepositions-de-lieu"
+      "grammarNoteIds": [
+        "prepositions-de-lieu"
+      ]
     },
     {
       "id": "fr.a1.pieces",
@@ -363,7 +365,9 @@
       "level": "A1",
       "unitId": "fr.a1.u5",
       "order": 2,
-      "grammarNoteId": "prepositions-de-lieu"
+      "grammarNoteIds": [
+        "prepositions-de-lieu"
+      ]
     },
     {
       "id": "fr.a1.meubles",
@@ -551,7 +555,9 @@
       "level": "A1",
       "unitId": "fr.a1.u5",
       "order": 3,
-      "grammarNoteId": "prepositions-de-lieu"
+      "grammarNoteIds": [
+        "prepositions-de-lieu"
+      ]
     },
     {
       "id": "fr.a1.demenager",
@@ -734,7 +740,9 @@
       "level": "A1",
       "unitId": "fr.a1.u5",
       "order": 4,
-      "grammarNoteId": "articles"
+      "grammarNoteIds": [
+        "articles"
+      ]
     }
   ]
 }

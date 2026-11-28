@@ -69,7 +69,12 @@ internal fun DialogueQuestionsScreen(
             titleStyle = MaterialTheme.typography.titleMedium.merge(contentStyle(title)),
         )
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(questions, key = { it.id }) { question ->
+            val grouped = questions.sortedBy { it.isGrammar }
+            val firstGrammarId = grouped.firstOrNull { it.isGrammar }?.id
+            items(grouped, key = { it.id }) { question ->
+                if (question.id == firstGrammarId) {
+                    Text(stringResource(Res.string.learn_grammar_practice), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                }
                 question.reorder?.let { reorder ->
                     ReorderCard(reorder, selected[question.id].orEmpty(), submitted) { selected[question.id] = it }
                     return@items

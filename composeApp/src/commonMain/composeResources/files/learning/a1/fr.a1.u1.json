@@ -174,7 +174,9 @@
       "status": "draft",
       "level": "A1",
       "cover": "meeting",
-      "grammarNoteId": "interrogation",
+      "grammarNoteIds": [
+        "interrogation"
+      ],
       "unitId": "fr.a1.u1",
       "order": 1
     },
@@ -370,7 +372,9 @@
       "status": "draft",
       "level": "A1",
       "cover": "family",
-      "grammarNoteId": "adjectifs-possessifs",
+      "grammarNoteIds": [
+        "adjectifs-possessifs"
+      ],
       "unitId": "fr.a1.u1",
       "order": 2
     }

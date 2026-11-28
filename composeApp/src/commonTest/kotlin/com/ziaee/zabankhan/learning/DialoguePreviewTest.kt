@@ -93,6 +93,41 @@ class DialoguePreviewTest {
     }
 
     @Test
+    fun linkedGrammarNotesExistAndLegacyIdMapsIntoList() = kotlinx.coroutines.test.runTest {
+        val known = Regex("\"id\"\\s*:\\s*\"([^\"]+)\"").findAll(readDialoguePreviewFixture("../fr/grammar/notes.json")).map { it.groupValues[1] }.toSet()
+        val lessons = bundle().lessons
+        assertTrue(lessons.any { it.linkedGrammarNotes.isNotEmpty() })
+        lessons.forEach { lesson -> assertTrue(known.containsAll(lesson.linkedGrammarNotes), "${lesson.id}: ${lesson.linkedGrammarNotes}") }
+        val lesson = lessons.first()
+        val tip = GrammarTip("tip-note", "t", listOf("Un café."))
+        val linked = lesson.copy(grammarNoteIds = listOf("a", "b"), grammarNoteId = "legacy", grammarTips = listOf(tip, tip.copy(noteId = "a"))).linkedGrammarNotes
+        assertEquals(listOf("a", "b", "legacy", "tip-note"), linked)
+    }
+
+    @Test
+    fun grammarTipsRenderBeforeUsageNoteAndAreLimited() = kotlinx.coroutines.test.runTest {
+        val lesson = bundle().lessons.first()
+        assertFalse(lesson.asMarkdown().contains("## Grammaire"))
+        val tip = GrammarTip(null, "نکتهٔ گرامر", listOf("Je suis ici.", "Tu es là."))
+        val markdown = lesson.copy(grammarTips = listOf(tip)).asMarkdown()
+        assertTrue(markdown.indexOf("## Grammaire\n\nنکتهٔ گرامر\n\n- Je suis ici.\n- Tu es là.") in 0 until markdown.indexOf("## À retenir"))
+        assertEquals(MAX_GRAMMAR_TIPS, lesson.copy(grammarTips = List(MAX_GRAMMAR_TIPS) { tip }).grammarTips.size)
+        assertFailsWith<IllegalArgumentException> { lesson.copy(grammarTips = List(MAX_GRAMMAR_TIPS + 1) { tip }) }
+        assertFailsWith<IllegalArgumentException> { GrammarTip(null, "t", emptyList()) }
+        assertFailsWith<IllegalArgumentException> { GrammarTip(null, "t", listOf(" ")) }
+        assertFailsWith<IllegalArgumentException> { GrammarTip(null, "", listOf("x")) }
+    }
+
+    @Test
+    fun questionSkillDefaultsToComprehensionAndRejectsUnknown() = kotlinx.coroutines.test.runTest {
+        val question = bundle().lessons.first().questions.first()
+        assertEquals(SKILL_COMPREHENSION, question.skill)
+        assertFalse(question.isGrammar)
+        assertTrue(question.copy(skill = SKILL_GRAMMAR).isGrammar)
+        assertFailsWith<IllegalArgumentException> { question.copy(skill = "speaking") }
+    }
+
+    @Test
     fun loadsOnlyRequestedUnitFiles() = kotlinx.coroutines.test.runTest {
         val read = mutableListOf<String>()
         val loaded = loadDialogueBundle({ read += it; readDialoguePreviewFixture(it) }, { it.id == "fr.a1.u1" })

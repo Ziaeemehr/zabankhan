@@ -273,7 +273,6 @@ private fun NavHostController.navigateToTab(route: String) {
                             documents,
                             back = { nav.popBackStack() },
                             openGrammar = if (LanguageDataPacks.available(language)) ({ nav.navigate("grammar") }) else null,
-                            openGrammarNote = if (LanguageDataPacks.available(language)) ({ id -> nav.navigate("grammar/note/$id") }) else null,
                             openLevelResources = { level -> nav.navigate("learn/resources?level=$level") },
                             bestCorrect = bestCorrect,
                             bestRecap = bestRecap,
@@ -364,6 +363,7 @@ private fun NavHostController.navigateToTab(route: String) {
                                         savedLessonWords(current, savedWords.mapTo(mutableSetOf()) { it.word.lowercase() }),
                                         practice = { nav.navigate("learn/questions/${current.level}/${current.id}") },
                                         saveWords = { saveLessonWords(current) },
+                                        openGrammarNote = if (LanguageDataPacks.available(current.targetLanguage)) ({ noteId -> nav.navigate("grammar/note/$noteId") }) else null,
                                     )
                                 }
                             },

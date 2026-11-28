@@ -11,6 +11,9 @@ RESOURCES = Path(__file__).resolve().parents[2] / "composeApp/src/commonMain/com
 DEFAULT = RESOURCES / "files/learning/index.json"
 DRAWABLES = RESOURCES / "drawable"
 MAX_IMAGE_BYTES = 60 * 1024
+FILES = RESOURCES / "files"
+MAX_GRAMMAR_TIPS = 3
+SKILLS = ("comprehension", "grammar")
 LESSON_KEYS = {"id", "targetLanguage", "titleFr", "objectiveFr", "turns", "vocabulary",
                "usageNoteFa", "questions", "generation", "status", "unitId", "order"}
 UNIT_KEYS = {"id", "level", "titleFr", "titleFa", "order", "file"}
@@ -75,11 +78,38 @@ def validate_exercise(ex, lesson, where):
     require(any(quoted in t["french"] for t in lesson["turns"]), f"{where}: stimulus must quote a dialogue turn")
 
 
-def validate_lesson(lesson, where, drawables=None):
-    optional = {"level", "cover", "grammarNoteId"}
+def grammar_note_ids(files_root, language):
+    path = Path(files_root) / language / "grammar" / "notes.json"
+    require(path.is_file(), f"no grammar notes for language {language!r} at {path}")
+    return {n["id"] for n in json.loads(path.read_text(encoding="utf-8"))["notes"]}
+
+
+def validate_grammar(lesson, where, known_notes):
+    """Legacy grammarNoteId, grammarNoteIds and tip noteIds must all be real notes of the lesson's language."""
+    ids = list(lesson.get("grammarNoteIds", []))
+    require(isinstance(lesson.get("grammarNoteIds", []), list) and all(nonblank(i) for i in ids), f"{where}: grammarNoteIds must be non-blank strings")
+    ids += [lesson["grammarNoteId"]] if "grammarNoteId" in lesson else []
+    tips = lesson.get("grammarTips", [])
+    require(isinstance(tips, list) and len(tips) <= MAX_GRAMMAR_TIPS, f"{where}: at most {MAX_GRAMMAR_TIPS} grammarTips")
+    for i, tip in enumerate(tips):
+        exact_keys(tip, {"tipFa", "examplesFr"} | (set(tip) & {"noteId"}) if isinstance(tip, dict) else set(), f"{where}.grammarTips[{i}]")
+        require(nonblank(tip["tipFa"]), f"{where}.grammarTips[{i}]: blank tipFa")
+        require(isinstance(tip["examplesFr"], list) and tip["examplesFr"] and all(nonblank(e) for e in tip["examplesFr"]),
+                f"{where}.grammarTips[{i}]: examplesFr must be a non-empty list of non-blank strings")
+        if "noteId" in tip:
+            require(nonblank(tip["noteId"]), f"{where}.grammarTips[{i}]: blank noteId")
+            ids.append(tip["noteId"])
+    if known_notes is not None:
+        unknown = sorted(set(ids) - known_notes)
+        require(not unknown, f"{where}: unknown grammar note ids {unknown}")
+
+
+def validate_lesson(lesson, where, drawables=None, files_root=None):
+    optional = {"level", "cover", "grammarNoteId", "grammarNoteIds", "grammarTips"}
     exact_keys(lesson, LESSON_KEYS | (set(lesson) & optional) if isinstance(lesson, dict) else LESSON_KEYS, where)
     require(lesson.get("level", "A1") in LEVELS, f"{where}: invalid level")
     require(nonblank(lesson["unitId"]) and isinstance(lesson["order"], int) and lesson["order"] > 0, f"{where}: unitId/order")
+    validate_grammar(lesson, where, grammar_note_ids(files_root, lesson["targetLanguage"]) if files_root else None)
     for key in ("cover", "grammarNoteId"):
         if key in lesson:
             require(nonblank(lesson[key]), f"{where}: blank {key}")
@@ -104,9 +134,10 @@ def validate_lesson(lesson, where, drawables=None):
     questions = lesson["questions"]
     require(isinstance(questions, list) and len(questions) >= 2, f"{where}: needs at least 2 questions")
     for i, q in enumerate(questions):
-        # Exactly one of "exercise" (choice / fill-in-the-blank) or "reorder".
+        # Exactly one of "exercise" (choice / fill-in-the-blank) or "reorder", plus an optional skill.
         kind = "reorder" if isinstance(q, dict) and "reorder" in q else "exercise"
-        exact_keys(q, {"id", kind}, f"{where}.questions[{i}]")
+        exact_keys(q, {"id", kind} | (set(q) & {"skill"}) if isinstance(q, dict) else set(), f"{where}.questions[{i}]")
+        require(q.get("skill", "comprehension") in SKILLS, f"{where}.questions[{i}]: skill must be one of {SKILLS}")
         require(nonblank(q["id"]) and isinstance(q[kind], dict) and q["id"] == q[kind].get("id"),
                 f"{where}.questions[{i}]: id must equal {kind}.id")
         (validate_reorder if kind == "reorder" else validate_exercise)(q[kind], lesson, f"{where}.questions[{i}].{kind}")
@@ -122,7 +153,7 @@ def validate_unit(unit, where):
     require("cover" not in unit or nonblank(unit["cover"]), f"{where}: blank cover")
 
 
-def validate_bundle(bundle, drawables=None):
+def validate_bundle(bundle, drawables=None, files_root=None):
     exact_keys(bundle, {"units", "lessons"}, "bundle")
     units = bundle["units"]
     require(isinstance(units, list) and units, "bundle: needs at least one unit")
@@ -133,7 +164,7 @@ def validate_bundle(bundle, drawables=None):
     lessons = bundle["lessons"]
     require(isinstance(lessons, list) and lessons, "bundle: needs at least one lesson")
     for i, lesson in enumerate(lessons):
-        validate_lesson(lesson, f"lessons[{i}]", drawables)
+        validate_lesson(lesson, f"lessons[{i}]", drawables, files_root)
     require(len({l["id"] for l in lessons}) == len(lessons), "bundle: duplicate lesson id")
     for l in lessons:
         require(l["unitId"] in level_of, f"{l['id']}: unknown unitId {l['unitId']}")
@@ -168,7 +199,7 @@ def load_bundle(index_path):
 def main(argv):
     path = Path(argv[1]) if len(argv) > 1 else DEFAULT
     try:
-        validate_bundle(load_bundle(path), DRAWABLES)
+        validate_bundle(load_bundle(path), DRAWABLES, FILES)
     except (ValueError, json.JSONDecodeError) as error:
         print(f"INVALID {path}: {error}")
         return 1
