@@ -260,3 +260,4 @@ private fun qualityLabel(q: AVSpeechSynthesisVoiceQuality): String = when (q) {
 }
 actual val localTtsSupported: Boolean = false
 @androidx.compose.runtime.Composable actual fun LocalTtsSettings(language: com.ziaee.zabankhan.lang.LanguageSpec) {}
+actual fun createTinyVocaTts(http: io.ktor.client.HttpClient, scope: kotlinx.coroutines.CoroutineScope, settings: com.ziaee.zabankhan.data.SettingsRepository): Tts? = null

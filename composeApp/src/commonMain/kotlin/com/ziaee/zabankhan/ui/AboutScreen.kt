@@ -124,6 +124,18 @@ fun AboutScreen(learningLang: LanguageSpec, onBack: () -> Unit, onHelp: () -> Un
             }
 
             AboutSection(stringResource(Res.string.about_credits_section)) {
+                AboutLinkRow(Icons.Default.Description, "eSpeak NG (GPL-3.0)", "Phonemization engine") {
+                    openUrl("https://github.com/espeak-ng/espeak-ng")
+                }
+                AboutLinkRow(Icons.Default.Description, "tiny-voca-fr (Apache-2.0)", "Model and weights") {
+                    openUrl("https://github.com/DanielSuncost/tiny-voca-fr")
+                }
+                AboutLinkRow(Icons.Default.Description, "tiny-voca-fr weights", "Hugging Face") {
+                    openUrl("https://huggingface.co/DanielSuncost/tiny-voca-fr")
+                }
+                AboutLinkRow(Icons.Default.Description, "ONNX Runtime (MIT)", "Microsoft") {
+                    openUrl("https://github.com/microsoft/onnxruntime")
+                }
                 AboutLinkRow(Icons.Default.Code, "edge-tts (LGPL-3.0)", stringResource(Res.string.about_edge_tts_credit)) {
                     openUrl("https://github.com/rany2/edge-tts")
                 }

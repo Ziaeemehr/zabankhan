@@ -1,0 +1,3 @@
+<resources>
+    <string name="tinyvoca_engine">گویندگی آفلاین فرانسوی</string><string name="tinyvoca_description">تبدیل متن فرانسوی به گفتار به‌صورت آفلاین. برای استفاده بدون اینترنت، مدل را دریافت کنید.</string><string name="tinyvoca_preview_woman">پیش‌نمایش زن</string><string name="tinyvoca_preview_man">پیش‌نمایش مرد</string><string name="tinyvoca_download_model">دریافت مدل</string><string name="tinyvoca_delete_model">حذف مدل</string><string name="tinyvoca_model_size">حدود ۲۱ مگابایت</string><string name="tinyvoca_voice_label">صدا</string><string name="tinyvoca_woman">زن</string><string name="tinyvoca_man">مرد</string>
+</resources>

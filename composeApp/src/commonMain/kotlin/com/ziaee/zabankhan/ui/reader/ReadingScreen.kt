@@ -633,7 +633,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                                 onClick = { moreMenuExpanded = false; showSourceInfoSheet = true })
                         }
                         EditorialActionMenu(voiceEngineMenuExpanded, onDismissRequest = { voiceEngineMenuExpanded = false }) {
-                            voiceEngineOptions().forEach { (engine, label) ->
+                            voiceEngineOptions(lang).forEach { (engine, label) ->
                                 DropdownMenuItem(
                                     text = { Text(label) },
                                     leadingIcon = { if (settings.voiceEngine == engine) Icon(Icons.Default.Check, null) },

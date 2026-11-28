@@ -30,6 +30,7 @@ class ZabankhanApp : Application() {
         @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
         androidx.compose.foundation.ComposeFoundationFlags.isSmartSelectionEnabled = false
         com.ziaee.zabankhan.speech.initializeSpeech(this)
+        com.ziaee.zabankhan.speech.tinyvoca.initializeTinyVoca(this)
         com.ziaee.zabankhan.pdf.initializePdf(this)
         initializeSecretStore(this)
         initializeBackup(this)

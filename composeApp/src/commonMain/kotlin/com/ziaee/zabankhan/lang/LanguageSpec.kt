@@ -40,6 +40,7 @@ data class LanguageSpec(
     val dictionaryElidingInitials: String = "",
     val dictionaryAmbiguousArticleInitials: String = "",
     val dictionaryUnelidedHeadwords: Set<String> = emptySet(),
+    val tinyVoca: Boolean = false,
 )
 
 object Languages {
@@ -69,6 +70,7 @@ object Languages {
         dictionaryElidingInitials = "aàâæeéèêëiîïoôœuùûü",
         dictionaryAmbiguousArticleInitials = "hy",
         dictionaryUnelidedHeadwords = setOf("onze", "oui", "un"),
+        tinyVoca = true,
         hasBundledDictionaryLinks = true,
         monolingualPackId = "fr/monolingual",
         learnerPackId = "fr/learner",

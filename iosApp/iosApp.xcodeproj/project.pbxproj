@@ -7,26 +7,79 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01B1CBF48F6C3E479B44EF44 /* phonemelist.c in Sources */ = {isa = PBXBuildFile; fileRef = 22CCD3E77BA56A2BDCB53F67 /* phonemelist.c */; };
 		03A6ABE1145EF6BDDA8D78FC /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 87D006FC3E874B74614C6EAD /* InfoPlist.strings */; };
 		09FED4B446BD58DF150C455A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C6D2DD7FE2E0BF5DB2A96B4B /* PrivacyInfo.xcprivacy */; };
 		11B59417B78495637CF7E3FA /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 79C1DA57A42EE79DF360FCBD /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		15263AB9C8E88195B0E939B4 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 682640784D2449C701BC7BCA /* Localizable.strings */; };
+		19CC994721E4CA1CB83D96D8 /* common.c in Sources */ = {isa = PBXBuildFile; fileRef = 85DEDE1BC0528AE9FB2422C3 /* common.c */; };
+		20B1ED18FF465F97D210B451 /* intonation.c in Sources */ = {isa = PBXBuildFile; fileRef = 7DF8FDAFA3802DA4BAC56F2C /* intonation.c */; };
 		22EA1CB33A17DCC6FC82406D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F543015C899423D4B01CEB2E /* Assets.xcassets */; };
+		25036B7FBE6338FB2A7E3FBF /* speech.c in Sources */ = {isa = PBXBuildFile; fileRef = 17B254338C95A442524A9E49 /* speech.c */; };
+		25F0E9635443573F46920180 /* onnxruntime.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 14A9587FFB89EDC5AB775069 /* onnxruntime.xcframework */; };
+		290F8B05BD798EAA1E48D359 /* categories.c in Sources */ = {isa = PBXBuildFile; fileRef = 812240E0A6AB0DF3ED942A79 /* categories.c */; };
 		307C2654CD5972A25FB7FD87 /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 668CECA83ACC03A83C85A623 /* iOSApp.swift */; };
+		325C218E74E883F4A390FAA7 /* translate.c in Sources */ = {isa = PBXBuildFile; fileRef = 1F340F04BEC43168BD7AF52A /* translate.c */; };
+		32FD8C631322F4F9076C6429 /* ctype.c in Sources */ = {isa = PBXBuildFile; fileRef = 1005E37DBB5044DA1B3FD84A /* ctype.c */; };
+		36A6D517A2178D124D86A75C /* setlengths.c in Sources */ = {isa = PBXBuildFile; fileRef = 7C2BAFA0CD838692F2ED5BA7 /* setlengths.c */; };
+		4C60C761CB14944B7EB6A707 /* proplist.c in Sources */ = {isa = PBXBuildFile; fileRef = 6311122F4D4448459CF74234 /* proplist.c */; };
+		54124418F1B555B443DB0CB5 /* readclause.c in Sources */ = {isa = PBXBuildFile; fileRef = 1EEFD10CC047E793E62A64D1 /* readclause.c */; };
 		56B0305B5D3847FC6B326502 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */; };
+		68504D6E8BDD625792DB66FE /* compiledata.c in Sources */ = {isa = PBXBuildFile; fileRef = D6DC3D073C12D429CFFFD172 /* compiledata.c */; };
 		6B2031D9196667F65FD358E5 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 37A6BA4C5AAF06904D9C889E /* InfoPlist.strings */; };
+		73A4E5F88F97E6194604064C /* TinyVocaEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E6DE44098072F76C689D074 /* TinyVocaEngine.swift */; };
+		743C48E1508A25B54E55CC77 /* mnemonics.c in Sources */ = {isa = PBXBuildFile; fileRef = 5FD530D43F75EA101F7F97D6 /* mnemonics.c */; };
+		746FF99424B6479C89F0CE9D /* tr_languages.c in Sources */ = {isa = PBXBuildFile; fileRef = CFC5930719F4C13C281E2858 /* tr_languages.c */; };
+		816D4CDFE9ADFA9CCBB9F501 /* espeak-ng-data in Resources */ = {isa = PBXBuildFile; fileRef = 262E93FD6C565E024F81F10D /* espeak-ng-data */; };
+		95401C6899071170A076D37A /* encoding.c in Sources */ = {isa = PBXBuildFile; fileRef = 37284D40D02C1115B51520F0 /* encoding.c */; };
+		992BF11DACB45FEEC48E5780 /* scripts.c in Sources */ = {isa = PBXBuildFile; fileRef = 91E215323F466B46F36FF1B8 /* scripts.c */; };
+		A3F05A96A2C3ABE59BD41B31 /* tostring.c in Sources */ = {isa = PBXBuildFile; fileRef = 7D64E40A1C1759ACD963BA2C /* tostring.c */; };
+		A44A32CC82E52D0CE45C8B40 /* tv_espeak.c in Sources */ = {isa = PBXBuildFile; fileRef = 6BCD8647C6788BA33AD1A27A /* tv_espeak.c */; };
+		A7120BF7855DF455DC97A4D4 /* langopts.c in Sources */ = {isa = PBXBuildFile; fileRef = 87473ED068CD31D01401C595 /* langopts.c */; };
 		A7769E697965C9AF2364ADAF /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5537E2416334238BF05E5F45 /* ShareViewController.swift */; };
+		A7F1E6B4521A93084C7F8C76 /* translateword.c in Sources */ = {isa = PBXBuildFile; fileRef = 35024ABDDAE572828367FD98 /* translateword.c */; };
+		AACD314AB0FE35C791EF24E4 /* dictionary.c in Sources */ = {isa = PBXBuildFile; fileRef = 05AF315D2486411869379FE9 /* dictionary.c */; };
+		AC796D493AF9427B47E97AC6 /* case.c in Sources */ = {isa = PBXBuildFile; fileRef = CEF713E109585304FFEA51F2 /* case.c */; };
+		ADD785EBEDF234F8EAEBE54F /* wavegen.c in Sources */ = {isa = PBXBuildFile; fileRef = 6605DBE5063C01AFF98CEC92 /* wavegen.c */; };
+		AEFE37BF17879B1679B68A5F /* libEspeakNG.a in Frameworks */ = {isa = PBXBuildFile; fileRef = E8EEDE584DCD323999573D7C /* libEspeakNG.a */; };
+		AFED46A6B58A483AEA340221 /* espeak_api.c in Sources */ = {isa = PBXBuildFile; fileRef = B1C070139D72B9F0239EC3E3 /* espeak_api.c */; };
+		B8CFEE5869D8C1F81B6443D3 /* synthdata.c in Sources */ = {isa = PBXBuildFile; fileRef = 0F5188F914650074CD612CCE /* synthdata.c */; };
+		B8D2F63E87BF509AF449EAAB /* synthesize.c in Sources */ = {isa = PBXBuildFile; fileRef = 178B24D263002862554B0498 /* synthesize.c */; };
 		C05AD703171407FA5ABF04D3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 60E5AC2CC31C23F1D9AE89EA /* PrivacyInfo.xcprivacy */; };
+		C2AE8D47CD42B865C5F7825E /* phoneme.c in Sources */ = {isa = PBXBuildFile; fileRef = 78711562A2F44322812076DD /* phoneme.c */; };
+		CC31EB4F684871CB0EADC38C /* compiledict.c in Sources */ = {isa = PBXBuildFile; fileRef = A9079BE08AAEFED70A7969A7 /* compiledict.c */; };
+		D3525A3663A737FB9187894B /* numbers.c in Sources */ = {isa = PBXBuildFile; fileRef = 773A248F7A8BCCDF579C785D /* numbers.c */; };
+		D4944AA1B002A2823A0B1D49 /* libOnnxRuntimeObjC.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 09794BDE87F2E7F53E26702C /* libOnnxRuntimeObjC.a */; };
+		F23A2F13211BD1B83E93CA96 /* ssml.c in Sources */ = {isa = PBXBuildFile; fileRef = 239BEF9850CB81C837596D1B /* ssml.c */; };
+		F35AE6869842F3CFD146160E /* voices.c in Sources */ = {isa = PBXBuildFile; fileRef = 5813C35EBDC57FECF13DA69E /* voices.c */; };
+		F85250E91C97396ECDD55E1C /* ieee80.c in Sources */ = {isa = PBXBuildFile; fileRef = D4D460E98763AE340F2B4C6A /* ieee80.c */; };
+		F96633D1CA11A84396DA024C /* soundicon.c in Sources */ = {isa = PBXBuildFile; fileRef = 17830F62F7810CC3377C9109 /* soundicon.c */; };
+		F9C4E70257F867365594B7B0 /* error.c in Sources */ = {isa = PBXBuildFile; fileRef = 770B94CF91125F2578F7AD16 /* error.c */; };
 		FBDBE7C9912960452EAE9FBA /* DriveAuthorization.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD43C482A889959F866E63FF /* DriveAuthorization.swift */; };
+		FD7BC59FC8613E7496320467 /* spect.c in Sources */ = {isa = PBXBuildFile; fileRef = D72FE35990D12DB1DC35E090 /* spect.c */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		33277F4C34A49A44A611DBD2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 242FB5348943441C388468CE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 87B9C3C6F7177ABDB8FF6E5C;
+			remoteInfo = OnnxRuntimeObjC;
+		};
 		381F7FFD5CBCFAB23858EE81 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 242FB5348943441C388468CE /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = EEF5B5F149F8126C152C92CB;
 			remoteInfo = ShareExtension;
+		};
+		ACF6B3B4AD9B8107D185C48A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 242FB5348943441C388468CE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 45B01210D6699342428F03AD;
+			remoteInfo = EspeakNG;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -46,28 +99,98 @@
 
 /* Begin PBXFileReference section */
 		0358171E75EC1103200B1879 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
+		05AF315D2486411869379FE9 /* dictionary.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = dictionary.c; sourceTree = "<group>"; };
+		09794BDE87F2E7F53E26702C /* libOnnxRuntimeObjC.a */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = archive.ar; path = libOnnxRuntimeObjC.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		0BECC98DDB9F3CB439856802 /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
+		0F5188F914650074CD612CCE /* synthdata.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = synthdata.c; sourceTree = "<group>"; };
+		1005E37DBB5044DA1B3FD84A /* ctype.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ctype.c; sourceTree = "<group>"; };
+		14A9587FFB89EDC5AB775069 /* onnxruntime.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = onnxruntime.xcframework; path = Vendor/onnxruntime/c/onnxruntime.xcframework; sourceTree = "<group>"; };
+		17830F62F7810CC3377C9109 /* soundicon.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = soundicon.c; sourceTree = "<group>"; };
+		178B24D263002862554B0498 /* synthesize.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = synthesize.c; sourceTree = "<group>"; };
+		17B254338C95A442524A9E49 /* speech.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = speech.c; sourceTree = "<group>"; };
+		1EEFD10CC047E793E62A64D1 /* readclause.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = readclause.c; sourceTree = "<group>"; };
+		1F340F04BEC43168BD7AF52A /* translate.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = translate.c; sourceTree = "<group>"; };
+		22CCD3E77BA56A2BDCB53F67 /* phonemelist.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = phonemelist.c; sourceTree = "<group>"; };
+		239BEF9850CB81C837596D1B /* ssml.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ssml.c; sourceTree = "<group>"; };
 		241842B84F48879584ADD4B0 /* ShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
+		262E93FD6C565E024F81F10D /* espeak-ng-data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "espeak-ng-data"; path = "../composeApp/src/androidMain/assets/espeak-ng-data"; sourceTree = SOURCE_ROOT; };
+		2E6DE44098072F76C689D074 /* TinyVocaEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TinyVocaEngine.swift; sourceTree = "<group>"; };
+		35024ABDDAE572828367FD98 /* translateword.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = translateword.c; sourceTree = "<group>"; };
+		37284D40D02C1115B51520F0 /* encoding.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = encoding.c; sourceTree = "<group>"; };
 		5537E2416334238BF05E5F45 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		5813C35EBDC57FECF13DA69E /* voices.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = voices.c; sourceTree = "<group>"; };
 		58E61D77DCAE2419302ED04F /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		5FD530D43F75EA101F7F97D6 /* mnemonics.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = mnemonics.c; sourceTree = "<group>"; };
 		60E5AC2CC31C23F1D9AE89EA /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		6311122F4D4448459CF74234 /* proplist.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = proplist.c; sourceTree = "<group>"; };
+		6605DBE5063C01AFF98CEC92 /* wavegen.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = wavegen.c; sourceTree = "<group>"; };
 		668CECA83ACC03A83C85A623 /* iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp.swift; sourceTree = "<group>"; };
+		6BCD8647C6788BA33AD1A27A /* tv_espeak.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = tv_espeak.c; sourceTree = "<group>"; };
+		6FEB8C0C0E63205044ABF8D7 /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
+		770B94CF91125F2578F7AD16 /* error.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = error.c; sourceTree = "<group>"; };
+		773A248F7A8BCCDF579C785D /* numbers.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = numbers.c; sourceTree = "<group>"; };
+		78711562A2F44322812076DD /* phoneme.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = phoneme.c; sourceTree = "<group>"; };
 		79C1DA57A42EE79DF360FCBD /* ShareExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		7C2BAFA0CD838692F2ED5BA7 /* setlengths.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = setlengths.c; sourceTree = "<group>"; };
+		7D64E40A1C1759ACD963BA2C /* tostring.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = tostring.c; sourceTree = "<group>"; };
+		7DF8FDAFA3802DA4BAC56F2C /* intonation.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = intonation.c; sourceTree = "<group>"; };
+		812240E0A6AB0DF3ED942A79 /* categories.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = categories.c; sourceTree = "<group>"; };
+		8327B6CAFD4C8E764A5C44D8 /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
+		85DEDE1BC0528AE9FB2422C3 /* common.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = common.c; sourceTree = "<group>"; };
 		86038AE1032E284E79B32AD6 /* iosApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = iosApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		87473ED068CD31D01401C595 /* langopts.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = langopts.c; sourceTree = "<group>"; };
+		91E215323F466B46F36FF1B8 /* scripts.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = scripts.c; sourceTree = "<group>"; };
 		A200F24526F2E89B50E53BA7 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A569B274417A1CE9DC204C64 /* fa */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fa; path = fa.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A9079BE08AAEFED70A7969A7 /* compiledict.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = compiledict.c; sourceTree = "<group>"; };
 		AD43C482A889959F866E63FF /* DriveAuthorization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveAuthorization.swift; sourceTree = "<group>"; };
 		AE1222EFB13B21F739EC9BD8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		B1C070139D72B9F0239EC3E3 /* espeak_api.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = espeak_api.c; sourceTree = "<group>"; };
 		C117AD187833E2513BD2F553 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C49B0B02429FBBC9F867DDE1 /* iosApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = iosApp.entitlements; sourceTree = "<group>"; };
 		C58F44D17FBA30FEA3E84BF6 /* fa */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fa; path = fa.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		C6D2DD7FE2E0BF5DB2A96B4B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		CEF713E109585304FFEA51F2 /* case.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = case.c; sourceTree = "<group>"; };
+		CFC5930719F4C13C281E2858 /* tr_languages.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = tr_languages.c; sourceTree = "<group>"; };
+		D4D460E98763AE340F2B4C6A /* ieee80.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ieee80.c; sourceTree = "<group>"; };
+		D6DC3D073C12D429CFFFD172 /* compiledata.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = compiledata.c; sourceTree = "<group>"; };
+		D72FE35990D12DB1DC35E090 /* spect.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = spect.c; sourceTree = "<group>"; };
 		DC1FA51468033298A6B6CC89 /* fa */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fa; path = fa.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		E57B2B4D77E29B3A37F82934 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		E805AC5C75138F5ACE082017 /* iosApp-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "iosApp-Bridging-Header.h"; sourceTree = "<group>"; };
+		E8EEDE584DCD323999573D7C /* libEspeakNG.a */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = archive.ar; path = libEspeakNG.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		F543015C899423D4B01CEB2E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFrameworksBuildPhase section */
+		EF8A6E9BFD470986D9D5C9B5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AEFE37BF17879B1679B68A5F /* libEspeakNG.a in Frameworks */,
+				D4944AA1B002A2823A0B1D49 /* libOnnxRuntimeObjC.a in Frameworks */,
+				25F0E9635443573F46920180 /* onnxruntime.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
 /* Begin PBXGroup section */
+		1BC0E71D3DBAA3D73B9D3D50 /* src */ = {
+			isa = PBXGroup;
+			children = (
+				CEF713E109585304FFEA51F2 /* case.c */,
+				812240E0A6AB0DF3ED942A79 /* categories.c */,
+				1005E37DBB5044DA1B3FD84A /* ctype.c */,
+				6311122F4D4448459CF74234 /* proplist.c */,
+				91E215323F466B46F36FF1B8 /* scripts.c */,
+				7D64E40A1C1759ACD963BA2C /* tostring.c */,
+			);
+			name = src;
+			path = "../composeApp/src/androidMain/cpp/espeak-ng/src/ucd-tools/src";
+			sourceTree = "<group>";
+		};
 		1DB4B685CAEE8BEFEBBAEF94 /* iosApp */ = {
 			isa = PBXGroup;
 			children = (
@@ -75,31 +198,134 @@
 				CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */,
 				AD43C482A889959F866E63FF /* DriveAuthorization.swift */,
 				C117AD187833E2513BD2F553 /* Info.plist */,
+				E805AC5C75138F5ACE082017 /* iosApp-Bridging-Header.h */,
 				C49B0B02429FBBC9F867DDE1 /* iosApp.entitlements */,
 				668CECA83ACC03A83C85A623 /* iOSApp.swift */,
 				C6D2DD7FE2E0BF5DB2A96B4B /* PrivacyInfo.xcprivacy */,
+				2E6DE44098072F76C689D074 /* TinyVocaEngine.swift */,
 				37A6BA4C5AAF06904D9C889E /* InfoPlist.strings */,
+				DBF5D93CA28A5A2EC6641170 /* Vendor */,
 			);
 			path = iosApp;
+			sourceTree = "<group>";
+		};
+		3666012298E772D226418813 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				14A9587FFB89EDC5AB775069 /* onnxruntime.xcframework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		38B69C3F79CD97858CF7B609 = {
 			isa = PBXGroup;
 			children = (
+				262E93FD6C565E024F81F10D /* espeak-ng-data */,
+				A4FCB4CD26AD4EECEB0FF073 /* EspeakNG */,
 				1DB4B685CAEE8BEFEBBAEF94 /* iosApp */,
 				CF8B5820D148C621402A3EA6 /* iosApp */,
+				B8C00B599371E0114C313AAA /* libespeak-ng */,
+				D21F7F874C59A5EF61E2C58D /* objectivec */,
 				D031749B438ECD1E32DB476A /* ShareExtension */,
+				1BC0E71D3DBAA3D73B9D3D50 /* src */,
+				3666012298E772D226418813 /* Frameworks */,
 				94C98B8B3A2BFC1966447269 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		67D947CD68F9D292A36681AF /* Headers */ = {
+			isa = PBXGroup;
+			children = (
+				6FEB8C0C0E63205044ABF8D7 /* .gitkeep */,
+			);
+			path = Headers;
+			sourceTree = "<group>";
+		};
+		720686876D2BCC6B655618F9 /* onnxruntime */ = {
+			isa = PBXGroup;
+			children = (
+				BE570A34E76EA1310DEBA267 /* c */,
+				772EEA10E8E558A261CEDCE2 /* objc */,
+			);
+			path = onnxruntime;
+			sourceTree = "<group>";
+		};
+		772EEA10E8E558A261CEDCE2 /* objc */ = {
+			isa = PBXGroup;
+			children = (
+				A54688539863DEC704F2FDB0 /* objectivec */,
+			);
+			path = objc;
 			sourceTree = "<group>";
 		};
 		94C98B8B3A2BFC1966447269 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				86038AE1032E284E79B32AD6 /* iosApp.app */,
+				E8EEDE584DCD323999573D7C /* libEspeakNG.a */,
+				09794BDE87F2E7F53E26702C /* libOnnxRuntimeObjC.a */,
 				79C1DA57A42EE79DF360FCBD /* ShareExtension.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		A4FCB4CD26AD4EECEB0FF073 /* EspeakNG */ = {
+			isa = PBXGroup;
+			children = (
+				6BCD8647C6788BA33AD1A27A /* tv_espeak.c */,
+			);
+			path = EspeakNG;
+			sourceTree = "<group>";
+		};
+		A54688539863DEC704F2FDB0 /* objectivec */ = {
+			isa = PBXGroup;
+			children = (
+				8327B6CAFD4C8E764A5C44D8 /* .gitkeep */,
+			);
+			path = objectivec;
+			sourceTree = "<group>";
+		};
+		B8C00B599371E0114C313AAA /* libespeak-ng */ = {
+			isa = PBXGroup;
+			children = (
+				85DEDE1BC0528AE9FB2422C3 /* common.c */,
+				D6DC3D073C12D429CFFFD172 /* compiledata.c */,
+				A9079BE08AAEFED70A7969A7 /* compiledict.c */,
+				05AF315D2486411869379FE9 /* dictionary.c */,
+				37284D40D02C1115B51520F0 /* encoding.c */,
+				770B94CF91125F2578F7AD16 /* error.c */,
+				B1C070139D72B9F0239EC3E3 /* espeak_api.c */,
+				D4D460E98763AE340F2B4C6A /* ieee80.c */,
+				7DF8FDAFA3802DA4BAC56F2C /* intonation.c */,
+				87473ED068CD31D01401C595 /* langopts.c */,
+				5FD530D43F75EA101F7F97D6 /* mnemonics.c */,
+				773A248F7A8BCCDF579C785D /* numbers.c */,
+				78711562A2F44322812076DD /* phoneme.c */,
+				22CCD3E77BA56A2BDCB53F67 /* phonemelist.c */,
+				1EEFD10CC047E793E62A64D1 /* readclause.c */,
+				7C2BAFA0CD838692F2ED5BA7 /* setlengths.c */,
+				17830F62F7810CC3377C9109 /* soundicon.c */,
+				D72FE35990D12DB1DC35E090 /* spect.c */,
+				17B254338C95A442524A9E49 /* speech.c */,
+				239BEF9850CB81C837596D1B /* ssml.c */,
+				0F5188F914650074CD612CCE /* synthdata.c */,
+				178B24D263002862554B0498 /* synthesize.c */,
+				CFC5930719F4C13C281E2858 /* tr_languages.c */,
+				1F340F04BEC43168BD7AF52A /* translate.c */,
+				35024ABDDAE572828367FD98 /* translateword.c */,
+				5813C35EBDC57FECF13DA69E /* voices.c */,
+				6605DBE5063C01AFF98CEC92 /* wavegen.c */,
+			);
+			name = "libespeak-ng";
+			path = "../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng";
+			sourceTree = "<group>";
+		};
+		BE570A34E76EA1310DEBA267 /* c */ = {
+			isa = PBXGroup;
+			children = (
+				67D947CD68F9D292A36681AF /* Headers */,
+			);
+			path = c;
 			sourceTree = "<group>";
 		};
 		CF8B5820D148C621402A3EA6 /* iosApp */ = {
@@ -124,16 +350,52 @@
 			path = ShareExtension;
 			sourceTree = "<group>";
 		};
+		D21F7F874C59A5EF61E2C58D /* objectivec */ = {
+			isa = PBXGroup;
+			children = (
+				0BECC98DDB9F3CB439856802 /* .gitkeep */,
+			);
+			name = objectivec;
+			path = Vendor/onnxruntime/objc/objectivec;
+			sourceTree = "<group>";
+		};
+		DBF5D93CA28A5A2EC6641170 /* Vendor */ = {
+			isa = PBXGroup;
+			children = (
+				720686876D2BCC6B655618F9 /* onnxruntime */,
+			);
+			path = Vendor;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		45B01210D6699342428F03AD /* EspeakNG */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3731D258124D98591EECCEC8 /* Build configuration list for PBXNativeTarget "EspeakNG" */;
+			buildPhases = (
+				6C6C4F12642B50E0221B68F1 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = EspeakNG;
+			packageProductDependencies = (
+			);
+			productName = EspeakNG;
+			productReference = E8EEDE584DCD323999573D7C /* libEspeakNG.a */;
+			productType = "com.apple.product-type.library.static";
+		};
 		78B53CC79860CBFC2F5543C6 /* iosApp */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 29DCA9F0B3A40325067EB163 /* Build configuration list for PBXNativeTarget "iosApp" */;
 			buildPhases = (
+				7FBE97466CB1961048D92B94 /* Fetch ONNX Runtime iOS archives */,
 				458C440C0A3302CF3B2904F4 /* Compile Kotlin framework */,
 				297B59D9CE634556D6007C40 /* Sources */,
 				1623B02D10928C8101C1F806 /* Resources */,
+				EF8A6E9BFD470986D9D5C9B5 /* Frameworks */,
 				E99160E501832DB2CECE6CFF /* Embed Foundation Extensions */,
 				4A1E0D650C3B8D4CF0600A2A /* Set Debug app display name */,
 			);
@@ -141,6 +403,8 @@
 			);
 			dependencies = (
 				6C6BAB524154D70FA4B1F06C /* PBXTargetDependency */,
+				64F0FD903CD9E1000058B6C1 /* PBXTargetDependency */,
+				E667896A2F6616A16B6A1918 /* PBXTargetDependency */,
 			);
 			name = iosApp;
 			packageProductDependencies = (
@@ -148,6 +412,23 @@
 			productName = iosApp;
 			productReference = 86038AE1032E284E79B32AD6 /* iosApp.app */;
 			productType = "com.apple.product-type.application";
+		};
+		87B9C3C6F7177ABDB8FF6E5C /* OnnxRuntimeObjC */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8152CD557EE4126852D9F662 /* Build configuration list for PBXNativeTarget "OnnxRuntimeObjC" */;
+			buildPhases = (
+				866C332C1B51D6536E697BE4 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OnnxRuntimeObjC;
+			packageProductDependencies = (
+			);
+			productName = OnnxRuntimeObjC;
+			productReference = 09794BDE87F2E7F53E26702C /* libOnnxRuntimeObjC.a */;
+			productType = "com.apple.product-type.library.static";
 		};
 		EEF5B5F149F8126C152C92CB /* ShareExtension */ = {
 			isa = PBXNativeTarget;
@@ -202,6 +483,8 @@
 			projectRoot = "";
 			targets = (
 				78B53CC79860CBFC2F5543C6 /* iosApp */,
+				45B01210D6699342428F03AD /* EspeakNG */,
+				87B9C3C6F7177ABDB8FF6E5C /* OnnxRuntimeObjC */,
 				EEF5B5F149F8126C152C92CB /* ShareExtension */,
 			);
 		};
@@ -215,6 +498,7 @@
 				22EA1CB33A17DCC6FC82406D /* Assets.xcassets in Resources */,
 				6B2031D9196667F65FD358E5 /* InfoPlist.strings in Resources */,
 				09FED4B446BD58DF150C455A /* PrivacyInfo.xcprivacy in Resources */,
+				816D4CDFE9ADFA9CCBB9F501 /* espeak-ng-data in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -267,6 +551,24 @@
 			shellPath = /bin/sh;
 			shellScript = "if [ \"$CONFIGURATION\" != \"Debug\" ]; then exit 0; fi\nresources=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\nmkdir -p \"$resources/en.lproj\" \"$resources/fa.lproj\"\nprintf '\"CFBundleDisplayName\" = \"Zabankhan Dev\";\\n' > \"$resources/en.lproj/InfoPlist.strings\"\nprintf '\"CFBundleDisplayName\" = \"زبان‌خوان Dev\";\\n' > \"$resources/fa.lproj/InfoPlist.strings\"\n";
 		};
+		7FBE97466CB1961048D92B94 /* Fetch ONNX Runtime iOS archives */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Fetch ONNX Runtime iOS archives";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/../scripts/fetch-onnxruntime-ios.sh\"\n";
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -276,6 +578,7 @@
 			files = (
 				56B0305B5D3847FC6B326502 /* ContentView.swift in Sources */,
 				FBDBE7C9912960452EAE9FBA /* DriveAuthorization.swift in Sources */,
+				73A4E5F88F97E6194604064C /* TinyVocaEngine.swift in Sources */,
 				307C2654CD5972A25FB7FD87 /* iOSApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -288,13 +591,71 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6C6C4F12642B50E0221B68F1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AC796D493AF9427B47E97AC6 /* case.c in Sources */,
+				290F8B05BD798EAA1E48D359 /* categories.c in Sources */,
+				19CC994721E4CA1CB83D96D8 /* common.c in Sources */,
+				68504D6E8BDD625792DB66FE /* compiledata.c in Sources */,
+				CC31EB4F684871CB0EADC38C /* compiledict.c in Sources */,
+				32FD8C631322F4F9076C6429 /* ctype.c in Sources */,
+				AACD314AB0FE35C791EF24E4 /* dictionary.c in Sources */,
+				95401C6899071170A076D37A /* encoding.c in Sources */,
+				F9C4E70257F867365594B7B0 /* error.c in Sources */,
+				AFED46A6B58A483AEA340221 /* espeak_api.c in Sources */,
+				F85250E91C97396ECDD55E1C /* ieee80.c in Sources */,
+				20B1ED18FF465F97D210B451 /* intonation.c in Sources */,
+				A7120BF7855DF455DC97A4D4 /* langopts.c in Sources */,
+				743C48E1508A25B54E55CC77 /* mnemonics.c in Sources */,
+				D3525A3663A737FB9187894B /* numbers.c in Sources */,
+				C2AE8D47CD42B865C5F7825E /* phoneme.c in Sources */,
+				01B1CBF48F6C3E479B44EF44 /* phonemelist.c in Sources */,
+				4C60C761CB14944B7EB6A707 /* proplist.c in Sources */,
+				54124418F1B555B443DB0CB5 /* readclause.c in Sources */,
+				992BF11DACB45FEEC48E5780 /* scripts.c in Sources */,
+				36A6D517A2178D124D86A75C /* setlengths.c in Sources */,
+				F96633D1CA11A84396DA024C /* soundicon.c in Sources */,
+				FD7BC59FC8613E7496320467 /* spect.c in Sources */,
+				25036B7FBE6338FB2A7E3FBF /* speech.c in Sources */,
+				F23A2F13211BD1B83E93CA96 /* ssml.c in Sources */,
+				B8CFEE5869D8C1F81B6443D3 /* synthdata.c in Sources */,
+				B8D2F63E87BF509AF449EAAB /* synthesize.c in Sources */,
+				A3F05A96A2C3ABE59BD41B31 /* tostring.c in Sources */,
+				746FF99424B6479C89F0CE9D /* tr_languages.c in Sources */,
+				325C218E74E883F4A390FAA7 /* translate.c in Sources */,
+				A7F1E6B4521A93084C7F8C76 /* translateword.c in Sources */,
+				A44A32CC82E52D0CE45C8B40 /* tv_espeak.c in Sources */,
+				F35AE6869842F3CFD146160E /* voices.c in Sources */,
+				ADD785EBEDF234F8EAEBE54F /* wavegen.c in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		866C332C1B51D6536E697BE4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		64F0FD903CD9E1000058B6C1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 45B01210D6699342428F03AD /* EspeakNG */;
+			targetProxy = ACF6B3B4AD9B8107D185C48A /* PBXContainerItemProxy */;
+		};
 		6C6BAB524154D70FA4B1F06C /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = EEF5B5F149F8126C152C92CB /* ShareExtension */;
 			targetProxy = 381F7FFD5CBCFAB23858EE81 /* PBXContainerItemProxy */;
+		};
+		E667896A2F6616A16B6A1918 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 87B9C3C6F7177ABDB8FF6E5C /* OnnxRuntimeObjC */;
+			targetProxy = 33277F4C34A49A44A611DBD2 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -409,6 +770,64 @@
 			};
 			name = Release;
 		};
+		197258A0C552629A7FAC2A76 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEFINES_MODULE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Vendor/onnxruntime/objc/objectivec",
+					"$(SRCROOT)/Vendor/onnxruntime/c/Headers",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_CPLUSPLUSFLAGS = (
+					"$(inherited)",
+					"-std=c++17",
+					"-fobjc-arc-exceptions",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ziaee.OnnxRuntimeObjC;
+				PRODUCT_NAME = OnnxRuntimeObjC;
+				PUBLIC_HEADERS_FOLDER_PATH = "$(CONTENTS_FOLDER_PATH)/Headers";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		2ABCB36EF5CCDBD9AD43173B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_C_LANGUAGE_STANDARD = gnu11;
+				DEFINES_MODULE = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"LIBESPEAK_NG_EXPORT=1",
+				);
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/EspeakNG",
+					"$(SRCROOT)/../composeApp/src/androidMain/cpp/espeak-ng/src/include",
+					"$(SRCROOT)/../composeApp/src/androidMain/cpp/espeak-ng/src/include/compat",
+					"$(SRCROOT)/../composeApp/src/androidMain/cpp/espeak-ng/src/ucd-tools/src/include",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MODULEMAP_FILE = EspeakNG/module.modulemap;
+				OTHER_LDFLAGS = (
+					"-lm",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ziaee.EspeakNG;
+				PRODUCT_NAME = EspeakNG;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		6C824A6EB4BAD43AE2A4BB29 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -472,18 +891,53 @@
 			};
 			name = Debug;
 		};
+		8B0C38B88F7D18ED48020814 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_C_LANGUAGE_STANDARD = gnu11;
+				DEFINES_MODULE = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"LIBESPEAK_NG_EXPORT=1",
+				);
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/EspeakNG",
+					"$(SRCROOT)/../composeApp/src/androidMain/cpp/espeak-ng/src/include",
+					"$(SRCROOT)/../composeApp/src/androidMain/cpp/espeak-ng/src/include/compat",
+					"$(SRCROOT)/../composeApp/src/androidMain/cpp/espeak-ng/src/ucd-tools/src/include",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MODULEMAP_FILE = EspeakNG/module.modulemap;
+				OTHER_LDFLAGS = (
+					"-lm",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ziaee.EspeakNG;
+				PRODUCT_NAME = EspeakNG;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		9221A1FDC06803E8A2FC6E61 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 0358171E75EC1103200B1879 /* Version.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIconDev;
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = iosApp/iosApp.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(APP_VERSION_CODE)";
 				DEVELOPMENT_TEAM = 7QZT8T38S4;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+					"\"Vendor/onnxruntime/c\"",
+				);
 				INFOPLIST_FILE = iosApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Zabankhan Dev";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -494,10 +948,15 @@
 				OTHER_LDFLAGS = (
 					"-framework",
 					ComposeApp,
+					"-lc++",
+					"-lm",
+					"-ObjC",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.ziaee.zabankhan.dev;
 				PRODUCT_NAME = Zabankhan;
 				SDKROOT = iphoneos;
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/EspeakNG";
+				SWIFT_OBJC_BRIDGING_HEADER = "iosApp/iosApp-Bridging-Header.h";
 				TARGETED_DEVICE_FAMILY = "1,2";
 				ZABANKHAN_GOOGLE_CLIENT_ID = "229288799193-9gq1vd2036i8u3b1r0idtsjv717nit7f.apps.googleusercontent.com";
 				ZABANKHAN_GOOGLE_REDIRECT_SCHEME = "com.googleusercontent.apps.229288799193-9gq1vd2036i8u3b1r0idtsjv717nit7f";
@@ -533,13 +992,17 @@
 			baseConfigurationReference = 0358171E75EC1103200B1879 /* Version.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = iosApp/iosApp.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(APP_VERSION_CODE)";
 				DEVELOPMENT_TEAM = 7QZT8T38S4;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+					"\"Vendor/onnxruntime/c\"",
+				);
 				INFOPLIST_FILE = iosApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Zabankhan;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -550,13 +1013,45 @@
 				OTHER_LDFLAGS = (
 					"-framework",
 					ComposeApp,
+					"-lc++",
+					"-lm",
+					"-ObjC",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.ziaee.zabankhan;
 				PRODUCT_NAME = Zabankhan;
 				SDKROOT = iphoneos;
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/EspeakNG";
+				SWIFT_OBJC_BRIDGING_HEADER = "iosApp/iosApp-Bridging-Header.h";
 				TARGETED_DEVICE_FAMILY = "1,2";
 				ZABANKHAN_GOOGLE_CLIENT_ID = "229288799193-iebs9psmag7fqe3chmo8uul8j1ofru7a.apps.googleusercontent.com";
 				ZABANKHAN_GOOGLE_REDIRECT_SCHEME = "com.googleusercontent.apps.229288799193-iebs9psmag7fqe3chmo8uul8j1ofru7a";
+			};
+			name = Release;
+		};
+		F1541DB80C3DC3BDD56E4150 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEFINES_MODULE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Vendor/onnxruntime/objc/objectivec",
+					"$(SRCROOT)/Vendor/onnxruntime/c/Headers",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_CPLUSPLUSFLAGS = (
+					"$(inherited)",
+					"-std=c++17",
+					"-fobjc-arc-exceptions",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ziaee.OnnxRuntimeObjC;
+				PRODUCT_NAME = OnnxRuntimeObjC;
+				PUBLIC_HEADERS_FOLDER_PATH = "$(CONTENTS_FOLDER_PATH)/Headers";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -568,6 +1063,24 @@
 			buildConfigurations = (
 				9221A1FDC06803E8A2FC6E61 /* Debug */,
 				AF835BFF1220CA5AB5B867E4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		3731D258124D98591EECCEC8 /* Build configuration list for PBXNativeTarget "EspeakNG" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2ABCB36EF5CCDBD9AD43173B /* Debug */,
+				8B0C38B88F7D18ED48020814 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8152CD557EE4126852D9F662 /* Build configuration list for PBXNativeTarget "OnnxRuntimeObjC" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				197258A0C552629A7FAC2A76 /* Debug */,
+				F1541DB80C3DC3BDD56E4150 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

@@ -1,0 +1,4 @@
+module EspeakNG {
+    header "tv_espeak.h"
+    export *
+}

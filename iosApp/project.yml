@@ -12,6 +12,8 @@ targets:
     platform: iOS
     sources:
       - path: iosApp
+      - path: ../composeApp/src/androidMain/assets/espeak-ng-data
+        type: folder
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ziaee.zabankhan
@@ -23,7 +25,10 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_FILE: iosApp/Info.plist
         FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
-        OTHER_LDFLAGS: ["-framework", "ComposeApp"]
+        OTHER_LDFLAGS: ["-framework", "ComposeApp", "-lc++", "-lm"]
+        SWIFT_OBJC_BRIDGING_HEADER: iosApp/iosApp-Bridging-Header.h
+        SWIFT_INCLUDE_PATHS: "$(SRCROOT)/EspeakNG"
+        CLANG_ENABLE_MODULES: YES
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         TARGETED_DEVICE_FAMILY: "1,2"
         DEVELOPMENT_TEAM: 7QZT8T38S4
@@ -43,6 +48,12 @@ targets:
     dependencies:
       - target: ShareExtension
         embed: true
+      - target: EspeakNG
+      - target: OnnxRuntimeObjC
+      - framework: Vendor/onnxruntime/c/onnxruntime.xcframework
+        embed: false
+        codeSign: false
+        link: true
     entitlements:
       path: iosApp/iosApp.entitlements
       properties:
@@ -52,6 +63,9 @@ targets:
       Debug: Version.xcconfig
       Release: Version.xcconfig
     preBuildScripts:
+      - name: Fetch ONNX Runtime iOS archives
+        script: |
+          "$SRCROOT/../scripts/fetch-onnxruntime-ios.sh"
       - name: Compile Kotlin framework
         script: |
           cd "$SRCROOT/.."
@@ -64,6 +78,73 @@ targets:
           mkdir -p "$resources/en.lproj" "$resources/fa.lproj"
           printf '"CFBundleDisplayName" = "Zabankhan Dev";\n' > "$resources/en.lproj/InfoPlist.strings"
           printf '"CFBundleDisplayName" = "زبان‌خوان Dev";\n' > "$resources/fa.lproj/InfoPlist.strings"
+  EspeakNG:
+    type: library.static
+    platform: iOS
+    sources:
+      - path: EspeakNG/tv_espeak.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/ucd-tools/src/case.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/ucd-tools/src/categories.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/ucd-tools/src/ctype.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/ucd-tools/src/proplist.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/ucd-tools/src/scripts.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/ucd-tools/src/tostring.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/common.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/mnemonics.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/error.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/ieee80.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/compiledata.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/compiledict.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/dictionary.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/encoding.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/intonation.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/langopts.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/numbers.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/phoneme.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/phonemelist.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/readclause.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/setlengths.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/soundicon.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/spect.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/ssml.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/synthdata.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/synthesize.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/tr_languages.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/translate.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/translateword.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/voices.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/wavegen.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/speech.c
+      - path: ../composeApp/src/androidMain/cpp/espeak-ng/src/libespeak-ng/espeak_api.c
+    settings:
+      base:
+        PRODUCT_NAME: EspeakNG
+        DEFINES_MODULE: YES
+        MODULEMAP_FILE: EspeakNG/module.modulemap
+        HEADER_SEARCH_PATHS:
+          - "$(SRCROOT)/EspeakNG"
+          - "$(SRCROOT)/../composeApp/src/androidMain/cpp/espeak-ng/src/include"
+          - "$(SRCROOT)/../composeApp/src/androidMain/cpp/espeak-ng/src/include/compat"
+          - "$(SRCROOT)/../composeApp/src/androidMain/cpp/espeak-ng/src/ucd-tools/src/include"
+        GCC_PREPROCESSOR_DEFINITIONS: ["$(inherited)", "LIBESPEAK_NG_EXPORT=1"]
+        OTHER_LDFLAGS: ["-lm"]
+        CLANG_C_LANGUAGE_STANDARD: gnu11
+  OnnxRuntimeObjC:
+    type: library.static
+    platform: iOS
+    sources:
+      - path: Vendor/onnxruntime/objc/objectivec
+        type: group
+    settings:
+      base:
+        PRODUCT_NAME: OnnxRuntimeObjC
+        DEFINES_MODULE: YES
+        HEADER_SEARCH_PATHS:
+          - "$(SRCROOT)/Vendor/onnxruntime/objc/objectivec"
+          - "$(SRCROOT)/Vendor/onnxruntime/c/Headers"
+        CLANG_ENABLE_OBJC_ARC: YES
+        OTHER_CPLUSPLUSFLAGS: ["$(inherited)", "-std=c++17", "-fobjc-arc-exceptions"]
+        PUBLIC_HEADERS_FOLDER_PATH: "$(CONTENTS_FOLDER_PATH)/Headers"
   ShareExtension:
     type: app-extension
     platform: iOS

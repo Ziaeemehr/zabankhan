@@ -169,3 +169,5 @@ actual fun recognitionSupport(language: com.ziaee.zabankhan.lang.LanguageSpec) =
 actual fun createLocalTts(): Tts? = com.ziaee.zabankhan.speech.local.LocalTts(speechContext, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
 actual val localTtsSupported: Boolean = true
 @Composable actual fun LocalTtsSettings(language: com.ziaee.zabankhan.lang.LanguageSpec) = com.ziaee.zabankhan.speech.local.LocalTtsSettings(language)
+actual fun createTinyVocaTts(http: io.ktor.client.HttpClient, scope: CoroutineScope, settings: com.ziaee.zabankhan.data.SettingsRepository): Tts? =
+    if (com.ziaee.zabankhan.speech.tinyvoca.tinyVocaSupported) com.ziaee.zabankhan.speech.tinyvoca.TinyVocaTts(scope, http, settings) else null

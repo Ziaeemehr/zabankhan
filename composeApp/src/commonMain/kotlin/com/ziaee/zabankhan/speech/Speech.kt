@@ -33,6 +33,7 @@ interface Tts {
 }
 expect fun createDeviceTts(): Tts
 expect fun createLocalTts(): Tts?
+expect fun createTinyVocaTts(http: io.ktor.client.HttpClient, scope: kotlinx.coroutines.CoroutineScope, settings: com.ziaee.zabankhan.data.SettingsRepository): Tts?
 fun createTts(): Tts = SpeechEngine.current ?: createDeviceTts()
 
 data class RecognizedSpeech(val text: String, val durationMs: Long)

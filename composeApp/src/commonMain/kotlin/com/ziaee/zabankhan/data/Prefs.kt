@@ -183,7 +183,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             watchCompactPlayer = p[K.watchCompact] ?: false,
             speechRate = p[K.speechRate] ?: 1f,
             speechRepeat = (p[K.speechRepeat] ?: 1).coerceIn(1, 3),
-            voiceEngine = p[K.engine]?.takeIf { it in setOf("device", "local") } ?: "online",
+            voiceEngine = p[K.engine]?.takeIf { it in setOf("device", "local", "tinyvoca") } ?: "online",
             reviewAudioAutoplay = AudioAutoplay.restored(p[K.autoplay], p[K.autoCards] ?: false),
             speechRecognitionEngine = p[K.recognitionEngine]?.takeIf { it in listOf("offline", "system") } ?: "offline",
             cardPronunciationPractice = p[K.cardPractice] ?: false,
@@ -322,11 +322,11 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     suspend fun setTtsCacheMaxSizeMb(value: Int) = store.edit { it[K.cacheSize] = value.coerceIn(50, 5000) }
     suspend fun setTtsCacheMaxAgeDays(value: Int) = store.edit { it[K.cacheAge] = value.coerceIn(1, 365) }
     suspend fun setVoiceEngine(engine: String) = store.edit {
-        require(engine == "online" || engine == "device" || engine == "local")
+        require(engine == "online" || engine == "device" || engine == "local" || engine == "tinyvoca")
         it[K.engine] = engine
     }
     suspend fun setTtsVoice(lang: String, id: String?) = store.edit {
-        com.ziaee.zabankhan.speech.learningSpeechLanguage(lang)
+        if (lang != "tinyvoca") com.ziaee.zabankhan.speech.learningSpeechLanguage(lang)
         val voices = runCatching { kotlinx.serialization.json.Json.decodeFromString<Map<String, String>>(it[K.voices] ?: "{}") }.getOrDefault(emptyMap())
         it[K.voices] = kotlinx.serialization.json.Json.encodeToString(if (id == null) voices - lang else voices + (lang to id))
     }

@@ -52,7 +52,7 @@ kotlin {
             implementation(libs.kotlinx.datetime)
         }
         androidMain.dependencies {
-            // Apache-2.0 Vosk native runtime, shared by Play/Bazaar; language models download separately (~40 MB).
+            // Apache-2.0 Vosk native runtime, shared; language models download separately (~40 MB).
             implementation("com.alphacephei:vosk-android:0.3.47")
             implementation("androidx.work:work-runtime-ktx:2.10.1")
             implementation(libs.media3.exoplayer)
@@ -62,6 +62,7 @@ kotlin {
             implementation(libs.mlkit.text.recognition)
             implementation(libs.kotlinx.coroutines.android)
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.onnxruntime.android)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
@@ -89,9 +90,18 @@ android {
         applicationId = "com.ziaee.zabankhan"
         minSdk = 26
         targetSdk = 36
+        ndk { abiFilters += "arm64-v8a" }
         versionCode = providers.gradleProperty("APP_VERSION_CODE").get().toInt()
         versionName = providers.gradleProperty("APP_VERSION_NAME").get()
     }
+    externalNativeBuild {
+        cmake {
+            path = file("src/androidMain/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+    // Use the installed SDK NDK for reproducible native builds.
+    ndkVersion = "30.0.16248370"
     val signingPropsFile = file(providers.gradleProperty("zabankhanSigningProps").getOrElse(
         "${System.getProperty("user.home")}/.android/zabankhan-release.properties"
     ))
@@ -108,6 +118,7 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-dev"
+            ndk { abiFilters += "x86_64" } // emulator only; release ships arm64 to keep APK small
         }
         release {
             signingConfig = signingConfigs.findByName("release")
@@ -118,9 +129,8 @@ android {
     }
     flavorDimensions += "store"
     productFlavors {
-        // play: may use Google Play services (Drive backup). bazaar: no GMS (Cafe Bazaar / Myket).
+        // play: may use Google Play services (Drive backup).
         create("play") { dimension = "store" }
-        create("bazaar") { dimension = "store" }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -130,6 +140,7 @@ android {
     testOptions.unitTests.isReturnDefaultValues = true
     packaging {
         resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+        jniLibs { useLegacyPackaging = false }
     }
 }
 
@@ -139,7 +150,7 @@ room {
 
 dependencies {
     listOf("kspAndroid", "kspIosArm64", "kspIosSimulatorArm64").forEach { add(it, libs.room.compiler) }
-    // Google sign-in for Drive backup ships only in the Play flavour; bazaar stays free of it (src/androidPlay vs src/androidBazaar).
+    // Google sign-in for Drive backup ships only in the Play flavour.
     add("playImplementation", "com.google.android.gms:play-services-auth:21.4.0")
 }
 

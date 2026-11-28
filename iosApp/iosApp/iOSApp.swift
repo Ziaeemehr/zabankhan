@@ -4,7 +4,10 @@ import ComposeApp
 @main
 struct iOSApp: App {
     @Environment(\.scenePhase) private var scenePhase
-    init() { DriveAuthorization.shared.install() }
+    init() {
+        DriveAuthorization.shared.install()
+        TinyVocaEngine.shared.install()
+    }
     var body: some Scene {
         WindowGroup {
             ContentView().ignoresSafeArea()

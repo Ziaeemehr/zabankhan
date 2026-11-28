@@ -12,6 +12,7 @@
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
 }
+-keep class com.ziaee.zabankhan.speech.tinyvoca.EspeakNative { *; }
 # Ktor, OkHttp and Media3 ship their own consumer rules.
 
 # PDFBox's optional JPEG2000 codec is not bundled; ordinary PDF/OCR works without it.

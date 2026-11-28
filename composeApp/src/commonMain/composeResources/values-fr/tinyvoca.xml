@@ -1,0 +1,3 @@
+<resources>
+    <string name="tinyvoca_engine">Tiny Voca (français)</string><string name="tinyvoca_description">Synthèse vocale française hors ligne. Téléchargez le modèle pour l’utiliser sans connexion.</string><string name="tinyvoca_preview_woman">Écouter la voix féminine</string><string name="tinyvoca_preview_man">Écouter la voix masculine</string><string name="tinyvoca_download_model">Télécharger le modèle</string><string name="tinyvoca_delete_model">Supprimer le modèle</string><string name="tinyvoca_model_size">Environ 21 Mo</string><string name="tinyvoca_voice_label">Voix</string><string name="tinyvoca_woman">Femme</string><string name="tinyvoca_man">Homme</string>
+</resources>

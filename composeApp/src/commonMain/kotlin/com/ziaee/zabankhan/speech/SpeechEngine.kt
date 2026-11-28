@@ -2,6 +2,7 @@ package com.ziaee.zabankhan.speech
 
 import com.ziaee.zabankhan.data.AppSettings
 import com.ziaee.zabankhan.speech.edge.EdgeTts
+import com.ziaee.zabankhan.speech.tinyvoca.tinyVocaSupported
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlin.coroutines.resume
@@ -13,16 +14,17 @@ object SpeechEngine {
 }
 
 /** A single router is used by every speech caller, including dictionary and shadowing. */
-class SelectedTts(private val online: EdgeTts, private val device: Tts, private val scope: CoroutineScope, private val local: Tts? = null) : Tts {
+class SelectedTts(private val online: EdgeTts, private val device: Tts, private val scope: CoroutineScope, private val local: Tts? = null, private val tinyVoca: Tts? = null) : Tts {
     private val range = MutableStateFlow<IntRange?>(null)
     private val speaking = MutableStateFlow(false)
     override val speakingRange = range.asStateFlow()
     override val isSpeaking = speaking.asStateFlow()
     private var settings = AppSettings()
     private var voice: String? = null
+    private var tinyVoice: String? = null
     private var job: Job? = null
     private var generation = 0
-    private val selected get() = when (settings.voiceEngine) { "device" -> device; "local" -> local ?: device; else -> online }
+    private val selected get() = when (settings.voiceEngine) { "device" -> device; "local" -> local ?: device; "tinyvoca" -> tinyVoca ?: device; else -> online }
     override val audioStatus get() = selected.audioStatus
     override val synthesisProgress get() = selected.synthesisProgress
     override fun seekBy(deltaMs: Long): Boolean = settings.voiceEngine == "online" && online.seekBy(deltaMs)
@@ -30,7 +32,7 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
     override fun releaseAudioDocument(owner: String) = online.releaseAudioDocument(owner)
     override fun setAudioPinned(pinned: Boolean) { if (settings.voiceEngine == "online") online.setAudioPinned(pinned) }
     override suspend fun prepare(text: String, langCode: String, rate: Float): Result<Unit> {
-        if (settings.voiceEngine == "device" || settings.voiceEngine == "local") return Result.failure(IllegalStateException("This voice engine has no downloadable audio"))
+        if (settings.voiceEngine == "device" || settings.voiceEngine == "local" || settings.voiceEngine == "tinyvoca") return Result.failure(IllegalStateException("This voice engine has no downloadable audio"))
         online.setVoice(voice)
         return online.prepare(text, langCode, rate)
     }
@@ -38,9 +40,13 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
         // configure runs on every App recomposition; only an engine switch invalidates the voice id.
         if (value.voiceEngine != settings.voiceEngine) { stop(); voice = null }
         settings = value
+        tinyVoice=value.ttsVoices["tinyvoca"]
     }
     override fun voices(langCode: String) = selected.voices(langCode)
-    override fun setVoice(id: String?) { voice = id }
+    override fun setVoice(id: String?) {
+        if(settings.voiceEngine=="tinyvoca") tinyVoice=id
+        else voice=id
+    }
     override fun prefetch(text: String, langCode: String, rate: Float) {
         if (settings.voiceEngine == "online") { online.setVoice(voice); online.prefetch(text, langCode, rate) }
     }
@@ -50,7 +56,7 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
         stop()
         SpeechActivity.speaking(langCode)
         val token = generation
-        val requestedVoice = voice
+        val requestedVoice = if(settings.voiceEngine=="tinyvoca") tinyVoice else voice
         speaking.value = true
         job = scope.launch {
             previous?.join()
@@ -69,6 +75,16 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
                                 onDone = { if (continuation.isActive) continuation.resume(true) })
                         }.also { completed = it }
                     } finally { tracking.cancelAndJoin() }
+                } else if (settings.voiceEngine == "tinyvoca" && tinyVoca != null && com.ziaee.zabankhan.lang.Languages.byCode(langCode)?.tinyVoca == true && tinyVocaSupported && tinyVoca.voices(langCode).isNotEmpty()) {
+                    val active=tinyVoca
+                    val tracking=launch { active.speakingRange.collect { range.value=it } }
+                    try { suspendCancellableCoroutine<Boolean> { continuation -> active.setVoice(requestedVoice?.takeIf { id -> active.voices(langCode).any { it.id==id } }); active.speak(text,langCode,rate,onError={if(continuation.isActive)continuation.resume(false)},onDone={if(continuation.isActive)continuation.resume(true)}); continuation.invokeOnCancellation { active.stop() } }.also { completed=it } }
+                    finally { tracking.cancelAndJoin() }
+                } else if (settings.voiceEngine == "tinyvoca") {
+                    val active=device
+                    val tracking=launch { active.speakingRange.collect { range.value=it } }
+                    try { suspendCancellableCoroutine<Boolean> { continuation -> active.setVoice(requestedVoice?.takeIf { id -> active.voices(langCode).any { it.id==id } }); active.speak(text,langCode,rate,onError={if(continuation.isActive)continuation.resume(false)},onDone={if(continuation.isActive)continuation.resume(true)}); continuation.invokeOnCancellation { active.stop() } }.also { completed=it } }
+                    finally { tracking.cancelAndJoin() }
                 } else if (settings.voiceEngine == "online") {
                     online.setVoice(requestedVoice)
                     val tracking = launch { online.speakingRange.collect { range.value = it } }
@@ -79,7 +95,7 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
                     catch (_: Exception) { SpeechEngine.onlineUnavailable.value = true }
                     finally { tracking.cancelAndJoin(); range.value = null }
                 }
-                if (!completed && settings.voiceEngine != "local") {
+                if (!completed && settings.voiceEngine != "local" && settings.voiceEngine != "tinyvoca") {
                     val remaining = text.substring(resumeAt)
                     // Device and online identifiers have different formats; validate against its catalog.
                     val active = device
@@ -101,6 +117,6 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
     }
     override fun stop() {
         generation++; job?.cancel(); job = null
-        online.stop(); device.stop(); local?.stop(); range.value = null; speaking.value = false
+        online.stop(); device.stop(); local?.stop(); tinyVoca?.stop(); range.value = null; speaking.value = false
     }
 }

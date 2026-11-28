@@ -310,15 +310,16 @@ fun SettingsScreen(vm: AppViewModel, settings: AppSettings, progress: () -> Unit
                             2 -> {
 
                                 SettingsChoice(stringResource(Res.string.edge_engine), settings.voiceEngine,
-                                    voiceEngineOptions()) {
+                                    voiceEngineOptions(learningLanguage)) {
                                     vm.action { repository.setVoiceEngine(it) }
                                 }
                                 if (settings.voiceEngine == "local") LocalTtsSettings(learningLanguage)
+                                if (settings.voiceEngine == "tinyvoca" && learningLanguage.tinyVoca) TinyVocaSettings(vm.container, learningLanguage)
                                 SettingsGroup {
                                     SettingsChoice(stringResource(Res.string.speech_rate), settings.speechRate, listOf(.75f, 1f, 1.25f).map { it to "${it}×" }) { vm.action { repository.setSpeechRate(it) } }
                                     SettingsChoice(stringResource(Res.string.speech_repeat), settings.speechRepeat, (1..3).map { it to "${it}×" }) { vm.action { repository.setSpeechRepeat(it) } }
                                 }
-                                Languages.learnable.filter { it.code in settings.learningLangs }.forEach { lang ->
+                                Languages.learnable.filter { it.code in settings.learningLangs && settings.voiceEngine != "tinyvoca" }.forEach { lang ->
                                     Choice("${languageName(lang)} — ${stringResource(Res.string.speech_voice)}", settings.ttsVoices[lang.code].orEmpty(),
                                         listOf("" to stringResource(Res.string.speech_default)) + voices[lang.code].orEmpty().map { it.id to it.name }) { id -> vm.action { repository.setTtsVoice(lang.code, id.ifBlank { null }) } }
                                     TextButton(onClick = { tts.pronounce(lang.voicePreview, lang.code, settings) }) { Text(stringResource(Res.string.edge_preview)) }

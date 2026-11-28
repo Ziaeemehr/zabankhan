@@ -17,6 +17,7 @@ media3 = "1.8.0"
 pdfbox-android = "2.0.27.0"
 mlkit-text = "16.0.1"
 junit = "4.13.2"
+onnxruntime = "1.24.3"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
@@ -41,6 +42,7 @@ media3-ui = { module = "androidx.media3:media3-ui", version.ref = "media3" }
 pdfbox-android = { module = "com.tom-roush:pdfbox-android", version.ref = "pdfbox-android" }
 mlkit-text-recognition = { module = "com.google.mlkit:text-recognition", version.ref = "mlkit-text" }
 junit = { module = "junit:junit", version.ref = "junit" }
+onnxruntime-android = { module = "com.microsoft.onnxruntime:onnxruntime-android", version.ref = "onnxruntime" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

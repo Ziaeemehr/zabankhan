@@ -61,6 +61,14 @@ __pycache__/
 # Kotlin / iOS
 .kotlin/
 iosApp/build/
+iosApp/Vendor/*
+!iosApp/Vendor/onnxruntime/
+!iosApp/Vendor/onnxruntime/c/
+!iosApp/Vendor/onnxruntime/c/Headers/
+!iosApp/Vendor/onnxruntime/c/Headers/.gitkeep
+!iosApp/Vendor/onnxruntime/objc/
+!iosApp/Vendor/onnxruntime/objc/objectivec/
+!iosApp/Vendor/onnxruntime/objc/objectivec/.gitkeep
 iosApp/*.xcodeproj/xcuserdata/
 iosApp/*.xcodeproj/project.xcworkspace/xcuserdata/
 *.xcuserstate
