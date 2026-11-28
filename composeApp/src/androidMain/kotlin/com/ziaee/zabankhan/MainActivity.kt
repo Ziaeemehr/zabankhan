@@ -82,7 +82,8 @@ class MainActivity : ComponentActivity() {
         incomingFileJob?.cancel()
         val uri = incomingTextUri(intent)
         val sharedPdf = intent?.type == "application/pdf"
-        val fileShare = uri != null && (sharedPdf || intent?.action == Intent.ACTION_VIEW || intent?.type?.startsWith("text/") == true)
+        val sharedEpub = intent?.type == "application/epub+zip"
+        val fileShare = uri != null && (sharedPdf || sharedEpub || intent?.action == Intent.ACTION_VIEW || intent?.type?.startsWith("text/") == true)
         val sharedVideo = intent?.dataString?.let(com.ziaee.zabankhan.watch.YoutubeUrl::videoId)
         val text = when (intent?.action) {
             Intent.ACTION_SEND -> if (intent.type == "text/plain") intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() else null
@@ -97,7 +98,7 @@ class MainActivity : ComponentActivity() {
         }
         request = if (fileShare) null else base
         if (fileShare) incomingFileJob = lifecycleScope.launch {
-            val picked = try { withContext(Dispatchers.IO) { copyPickedFile(this@MainActivity, uri!!, if (sharedPdf) listOf(FileKind.PDF) else listOf(FileKind.TEXT)) } }
+            val picked = try { withContext(Dispatchers.IO) { copyPickedFile(this@MainActivity, uri!!, if (sharedPdf) listOf(FileKind.PDF) else if (sharedEpub) listOf(FileKind.EPUB) else listOf(FileKind.TEXT)) } }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { null }
             request = AppOpenRequest(file = picked, importFailed = picked == null, id = android.os.SystemClock.elapsedRealtime())
@@ -119,7 +120,7 @@ internal fun incomingTextUri(intent: Intent?): android.net.Uri? {
             else legacyStream(intent)
         return stream ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
     }
-    return intent.data?.takeIf { intent.action == Intent.ACTION_VIEW && it.scheme == "content" }
+    return intent.data?.takeIf { intent.action == Intent.ACTION_VIEW && it.scheme == "content" || it.scheme == "file" }
 }
 
 @Suppress("DEPRECATION")

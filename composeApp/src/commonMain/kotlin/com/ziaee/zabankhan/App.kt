@@ -115,8 +115,9 @@ private fun NavHostController.navigateToTab(route: String) {
                             val isPdf = copied.path.endsWith(".pdf", ignoreCase = true)
                             val id = if (isPdf) addPdfToDefaultFolder(container, language.code, copied)
                             else withContext(Dispatchers.IO) {
-                                val body = FileSystem.SYSTEM.read(copied.path.toPath()) { readUtf8() }
-                                ImportRepository(container.database, language, prefs.meaningLang).text(body, copied.displayName)
+                                val repository = ImportRepository(container.database, language, prefs.meaningLang)
+                                if (copied.path.endsWith(".epub", ignoreCase = true)) repository.epub(FileSystem.SYSTEM.read(copied.path.toPath()) { readByteArray() })
+                                else repository.text(FileSystem.SYSTEM.read(copied.path.toPath()) { readUtf8() }, copied.displayName)
                             }
                             nav.navigate(if (isPdf) "pdf/$id" else readerRoute(id)) { launchSingleTop = true }
                         }

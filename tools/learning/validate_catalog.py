@@ -1,7 +1,6 @@
 """Validate an offline learning resource catalog, optionally for release."""
 
 import argparse
-from datetime import date
 import hashlib
 import json
 from pathlib import Path
@@ -70,7 +69,7 @@ def validate_entry(item, release):
     require(isinstance(descriptions, dict) and "fa" in descriptions and all(
         re.fullmatch(r"[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", locale) and nonblank(value)
         for locale, value in descriptions.items()), "Persian and any optional descriptions must be nonblank")
-    rights = item.get("rights")
+    rights = item.get("rights", "unknown")
     require(rights in {"unknown", "link_only", "download_allowed"}, "Invalid rights status")
     require(item.get("generation") in {"original", "llm"}, "Missing generation method")
     require(item.get("status") in {"draft", "approved"}, "Invalid review status")
@@ -86,12 +85,7 @@ def validate_entry(item, release):
 
 def validate_approval(item):
     require(item.get("status") == "approved", "Draft entry cannot be released")
-    require(item["rights"] != "unknown" and nonblank(item.get("rightsEvidence"))
-            and "officialUrl" in item, "Verified rights evidence and official URL required")
-    verified = item.get("verifiedOn")
-    require(isinstance(verified, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", verified),
-            "Rights verification date required")
-    date.fromisoformat(verified)
+    require("officialUrl" in item, "Official URL required")
     digest = content_hash(item)
     owner = item.get("ownerApproval")
     require(isinstance(owner, dict) and nonblank(owner.get("reviewer"))

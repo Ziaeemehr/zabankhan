@@ -7,14 +7,24 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Spellcheck
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
@@ -28,10 +38,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.data.TextDocument
@@ -45,6 +58,7 @@ import com.ziaee.zabankhan.ui.EditorialTopAppBar
 import com.ziaee.zabankhan.ui.contentStyle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -150,6 +164,7 @@ internal fun LearnScreen(
     }
 }
 
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun LearningResourceScreen(
     language: String,
@@ -202,11 +217,13 @@ fun LearningResourceScreen(
             },
         )
     }
-    val result by produceState<Result<List<LearningResource>>?>(null, language) {
+    val result by produceState<Result<List<ResourceItem>>?>(null, language) {
         value = try {
             val catalog = LocalLearningResources.fromJson(Res.readBytes("files/learning/resources.json").decodeToString())
             val suggestions = LocalLearningResources.fromJson(Res.readBytes("files/learning/suggested-links.json").decodeToString())
-            Result.success((catalog.browse(language) + suggestions.entries(language)).distinctBy { it.id })
+            val curated = (catalog.browse(language) + suggestions.entries(language)).distinctBy { it.id }.map { it.toItem() }
+            val channel = if (language == "fr") parseChannelCatalog(Res.readBytes("files/learning/channel-sorbonne.json").decodeToString()) else emptyList()
+            Result.success(curated + channel)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
@@ -215,23 +232,31 @@ fun LearningResourceScreen(
     }
     var query by rememberSaveable(language) { mutableStateOf("") }
     var selectedLevel by rememberSaveable(language, initialLevel) { mutableStateOf(initialLevel?.takeIf { it in learningLevels }) }
+    var sourceName by rememberSaveable(language) { mutableStateOf<String?>(null) }
+    var category by rememberSaveable(language) { mutableStateOf<String?>(null) }
+    var subcategory by rememberSaveable(language) { mutableStateOf<String?>(null) }
+    var series by rememberSaveable(language) { mutableStateOf<String?>(null) }
+    val source = sourceName?.let(ResourceSource::valueOf)
     val available = result?.getOrNull().orEmpty()
-    val levels = available.flatMap { it.levels }.distinct().sorted()
-    val search = query.trim()
-    val shown = available.filter { resource ->
-        (selectedLevel == null || selectedLevel in resource.levels) &&
-            (resource.series.contains(search, ignoreCase = true) ||
-                resource.descriptions.values.any { it.contains(search, ignoreCase = true) })
-    }
+    val filtered = filterResources(available, query, selectedLevel, source)
+    val searching = query.isNotBlank()
     val uriHandler = LocalUriHandler.current
+    val goBack: () -> Unit = {
+        when {
+            series != null -> series = null
+            category != null -> { category = null; subcategory = null }
+            else -> back()
+        }
+    }
+    BackHandler(enabled = series != null || category != null) { goBack() }
 
     Column(Modifier.fillMaxSize()) {
-        EditorialTopAppBar(stringResource(Res.string.learn_resources), back = back)
+        EditorialTopAppBar(stringResource(Res.string.learn_resources), back = goBack)
         LazyColumn(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item {
+            if (category == null && !searching) item {
                 OutlinedButton(importPdf, Modifier.fillMaxWidth()) {
                     Text(stringResource(Res.string.pdf_import))
                 }
@@ -246,36 +271,69 @@ fun LearningResourceScreen(
                 else -> {
                     item {
                         EditorialSearchEntry(query, { query = it }, Modifier.fillMaxWidth())
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            levels.forEach { level ->
-                                FilterChip(
-                                    selectedLevel == level,
-                                    { selectedLevel = level.takeUnless { selectedLevel == it } },
-                                    { Text(level) },
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val allLabel = stringResource(Res.string.learn_filter_all)
+                            FilterDropdown(
+                                stringResource(Res.string.learn_filter_level),
+                                listOf<Pair<String?, String>>(null to allLabel) + available.flatMap { it.levels }.distinct().sorted().map { it to it },
+                                selectedLevel,
+                            ) { selectedLevel = it }
+                            if (available.any { it.source == ResourceSource.CHANNEL }) FilterDropdown(
+                                stringResource(Res.string.learn_filter_source),
+                                listOf(
+                                    null to allLabel,
+                                    ResourceSource.CURATED.name to stringResource(Res.string.learn_source_curated),
+                                    ResourceSource.CHANNEL.name to stringResource(Res.string.learn_source_channel),
+                                ),
+                                sourceName,
+                            ) { sourceName = it }
+                        }
+                        if (source != ResourceSource.CURATED && available.any { it.source == ResourceSource.CHANNEL }) {
+                            Text(stringResource(Res.string.learn_telegram_hint), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                    when {
+                        searching -> {
+                            item { Text(stringResource(Res.string.learn_results_count, formatReaderNumber(filtered.size)), style = MaterialTheme.typography.titleSmall) }
+                            if (filtered.isEmpty()) item { Text(stringResource(Res.string.learn_no_matches)) }
+                            items(filtered.take(100), key = { it.id }) { ResourceCard(it) { url -> uriHandler.openUri(url) } }
+                        }
+                        category == null -> {
+                            val counts = filtered.groupingBy { it.category }.eachCount()
+                            if (counts.isEmpty()) item { Text(stringResource(Res.string.learn_no_matches)) }
+                            items(resourceCategories.filter { it in counts }, key = { it }) { id ->
+                                EditorialListRow(
+                                    "${stringResource(categoryLabel(id))} · ${formatReaderNumber(counts.getValue(id))}",
+                                    categoryIcon(id),
+                                    { category = id },
                                 )
                             }
                         }
-                    }
-                    if (shown.isEmpty()) item { Text(stringResource(Res.string.learn_no_matches)) }
-                    items(shown, key = { it.id }) { resource ->
-                        EditorialCard {
-                            Column(
-                                Modifier.fillMaxWidth().padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Text(resource.series, style = MaterialTheme.typography.titleMedium.merge(contentStyle(resource.series)))
-                                Text(resource.levels.joinToString(" · "))
-                                if (resource.status == LearningResourceStatus.DRAFT) {
-                                    Text(stringResource(Res.string.learn_suggested_link), style = MaterialTheme.typography.labelMedium)
+                        else -> {
+                            val inCategory = filtered.filter { it.category == category }
+                            val subcategories = inCategory.mapNotNull { it.subcategory }.distinct()
+                            val shown = inCategory.filter { subcategory == null || it.subcategory == subcategory }
+                            item {
+                                Text(stringResource(categoryLabel(category!!)), style = MaterialTheme.typography.titleMedium)
+                                if (series == null && subcategories.size > 1) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    FilterChip(subcategory == null, { subcategory = null }, { Text(stringResource(Res.string.learn_filter_all)) })
+                                    subcategories.forEach { sub ->
+                                        FilterChip(subcategory == sub, { subcategory = sub.takeUnless { subcategory == it } }, { Text(stringResource(subcategoryLabel(sub))) })
+                                    }
                                 }
-                                val description = resource.descriptions[androidx.compose.ui.text.intl.Locale.current.language]
-                                    ?: resource.descriptions["en"] ?: resource.descriptions.getValue("fa")
-                                Text(description, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(description)))
-                                resource.officialUrl?.let { url ->
-                                    OutlinedButton({ uriHandler.openUri(url) }) {
-                                        val label = if (url.startsWith("https://t.me/")) Res.string.learn_open_in_telegram
-                                        else Res.string.learn_official_source
-                                        Text(stringResource(label))
+                            }
+                            if (shown.isEmpty()) item { Text(stringResource(Res.string.learn_no_matches)) }
+                            val bySeries = shown.groupBy { it.series }
+                            if (series != null) {
+                                items(bySeries[series].orEmpty(), key = { it.id }) { ResourceCard(it) { url -> uriHandler.openUri(url) } }
+                            } else bySeries.entries.sortedBy { foldForSearch(it.key) }.forEach { (name, group) ->
+                                if (group.size == 1) item(key = group.single().id) { ResourceCard(group.single()) { url -> uriHandler.openUri(url) } }
+                                else item(key = "series:$name") {
+                                    EditorialCard(onClick = { series = name }) {
+                                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Text(name, style = MaterialTheme.typography.titleMedium.merge(contentStyle(name)))
+                                            Text(stringResource(Res.string.learn_items_count, formatReaderNumber(group.size)), style = MaterialTheme.typography.labelMedium)
+                                        }
                                     }
                                 }
                             }
@@ -285,4 +343,79 @@ fun LearningResourceScreen(
             }
         }
     }
+}
+
+@Composable
+private fun ResourceCard(item: ResourceItem, open: (String) -> Unit) {
+    val url = item.url
+    EditorialCard(onClick = url?.takeIf { item.source == ResourceSource.CHANNEL }?.let { { open(it) } }) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(item.title, style = MaterialTheme.typography.titleMedium.merge(contentStyle(item.title)))
+            val meta = listOfNotNull(
+                item.levels.joinToString(" · ").ifEmpty { null }, item.fileType?.uppercase(),
+                item.sizeBytes?.let(::formatResourceSize), item.date,
+            ).joinToString(" · ")
+            if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelMedium)
+            if (item.draft) Text(stringResource(Res.string.learn_suggested_link), style = MaterialTheme.typography.labelMedium)
+            val description = item.descriptions[androidx.compose.ui.text.intl.Locale.current.language]
+                ?: item.descriptions["en"] ?: item.descriptions["fa"]
+            if (description != null) Text(description, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(description)))
+            if (url != null) OutlinedButton({ open(url) }) {
+                Text(stringResource(if (url.startsWith("https://t.me/")) Res.string.learn_open_in_telegram else Res.string.learn_official_source))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FilterDropdown(label: String, options: List<Pair<String?, String>>, selected: String?, onSelect: (String?) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(expanded, { expanded = it }, Modifier.widthIn(max = 220.dp)) {
+        OutlinedTextField(
+            value = options.firstOrNull { it.first == selected }?.second.orEmpty(),
+            onValueChange = {}, readOnly = true, singleLine = true,
+            label = { Text(label) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            modifier = Modifier.menuAnchor(),
+        )
+        ExposedDropdownMenu(expanded, { expanded = false }) {
+            options.forEach { (value, text) -> DropdownMenuItem(text = { Text(text) }, onClick = { onSelect(value); expanded = false }) }
+        }
+    }
+}
+
+private fun categoryLabel(id: String): StringResource = when (id) {
+    "magazines" -> Res.string.learn_cat_magazines
+    "fle" -> Res.string.learn_cat_fle
+    "grammar" -> Res.string.learn_cat_grammar
+    "readers" -> Res.string.learn_cat_readers
+    "exams" -> Res.string.learn_cat_exams
+    "media" -> Res.string.learn_cat_media
+    else -> Res.string.learn_cat_sites
+}
+
+private fun categoryIcon(id: String): ImageVector = when (id) {
+    "magazines" -> Icons.Default.AutoStories
+    "fle" -> Icons.Default.School
+    "grammar" -> Icons.Default.Spellcheck
+    "readers" -> Icons.Default.MenuBook
+    "exams" -> Icons.Default.FactCheck
+    "media" -> Icons.Default.Headphones
+    else -> Icons.Default.Language
+}
+
+private fun subcategoryLabel(id: String): StringResource = when (id) {
+    "children" -> Res.string.learn_sub_children
+    "teen" -> Res.string.learn_sub_teen
+    "science" -> Res.string.learn_sub_science
+    "exercises" -> Res.string.learn_sub_exercises
+    "method" -> Res.string.learn_sub_method
+    "grammar" -> Res.string.learn_sub_grammar
+    "vocabulary" -> Res.string.learn_sub_vocabulary
+    "tef" -> Res.string.learn_sub_tef
+    "documentary" -> Res.string.learn_sub_documentary
+    "story" -> Res.string.learn_sub_story
+    "graded" -> Res.string.learn_sub_graded
+    else -> Res.string.learn_sub_magazine
 }

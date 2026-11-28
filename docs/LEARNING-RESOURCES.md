@@ -7,7 +7,7 @@ The initial implementation is an offline maintainer tool, not a runtime Telegram
 Run `python3 tools/learning/scan_resources.py /path/to/export --output /tmp/resources-private.json`.
 Keep raw exports and private discovery output outside Git. Message IDs deduplicate overlapping exports, not different posts containing the same issue. Issue normalization is a later step.
 
-Public catalog entries require stable IDs, target language, type, series title, estimated CEFR levels, locale-keyed descriptions, provenance, rights status and review status. Only verified authorized URLs may enable download. Unknown rights disable downloads. No commercial PDF or cover is bundled.
+Public catalog entries require stable IDs, target language, type, series title, estimated CEFR levels, locale-keyed descriptions, provenance, an HTTPS URL and approved review status. The `rights` field is optional. Files, raw exports and covers are never hosted or bundled.
 
 Initial candidates are draft metadata only; do not ship until source, level, localization and applicable QA reviews are complete. Runtime browser, import integration and Android/iOS verification remain pending.
 
@@ -22,7 +22,7 @@ python3 -m unittest discover -s tools/learning -v
 python3 tools/learning/validate_catalog.py tools/learning/fixtures/resource-catalog.draft.json
 ```
 
-Use `--release` on a proposed public catalog. Every entry must be approved and carry an official HTTPS URL, dated rights evidence and owner approval for its current content hash. LLM-assisted descriptions also need passing blind, adversarial and pedagogical review records from three distinct reviewers. Compute the digest with `content_hash(entry)` from the validator. It hashes sorted, compact UTF-8 JSON of all entry fields except the status and review records.
+Use `--release` on a proposed public catalog. Every entry must be approved and carry an official HTTPS URL and owner approval for its current content hash. LLM-assisted descriptions also need passing blind, adversarial and pedagogical review records from three distinct reviewers. Compute the digest with `content_hash(entry)` from the validator. It hashes sorted, compact UTF-8 JSON of all entry fields except the status and review records.
 
 The fixtures contain draft candidates for illustrated children's and teen magazines. Rights, Persian descriptions and CEFR estimates still need review. The fixtures live under `tools/learning` and stay outside application resources. Three additional source records were checked on 2026-11-27:
 
@@ -36,7 +36,22 @@ The draft CEFR estimates are A2–B1 for the two story series and B1–B2 for th
 
 Open Learn from the center of the bottom navigation bar, then Learning resources. The browser reads bundled metadata for the active learning language, with search and a CEFR level filter. Illustrated children's and teen magazines appear first. The PDF action opens the existing Library import and reader flow.
 
-The bundled public catalog is empty pending review of the first entries. Release CI validates it. The draft catalog records publisher subscription listings for Pomme d’Api and Okapi and treats them as link-only candidates. Publisher age ranges are separate from the draft CEFR estimates. [Pomme d’Api](https://www.bayard-jeunesse.com/p/abonnement-pomme-d-api) · [Okapi](https://www.bayard-jeunesse.com/p/abonnement-okapi)
+## Sorbonne channel index
+
+The owner decided to bundle a link-only index of the public Telegram channel `sorbonne_fr` in the app. It holds titles, metadata (series, category, subcategory, provisional CEFR level, audience, file type, size, date) and the `https://t.me/sorbonne_fr/<messageId>` post link. No files are hosted. The Learning resources screen lists it next to the curated catalog; tapping an entry opens the post in Telegram, where the user chooses Open with Zabankhan to import the PDF or EPUB.
+
+Update workflow (no Telegram account or API; the export is private and stays outside Git):
+
+```sh
+python3 tools/learning/build_channel_catalog.py "/path/to/ChatExport" # or individual messages*.html files
+python3 -m unittest discover -s tools/learning -v
+```
+
+The script reuses `scan_resources.py`, detects the channel username from the export links (it stops if none is found), keeps only learning-suitable series by rule (children and teen magazines, illustrated science, FLE, grammar and vocabulary, graded and children's readers, TEF exam preparation; news, celebrity and lifestyle are dropped), and merges into `composeApp/src/commonMain/composeResources/files/learning/channel-sorbonne.json` by `messageId`, so newer exports only add entries. Repeated issues (same series and issue title) are deduplicated, keeping the earliest post. New series need a rule in `RULES`. Levels are provisional.
+
+## Bundled catalog
+
+The bundled curated catalog is empty pending review of the first entries. Release CI validates it. The draft catalog records publisher subscription listings for Pomme d’Api and Okapi and treats them as link-only candidates. Publisher age ranges are separate from the draft CEFR estimates. [Pomme d’Api](https://www.bayard-jeunesse.com/p/abonnement-pomme-d-api) · [Okapi](https://www.bayard-jeunesse.com/p/abonnement-okapi)
 
 ## Dialogue lesson preview
 

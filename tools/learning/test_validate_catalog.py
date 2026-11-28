@@ -40,9 +40,8 @@ class CatalogTest(unittest.TestCase):
             self.validate(dict(entry(), downloadUrl="https://example.org/file.pdf"))
 
     def test_release_requires_three_current_reviews_and_owner_approval(self):
-        item = dict(entry(), status="approved", rights="link_only",
-                    officialUrl="https://example.org/magazine", rightsEvidence="Publisher listing",
-                    verifiedOn="2026-11-25")
+        item = dict(entry(), status="approved",
+                    officialUrl="https://example.org/magazine")
         revision = content_hash(item)
         item["ownerApproval"] = {"reviewer": "owner", "contentHash": revision, "verdict": "pass"}
         item["reviews"] = [
@@ -51,6 +50,9 @@ class CatalogTest(unittest.TestCase):
             for role, reviewer in zip(("blind", "adversarial", "pedagogical"), ("a", "b", "c"))
         ]
         self.validate(item, release=True)
+        no_url = {key: value for key, value in item.items() if key != "officialUrl"}
+        with self.assertRaises(ValueError):
+            self.validate(no_url, release=True)
         missing = dict(item, reviews=item["reviews"][:2])
         with self.assertRaises(ValueError):
             self.validate(missing, release=True)

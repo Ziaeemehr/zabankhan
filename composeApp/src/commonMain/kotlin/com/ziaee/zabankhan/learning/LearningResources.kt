@@ -48,7 +48,7 @@ data class LearningResource(
     val descriptions: Map<String, String>,
     val provenance: String,
     val status: LearningResourceStatus,
-    val rights: LearningResourceRights,
+    val rights: LearningResourceRights = LearningResourceRights.UNKNOWN,
     val officialUrl: String? = null,
 )
 
@@ -107,9 +107,7 @@ class LocalLearningResources private constructor(
                     entry.levels.size == entry.levels.toSet().size) { "Invalid resource levels" }
                 entry.officialUrl?.let { require(isOfficialHttpsUrl(it)) { "Invalid official resource URL" } }
                 if (entry.status == LearningResourceStatus.APPROVED) {
-                    val officialUrl = entry.officialUrl
-                    require(entry.rights != LearningResourceRights.UNKNOWN &&
-                        officialUrl != null && isOfficialHttpsUrl(officialUrl)) { "Invalid official resource URL or rights" }
+                    require(entry.officialUrl != null) { "Approved resource needs an official URL" }
                 }
                 require("fa" in entry.descriptions && entry.descriptions.all { (locale, value) ->
                     languagePattern.matches(locale) && value.isNotBlank()
