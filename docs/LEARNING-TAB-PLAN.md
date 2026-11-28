@@ -71,7 +71,7 @@ All rights and curriculum mappings require item-level verification. Candidate re
 
 ### Planned A2 units (no content yet)
 
-The bundle requires every unit to have at least one lesson, so these units are not in `dialogues.json` yet. Each becomes a unit (`fr.a2.uN`) when its first lesson is authored. Grammar is illustrative and must be mapped to existing grammar note IDs.
+The bundle requires every unit to have at least one lesson, so these units are not in the bundle yet. Each becomes a unit (`fr.a2.uN`) when its first lesson is authored. Grammar is illustrative and must be mapped to existing grammar note IDs.
 
 | # | Unit | Communicative outcome | Key grammar |
 | --- | --- | --- | --- |
@@ -144,7 +144,9 @@ Resource discovery backlog (from a private Telegram export scan, metadata only; 
 
 ## 9.2 A1 dialogue lessons (prototype)
 
-Learn → General path opens a level map: level dropdown, level progress card, then unit cards (cover, lesson count, progress). A unit opens its ordered lessons. The bundle `composeApp/src/commonMain/composeResources/files/learning/previews/dialogues.json` holds `units` (id, level, French/Persian title, order, optional cover) and `lessons` (unitId, order, level, optional cover and grammar note id). `DialoguePreview.kt` and `tools/learning/validate_dialogues.py` enforce the same rules: known unit, matching level, unique ids, unique order per unit, no empty unit.
+Learn → General path opens a level map: level dropdown, level progress card, then unit cards (cover, lesson count, progress). A unit opens its ordered lessons. Content lives under `composeApp/src/commonMain/composeResources/files/learning/`: `index.json` lists `units` (id, level, French/Persian title, order, optional cover, `file`) and each unit has its own `<level>/<unitId>.json` holding `{"lessons": [...]}` (unitId, order, level, optional cover and grammar note id). The app reads the index and then only the unit files of the selected level (`loadDialogueBundle`). `DialoguePreview.kt` and `tools/learning/validate_dialogues.py` (which walks every unit file) enforce the same rules: known unit, matching level, unique ids, unique order per unit, no empty unit. `tools/learning/split_dialogues.py` did the one-time split of the former single `dialogues.json`.
+
+Inline images: a dialogue turn may carry an optional `"image": "<key>"`. The reader shows `composeResources/drawable/lessonimg_<key>.jpg` (or `.webp`) right after that turn, centered, rounded, at most 140 dp high (markdown `![](epubimg:lessonimg:<key>)`). The validator fails when the file is missing or larger than 60 KB.
 
 Current A1 content: four units, ten lessons (Se présenter, Au café et au marché, Se déplacer, Ma journée). Each lesson has an objective, 6–10 turns, Persian translations, 4–6 vocabulary entries, a usage note and two single-choice questions with feedback. A lesson opens in the shared reader with its cover image above the text (`epubimg:lessoncover:<key>`); lessons without a cover show no image. Stored lesson bodies are regenerated from the bundle when opened, unless the document has highlights. Grammar and level resources are top-bar actions; a lesson links its grammar note from the title row.
 

@@ -1,0 +1,378 @@
+{
+  "lessons": [
+    {
+      "id": "fr.a1.meeting",
+      "targetLanguage": "fr",
+      "titleFr": "Faire connaissance",
+      "objectiveFr": "Se présenter et demander le prénom de quelqu’un.",
+      "turns": [
+        {
+          "id": "m1",
+          "speaker": "Lina",
+          "french": "Bonjour ! Je m’appelle Lina. Et toi ?",
+          "persian": "سلام! من لینا هستم. تو چطور؟"
+        },
+        {
+          "id": "m2",
+          "speaker": "Noé",
+          "french": "Salut, moi c’est Noé.",
+          "persian": "سلام، من نوئه هستم."
+        },
+        {
+          "id": "m3",
+          "speaker": "Lina",
+          "french": "Tu habites à Paris ?",
+          "persian": "پاریس زندگی می‌کنی؟"
+        },
+        {
+          "id": "m4",
+          "speaker": "Noé",
+          "french": "Non, j’habite à Lyon. Et toi ?",
+          "persian": "نه، لیون زندگی می‌کنم. تو چطور؟"
+        },
+        {
+          "id": "m5",
+          "speaker": "Lina",
+          "french": "J’habite à Paris, près du parc.",
+          "persian": "پاریس، نزدیک پارک زندگی می‌کنم."
+        },
+        {
+          "id": "m6",
+          "speaker": "Noé",
+          "french": "Enchanté, Lina !",
+          "persian": "از آشنایی با تو خوشوقتم، لینا!"
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "s’appeler",
+          "persian": "نام داشتن"
+        },
+        {
+          "french": "habiter",
+          "persian": "زندگی کردن"
+        },
+        {
+          "french": "près de",
+          "persian": "نزدیکِ"
+        },
+        {
+          "french": "enchanté",
+          "persian": "خوشوقتم"
+        }
+      ],
+      "usageNoteFa": "در گفت‌وگوی دوستانه، «Et toi ?» برای برگرداندن همان پرسش به طرف مقابل به کار می‌رود.",
+      "questions": [
+        {
+          "id": "fr.a1.meeting.q1",
+          "exercise": {
+            "id": "fr.a1.meeting.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک محل زندگی نوئه"
+            },
+            "stimulus": "Non, j’habite à Lyon.",
+            "prompt": {
+              "fa": "نوئه کجا زندگی می‌کند؟"
+            },
+            "options": {
+              "lyon": "À Lyon",
+              "paris": "À Paris"
+            },
+            "acceptedOptionIds": [
+              "lyon"
+            ],
+            "evidence": "j’habite à Lyon",
+            "feedback": {
+              "fa": "درست است؛ نوئه می‌گوید که در لیون زندگی می‌کند."
+            },
+            "distractorFeedback": {
+              "paris": "لینا در پاریس زندگی می‌کند؛ نوئه می‌گوید لیون."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.meeting.q2",
+          "exercise": {
+            "id": "fr.a1.meeting.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک محل زندگی لینا"
+            },
+            "stimulus": "J’habite à Paris, près du parc.",
+            "prompt": {
+              "fa": "لینا نزدیک چه چیزی زندگی می‌کند؟"
+            },
+            "options": {
+              "park": "Du parc",
+              "station": "De la gare"
+            },
+            "acceptedOptionIds": [
+              "park"
+            ],
+            "evidence": "près du parc",
+            "feedback": {
+              "fa": "درست است؛ لینا زندگی‌اش را نزدیک پارک توصیف می‌کند."
+            },
+            "distractorFeedback": {
+              "station": "در گفت‌وگو ایستگاهی ذکر نشده؛ لینا می‌گوید نزدیک پارک."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.meeting.q3",
+          "exercise": {
+            "id": "fr.a1.meeting.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ درست"
+            },
+            "stimulus": "Non, j’habite à ___.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "lyon": "Lyon",
+              "paris": "Paris"
+            },
+            "acceptedOptionIds": [
+              "lyon"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ نوئه می‌گوید در لیون زندگی می‌کند."
+            },
+            "distractorFeedback": {
+              "paris": "نوئه در پاریس زندگی نمی‌کند؛ او در لیون زندگی می‌کند."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.meeting.q4",
+          "reorder": {
+            "id": "fr.a1.meeting.q4",
+            "sentence": "Non, j’habite à Lyon.",
+            "tokens": [
+              "Lyon.",
+              "à",
+              "j’habite",
+              "Non,"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1",
+      "cover": "meeting",
+      "grammarNoteId": "interrogation",
+      "unitId": "fr.a1.u1",
+      "order": 1
+    },
+    {
+      "id": "fr.a1.family",
+      "targetLanguage": "fr",
+      "titleFr": "Ma famille",
+      "objectiveFr": "Présenter sa famille et parler de ses frères et sœurs.",
+      "turns": [
+        {
+          "id": "fa1",
+          "speaker": "Mina",
+          "french": "Tu as des frères et sœurs ?",
+          "persian": "خواهر و برادر داری؟"
+        },
+        {
+          "id": "fa2",
+          "speaker": "Paul",
+          "french": "Oui, j’ai une sœur et un frère.",
+          "persian": "بله، یک خواهر و یک برادر دارم."
+        },
+        {
+          "id": "fa3",
+          "speaker": "Mina",
+          "french": "Comment s’appelle ta sœur ?",
+          "persian": "اسم خواهرت چیست؟"
+        },
+        {
+          "id": "fa4",
+          "speaker": "Paul",
+          "french": "Elle s’appelle Léa. Elle a dix ans.",
+          "persian": "اسمش لئا است. ده سال دارد."
+        },
+        {
+          "id": "fa5",
+          "speaker": "Mina",
+          "french": "Et ton frère ?",
+          "persian": "برادرت چطور؟"
+        },
+        {
+          "id": "fa6",
+          "speaker": "Paul",
+          "french": "Mon frère s’appelle Tom. Il est étudiant.",
+          "persian": "اسم برادرم تام است. او دانشجو است."
+        },
+        {
+          "id": "fa7",
+          "speaker": "Mina",
+          "french": "Vous habitez ensemble ?",
+          "persian": "با هم زندگی می‌کنید؟"
+        },
+        {
+          "id": "fa8",
+          "speaker": "Paul",
+          "french": "Oui, nous habitons avec nos parents.",
+          "persian": "بله، با پدر و مادرمان زندگی می‌کنیم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "un frère",
+          "persian": "یک برادر"
+        },
+        {
+          "french": "une sœur",
+          "persian": "یک خواهر"
+        },
+        {
+          "french": "s’appeler",
+          "persian": "نام داشتن"
+        },
+        {
+          "french": "étudiant",
+          "persian": "دانشجو"
+        },
+        {
+          "french": "les parents",
+          "persian": "پدر و مادر"
+        }
+      ],
+      "usageNoteFa": "برای گفتن «خواهر و برادر»، در فرانسوی از عبارت «frères et sœurs» استفاده می‌شود.",
+      "questions": [
+        {
+          "id": "fr.a1.family.q1",
+          "exercise": {
+            "id": "fr.a1.family.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک تعداد خواهر و برادرهای پل"
+            },
+            "stimulus": "Oui, j’ai une sœur et un frère.",
+            "prompt": {
+              "fa": "پل چند خواهر و برادر دارد؟"
+            },
+            "options": {
+              "two": "Une sœur et un frère",
+              "one": "Une sœur"
+            },
+            "acceptedOptionIds": [
+              "two"
+            ],
+            "evidence": "une sœur et un frère",
+            "feedback": {
+              "fa": "درست است؛ پل یک خواهر و یک برادر دارد."
+            },
+            "distractorFeedback": {
+              "one": "پل علاوه بر یک خواهر، یک برادر هم دارد."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.family.q2",
+          "exercise": {
+            "id": "fr.a1.family.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک محل زندگی پل و خانواده‌اش"
+            },
+            "stimulus": "Oui, nous habitons avec nos parents.",
+            "prompt": {
+              "fa": "پل با چه کسانی زندگی می‌کند؟"
+            },
+            "options": {
+              "parents": "Avec ses parents",
+              "friends": "Avec ses amis"
+            },
+            "acceptedOptionIds": [
+              "parents"
+            ],
+            "evidence": "avec nos parents",
+            "feedback": {
+              "fa": "درست است؛ پل با پدر و مادرش زندگی می‌کند."
+            },
+            "distractorFeedback": {
+              "friends": "پل می‌گوید با پدر و مادرش زندگی می‌کند، نه با دوستانش."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.family.q3",
+          "exercise": {
+            "id": "fr.a1.family.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ درست"
+            },
+            "stimulus": "Elle a dix ___.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "ans": "ans",
+              "frères": "frères"
+            },
+            "acceptedOptionIds": [
+              "ans"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ لیا ده سال دارد."
+            },
+            "distractorFeedback": {
+              "frères": "گفت‌وگو سن لیا را می‌گوید، نه تعداد خواهر و برادر را."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.family.q4",
+          "reorder": {
+            "id": "fr.a1.family.q4",
+            "sentence": "Oui, nous habitons avec nos parents.",
+            "tokens": [
+              "parents.",
+              "Oui,",
+              "avec",
+              "habitons",
+              "nos",
+              "nous"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1",
+      "cover": "family",
+      "grammarNoteId": "adjectifs-possessifs",
+      "unitId": "fr.a1.u1",
+      "order": 2
+    }
+  ]
+}

@@ -1,17 +1,19 @@
-"""Validate the dialogue lesson bundle with the same rules as DialoguePreview.kt.
+"""Validate the dialogue lessons (files/learning/index.json plus every unit file it lists) with the same rules as DialoguePreview.kt.
 
-Usage: python3 tools/learning/validate_dialogues.py [path/to/dialogues.json]
+Usage: python3 tools/learning/validate_dialogues.py [path/to/index.json]
 """
 
 import json
 from pathlib import Path
 import sys
 
-DEFAULT = Path(__file__).resolve().parents[2] / (
-    "composeApp/src/commonMain/composeResources/files/learning/previews/dialogues.json")
+RESOURCES = Path(__file__).resolve().parents[2] / "composeApp/src/commonMain/composeResources"
+DEFAULT = RESOURCES / "files/learning/index.json"
+DRAWABLES = RESOURCES / "drawable"
+MAX_IMAGE_BYTES = 60 * 1024
 LESSON_KEYS = {"id", "targetLanguage", "titleFr", "objectiveFr", "turns", "vocabulary",
                "usageNoteFa", "questions", "generation", "status", "unitId", "order"}
-UNIT_KEYS = {"id", "level", "titleFr", "titleFa", "order"}
+UNIT_KEYS = {"id", "level", "titleFr", "titleFa", "order", "file"}
 LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
 EXERCISE_KEYS = {"id", "revision", "level", "targetLanguage", "objective", "stimulus", "prompt",
                  "options", "acceptedOptionIds", "evidence", "feedback", "distractorFeedback"}
@@ -73,7 +75,7 @@ def validate_exercise(ex, lesson, where):
     require(any(quoted in t["french"] for t in lesson["turns"]), f"{where}: stimulus must quote a dialogue turn")
 
 
-def validate_lesson(lesson, where):
+def validate_lesson(lesson, where, drawables=None):
     optional = {"level", "cover", "grammarNoteId"}
     exact_keys(lesson, LESSON_KEYS | (set(lesson) & optional) if isinstance(lesson, dict) else LESSON_KEYS, where)
     require(lesson.get("level", "A1") in LEVELS, f"{where}: invalid level")
@@ -86,8 +88,13 @@ def validate_lesson(lesson, where):
     turns = lesson["turns"]
     require(isinstance(turns, list) and 6 <= len(turns) <= 10, f"{where}: needs 6-10 turns")
     for i, turn in enumerate(turns):
-        exact_keys(turn, {"id", "speaker", "french", "persian"}, f"{where}.turns[{i}]")
+        exact_keys(turn, {"id", "speaker", "french", "persian"} | (set(turn) & {"image"}) if isinstance(turn, dict) else set(),
+                   f"{where}.turns[{i}]")
         require(all(nonblank(turn[k]) for k in turn), f"{where}.turns[{i}]: blank field")
+        if "image" in turn and drawables is not None:
+            files = [f for ext in ("jpg", "webp") if (f := drawables / f"lessonimg_{turn['image']}.{ext}").is_file()]
+            require(files, f"{where}.turns[{i}]: image {turn['image']!r} not found as drawable/lessonimg_<key>.jpg|webp")
+            require(files[0].stat().st_size <= MAX_IMAGE_BYTES, f"{where}.turns[{i}]: image {files[0].name} is over 60 KB")
     require(len({t["id"] for t in turns}) == len(turns), f"{where}: duplicate turn id")
     vocab = lesson["vocabulary"]
     require(isinstance(vocab, list) and 4 <= len(vocab) <= 6, f"{where}: needs 4-6 vocabulary entries")
@@ -109,12 +116,13 @@ def validate_lesson(lesson, where):
 def validate_unit(unit, where):
     exact_keys(unit, UNIT_KEYS | (set(unit) & {"cover"}) if isinstance(unit, dict) else UNIT_KEYS, where)
     require(unit["level"] in LEVELS, f"{where}: invalid level")
-    require(all(nonblank(unit[k]) for k in ("id", "titleFr", "titleFa")), f"{where}: blank field")
+    require(all(nonblank(unit[k]) for k in ("id", "titleFr", "titleFa", "file")), f"{where}: blank field")
+    require(".." not in unit["file"] and not unit["file"].startswith("/"), f"{where}: file must be relative")
     require(isinstance(unit["order"], int) and unit["order"] > 0, f"{where}: order")
     require("cover" not in unit or nonblank(unit["cover"]), f"{where}: blank cover")
 
 
-def validate_bundle(bundle):
+def validate_bundle(bundle, drawables=None):
     exact_keys(bundle, {"units", "lessons"}, "bundle")
     units = bundle["units"]
     require(isinstance(units, list) and units, "bundle: needs at least one unit")
@@ -125,7 +133,7 @@ def validate_bundle(bundle):
     lessons = bundle["lessons"]
     require(isinstance(lessons, list) and lessons, "bundle: needs at least one lesson")
     for i, lesson in enumerate(lessons):
-        validate_lesson(lesson, f"lessons[{i}]")
+        validate_lesson(lesson, f"lessons[{i}]", drawables)
     require(len({l["id"] for l in lessons}) == len(lessons), "bundle: duplicate lesson id")
     for l in lessons:
         require(l["unitId"] in level_of, f"{l['id']}: unknown unitId {l['unitId']}")
@@ -137,10 +145,30 @@ def validate_bundle(bundle):
     require(len(set(question_ids)) == len(question_ids), "bundle: duplicate question id")
 
 
+def load_bundle(index_path):
+    """Merge the index and its unit files into the {"units", "lessons"} shape validate_bundle checks."""
+    index_path = Path(index_path)
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    exact_keys(index, {"units"}, "index")
+    require(isinstance(index["units"], list), "index: units must be a list")
+    lessons = []
+    for unit in index["units"]:
+        require(isinstance(unit, dict) and nonblank(unit.get("file")), "index: every unit needs a file")
+        path = index_path.parent / unit["file"]
+        require(path.is_file(), f"{unit.get('id')}: missing unit file {unit['file']}")
+        unit_file = json.loads(path.read_text(encoding="utf-8"))
+        exact_keys(unit_file, {"lessons"}, unit["file"])
+        require(isinstance(unit_file["lessons"], list), f"{unit['file']}: lessons must be a list")
+        require(all(isinstance(l, dict) and l.get("unitId") == unit.get("id") for l in unit_file["lessons"]),
+                f"{unit['file']}: every lesson must belong to unit {unit.get('id')}")
+        lessons += unit_file["lessons"]
+    return {"units": index["units"], "lessons": lessons}
+
+
 def main(argv):
     path = Path(argv[1]) if len(argv) > 1 else DEFAULT
     try:
-        validate_bundle(json.loads(path.read_text(encoding="utf-8")))
+        validate_bundle(load_bundle(path), DRAWABLES)
     except (ValueError, json.JSONDecodeError) as error:
         print(f"INVALID {path}: {error}")
         return 1

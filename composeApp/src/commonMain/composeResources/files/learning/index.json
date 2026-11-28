@@ -1,0 +1,47 @@
+{
+  "units": [
+    {
+      "id": "fr.a1.u1",
+      "level": "A1",
+      "titleFr": "Se présenter",
+      "titleFa": "معرفی خود",
+      "order": 1,
+      "cover": "meeting",
+      "file": "a1/fr.a1.u1.json"
+    },
+    {
+      "id": "fr.a1.u2",
+      "level": "A1",
+      "titleFr": "Au café et au marché",
+      "titleFa": "در کافه و بازار",
+      "order": 2,
+      "cover": "cafe",
+      "file": "a1/fr.a1.u2.json"
+    },
+    {
+      "id": "fr.a1.u3",
+      "level": "A1",
+      "titleFr": "Se déplacer",
+      "titleFa": "جابه‌جایی و رفت‌وآمد",
+      "order": 3,
+      "cover": "directions",
+      "file": "a1/fr.a1.u3.json"
+    },
+    {
+      "id": "fr.a1.u4",
+      "level": "A1",
+      "titleFr": "Ma journée",
+      "titleFa": "روز من",
+      "order": 4,
+      "file": "a1/fr.a1.u4.json"
+    },
+    {
+      "id": "fr.a1.u5",
+      "level": "A1",
+      "titleFr": "Chez moi",
+      "titleFa": "خانهٔ من",
+      "order": 5,
+      "file": "a1/fr.a1.u5.json"
+    }
+  ]
+}

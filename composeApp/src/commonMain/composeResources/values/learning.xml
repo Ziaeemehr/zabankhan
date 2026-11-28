@@ -81,4 +81,7 @@
     <string name="learn_telegram_hint">Open in Telegram, then choose Open with Zabankhan</string>
     <string name="learn_results_count">%1$s results</string>
     <string name="learn_items_count">%1$s items</string>
+    <string name="learn_practice_questions">Practice questions</string>
+    <string name="learn_words_all_added">Lesson words added to review</string>
+    <string name="learn_words_saved_count">%1$s of %2$s lesson words in review</string>
 </resources>

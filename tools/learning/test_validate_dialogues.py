@@ -2,12 +2,15 @@ import copy
 import json
 import unittest
 
-from validate_dialogues import DEFAULT, validate_bundle
+import tempfile
+from pathlib import Path
+
+from validate_dialogues import DEFAULT, MAX_IMAGE_BYTES, load_bundle, validate_bundle
 
 
 class ValidateDialoguesTest(unittest.TestCase):
     def setUp(self):
-        self.bundle = json.loads(DEFAULT.read_text(encoding="utf-8"))
+        self.bundle = load_bundle(DEFAULT)
 
     def test_bundled_lessons_are_valid(self):
         validate_bundle(self.bundle)
@@ -50,6 +53,29 @@ class ValidateDialoguesTest(unittest.TestCase):
         bad["lessons"][0]["questions"][-1]["reorder"]["tokens"].pop()
         with self.assertRaises(ValueError):
             validate_bundle(bad)
+
+    def test_inline_image_must_exist_and_stay_small(self):
+        bundle = copy.deepcopy(self.bundle)
+        bundle["lessons"][0]["turns"][0]["image"] = "pharmacy"
+        validate_bundle(bundle)  # drawables not checked without a folder
+        with tempfile.TemporaryDirectory() as folder:
+            drawables = Path(folder)
+            with self.assertRaises(ValueError):
+                validate_bundle(bundle, drawables)
+            image = drawables / "lessonimg_pharmacy.webp"
+            image.write_bytes(b"x" * MAX_IMAGE_BYTES)
+            validate_bundle(bundle, drawables)
+            image.write_bytes(b"x" * (MAX_IMAGE_BYTES + 1))
+            with self.assertRaises(ValueError):
+                validate_bundle(bundle, drawables)
+
+    def test_rejects_unit_file_with_foreign_lesson(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "u.json").write_text(json.dumps({"lessons": [{"unitId": "other"}]}), encoding="utf-8")
+            (root / "index.json").write_text(json.dumps({"units": [{"id": "fr.a1.u1", "file": "u.json"}]}), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_bundle(root / "index.json")
 
     def test_rejects_duplicate_lesson_id(self):
         bad = copy.deepcopy(self.bundle)

@@ -81,4 +81,7 @@
     <string name="learn_telegram_hint">در تلگرام باز کنید و سپس «باز کردن با زبانخان» را انتخاب کنید</string>
     <string name="learn_results_count">%1$s نتیجه</string>
     <string name="learn_items_count">%1$s مورد</string>
+    <string name="learn_practice_questions">تمرین پرسش‌ها</string>
+    <string name="learn_words_all_added">واژه‌های درس به مرور اضافه شد</string>
+    <string name="learn_words_saved_count">%1$s از %2$s واژهٔ درس در مرور است</string>
 </resources>

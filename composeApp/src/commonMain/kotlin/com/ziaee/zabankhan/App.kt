@@ -39,7 +39,10 @@ import com.ziaee.zabankhan.learning.DialoguePreviewScreen
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.ziaee.zabankhan.learning.DialoguePreviewLesson
-import com.ziaee.zabankhan.learning.DialoguePreviewBundle
+import com.ziaee.zabankhan.learning.DialogueQuestionsRoute
+import com.ziaee.zabankhan.learning.LessonEndPanel
+import com.ziaee.zabankhan.learning.loadDialogueBundle
+import com.ziaee.zabankhan.learning.savedLessonWords
 import com.ziaee.zabankhan.learning.LearningResourceScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -166,7 +169,12 @@ private fun NavHostController.navigateToTab(route: String) {
                     }
                 }
             }
-            val openDialogueLesson: (DialoguePreviewLesson) -> Unit = { lesson ->
+            // Study flow screens (questions, recap) replace each other and the reader below them, so the stack stays short.
+            val popStudyScreens = {
+                nav.popBackStack()
+                if (nav.currentDestination?.route?.startsWith("reader/") == true) nav.popBackStack()
+            }
+            val openLessonDocument: (DialoguePreviewLesson, Boolean) -> Unit = { lesson, replace ->
                 vm.action {
                     val externalKey = lesson.externalKey
                     val markdown = lesson.asMarkdown()
@@ -184,7 +192,15 @@ private fun NavHostController.navigateToTab(route: String) {
                             sourceName = "Leçons dialoguées ${lesson.level}",
                         ))
                     } }
+                    if (replace) popStudyScreens()
                     nav.navigate(readerRoute(id)) { launchSingleTop = true }
+                }
+            }
+            val openDialogueLesson: (DialoguePreviewLesson) -> Unit = { openLessonDocument(it, false) }
+            val saveLessonWords: (DialoguePreviewLesson) -> Unit = { lesson ->
+                vm.action {
+                    val added = saveLessonVocabulary(container.vocab, prefs.learningLang.orEmpty(), lesson)
+                    scope.launch { snackbar.showSnackbar(org.jetbrains.compose.resources.getString(Res.string.learn_words_added, added, lesson.vocabulary.size - added)) }
                 }
             }
             Scaffold(snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
@@ -260,16 +276,30 @@ private fun NavHostController.navigateToTab(route: String) {
                             openGrammarNote = if (LanguageDataPacks.available(language)) ({ id -> nav.navigate("grammar/note/$id") }) else null,
                             openLevelResources = { level -> nav.navigate("learn/resources?level=$level") },
                             bestCorrect = bestCorrect,
-                            recordCorrect = { lessonId, correct -> vm.action { container.settings.lessonAnswers.record(lessonId, correct) } },
                             bestRecap = bestRecap,
-                            recordRecap = { unitId, correct -> vm.action { container.settings.recapAnswers.record(unitId, correct) } },
-                            saveWords = { lesson ->
-                                vm.action {
-                                    val added = saveLessonVocabulary(container.vocab, prefs.learningLang.orEmpty(), lesson)
-                                    scope.launch { snackbar.showSnackbar(org.jetbrains.compose.resources.getString(Res.string.learn_words_added, added, lesson.vocabulary.size - added)) }
-                                }
-                            },
-                        ) { lesson -> openDialogueLesson(lesson) }
+                            openRecap = { unit -> nav.navigate("learn/recap/${unit.level}/${unit.id}") },
+                            openLesson = openDialogueLesson,
+                        )
+                    }
+                    composable("learn/questions/{level}/{id}") { entry ->
+                        val id = requireNotNull(entry.arguments?.read { getString("id") })
+                        DialogueQuestionsRoute(
+                            prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }), id, recap = false,
+                            record = { correct -> vm.action { container.settings.lessonAnswers.record(id, correct) } },
+                            back = { nav.popBackStack() },
+                            openLesson = { openLessonDocument(it, true) },
+                            openRecap = { unit -> popStudyScreens(); nav.navigate("learn/recap/${unit.level}/${unit.id}") },
+                        )
+                    }
+                    composable("learn/recap/{level}/{id}") { entry ->
+                        val id = requireNotNull(entry.arguments?.read { getString("id") })
+                        DialogueQuestionsRoute(
+                            prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }), id, recap = true,
+                            record = { correct -> vm.action { container.settings.recapAnswers.record(id, correct) } },
+                            back = { nav.popBackStack() },
+                            openLesson = { openLessonDocument(it, true) },
+                            openRecap = {},
+                        )
                     }
                     composable("learn/resources?level={level}", arguments = listOf(navArgument("level") { type = NavType.StringType; defaultValue = "" })) { entry ->
                         val language = requireNotNull(prefs.learningLang)
@@ -313,19 +343,30 @@ private fun NavHostController.navigateToTab(route: String) {
                         val document by remember(id) { container.texts.observeById(id) }.collectAsState(null)
                         val lesson by produceState<DialoguePreviewLesson?>(null, document?.externalKey) {
                             val key = document?.externalKey?.takeIf { it.startsWith("learning:dialogue:") }
-                            val loaded = if (key == null) null else runCatching {
-                                DialoguePreviewBundle.fromJson(Res.readBytes("files/learning/previews/dialogues.json").decodeToString())
-                                    .lessons.firstOrNull { it.externalKey == key }
+                            val level = document?.level
+                            value = if (key == null || level == null) null else runCatching {
+                                loadDialogueBundle(level).lessons.firstOrNull { it.externalKey == key }
                             }.getOrNull()
-                            value = loaded
                         }
                         val lessonLines = remember(lesson) { lesson?.linesByBlock() }
+                        val savedWords by remember(prefs.learningLang) { container.vocab.observeAll(prefs.learningLang.orEmpty()) }
+                            .collectAsState(emptyList())
                         ReaderScreen(
                             vm, prefs, id,
                             onOpenVocab = { nav.navigate("words") },
                             initialQuery = entry.arguments?.read { getString("find") }.orEmpty(),
                             back = { nav.popBackStack() },
                             lessonLines = lessonLines,
+                            footer = lesson?.let { current ->
+                                {
+                                    LessonEndPanel(
+                                        current,
+                                        savedLessonWords(current, savedWords.mapTo(mutableSetOf()) { it.word.lowercase() }),
+                                        practice = { nav.navigate("learn/questions/${current.level}/${current.id}") },
+                                        saveWords = { saveLessonWords(current) },
+                                    )
+                                }
+                            },
                         )
                     }
                 }

@@ -36,6 +36,7 @@ import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.EditorialCard
 import com.ziaee.zabankhan.ui.EditorialTopAppBar
 import com.ziaee.zabankhan.ui.contentStyle
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val mapSaver = androidx.compose.runtime.saveable.Saver<androidx.compose.runtime.snapshots.SnapshotStateMap<String, String>, Any>(
@@ -57,6 +58,7 @@ internal fun DialogueQuestionsScreen(
     record: (Int) -> Unit,
     back: () -> Unit,
     next: (() -> Unit)? = null,
+    nextLabel: StringResource = Res.string.learn_next_lesson,
 ) {
     val selected = rememberSaveable(key, saver = mapSaver) { mutableStateMapOf<String, String>() }
     var submitted by rememberSaveable(key) { mutableStateOf(false) }
@@ -111,23 +113,31 @@ internal fun DialogueQuestionsScreen(
                 }
             }
             item {
-                if (submitted) {
-                    Text(
-                        stringResource(Res.string.learn_questions_result, correct, questions.size),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    if (next != null && correct == questions.size) {
-                        Button(next, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_next_lesson)) }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (submitted) {
+                        Text(
+                            stringResource(Res.string.learn_questions_result, correct, questions.size),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        val perfect = correct == questions.size
+                        if (next != null && perfect) {
+                            Button(next, Modifier.fillMaxWidth()) { Text(stringResource(nextLabel)) }
+                        }
+                        if (!perfect || next == null) {
+                            OutlinedButton({ selected.clear(); submitted = false }, Modifier.fillMaxWidth()) {
+                                Text(stringResource(Res.string.learn_dialogue_retry))
+                            }
+                        }
+                        if (next != null && !perfect) {
+                            OutlinedButton(next, Modifier.fillMaxWidth()) { Text(stringResource(nextLabel)) }
+                        }
+                    } else {
+                        Button(
+                            { submitted = true; record(correct) },
+                            Modifier.fillMaxWidth(),
+                            enabled = questions.all { it.answered(selected[it.id]) },
+                        ) { Text(stringResource(Res.string.learn_dialogue_check)) }
                     }
-                    OutlinedButton({ selected.clear(); submitted = false }, Modifier.fillMaxWidth()) {
-                        Text(stringResource(Res.string.learn_dialogue_retry))
-                    }
-                } else {
-                    Button(
-                        { submitted = true; record(correct) },
-                        Modifier.fillMaxWidth(),
-                        enabled = questions.all { it.answered(selected[it.id]) },
-                    ) { Text(stringResource(Res.string.learn_dialogue_check)) }
                 }
             }
         }

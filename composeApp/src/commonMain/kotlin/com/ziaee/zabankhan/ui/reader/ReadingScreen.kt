@@ -136,7 +136,8 @@ private val LocalReaderFindRevision = staticCompositionLocalOf { 0 }
 @OptIn(ExperimentalMaterial3Api::class, kotlinx.coroutines.FlowPreview::class)
 @Composable
 internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack: () -> Unit,
-    onOpenVocab: () -> Unit = {}, initialQuery: String = "", lessonLines: Map<String, DialogueLine>? = null) {
+    onOpenVocab: () -> Unit = {}, initialQuery: String = "", lessonLines: Map<String, DialogueLine>? = null,
+    footer: (@Composable () -> Unit)? = null) {
     val document by remember(textId) { vm.container.texts.observeById(textId) }.collectAsState(null)
     var loaded by remember(textId) { mutableStateOf(false) }
     LaunchedEffect(textId) { loaded = vm.container.texts.getById(textId) == null }
@@ -784,6 +785,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                             else -> 24.dp
                         }))
                     }
+                    footer?.let { item(key = "footer") { it() } }
                 }
                 else BoxWithConstraints(Modifier.fillMaxSize()) {
                     val pageDensity = LocalDensity.current
@@ -833,7 +835,10 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                             }
                         }
                     ) { page ->
-                        val scrolling = page.fragments.any { it.atomic || it.internallyScrollable }
+                        val lastFragment = page.fragments.lastOrNull()
+                        val showFooter = footer != null && lastFragment != null && lastFragment.chunkIndex == chunks.lastIndex &&
+                            lastFragment.endOffset >= chunks[lastFragment.chunkIndex].readingDisplayText().length
+                        val scrolling = showFooter || page.fragments.any { it.atomic || it.internallyScrollable }
                         Column(
                             Modifier
                                 .fillMaxSize()
@@ -896,6 +901,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                                         Spacer(Modifier.height(spacing))
                                     }
                                 }
+                                if (showFooter) footer?.invoke()
                             }
                         }
                     }
@@ -1197,10 +1203,11 @@ private fun EpubImage(
 ) {
     val ref = block.imageRef ?: return
     val bitmap = rememberReaderImage(ref) ?: return
+    val small = ref.startsWith(READER_LESSON_IMAGE_PREFIX)
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         androidx.compose.foundation.Image(bitmap, block.imageAlt.takeIf { it.isNotBlank() },
-            contentScale = ContentScale.FillWidth,
-            modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
+            contentScale = if (small) ContentScale.Fit else ContentScale.FillWidth,
+            modifier = (if (small) Modifier.heightIn(max = 140.dp) else Modifier.fillMaxWidth()).clip(MaterialTheme.shapes.medium)
                 .border(1.dp, palette.divider, MaterialTheme.shapes.medium))
         block.imageAlt.takeIf { it.isNotBlank() }?.let { alt ->
             Text(alt, Modifier.padding(top = 8.dp), fontSize = (13f * fontScale).sp,

@@ -2,7 +2,9 @@ package com.ziaee.zabankhan.learning
 
 import com.ziaee.zabankhan.data.TextDocument
 import com.ziaee.zabankhan.ui.READ_MARK_FINISHED
+import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.ui.reader.READER_LESSON_COVER_PREFIX
+import com.ziaee.zabankhan.ui.reader.READER_LESSON_IMAGE_PREFIX
 import com.ziaee.zabankhan.ui.readingFraction
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -12,7 +14,6 @@ internal val learningLevels = listOf("A1", "A2", "B1", "B2", "C1", "C2")
 @Serializable
 internal data class DialoguePreviewBundle(val units: List<DialoguePreviewUnit>, val lessons: List<DialoguePreviewLesson>) {
     init {
-        require(lessons.isNotEmpty())
         require(lessons.map { it.id }.toSet().size == lessons.size)
         require(units.map { it.id }.toSet().size == units.size)
         val levelByUnit = units.associate { it.id to it.level }
@@ -29,13 +30,39 @@ internal data class DialoguePreviewBundle(val units: List<DialoguePreviewUnit>, 
 
     fun forLanguage(language: String) = lessons.filter { it.targetLanguage == language }
 
+}
+
+private val strictJson = Json {
+    ignoreUnknownKeys = false
+    isLenient = false
+}
+
+/** `files/learning/index.json`: every unit with the file (relative to `files/learning/`) holding its lessons. */
+@Serializable
+internal data class DialoguePreviewIndex(val units: List<DialoguePreviewUnit>) {
     companion object {
-        fun fromJson(text: String): DialoguePreviewBundle = Json {
-            ignoreUnknownKeys = false
-            isLenient = false
-        }.decodeFromString(text)
+        fun fromJson(text: String): DialoguePreviewIndex = strictJson.decodeFromString(text)
     }
 }
+
+@Serializable
+internal data class DialogueUnitFile(val lessons: List<DialoguePreviewLesson>) {
+    companion object {
+        fun fromJson(text: String): DialogueUnitFile = strictJson.decodeFromString(text)
+    }
+}
+
+/** Reads the index, then only the unit files accepted by [include]; [read] gets paths relative to `files/learning/`. */
+internal suspend fun loadDialogueBundle(
+    read: suspend (String) -> String,
+    include: (DialoguePreviewUnit) -> Boolean = { true },
+): DialoguePreviewBundle {
+    val units = DialoguePreviewIndex.fromJson(read("index.json")).units.filter(include)
+    return DialoguePreviewBundle(units, units.flatMap { DialogueUnitFile.fromJson(read(it.file)).lessons })
+}
+
+internal suspend fun loadDialogueBundle(level: String? = null): DialoguePreviewBundle =
+    loadDialogueBundle({ Res.readBytes("files/learning/$it").decodeToString() }, { level == null || it.level == level })
 
 @Serializable
 internal data class DialoguePreviewUnit(
@@ -44,11 +71,12 @@ internal data class DialoguePreviewUnit(
     val titleFr: String,
     val titleFa: String,
     val order: Int,
+    val file: String,
     val cover: String? = null,
 ) {
     init {
         require(level in learningLevels && order > 0)
-        require(id.isNotBlank() && titleFr.isNotBlank() && titleFa.isNotBlank())
+        require(id.isNotBlank() && titleFr.isNotBlank() && titleFa.isNotBlank() && file.isNotBlank())
         require(cover == null || cover.isNotBlank())
     }
 }
@@ -104,6 +132,10 @@ internal data class DialoguePreviewLesson(
         turns.forEach { turn ->
             appendLine(turn.markdown())
             appendLine()
+            turn.image?.let {
+                appendLine("![](epubimg:$READER_LESSON_IMAGE_PREFIX$it)")
+                appendLine()
+            }
         }
         appendLine("## Vocabulaire et expressions")
         appendLine()
@@ -127,7 +159,15 @@ internal data class DialoguePreviewLesson(
 internal data class DialogueLine(val spokenText: String, val translation: String)
 
 @Serializable
-internal data class DialogueTurn(val id: String, val speaker: String, val french: String, val persian: String)
+internal data class DialogueTurn(
+    val id: String,
+    val speaker: String,
+    val french: String,
+    val persian: String,
+    val image: String? = null,
+) {
+    init { require(image == null || image.isNotBlank()) }
+}
 
 internal fun DialoguePreviewLesson.spokenParagraphs(): List<String> = turns.map { it.french } + vocabulary.map { it.french }
 

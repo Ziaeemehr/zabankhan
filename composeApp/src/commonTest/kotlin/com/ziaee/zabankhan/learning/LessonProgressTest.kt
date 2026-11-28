@@ -6,11 +6,11 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class LessonProgressTest {
-    private val ordered get() = DialoguePreviewBundle.fromJson(readDialoguePreviewFixture()).orderedLessons("fr", "A1")
+    private suspend fun ordered() = loadDialogueBundle({ readDialoguePreviewFixture(it) }).orderedLessons("fr", "A1")
 
     @Test
-    fun resumePrefersStartedLessonThenFirstOpenOne() {
-        val lessons = ordered
+    fun resumePrefersStartedLessonThenFirstOpenOne() = kotlinx.coroutines.test.runTest {
+        val lessons = ordered()
         assertTrue(lessons.size >= 3)
         val done = LessonState(100, true)
         val open = LessonState(0, false)
@@ -21,8 +21,8 @@ class LessonProgressTest {
     }
 
     @Test
-    fun nextLessonFollowsOrderAndEndsAtLast() {
-        val lessons = ordered
+    fun nextLessonFollowsOrderAndEndsAtLast() = kotlinx.coroutines.test.runTest {
+        val lessons = ordered()
         assertEquals(lessons[1].id, nextLessonAfter(lessons, lessons[0].id)?.id)
         assertNull(nextLessonAfter(lessons, lessons.last().id))
         assertNull(nextLessonAfter(lessons, "missing"))

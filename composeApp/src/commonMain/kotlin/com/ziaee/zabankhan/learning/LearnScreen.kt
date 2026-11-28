@@ -75,7 +75,7 @@ internal fun LearnScreen(
 ) {
     val bundle by produceState<DialoguePreviewBundle?>(null) {
         value = try {
-            DialoguePreviewBundle.fromJson(Res.readBytes("files/learning/previews/dialogues.json").decodeToString())
+            loadDialogueBundle()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {

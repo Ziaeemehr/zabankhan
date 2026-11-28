@@ -13,6 +13,7 @@ data class ReaderSelection(val word: String, val sentence: String, val range: In
 @Composable
 internal fun ReaderScreen(vm: AppViewModel, settings: AppSettings, id: Long,
     onOpenVocab: () -> Unit = {}, initialQuery: String = "", back: () -> Unit,
-    lessonLines: Map<String, DialogueLine>? = null) = ReaderReferenceTheme(settings.uiLang, settings.themeMode) {
-        ReadingScreen(vm, settings, id, back, onOpenVocab, initialQuery, lessonLines)
+    lessonLines: Map<String, DialogueLine>? = null,
+    footer: (@Composable () -> Unit)? = null) = ReaderReferenceTheme(settings.uiLang, settings.themeMode) {
+        ReadingScreen(vm, settings, id, back, onOpenVocab, initialQuery, lessonLines, footer)
     }

@@ -1,0 +1,785 @@
+{
+  "lessons": [
+    {
+      "id": "fr.a1.routine",
+      "targetLanguage": "fr",
+      "titleFr": "Ma routine",
+      "objectiveFr": "Parler de sa journée et de ses horaires.",
+      "turns": [
+        {
+          "id": "r1",
+          "speaker": "Nina",
+          "french": "Tu te lèves à quelle heure ?",
+          "persian": "ساعت چند بیدار می‌شوی؟"
+        },
+        {
+          "id": "r2",
+          "speaker": "Adam",
+          "french": "Je me lève à sept heures.",
+          "persian": "ساعت هفت بیدار می‌شوم."
+        },
+        {
+          "id": "r3",
+          "speaker": "Nina",
+          "french": "Et tu prends le petit-déjeuner ?",
+          "persian": "و صبحانه می‌خوری؟"
+        },
+        {
+          "id": "r4",
+          "speaker": "Adam",
+          "french": "Oui, à sept heures et demie.",
+          "persian": "بله، ساعت هفت و نیم."
+        },
+        {
+          "id": "r5",
+          "speaker": "Nina",
+          "french": "À quelle heure tu commences le travail ?",
+          "persian": "ساعت چند کار را شروع می‌کنی؟"
+        },
+        {
+          "id": "r6",
+          "speaker": "Adam",
+          "french": "Je commence à neuf heures.",
+          "persian": "ساعت نه شروع می‌کنم."
+        },
+        {
+          "id": "r7",
+          "speaker": "Nina",
+          "french": "Tu finis à quelle heure ?",
+          "persian": "ساعت چند تمام می‌کنی؟"
+        },
+        {
+          "id": "r8",
+          "speaker": "Adam",
+          "french": "Je finis à cinq heures et je rentre à la maison.",
+          "persian": "ساعت پنج کارم تمام می‌شود و به خانه برمی‌گردم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "se lever",
+          "persian": "از خواب بیدار شدن"
+        },
+        {
+          "french": "le petit-déjeuner",
+          "persian": "صبحانه"
+        },
+        {
+          "french": "commencer",
+          "persian": "شروع کردن"
+        },
+        {
+          "french": "finir",
+          "persian": "تمام کردن"
+        },
+        {
+          "french": "rentrer",
+          "persian": "برگشتن"
+        }
+      ],
+      "usageNoteFa": "برای پرسیدن ساعت انجام کاری می‌توان گفت «À quelle heure… ?». ساعت هفت و نیم را «sept heures et demie» می‌گویند.",
+      "questions": [
+        {
+          "id": "fr.a1.routine.q1",
+          "exercise": {
+            "id": "fr.a1.routine.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک ساعت بیدار شدن آدم"
+            },
+            "stimulus": "Je me lève à sept heures.",
+            "prompt": {
+              "fa": "آدم ساعت چند بیدار می‌شود؟"
+            },
+            "options": {
+              "seven": "À sept heures",
+              "eight": "À huit heures"
+            },
+            "acceptedOptionIds": [
+              "seven"
+            ],
+            "evidence": "à sept heures",
+            "feedback": {
+              "fa": "درست است؛ آدم ساعت هفت بیدار می‌شود."
+            },
+            "distractorFeedback": {
+              "eight": "آدم می‌گوید ساعت هفت بیدار می‌شود، نه هشت."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.routine.q2",
+          "exercise": {
+            "id": "fr.a1.routine.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک ساعت پایان کار"
+            },
+            "stimulus": "Je finis à cinq heures et je rentre à la maison.",
+            "prompt": {
+              "fa": "آدم چه ساعتی کارش را تمام می‌کند؟"
+            },
+            "options": {
+              "five": "À cinq heures",
+              "six": "À six heures"
+            },
+            "acceptedOptionIds": [
+              "five"
+            ],
+            "evidence": "finis à cinq heures",
+            "feedback": {
+              "fa": "درست است؛ آدم ساعت پنج کارش را تمام می‌کند."
+            },
+            "distractorFeedback": {
+              "six": "او ساعت پنج کارش را تمام می‌کند، نه ساعت شش."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.routine.q3",
+          "exercise": {
+            "id": "fr.a1.routine.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ درست"
+            },
+            "stimulus": "Je me lève à sept ___.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "heures": "heures",
+              "jours": "jours"
+            },
+            "acceptedOptionIds": [
+              "heures"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ آدم ساعت هفت بیدار می‌شود."
+            },
+            "distractorFeedback": {
+              "jours": "برای گفتن ساعت از «heures» استفاده شده است."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.routine.q4",
+          "reorder": {
+            "id": "fr.a1.routine.q4",
+            "sentence": "Je commence à neuf heures.",
+            "tokens": [
+              "heures.",
+              "neuf",
+              "Je",
+              "à",
+              "commence"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1",
+      "unitId": "fr.a1.u4",
+      "order": 1,
+      "grammarNoteId": "date-et-heure"
+    },
+    {
+      "id": "fr.a1.semaine",
+      "targetLanguage": "fr",
+      "titleFr": "Ma semaine",
+      "objectiveFr": "Parler des jours de la semaine et de ses activités.",
+      "turns": [
+        {
+          "id": "s1",
+          "speaker": "Léa",
+          "french": "Quel jour sommes-nous aujourd’hui ?",
+          "persian": "امروز چه روزی است؟"
+        },
+        {
+          "id": "s2",
+          "speaker": "Yanis",
+          "french": "Nous sommes mardi.",
+          "persian": "امروز سه‌شنبه است."
+        },
+        {
+          "id": "s3",
+          "speaker": "Léa",
+          "french": "Tu travailles le samedi ?",
+          "persian": "شنبه‌ها کار می‌کنی؟"
+        },
+        {
+          "id": "s4",
+          "speaker": "Yanis",
+          "french": "Non, je ne travaille pas le samedi.",
+          "persian": "نه، شنبه کار نمی‌کنم."
+        },
+        {
+          "id": "s5",
+          "speaker": "Léa",
+          "french": "Qu’est-ce que tu fais le mercredi ?",
+          "persian": "چهارشنبه‌ها چه کار می‌کنی؟"
+        },
+        {
+          "id": "s6",
+          "speaker": "Yanis",
+          "french": "Le mercredi, je joue au tennis avec mon ami.",
+          "persian": "چهارشنبه‌ها با دوستم تنیس بازی می‌کنم."
+        },
+        {
+          "id": "s7",
+          "speaker": "Léa",
+          "french": "Et le dimanche, tu es libre ?",
+          "persian": "یکشنبه وقت داری؟"
+        },
+        {
+          "id": "s8",
+          "speaker": "Yanis",
+          "french": "Oui, je vais voir ma grand-mère dimanche après-midi.",
+          "persian": "بله، یکشنبه بعدازظهر به دیدن مادربزرگم می‌روم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "aujourd’hui",
+          "persian": "امروز"
+        },
+        {
+          "french": "un jour",
+          "persian": "یک روز"
+        },
+        {
+          "french": "travailler",
+          "persian": "کار کردن"
+        },
+        {
+          "french": "jouer au tennis",
+          "persian": "تنیس بازی کردن"
+        },
+        {
+          "french": "voir",
+          "persian": "دیدن"
+        }
+      ],
+      "usageNoteFa": "نام روزهای هفته در فرانسوی با حرف کوچک نوشته می‌شود؛ برای عادت هفتگی می‌توان گفت «le mercredi».",
+      "questions": [
+        {
+          "id": "fr.a1.semaine.q1",
+          "exercise": {
+            "id": "fr.a1.semaine.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک برنامهٔ چهارشنبهٔ یانیس"
+            },
+            "stimulus": "Le mercredi, je joue au tennis avec mon ami.",
+            "prompt": {
+              "fa": "یانیس چهارشنبه چه کار می‌کند؟"
+            },
+            "options": {
+              "tennis": "Il joue au tennis",
+              "cinema": "Il va au cinéma"
+            },
+            "acceptedOptionIds": [
+              "tennis"
+            ],
+            "evidence": "joue au tennis",
+            "feedback": {
+              "fa": "درست است؛ یانیس چهارشنبه تنیس بازی می‌کند."
+            },
+            "distractorFeedback": {
+              "cinema": "یانیس از تنیس می‌گوید؛ سینما در این گفت‌وگو نیست."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.semaine.q2",
+          "exercise": {
+            "id": "fr.a1.semaine.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک برنامهٔ یکشنبهٔ یانیس"
+            },
+            "stimulus": "Oui, je vais voir ma grand-mère dimanche après-midi.",
+            "prompt": {
+              "fa": "یانیس یکشنبه بعدازظهر چه کار می‌کند؟"
+            },
+            "options": {
+              "grandmother": "Il va voir sa grand-mère",
+              "sport": "Il fait du sport"
+            },
+            "acceptedOptionIds": [
+              "grandmother"
+            ],
+            "evidence": "vais voir ma grand-mère dimanche après-midi",
+            "feedback": {
+              "fa": "درست است؛ او یکشنبه بعدازظهر به دیدن مادربزرگش می‌رود."
+            },
+            "distractorFeedback": {
+              "sport": "او می‌گوید به دیدن مادربزرگش می‌رود؛ ورزش در پاسخ نیامده است."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.semaine.q3",
+          "exercise": {
+            "id": "fr.a1.semaine.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ درست"
+            },
+            "stimulus": "Nous sommes ___.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "mardi": "mardi",
+              "samedi": "samedi"
+            },
+            "acceptedOptionIds": [
+              "mardi"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ امروز سه‌شنبه است."
+            },
+            "distractorFeedback": {
+              "samedi": "شنبه در پرسش آمده؛ پاسخ می‌گوید سه‌شنبه است."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.semaine.q4",
+          "reorder": {
+            "id": "fr.a1.semaine.q4",
+            "sentence": "Nous sommes mardi.",
+            "tokens": [
+              "mardi.",
+              "Nous",
+              "sommes"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1",
+      "unitId": "fr.a1.u4",
+      "order": 2
+    },
+    {
+      "id": "fr.a1.meteo",
+      "targetLanguage": "fr",
+      "titleFr": "Quel temps fait-il ?",
+      "objectiveFr": "Décrire le temps qu’il fait aujourd’hui.",
+      "turns": [
+        {
+          "id": "w1",
+          "speaker": "Inès",
+          "french": "Quel temps fait-il aujourd’hui ?",
+          "persian": "امروز هوا چطور است؟"
+        },
+        {
+          "id": "w2",
+          "speaker": "Paul",
+          "french": "Il fait beau et il y a du soleil.",
+          "persian": "هوا خوب و آفتابی است."
+        },
+        {
+          "id": "w3",
+          "speaker": "Inès",
+          "french": "Il fait chaud ?",
+          "persian": "هوا گرم است؟"
+        },
+        {
+          "id": "w4",
+          "speaker": "Paul",
+          "french": "Oui, il fait vingt-cinq degrés.",
+          "persian": "بله، بیست‌وپنج درجه است."
+        },
+        {
+          "id": "w5",
+          "speaker": "Inès",
+          "french": "Et demain, il pleut ?",
+          "persian": "فردا باران می‌آید؟"
+        },
+        {
+          "id": "w6",
+          "speaker": "Paul",
+          "french": "Non, demain il y a des nuages, mais il ne pleut pas.",
+          "persian": "نه، فردا ابری است، اما باران نمی‌آید."
+        },
+        {
+          "id": "w7",
+          "speaker": "Inès",
+          "french": "Alors, je prends mes lunettes de soleil.",
+          "persian": "پس عینک آفتابی‌ام را برمی‌دارم."
+        },
+        {
+          "id": "w8",
+          "speaker": "Paul",
+          "french": "Oui, c’est une bonne idée !",
+          "persian": "بله، فکر خوبی است!"
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "il fait beau",
+          "persian": "هوا خوب است"
+        },
+        {
+          "french": "le soleil",
+          "persian": "خورشید"
+        },
+        {
+          "french": "il fait chaud",
+          "persian": "هوا گرم است"
+        },
+        {
+          "french": "un nuage",
+          "persian": "یک ابر"
+        },
+        {
+          "french": "la pluie",
+          "persian": "باران"
+        }
+      ],
+      "usageNoteFa": "برای توصیف هوا از ساختار «Il fait…» استفاده می‌شود؛ مثلاً «Il fait chaud» یعنی هوا گرم است.",
+      "questions": [
+        {
+          "id": "fr.a1.meteo.q1",
+          "exercise": {
+            "id": "fr.a1.meteo.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک وضعیت هوای امروز"
+            },
+            "stimulus": "Il fait beau et il y a du soleil.",
+            "prompt": {
+              "fa": "هوای امروز چه‌طور است؟"
+            },
+            "options": {
+              "sunny": "Il y a du soleil",
+              "rainy": "Il pleut"
+            },
+            "acceptedOptionIds": [
+              "sunny"
+            ],
+            "evidence": "il y a du soleil",
+            "feedback": {
+              "fa": "درست است؛ امروز آفتابی است."
+            },
+            "distractorFeedback": {
+              "rainy": "پاسخ می‌گوید آفتابی است، نه بارانی."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.meteo.q2",
+          "exercise": {
+            "id": "fr.a1.meteo.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک پیش‌بینی هوای فردا"
+            },
+            "stimulus": "Non, demain il y a des nuages, mais il ne pleut pas.",
+            "prompt": {
+              "fa": "فردا باران می‌آید؟"
+            },
+            "options": {
+              "no": "Non, il ne pleut pas",
+              "yes": "Oui, il pleut"
+            },
+            "acceptedOptionIds": [
+              "no"
+            ],
+            "evidence": "il ne pleut pas",
+            "feedback": {
+              "fa": "درست است؛ فردا باران نمی‌آید و هوا ابری است."
+            },
+            "distractorFeedback": {
+              "yes": "پاول می‌گوید فردا باران نمی‌آید."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.meteo.q3",
+          "exercise": {
+            "id": "fr.a1.meteo.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ درست"
+            },
+            "stimulus": "Il fait ___ et il y a du soleil.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "beau": "beau",
+              "froid": "froid"
+            },
+            "acceptedOptionIds": [
+              "beau"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ هوا خوب و آفتابی است."
+            },
+            "distractorFeedback": {
+              "froid": "گفت‌وگو هوا را خوب توصیف می‌کند، نه سرد."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.meteo.q4",
+          "reorder": {
+            "id": "fr.a1.meteo.q4",
+            "sentence": "Non, demain il y a des nuages, mais il ne pleut pas.",
+            "tokens": [
+              "pleut",
+              "Non,",
+              "demain",
+              "pas.",
+              "il",
+              "y",
+              "a",
+              "des",
+              "nuages,",
+              "mais",
+              "il",
+              "ne"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1",
+      "unitId": "fr.a1.u4",
+      "order": 3
+    },
+    {
+      "id": "fr.a1.weekend",
+      "targetLanguage": "fr",
+      "titleFr": "Ce week-end",
+      "objectiveFr": "Parler de ses projets pour le week-end avec le futur proche.",
+      "turns": [
+        {
+          "id": "e1",
+          "speaker": "Maya",
+          "french": "Qu’est-ce que tu vas faire ce week-end ?",
+          "persian": "این آخر هفته می‌خواهی چه کار کنی؟"
+        },
+        {
+          "id": "e2",
+          "speaker": "Nabil",
+          "french": "Samedi, je vais rester à la maison.",
+          "persian": "شنبه می‌خواهم در خانه بمانم."
+        },
+        {
+          "id": "e3",
+          "speaker": "Maya",
+          "french": "Tu vas regarder un film ?",
+          "persian": "می‌خواهی فیلم تماشا کنی؟"
+        },
+        {
+          "id": "e4",
+          "speaker": "Nabil",
+          "french": "Oui, je vais regarder une comédie avec ma sœur.",
+          "persian": "بله، می‌خواهم با خواهرم یک فیلم کمدی ببینم."
+        },
+        {
+          "id": "e5",
+          "speaker": "Maya",
+          "french": "Et dimanche, qu’est-ce que tu vas faire ?",
+          "persian": "و یکشنبه می‌خواهی چه کار کنی؟"
+        },
+        {
+          "id": "e6",
+          "speaker": "Nabil",
+          "french": "Nous allons au parc avec des amis.",
+          "persian": "با چند دوست به پارک می‌رویم."
+        },
+        {
+          "id": "e7",
+          "speaker": "Maya",
+          "french": "Vous allez pique-niquer ?",
+          "persian": "می‌خواهید پیک‌نیک کنید؟"
+        },
+        {
+          "id": "e8",
+          "speaker": "Nabil",
+          "french": "Oui, nous allons apporter des sandwichs.",
+          "persian": "بله، می‌خواهیم چند ساندویچ ببریم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "ce week-end",
+          "persian": "این آخر هفته"
+        },
+        {
+          "french": "rester",
+          "persian": "ماندن"
+        },
+        {
+          "french": "regarder un film",
+          "persian": "فیلم تماشا کردن"
+        },
+        {
+          "french": "aller au parc",
+          "persian": "به پارک رفتن"
+        },
+        {
+          "french": "apporter",
+          "persian": "همراه بردن"
+        }
+      ],
+      "usageNoteFa": "برای گفتن برنامهٔ نزدیک آینده، از صرف فعل «aller» و مصدر استفاده می‌شود؛ مثل «je vais regarder».",
+      "questions": [
+        {
+          "id": "fr.a1.weekend.q1",
+          "exercise": {
+            "id": "fr.a1.weekend.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک برنامهٔ شنبهٔ نبیل"
+            },
+            "stimulus": "Samedi, je vais rester à la maison.",
+            "prompt": {
+              "fa": "نبیل شنبه چه برنامه‌ای دارد؟"
+            },
+            "options": {
+              "home": "Il va rester à la maison",
+              "park": "Il va aller au parc"
+            },
+            "acceptedOptionIds": [
+              "home"
+            ],
+            "evidence": "vais rester à la maison",
+            "feedback": {
+              "fa": "درست است؛ نبیل شنبه در خانه می‌ماند."
+            },
+            "distractorFeedback": {
+              "park": "رفتن به پارک برنامهٔ یکشنبه است؛ شنبه در خانه می‌ماند."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.weekend.q2",
+          "exercise": {
+            "id": "fr.a1.weekend.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک خوراکی برنامهٔ یکشنبه"
+            },
+            "stimulus": "Oui, nous allons apporter des sandwichs.",
+            "prompt": {
+              "fa": "آن‌ها یکشنبه چه چیزی می‌برند؟"
+            },
+            "options": {
+              "sandwiches": "Des sandwichs",
+              "cake": "Un gâteau"
+            },
+            "acceptedOptionIds": [
+              "sandwiches"
+            ],
+            "evidence": "apporter des sandwichs",
+            "feedback": {
+              "fa": "درست است؛ آن‌ها ساندویچ می‌برند."
+            },
+            "distractorFeedback": {
+              "cake": "نبیل می‌گوید ساندویچ می‌برند؛ کیک ذکر نشده است."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.weekend.q3",
+          "exercise": {
+            "id": "fr.a1.weekend.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تکمیل جمله با واژهٔ درست"
+            },
+            "stimulus": "Samedi, je vais rester à la ___.",
+            "prompt": {
+              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+            },
+            "options": {
+              "maison": "maison",
+              "parc": "parc"
+            },
+            "acceptedOptionIds": [
+              "maison"
+            ],
+            "evidence": "___",
+            "feedback": {
+              "fa": "درست است؛ نبیل شنبه در خانه می‌ماند."
+            },
+            "distractorFeedback": {
+              "parc": "رفتن به پارک مربوط به یکشنبه است، نه شنبه."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.weekend.q4",
+          "reorder": {
+            "id": "fr.a1.weekend.q4",
+            "sentence": "Nous allons au parc avec des amis.",
+            "tokens": [
+              "amis.",
+              "au",
+              "Nous",
+              "des",
+              "parc",
+              "allons",
+              "avec"
+            ],
+            "prompt": {
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1",
+      "unitId": "fr.a1.u4",
+      "order": 4,
+      "grammarNoteId": "futur"
+    }
+  ]
+}

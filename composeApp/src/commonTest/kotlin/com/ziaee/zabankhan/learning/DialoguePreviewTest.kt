@@ -7,12 +7,16 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-internal expect fun readDialoguePreviewFixture(): String
+/** Reads a file under `files/learning/`. */
+internal expect fun readDialoguePreviewFixture(path: String): String
 
 class DialoguePreviewTest {
-    private suspend fun bundle() = DialoguePreviewBundle.fromJson(
-        readDialoguePreviewFixture()
-    )
+    /** The whole bundled content; [edit] rewrites each unit file's JSON text first. */
+    private suspend fun bundle(edit: (String) -> String = { it }) = loadDialogueBundle({ path ->
+        readDialoguePreviewFixture(path).let { if (path == "index.json") it else edit(it) }
+    })
+
+    private suspend fun firstUnitFile() = readDialoguePreviewFixture(DialoguePreviewIndex.fromJson(readDialoguePreviewFixture("index.json")).units.first().file)
 
     @Test
     fun bundledPreviewHasValidDraftLessonsAndFiltersByTargetLanguage() = kotlinx.coroutines.test.runTest {
@@ -41,7 +45,7 @@ class DialoguePreviewTest {
 
     @Test
     fun rejectsInvalidEvidenceAndAcceptedOptionKeysAndScoresWithFeedback() = kotlinx.coroutines.test.runTest {
-        val raw = readDialoguePreviewFixture()
+        val raw = firstUnitFile()
         val valid = bundle().lessons.first().questions.first()
         val correct = valid.choice.options.keys.first { valid.choice.evaluate(it)?.isCorrect == true }
         assertTrue(requireNotNull(valid.choice.evaluate(correct)).feedback.isNotBlank())
@@ -49,12 +53,12 @@ class DialoguePreviewTest {
         val wrong = valid.choice.options.keys.first { valid.choice.evaluate(it)?.isCorrect == false }
         assertFalse(requireNotNull(valid.choice.evaluate(wrong)).isCorrect)
         assertFailsWith<IllegalArgumentException> {
-            DialoguePreviewBundle.fromJson(raw.replaceFirst(Regex("\"acceptedOptionIds\"\\s*:\\s*\\[\\s*\""), "\"acceptedOptionIds\":[\"missing_"))
+            DialogueUnitFile.fromJson(raw.replaceFirst(Regex("\"acceptedOptionIds\"\\s*:\\s*\\[\\s*\""), "\"acceptedOptionIds\":[\"missing_"))
         }
         val evidence = Regex("\"evidence\"\\s*:\\s*\"([^\"]+)\"").find(raw)?.groupValues?.get(1)
         assertTrue(evidence != null)
         assertFailsWith<IllegalArgumentException> {
-            DialoguePreviewBundle.fromJson(raw.replaceFirst(Regex("\"evidence\"\\s*:\\s*\"${Regex.escape(evidence!!)}\""), "\"evidence\":\"not present in dialogue\""))
+            DialogueUnitFile.fromJson(raw.replaceFirst(Regex("\"evidence\"\\s*:\\s*\"${Regex.escape(evidence!!)}\""), "\"evidence\":\"not present in dialogue\""))
         }
     }
 
@@ -66,7 +70,7 @@ class DialoguePreviewTest {
         assertEquals(bundle.forLanguage("fr").size, units.sumOf { bundle.lessonsIn("fr", it.id).size })
         assertEquals(bundle.lessonsIn("fr", units.first().id).map { it.order }.sorted(), bundle.lessonsIn("fr", units.first().id).map { it.order })
         assertFailsWith<IllegalArgumentException> {
-            DialoguePreviewBundle.fromJson(readDialoguePreviewFixture().replaceFirst("\"unitId\": \"fr.a1.u1\"", "\"unitId\": \"fr.a1.nope\""))
+            bundle { it.replaceFirst("\"unitId\": \"fr.a1.u1\"", "\"unitId\": \"fr.a1.nope\"") }
         }
     }
 
@@ -75,6 +79,26 @@ class DialoguePreviewTest {
         val lesson = bundle().lessons.first { it.cover != null }
         assertTrue(lesson.asMarkdown().startsWith("![](epubimg:lessoncover:${lesson.cover})"))
         assertFalse(lesson.copy(cover = null).asMarkdown().contains("!["))
+    }
+
+    @Test
+    fun lessonMarkdownPlacesTurnImageAfterItsTurnOnly() = kotlinx.coroutines.test.runTest {
+        val lesson = bundle().lessons.first()
+        assertFalse(lesson.asMarkdown().contains("lessonimg"))
+        val turn = lesson.turns[1]
+        val markdown = lesson.copy(turns = lesson.turns.map { if (it.id == turn.id) it.copy(image = "pharmacy") else it }).asMarkdown()
+        assertTrue(markdown.contains("**${turn.speaker}** — ${turn.french}\n\n![](epubimg:lessonimg:pharmacy)\n\n"))
+        assertEquals(1, Regex("lessonimg:").findAll(markdown).count())
+        assertFailsWith<IllegalArgumentException> { turn.copy(image = " ") }
+    }
+
+    @Test
+    fun loadsOnlyRequestedUnitFiles() = kotlinx.coroutines.test.runTest {
+        val read = mutableListOf<String>()
+        val loaded = loadDialogueBundle({ read += it; readDialoguePreviewFixture(it) }, { it.id == "fr.a1.u1" })
+        assertEquals(listOf("index.json", loaded.units.single().file), read)
+        assertTrue(loaded.lessons.all { it.unitId == "fr.a1.u1" })
+        assertTrue(loadDialogueBundle({ readDialoguePreviewFixture(it) }, { it.level == "C2" }).lessons.isEmpty())
     }
 
     @Test
