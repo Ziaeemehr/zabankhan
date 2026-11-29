@@ -88,7 +88,7 @@
     <string name="learn_telegram_link_hint">Les publications Telegram ne peuvent pas être téléchargées ici. Ouvrez la publication dans Telegram, téléchargez le PDF, puis partagez-le avec Zabankhan.</string>
     <string name="learn_downloads_title">Téléchargement des leçons</string>
     <string name="learn_downloads_intro">Enregistrez les leçons pour étudier hors ligne. La taille inclut les fichiers audio.</string>
-    <string name="learn_downloads_summary">%1$s · %2$s · %3$s</string>
+    <string name="learn_downloads_level_title">%1$s · %2$s</string>
     <plurals name="learn_downloads_lessons">
         <item quantity="one">%1$s leçon</item>
         <item quantity="other">%1$s leçons</item>
@@ -97,12 +97,15 @@
         <item quantity="one">%1$s unité</item>
         <item quantity="other">%1$s unités</item>
     </plurals>
-    <string name="learn_downloads_empty">Aucune leçon à télécharger pour le moment.</string>
+    <string name="learn_downloads_empty">Aucune leçon à télécharger dans cette langue pour le moment</string>
     <string name="learn_downloads_percent">%1$s %</string>
     <string name="learn_level_download">Télécharger</string>
-    <string name="learn_level_update">Mise à jour disponible</string>
+    <string name="learn_level_update">Mettre à jour</string>
+    <string name="learn_level_new_version">Nouvelle version</string>
     <string name="learn_level_downloaded">Téléchargé</string>
     <string name="learn_level_delete">Supprimer</string>
+    <string name="learn_level_delete_title">Supprimer les leçons et les fichiers audio du niveau %1$s ?</string>
+    <string name="learn_level_delete_body">Les leçons intégrées sont conservées.</string>
     <string name="learn_level_retry">Réessayer</string>
     <string name="learn_level_catalog_offline">Le catalogue des leçons est momentanément indisponible.</string>
     <string name="learn_level_download_error">Échec du téléchargement.</string>

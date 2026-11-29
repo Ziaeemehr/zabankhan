@@ -84,19 +84,25 @@ internal suspend fun loadDialogueBundle(
     return DialoguePreviewBundle(units, units.flatMap { DialogueUnitFile.fromJson(read(it.file)).lessons })
 }
 
-internal suspend fun loadDialogueBundle(level: String? = null): DialoguePreviewBundle {
-    if (level != null) {
-        val installed = readInstalledLearningPack(level)
-        if (installed != null) return installed
-        return loadDialogueBundle({ Res.readBytes("files/learning/$it").decodeToString() }, { it.level == level })
-    }
-    val bundled = loadDialogueBundle({ Res.readBytes("files/learning/$it").decodeToString() })
-    val replacements = learningLevels.mapNotNull { packLevel -> readInstalledLearningPack(packLevel) }
-    if (replacements.isEmpty()) return bundled
-    val replacedLevels = replacements.flatMap { it.units }.map { it.level }.toSet()
-    val units = bundled.units.filterNot { it.level in replacedLevels } + replacements.flatMap { it.units }
-    val lessons = bundled.lessons.filterNot { it.level in replacedLevels } + replacements.flatMap { it.lessons }
-    return DialoguePreviewBundle(units, lessons)
+internal suspend fun loadDialogueBundle(language: String, level: String? = null): DialoguePreviewBundle {
+    if (level != null) readInstalledLearningPack(language, level)?.let { return it }
+
+    val bundled = loadDialogueBundle(
+        { Res.readBytes("files/learning/$it").decodeToString() },
+        { level == null || it.level == level },
+    )
+    val lessons = bundled.forLanguage(language)
+    val replacements = if (level == null) {
+        learningLevels.mapNotNull { packLevel ->
+            readInstalledLearningPack(language, packLevel)?.let { packLevel to it }
+        }.toMap()
+    } else emptyMap()
+    val keptLessons = lessons.filterNot { it.level in replacements }
+    val keptUnits = keptLessons.map { it.unitId }.toSet()
+    return DialoguePreviewBundle(
+        bundled.units.filter { it.id in keptUnits } + replacements.values.flatMap { it.units },
+        keptLessons + replacements.values.flatMap { it.lessons },
+    )
 }
 
 internal fun chooseDialogueBundle(installed: DialoguePreviewBundle?, bundled: DialoguePreviewBundle) = installed ?: bundled

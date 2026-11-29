@@ -82,9 +82,9 @@ internal fun LearnScreen(
     openReview: () -> Unit,
     downloadsRevision: Int,
 ) {
-    val bundle by produceState<DialoguePreviewBundle?>(null, downloadsRevision) {
+    val bundle by produceState<DialoguePreviewBundle?>(null, language, downloadsRevision) {
         value = try {
-            loadDialogueBundle()
+            loadDialogueBundle(language)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {

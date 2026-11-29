@@ -69,15 +69,14 @@ internal fun DialoguePreviewScreen(
     openLesson: (DialoguePreviewLesson) -> Unit,
 ) {
     var level by rememberSaveable(language) { mutableStateOf(learningLevels.first()) }
-    val catalogEntry = downloads.catalogResult?.getOrNull()?.newestFor(level)
-    val installations = downloads.installations?.getOrNull()
-    val installation = installations?.get(level)
+    val catalog = downloads.catalogResult?.getOrNull()
+    val catalogEntry = catalog?.newestFor(language, level)
+    val working = downloads.workingPack == (language to level)
     val revision = downloads.revision
-    val working = downloads.workingLevel == level
-    val result = key(level, installation, revision) {
+    val result = key(language, level, revision) {
         val loaded by produceState<Result<DialoguePreviewBundle>?>(null) {
             value = try {
-                Result.success(loadDialogueBundle(level))
+                Result.success(loadDialogueBundle(language, level))
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -161,17 +160,13 @@ internal fun DialoguePreviewScreen(
                 }
             }
             if (catalogEntry != null) {
+                item { LevelDownloadRow(catalogEntry, downloads, compact = true) }
+            } else if (catalog != null && catalog.packs.none { it.language == language }) {
                 item {
-                    LevelDownloadRow(
-                        level = level,
-                        entry = catalogEntry,
-                        installation = installation,
-                        working = working,
-                        progress = if (working) downloads.progress else null,
-                        failure = downloads.failures[level],
-                        enabled = installations != null && downloads.workingLevel == null,
-                        modifier = Modifier,
-                        change = { downloads.changeInstallation(level, it) },
+                    Text(
+                        stringResource(Res.string.learn_downloads_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

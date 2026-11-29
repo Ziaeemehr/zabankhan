@@ -40,7 +40,7 @@ class LearningPackRepositoryTest {
         storage.write("a1-v1.json", payload)
         val entry = LearningPackEntry("A1", 1, "packs/a1-v1.json", "0".repeat(64), payload.size.toLong(), bundle.units.size, bundle.lessons.size)
         assertFailsWith<IllegalArgumentException> { verifiedLearningPack(payload, entry) }
-        assertEquals(bundle.lessons.size, decodeInstalledLearningPack("A1", storage)?.lessons?.size)
+        assertEquals(bundle.lessons.size, decodeInstalledLearningPack("fr", "A1", storage)?.lessons?.size)
     }
 
     // Published packs keep each unit's source `file` path; strict decoding must still accept them.
@@ -51,6 +51,7 @@ class LearningPackRepositoryTest {
         )).encodeToByteArray()
         val entry = LearningPackEntry("A1", 2, "packs/a1-v2.json", payload.toByteString().sha256().hex(), payload.size.toLong(), bundle.units.size, bundle.lessons.size)
         assertEquals(bundle.lessons.size, verifiedLearningPack(payload, entry).lessons.size)
+        assertFailsWith<IllegalArgumentException> { verifiedLearningPack(payload, entry.copy(language = "en")) }
     }
 
     @Test fun installedPackIsPreferredOverBundled() = runTest {
@@ -60,17 +61,49 @@ class LearningPackRepositoryTest {
         storage.write("a1-v1.json", Json.encodeToString(LearningPackBody(
             installed.units.map { LearningPackUnit(it.id, it.level, it.titleFr, it.titleFa, it.order, it.cover) }, installed.lessons,
         )).encodeToByteArray())
-        assertEquals("installed", chooseDialogueBundle(decodeInstalledLearningPack("A1", storage), bundled).lessons.first().titleFr)
+        assertEquals("installed", chooseDialogueBundle(decodeInstalledLearningPack("fr", "A1", storage), bundled).lessons.first().titleFr)
     }
 
-    @Test fun catalogParsesEntriesWithAndWithoutAudioBytes() {
+    @Test fun legacyFrenchInstallationIsReadableAndLanguageQualifiedFilesTakePrecedence() = runTest {
+        val bundle = sample()
+        val storage = MemoryStorage()
+        fun pack(language: String, title: String) = Json.encodeToString(LearningPackBody(
+            bundle.units.map { LearningPackUnit(it.id, it.level, it.titleFr, it.titleFa, it.order, it.cover) },
+            bundle.lessons.map { it.copy(targetLanguage = language, titleFr = title) },
+        )).encodeToByteArray()
+        storage.write("a1-v7.json", pack("fr", "legacy"))
+        storage.write("a1-v7.json.audio", byteArrayOf())
+        val http = HttpClient(MockEngine { error("An installed pack needs no network request") })
+        val repository = LearningPackRepository(http, storage, FileSystem.SYSTEM_TEMPORARY_DIRECTORY)
+        try {
+            assertEquals(LearningLevelInstallation(7, true), repository.installation("fr", "A1"))
+            assertEquals("legacy", repository.readInstalled("fr", "A1")?.lessons?.first()?.titleFr)
+            assertNull(repository.installation("en", "A1"))
+            assertNull(repository.readInstalled("en", "A1"))
+
+            storage.write("fr-a1-v7.json", pack("fr", "current"))
+            storage.write("en-a1-v4.json", pack("en", "English"))
+            assertEquals("current", repository.readInstalled("fr", "A1")?.lessons?.first()?.titleFr)
+            assertEquals("English", repository.readInstalled("en", "A1")?.lessons?.first()?.titleFr)
+            assertEquals(LearningLevelInstallation(4, false), repository.installation("en", "A1"))
+        } finally {
+            http.close()
+        }
+    }
+
+    @Test fun catalogDefaultsToFrenchAndSelectsNewestEntryForLanguageAndLevel() {
         val catalog = strictJson.decodeFromString<LearningPackCatalog>(
             """{"schemaVersion":1,"packs":[
                 {"level":"A1","version":1,"file":"a1.json","sha256":"${"a".repeat(64)}","bytes":100,"units":1,"lessons":1},
-                {"level":"A2","version":1,"file":"a2.json","sha256":"${"b".repeat(64)}","bytes":200,"units":1,"lessons":1,"audioBytes":3000000000}
+                {"language":"en","level":"A1","version":3,"file":"en-a1.json","sha256":"${"b".repeat(64)}","bytes":200,"units":1,"lessons":1,"audioBytes":3000000000}
             ]}""",
         )
+        assertEquals(listOf("fr", "en"), catalog.packs.map { it.language })
         assertEquals(listOf(0L, 3_000_000_000L), catalog.packs.map { it.audioBytes })
+        assertEquals(1, catalog.newestFor("fr", "a1")?.version)
+        assertEquals(3, catalog.newestFor("en", "A1")?.version)
+        assertNull(catalog.newestFor("en", "A2"))
+        assertNull(catalog.newestFor("fa", "A1"))
     }
 
     @Test fun downloadLevelUsesNewestPackAndCanRetryAudioThenDelete() = runTest {
@@ -84,7 +117,8 @@ class LearningPackRepositoryTest {
         val latest = LearningPackEntry("A1", 3, "packs/a1-v3.json", payload.toByteString().sha256().hex(), payload.size.toLong(), 1, 1)
         val older = latest.copy(version = 1, file = "packs/a1-v1.json")
         val unrelated = latest.copy(level = "A2", version = 10, file = "packs/a2-v10.json")
-        val catalog = LearningPackCatalog(1, listOf(latest, unrelated, older))
+        val english = latest.copy(language = "en", version = 9, file = "packs/en-a1-v9.json")
+        val catalog = LearningPackCatalog(1, listOf(latest, unrelated, english, older))
         val audio = byteArrayOf(1, 2, 3)
         val turn = lesson.turns.first()
         val file = "${unit.id}/${turn.id}.mp3"
@@ -97,6 +131,7 @@ class LearningPackRepositoryTest {
             when (path) {
                 "catalog.json" -> respond(Json.encodeToString(catalog))
                 latest.file -> respond(payload)
+                "audio/fr/a1/manifest.json" -> respond("", HttpStatusCode.NotFound)
                 "audio/a1/manifest.json" -> respond(manifest)
                 "audio/a1/$file" -> if (clipReady) respond(audio) else respond("", HttpStatusCode.ServiceUnavailable)
                 else -> error("Unexpected request: $path")
@@ -106,35 +141,47 @@ class LearningPackRepositoryTest {
         val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "level-audio-${Random.nextLong()}"
         val storage = MemoryStorage()
         storage.write("a1-v1.json", payload)
+        storage.write("a1-v1.json.audio", byteArrayOf())
         storage.write("a2-v10.json", payload)
+        storage.write("en-a1-v9.json", payload)
         val repository = LearningPackRepository(http, storage, root)
         try {
             assertEquals(catalog, repository.fetchCatalog())
             assertEquals(listOf("catalog.json"), requests)
-            assertNull(repository.installation("B1"))
+            assertNull(repository.installation("fr", "B1"))
             assertFalse(fs.exists(root))
 
-            assertFailsWith<IllegalStateException> { repository.downloadLevel("A1") }
-            assertEquals(LearningLevelInstallation(3, false), repository.installation("A1"))
-            assertEquals("installed", repository.readInstalled("A1")?.lessons?.single()?.titleFr)
+            assertFailsWith<IllegalStateException> { repository.downloadLevel("fr", "A1") }
+            assertEquals(LearningLevelInstallation(3, false), repository.installation("fr", "A1"))
+            assertEquals("installed", repository.readInstalled("fr", "A1")?.lessons?.single()?.titleFr)
 
             clipReady = true
             val progress = mutableListOf<Float>()
-            repository.downloadLevel("A1", catalog) { progress += it }
-            assertEquals(LearningLevelInstallation(3, true), repository.installation("A1"))
+            repository.downloadLevel("fr", "A1", catalog) { progress += it }
+            assertEquals(LearningLevelInstallation(3, true), repository.installation("fr", "A1"))
             assertEquals(listOf(0f, 1f), progress)
-            assertTrue(fs.exists(root / lesson.id / "${turn.id}.mp3"))
+            val frenchAudio = root / ".levels" / "fr" / "a1" / lesson.id / "${turn.id}.mp3"
+            val englishAudio = root / ".levels" / "en" / "a1" / lesson.id / "${turn.id}.mp3"
+            val legacyAudio = root / lesson.id / "${turn.id}.mp3"
+            assertTrue(fs.exists(frenchAudio))
+            for (path in listOf(englishAudio, legacyAudio)) {
+                fs.createDirectories(requireNotNull(path.parent))
+                fs.write(path) { write(audio) }
+            }
+            assertTrue(storage.exists("fr-a1-v3.json"))
             assertEquals(
-                listOf("catalog.json", "catalog.json", latest.file, "audio/a1/manifest.json", "audio/a1/$file",
-                    "audio/a1/manifest.json", "audio/a1/$file"),
+                listOf("catalog.json", "catalog.json", latest.file, "audio/fr/a1/manifest.json", "audio/a1/manifest.json", "audio/a1/$file",
+                    "audio/fr/a1/manifest.json", "audio/a1/manifest.json", "audio/a1/$file"),
                 requests,
             )
 
-            repository.deleteLevel("A1")
-            assertEquals(listOf("a2-v10.json"), storage.list())
-            assertFalse(fs.exists(root / lesson.id))
-            assertNull(repository.installation("A1"))
-            assertEquals(bundled, chooseDialogueBundle(repository.readInstalled("A1"), bundled))
+            repository.deleteLevel("fr", "A1")
+            assertEquals(setOf("a2-v10.json", "en-a1-v9.json"), storage.list().toSet())
+            assertFalse(fs.exists(frenchAudio))
+            assertFalse(fs.exists(legacyAudio))
+            assertTrue(fs.exists(englishAudio))
+            assertNull(repository.installation("fr", "A1"))
+            assertEquals(bundled, chooseDialogueBundle(repository.readInstalled("fr", "A1"), bundled))
         } finally {
             http.close()
             fs.deleteRecursively(root)

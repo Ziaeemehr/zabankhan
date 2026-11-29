@@ -89,7 +89,7 @@
     <string name="learn_telegram_link_hint">پست تلگرام اینجا دانلود نمی‌شود. پست را در تلگرام باز کنید، PDF را دانلود کنید و سپس آن را با زبان‌خوان به اشتراک بگذارید.</string>
     <string name="learn_downloads_title">دانلود درس‌ها</string>
     <string name="learn_downloads_intro">درس‌ها را برای مطالعهٔ آفلاین ذخیره کنید. حجم دانلود شامل فایل‌های صوتی است.</string>
-    <string name="learn_downloads_summary">%1$s · %2$s · %3$s</string>
+    <string name="learn_downloads_level_title">%1$s · %2$s</string>
     <plurals name="learn_downloads_lessons">
         <item quantity="one">%1$s درس</item>
         <item quantity="other">%1$s درس</item>
@@ -98,12 +98,15 @@
         <item quantity="one">%1$s بخش</item>
         <item quantity="other">%1$s بخش</item>
     </plurals>
-    <string name="learn_downloads_empty">هنوز درسی برای دانلود در دسترس نیست.</string>
+    <string name="learn_downloads_empty">هنوز درسی برای دانلود به این زبان موجود نیست</string>
     <string name="learn_downloads_percent">%1$s٪</string>
     <string name="learn_level_download">دانلود</string>
-    <string name="learn_level_update">به‌روزرسانی موجود است</string>
+    <string name="learn_level_update">به‌روزرسانی</string>
+    <string name="learn_level_new_version">نسخهٔ جدید</string>
     <string name="learn_level_downloaded">دانلود شده</string>
     <string name="learn_level_delete">حذف</string>
+    <string name="learn_level_delete_title">درس‌ها و فایل‌های صوتی سطح %1$s حذف شوند؟</string>
+    <string name="learn_level_delete_body">درس‌های داخلی برنامه باقی می‌مانند.</string>
     <string name="learn_level_retry">تلاش دوباره</string>
     <string name="learn_level_catalog_offline">فهرست درس‌ها فعلاً در دسترس نیست.</string>
     <string name="learn_level_download_error">دانلود انجام نشد.</string>

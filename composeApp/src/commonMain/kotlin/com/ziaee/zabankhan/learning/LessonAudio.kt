@@ -1,7 +1,9 @@
 package com.ziaee.zabankhan.learning
 
+import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.pdf.AppFiles
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsBytes
 import io.ktor.http.HttpStatusCode
@@ -51,8 +53,14 @@ internal fun appLessonAudioRoot() = AppFiles.filesDir.toPath() / "learning" / "a
 
 internal fun lessonTurnAudioPath(lesson: DialoguePreviewLesson, turnId: String): String? {
     if (!audioPathSegment.matches(lesson.id) || !audioPathSegment.matches(turnId) || lesson.turns.none { it.id == turnId }) return null
-    val path = appLessonAudioRoot() / lesson.id / "$turnId.mp3"
-    return path.toString().takeIf { audioFiles.metadataOrNull(path)?.isRegularFile == true }
+    val language = lesson.targetLanguage
+    if (!learningPackLanguageCode.matches(language)) return null
+    val root = appLessonAudioRoot()
+    val path = levelAudioDirectory(root, language, lesson.level) / lesson.id / "$turnId.mp3"
+    if (audioFiles.metadataOrNull(path)?.isRegularFile == true) return path.toString()
+    if (language != Languages.FRENCH.code) return null
+    val legacy = root / lesson.id / "$turnId.mp3"
+    return legacy.toString().takeIf { audioFiles.metadataOrNull(legacy)?.isRegularFile == true }
 }
 
 internal fun isLessonAudioDownloaded(lesson: DialoguePreviewLesson): Boolean =
@@ -61,12 +69,21 @@ internal fun isLessonAudioDownloaded(lesson: DialoguePreviewLesson): Boolean =
 internal suspend fun downloadLevelAudio(
     http: HttpClient,
     root: Path,
+    language: String,
     level: String,
     lessons: List<DialoguePreviewLesson>,
     onProgress: (Float) -> Unit,
 ) {
-    val base = "$AUDIO_BASE/${level.lowercase()}"
-    val byLesson = parseLevelAudioManifest(fetchLessonAudio(http, "$base/manifest.json").decodeToString(), level)
+    require(learningPackLanguageCode.matches(language) && level.uppercase() in learningLevels)
+    val legacyBase = "$AUDIO_BASE/${level.lowercase()}"
+    var base = "$AUDIO_BASE/$language/${level.lowercase()}"
+    var response = http.get("$base/manifest.json") { expectSuccess = false }
+    if (language == Languages.FRENCH.code && response.status == HttpStatusCode.NotFound) {
+        base = legacyBase
+        response = http.get("$base/manifest.json") { expectSuccess = false }
+    }
+    check(response.status == HttpStatusCode.OK)
+    val byLesson = parseLevelAudioManifest(response.bodyAsBytes().decodeToString(), level)
     val lessonsById = lessons.associateBy { it.id }
     require(byLesson.all { (id, clips) ->
         val turns = lessonsById[id]?.turns?.map { it.id }?.toSet().orEmpty()
@@ -75,7 +92,7 @@ internal suspend fun downloadLevelAudio(
     val clips = byLesson.values.flatten()
     onProgress(0f)
     clips.forEachIndexed { index, clip ->
-        val directory = root / clip.lesson
+        val directory = levelAudioDirectory(root, language, level) / clip.lesson
         val target = directory / "${clip.turn}.mp3"
         val cached = audioFiles.metadataOrNull(target)?.size == clip.bytes && runCatching {
             verifyLessonAudioClip(audioFiles.read(target) { readByteArray() }, clip)
@@ -96,8 +113,15 @@ internal suspend fun downloadLevelAudio(
     }
 }
 
-internal fun deleteLevelAudio(root: Path, lessonIds: Set<String>) {
-    lessonIds.filter(audioPathSegment::matches).forEach { audioFiles.deleteRecursively(root / it) }
+// Legacy lesson IDs cannot start with a dot.
+private fun levelAudioDirectory(root: Path, language: String, level: String) =
+    root / ".levels" / language / level.lowercase()
+
+internal fun deleteLevelAudio(root: Path, language: String, level: String, lessonIds: Set<String>) {
+    audioFiles.deleteRecursively(levelAudioDirectory(root, language, level))
+    if (language == Languages.FRENCH.code) {
+        lessonIds.filter(audioPathSegment::matches).forEach { audioFiles.deleteRecursively(root / it) }
+    }
 }
 
 private suspend fun fetchLessonAudio(http: HttpClient, url: String): ByteArray {

@@ -144,6 +144,7 @@ private fun NavHostController.navigateToTab(route: String) {
             val entry by nav.currentBackStackEntryAsState()
             val route = entry?.destination?.route
             val lessonDownloads = rememberLessonDownloads(
+                prefs.learningLang.orEmpty(),
                 route == "learn" || route == "learn/dialogues" || route == "learn/downloads",
             )
             var reviewingCards by remember { mutableStateOf(false) }
@@ -309,7 +310,7 @@ private fun NavHostController.navigateToTab(route: String) {
                         )
                     }
                     composable("learn/downloads") {
-                        LessonDownloadsScreen(lessonDownloads, back = { nav.popBackStack() })
+                        LessonDownloadsScreen(prefs.learningLang.orEmpty(), lessonDownloads, back = { nav.popBackStack() })
                     }
                     composable("learn/resources?level={level}", arguments = listOf(navArgument("level") { type = NavType.StringType; defaultValue = "" })) { entry ->
                         val language = requireNotNull(prefs.learningLang)
@@ -351,11 +352,12 @@ private fun NavHostController.navigateToTab(route: String) {
                     composable("reader/{id}?find={find}", arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("find") { type = NavType.StringType; defaultValue = "" })) { entry ->
                         val id = requireNotNull(entry.arguments?.read { getLong("id") })
                         val document by remember(id) { container.texts.observeById(id) }.collectAsState(null)
-                        val lesson by produceState<DialoguePreviewLesson?>(null, document?.externalKey) {
+                        val lesson by produceState<DialoguePreviewLesson?>(null, document?.externalKey, document?.lang, document?.level) {
                             val key = document?.externalKey?.takeIf { it.startsWith("learning:dialogue:") }
                             val level = document?.level
-                            value = if (key == null || level == null) null else runCatching {
-                                loadDialogueBundle(level).lessons.firstOrNull { it.externalKey == key }
+                            val language = document?.lang
+                            value = if (key == null || level == null || language == null) null else runCatching {
+                                loadDialogueBundle(language, level).lessons.firstOrNull { it.externalKey == key }
                             }.getOrNull()
                         }
                         val savedWords by remember(prefs.learningLang) { container.vocab.observeAll(prefs.learningLang.orEmpty()) }

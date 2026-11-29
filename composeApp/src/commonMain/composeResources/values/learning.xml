@@ -89,7 +89,7 @@
     <string name="learn_telegram_link_hint">Telegram posts cannot be downloaded here. Open the post in Telegram, download the PDF, then share it to Zabankhan.</string>
     <string name="learn_downloads_title">Lesson downloads</string>
     <string name="learn_downloads_intro">Save lessons for offline study. Sizes include audio.</string>
-    <string name="learn_downloads_summary">%1$s · %2$s · %3$s</string>
+    <string name="learn_downloads_level_title">%1$s · %2$s</string>
     <plurals name="learn_downloads_lessons">
         <item quantity="one">%1$s lesson</item>
         <item quantity="other">%1$s lessons</item>
@@ -98,12 +98,15 @@
         <item quantity="one">%1$s unit</item>
         <item quantity="other">%1$s units</item>
     </plurals>
-    <string name="learn_downloads_empty">No lesson downloads are available yet.</string>
+    <string name="learn_downloads_empty">No downloadable lessons for this language yet</string>
     <string name="learn_downloads_percent">%1$s%</string>
     <string name="learn_level_download">Download</string>
-    <string name="learn_level_update">Update available</string>
+    <string name="learn_level_update">Update</string>
+    <string name="learn_level_new_version">New version</string>
     <string name="learn_level_downloaded">Downloaded</string>
     <string name="learn_level_delete">Delete</string>
+    <string name="learn_level_delete_title">Delete %1$s lessons and audio?</string>
+    <string name="learn_level_delete_body">Built-in lessons stay.</string>
     <string name="learn_level_retry">Retry</string>
     <string name="learn_level_catalog_offline">The lesson catalog is unavailable right now.</string>
     <string name="learn_level_download_error">Download failed.</string>

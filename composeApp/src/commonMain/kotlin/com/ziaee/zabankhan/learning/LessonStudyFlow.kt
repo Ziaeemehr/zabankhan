@@ -76,9 +76,9 @@ internal fun DialogueQuestionsRoute(
     openLesson: (DialoguePreviewLesson) -> Unit,
     openRecap: (DialoguePreviewUnit) -> Unit,
 ) {
-    val result by produceState<Result<DialoguePreviewBundle>?>(null, level) {
+    val result by produceState<Result<DialoguePreviewBundle>?>(null, language, level) {
         value = try {
-            Result.success(loadDialogueBundle(level))
+            Result.success(loadDialogueBundle(language, level))
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {

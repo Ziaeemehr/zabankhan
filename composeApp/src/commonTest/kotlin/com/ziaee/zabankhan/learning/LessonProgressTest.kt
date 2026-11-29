@@ -6,7 +6,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class LessonProgressTest {
+    // The built-in starter has two lessons; a third copy keeps the ordering cases meaningful.
     private suspend fun ordered() = loadDialogueBundle({ readDialoguePreviewFixture(it) }).orderedLessons("fr", "A1")
+        .let { it + it.last().copy(id = "${it.last().id}.extra", order = it.last().order + 1) }
 
     @Test
     fun resumePrefersStartedLessonThenFirstOpenOne() = kotlinx.coroutines.test.runTest {
