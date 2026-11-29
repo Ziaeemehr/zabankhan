@@ -62,7 +62,9 @@ class KeepLearningTest {
         )
         assertEquals(true, post.toKeepCandidate()?.showTelegramPdfHint)
         assertEquals(false, post.copy(fileType = "mp3").toKeepCandidate()?.showTelegramPdfHint)
-        assertEquals(false, post.copy(source = ResourceSource.CURATED).toKeepCandidate()?.showTelegramPdfHint)
+        // Curated magazines point at shop pages, so they are never suggested.
+        assertEquals(null, post.copy(source = ResourceSource.CURATED, url = "https://shop.example/mag").toKeepCandidate())
+        assertEquals(false, post.copy(source = ResourceSource.CURATED, category = "sites").toKeepCandidate()?.showTelegramPdfHint)
         assertEquals(false, post.copy(url = "https://example.com/magazine.pdf").toKeepCandidate()?.showTelegramPdfHint)
     }
 

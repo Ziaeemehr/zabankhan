@@ -44,7 +44,7 @@ internal fun PdfInkToolbar(
     partialEraser: Boolean, onPartialEraser: (Boolean) -> Unit, vertical: Boolean, onToggleOrientation: () -> Unit,
     onMinimize: () -> Unit, onRestore: () -> Unit, onExpandedChange: (Boolean) -> Unit,
     onMove: (Offset) -> Unit, onDragEnd: () -> Unit,
-    onColor: (String) -> Unit, onSaveColor: (String) -> Unit, onWidth: (Float) -> Unit, onEraser: (Boolean) -> Unit,
+    onColor: (String) -> Unit, onSaveColor: (String) -> Unit, onWidth: (Float) -> Unit, onWidthFinished: () -> Unit, onEraser: (Boolean) -> Unit,
     onHighlighter: (Boolean) -> Unit, onFinger: (Boolean) -> Unit, onSmoothPen: (Boolean) -> Unit,
     onToggleEraser: () -> Unit,
     onUndo: () -> Unit, canUndo: Boolean,
@@ -145,7 +145,7 @@ internal fun PdfInkToolbar(
                                     }
                                 }
                             }
-                            PdfInkWidthControl(toolSize, eraser, ink, highlighter, onWidth)
+                            PdfInkWidthControl(toolSize, eraser, ink, highlighter, onWidthFinished, onWidth)
                             Spacer(Modifier.height(4.dp))
                             if (eraser) {
                                 PdfInkSettingSwitch(Icons.Default.ContentCut, stringResource(Res.string.pdf_partial_eraser), partialEraser, onPartialEraser)
@@ -278,6 +278,7 @@ internal fun PdfInkWidthControl(
     eraser: Boolean,
     ink: Color = MaterialTheme.colorScheme.primary,
     highlighter: Boolean = false,
+    onWidthFinished: (() -> Unit)? = null,
     onWidth: (Float) -> Unit,
 ) {
     val range = if (eraser) PDF_ERASER_MIN_SIZE..PDF_ERASER_MAX_SIZE else PDF_INK_MIN_WIDTH..PDF_INK_MAX_WIDTH
@@ -299,6 +300,7 @@ internal fun PdfInkWidthControl(
             Slider(
                 value = value,
                 onValueChange = onWidth,
+                onValueChangeFinished = onWidthFinished,
                 valueRange = range,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { contentDescription = description },
                 interactionSource = sliderInteractions,

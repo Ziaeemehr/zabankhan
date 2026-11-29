@@ -65,28 +65,6 @@
       "generation": "llm"
     },
     {
-      "id": "fr.magazine.je-lis-deja",
-      "language": "fr",
-      "type": "magazine",
-      "audience": "children",
-      "illustrated": true,
-      "series": "Je lis déjà !",
-      "levels": [
-        "A2",
-        "B1"
-      ],
-      "descriptions": {
-        "fa": "داستان و کمیک برای کودکان. سطح پیشنهادی A2 تا B1 تخمینی است.",
-        "en": "Stories and comics for children. A2–B1 is a suggested range.",
-        "fr": "Récits et bandes dessinées pour enfants. Niveau A2–B1 indicatif."
-      },
-      "provenance": "Discovered through Sorbonne; publisher page verified. CEFR estimate.",
-      "status": "draft",
-      "rights": "link_only",
-      "officialUrl": "https://www.fleuruspresse.com/titre/je-lis-deja",
-      "generation": "llm"
-    },
-    {
       "id": "fr.website.sorbonne-je-lis-november",
       "language": "fr",
       "type": "website",

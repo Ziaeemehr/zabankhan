@@ -11,6 +11,7 @@ data class InkCurveSegment(val controlX: Float, val controlY: Float, val endX: F
 internal const val PDF_INK_MIN_WIDTH = .0015f
 internal const val PDF_INK_MAX_WIDTH = .012f
 internal const val PDF_ERASER_MIN_SIZE = .005f
+internal const val PDF_INK_DEFAULT_WIDTH = .004f
 internal const val PDF_ERASER_DEFAULT_SIZE = .015f
 internal const val PDF_ERASER_MAX_SIZE = .06f
 

@@ -87,6 +87,8 @@ private fun String.isTelegram() = startsWith("https://t.me/")
 internal fun ResourceItem.toKeepCandidate(): KeepCandidate? {
     val link = url ?: return null
     if (!isSpecificKeepUrl(link)) return null
+    // Curated magazines, readers and textbooks link to publisher shop pages; Keep learning suggests only freely readable items.
+    if (source == ResourceSource.CURATED && category in setOf("magazines", "readers", "fle")) return null
     val kind = when {
         link.isTelegram() -> KeepKind.TELEGRAM
         fileType == "mp3" || fileType == "m4a" -> KeepKind.PODCAST

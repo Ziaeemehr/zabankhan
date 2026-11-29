@@ -211,11 +211,13 @@ private data class PdfTextNoteEditor(
         }
     }
     var penMode by remember(path) { mutableStateOf(false) }
-    var penColor by rememberSaveable(path) { mutableStateOf("primary") }
-    var penWidth by rememberSaveable(path) { mutableFloatStateOf(.004f) }
+    var penColor by rememberSaveable(path) { mutableStateOf(settings.pdfPenColor) }
+    var highlighterColor by rememberSaveable(path) { mutableStateOf(settings.pdfHighlighterColor) }
+    var penWidth by rememberSaveable(path) { mutableFloatStateOf(settings.pdfPenWidth) }
     var highlighter by rememberSaveable(path) { mutableStateOf(false) }
-    var highlighterWidth by rememberSaveable(path) { mutableFloatStateOf(.004f) }
-    var eraserSize by rememberSaveable(path) { mutableFloatStateOf(PDF_ERASER_DEFAULT_SIZE) }
+    var highlighterWidth by rememberSaveable(path) { mutableFloatStateOf(settings.pdfHighlighterWidth) }
+    var eraserSize by rememberSaveable(path) { mutableFloatStateOf(settings.pdfEraserSize) }
+    val activeInkColor = if (highlighter) highlighterColor else penColor
     var eraser by rememberSaveable(path) { mutableStateOf(false) }
     var partialEraser by rememberSaveable(path) { mutableStateOf(false) }
     var lastInkToolHighlighter by rememberSaveable(path) { mutableStateOf(false) }
@@ -424,7 +426,7 @@ private data class PdfTextNoteEditor(
                         PdfPage(handle, layout, index, renderZoom, zoom, areaMode, range?.takeIf { it.page == index }, highlights.filter { it.page == index },
                             notes = notesByPage[index].orEmpty(), notesRtl = notesRtl, onOpenNote = ::openPdfNote,
                             listState = list,
-                            penMode = penMode, penColor = penColor, penWidth = if (highlighter) highlighterWidth else penWidth, highlighter = highlighter,
+                            penMode = penMode, penColor = activeInkColor, penWidth = if (highlighter) highlighterWidth else penWidth, highlighter = highlighter,
                             eraser = eraser, eraserSize = eraserSize, partialEraser = partialEraser, fingerInk = fingerInk, smoothPen = smoothPen,
                             ink = pageInk(index),
                             onInk = { saveInk(index, it) },
@@ -477,7 +479,7 @@ private data class PdfTextNoteEditor(
                     onMove = { delta -> moveToolbar(delta) }, onDragEnd = { settleToolbar() },
                     minimized = inkToolbarMinimized, expanded = inkToolbarExpanded,
                     vertical = inkToolbarVertical, onToggleOrientation = { inkToolbarVertical = !inkToolbarVertical },
-                    penColor = penColor, recentColors = (recentInkColors + settings.pdfInkPalette + defaultRecentInkColors).distinct().take(6),
+                    penColor = activeInkColor, recentColors = (recentInkColors + settings.pdfInkPalette + defaultRecentInkColors).distinct().take(6),
                     savedColors = settings.pdfInkPalette,
                     toolSize = if (eraser) eraserSize else if (highlighter) highlighterWidth else penWidth,
                     eraser = eraser, highlighter = highlighter, fingerInk = fingerInk, smoothPen = smoothPen,
@@ -485,13 +487,24 @@ private data class PdfTextNoteEditor(
                     onMinimize = { inkToolbarMinimized = true }, onRestore = { inkToolbarMinimized = false },
                     onExpandedChange = { inkToolbarExpanded = it },
                     onColor = { color ->
-                        penColor = color
+                        val colorForHighlighter = highlighter && !eraser
+                        if (colorForHighlighter) highlighterColor = color else penColor = color
+                        vm.action { vm.container.settings.setPdfInkColor(colorForHighlighter, color) }
                         if (eraser) { highlighter = false; lastInkToolHighlighter = false }
                         eraser = false
                         recentInkColors = (listOf(color) + recentInkColors.filterNot { it == color }).take(6)
                     },
                     onSaveColor = { color -> vm.action { vm.container.settings.addPdfInkColor(color) } },
                     onWidth = { if (eraser) eraserSize = it else if (highlighter) highlighterWidth = it else penWidth = it },
+                    onWidthFinished = {
+                        val settingsRepository = vm.container.settings
+                        val size = if (eraser) eraserSize else if (highlighter) highlighterWidth else penWidth
+                        when {
+                            eraser -> vm.action { settingsRepository.setPdfEraserSize(size) }
+                            highlighter -> vm.action { settingsRepository.setPdfHighlighterWidth(size) }
+                            else -> vm.action { settingsRepository.setPdfPenWidth(size) }
+                        }
+                    },
                     onEraser = {
                         eraser = it
                         if (it) {
