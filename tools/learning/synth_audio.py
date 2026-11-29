@@ -18,7 +18,23 @@ import json
 import pathlib
 import urllib.request
 
-VOICES = ["Ana Florence", "Damien Black", "Sofia Hellen", "Viktor Eka"]
+FEMALE_VOICES = ["Ana Florence", "Sofia Hellen"]
+MALE_VOICES = ["Damien Black", "Viktor Eka"]
+# Speaker names used in lesson drafts; unknown names fail loudly so a new speaker gets a voice on purpose.
+FEMALE = {"Lina", "Inès", "Maya", "Zoé", "Nora", "Mina", "Sara", "Nina", "Serveuse", "Employée", "Léa", "Camille", "Emma"}
+MALE = {"Paul", "Hugo", "Amir", "Yanis", "Nabil", "Noé", "Marchand", "Adam", "Malik", "Éric", "Thomas", "Passant", "Sami", "Léo", "Éli", "Tom"}
+
+
+def voice_for(speaker: str, used: dict[str, str]) -> str:
+    """Female speakers get a female voice, male a male one; two speakers of one gender in a lesson get different voices."""
+    if speaker in used:
+        return used[speaker]
+    pool = FEMALE_VOICES if speaker in FEMALE else MALE_VOICES if speaker in MALE else None
+    if pool is None:
+        raise SystemExit(f"unknown speaker gender: {speaker}")
+    taken = set(used.values())
+    used[speaker] = next((v for v in pool if v not in taken), pool[0])
+    return used[speaker]
 
 
 def post(url: str, payload: dict) -> dict:
@@ -42,14 +58,13 @@ def main() -> None:
     draft = json.loads(pathlib.Path(args.draft).read_text(encoding="utf-8"))
     out = pathlib.Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    voice_of: dict[str, str] = {}
     manifest = []
 
     for lesson in draft.get("lessons", []):
+        voice_of: dict[str, str] = {}
         for turn in lesson.get("turns", []):
             speaker = turn["speaker"]
-            if speaker not in voice_of:
-                voice_of[speaker] = VOICES[len(voice_of) % len(VOICES)]
+            voice_for(speaker, voice_of)
             res = post(args.url, {"text": turn["french"], "speaker": voice_of[speaker], "rate_percent": 0, "language": "fr"})
             data = base64.b64decode(res["audio_b64"])
             name = f'{lesson["id"]}.{turn["id"]}.mp3'

@@ -68,6 +68,21 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
+internal fun rememberLearningCatalog(active: Boolean): Result<LearningPackCatalog>? {
+    val result by produceState<Result<LearningPackCatalog>?>(null, active) {
+        if (!active) return@produceState
+        value = try {
+            Result.success(appLearningPackRepository.fetchCatalog())
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Result.failure(error)
+        }
+    }
+    return result
+}
+
+@Composable
 internal fun LearnScreen(
     language: String,
     documents: List<TextDocument>,
@@ -86,9 +101,6 @@ internal fun LearnScreen(
             throw cancelled
         } catch (_: Exception) {
             null
-        }
-        if (refreshLearningPacks()) {
-            value = try { loadDialogueBundle() } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { value }
         }
     }
     val documentsByKey = documents.associateBy { it.externalKey }

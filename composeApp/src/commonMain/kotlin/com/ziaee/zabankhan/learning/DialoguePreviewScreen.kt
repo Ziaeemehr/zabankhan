@@ -17,7 +17,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
@@ -26,9 +28,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
@@ -39,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.data.TextDocument
 import com.ziaee.zabankhan.resources.*
+import com.ziaee.zabankhan.speech.createAudioPlayer
 import com.ziaee.zabankhan.ui.EditorialCard
 import com.ziaee.zabankhan.ui.EditorialIconButton
 import com.ziaee.zabankhan.ui.EditorialProgressIndicator
@@ -46,6 +52,11 @@ import com.ziaee.zabankhan.ui.EditorialTopAppBar
 import com.ziaee.zabankhan.ui.contentStyle
 import com.ziaee.zabankhan.ui.reader.formatReaderNumber
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
@@ -53,6 +64,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun DialoguePreviewScreen(
     language: String,
     documents: List<TextDocument>,
+    catalogResult: Result<LearningPackCatalog>?,
     back: () -> Unit,
     openGrammar: (() -> Unit)?,
     openLevelResources: (String) -> Unit,
@@ -62,29 +74,78 @@ internal fun DialoguePreviewScreen(
     openLesson: (DialoguePreviewLesson) -> Unit,
 ) {
     var level by rememberSaveable(language) { mutableStateOf(learningLevels.first()) }
-    // Only the units of the selected level are read from disk.
-    val result by produceState<Result<DialoguePreviewBundle>?>(null, level) {
-        value = try {
-            Result.success(loadDialogueBundle(level))
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            Result.failure(error)
+    var revision by remember { mutableStateOf(0) }
+    val result = key(level, revision) {
+        val loaded by produceState<Result<Pair<DialoguePreviewBundle, LearningLevelInstallation?>>?>(null) {
+            value = try {
+                Result.success(loadDialogueBundle(level) to appLearningPackRepository.installation(level))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
         }
+        loaded
     }
+    val catalog = catalogResult?.getOrNull()
+    val entry = catalog?.newestFor(level)
+    val installation = result?.getOrNull()?.second
+    val scope = rememberCoroutineScope()
+    var working by remember { mutableStateOf(false) }
+    var progress by remember { mutableStateOf<Float?>(null) }
+    var operationError by remember(level) { mutableStateOf<StringResource?>(null) }
     var levelMenuOpen by remember { mutableStateOf(false) }
-    val bundle = result?.getOrNull()
+    val bundle = result?.getOrNull()?.first
     val lessonsForLanguage = bundle?.forLanguage(language).orEmpty()
     val lessons = lessonsForLanguage
     val units = bundle?.unitsFor(language, level).orEmpty()
     var selectedUnitId by rememberSaveable(language, level) { mutableStateOf<String?>(null) }
     val selectedUnit = units.firstOrNull { it.id == selectedUnitId }
+    var playingLesson by remember(selectedUnit?.id) { mutableStateOf<DialoguePreviewLesson?>(null) }
+    var playbackError by remember(selectedUnit?.id) { mutableStateOf<String?>(null) }
+    val audioPlayer = remember { createAudioPlayer() }
+    val currentLesson = playingLesson
+    LaunchedEffect(currentLesson) {
+        if (currentLesson == null) return@LaunchedEffect
+        try {
+            for (turn in currentLesson.turns) {
+                val path = withContext(Dispatchers.IO) { lessonTurnAudioPath(currentLesson, turn.id) }
+                audioPlayer.play(requireNotNull(path))
+            }
+            if (playingLesson == currentLesson) playingLesson = null
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            if (playingLesson == currentLesson) {
+                playbackError = currentLesson.id
+                playingLesson = null
+            }
+        }
+    }
     val documentsByKey = documents.associateBy { it.externalKey }
     fun percent(lesson: DialoguePreviewLesson) = dialogueReadingPercent(documentsByKey[lesson.externalKey])
     fun stateOf(lesson: DialoguePreviewLesson): LessonState {
         val reading = percent(lesson)
         val correct = bestCorrect[lesson.id] ?: 0
         return LessonState(lessonScore(reading, correct, lesson.questions.size), lessonComplete(reading, correct, lesson.questions.size))
+    }
+    fun changeInstallation(errorMessage: StringResource, change: suspend () -> Unit) {
+        working = true
+        progress = null
+        operationError = null
+        playingLesson = null
+        scope.launch {
+            try {
+                change()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                operationError = errorMessage
+            } finally {
+                revision++
+                working = false
+            }
+        }
     }
     BackHandler(enabled = selectedUnit != null) { selectedUnitId = null }
     Column(Modifier.fillMaxSize()) {
@@ -107,7 +168,7 @@ internal fun DialoguePreviewScreen(
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box {
-                        OutlinedButton({ levelMenuOpen = true }) {
+                        OutlinedButton({ levelMenuOpen = true }, enabled = !working) {
                             Text(stringResource(Res.string.learn_select_level, level))
                         }
                         DropdownMenu(expanded = levelMenuOpen, onDismissRequest = { levelMenuOpen = false }) {
@@ -119,6 +180,31 @@ internal fun DialoguePreviewScreen(
                             }
                         }
                     }
+                }
+            }
+            if (entry != null || installation != null || catalogResult?.isFailure == true) {
+                item {
+                    LevelDownloadCard(
+                        level = level,
+                        entry = entry,
+                        lessonCount = bundle?.lessons?.size,
+                        installation = installation,
+                        offline = catalogResult?.isFailure == true,
+                        enabled = result?.isSuccess == true && !working,
+                        working = working,
+                        progress = progress,
+                        error = operationError,
+                        download = {
+                            changeInstallation(Res.string.learn_level_download_error) {
+                                appLearningPackRepository.downloadLevel(level, requireNotNull(catalog)) { progress = it }
+                            }
+                        },
+                        delete = {
+                            changeInstallation(Res.string.learn_level_delete_error) {
+                                appLearningPackRepository.deleteLevel(level)
+                            }
+                        },
+                    )
                 }
             }
             when {
@@ -219,6 +305,17 @@ internal fun DialoguePreviewScreen(
                                     stringResource(Res.string.learn_dialogue_progress, formatReaderNumber(progress)),
                             )
                         }
+                        LessonAudioControls(
+                            lesson,
+                            playing = currentLesson?.id == lesson.id,
+                            playbackFailed = playbackError == lesson.id,
+                            enabled = !working,
+                            revision = revision,
+                            togglePlayback = {
+                                playbackError = null
+                                playingLesson = if (currentLesson?.id == lesson.id) null else lesson
+                            },
+                        )
                         if (index != unitLessons.lastIndex) HorizontalDivider()
                     }
                     item {
@@ -234,5 +331,94 @@ internal fun DialoguePreviewScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LevelDownloadCard(
+    level: String,
+    entry: LearningPackEntry?,
+    lessonCount: Int?,
+    installation: LearningLevelInstallation?,
+    offline: Boolean,
+    enabled: Boolean,
+    working: Boolean,
+    progress: Float?,
+    error: StringResource?,
+    download: () -> Unit,
+    delete: () -> Unit,
+) {
+    val version = installation?.version
+    val update = entry != null && version != null && entry.version > version
+    val downloaded = installation?.audioComplete == true && !update
+    EditorialCard {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val title = stringResource(Res.string.learn_select_level, level)
+            Text(title, style = MaterialTheme.typography.titleMedium.merge(contentStyle(title)))
+            (entry?.lessons ?: lessonCount)?.let {
+                val count = stringResource(Res.string.learn_level_lesson_count, formatReaderNumber(it))
+                Text(count, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(count)))
+            }
+            if (entry != null) {
+                val size = stringResource(Res.string.learn_level_download_size, formatResourceSize(entry.bytes + entry.audioBytes))
+                Text(size, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(size)))
+            }
+            if (offline) {
+                val message = stringResource(Res.string.learn_level_catalog_offline)
+                Text(message, style = contentStyle(message))
+            }
+            if (downloaded) {
+                val label = stringResource(Res.string.learn_level_downloaded)
+                Text(label, style = MaterialTheme.typography.labelLarge.merge(contentStyle(label)))
+            } else if (entry != null && (version == null || version <= entry.version)) {
+                val label = stringResource(when {
+                    error == Res.string.learn_level_download_error || (version == entry.version && installation?.audioComplete == false) ->
+                        Res.string.learn_level_retry
+                    update -> Res.string.learn_level_update
+                    else -> Res.string.learn_level_download
+                })
+                Button(download, Modifier.fillMaxWidth(), enabled = enabled) {
+                    Text(label, style = contentStyle(label))
+                }
+            }
+            if (installation != null) {
+                val label = stringResource(Res.string.learn_level_delete)
+                OutlinedButton(delete, Modifier.fillMaxWidth(), enabled = enabled) {
+                    Text(label, style = contentStyle(label))
+                }
+            }
+            if (working) {
+                if (progress == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+                else LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+            }
+            if (error != null) {
+                val message = stringResource(error)
+                Text(message, style = contentStyle(message), color = MaterialTheme.colorScheme.error)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LessonAudioControls(
+    lesson: DialoguePreviewLesson,
+    playing: Boolean,
+    playbackFailed: Boolean,
+    enabled: Boolean,
+    revision: Int,
+    togglePlayback: () -> Unit,
+) {
+    val downloaded by produceState(false, lesson, revision) {
+        value = withContext(Dispatchers.IO) { isLessonAudioDownloaded(lesson) }
+    }
+    if (downloaded) {
+        OutlinedButton(togglePlayback, Modifier.padding(horizontal = 8.dp), enabled = enabled) {
+            val label = stringResource(if (playing) Res.string.learn_audio_stop else Res.string.learn_audio_play)
+            Text(label, style = contentStyle(label))
+        }
+    }
+    if (playbackFailed) {
+        val message = stringResource(Res.string.learn_audio_play_error)
+        Text(message, style = contentStyle(message), color = MaterialTheme.colorScheme.error)
     }
 }

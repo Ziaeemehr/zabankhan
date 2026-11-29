@@ -87,4 +87,17 @@
     <string name="learn_words_saved_count">%1$s از %2$s واژهٔ درس در مرور است</string>
     <string name="learn_grammar_practice">تمرین گرامر</string>
     <string name="learn_telegram_link_hint">پست تلگرام اینجا دانلود نمی‌شود. پست را در تلگرام باز کنید، PDF را دانلود کنید و سپس آن را با زبان‌خوان به اشتراک بگذارید.</string>
+    <string name="learn_level_download">دانلود درس‌ها</string>
+    <string name="learn_level_update">به‌روزرسانی</string>
+    <string name="learn_level_downloaded">دانلود شده</string>
+    <string name="learn_level_delete">حذف</string>
+    <string name="learn_level_retry">تلاش دوباره برای دانلود</string>
+    <string name="learn_level_lesson_count">%1$s درس</string>
+    <string name="learn_level_download_size">حجم دانلود · %1$s</string>
+    <string name="learn_level_catalog_offline">فهرست درس‌ها در حالت آفلاین در دسترس نیست.</string>
+    <string name="learn_level_download_error">دانلود این سطح کامل نشد.</string>
+    <string name="learn_level_delete_error">این سطح حذف نشد.</string>
+    <string name="learn_audio_play">پخش گفت‌وگو</string>
+    <string name="learn_audio_stop">توقف</string>
+    <string name="learn_audio_play_error">گفت‌وگو پخش نشد.</string>
 </resources>

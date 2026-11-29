@@ -31,6 +31,7 @@ import com.ziaee.zabankhan.files.PickedFile
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.learning.LearnScreen
+import com.ziaee.zabankhan.learning.rememberLearningCatalog
 import com.ziaee.zabankhan.learning.saveLessonVocabulary
 import com.ziaee.zabankhan.learning.addPdfToDefaultFolder
 import com.ziaee.zabankhan.learning.downloadLibraryPdf
@@ -141,6 +142,7 @@ private fun NavHostController.navigateToTab(route: String) {
             }
             val entry by nav.currentBackStackEntryAsState()
             val route = entry?.destination?.route
+            val learningCatalog = rememberLearningCatalog(route == "learn" || route == "learn/dialogues")
             var reviewingCards by remember { mutableStateOf(false) }
             var reviewEntryIds by remember { mutableStateOf<Set<Long>?>(null) }
             val labels = listOf(Res.string.nav_home, Res.string.nav_library, Res.string.learn_title, Res.string.nav_words, Res.string.nav_review)
@@ -271,6 +273,7 @@ private fun NavHostController.navigateToTab(route: String) {
                         DialoguePreviewScreen(
                             language,
                             documents,
+                            catalogResult = learningCatalog,
                             back = { nav.popBackStack() },
                             openGrammar = if (LanguageDataPacks.available(language)) ({ nav.navigate("grammar") }) else null,
                             openLevelResources = { level -> nav.navigate("learn/resources?level=$level") },

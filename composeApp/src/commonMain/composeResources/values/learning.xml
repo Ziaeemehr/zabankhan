@@ -87,4 +87,17 @@
     <string name="learn_words_saved_count">%1$s of %2$s lesson words in review</string>
     <string name="learn_grammar_practice">Grammar practice</string>
     <string name="learn_telegram_link_hint">Telegram posts cannot be downloaded here. Open the post in Telegram, download the PDF, then share it to Zabankhan.</string>
+    <string name="learn_level_download">Download lessons</string>
+    <string name="learn_level_update">Update</string>
+    <string name="learn_level_downloaded">Downloaded</string>
+    <string name="learn_level_delete">Delete</string>
+    <string name="learn_level_retry">Retry download</string>
+    <string name="learn_level_lesson_count">%1$s lessons</string>
+    <string name="learn_level_download_size">Download size · %1$s</string>
+    <string name="learn_level_catalog_offline">The lesson catalog is unavailable offline.</string>
+    <string name="learn_level_download_error">Could not finish downloading this level.</string>
+    <string name="learn_level_delete_error">Could not delete this level.</string>
+    <string name="learn_audio_play">Play dialogue</string>
+    <string name="learn_audio_stop">Stop</string>
+    <string name="learn_audio_play_error">Could not play the dialogue.</string>
 </resources>
