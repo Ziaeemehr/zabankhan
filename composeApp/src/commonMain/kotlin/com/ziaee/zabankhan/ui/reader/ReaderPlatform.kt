@@ -5,6 +5,8 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
+import com.ziaee.zabankhan.learning.downloadLessonImage
+import com.ziaee.zabankhan.learning.isRemoteLessonImageKey
 import com.ziaee.zabankhan.pdf.AppFiles
 import com.ziaee.zabankhan.resources.Res
 import org.jetbrains.compose.resources.decodeToImageBitmap
@@ -39,7 +41,12 @@ internal const val READER_LESSON_IMAGE_PREFIX = "lessonimg:"
 @Composable
 internal fun rememberReaderImage(reference: String): ImageBitmap? {
     val bitmap by produceState<ImageBitmap?>(null, reference) {
+        val lessonKey = reference.removePrefix(READER_LESSON_COVER_PREFIX).removePrefix(READER_LESSON_IMAGE_PREFIX)
         value = when {
+            // Pack lessons point at images hosted with the pack (keys containing '/'); cached under app files.
+            lessonKey != reference && isRemoteLessonImageKey(lessonKey) -> withContext(Dispatchers.IO) {
+                runCatching { downloadLessonImage(lessonKey)?.let(::loadImportImage) }.getOrNull()
+            }
             reference.startsWith(READER_LESSON_COVER_PREFIX) -> runCatching {
                 Res.readBytes("drawable/lesson_${reference.removePrefix(READER_LESSON_COVER_PREFIX)}.jpg").decodeToImageBitmap()
             }.getOrNull()

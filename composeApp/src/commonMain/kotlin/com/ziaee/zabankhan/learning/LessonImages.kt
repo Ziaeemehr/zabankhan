@@ -46,7 +46,7 @@ private fun bundledLessonCover(key: String?) = when (key) {
     else -> null
 }
 
-private suspend fun downloadLessonImage(path: String): String? = withContext(Dispatchers.IO) {
+internal suspend fun downloadLessonImage(path: String): String? = withContext(Dispatchers.IO) {
     if (!isRemoteLessonImageKey(path)) return@withContext null
     val target = learningImageCachePath(AppFiles.filesDir, path).toPath()
     val fs = FileSystem.SYSTEM
