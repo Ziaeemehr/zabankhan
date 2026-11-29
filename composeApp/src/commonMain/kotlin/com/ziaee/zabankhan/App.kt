@@ -299,6 +299,7 @@ private fun NavHostController.navigateToTab(route: String) {
                         DialogueQuestionsRoute(
                             prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }), id, recap = false,
                             meaningLocale = LESSON_MEANING_LOCALE,
+                            vm = vm, settings = prefs,
                             record = { correct -> vm.action { container.settings.lessonAnswers.record(id, correct) } },
                             back = { nav.popBackStack() },
                             openLesson = { openLessonDocument(it, true) },
@@ -310,6 +311,7 @@ private fun NavHostController.navigateToTab(route: String) {
                         DialogueQuestionsRoute(
                             prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }), id, recap = true,
                             meaningLocale = LESSON_MEANING_LOCALE,
+                            vm = vm, settings = prefs,
                             record = { correct -> vm.action { container.settings.recapAnswers.record(id, correct) } },
                             back = { nav.popBackStack() },
                             openLesson = { openLessonDocument(it, true) },

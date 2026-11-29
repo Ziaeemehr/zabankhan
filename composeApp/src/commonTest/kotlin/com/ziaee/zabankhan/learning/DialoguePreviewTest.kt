@@ -16,6 +16,14 @@ internal expect fun readDialoguePreviewFixture(path: String): String
 
 class DialoguePreviewTest {
     @Test
+    fun questionPromptsPreferTargetLanguageAndFallBackForLegacyPacks() {
+        assertEquals("Choisissez le mot.", questionPrompt("fr", mapOf("fr" to "Choisissez le mot.", "fa" to "واژه را انتخاب کنید."), "fa"))
+        assertEquals("واژه را انتخاب کنید.", questionPrompt("fr", mapOf("fa" to "واژه را انتخاب کنید."), "fa"))
+        assertEquals("Pick a word.", questionPrompt("de", mapOf("en" to "Pick a word."), "en"))
+        assertEquals("Prompt", questionPrompt("fr", mapOf("fr" to " ", "fa" to "Prompt"), "en"))
+    }
+
+    @Test
     fun isolatesFrenchRunsInPersianAndPreservesWordLookup() {
         val text = isolateLtrRuns("در گفت‌وگوی دوستانه، «Et toi ?» برای ...")
         assertEquals("در گفت‌وگوی دوستانه، «\u2066Et toi ?\u2069» برای ...", text)
@@ -232,6 +240,42 @@ class DialoguePreviewTest {
         val tip = GrammarTip("tip-note", "t", listOf("Un café."))
         val linked = lesson.copy(grammarNoteIds = listOf("a", "b"), grammarNoteId = "legacy", grammarTips = listOf(tip, tip.copy(noteId = "a"))).linkedGrammarNotes
         assertEquals(listOf("a", "b", "legacy", "tip-note"), linked)
+    }
+
+    @Test
+    fun suggestedGrammarNotesPreferDistinctCuratedTipsAndFallBackToLegacyLinks() = kotlinx.coroutines.test.runTest {
+        val lesson = bundle().lessons.first()
+        val curated = lesson.copy(
+            grammarNoteIds = (1..14).map { "incidental-$it" },
+            grammarTips = listOf(
+                GrammarTip("main-a", "t", listOf("Un café.")),
+                GrammarTip("main-b", "t", listOf("Je suis ici.")),
+            ),
+        )
+        assertEquals(listOf("main-a", "main-b"), curated.suggestedGrammarNotes)
+        assertEquals(listOf("main-a"), lesson.copy(
+            grammarNoteIds = listOf("incidental"),
+            grammarTips = listOf(
+                GrammarTip("main-a", "t", listOf("Un café.")),
+                GrammarTip("main-a", "t", listOf("Je suis ici.")),
+                GrammarTip(null, "t", listOf("Merci.")),
+            ),
+        ).suggestedGrammarNotes)
+        assertEquals(listOf("legacy"), lesson.copy(
+            grammarNoteIds = emptyList(),
+            grammarNoteId = "legacy",
+            grammarTips = listOf(GrammarTip(null, "t", listOf("Merci."))),
+        ).suggestedGrammarNotes)
+        assertEquals(listOf("legacy-a", "legacy-b"), lesson.copy(
+            grammarNoteIds = listOf("legacy-a", "legacy-b"),
+            grammarNoteId = null,
+            grammarTips = emptyList(),
+        ).suggestedGrammarNotes)
+        assertEquals(listOf("a", "b", "c"), lesson.copy(
+            grammarNoteIds = listOf("a", "b", "c", "d"),
+            grammarNoteId = null,
+            grammarTips = emptyList(),
+        ).suggestedGrammarNotes)
     }
 
     @Test

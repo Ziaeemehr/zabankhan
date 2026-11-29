@@ -180,6 +180,9 @@ internal data class DialoguePreviewLesson(
     /** Grammar notes linked from the lesson: the list, the legacy single id and every tip's note, without duplicates. */
     val linkedGrammarNotes get() = (grammarNoteIds + listOfNotNull(grammarNoteId) + grammarTips.mapNotNull { it.noteId }).distinct()
 
+    /** Primary grammar topics for the end-of-lesson suggestions, falling back to legacy links. */
+    val suggestedGrammarNotes get() = (grammarTips.mapNotNull { it.noteId }.distinct().ifEmpty { linkedGrammarNotes }).take(3)
+
     val externalKey get() = "learning:dialogue:$id"
 
     fun asMarkdown(locale: String = "fa"): String = buildString {

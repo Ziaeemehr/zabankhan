@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -20,6 +19,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -29,12 +32,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.EditorialCard
 import com.ziaee.zabankhan.ui.EditorialTopAppBar
 import com.ziaee.zabankhan.ui.contentStyle
+import com.ziaee.zabankhan.app.AppViewModel
+import com.ziaee.zabankhan.data.AppSettings
+import com.ziaee.zabankhan.data.TextDocument
+import com.ziaee.zabankhan.ui.reader.ReaderSelection
+import com.ziaee.zabankhan.ui.reader.DictionarySheet
+import com.ziaee.zabankhan.data.VocabEntry
+import com.ziaee.zabankhan.data.HighlightEntry
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -49,6 +60,11 @@ private val mapSaver = androidx.compose.runtime.saveable.Saver<androidx.compose.
 internal fun scoreAnswers(questions: List<DialogueQuestion>, selected: Map<String, String>): Int =
     questions.count { it.isCorrect(selected[it.id]) }
 
+internal fun questionPrompt(targetLanguage: String, prompt: Map<String, String>, meaningLocale: String): String =
+    prompt[targetLanguage]?.takeIf { it.isNotBlank() }
+        ?: prompt[meaningLocale]?.takeIf { it.isNotBlank() }
+        ?: prompt.values.firstOrNull { it.isNotBlank() }.orEmpty()
+
 @Composable
 internal fun DialogueQuestionsScreen(
     key: String,
@@ -57,11 +73,19 @@ internal fun DialogueQuestionsScreen(
     record: (Int) -> Unit,
     back: () -> Unit,
     meaningLocale: String,
+    language: String,
+    vm: AppViewModel,
+    settings: AppSettings,
     next: (() -> Unit)? = null,
     nextLabel: StringResource = Res.string.learn_next_lesson,
 ) {
     val selected = rememberSaveable(key, saver = mapSaver) { mutableStateMapOf<String, String>() }
     var submitted by rememberSaveable(key) { mutableStateOf(false) }
+    var dictionarySelection by remember { mutableStateOf<ReaderSelection?>(null) }
+    fun lookup(word: String, context: String) {
+        val start = context.indexOf(word).coerceAtLeast(0)
+        dictionarySelection = ReaderSelection(word, context, start until (start + word.length), true)
+    }
     val correct = scoreAnswers(questions, selected)
     Column(Modifier.fillMaxSize()) {
         EditorialTopAppBar(
@@ -76,31 +100,27 @@ internal fun DialogueQuestionsScreen(
                     Text(stringResource(Res.string.learn_grammar_practice), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 }
                 question.reorder?.let { reorder ->
-                    ReorderCard(reorder, selected[question.id].orEmpty(), submitted, meaningLocale) { selected[question.id] = it }
+                    ReorderCard(reorder, selected[question.id].orEmpty(), submitted, meaningLocale, language, ::lookup) { selected[question.id] = it }
                     return@items
                 }
                 val exercise = question.choice
-                val prompt = isolateLtrRuns(meaningText(exercise.prompt.getValue("fa"), exercise.prompt, meaningLocale))
+                val prompt = questionPrompt(language, exercise.prompt, meaningLocale)
                 EditorialCard {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(exercise.stimulus, style = MaterialTheme.typography.titleMedium.merge(contentStyle(exercise.stimulus)))
-                        Text(prompt, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(prompt)))
+                        QuestionText(exercise.stimulus, MaterialTheme.typography.titleMedium, ::lookup)
+                        QuestionText(prompt, MaterialTheme.typography.bodyMedium, ::lookup)
                         Column(Modifier.selectableGroup()) {
                             exercise.options.forEach { (optionId, text) ->
-                                Row(
-                                    Modifier.fillMaxWidth()
-                                        .selectable(selected[question.id] == optionId, enabled = !submitted, role = Role.RadioButton) {
-                                            selected[question.id] = optionId
-                                        }
-                                        .padding(vertical = 4.dp),
+                                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    RadioButton(selected[question.id] == optionId, null, enabled = !submitted)
-                                    Text(
-                                        text,
-                                        Modifier.padding(start = 8.dp),
-                                        style = MaterialTheme.typography.bodyLarge.merge(contentStyle(text)),
+                                    RadioButton(
+                                        selected[question.id] == optionId,
+                                        { selected[question.id] = optionId },
+                                        modifier = Modifier.semantics { contentDescription = text },
+                                        enabled = !submitted,
                                     )
+                                    QuestionText(text, MaterialTheme.typography.bodyLarge, ::lookup, Modifier.padding(start = 8.dp).weight(1f))
                                 }
                             }
                         }
@@ -147,6 +167,11 @@ internal fun DialogueQuestionsScreen(
             }
         }
     }
+    dictionarySelection?.let { selection ->
+        val context = selection.sentence
+        val doc = remember(language, context) { TextDocument(lang = language, title = "", body = context, translationLang = settings.meaningLang) }
+        DictionarySheet(vm, settings, doc, selection, emptyList<VocabEntry>(), emptyList<HighlightEntry>(), { dictionarySelection = null })
+    }
 }
 
 /** Tokens are tapped from the pool into the answer line; a tapped answer token goes back. Chips wrap, nothing scrolls sideways. */
@@ -157,13 +182,15 @@ private fun ReorderCard(
     selected: String,
     submitted: Boolean,
     meaningLocale: String,
+    language: String,
+    lookup: (String, String) -> Unit,
     change: (String) -> Unit,
 ) {
     val chosen = reorder.chosen(selected)
-    val prompt = isolateLtrRuns(meaningText(reorder.prompt.getValue("fa"), reorder.prompt, meaningLocale))
+    val prompt = questionPrompt(language, reorder.prompt, meaningLocale)
     EditorialCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(prompt, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(prompt)))
+            QuestionText(prompt, MaterialTheme.typography.bodyMedium, lookup)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 chosen.forEach { index ->
                     AssistChip({ change((chosen - index).joinToString(",")) }, { Text(reorder.tokens[index], style = contentStyle(reorder.tokens[index])) }, enabled = !submitted)
@@ -184,8 +211,34 @@ private fun ReorderCard(
                     style = MaterialTheme.typography.labelLarge,
                     color = if (correct) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                 )
-                Text(reorder.sentence, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(reorder.sentence)))
+                QuestionText(reorder.sentence, MaterialTheme.typography.bodyMedium, lookup)
             }
+        }
+    }
+}
+
+/** Keep text selection independent from the adjacent answer controls. */
+@Composable
+private fun QuestionText(
+    text: String,
+    style: TextStyle,
+    lookup: (String, String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var value by remember(text) { mutableStateOf(TextFieldValue(text)) }
+    Column(modifier) {
+        BasicTextField(
+            value = value,
+            onValueChange = { value = value.copy(selection = it.selection) },
+            readOnly = true,
+            textStyle = style.merge(contentStyle(text)).copy(color = MaterialTheme.colorScheme.onSurface),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (!value.selection.collapsed) {
+            TextButton(onClick = {
+                lookup(text.substring(value.selection.min, value.selection.max), text)
+                value = TextFieldValue(text)
+            }) { Text(stringResource(Res.string.pdf_translate)) }
         }
     }
 }

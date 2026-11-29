@@ -75,7 +75,8 @@
             },
             "stimulus": "Non, j’habite à Lyon.",
             "prompt": {
-              "fa": "نوئه کجا زندگی می‌کند؟"
+              "fa": "نوئه کجا زندگی می‌کند؟",
+              "fr": "Où habite Noé ?"
             },
             "options": {
               "lyon": "À Lyon",
@@ -105,7 +106,8 @@
             },
             "stimulus": "J’habite à Paris, près du parc.",
             "prompt": {
-              "fa": "لینا نزدیک چه چیزی زندگی می‌کند؟"
+              "fa": "لینا نزدیک چه چیزی زندگی می‌کند؟",
+              "fr": "Près de quoi habite Lina ?"
             },
             "options": {
               "park": "Du parc",
@@ -135,7 +137,8 @@
             },
             "stimulus": "Non, j’habite à ___.",
             "prompt": {
-              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+              "fa": "جای خالی را با واژهٔ درست کامل کنید.",
+              "fr": "Complétez la phrase avec le mot qui convient."
             },
             "options": {
               "lyon": "Lyon",
@@ -165,7 +168,8 @@
               "Non,"
             ],
             "prompt": {
-              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود.",
+              "fr": "Remettez les mots dans l’ordre pour former une phrase du dialogue."
             }
           }
         }
@@ -274,7 +278,8 @@
             },
             "stimulus": "Oui, j’ai une sœur et un frère.",
             "prompt": {
-              "fa": "پل چند خواهر و برادر دارد؟"
+              "fa": "پل چند خواهر و برادر دارد؟",
+              "fr": "Combien de frères et sœurs Paul a-t-il ?"
             },
             "options": {
               "two": "Une sœur et un frère",
@@ -304,7 +309,8 @@
             },
             "stimulus": "Oui, nous habitons avec nos parents.",
             "prompt": {
-              "fa": "پل با چه کسانی زندگی می‌کند؟"
+              "fa": "پل با چه کسانی زندگی می‌کند؟",
+              "fr": "Avec qui habite Paul ?"
             },
             "options": {
               "parents": "Avec ses parents",
@@ -334,7 +340,8 @@
             },
             "stimulus": "Elle a dix ___.",
             "prompt": {
-              "fa": "جای خالی را با واژهٔ درست کامل کنید."
+              "fa": "جای خالی را با واژهٔ درست کامل کنید.",
+              "fr": "Complétez la phrase avec le mot qui convient."
             },
             "options": {
               "ans": "ans",
@@ -366,7 +373,8 @@
               "nous"
             ],
             "prompt": {
-              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
+              "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود.",
+              "fr": "Remettez les mots dans l’ordre pour former une phrase du dialogue."
             }
           }
         }

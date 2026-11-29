@@ -85,7 +85,7 @@ internal fun LessonEndPanel(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (openGrammarNote != null) {
-            val noteIds = lesson.linkedGrammarNotes
+            val noteIds = lesson.suggestedGrammarNotes
             if (noteIds.isNotEmpty()) RelatedGrammarCard(lesson.targetLanguage, noteIds, openGrammarNote)
         }
         KeepLearningCard(lesson, openVideo)
@@ -299,6 +299,8 @@ internal fun DialogueQuestionsRoute(
     id: String,
     recap: Boolean,
     meaningLocale: String,
+    vm: com.ziaee.zabankhan.app.AppViewModel,
+    settings: com.ziaee.zabankhan.data.AppSettings,
     record: (Int) -> Unit,
     back: () -> Unit,
     openLesson: (DialoguePreviewLesson) -> Unit,
@@ -327,14 +329,14 @@ internal fun DialogueQuestionsRoute(
     if (lesson != null) {
         val following = inUnit.getOrNull(inUnit.indexOfFirst { it.id == lesson.id } + 1)
         DialogueQuestionsScreen(
-            lesson.id, lesson.titleFr, lesson.questions, record, back, meaningLocale,
+            lesson.id, lesson.titleFr, lesson.questions, record, back, meaningLocale, language, vm, settings,
             next = { if (following != null) openLesson(following) else openRecap(unit) },
             nextLabel = if (following != null) Res.string.learn_next_lesson else Res.string.learn_unit_recap,
         )
     } else {
         val following = nextLessonAfter(bundle.orderedLessons(language, level), inUnit.last().id)
         DialogueQuestionsScreen(
-            "recap:${unit.id}", unit.titleFr, inUnit.flatMap { it.questions }, record, back, meaningLocale,
+            "recap:${unit.id}", unit.titleFr, inUnit.flatMap { it.questions }, record, back, meaningLocale, language, vm, settings,
             next = following?.let { target -> { openLesson(target) } },
         )
     }
