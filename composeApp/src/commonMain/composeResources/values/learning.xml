@@ -35,6 +35,7 @@
     <string name="learn_no_lessons_at_level">No lessons at %1$s yet.</string>
     <string name="learn_lesson_map">Lesson map</string>
     <string name="learn_related_grammar">Related grammar</string>
+    <string name="learn_related_grammar_note_description">Level %1$s. %2$s. %3$s</string>
     <string name="learn_level_resources">Resources for %1$s</string>
     <string name="learn_suggested_link">Suggested link</string>
     <string name="learn_import_pdf_link">Import PDF from link</string>

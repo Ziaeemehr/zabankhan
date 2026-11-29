@@ -24,6 +24,11 @@ class DialoguePreviewTest {
             "بگو \u20662 cafés, s’il vous plaît !\u2069 و بعد \u2066merci\u2069 را بگو",
             isolateLtrRuns("بگو 2 cafés, s’il vous plaît ! و بعد merci را بگو"),
         )
+        // Hyphenated numbers must stay inside one run, or the phrase is reordered on screen.
+        assertEquals(
+            "بگویید «⁦À dix-huit heures, je ne peux pas⁩».",
+            isolateLtrRuns("بگویید «À dix-huit heures, je ne peux pas»."),
+        )
     }
 
     @Test

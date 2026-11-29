@@ -29,7 +29,7 @@ internal fun validMeaningTranslations(translations: Map<String, String>): Boolea
 private const val LATIN_LETTERS = "A-Za-zÀ-ÖØ-öø-ɏḀ-ỿ"
 private const val RUN_SPACES = " \u00A0\u202F"
 private val latinRun = Regex("(?:[0-9]+[$RUN_SPACES]*)?[$LATIN_LETTERS]" +
-    "[$LATIN_LETTERS\u0300-\u036F0-9$RUN_SPACES’'?!.,;:]*")
+    "[$LATIN_LETTERS\u0300-\u036F0-9$RUN_SPACES’'?!.,;:\\-\u2011]*")
 
 internal fun isolateLtrRuns(text: String): String {
     if (text.any { it in '\u2066'..'\u2069' }) return text

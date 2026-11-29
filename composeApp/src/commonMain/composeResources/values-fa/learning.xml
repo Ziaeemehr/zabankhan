@@ -35,6 +35,7 @@
     <string name="learn_no_lessons_at_level">هنوز درسی برای سطح %1$s نداریم.</string>
     <string name="learn_lesson_map">نقشهٔ درس‌ها</string>
     <string name="learn_related_grammar">گرامر مرتبط</string>
+    <string name="learn_related_grammar_note_description">سطح %1$s. %2$s. %3$s</string>
     <string name="learn_level_resources">منابع سطح %1$s</string>
     <string name="learn_suggested_link">پیوند پیشنهادی</string>
     <string name="learn_import_pdf_link">وارد کردن PDF از لینک</string>
