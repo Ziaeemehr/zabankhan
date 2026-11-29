@@ -12,8 +12,17 @@ private class FakeTts : Tts {
     var done: () -> Unit = {}
     var error: () -> Unit = {}
     var rate = 0f
+    var recording: String? = null
     override fun speak(text: String, langCode: String, rate: Float, onError: () -> Unit, onDone: () -> Unit) { this.text = text; this.rate = rate; done = onDone; error = onError; isSpeaking.value = true }
-    override fun stop() { isSpeaking.value = false }
+    override fun playRecording(path: String, langCode: String, rate: Float, onError: () -> Unit, onDone: () -> Unit): Boolean {
+        recording = path
+        this.rate = rate
+        done = onDone
+        error = onError
+        isSpeaking.value = true
+        return true
+    }
+    override fun stop() { isSpeaking.value = false; recording = null }
     override fun voices(langCode: String) = emptyList<TtsVoice>()
     override fun setVoice(id: String?) = Unit
     val prepared = mutableListOf<String>()
@@ -46,6 +55,34 @@ class ReaderPlaybackTest {
         playback.start(1, .75f, null); assertEquals("Second.", tts.text)
         playback.sentenceOnly("Word.", 20, 1f, null); assertEquals(20..24, playback.sentence.value)
         tts.done(); assertNull(playback.sentence.value); assertEquals("Word.", tts.text)
+    }
+    @Test fun recordedTurnIsOneNavigationStepAndResumesFromItsStart() {
+        val tts = FakeTts()
+        val playback = ReaderPlayback(tts, listOf(
+            SpokenParagraph("Intro.", 0),
+            SpokenParagraph("Hi. Bye.", 10, (20..27).toList(), "turn.mp3"),
+            SpokenParagraph("Notes.", 30),
+        ), Languages.ENGLISH)
+        playback.startAt(10, 1.25f, null)
+        assertEquals("turn.mp3", tts.recording)
+        assertEquals(1.25f, tts.rate)
+        assertEquals(1, playback.currentParagraph.value)
+        assertEquals(20..27, playback.sentence.value)
+
+        val interrupted = tts.done
+        playback.pause()
+        interrupted()
+        assertFalse(tts.isSpeaking.value)
+        playback.resume(0, 0.75f, null)
+        assertEquals("turn.mp3", tts.recording)
+        assertEquals(0.75f, tts.rate)
+        playback.nextSentence()
+        assertEquals("Notes.", tts.text)
+        playback.previousSentence()
+        assertEquals("turn.mp3", tts.recording)
+        tts.done()
+        assertEquals(2, playback.currentParagraph.value)
+        assertEquals("Notes.", tts.text)
     }
     @Test fun repeatModeSpeaksEachSentenceNTimesThenMovesOn() {
         val tts = FakeTts()

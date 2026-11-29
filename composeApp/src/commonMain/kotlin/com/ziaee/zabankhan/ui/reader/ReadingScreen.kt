@@ -3,8 +3,9 @@ package com.ziaee.zabankhan.ui.reader
 import com.ziaee.zabankhan.ui.TranslationSourceIcon
 import com.ziaee.zabankhan.translate.ExampleTranslation
 import com.ziaee.zabankhan.translate.ExampleSource
-import com.ziaee.zabankhan.learning.DialogueLine
+import com.ziaee.zabankhan.learning.DialoguePreviewLesson
 import com.ziaee.zabankhan.learning.dialogueReadingPercent
+import com.ziaee.zabankhan.learning.lessonTurnAudioPath
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -136,7 +137,7 @@ private val LocalReaderFindRevision = staticCompositionLocalOf { 0 }
 @OptIn(ExperimentalMaterial3Api::class, kotlinx.coroutines.FlowPreview::class)
 @Composable
 internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack: () -> Unit,
-    onOpenVocab: () -> Unit = {}, initialQuery: String = "", lessonLines: Map<String, DialogueLine>? = null,
+    onOpenVocab: () -> Unit = {}, initialQuery: String = "", lesson: DialoguePreviewLesson? = null,
     footer: (@Composable () -> Unit)? = null) {
     val document by remember(textId) { vm.container.texts.observeById(textId) }.collectAsState(null)
     var loaded by remember(textId) { mutableStateOf(false) }
@@ -152,16 +153,27 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     val isDialogue = text.externalKey?.startsWith("learning:dialogue:") == true
     val lessonProgress = if (isDialogue) dialogueReadingPercent(text) else null
     val parts = remember(text.body) { paragraphs(text.body) }
-    val speechParts = remember(parts, lessonLines) {
-        parts.map { part ->
+    val currentLesson = lesson?.takeIf { it.externalKey == text.externalKey }
+    val lessonLines = remember(currentLesson) { currentLesson?.linesByBlock() }
+    val turnAudioPaths = remember(currentLesson) {
+        currentLesson?.let { current ->
+            current.turns.mapNotNull { turn -> lessonTurnAudioPath(current, turn.id)?.let { turn.id to it } }
+                .toMap().takeIf { it.size == current.turns.size }
+        }.orEmpty()
+    }
+    val speechParts = remember(parts, currentLesson, lessonLines, turnAudioPaths) {
+        val turnIds = currentLesson?.turnIdsByParagraph(parts.map { it.text }).orEmpty()
+        parts.mapIndexed { index, part ->
             val line = lessonLines?.get(part.text)
+            val audioPath = turnIds[index]?.let(turnAudioPaths::get)
             when {
-                lessonLines == null -> SpokenParagraph(part.block.plainText, part.offset, part.sourceOffsets)
+                lessonLines == null || (line == null && turnAudioPaths.isNotEmpty()) ->
+                    SpokenParagraph(part.block.plainText, part.offset, part.sourceOffsets)
                 line == null -> SpokenParagraph("", part.offset)
                 else -> {
                     val start = part.block.plainText.lastIndexOf(line.spokenText)
-                    if (start < 0) SpokenParagraph(part.block.plainText, part.offset, part.sourceOffsets)
-                    else SpokenParagraph(line.spokenText, part.offset, part.sourceOffsets.drop(start))
+                    if (start < 0) SpokenParagraph(part.block.plainText, part.offset, part.sourceOffsets, audioPath)
+                    else SpokenParagraph(line.spokenText, part.offset, part.sourceOffsets.drop(start), audioPath)
                 }
             }
         }
@@ -269,7 +281,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
         ChunkState(part.block, part.sourceOffsets, status,
             splitSentences(part.block.plainText, lang).map { range ->
                 SentenceBoundary(part.block.plainText.substring(range), range.first.toDouble(), (range.last + 1 - range.first).toDouble())
-            }, translation?.text, translationStatus, translation)
+            }, translation?.text, translationStatus, translation, recordedTurn = speechParts[index].audioPath != null)
     }
     val findMatches = remember(parts, findQuery) { parts.flatMapIndexed { index, part ->
         findTextMatches(part.block.plainText, findQuery).map { index to it }
@@ -678,7 +690,10 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                     PlaybackControls(palette, speaking, audioStatus == SpeechAudioStatus.PREPARING || synthesisProgress != null, rate,
                         previous = { playback.previousSentence(if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex, rate, settings.ttsVoices[lang.code], settings.speechRepeat) },
                         next = { playback.nextSentence(if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex, rate, settings.ttsVoices[lang.code], settings.speechRepeat) },
-                        seek = { playback.seekBy(it) }, canSeek = speaking && audioStatus == SpeechAudioStatus.READY && settings.voiceEngine == "online",
+                        seek = { playback.seekBy(it) }, canSeek = speaking && (
+                            currentParagraph?.let { speechParts[it].audioPath } != null ||
+                                (audioStatus == SpeechAudioStatus.READY && settings.voiceEngine == "online")
+                        ),
                         toggle = { if (speaking) playback.pause() else { lastFollowedChunk = -1; playback.resume(if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex, rate, settings.ttsVoices[lang.code], settings.speechRepeat) } },
                         changeRate = { rate = it; vm.action { vm.container.settings.setSpeechRate(it) }
                             if (speaking) playback.startAt(spokenSentence?.first ?: parts.getOrNull(listState.firstVisibleItemIndex)?.offset ?: 0,
@@ -1453,8 +1468,10 @@ internal fun SentenceFlowText(
             if (start < end) sentence to ((start - sliceStart) until (end - sliceStart)) else null
         }
     }
-    val activeRange = remember(chunk.sentences, sentenceSourceRanges, sliceStart, sliceEnd, isCurrentChunk, currentPositionMs) {
-        if (!isCurrentChunk) null else {
+    val activeRange = remember(chunk.sentences, sentenceSourceRanges, sliceStart, sliceEnd, isCurrentChunk, currentPositionMs, chunk.recordedTurn) {
+        if (!isCurrentChunk) null
+        else if (chunk.recordedTurn) 0 until (sliceEnd - sliceStart)
+        else {
             val activeIndex = chunk.sentences.indexOfFirst { sentence ->
                 currentPositionMs >= sentence.offsetMs &&
                     currentPositionMs < sentence.offsetMs + sentence.durationMs
@@ -1474,8 +1491,7 @@ internal fun SentenceFlowText(
         sliceStart,
         sliceEnd,
         visibleSentences,
-        isCurrentChunk,
-        currentPositionMs,
+        activeRange,
         palette,
         savedVocabStatuses,
         vocabStyles,
@@ -1517,18 +1533,8 @@ internal fun SentenceFlowText(
                     range.last + 1
                 )
             }
-            visibleSentences.forEachIndexed { index, (sentence, _) ->
-                val isActive = isCurrentChunk &&
-                    currentPositionMs >= sentence.offsetMs &&
-                    currentPositionMs < sentence.offsetMs + sentence.durationMs
-                if (isActive) {
-                    val range = ranges[index]
-                    addStyle(
-                        SpanStyle(color = palette.highlightInk),
-                        range.first,
-                        range.last + 1
-                    )
-                }
+            if (activeRange != null && !activeRange.isEmpty()) {
+                addStyle(SpanStyle(color = palette.highlightInk), activeRange.first, activeRange.last + 1)
             }
             // Keep the manual highlight's foreground and background paired during playback and find.
             val localHighlights = highlights.mapNotNull { highlight ->

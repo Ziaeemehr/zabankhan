@@ -18,7 +18,8 @@ private class AndroidAudioPlayer : AudioPlayer {
     override val position = current.asStateFlow()
     private var player: ExoPlayer? = null
     override suspend fun play(path: String) = playFrom(path, 0)
-    override suspend fun playFrom(path: String, startMs: Long) = withContext(Dispatchers.Main.immediate) {
+    override suspend fun playFrom(path: String, startMs: Long) = playFrom(path, startMs, 1f)
+    override suspend fun playFrom(path: String, startMs: Long, rate: Float) = withContext(Dispatchers.Main.immediate) {
         stop()
         // Edge produces constant-bitrate MP3s that may have no embedded seek table.
         val extractors = DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)
@@ -37,6 +38,7 @@ private class AndroidAudioPlayer : AudioPlayer {
                     }
                 })
                 engine.setMediaItem(MediaItem.fromUri(Uri.fromFile(java.io.File(path))), startMs.coerceAtLeast(0))
+                engine.setPlaybackSpeed(rate)
                 engine.prepare()
                 engine.play()
             }
@@ -45,6 +47,11 @@ private class AndroidAudioPlayer : AudioPlayer {
             if (player === engine) player = null
             engine.release(); current.value = 0
         }
+    }
+    override fun seekBy(deltaMs: Long): Boolean {
+        val engine = player?.takeIf { it.isCurrentMediaItemSeekable && it.duration > 0 } ?: return false
+        engine.seekTo((engine.currentPosition + deltaMs).coerceIn(0, engine.duration))
+        return true
     }
     override fun stop() { player?.stop(); current.value = 0 }
 }

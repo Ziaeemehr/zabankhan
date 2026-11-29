@@ -25,6 +25,7 @@ interface Tts {
     fun speak(text: String, langCode: String, rate: Float, onDone: () -> Unit) =
         speak(text, langCode, rate, onError = {}, onDone = onDone)
     fun speak(text: String, langCode: String, rate: Float, onError: () -> Unit, onDone: () -> Unit)
+    fun playRecording(path: String, langCode: String, rate: Float, onError: () -> Unit, onDone: () -> Unit): Boolean = false
     fun stop()
     fun voices(langCode: String): List<TtsVoice>
     fun setVoice(id: String?)

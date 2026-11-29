@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.learning
 
+import com.ziaee.zabankhan.ui.reader.paragraphs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -90,6 +91,28 @@ class DialoguePreviewTest {
         assertTrue(markdown.contains("**${turn.speaker}** — ${turn.french}\n\n![](epubimg:lessonimg:pharmacy)\n\n"))
         assertEquals(1, Regex("lessonimg:").findAll(markdown).count())
         assertFailsWith<IllegalArgumentException> { turn.copy(image = " ") }
+    }
+
+    @Test
+    fun readerParagraphsMapToTurnIdsInOrderIncludingRepeatedLines() = kotlinx.coroutines.test.runTest {
+        val original = bundle().lessons.first { it.turns.size < 10 }
+        val first = original.turns.first()
+        val second = original.turns[1]
+        val lesson = original.copy(
+            turns = listOf(first.copy(image = "scene"), first.copy(id = "repeated", image = null)) + original.turns.drop(1),
+            usageNoteFa = "**${second.speaker}** — ${second.french}",
+        )
+        val blocks = paragraphs(lesson.asMarkdown()).map { it.text }
+        val turnsByParagraph = lesson.turnIdsByParagraph(blocks)
+        val imageIndex = blocks.indexOfFirst { it.contains("lessonimg:scene") }
+
+        assertEquals(lesson.turns.map { it.id }, turnsByParagraph.values.toList())
+        assertEquals(first.id, turnsByParagraph[blocks.indexOf("## Dialogue") + 1])
+        assertTrue(imageIndex >= 0)
+        assertNull(turnsByParagraph[imageIndex])
+        assertNull(turnsByParagraph[blocks.lastIndex])
+        val edited = blocks.toMutableList().apply { add(imageIndex, "An inserted paragraph.") }
+        assertEquals(turnsByParagraph.values.toList(), lesson.turnIdsByParagraph(edited).values.toList())
     }
 
     @Test

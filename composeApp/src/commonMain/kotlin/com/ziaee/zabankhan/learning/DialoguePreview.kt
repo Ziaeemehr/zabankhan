@@ -181,6 +181,20 @@ internal data class DialoguePreviewLesson(
         vocabulary.forEach { put(it.markdown(), DialogueLine(it.french, it.persian)) }
     }
 
+    fun turnIdsByParagraph(paragraphs: List<String>): Map<Int, String> {
+        val heading = paragraphs.indexOf("## Dialogue")
+        if (heading < 0) return emptyMap()
+        val idsByLine = turns.groupBy({ it.markdown() }, { it.id })
+            .mapValues { (_, ids) -> ArrayDeque(ids) }
+        return buildMap {
+            for (index in heading + 1 until paragraphs.size) {
+                val line = paragraphs[index]
+                if (line.startsWith("## ")) break
+                idsByLine[line]?.removeFirstOrNull()?.let { put(index, it) }
+            }
+        }
+    }
+
     private fun DialogueTurn.markdown() = "**$speaker** — $french"
 
     private fun VocabularyPair.markdown() = "- **$french**"

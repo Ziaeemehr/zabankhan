@@ -113,7 +113,8 @@ internal data class ChunkState(
     val sentences: List<SentenceBoundary> = emptyList(),
     val translation: String? = null,
     val translationStatus: ChunkStatus = ChunkStatus.PENDING,
-    val translationSource: com.ziaee.zabankhan.translate.ExampleTranslation? = null
+    val translationSource: com.ziaee.zabankhan.translate.ExampleTranslation? = null,
+    val recordedTurn: Boolean = false,
 ) {
     val text get() = block.plainText
     fun readingDisplayText() = text

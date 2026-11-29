@@ -12,7 +12,8 @@ private class IosAudioPlayer : AudioPlayer {
     override val position = current.asStateFlow()
     private var player: AVAudioPlayer? = null
     override suspend fun play(path: String) = playFrom(path, 0)
-    override suspend fun playFrom(path: String, startMs: Long) = withContext(Dispatchers.Main.immediate) {
+    override suspend fun playFrom(path: String, startMs: Long) = playFrom(path, startMs, 1f)
+    override suspend fun playFrom(path: String, startMs: Long, rate: Float) = withContext(Dispatchers.Main.immediate) {
         stop()
         val session = AVAudioSession.sharedInstance()
         check(session.setCategory(AVAudioSessionCategoryPlayback, error = null))
@@ -20,6 +21,8 @@ private class IosAudioPlayer : AudioPlayer {
         val engine = AVAudioPlayer(contentsOfURL = NSURL.fileURLWithPath(path), error = null)
         player = engine
         try {
+            engine.enableRate = rate != 1f
+            engine.rate = rate
             engine.currentTime = (startMs.coerceAtLeast(0) / 1000.0).coerceAtMost(engine.duration)
             check(engine.prepareToPlay() && engine.play()) { "Audio playback unavailable" }
             do {
@@ -34,6 +37,11 @@ private class IosAudioPlayer : AudioPlayer {
             if (player === engine) player = null
             current.value = 0
         }
+    }
+    override fun seekBy(deltaMs: Long): Boolean {
+        val engine = player?.takeIf { it.playing } ?: return false
+        engine.currentTime = (engine.currentTime + deltaMs / 1000.0).coerceIn(0.0, engine.duration)
+        return true
     }
     override fun stop() { player?.stop(); current.value = 0 }
 }

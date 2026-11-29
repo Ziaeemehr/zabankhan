@@ -359,7 +359,6 @@ private fun NavHostController.navigateToTab(route: String) {
                                 loadDialogueBundle(level).lessons.firstOrNull { it.externalKey == key }
                             }.getOrNull()
                         }
-                        val lessonLines = remember(lesson) { lesson?.linesByBlock() }
                         val savedWords by remember(prefs.learningLang) { container.vocab.observeAll(prefs.learningLang.orEmpty()) }
                             .collectAsState(emptyList())
                         ReaderScreen(
@@ -367,7 +366,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             onOpenVocab = { nav.navigate("words") },
                             initialQuery = entry.arguments?.read { getString("find") }.orEmpty(),
                             back = { nav.popBackStack() },
-                            lessonLines = lessonLines,
+                            lesson = lesson,
                             footer = lesson?.let { current ->
                                 {
                                     LessonEndPanel(
