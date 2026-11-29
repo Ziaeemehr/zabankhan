@@ -178,7 +178,10 @@
         "interrogation"
       ],
       "unitId": "fr.a1.u1",
-      "order": 1
+      "order": 1,
+      "resourceTags": [
+        "presentation"
+      ]
     },
     {
       "id": "fr.a1.family",
@@ -376,7 +379,11 @@
         "adjectifs-possessifs"
       ],
       "unitId": "fr.a1.u1",
-      "order": 2
+      "order": 2,
+      "resourceTags": [
+        "presentation",
+        "famille"
+      ]
     }
   ]
 }

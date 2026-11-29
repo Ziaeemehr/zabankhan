@@ -1,6 +1,5 @@
 package com.ziaee.zabankhan.learning
 
-import com.ziaee.zabankhan.watch.VideoChannel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -47,9 +46,22 @@ class KeepLearningTest {
     }
 
     @Test
-    fun videoChannelRangeBecomesLevels() {
-        val candidate = VideoChannel("UCabc", "T", "A1–B1").toKeepCandidate()
-        assertEquals(listOf("A1", "A2", "B1"), candidate.levels)
-        assertEquals("https://www.youtube.com/channel/UCabc", candidate.url)
+    fun rejectsRootsAcceptsPosts() {
+        assertEquals(false, isSpecificKeepUrl("https://t.me/sorbonne_fr"))
+        assertEquals(false, isSpecificKeepUrl("https://www.youtube.com/@x"))
+        assertEquals(false, isSpecificKeepUrl("https://www.youtube.com/channel/UC123"))
+        assertEquals(true, isSpecificKeepUrl("https://t.me/sorbonne_fr/40596"))
+        assertEquals(true, isSpecificKeepUrl("https://www.youtube.com/watch?v=abcdefghijk"))
+    }
+
+    @Test
+    fun parsesKeepItems() {
+        val json = """{"schemaVersion":1,"entries":[
+            {"id":"a","language":"fr","kind":"video","title":"Au restaurant","levels":["A1"],"tags":["restaurant"],"url":"https://www.youtube.com/watch?v=abcdefghijk"},
+            {"id":"b","language":"fr","kind":"video","title":"Bad","url":"http://x/y"},
+            {"id":"c","language":"fr","kind":"video","title":"Chan","url":"https://www.youtube.com/@chan"}]}"""
+        val out = parseKeepItems(json, "fr")
+        assertEquals(listOf("a"), out.map { it.id })
+        assertEquals(true, "restaurant" in out[0].text)
     }
 }

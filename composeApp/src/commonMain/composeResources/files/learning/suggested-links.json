@@ -44,32 +44,6 @@
       "generation": "llm"
     },
     {
-      "id": "fr.website.exercises",
-      "language": "fr",
-      "type": "website",
-      "audience": "general",
-      "illustrated": false,
-      "series": "TV5MONDE · Exercices",
-      "levels": [
-        "A1",
-        "A2",
-        "B1",
-        "B2",
-        "C1",
-        "C2"
-      ],
-      "descriptions": {
-        "fa": "تمرین‌های فرانسوی به تفکیک سطح و موضوع.",
-        "en": "French exercises by level and topic.",
-        "fr": "Exercices de français par niveau et par thème."
-      },
-      "provenance": "TV5MONDE",
-      "status": "draft",
-      "rights": "link_only",
-      "officialUrl": "https://apprendre.tv5monde.com/fr/collection-all",
-      "generation": "llm"
-    },
-    {
       "id": "fr.website.delf-a1",
       "language": "fr",
       "type": "website",
@@ -110,30 +84,6 @@
       "status": "draft",
       "rights": "link_only",
       "officialUrl": "https://www.fleuruspresse.com/titre/je-lis-deja",
-      "generation": "llm"
-    },
-    {
-      "id": "fr.website.sorbonne-telegram",
-      "language": "fr",
-      "type": "website",
-      "audience": "general",
-      "illustrated": false,
-      "series": "SORBONNE · Telegram",
-      "levels": [
-        "A1",
-        "A2",
-        "B1",
-        "B2"
-      ],
-      "descriptions": {
-        "fa": "کانال عمومی برای پیدا کردن منابع فرانسه. سطح هر مطلب را جداگانه بررسی کنید.",
-        "en": "Public channel for discovering French resources. Check the level of individual posts.",
-        "fr": "Canal public de découverte de ressources en français. Vérifiez le niveau de chaque publication."
-      },
-      "provenance": "Public Telegram channel profile",
-      "status": "draft",
-      "rights": "link_only",
-      "officialUrl": "https://t.me/sorbonne_fr",
       "generation": "llm"
     },
     {

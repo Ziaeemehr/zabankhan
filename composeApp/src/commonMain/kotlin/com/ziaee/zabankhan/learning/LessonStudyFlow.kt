@@ -57,6 +57,7 @@ import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.ui.theme.appFontFamily
 import com.ziaee.zabankhan.watch.VideoCatalog
 import org.jetbrains.compose.resources.StringResource
+import com.ziaee.zabankhan.watch.YoutubeUrl
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.stringResource
 
@@ -68,6 +69,7 @@ internal fun LessonEndPanel(
     practice: () -> Unit,
     saveWords: () -> Unit,
     openGrammarNote: ((String) -> Unit)?,
+    openVideo: (String) -> Unit = {},
 ) {
     val total = lesson.vocabulary.size
     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -85,7 +87,7 @@ internal fun LessonEndPanel(
             val noteIds = lesson.linkedGrammarNotes
             if (noteIds.isNotEmpty()) RelatedGrammarCard(lesson.targetLanguage, noteIds, openGrammarNote)
         }
-        KeepLearningCard(lesson)
+        KeepLearningCard(lesson, openVideo)
     }
 }
 
@@ -167,7 +169,7 @@ private fun RelatedGrammarCard(language: String, noteIds: List<String>, openNote
 }
 
 @Composable
-private fun KeepLearningCard(lesson: DialoguePreviewLesson) {
+private fun KeepLearningCard(lesson: DialoguePreviewLesson, openVideo: (String) -> Unit) {
     val items by key(lesson.id) {
         produceState(emptyList<KeepCandidate>()) {
             value = try {
@@ -175,8 +177,8 @@ private fun KeepLearningCard(lesson: DialoguePreviewLesson) {
                 val curated = (LocalLearningResources.fromJson(read("resources.json")).entries(lesson.targetLanguage) +
                     LocalLearningResources.fromJson(read("suggested-links.json")).entries(lesson.targetLanguage)).map { it.toItem() }
                 val channel = if (lesson.targetLanguage == "fr") parseChannelCatalog(read("channel-sorbonne.json")) else emptyList()
-                val videos = Languages.byCode(lesson.targetLanguage)?.let { VideoCatalog.channels(it) }.orEmpty()
-                keepLearning(lesson, (curated + channel).mapNotNull { it.toKeepCandidate() } + videos.map { it.toKeepCandidate() })
+                val keepItems = parseKeepItems(read("keep-items.json"), lesson.targetLanguage)
+                keepLearning(lesson, (curated + channel).mapNotNull { it.toKeepCandidate() } + keepItems)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -208,12 +210,13 @@ private fun KeepLearningCard(lesson: DialoguePreviewLesson) {
         }
         items.forEach { item ->
             HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = colors.outlineVariant)
+            val videoId = if (item.kind == KeepKind.VIDEO) YoutubeUrl.videoId(item.url) else null
             val why = item.whyFa ?: stringResource(keepWhyDefault(item.kind))
             val open = stringResource(Res.string.learn_keep_open, item.title)
             Row(
                 Modifier.fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .clickable(role = Role.Button) { runCatching { uriHandler.openUri(item.url) } }
+                    .clickable(role = Role.Button) { if (videoId != null) openVideo(videoId) else runCatching { uriHandler.openUri(item.url) } }
                     .semantics { contentDescription = "$open. $why" }
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -241,7 +244,8 @@ private fun KeepLearningCard(lesson: DialoguePreviewLesson) {
                         ),
                     )
                 }
-                Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
+                if (videoId != null) Icon(Icons.Default.PlayCircle, null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
+                else Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
             }
         }
     }

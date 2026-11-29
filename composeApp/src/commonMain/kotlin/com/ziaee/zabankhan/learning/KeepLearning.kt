@@ -1,6 +1,7 @@
 package com.ziaee.zabankhan.learning
 
-import com.ziaee.zabankhan.watch.VideoChannel
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
 internal enum class KeepKind { VIDEO, TELEGRAM, WEBSITE, READING, PODCAST }
 
@@ -84,6 +85,7 @@ private fun String.isTelegram() = startsWith("https://t.me/")
 /** Candidates from the Learning resources catalogs (curated + Sorbonne channel); every URL comes from the catalog. */
 internal fun ResourceItem.toKeepCandidate(): KeepCandidate? {
     val link = url ?: return null
+    if (!isSpecificKeepUrl(link)) return null
     val kind = when {
         link.isTelegram() -> KeepKind.TELEGRAM
         fileType == "mp3" || fileType == "m4a" -> KeepKind.PODCAST
@@ -97,12 +99,48 @@ internal fun ResourceItem.toKeepCandidate(): KeepCandidate? {
     )
 }
 
-/** Curated YouTube channels; [VideoChannel.level] is a range such as "A2–B1" (null means unknown). */
-internal fun VideoChannel.toKeepCandidate(): KeepCandidate {
-    val bounds = level.orEmpty().split('–', '-').map { it.trim() }.filter { it in learningLevels }
-    val levels = if (bounds.size == 2) learningLevels.subList(learningLevels.indexOf(bounds[0]), learningLevels.indexOf(bounds[1]) + 1) else bounds
-    return KeepCandidate(
-        "video.$channelId", KeepKind.VIDEO, title, description["fa"], levels,
-        "https://www.youtube.com/channel/$channelId", text = title + " " + description.values.joinToString(" "),
-    )
+private val telegramPost = Regex("https://t\\.me/[A-Za-z0-9_]+/[0-9]+(\\?.*)?")
+
+/** True for a specific item; false for a Telegram channel root or a YouTube channel/user/@handle page. */
+internal fun isSpecificKeepUrl(url: String): Boolean {
+    if (url.isTelegram()) return telegramPost.matches(url)
+    val rest = url.substringAfter("://", "").substringAfter('/', "")
+    val host = url.substringAfter("://", "").substringBefore('/').lowercase()
+    if (host.endsWith("youtube.com")) {
+        val first = rest.substringBefore('?').substringBefore('/')
+        if (first.startsWith("@") || first in listOf("channel", "user", "c")) return false
+    }
+    return true
 }
+
+@Serializable
+internal data class KeepItemEntry(
+    val id: String,
+    val language: String,
+    val kind: String,
+    val title: String,
+    val levels: List<String> = emptyList(),
+    val tags: List<String> = emptyList(),
+    val url: String,
+    val whyFa: String? = null,
+    val whyEn: String? = null,
+)
+
+@Serializable
+internal data class KeepItemsFile(val schemaVersion: Int = 1, val entries: List<KeepItemEntry> = emptyList())
+
+private val keepJson = Json { ignoreUnknownKeys = true }
+
+/** Curated keep-items for [language]; entries with a bad id, non-https URL, unknown kind or channel/root URL are dropped. */
+internal fun parseKeepItems(json: String, language: String): List<KeepCandidate> =
+    keepJson.decodeFromString<KeepItemsFile>(json).entries.mapNotNull { e ->
+        val kind = when (e.kind) {
+            "video" -> KeepKind.VIDEO
+            "website" -> KeepKind.WEBSITE
+            "podcast" -> KeepKind.PODCAST
+            "reading" -> KeepKind.READING
+            else -> return@mapNotNull null
+        }
+        if (e.language != language || e.id.isBlank() || e.title.isBlank() || !e.url.startsWith("https://") || !isSpecificKeepUrl(e.url)) return@mapNotNull null
+        KeepCandidate(e.id, kind, e.title, e.whyFa, e.levels, e.url, text = e.title + " " + e.tags.joinToString(" "))
+    }

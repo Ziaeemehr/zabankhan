@@ -383,6 +383,7 @@ private fun NavHostController.navigateToTab(route: String) {
                                         practice = { nav.navigate("learn/questions/${current.level}/${current.id}") },
                                         saveWords = { saveLessonWords(current) },
                                         openGrammarNote = if (LanguageDataPacks.available(current.targetLanguage)) ({ noteId -> nav.navigate("grammar/note/$noteId") }) else null,
+                                        openVideo = { id -> nav.navigate(watchRoute(videoId = id)) },
                                     )
                                 }
                             },
