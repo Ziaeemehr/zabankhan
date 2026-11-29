@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.EditorialCard
@@ -57,6 +56,7 @@ internal fun DialogueQuestionsScreen(
     questions: List<DialogueQuestion>,
     record: (Int) -> Unit,
     back: () -> Unit,
+    meaningLocale: String,
     next: (() -> Unit)? = null,
     nextLabel: StringResource = Res.string.learn_next_lesson,
 ) {
@@ -76,12 +76,11 @@ internal fun DialogueQuestionsScreen(
                     Text(stringResource(Res.string.learn_grammar_practice), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 }
                 question.reorder?.let { reorder ->
-                    ReorderCard(reorder, selected[question.id].orEmpty(), submitted) { selected[question.id] = it }
+                    ReorderCard(reorder, selected[question.id].orEmpty(), submitted, meaningLocale) { selected[question.id] = it }
                     return@items
                 }
                 val exercise = question.choice
-                val language = Locale.current.language
-                val prompt = isolateLtrRuns(exercise.prompt[language] ?: exercise.prompt["fa"] ?: exercise.prompt.values.first())
+                val prompt = isolateLtrRuns(meaningText(exercise.prompt.getValue("fa"), exercise.prompt, meaningLocale))
                 EditorialCard {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(exercise.stimulus, style = MaterialTheme.typography.titleMedium.merge(contentStyle(exercise.stimulus)))
@@ -105,7 +104,7 @@ internal fun DialogueQuestionsScreen(
                                 }
                             }
                         }
-                        val result = selected[question.id]?.let { exercise.evaluate(it) }
+                        val result = selected[question.id]?.let { exercise.evaluate(it, meaningLocale) }
                         if (submitted && result != null) {
                             Text(
                                 stringResource(if (result.isCorrect) Res.string.learn_answer_correct else Res.string.learn_answer_incorrect),
@@ -153,10 +152,15 @@ internal fun DialogueQuestionsScreen(
 /** Tokens are tapped from the pool into the answer line; a tapped answer token goes back. Chips wrap, nothing scrolls sideways. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ReorderCard(reorder: ReorderExercise, selected: String, submitted: Boolean, change: (String) -> Unit) {
+private fun ReorderCard(
+    reorder: ReorderExercise,
+    selected: String,
+    submitted: Boolean,
+    meaningLocale: String,
+    change: (String) -> Unit,
+) {
     val chosen = reorder.chosen(selected)
-    val language = Locale.current.language
-    val prompt = isolateLtrRuns(reorder.prompt[language] ?: reorder.prompt.getValue("fa"))
+    val prompt = isolateLtrRuns(meaningText(reorder.prompt.getValue("fa"), reorder.prompt, meaningLocale))
     EditorialCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(prompt, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(prompt)))

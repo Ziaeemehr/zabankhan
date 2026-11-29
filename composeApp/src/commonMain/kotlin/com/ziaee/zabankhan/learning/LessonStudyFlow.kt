@@ -71,6 +71,7 @@ internal fun DialogueQuestionsRoute(
     level: String,
     id: String,
     recap: Boolean,
+    meaningLocale: String,
     record: (Int) -> Unit,
     back: () -> Unit,
     openLesson: (DialoguePreviewLesson) -> Unit,
@@ -99,14 +100,14 @@ internal fun DialogueQuestionsRoute(
     if (lesson != null) {
         val following = inUnit.getOrNull(inUnit.indexOfFirst { it.id == lesson.id } + 1)
         DialogueQuestionsScreen(
-            lesson.id, lesson.titleFr, lesson.questions, record, back,
+            lesson.id, lesson.titleFr, lesson.questions, record, back, meaningLocale,
             next = { if (following != null) openLesson(following) else openRecap(unit) },
             nextLabel = if (following != null) Res.string.learn_next_lesson else Res.string.learn_unit_recap,
         )
     } else {
         val following = nextLessonAfter(bundle.orderedLessons(language, level), inUnit.last().id)
         DialogueQuestionsScreen(
-            "recap:${unit.id}", unit.titleFr, inUnit.flatMap { it.questions }, record, back,
+            "recap:${unit.id}", unit.titleFr, inUnit.flatMap { it.questions }, record, back, meaningLocale,
             next = following?.let { target -> { openLesson(target) } },
         )
     }

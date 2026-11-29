@@ -15,6 +15,42 @@ class ValidateDialoguesTest(unittest.TestCase):
     def test_bundled_lessons_are_valid(self):
         validate_bundle(self.bundle)
 
+    def test_accepts_optional_meaning_translations(self):
+        lesson = self.bundle["lessons"][0]
+        lesson["usageNoteI18n"] = {"en": "Informal usage"}
+        lesson["turns"][0]["persianI18n"] = {"en-us": "Hello!"}
+        lesson["vocabulary"][0]["persianI18n"] = {"eng": "hello"}
+        lesson["grammarTips"] = [{"tipFa": "نکته", "examplesFr": ["Un café."],
+                                  "tipI18n": {"en": "Grammar tip"}}]
+        self.bundle["units"][0]["titleI18n"] = {"en": "Greetings"}
+        ex = lesson["questions"][0]["exercise"]
+        wrong_option = next(iter(ex["distractorFeedback"]))
+        ex["distractorFeedbackI18n"] = {wrong_option: {"en": "Check the dialogue."}}
+        validate_bundle(self.bundle)
+
+    def test_rejects_invalid_meaning_translations(self):
+        for translations in (None, ["English"], {"fa": "Persian"}, {"EN": "English"},
+                             {"en-us-a": "English"}, {"en": " "}, {"en": 1}):
+            with self.subTest(translations=translations):
+                self.bundle["units"][0]["titleI18n"] = translations
+                with self.assertRaisesRegex(ValueError, r"units\[0\]\.titleI18n"):
+                    validate_bundle(self.bundle)
+
+    def test_rejects_localized_feedback_for_non_distractors(self):
+        ex = self.bundle["lessons"][0]["questions"][0]["exercise"]
+        for option_id in (ex["acceptedOptionIds"][0], "unknown-option"):
+            with self.subTest(option_id=option_id):
+                ex["distractorFeedbackI18n"] = {option_id: {"en": "Check again."}}
+                with self.assertRaisesRegex(ValueError, r"\.distractorFeedbackI18n"):
+                    validate_bundle(self.bundle)
+
+    def test_persian_meaning_is_required_with_translations(self):
+        turn = self.bundle["lessons"][0]["turns"][0]
+        turn["persianI18n"] = {"en": "Hello!"}
+        turn["persian"] = " "
+        with self.assertRaisesRegex(ValueError, r"\.turns\[0\]: blank field"):
+            validate_bundle(self.bundle)
+
     def test_rejects_evidence_outside_stimulus(self):
         bad = copy.deepcopy(self.bundle)
         bad["lessons"][0]["questions"][0]["exercise"]["evidence"] = "absent"

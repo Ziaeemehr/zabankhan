@@ -155,7 +155,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     val lessonProgress = if (isDialogue) dialogueReadingPercent(text) else null
     val parts = remember(text.body, text.externalKey) { paragraphs(text.body, text.externalKey) }
     val currentLesson = lesson?.takeIf { it.externalKey == text.externalKey }
-    val lessonLines = remember(currentLesson) { currentLesson?.linesByBlock() }
+    val lessonLines = remember(currentLesson, settings.meaningLang) { currentLesson?.linesByBlock(settings.meaningLang) }
     val turnAudioPaths = remember(currentLesson) {
         currentLesson?.let { current ->
             current.turns.mapNotNull { turn -> lessonTurnAudioPath(current, turn.id)?.let { turn.id to it } }

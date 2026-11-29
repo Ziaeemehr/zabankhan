@@ -58,6 +58,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun DialoguePreviewScreen(
     language: String,
+    meaningLocale: String,
     documents: List<TextDocument>,
     downloads: LessonDownloadsState,
     back: () -> Unit,
@@ -195,6 +196,7 @@ internal fun DialoguePreviewScreen(
                     items(units, key = { it.id }) { unit ->
                         val unitLessons = lessons.filter { it.unitId == unit.id }
                         val unitProgress = groupProgress(unitLessons.map(::stateOf))
+                        val title = isolateLtrRuns(meaningText(unit.titleFa, unit.titleI18n, meaningLocale))
                         EditorialCard(onClick = { selectedUnitId = unit.id }) {
                             Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 if (unit.cover != null) {
@@ -206,8 +208,8 @@ internal fun DialoguePreviewScreen(
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(unit.titleFr, style = MaterialTheme.typography.titleMedium.merge(contentStyle(unit.titleFr)))
                                     Text(
-                                        unit.titleFa,
-                                        style = MaterialTheme.typography.bodyMedium.merge(contentStyle(unit.titleFa)),
+                                        title,
+                                        style = MaterialTheme.typography.bodyMedium.merge(contentStyle(title)),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                     EditorialProgressIndicator(

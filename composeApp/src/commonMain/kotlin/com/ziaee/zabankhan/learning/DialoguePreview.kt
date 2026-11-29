@@ -15,6 +15,17 @@ import kotlinx.serialization.json.Json
 
 internal val learningLevels = listOf("A1", "A2", "B1", "B2", "C1", "C2")
 
+/** Lesson meanings are Persian-only for now; the *I18n maps hold other locales (e.g. "en") once that content exists. */
+internal const val LESSON_MEANING_LOCALE = "fa"
+
+internal fun meaningText(faValue: String, translations: Map<String, String>, locale: String): String =
+    if (locale == "fa") faValue else translations[locale] ?: faValue
+
+private val meaningLocale = Regex("[a-z]{2,3}(?:-[a-z0-9]{2,8})*")
+
+internal fun validMeaningTranslations(translations: Map<String, String>): Boolean =
+    translations.all { (locale, text) -> locale != "fa" && meaningLocale.matches(locale) && text.isNotBlank() }
+
 private const val LATIN_LETTERS = "A-Za-zÀ-ÖØ-öø-ɏḀ-ỿ"
 private const val RUN_SPACES = " \u00A0\u202F"
 private val latinRun = Regex("(?:[0-9]+[$RUN_SPACES]*)?[$LATIN_LETTERS]" +
@@ -116,11 +127,13 @@ internal data class DialoguePreviewUnit(
     val order: Int,
     val file: String,
     val cover: String? = null,
+    val titleI18n: Map<String, String> = emptyMap(),
 ) {
     init {
         require(level in learningLevels && order > 0)
         require(id.isNotBlank() && titleFr.isNotBlank() && titleFa.isNotBlank() && file.isNotBlank())
         require(cover == null || cover.isNotBlank())
+        require(validMeaningTranslations(titleI18n))
     }
 }
 
@@ -143,6 +156,7 @@ internal data class DialoguePreviewLesson(
     val grammarNoteId: String? = null,
     val grammarNoteIds: List<String> = emptyList(),
     val grammarTips: List<GrammarTip> = emptyList(),
+    val usageNoteI18n: Map<String, String> = emptyMap(),
 ) {
     init {
         require(level in learningLevels && order > 0 && unitId.isNotBlank())
@@ -152,6 +166,7 @@ internal data class DialoguePreviewLesson(
         require(turns.all { it.speaker.isNotBlank() && it.french.isNotBlank() && it.persian.isNotBlank() })
         require(vocabulary.size in 4..6 && vocabulary.all { it.french.isNotBlank() && it.persian.isNotBlank() })
         require(usageNoteFa.isNotBlank() && questions.size >= 2)
+        require(validMeaningTranslations(usageNoteI18n))
         questions.forEach { question ->
             val sentence = question.reorder?.sentence ?: question.choice.blankFilled()
             require(sentence == null || turns.any { sentence in it.french })
@@ -165,7 +180,7 @@ internal data class DialoguePreviewLesson(
 
     val externalKey get() = "learning:dialogue:$id"
 
-    fun asMarkdown(): String = buildString {
+    fun asMarkdown(locale: String = "fa"): String = buildString {
         cover?.let {
             appendLine("![](epubimg:$READER_LESSON_COVER_PREFIX$it)")
             appendLine()
@@ -194,7 +209,7 @@ internal data class DialoguePreviewLesson(
             appendLine(LessonSection.GRAMMAR.markdownHeading())
             appendLine()
             grammarTips.forEach { tip ->
-                appendLine(isolateLtrRuns(tip.tipFa))
+                appendLine(isolateLtrRuns(meaningText(tip.tipFa, tip.tipI18n, locale)))
                 appendLine()
                 tip.examplesFr.forEach { appendLine("- $it") }
                 appendLine()
@@ -202,12 +217,16 @@ internal data class DialoguePreviewLesson(
         }
         appendLine(LessonSection.TAKEAWAY.markdownHeading())
         appendLine()
-        appendLine(isolateLtrRuns(usageNoteFa))
+        appendLine(isolateLtrRuns(meaningText(usageNoteFa, usageNoteI18n, locale)))
     }
 
-    fun linesByBlock(): Map<String, DialogueLine> = buildMap {
-        turns.forEach { put(it.markdown(), DialogueLine(it.french, isolateLtrRuns(it.persian))) }
-        vocabulary.forEach { put(it.markdown(), DialogueLine(it.french, isolateLtrRuns(it.persian))) }
+    fun linesByBlock(locale: String = "fa"): Map<String, DialogueLine> = buildMap {
+        turns.forEach {
+            put(it.markdown(), DialogueLine(it.french, isolateLtrRuns(meaningText(it.persian, it.persianI18n, locale))))
+        }
+        vocabulary.forEach {
+            put(it.markdown(), DialogueLine(it.french, isolateLtrRuns(meaningText(it.persian, it.persianI18n, locale))))
+        }
     }
 
     fun turnIdsByParagraph(paragraphs: List<Paragraph>): Map<Int, String> {
@@ -231,12 +250,18 @@ internal data class DialoguePreviewLesson(
 
 internal const val MAX_GRAMMAR_TIPS = 3
 
-/** A short Persian grammar tip with French examples; [noteId] links an existing grammar note. */
+/** A short grammar tip with French examples. [noteId] links an existing grammar note. */
 @Serializable
-internal data class GrammarTip(val noteId: String? = null, val tipFa: String, val examplesFr: List<String>) {
+internal data class GrammarTip(
+    val noteId: String? = null,
+    val tipFa: String,
+    val examplesFr: List<String>,
+    val tipI18n: Map<String, String> = emptyMap(),
+) {
     init {
         require(noteId == null || noteId.isNotBlank())
         require(tipFa.isNotBlank() && examplesFr.isNotEmpty() && examplesFr.all { it.isNotBlank() })
+        require(validMeaningTranslations(tipI18n))
     }
 }
 
@@ -249,14 +274,24 @@ internal data class DialogueTurn(
     val french: String,
     val persian: String,
     val image: String? = null,
+    val persianI18n: Map<String, String> = emptyMap(),
 ) {
-    init { require(image == null || image.isNotBlank()) }
+    init {
+        require(image == null || image.isNotBlank())
+        require(validMeaningTranslations(persianI18n))
+    }
 }
 
 internal fun DialoguePreviewLesson.spokenParagraphs(): List<String> = turns.map { it.french } + vocabulary.map { it.french }
 
 @Serializable
-internal data class VocabularyPair(val french: String, val persian: String)
+internal data class VocabularyPair(
+    val french: String,
+    val persian: String,
+    val persianI18n: Map<String, String> = emptyMap(),
+) {
+    init { require(validMeaningTranslations(persianI18n)) }
+}
 
 /** Marks the gap in a fill-in-the-blank stimulus (a choice exercise whose options complete the line). */
 internal const val BLANK_MARK = "___"

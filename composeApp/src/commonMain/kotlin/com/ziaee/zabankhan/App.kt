@@ -30,6 +30,7 @@ import androidx.room.useWriterConnection
 import com.ziaee.zabankhan.files.PickedFile
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
+import com.ziaee.zabankhan.learning.LESSON_MEANING_LOCALE
 import com.ziaee.zabankhan.learning.LearnScreen
 import com.ziaee.zabankhan.learning.LessonDownloadsScreen
 import com.ziaee.zabankhan.learning.rememberLessonDownloads
@@ -183,7 +184,7 @@ private fun NavHostController.navigateToTab(route: String) {
             val openLessonDocument: (DialoguePreviewLesson, Boolean) -> Unit = { lesson, replace ->
                 vm.action {
                     val externalKey = lesson.externalKey
-                    val markdown = lesson.asMarkdown()
+                    val markdown = lesson.asMarkdown(prefs.meaningLang)
                     val id = container.database.useWriterConnection { connection -> connection.immediateTransaction {
                         val dao = container.texts
                         val existing = dao.getByExternalKey(externalKey)
@@ -278,6 +279,7 @@ private fun NavHostController.navigateToTab(route: String) {
                         val bestRecap by container.settings.recapAnswers.best.collectAsState(emptyMap())
                         DialoguePreviewScreen(
                             language,
+                            prefs.meaningLang,
                             documents,
                             downloads = lessonDownloads,
                             back = { nav.popBackStack() },
@@ -293,6 +295,7 @@ private fun NavHostController.navigateToTab(route: String) {
                         val id = requireNotNull(entry.arguments?.read { getString("id") })
                         DialogueQuestionsRoute(
                             prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }), id, recap = false,
+                            meaningLocale = LESSON_MEANING_LOCALE,
                             record = { correct -> vm.action { container.settings.lessonAnswers.record(id, correct) } },
                             back = { nav.popBackStack() },
                             openLesson = { openLessonDocument(it, true) },
@@ -303,6 +306,7 @@ private fun NavHostController.navigateToTab(route: String) {
                         val id = requireNotNull(entry.arguments?.read { getString("id") })
                         DialogueQuestionsRoute(
                             prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }), id, recap = true,
+                            meaningLocale = LESSON_MEANING_LOCALE,
                             record = { correct -> vm.action { container.settings.recapAnswers.record(id, correct) } },
                             back = { nav.popBackStack() },
                             openLesson = { openLessonDocument(it, true) },

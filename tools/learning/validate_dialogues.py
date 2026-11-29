@@ -5,6 +5,7 @@ Usage: python3 tools/learning/validate_dialogues.py [path/to/index.json]
 
 import json
 from pathlib import Path
+import re
 import sys
 
 RESOURCES = Path(__file__).resolve().parents[2] / "composeApp/src/commonMain/composeResources"
@@ -20,6 +21,7 @@ UNIT_KEYS = {"id", "level", "titleFr", "titleFa", "order", "file"}
 LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
 EXERCISE_KEYS = {"id", "revision", "level", "targetLanguage", "objective", "stimulus", "prompt",
                  "options", "acceptedOptionIds", "evidence", "feedback", "distractorFeedback"}
+LOCALE_TAG = re.compile(r"[a-z]{2,3}(?:-[a-z0-9]{2,8})*")
 
 
 def require(condition, message):
@@ -31,14 +33,23 @@ def nonblank(value):
     return isinstance(value, str) and bool(value.strip())
 
 
-def exact_keys(obj, keys, where):
-    require(isinstance(obj, dict) and set(obj) == keys,
-            f"{where}: keys must be exactly {sorted(keys)}, got {sorted(obj) if isinstance(obj, dict) else obj!r}")
+def exact_keys(obj, keys, where, optional=frozenset()):
+    require(isinstance(obj, dict) and keys <= set(obj) <= keys | optional,
+            f"{where}: required keys {sorted(keys)}, optional keys {sorted(optional)}, "
+            f"got {sorted(obj) if isinstance(obj, dict) else obj!r}")
 
 
 def check_locales(value, where):
     require(isinstance(value, dict) and nonblank(value.get("fa")), f"{where}: needs non-blank 'fa'")
     require(all(nonblank(k) and nonblank(v) for k, v in value.items()), f"{where}: blank locale or text")
+
+
+def check_meaning_translations(value, where):
+    require(isinstance(value, dict), f"{where}: expected an object of locale translations")
+    for locale, translation in value.items():
+        require(isinstance(locale, str) and LOCALE_TAG.fullmatch(locale) and locale != "fa",
+                f"{where}: invalid translation locale {locale!r}")
+        require(nonblank(translation), f"{where}: expected non-blank text for {locale!r}")
 
 
 BLANK = "___"
@@ -57,7 +68,7 @@ def validate_reorder(ex, lesson, where):
 
 
 def validate_exercise(ex, lesson, where):
-    exact_keys(ex, EXERCISE_KEYS, where)
+    exact_keys(ex, EXERCISE_KEYS, where, optional={"distractorFeedbackI18n"})
     require(nonblank(ex["id"]) and isinstance(ex["revision"], int) and ex["revision"] > 0, f"{where}: id/revision")
     require(nonblank(ex["level"]) and ex["targetLanguage"] == lesson["targetLanguage"], f"{where}: level/targetLanguage")
     for key in ("objective", "prompt", "feedback"):
@@ -73,6 +84,11 @@ def validate_exercise(ex, lesson, where):
     require(isinstance(distractors, dict) and set(distractors) == set(options) - {accepted[0]},
             f"{where}: distractorFeedback must cover every wrong option")
     require(all(nonblank(v) for v in distractors.values()), f"{where}: blank distractor feedback")
+    translations = ex.get("distractorFeedbackI18n", {})
+    require(isinstance(translations, dict) and translations.keys() <= distractors.keys(),
+            f"{where}.distractorFeedbackI18n: expected an object keyed by wrong options")
+    for option_id, localized_feedback in translations.items():
+        check_meaning_translations(localized_feedback, f"{where}.distractorFeedbackI18n.{option_id}")
     # A stimulus with a blank is a fill-in-the-blank: the right option must complete a dialogue line.
     quoted = ex["stimulus"].replace(BLANK, options[accepted[0]]) if BLANK in ex["stimulus"] else ex["stimulus"]
     require(any(quoted in t["french"] for t in lesson["turns"]), f"{where}: stimulus must quote a dialogue turn")
@@ -92,8 +108,10 @@ def validate_grammar(lesson, where, known_notes):
     tips = lesson.get("grammarTips", [])
     require(isinstance(tips, list) and len(tips) <= MAX_GRAMMAR_TIPS, f"{where}: at most {MAX_GRAMMAR_TIPS} grammarTips")
     for i, tip in enumerate(tips):
-        exact_keys(tip, {"tipFa", "examplesFr"} | (set(tip) & {"noteId"}) if isinstance(tip, dict) else set(), f"{where}.grammarTips[{i}]")
-        require(nonblank(tip["tipFa"]), f"{where}.grammarTips[{i}]: blank tipFa")
+        tip_where = f"{where}.grammarTips[{i}]"
+        exact_keys(tip, {"tipFa", "examplesFr"}, tip_where, optional={"noteId", "tipI18n"})
+        require(nonblank(tip["tipFa"]), f"{tip_where}: blank tipFa")
+        check_meaning_translations(tip.get("tipI18n", {}), f"{tip_where}.tipI18n")
         require(isinstance(tip["examplesFr"], list) and tip["examplesFr"] and all(nonblank(e) for e in tip["examplesFr"]),
                 f"{where}.grammarTips[{i}]: examplesFr must be a non-empty list of non-blank strings")
         if "noteId" in tip:
@@ -105,8 +123,8 @@ def validate_grammar(lesson, where, known_notes):
 
 
 def validate_lesson(lesson, where, drawables=None, files_root=None):
-    optional = {"level", "cover", "grammarNoteId", "grammarNoteIds", "grammarTips"}
-    exact_keys(lesson, LESSON_KEYS | (set(lesson) & optional) if isinstance(lesson, dict) else LESSON_KEYS, where)
+    optional = {"level", "cover", "grammarNoteId", "grammarNoteIds", "grammarTips", "usageNoteI18n"}
+    exact_keys(lesson, LESSON_KEYS, where, optional=optional)
     require(lesson.get("level", "A1") in LEVELS, f"{where}: invalid level")
     require(nonblank(lesson["unitId"]) and isinstance(lesson["order"], int) and lesson["order"] > 0, f"{where}: unitId/order")
     validate_grammar(lesson, where, grammar_note_ids(files_root, lesson["targetLanguage"]) if files_root else None)
@@ -115,12 +133,14 @@ def validate_lesson(lesson, where, drawables=None, files_root=None):
             require(nonblank(lesson[key]), f"{where}: blank {key}")
     for key in ("id", "targetLanguage", "titleFr", "objectiveFr", "usageNoteFa"):
         require(nonblank(lesson[key]), f"{where}: blank {key}")
+    check_meaning_translations(lesson.get("usageNoteI18n", {}), f"{where}.usageNoteI18n")
     turns = lesson["turns"]
     require(isinstance(turns, list) and 6 <= len(turns) <= 10, f"{where}: needs 6-10 turns")
     for i, turn in enumerate(turns):
-        exact_keys(turn, {"id", "speaker", "french", "persian"} | (set(turn) & {"image"}) if isinstance(turn, dict) else set(),
-                   f"{where}.turns[{i}]")
-        require(all(nonblank(turn[k]) for k in turn), f"{where}.turns[{i}]: blank field")
+        turn_where = f"{where}.turns[{i}]"
+        exact_keys(turn, {"id", "speaker", "french", "persian"}, turn_where, optional={"image", "persianI18n"})
+        require(all(nonblank(v) for k, v in turn.items() if k != "persianI18n"), f"{turn_where}: blank field")
+        check_meaning_translations(turn.get("persianI18n", {}), f"{turn_where}.persianI18n")
         if "image" in turn and drawables is not None:
             files = [f for ext in ("jpg", "webp") if (f := drawables / f"lessonimg_{turn['image']}.{ext}").is_file()]
             require(files, f"{where}.turns[{i}]: image {turn['image']!r} not found as drawable/lessonimg_<key>.jpg|webp")
@@ -129,8 +149,10 @@ def validate_lesson(lesson, where, drawables=None, files_root=None):
     vocab = lesson["vocabulary"]
     require(isinstance(vocab, list) and 4 <= len(vocab) <= 6, f"{where}: needs 4-6 vocabulary entries")
     for i, pair in enumerate(vocab):
-        exact_keys(pair, {"french", "persian"}, f"{where}.vocabulary[{i}]")
-        require(nonblank(pair["french"]) and nonblank(pair["persian"]), f"{where}.vocabulary[{i}]: blank")
+        pair_where = f"{where}.vocabulary[{i}]"
+        exact_keys(pair, {"french", "persian"}, pair_where, optional={"persianI18n"})
+        require(nonblank(pair["french"]) and nonblank(pair["persian"]), f"{pair_where}: blank")
+        check_meaning_translations(pair.get("persianI18n", {}), f"{pair_where}.persianI18n")
     questions = lesson["questions"]
     require(isinstance(questions, list) and len(questions) >= 2, f"{where}: needs at least 2 questions")
     for i, q in enumerate(questions):
@@ -145,9 +167,10 @@ def validate_lesson(lesson, where, drawables=None, files_root=None):
 
 
 def validate_unit(unit, where):
-    exact_keys(unit, UNIT_KEYS | (set(unit) & {"cover"}) if isinstance(unit, dict) else UNIT_KEYS, where)
+    exact_keys(unit, UNIT_KEYS, where, optional={"cover", "titleI18n"})
     require(unit["level"] in LEVELS, f"{where}: invalid level")
     require(all(nonblank(unit[k]) for k in ("id", "titleFr", "titleFa", "file")), f"{where}: blank field")
+    check_meaning_translations(unit.get("titleI18n", {}), f"{where}.titleI18n")
     require(".." not in unit["file"] and not unit["file"].startswith("/"), f"{where}: file must be relative")
     require(isinstance(unit["order"], int) and unit["order"] > 0, f"{where}: order")
     require("cover" not in unit or nonblank(unit["cover"]), f"{where}: blank cover")

@@ -75,6 +75,74 @@ class DialoguePreviewTest {
     }
 
     @Test
+    fun legacyDialogueUsesPersianAsDefaultAndEnglishFallback() = kotlinx.coroutines.test.runTest {
+        val lesson = DialogueUnitFile.fromJson(firstUnitFile()).lessons.first()
+        val line = "**Lina** — Bonjour ! Je m’appelle Lina. Et toi ?"
+        val persian = "سلام! من لینا هستم. تو چطور؟"
+        assertEquals(persian, lesson.linesByBlock().getValue(line).translation)
+        assertEquals(persian, lesson.linesByBlock("en").getValue(line).translation)
+        assertTrue("در گفت‌وگوی دوستانه" in lesson.asMarkdown("en"))
+
+        val exercise = lesson.questions.first().choice
+        val feedback = "لینا در پاریس زندگی می‌کند؛ نوئه می‌گوید لیون."
+        assertEquals(feedback, exercise.evaluate("paris")?.feedback)
+        assertEquals(feedback, exercise.evaluate("paris", "en")?.feedback)
+    }
+
+    @Test
+    fun dialogueRendersEnglishMeaningWhereTheJsonProvidesIt() = kotlinx.coroutines.test.runTest {
+        val raw = firstUnitFile()
+            .replaceFirst(
+                """"persian": "سلام! من لینا هستم. تو چطور؟"""",
+                """"persian": "سلام! من لینا هستم. تو چطور؟", "persianI18n": {"en": "Hello! My name is Lina. And you?"}""",
+            )
+            .replaceFirst(
+                """"persian": "نام داشتن"""",
+                """"persian": "نام داشتن", "persianI18n": {"en": "to be called"}""",
+            )
+            .replaceFirst(
+                """"usageNoteFa":""",
+                """
+                    "grammarTips": [{"tipFa": "نکتهٔ گرامر", "examplesFr": ["Je m’appelle Lina."],
+                        "tipI18n": {"en": "Use this expression to introduce yourself."}}],
+                    "usageNoteI18n": {"en": "Use «Et toi ?» to ask the same question back."},
+                    "usageNoteFa":
+                """.trimIndent(),
+            )
+            .replaceFirst(
+                """"distractorFeedback":""",
+                """"distractorFeedbackI18n": {"paris": {"en": "Lina lives in Paris. Noé lives in Lyon."}}, "distractorFeedback":""",
+            )
+            .replaceFirst(
+                """"feedback": {""",
+                """"feedback": {"en": "Correct. Noé lives in Lyon.",""",
+            )
+
+        val lesson = DialogueUnitFile.fromJson(raw).lessons.first()
+        val lines = lesson.linesByBlock("en")
+        assertEquals("Hello! My name is Lina. And you?", lines.getValue("**Lina** — Bonjour ! Je m’appelle Lina. Et toi ?").translation)
+        assertEquals("سلام، من نوئه هستم.", lines.getValue("**Noé** — Salut, moi c’est Noé.").translation)
+        assertEquals("to be called", lines.getValue("- **s’appeler**").translation)
+        val markdown = lesson.asMarkdown("en")
+        assertTrue("Use this expression to introduce yourself." in markdown)
+        assertTrue("Use «Et toi ?» to ask the same question back." in markdown)
+        assertTrue("نکتهٔ گرامر" in lesson.asMarkdown())
+
+        val exercise = lesson.questions.first().choice
+        assertEquals(LearningReadingResult(false, "Lina lives in Paris. Noé lives in Lyon."), exercise.evaluate("paris", "en"))
+        assertEquals(LearningReadingResult(true, "Correct. Noé lives in Lyon."), exercise.evaluate("lyon", "en"))
+    }
+
+    @Test
+    fun downloadedPackPreservesEnglishUnitTitle() {
+        val raw = """{"id": "fr.a1.u1", "level": "A1", "titleFr": "Se présenter", "titleFa": "معرفی خود", "order": 1,
+            "titleI18n": {"en": "Introduce yourself"}}"""
+        val unit = strictJson.decodeFromString<LearningPackUnit>(raw).asDialogueUnit()
+        assertEquals("Introduce yourself", meaningText(unit.titleFa, unit.titleI18n, "en"))
+        assertEquals("معرفی خود", meaningText(unit.titleFa, unit.titleI18n, "fa"))
+    }
+
+    @Test
     fun rejectsInvalidEvidenceAndAcceptedOptionKeysAndScoresWithFeedback() = kotlinx.coroutines.test.runTest {
         val raw = firstUnitFile()
         val valid = bundle().lessons.first().questions.first()

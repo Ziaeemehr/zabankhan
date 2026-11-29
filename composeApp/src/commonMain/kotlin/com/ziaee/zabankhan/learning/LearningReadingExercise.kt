@@ -17,6 +17,7 @@ internal class LearningReadingExercise private constructor(
     val evidence: String,
     private val feedback: Map<String, String>,
     private val distractorFeedback: Map<String, String>,
+    private val distractorFeedbackI18n: Map<String, Map<String, String>> = emptyMap(),
 ) {
     init {
         require(id.isNotBlank() && revision > 0 && level.isNotBlank() && targetLanguage.isNotBlank())
@@ -30,12 +31,19 @@ internal class LearningReadingExercise private constructor(
         require(acceptedOptionIds.size == 1 && acceptedOptionIds.single() in options)
         require(distractorFeedback.keys == options.keys - acceptedOptionIds.single())
         require(distractorFeedback.values.none { it.isBlank() })
+        require(distractorFeedbackI18n.all { (optionId, translations) ->
+            optionId in distractorFeedback && validMeaningTranslations(translations)
+        })
     }
 
-    fun evaluate(optionId: String): LearningReadingResult? {
+    fun evaluate(optionId: String, locale: String = "fa"): LearningReadingResult? {
         if (optionId !in options) return null
         val correct = optionId == acceptedOptionIds.single()
-        val explanation = if (correct) feedback.getValue("fa") else distractorFeedback.getValue(optionId)
+        val explanation = if (correct) {
+            meaningText(feedback.getValue("fa"), feedback, locale)
+        } else {
+            meaningText(distractorFeedback.getValue(optionId), distractorFeedbackI18n[optionId].orEmpty(), locale)
+        }
         return LearningReadingResult(correct, explanation)
     }
 
