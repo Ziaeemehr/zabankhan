@@ -86,4 +86,5 @@
     <string name="learn_words_all_added">واژه‌های درس به مرور اضافه شد</string>
     <string name="learn_words_saved_count">%1$s از %2$s واژهٔ درس در مرور است</string>
     <string name="learn_grammar_practice">تمرین گرامر</string>
+    <string name="learn_telegram_link_hint">پست تلگرام اینجا دانلود نمی‌شود. پست را در تلگرام باز کنید، PDF را دانلود کنید و سپس آن را با زبان‌خوان به اشتراک بگذارید.</string>
 </resources>

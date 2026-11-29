@@ -86,4 +86,5 @@
     <string name="learn_words_all_added">Lesson words added to review</string>
     <string name="learn_words_saved_count">%1$s of %2$s lesson words in review</string>
     <string name="learn_grammar_practice">Grammar practice</string>
+    <string name="learn_telegram_link_hint">Telegram posts cannot be downloaded here. Open the post in Telegram, download the PDF, then share it to Zabankhan.</string>
 </resources>

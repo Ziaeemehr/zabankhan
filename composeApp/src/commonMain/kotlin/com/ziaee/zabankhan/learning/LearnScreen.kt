@@ -3,6 +3,7 @@ package com.ziaee.zabankhan.learning
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -188,6 +188,8 @@ fun LearningResourceScreen(
     var downloading by androidx.compose.runtime.remember { mutableStateOf(false) }
     var downloadError by androidx.compose.runtime.remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val uriHandler = LocalUriHandler.current
+    val telegramLink = isTelegramLink(link.trim())
     if (showLink) {
         AlertDialog(
             onDismissRequest = { if (!downloading) showLink = false },
@@ -201,12 +203,17 @@ fun LearningResourceScreen(
                         singleLine = true,
                         label = { Text(stringResource(Res.string.learn_direct_pdf_url)) },
                     )
+                    if (telegramLink) Text(stringResource(Res.string.learn_telegram_link_hint), style = MaterialTheme.typography.bodySmall)
                     if (downloading) CircularProgressIndicator()
                     if (downloadError) Text(stringResource(Res.string.learn_pdf_url_failed), color = MaterialTheme.colorScheme.error)
                 }
             },
             confirmButton = {
-                TextButton(enabled = !downloading && link.trim().startsWith("https://"), onClick = {
+                if (telegramLink) {
+                    TextButton(onClick = { runCatching { uriHandler.openUri(link.trim()) } }) {
+                        Text(stringResource(Res.string.learn_open_in_telegram))
+                    }
+                } else TextButton(enabled = !downloading && link.trim().startsWith("https://"), onClick = {
                     downloading = true
                     scope.launch {
                         try {
@@ -249,7 +256,6 @@ fun LearningResourceScreen(
     val available = result?.getOrNull().orEmpty()
     val filtered = filterResources(available, query, selectedLevel, source)
     val searching = query.isNotBlank()
-    val uriHandler = LocalUriHandler.current
     val goBack: () -> Unit = {
         when {
             series != null -> series = null
@@ -291,17 +297,16 @@ fun LearningResourceScreen(
                         EditorialCard {
                             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 EditorialSearchEntry(query, { query = it })
-                                FlowRow(
+                                Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     val allLabel = stringResource(Res.string.learn_filter_all)
                                     FilterDropdown(
                                         stringResource(Res.string.learn_filter_level),
                                         listOf<Pair<String?, String>>(null to allLabel) + available.flatMap { it.levels }.distinct().sorted().map { it to it },
                                         selectedLevel,
-                                        Modifier.weight(1f).widthIn(min = 140.dp),
+                                        Modifier.weight(1f),
                                     ) { selectedLevel = it }
                                     if (available.any { it.source == ResourceSource.CHANNEL }) FilterDropdown(
                                         stringResource(Res.string.learn_filter_source),
@@ -311,7 +316,7 @@ fun LearningResourceScreen(
                                             ResourceSource.CHANNEL.name to stringResource(Res.string.learn_source_channel),
                                         ),
                                         sourceName,
-                                        Modifier.weight(1f).widthIn(min = 140.dp),
+                                        Modifier.weight(1f),
                                     ) { sourceName = it }
                                 }
                                 if (source != ResourceSource.CURATED && available.any { it.source == ResourceSource.CHANNEL }) {
@@ -473,3 +478,7 @@ private fun subcategoryLabel(id: String): StringResource = when (id) {
     "graded" -> Res.string.learn_sub_graded
     else -> Res.string.learn_sub_magazine
 }
+
+/** Telegram post links open an HTML page, not the file, so they go to the Telegram app instead of the downloader. */
+internal fun isTelegramLink(url: String): Boolean =
+    url.startsWith("https://t.me/") || url.startsWith("https://telegram.me/") || url.startsWith("tg://")

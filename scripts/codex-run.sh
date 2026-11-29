@@ -9,5 +9,5 @@ case "$effort" in
 esac
 [ $# -ge 1 ] || { echo "usage: $0 [low|medium] \"prompt\"" >&2; exit 2; }
 root="$(cd "$(dirname "$0")/.." && pwd)"
-exec codex exec -m gpt-6-luna -c model_reasoning_effort="$effort" \
+exec codex exec -m gpt-6.2-sol -c model_reasoning_effort="$effort" \
   --sandbox workspace-write --skip-git-repo-check -C "$root" "$*" < /dev/null

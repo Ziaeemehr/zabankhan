@@ -85,4 +85,5 @@
     <string name="learn_words_all_added">Mots de la leçon ajoutés à la révision</string>
     <string name="learn_words_saved_count">%1$s mots sur %2$s dans la révision</string>
     <string name="learn_grammar_practice">Exercices de grammaire</string>
+    <string name="learn_telegram_link_hint">Les publications Telegram ne peuvent pas être téléchargées ici. Ouvrez la publication dans Telegram, téléchargez le PDF, puis partagez-le avec Zabankhan.</string>
 </resources>

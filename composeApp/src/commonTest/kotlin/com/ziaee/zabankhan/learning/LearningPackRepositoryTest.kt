@@ -6,6 +6,7 @@ import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import okio.ByteString.Companion.toByteString
 
 class LearningPackRepositoryTest {
     private class MemoryStorage : LearningPackStorage {
@@ -30,6 +31,16 @@ class LearningPackRepositoryTest {
         val entry = LearningPackEntry("A1", 1, "packs/a1-v1.json", "0".repeat(64), payload.size.toLong(), bundle.units.size, bundle.lessons.size)
         assertFailsWith<IllegalArgumentException> { verifiedLearningPack(payload, entry) }
         assertEquals(bundle.lessons.size, decodeInstalledLearningPack("A1", storage)?.lessons?.size)
+    }
+
+    // Published packs keep each unit's source `file` path; strict decoding must still accept them.
+    @Test fun packWithUnitFileKeyVerifies() = runTest {
+        val bundle = sample()
+        val payload = Json.encodeToString(LearningPackBody(
+            bundle.units.map { LearningPackUnit(it.id, it.level, it.titleFr, it.titleFa, it.order, it.cover, file = "a1/${it.id}.json") }, bundle.lessons,
+        )).encodeToByteArray()
+        val entry = LearningPackEntry("A1", 2, "packs/a1-v2.json", payload.toByteString().sha256().hex(), payload.size.toLong(), bundle.units.size, bundle.lessons.size)
+        assertEquals(bundle.lessons.size, verifiedLearningPack(payload, entry).lessons.size)
     }
 
     @Test fun installedPackIsPreferredOverBundled() = runTest {

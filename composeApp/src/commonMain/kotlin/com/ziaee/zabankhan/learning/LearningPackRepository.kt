@@ -48,6 +48,8 @@ internal data class LearningPackUnit(
     val titleFa: String,
     val order: Int,
     val cover: String? = null,
+    // Source unit file in the content repo; packs embed lessons, so the app ignores it.
+    val file: String? = null,
 ) {
     fun asDialogueUnit() = DialoguePreviewUnit(id, level, titleFr, titleFa, order, "remote-pack", cover)
 }
