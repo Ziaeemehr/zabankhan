@@ -15,6 +15,25 @@ import kotlinx.serialization.json.Json
 
 internal val learningLevels = listOf("A1", "A2", "B1", "B2", "C1", "C2")
 
+private const val LATIN_LETTERS = "A-Za-zÀ-ÖØ-öø-ɏḀ-ỿ"
+private const val RUN_SPACES = " \u00A0\u202F"
+private val latinRun = Regex("(?:[0-9]+[$RUN_SPACES]*)?[$LATIN_LETTERS]" +
+    "[$LATIN_LETTERS\u0300-\u036F0-9$RUN_SPACES’'?!.,;:]*")
+
+internal fun isolateLtrRuns(text: String): String {
+    if (text.any { it in '\u2066'..'\u2069' }) return text
+    val firstStrong = text.firstOrNull { it.isLetter() || it in "\u061C\u200E\u200F" } ?: return text
+    if (firstStrong !in '\u0600'..'\u06FF' && firstStrong !in '\u0750'..'\u077F' &&
+        firstStrong !in '\u0870'..'\u08FF' && firstStrong !in '\uFB50'..'\uFDFF' &&
+        firstStrong !in '\uFE70'..'\uFEFC'
+    ) return text
+
+    return latinRun.replace(text) { match ->
+        val run = match.value.trimEnd { it in RUN_SPACES }
+        "\u2066$run\u2069" + match.value.substring(run.length)
+    }
+}
+
 @Serializable
 internal data class DialoguePreviewBundle(val units: List<DialoguePreviewUnit>, val lessons: List<DialoguePreviewLesson>) {
     init {
@@ -169,7 +188,7 @@ internal data class DialoguePreviewLesson(
             appendLine(LessonSection.GRAMMAR.markdownHeading())
             appendLine()
             grammarTips.forEach { tip ->
-                appendLine(tip.tipFa)
+                appendLine(isolateLtrRuns(tip.tipFa))
                 appendLine()
                 tip.examplesFr.forEach { appendLine("- $it") }
                 appendLine()
@@ -177,12 +196,12 @@ internal data class DialoguePreviewLesson(
         }
         appendLine(LessonSection.TAKEAWAY.markdownHeading())
         appendLine()
-        appendLine(usageNoteFa)
+        appendLine(isolateLtrRuns(usageNoteFa))
     }
 
     fun linesByBlock(): Map<String, DialogueLine> = buildMap {
-        turns.forEach { put(it.markdown(), DialogueLine(it.french, it.persian)) }
-        vocabulary.forEach { put(it.markdown(), DialogueLine(it.french, it.persian)) }
+        turns.forEach { put(it.markdown(), DialogueLine(it.french, isolateLtrRuns(it.persian))) }
+        vocabulary.forEach { put(it.markdown(), DialogueLine(it.french, isolateLtrRuns(it.persian))) }
     }
 
     fun turnIdsByParagraph(paragraphs: List<Paragraph>): Map<Int, String> {

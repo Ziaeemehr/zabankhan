@@ -81,7 +81,7 @@ internal fun DialogueQuestionsScreen(
                 }
                 val exercise = question.choice
                 val language = Locale.current.language
-                val prompt = exercise.prompt[language] ?: exercise.prompt["fa"] ?: exercise.prompt.values.first()
+                val prompt = isolateLtrRuns(exercise.prompt[language] ?: exercise.prompt["fa"] ?: exercise.prompt.values.first())
                 EditorialCard {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(exercise.stimulus, style = MaterialTheme.typography.titleMedium.merge(contentStyle(exercise.stimulus)))
@@ -112,7 +112,8 @@ internal fun DialogueQuestionsScreen(
                                 style = MaterialTheme.typography.labelLarge,
                                 color = if (result.isCorrect) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                             )
-                            Text(result.feedback, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(result.feedback)))
+                            val feedback = isolateLtrRuns(result.feedback)
+                            Text(feedback, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(feedback)))
                         }
                     }
                 }
@@ -155,7 +156,7 @@ internal fun DialogueQuestionsScreen(
 private fun ReorderCard(reorder: ReorderExercise, selected: String, submitted: Boolean, change: (String) -> Unit) {
     val chosen = reorder.chosen(selected)
     val language = Locale.current.language
-    val prompt = reorder.prompt[language] ?: reorder.prompt.getValue("fa")
+    val prompt = isolateLtrRuns(reorder.prompt[language] ?: reorder.prompt.getValue("fa"))
     EditorialCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(prompt, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(prompt)))

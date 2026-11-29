@@ -1,5 +1,7 @@
 package com.ziaee.zabankhan.learning
 
+import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.lang.wordAt
 import com.ziaee.zabankhan.ui.reader.LessonSection
 import com.ziaee.zabankhan.ui.reader.paragraphs
 import kotlin.test.Test
@@ -13,6 +15,33 @@ import kotlin.test.assertTrue
 internal expect fun readDialoguePreviewFixture(path: String): String
 
 class DialoguePreviewTest {
+    @Test
+    fun isolatesFrenchRunsInPersianAndPreservesWordLookup() {
+        val text = isolateLtrRuns("در گفت‌وگوی دوستانه، «Et toi ?» برای ...")
+        assertEquals("در گفت‌وگوی دوستانه، «\u2066Et toi ?\u2069» برای ...", text)
+        assertEquals("toi", wordAt(text, text.indexOf("toi"), Languages.FRENCH)?.text)
+        assertEquals(
+            "بگو \u20662 cafés, s’il vous plaît !\u2069 و بعد \u2066merci\u2069 را بگو",
+            isolateLtrRuns("بگو 2 cafés, s’il vous plaît ! و بعد merci را بگو"),
+        )
+    }
+
+    @Test
+    fun preservesPersianOnlyAndFrenchFirstLines() {
+        val persian = "«۳» در گفت‌وگوی دوستانه"
+        val french = "«Et toi ?» یعنی و تو؟"
+        assertEquals(persian, isolateLtrRuns(persian))
+        assertEquals(french, isolateLtrRuns(french))
+    }
+
+    @Test
+    fun leavesPreviouslyIsolatedTextUnchanged() {
+        val isolated = isolateLtrRuns("بگو merci !")
+        assertEquals(isolated, isolateLtrRuns(isolated))
+        val mixed = "بگو \u2068merci\u2069 و salut"
+        assertEquals(mixed, isolateLtrRuns(mixed))
+    }
+
     /** The whole bundled content; [edit] rewrites each unit file's JSON text first. */
     private suspend fun bundle(edit: (String) -> String = { it }) = loadDialogueBundle({ path ->
         readDialoguePreviewFixture(path).let { if (path == "index.json") it else edit(it) }
