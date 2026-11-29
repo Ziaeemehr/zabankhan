@@ -98,7 +98,6 @@
         <item quantity="one">%1$s unit</item>
         <item quantity="other">%1$s units</item>
     </plurals>
-    <string name="learn_downloads_shortcut">Download lessons, images and audio for %1$s</string>
     <string name="learn_downloads_empty">No lesson downloads are available yet.</string>
     <string name="learn_downloads_percent">%1$s%</string>
     <string name="learn_level_download">Download</string>

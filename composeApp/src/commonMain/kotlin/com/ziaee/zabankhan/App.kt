@@ -279,7 +279,6 @@ private fun NavHostController.navigateToTab(route: String) {
                             language,
                             documents,
                             downloads = lessonDownloads,
-                            openDownloads = { nav.navigate("learn/downloads") },
                             back = { nav.popBackStack() },
                             openGrammar = if (LanguageDataPacks.available(language)) ({ nav.navigate("grammar") }) else null,
                             openLevelResources = { level -> nav.navigate("learn/resources?level=$level") },

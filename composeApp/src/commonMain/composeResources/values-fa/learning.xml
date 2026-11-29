@@ -98,7 +98,6 @@
         <item quantity="one">%1$s بخش</item>
         <item quantity="other">%1$s بخش</item>
     </plurals>
-    <string name="learn_downloads_shortcut">دانلود درس‌ها، تصاویر و صدا برای سطح %1$s</string>
     <string name="learn_downloads_empty">هنوز درسی برای دانلود در دسترس نیست.</string>
     <string name="learn_downloads_percent">%1$s٪</string>
     <string name="learn_level_download">دانلود</string>

@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.MenuBook
@@ -61,7 +60,6 @@ internal fun DialoguePreviewScreen(
     language: String,
     documents: List<TextDocument>,
     downloads: LessonDownloadsState,
-    openDownloads: () -> Unit,
     back: () -> Unit,
     openGrammar: (() -> Unit)?,
     openLevelResources: (String) -> Unit,
@@ -71,9 +69,12 @@ internal fun DialoguePreviewScreen(
     openLesson: (DialoguePreviewLesson) -> Unit,
 ) {
     var level by rememberSaveable(language) { mutableStateOf(learningLevels.first()) }
+    val catalogEntry = downloads.catalogResult?.getOrNull()?.newestFor(level)
+    val installations = downloads.installations?.getOrNull()
+    val installation = installations?.get(level)
     val revision = downloads.revision
     val working = downloads.workingLevel == level
-    val result = key(level, revision) {
+    val result = key(level, installation, revision) {
         val loaded by produceState<Result<DialoguePreviewBundle>?>(null) {
             value = try {
                 Result.success(loadDialogueBundle(level))
@@ -159,29 +160,19 @@ internal fun DialoguePreviewScreen(
                     }
                 }
             }
-            if (downloads.shouldOffer(level)) {
+            if (catalogEntry != null) {
                 item {
-                    val label = stringResource(Res.string.learn_downloads_shortcut, level)
-                    Row(
-                        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
-                            .clickable(onClick = openDownloads)
-                            .padding(horizontal = 12.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            label,
-                            Modifier.weight(1f),
-                            style = MaterialTheme.typography.bodyMedium.merge(contentStyle(label)),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowForwardIos,
-                            null,
-                            Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    LevelDownloadRow(
+                        level = level,
+                        entry = catalogEntry,
+                        installation = installation,
+                        working = working,
+                        progress = if (working) downloads.progress else null,
+                        failure = downloads.failures[level],
+                        enabled = installations != null && downloads.workingLevel == null,
+                        modifier = Modifier,
+                        change = { downloads.changeInstallation(level, it) },
+                    )
                 }
             }
             when {

@@ -98,13 +98,6 @@ internal class LessonDownloadsState(private val scope: CoroutineScope) {
         reload++
     }
 
-    fun shouldOffer(level: String): Boolean {
-        val installed = installations?.getOrNull() ?: return false
-        val installation = installed[level] ?: return true
-        val entry = catalogResult?.getOrNull()?.newestFor(level)
-        return !installation.audioComplete || (entry != null && entry.version > installation.version)
-    }
-
     fun changeInstallation(level: String, action: LessonDownloadAction) {
         if (workingLevel != null) return
         val catalog = catalogResult?.getOrNull() ?: return
@@ -210,7 +203,7 @@ internal fun LessonDownloadsScreen(state: LessonDownloadsState, back: () -> Unit
 }
 
 @Composable
-private fun LevelDownloadRow(
+internal fun LevelDownloadRow(
     level: String,
     entry: LearningPackEntry,
     installation: LearningLevelInstallation?,

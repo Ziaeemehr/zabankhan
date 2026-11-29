@@ -97,7 +97,6 @@
         <item quantity="one">%1$s unité</item>
         <item quantity="other">%1$s unités</item>
     </plurals>
-    <string name="learn_downloads_shortcut">Télécharger les leçons, les images et les fichiers audio du niveau %1$s</string>
     <string name="learn_downloads_empty">Aucune leçon à télécharger pour le moment.</string>
     <string name="learn_downloads_percent">%1$s %</string>
     <string name="learn_level_download">Télécharger</string>
