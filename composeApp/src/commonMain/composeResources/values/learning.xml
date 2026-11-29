@@ -87,15 +87,27 @@
     <string name="learn_words_saved_count">%1$s of %2$s lesson words in review</string>
     <string name="learn_grammar_practice">Grammar practice</string>
     <string name="learn_telegram_link_hint">Telegram posts cannot be downloaded here. Open the post in Telegram, download the PDF, then share it to Zabankhan.</string>
-    <string name="learn_level_download">Download lessons</string>
-    <string name="learn_level_update">Update</string>
+    <string name="learn_downloads_title">Lesson downloads</string>
+    <string name="learn_downloads_intro">Save lessons for offline study. Sizes include audio.</string>
+    <string name="learn_downloads_summary">%1$s · %2$s · %3$s</string>
+    <plurals name="learn_downloads_lessons">
+        <item quantity="one">%1$s lesson</item>
+        <item quantity="other">%1$s lessons</item>
+    </plurals>
+    <plurals name="learn_downloads_units">
+        <item quantity="one">%1$s unit</item>
+        <item quantity="other">%1$s units</item>
+    </plurals>
+    <string name="learn_downloads_shortcut">Download lessons, images and audio for %1$s</string>
+    <string name="learn_downloads_empty">No lesson downloads are available yet.</string>
+    <string name="learn_downloads_percent">%1$s%</string>
+    <string name="learn_level_download">Download</string>
+    <string name="learn_level_update">Update available</string>
     <string name="learn_level_downloaded">Downloaded</string>
     <string name="learn_level_delete">Delete</string>
-    <string name="learn_level_retry">Retry download</string>
-    <string name="learn_level_lesson_count">%1$s lessons</string>
-    <string name="learn_level_download_size">Download size · %1$s</string>
-    <string name="learn_level_catalog_offline">The lesson catalog is unavailable offline.</string>
-    <string name="learn_level_download_error">Could not finish downloading this level.</string>
+    <string name="learn_level_retry">Retry</string>
+    <string name="learn_level_catalog_offline">The lesson catalog is unavailable right now.</string>
+    <string name="learn_level_download_error">Download failed.</string>
     <string name="learn_level_delete_error">Could not delete this level.</string>
     <string name="learn_audio_play">Play dialogue</string>
     <string name="learn_audio_stop">Stop</string>

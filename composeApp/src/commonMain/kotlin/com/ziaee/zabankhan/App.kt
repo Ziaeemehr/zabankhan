@@ -31,7 +31,8 @@ import com.ziaee.zabankhan.files.PickedFile
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.learning.LearnScreen
-import com.ziaee.zabankhan.learning.rememberLearningCatalog
+import com.ziaee.zabankhan.learning.LessonDownloadsScreen
+import com.ziaee.zabankhan.learning.rememberLessonDownloads
 import com.ziaee.zabankhan.learning.saveLessonVocabulary
 import com.ziaee.zabankhan.learning.addPdfToDefaultFolder
 import com.ziaee.zabankhan.learning.downloadLibraryPdf
@@ -142,7 +143,9 @@ private fun NavHostController.navigateToTab(route: String) {
             }
             val entry by nav.currentBackStackEntryAsState()
             val route = entry?.destination?.route
-            val learningCatalog = rememberLearningCatalog(route == "learn" || route == "learn/dialogues")
+            val lessonDownloads = rememberLessonDownloads(
+                route == "learn" || route == "learn/dialogues" || route == "learn/downloads",
+            )
             var reviewingCards by remember { mutableStateOf(false) }
             var reviewEntryIds by remember { mutableStateOf<Set<Long>?>(null) }
             val labels = listOf(Res.string.nav_home, Res.string.nav_library, Res.string.learn_title, Res.string.nav_words, Res.string.nav_review)
@@ -262,7 +265,9 @@ private fun NavHostController.navigateToTab(route: String) {
                             openGeneral = { nav.navigate("learn/dialogues") },
                             openExams = if (LanguageDataPacks.available(language)) ({ nav.navigate("exams") }) else null,
                             openResources = { nav.navigate("learn/resources") },
+                            openDownloads = { nav.navigate("learn/downloads") },
                             openReview = { nav.navigate("review") },
+                            downloadsRevision = lessonDownloads.revision,
                         )
                     }
                     composable("learn/dialogues") {
@@ -273,7 +278,8 @@ private fun NavHostController.navigateToTab(route: String) {
                         DialoguePreviewScreen(
                             language,
                             documents,
-                            catalogResult = learningCatalog,
+                            downloads = lessonDownloads,
+                            openDownloads = { nav.navigate("learn/downloads") },
                             back = { nav.popBackStack() },
                             openGrammar = if (LanguageDataPacks.available(language)) ({ nav.navigate("grammar") }) else null,
                             openLevelResources = { level -> nav.navigate("learn/resources?level=$level") },
@@ -302,6 +308,9 @@ private fun NavHostController.navigateToTab(route: String) {
                             openLesson = { openLessonDocument(it, true) },
                             openRecap = {},
                         )
+                    }
+                    composable("learn/downloads") {
+                        LessonDownloadsScreen(lessonDownloads, back = { nav.popBackStack() })
                     }
                     composable("learn/resources?level={level}", arguments = listOf(navArgument("level") { type = NavType.StringType; defaultValue = "" })) { entry ->
                         val language = requireNotNull(prefs.learningLang)

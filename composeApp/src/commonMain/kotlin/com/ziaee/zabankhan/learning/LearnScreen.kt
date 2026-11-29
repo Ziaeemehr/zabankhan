@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Headphones
@@ -68,21 +69,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun rememberLearningCatalog(active: Boolean): Result<LearningPackCatalog>? {
-    val result by produceState<Result<LearningPackCatalog>?>(null, active) {
-        if (!active) return@produceState
-        value = try {
-            Result.success(appLearningPackRepository.fetchCatalog())
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            Result.failure(error)
-        }
-    }
-    return result
-}
-
-@Composable
 internal fun LearnScreen(
     language: String,
     documents: List<TextDocument>,
@@ -92,9 +78,11 @@ internal fun LearnScreen(
     openGeneral: () -> Unit,
     openExams: (() -> Unit)?,
     openResources: () -> Unit,
+    openDownloads: () -> Unit,
     openReview: () -> Unit,
+    downloadsRevision: Int,
 ) {
-    val bundle by produceState<DialoguePreviewBundle?>(null) {
+    val bundle by produceState<DialoguePreviewBundle?>(null, downloadsRevision) {
         value = try {
             loadDialogueBundle()
         } catch (cancelled: CancellationException) {
@@ -178,6 +166,8 @@ internal fun LearnScreen(
             item {
                 Text(stringResource(Res.string.learn_tools), style = MaterialTheme.typography.titleMedium)
                 EditorialListRow(stringResource(Res.string.learn_resources), Icons.Default.FolderOpen, openResources)
+                HorizontalDivider()
+                EditorialListRow(stringResource(Res.string.learn_downloads_title), Icons.Default.CloudDownload, openDownloads)
                 HorizontalDivider()
                 EditorialListRow(stringResource(Res.string.learn_vocab_review), Icons.Default.Style, openReview)
             }

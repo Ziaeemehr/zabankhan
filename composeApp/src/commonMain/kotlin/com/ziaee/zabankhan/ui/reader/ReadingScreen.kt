@@ -1202,8 +1202,18 @@ private fun EpubImage(
     fontScale: Float
 ) {
     val ref = block.imageRef ?: return
-    val bitmap = rememberReaderImage(ref) ?: return
     val small = ref.startsWith(READER_LESSON_IMAGE_PREFIX)
+    val bitmap = rememberReaderImage(ref)
+    if (bitmap == null) {
+        // Lesson images load async (some from the network); keep their 16:9 slot so the list stays anchored at the top.
+        if (small || ref.startsWith(READER_LESSON_COVER_PREFIX)) {
+            androidx.compose.foundation.layout.Box(
+                (if (small) Modifier.padding(vertical = 8.dp).height(140.dp) else Modifier.padding(vertical = 8.dp).fillMaxWidth())
+                    .aspectRatio(16f / 9f),
+            )
+        }
+        return
+    }
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         androidx.compose.foundation.Image(bitmap, block.imageAlt.takeIf { it.isNotBlank() },
             contentScale = if (small) ContentScale.Fit else ContentScale.FillWidth,
