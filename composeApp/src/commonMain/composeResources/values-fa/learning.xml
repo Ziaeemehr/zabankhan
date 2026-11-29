@@ -124,6 +124,7 @@
     <string name="learn_keep_open">باز کردن %1$s</string>
     <string name="learn_keep_why_video">ویدیوهای کوتاه برای تمرین شنیدن در سطح شما.</string>
     <string name="learn_keep_why_telegram">یک پست با فایل PDF برای خواندن در سطح شما.</string>
+    <string name="learn_keep_telegram_pdf_hint">در تلگرام دانلود کن، بعد «باز کردن با» زبان‌خوان را بزن</string>
     <string name="learn_keep_why_website">سایتی با تمرین‌هایی در سطح شما.</string>
     <string name="learn_keep_why_reading">متنی برای خواندن در سطح شما.</string>
     <string name="learn_keep_why_podcast">صوتی برای تمرین شنیدن.</string>

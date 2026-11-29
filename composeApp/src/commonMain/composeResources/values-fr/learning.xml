@@ -123,6 +123,7 @@
     <string name="learn_keep_open">Ouvrir %1$s</string>
     <string name="learn_keep_why_video">Des vidéos courtes pour s\'entraîner à écouter à votre niveau.</string>
     <string name="learn_keep_why_telegram">Un message avec un PDF à lire à votre niveau.</string>
+    <string name="learn_keep_telegram_pdf_hint">Téléchargez-le dans Telegram, puis choisissez « Ouvrir avec Zabankhan »</string>
     <string name="learn_keep_why_website">Un site d\'exercices à votre niveau.</string>
     <string name="learn_keep_why_reading">Un texte à lire à votre niveau.</string>
     <string name="learn_keep_why_podcast">Un audio pour s\'entraîner à écouter.</string>

@@ -124,6 +124,7 @@
     <string name="learn_keep_open">Open %1$s</string>
     <string name="learn_keep_why_video">Short videos to practise listening at your level.</string>
     <string name="learn_keep_why_telegram">A post with a PDF to read at your level.</string>
+    <string name="learn_keep_telegram_pdf_hint">Download it in Telegram, then choose Open with Zabankhan</string>
     <string name="learn_keep_why_website">A site with exercises at your level.</string>
     <string name="learn_keep_why_reading">A text to read at your level.</string>
     <string name="learn_keep_why_podcast">Audio to practise listening.</string>

@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.grammar.GrammarNote
@@ -212,12 +213,14 @@ private fun KeepLearningCard(lesson: DialoguePreviewLesson, openVideo: (String) 
             HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = colors.outlineVariant)
             val videoId = if (item.kind == KeepKind.VIDEO) YoutubeUrl.videoId(item.url) else null
             val why = item.whyFa ?: stringResource(keepWhyDefault(item.kind))
+            val hint = if (item.showTelegramPdfHint) stringResource(Res.string.learn_keep_telegram_pdf_hint) else null
             val open = stringResource(Res.string.learn_keep_open, item.title)
+            val description = if (hint == null) "$open. $why" else "$open. ${why.trimEnd('.')}. $hint"
             Row(
                 Modifier.fillMaxWidth()
                     .heightIn(min = 48.dp)
                     .clickable(role = Role.Button) { if (videoId != null) openVideo(videoId) else runCatching { uriHandler.openUri(item.url) } }
-                    .semantics { contentDescription = "$open. $why" }
+                    .semantics { contentDescription = description }
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -243,6 +246,20 @@ private fun KeepLearningCard(lesson: DialoguePreviewLesson, openVideo: (String) 
                             textDirection = TextDirection.Rtl,
                         ),
                     )
+                    if (hint != null) {
+                        Text(
+                            hint,
+                            Modifier.fillMaxWidth(),
+                            color = colors.onSurfaceVariant,
+                            textAlign = TextAlign.Start,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontFamily = appFontFamily(),
+                                textDirection = TextDirection.Content,
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
                 if (videoId != null) Icon(Icons.Default.PlayCircle, null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
                 else Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)

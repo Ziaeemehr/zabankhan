@@ -15,6 +15,7 @@ internal data class KeepCandidate(
     val url: String,
     val group: String = id,
     val text: String = title,
+    val showTelegramPdfHint: Boolean = false,
 )
 
 private const val MAX_PER_KIND = 2
@@ -96,6 +97,7 @@ internal fun ResourceItem.toKeepCandidate(): KeepCandidate? {
     return KeepCandidate(
         id, kind, title, descriptions["fa"], levels, link, group = series,
         text = listOf(title, series, category, subcategory.orEmpty()).plus(descriptions.values).joinToString(" "),
+        showTelegramPdfHint = kind == KeepKind.TELEGRAM && source == ResourceSource.CHANNEL && fileType == "pdf",
     )
 }
 

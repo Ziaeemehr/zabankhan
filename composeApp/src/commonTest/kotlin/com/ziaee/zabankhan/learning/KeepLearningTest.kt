@@ -55,6 +55,18 @@ class KeepLearningTest {
     }
 
     @Test
+    fun telegramPdfHintOnlyForChannelPdfPosts() {
+        val post = ResourceItem(
+            "post", "Magazine", "Series", "magazines", null, listOf("A1"),
+            ResourceSource.CHANNEL, "https://t.me/sorbonne_fr/40596", fileType = "pdf",
+        )
+        assertEquals(true, post.toKeepCandidate()?.showTelegramPdfHint)
+        assertEquals(false, post.copy(fileType = "mp3").toKeepCandidate()?.showTelegramPdfHint)
+        assertEquals(false, post.copy(source = ResourceSource.CURATED).toKeepCandidate()?.showTelegramPdfHint)
+        assertEquals(false, post.copy(url = "https://example.com/magazine.pdf").toKeepCandidate()?.showTelegramPdfHint)
+    }
+
+    @Test
     fun parsesKeepItems() {
         val json = """{"schemaVersion":1,"entries":[
             {"id":"a","language":"fr","kind":"video","title":"Au restaurant","levels":["A1"],"tags":["restaurant"],"url":"https://www.youtube.com/watch?v=abcdefghijk"},

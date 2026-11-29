@@ -3,6 +3,8 @@ import UniformTypeIdentifiers
 
 final class ShareViewController: UIViewController {
     static let limit = 100_000
+    private static let appGroup = "group.com.ziaee.zabankhan"
+    private static let documentExtensions = ["pdf", "epub", "txt", "md", "markdown"]
     private let message = UILabel()
     private let done = UIButton(type: .system)
 
@@ -38,14 +40,45 @@ final class ShareViewController: UIViewController {
             showResult(saved: false)
             return
         }
+        let suggestedExtension = provider.suggestedName.map { ($0 as NSString).pathExtension.lowercased() }
+        let documentType = [UTType.pdf, .epub].first {
+            provider.hasItemConformingToTypeIdentifier($0.identifier)
+        } ?? (["txt", "md", "markdown"].contains(suggestedExtension ?? "") ? .plainText : nil)
+        if let documentType = documentType, provider.hasItemConformingToTypeIdentifier(documentType.identifier) {
+            let suggestedName = provider.suggestedName
+            provider.loadFileRepresentation(forTypeIdentifier: documentType.identifier) { [weak self] url, _ in
+                // The provider can delete its temporary copy as soon as this callback returns.
+                let saved = url.map {
+                    Self.saveDocument($0, suggestedName: suggestedName, fallbackExtension: documentType.preferredFilenameExtension)
+                } ?? false
+                DispatchQueue.main.async {
+                    if saved { self?.showResult(saved: true) }
+                    else { self?.loadURLOrText(provider, title: title, remaining: candidates.dropFirst()) }
+                }
+            }
+            return
+        }
+        loadURLOrText(provider, title: title, remaining: candidates.dropFirst())
+    }
+
+    private func loadURLOrText(_ provider: NSItemProvider, title: String?, remaining: ArraySlice<(NSItemProvider, String?)>) {
         // Prefer the URL representation when a provider offers both URL and text.
-        let type = provider.hasItemConformingToTypeIdentifier(UTType.url.identifier)
-            ? UTType.url.identifier : UTType.plainText.identifier
-        guard provider.hasItemConformingToTypeIdentifier(type) else {
-            loadFirst(candidates.dropFirst())
+        let type = [UTType.fileURL, .url, .plainText].first {
+            provider.hasItemConformingToTypeIdentifier($0.identifier)
+        }?.identifier
+        guard let type = type else {
+            loadFirst(remaining)
             return
         }
         provider.loadItem(forTypeIdentifier: type, options: nil) { [weak self] value, error in
+            if error == nil, let url = value as? URL, url.isFileURL {
+                let saved = Self.saveDocument(url)
+                DispatchQueue.main.async {
+                    if saved { self?.showResult(saved: true) }
+                    else { self?.loadFirst(remaining) }
+                }
+                return
+            }
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 var text: String?
@@ -62,7 +95,7 @@ final class ShareViewController: UIViewController {
                     }
                 }
                 guard var payload = text, !payload.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                    self.loadFirst(candidates.dropFirst())
+                    self.loadFirst(remaining)
                     return
                 }
                 if type == UTType.url.identifier, let title = title,
@@ -70,7 +103,7 @@ final class ShareViewController: UIViewController {
                    title != payload {
                     payload += "\n" + title.prefix(1_000)
                 }
-                guard let defaults = UserDefaults(suiteName: "group.com.ziaee.zabankhan") else {
+                guard let defaults = UserDefaults(suiteName: Self.appGroup) else {
                     self.showResult(saved: false)
                     return
                 }
@@ -81,6 +114,34 @@ final class ShareViewController: UIViewController {
                 defaults.set(String(payload.prefix(ShareViewController.limit)), forKey: "pendingShare")
                 self.showResult(saved: true)
             }
+        }
+    }
+
+    private static func saveDocument(_ source: URL, suggestedName: String? = nil, fallbackExtension: String? = nil) -> Bool {
+        var name = suggestedName.map { ($0 as NSString).lastPathComponent } ?? source.lastPathComponent
+        if !documentExtensions.contains((name as NSString).pathExtension.lowercased()) {
+            guard let fallbackExtension = fallbackExtension else { return false }
+            name += "." + fallbackExtension
+        }
+        let files = FileManager.default
+        guard let group = files.containerURL(forSecurityApplicationGroupIdentifier: appGroup) else { return false }
+        let inbox = group.appendingPathComponent("PendingDocuments", isDirectory: true)
+        let id = UUID().uuidString
+        let staging = group.appendingPathComponent(id, isDirectory: true)
+        let scoped = source.startAccessingSecurityScopedResource()
+        defer {
+            if scoped { source.stopAccessingSecurityScopedResource() }
+            try? files.removeItem(at: staging)
+        }
+        do {
+            guard try source.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else { return false }
+            try files.createDirectory(at: inbox, withIntermediateDirectories: true)
+            try files.createDirectory(at: staging, withIntermediateDirectories: false)
+            try files.copyItem(at: source, to: staging.appendingPathComponent(name))
+            try files.moveItem(at: staging, to: inbox.appendingPathComponent(id, isDirectory: true))
+            return true
+        } catch {
+            return false
         }
     }
 
