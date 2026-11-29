@@ -1,14 +1,10 @@
 {
-  "id": "fr.a1.u8",
-  "level": "A1",
-  "titleFr": "Au restaurant",
-  "titleFa": "در رستوران",
   "lessons": [
     {
       "id": "fr.a1.restaurant.1",
       "targetLanguage": "fr",
       "titleFr": "Une table pour deux",
-      "objectiveFr": "برای دو نفر جا دارید؟",
+      "objectiveFr": "Demander une table et choisir une boisson.",
       "turns": [
         {
           "id": "1_1",
@@ -38,7 +34,7 @@
           "id": "1_5",
           "speaker": "Camille",
           "french": "Oui, elle est très agréable.",
-          "persian": "بله، اینجا خیلی دلپذیر است."
+          "persian": "بله، این صندلی خیلی دلپذیر است."
         },
         {
           "id": "1_6",
@@ -99,15 +95,14 @@
             "acceptedOptionIds": [
               "o1"
             ],
-            "evidence": "این میز خالی است.",
+            "evidence": "cette table est libre",
             "feedback": {
               "fa": "درست است؛ گفت‌وگو همین نکته را بیان می‌کند."
             },
             "distractorFeedback": {
-              "o3": "این مورد در گفت‌وگو گفته نشده است.",
-              "o2": "به جملهٔ گفته‌شده دقت کنید؛ این گزینه با آن جور نیست."
-            },
-            "skill": "grammar"
+              "o3": "این میز خالی است، نه اشغال.",
+              "o2": "در گفت‌وگو گفته می‌شود میز آزاد است، نه بسته."
+            }
           }
         },
         {
@@ -120,9 +115,9 @@
             "objective": {
               "fa": "درک اطلاعات گفت‌وگو"
             },
-            "stimulus": "Bien sûr. Vous préférez cette place ?",
+            "stimulus": "On peut s’asseoir près de la fenêtre ?",
             "prompt": {
-              "fa": "کامیِل کجا را ترجیح می‌دهد؟"
+              "fa": "کامیِل کجا می‌خواهد بنشیند؟"
             },
             "options": {
               "o3": "کنار در",
@@ -137,10 +132,9 @@
               "fa": "درست است؛ گفت‌وگو همین نکته را بیان می‌کند."
             },
             "distractorFeedback": {
-              "o3": "این مورد در گفت‌وگو گفته نشده است.",
-              "o2": "به جملهٔ گفته‌شده دقت کنید؛ این گزینه با آن جور نیست."
-            },
-            "skill": "grammar"
+              "o3": "کامیِل کنار پنجره را می‌پرسد، نه کنار در را.",
+              "o2": "در این جمله نشانی از باغ نیست؛ صحبت از پنجره است."
+            }
           }
         },
         {
@@ -159,21 +153,22 @@
             },
             "options": {
               "o1": "libre",
-              "o2": "occupée",
-              "o3": "fermée"
+              "o2": "occupé",
+              "o3": "fermé"
             },
             "acceptedOptionIds": [
               "o1"
             ],
-            "evidence": "___",
+            "evidence": "cette table est",
             "feedback": {
               "fa": "درست است؛ این واژه جملهٔ گفت‌وگو را کامل می‌کند."
             },
             "distractorFeedback": {
-              "o2": "این واژه با جملهٔ گفت‌وگو جور نیست.",
-              "o3": "این واژه در این جمله به کار نمی‌رود."
+              "o2": "« occupée » یعنی میز مشغول است؛ اما گفت‌وگو می‌گوید میز خالی است.",
+              "o3": "« fermée » یعنی بسته؛ اما این میز آزاد و قابل استفاده است."
             }
-          }
+          },
+          "skill": "comprehension"
         },
         {
           "id": "fr.a1.restaurant.1.q4",
@@ -205,19 +200,23 @@
             "Oui, cette table est libre."
           ]
         }
-      ]
+      ],
+      "unitId": "fr.a1.u8",
+      "order": 1,
+      "generation": "llm",
+      "status": "draft"
     },
     {
       "id": "fr.a1.restaurant.2",
       "targetLanguage": "fr",
       "titleFr": "Je voudrais commander",
-      "objectiveFr": "می‌خواهم سفارش بدهم",
+      "objectiveFr": "Commander un repas au restaurant.",
       "turns": [
         {
           "id": "2_1",
           "speaker": "Inès",
           "french": "Je voudrais commander, s’il vous plaît.",
-          "persian": "ببخشید، می‌خواهم سفارش بدهم."
+          "persian": "لطفاً می‌خواهم سفارش بدهم."
         },
         {
           "id": "2_2",
@@ -294,9 +293,9 @@
             "objective": {
               "fa": "درک اطلاعات گفت‌وگو"
             },
-            "stimulus": "Bien sûr. Qu’est-ce que vous prenez ?",
+            "stimulus": "Je prends une soupe et un jus d’orange.",
             "prompt": {
-              "fa": "اینِس چه غذایی سفارش می‌دهد؟"
+              "fa": "اینِس چه چیزهایی سفارش می‌دهد؟"
             },
             "options": {
               "o1": "سوپ و آب‌پرتقال",
@@ -306,15 +305,14 @@
             "acceptedOptionIds": [
               "o1"
             ],
-            "evidence": "Je prends une soupe et un jus d’orange.",
+            "evidence": "une soupe et un jus d’orange",
             "feedback": {
               "fa": "درست است؛ این همان چیزی است که در گفت‌وگو سفارش داده شد."
             },
             "distractorFeedback": {
-              "o2": "این مورد در گفت‌وگو گفته نشده است.",
-              "o3": "به جملهٔ گفته‌شده دقت کنید؛ این گزینه با آن جور نیست."
-            },
-            "skill": "grammar"
+              "o2": "اینِس نوشیدنیِ آب‌پرتقال می‌گیرد، نه قهوه.",
+              "o3": "سفارش او سوپ و آب‌پرتقال است؛ سالاد را نمی‌گوید."
+            }
           }
         },
         {
@@ -327,9 +325,9 @@
             "objective": {
               "fa": "درک اطلاعات گفت‌وگو"
             },
-            "stimulus": "Et pour le plat ?",
+            "stimulus": "Un petit sandwich au fromage.",
             "prompt": {
-              "fa": "برای غذای اصلی چه می‌گیرد؟"
+              "fa": "اینِس برای غذای اصلی چه می‌گیرد؟"
             },
             "options": {
               "o3": "کیک",
@@ -339,15 +337,14 @@
             "acceptedOptionIds": [
               "o1"
             ],
-            "evidence": "Un petit sandwich au fromage.",
+            "evidence": "sandwich au fromage",
             "feedback": {
               "fa": "درست است؛ این همان چیزی است که در گفت‌وگو سفارش داده شد."
             },
             "distractorFeedback": {
-              "o3": "این مورد در گفت‌وگو گفته نشده است.",
-              "o2": "به جملهٔ گفته‌شده دقت کنید؛ این گزینه با آن جور نیست."
-            },
-            "skill": "grammar"
+              "o3": "غذای اصلی ساندویچ پنیر است، نه کیک.",
+              "o2": "سوپ را پیش‌تر سفارش داده؛ برای غذای اصلی ساندویچ می‌خواهد."
+            }
           }
         },
         {
@@ -366,21 +363,22 @@
             },
             "options": {
               "o1": "soupe",
-              "o2": "salade",
-              "o3": "pizza"
+              "o2": "sandwich",
+              "o3": "fromage"
             },
             "acceptedOptionIds": [
               "o1"
             ],
-            "evidence": "___",
+            "evidence": "Je prends une",
             "feedback": {
-              "fa": "درست است؛ این واژه جملهٔ گفت‌وگو را کامل می‌کند."
+              "fa": "درست است؛ اینِس سوپ سفارش می‌دهد."
             },
             "distractorFeedback": {
-              "o2": "این واژه با جملهٔ گفت‌وگو جور نیست.",
-              "o3": "این واژه در این جمله به کار نمی‌رود."
+              "o2": "« sandwich » با حرف تعریف مؤنث «une» هماهنگ نیست؛ می‌گوییم «un sandwich».",
+              "o3": "« fromage » با «une» نمی‌آید؛ می‌گوییم «un fromage». اینِس سوپ سفارش می‌دهد."
             }
-          }
+          },
+          "skill": "comprehension"
         },
         {
           "id": "fr.a1.restaurant.2.q4",
@@ -408,22 +406,26 @@
           "tipFa": "برای سفارش مؤدبانه می‌توان گفت «je voudrais» و نام غذا را با حرف تعریف آورد.",
           "examplesFr": [
             "Je voudrais une soupe, s’il vous plaît.",
-            "Bien sûr. Qu’est-ce que vous prenez ?"
+            "Je prends un jus d’orange."
           ]
         }
-      ]
+      ],
+      "unitId": "fr.a1.u8",
+      "order": 2,
+      "generation": "llm",
+      "status": "draft"
     },
     {
       "id": "fr.a1.restaurant.3",
       "targetLanguage": "fr",
       "titleFr": "L’addition, s’il vous plaît",
-      "objectiveFr": "صورتحساب، لطفاً",
+      "objectiveFr": "Demander l’addition au restaurant.",
       "turns": [
         {
           "id": "3_1",
           "speaker": "Lina",
-          "french": "Le repas était très bon.",
-          "persian": "غذا خیلی خوشمزه بود."
+          "french": "Le repas est très bon.",
+          "persian": "غذا خیلی خوشمزه است."
         },
         {
           "id": "3_2",
@@ -440,14 +442,14 @@
         {
           "id": "3_4",
           "speaker": "Hugo",
-          "french": "Bien sûr. Vous partagez le gâteau ?",
-          "persian": "حتماً. کیک را با هم می‌خورید؟"
+          "french": "Voilà le gâteau au chocolat.",
+          "persian": "بفرمایید، کیک شکلاتی."
         },
         {
           "id": "3_5",
           "speaker": "Lina",
-          "french": "Oui, s’il vous plaît.",
-          "persian": "بله، لطفاً."
+          "french": "Merci, il est délicieux.",
+          "persian": "ممنون، خوشمزه است."
         },
         {
           "id": "3_6",
@@ -478,10 +480,6 @@
         {
           "french": "un gâteau",
           "persian": "کیک"
-        },
-        {
-          "french": "partager",
-          "persian": "تقسیم کردن"
         },
         {
           "french": "l’addition",
@@ -517,10 +515,9 @@
               "fa": "درست است؛ این پاسخ با گفتهٔ گفت‌وگو هماهنگ است."
             },
             "distractorFeedback": {
-              "o2": "این مورد در گفت‌وگو گفته نشده است.",
-              "o3": "به جملهٔ گفته‌شده دقت کنید؛ این گزینه با آن جور نیست."
-            },
-            "skill": "grammar"
+              "o2": "هیوگو قهوه پیشنهاد می‌دهد؛ چای در جمله نیست.",
+              "o3": "پیشنهاد او کمی قهوه است، نه آبمیوه."
+            }
           }
         },
         {
@@ -533,9 +530,9 @@
             "objective": {
               "fa": "درک اطلاعات گفت‌وگو"
             },
-            "stimulus": "Bien sûr. Vous partagez le gâteau ?",
+            "stimulus": "Oui, un café et un peu de gâteau.",
             "prompt": {
-              "fa": "لینا چه چیزی می‌خواهد؟"
+              "fa": "لینا چه چیزی سفارش می‌دهد؟"
             },
             "options": {
               "o3": "چای و نان",
@@ -550,10 +547,9 @@
               "fa": "درست است؛ این پاسخ با گفتهٔ گفت‌وگو هماهنگ است."
             },
             "distractorFeedback": {
-              "o3": "این مورد در گفت‌وگو گفته نشده است.",
-              "o2": "به جملهٔ گفته‌شده دقت کنید؛ این گزینه با آن جور نیست."
-            },
-            "skill": "grammar"
+              "o3": "لینا قهوه و کمی کیک می‌گیرد؛ نان را نمی‌گوید.",
+              "o2": "در پاسخ لینا قهوه و کیک آمده، نه آبمیوه."
+            }
           }
         },
         {
@@ -572,21 +568,22 @@
             },
             "options": {
               "o1": "gâteau",
-              "o2": "pain",
-              "o3": "riz"
+              "o2": "manger",
+              "o3": "boire"
             },
             "acceptedOptionIds": [
               "o1"
             ],
-            "evidence": "___",
+            "evidence": "un peu de",
             "feedback": {
-              "fa": "درست است؛ این واژه جملهٔ گفت‌وگو را کامل می‌کند."
+              "fa": "درست است؛ او کمی کیک می‌خواهد."
             },
             "distractorFeedback": {
-              "o2": "این واژه با جملهٔ گفت‌وگو جور نیست.",
-              "o3": "این واژه در این جمله به کار نمی‌رود."
+              "o2": "« manger » فعل است؛ اینجا بعد از «un peu de» نام خوراکی می‌آید.",
+              "o3": "« boire » فعل است؛ اینجا بعد از «un peu de» نام خوراکی می‌آید."
             }
-          }
+          },
+          "skill": "comprehension"
         },
         {
           "id": "fr.a1.restaurant.3.q4",
@@ -618,25 +615,29 @@
             "Vous voulez un peu de café ?"
           ]
         }
-      ]
+      ],
+      "unitId": "fr.a1.u8",
+      "order": 3,
+      "generation": "llm",
+      "status": "draft"
     },
     {
       "id": "fr.a1.restaurant.4",
       "targetLanguage": "fr",
       "titleFr": "Un anniversaire au restaurant",
-      "objectiveFr": "یک تولد در رستوران",
+      "objectiveFr": "Parler d’un anniversaire au restaurant.",
       "turns": [
         {
           "id": "4_1",
           "speaker": "Zoé",
-          "french": "C’est l’anniversaire de ma sœur aujourd’hui.",
-          "persian": "امروز تولد خواهرم است."
+          "french": "On est au restaurant pour l’anniversaire de ma sœur.",
+          "persian": "برای تولد خواهرم در رستوران هستیم."
         },
         {
           "id": "4_2",
           "speaker": "Amir",
           "french": "Joyeux anniversaire ! Elle est avec nous ?",
-          "persian": "تولدت مبارک! او هم با ماست؟"
+          "persian": "تولد مبارک! او هم با ماست؟"
         },
         {
           "id": "4_3",
@@ -647,8 +648,8 @@
         {
           "id": "4_4",
           "speaker": "Amir",
-          "french": "Nous avons une petite surprise pour elle.",
-          "persian": "یک سورپرایز کوچک برایش داریم."
+          "french": "Le serveur apporte un gâteau au chocolat pour elle.",
+          "persian": "پیشخدمت برای او کیک شکلاتی می‌آورد."
         },
         {
           "id": "4_5",
@@ -683,16 +684,16 @@
           "persian": "برادر"
         },
         {
-          "french": "une surprise",
-          "persian": "سورپرایز"
-        },
-        {
           "french": "un gâteau",
           "persian": "کیک"
         },
         {
           "french": "une bougie",
           "persian": "شمع"
+        },
+        {
+          "french": "un serveur",
+          "persian": "پیشخدمت"
         }
       ],
       "usageNoteFa": "«mon» پیش از اسم مذکر و «ma» پیش از اسم مؤنث می‌آید.",
@@ -707,9 +708,9 @@
             "objective": {
               "fa": "درک اطلاعات گفت‌وگو"
             },
-            "stimulus": "Joyeux anniversaire ! Elle est avec nous ?",
+            "stimulus": "On est au restaurant pour l’anniversaire de ma sœur.",
             "prompt": {
-              "fa": "تولد چه کسی است؟"
+              "fa": "تولد چه کسی را در رستوران جشن می‌گیرند؟"
             },
             "options": {
               "o2": "برادر زویی",
@@ -719,15 +720,14 @@
             "acceptedOptionIds": [
               "o1"
             ],
-            "evidence": "C’est l’anniversaire de ma sœur aujourd’hui.",
+            "evidence": "ma sœur",
             "feedback": {
               "fa": "درست است؛ این پاسخ با اطلاعات گفت‌وگو جور است."
             },
             "distractorFeedback": {
-              "o2": "این مورد در گفت‌وگو گفته نشده است.",
-              "o3": "به جملهٔ گفته‌شده دقت کنید؛ این گزینه با آن جور نیست."
-            },
-            "skill": "grammar"
+              "o2": "جمله تولد خواهر زویی را می‌گوید، نه برادرش را.",
+              "o3": "در متن، صاحب تولد خواهر زویی است؛ دوستی ذکر نشده."
+            }
           }
         },
         {
@@ -740,27 +740,26 @@
             "objective": {
               "fa": "درک اطلاعات گفت‌وگو"
             },
-            "stimulus": "Nous avons une petite surprise pour elle.",
+            "stimulus": "Oui, elle arrive avec mon frère.",
             "prompt": {
-              "fa": "چه کسی با برادرش می‌آید؟"
+              "fa": "خواهر زویی با چه کسی می‌آید؟"
             },
             "options": {
               "o1": "برادرش",
-              "o3": "خواهرش",
-              "o2": "پدرش"
+              "o2": "پدرش",
+              "o3": "دوستش"
             },
             "acceptedOptionIds": [
               "o1"
             ],
-            "evidence": "avec mon frère",
+            "evidence": "elle arrive avec mon frère",
             "feedback": {
-              "fa": "درست است؛ این پاسخ با اطلاعات گفت‌وگو جور است."
+              "fa": "درست است؛ خواهر زویی با برادرش می‌آید."
             },
             "distractorFeedback": {
-              "o3": "این مورد در گفت‌وگو گفته نشده است.",
-              "o2": "به جملهٔ گفته‌شده دقت کنید؛ این گزینه با آن جور نیست."
-            },
-            "skill": "grammar"
+              "o2": "او با برادرش می‌آید؛ در جمله پدری ذکر نشده.",
+              "o3": "همراه او برادرش است، نه دوستش."
+            }
           }
         },
         {
@@ -773,27 +772,28 @@
             "objective": {
               "fa": "تکمیل جمله با واژهٔ مناسب"
             },
-            "stimulus": "C’est l’anniversaire de ma ___ aujourd’hui.",
+            "stimulus": "On est au restaurant pour l’anniversaire de ma ___.",
             "prompt": {
               "fa": "جای خالی را با واژهٔ درست کامل کنید."
             },
             "options": {
               "o1": "sœur",
-              "o2": "mère",
-              "o3": "amie"
+              "o2": "frère",
+              "o3": "ami"
             },
             "acceptedOptionIds": [
               "o1"
             ],
-            "evidence": "___",
+            "evidence": "anniversaire de ma",
             "feedback": {
-              "fa": "درست است؛ این واژه جملهٔ گفت‌وگو را کامل می‌کند."
+              "fa": "درست است؛ تولد خواهرش است."
             },
             "distractorFeedback": {
-              "o2": "این واژه با جملهٔ گفت‌وگو جور نیست.",
-              "o3": "این واژه در این جمله به کار نمی‌رود."
+              "o2": "پس از ma اسم مؤنث می‌آید.",
+              "o3": "در این جمله «ami» با ma هماهنگ نیست."
             }
-          }
+          },
+          "skill": "comprehension"
         },
         {
           "id": "fr.a1.restaurant.4.q4",
@@ -820,13 +820,17 @@
       "grammarTips": [
         {
           "noteId": "adjectifs-possessifs",
-          "tipFa": "صفت ملکی با اسمی که بعد از آن می‌آید هماهنگ می‌شود: mon gâteau، ma bougie.",
+          "tipFa": "صفت ملکی با اسم بعد از خود هماهنگ می‌شود: ma sœur و mon frère.",
           "examplesFr": [
-            "Mon gâteau est au chocolat.",
-            "Joyeux anniversaire ! Elle est avec nous ?"
+            "C’est l’anniversaire de ma sœur.",
+            "Elle arrive avec mon frère."
           ]
         }
-      ]
+      ],
+      "unitId": "fr.a1.u8",
+      "order": 4,
+      "generation": "llm",
+      "status": "draft"
     }
   ]
 }

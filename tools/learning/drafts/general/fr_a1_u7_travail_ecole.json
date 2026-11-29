@@ -1,8 +1,4 @@
 {
-  "id": "fr.a1.u7",
-  "level": "A1",
-  "titleFr": "Au travail et à l’école",
-  "titleFa": "کار و مدرسه",
   "lessons": [
     {
       "id": "fr.a1.travail.1",
@@ -36,25 +32,25 @@
         },
         {
           "id": "u7l1t5",
-          "speaker": "Lina",
-          "french": "Et Lina, tu es infirmière ?",
-          "persian": "لینا، تو پرستاری؟"
+          "speaker": "Hugo",
+          "french": "Et toi, Lina, tu es infirmière ?",
+          "persian": "و تو، لینا، پرستاری؟"
         },
         {
           "id": "u7l1t6",
-          "speaker": "Hugo",
+          "speaker": "Lina",
           "french": "Non, je suis vétérinaire.",
           "persian": "نه، دامپزشک هستم."
         },
         {
           "id": "u7l1t7",
-          "speaker": "Lina",
+          "speaker": "Hugo",
           "french": "Tu soignes les animaux ?",
           "persian": "از حیوان‌ها مراقبت می‌کنی؟"
         },
         {
           "id": "u7l1t8",
-          "speaker": "Hugo",
+          "speaker": "Lina",
           "french": "Oui, surtout les petits chiens !",
           "persian": "بله، بیشتر از سگ‌های کوچک!"
         }
@@ -85,7 +81,7 @@
           "persian": "مراقبت کردن"
         }
       ],
-      "usageNoteFa": "برای معرفی شغل می‌توان از «être» و نام حرفه استفاده کرد.",
+      "usageNoteFa": "در فرانسه عنوان شغل پس از être اغلب بدون حرف تعریف می‌آید.",
       "questions": [
         {
           "id": "fr.a1.travail.1.q1",
@@ -114,12 +110,8 @@
               "fa": "هوگو پیشخدمت است."
             },
             "distractorFeedback": {
-              "o2": {
-                "fa": "هوگو از کار در کافه می‌گوید."
-              },
-              "o3": {
-                "fa": "لینا دربارهٔ شغلش صحبت می‌کند."
-              }
+              "o2": "دامپزشک شغل لینا است، نه هوگو.",
+              "o3": "لینا می‌گوید دامپزشک است، نه پرستار."
             }
           }
         },
@@ -150,12 +142,8 @@
               "fa": "لینا بیشتر از سگ‌های کوچک مراقبت می‌کند."
             },
             "distractorFeedback": {
-              "o1": {
-                "fa": "گفت‌وگو به سگ‌های کوچک اشاره می‌کند."
-              },
-              "o3": {
-                "fa": "در گفت‌وگو از پرنده‌ها نامی برده نمی‌شود."
-              }
+              "o1": "گفت‌وگو از سگ‌های کوچک می‌گوید، نه گربه‌های بزرگ.",
+              "o3": "لینا از سگ‌های کوچک نام می‌برد، نه پرنده‌ها."
             }
           }
         },
@@ -171,7 +159,7 @@
             },
             "stimulus": "Oui, je suis ___.",
             "prompt": {
-              "fa": "جای خالی را با واژهٔ مناسب کامل کنید."
+              "fa": "هوگو می‌گوید در کافه کار می‌کند؛ جمله را کامل کنید."
             },
             "options": {
               "o1": "serveur",
@@ -180,14 +168,12 @@
             "acceptedOptionIds": [
               "o1"
             ],
-            "evidence": "___",
+            "evidence": "Oui, je suis",
             "feedback": {
-              "fa": "واژهٔ درست با جملهٔ گفت‌وگو هماهنگ است."
+              "fa": "هوگو در کافه پیشخدمت است."
             },
             "distractorFeedback": {
-              "o2": {
-                "fa": "این واژه با اطلاعات گفته‌شده در گفت‌وگو سازگار نیست."
-              }
+              "o2": "infirmier برای پرستار مرد است و هوگو می‌گوید پیشخدمت است."
             }
           }
         },
@@ -195,18 +181,51 @@
           "id": "fr.a1.travail.1.q4",
           "reorder": {
             "id": "fr.a1.travail.1.q4",
-            "sentence": "Et Lina, tu es infirmière ?",
+            "sentence": "Et toi, Lina, tu es infirmière ?",
             "tokens": [
-              "Et",
-              "Lina",
+              "Lina,",
+              "toi,",
               "tu",
+              "?",
               "es",
+              "Et",
               "infirmière"
             ],
             "prompt": {
               "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
             }
           }
+        },
+        {
+          "id": "fr.a1.travail.1.q5",
+          "exercise": {
+            "id": "fr.a1.travail.1.q5",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "شناخت ساختار دستوری جمله"
+            },
+            "stimulus": "Non, je ___ vétérinaire.",
+            "prompt": {
+              "fa": "کدام شکل فعل برای کامل کردن جمله درست است؟"
+            },
+            "options": {
+              "o1": "es",
+              "o2": "suis"
+            },
+            "acceptedOptionIds": [
+              "o2"
+            ],
+            "evidence": "Non, je ___ vétérinaire.",
+            "feedback": {
+              "fa": "با فاعل je، شکل درست فعل être برابر suis است."
+            },
+            "distractorFeedback": {
+              "o1": "با je شکل es نمی‌آید؛ je suis درست است."
+            }
+          },
+          "skill": "grammar"
         }
       ],
       "grammarNoteIds": [
@@ -217,11 +236,16 @@
           "noteId": "present",
           "tipFa": "برای معرفی شغل می‌توان از «être» و نام حرفه استفاده کرد.",
           "examplesFr": [
-            "Tu aimes ton travail ?",
-            "Oui, je parle avec les clients."
+            "Je suis serveur.",
+            "Je suis vétérinaire."
           ]
         }
-      ]
+      ],
+      "unitId": "fr.a1.u7",
+      "order": 1,
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1"
     },
     {
       "id": "fr.a1.travail.2",
@@ -262,14 +286,14 @@
         {
           "id": "u7l2t6",
           "speaker": "Malik",
-          "french": "Je déjeune avec Nora au café.",
-          "persian": "با نورا در کافه ناهار می‌خورم."
+          "french": "Je déjeune avec toi au café.",
+          "persian": "با تو در کافه ناهار می‌خورم."
         },
         {
           "id": "u7l2t7",
           "speaker": "Nora",
-          "french": "Tu finis à quelle heure ?",
-          "persian": "ساعت چند کارت تمام می‌شود؟"
+          "french": "Tu pars du bureau à quelle heure ?",
+          "persian": "چه ساعتی اداره را ترک می‌کنی؟"
         },
         {
           "id": "u7l2t8",
@@ -304,7 +328,7 @@
           "persian": "تمام کردن"
         }
       ],
-      "usageNoteFa": "برای برنامهٔ روزانه معمولاً فعل در زمان حال می‌آید.",
+      "usageNoteFa": "در گفت‌وگوی کاری، «bureau» معمولاً به محل کار اداری اشاره می‌کند.",
       "questions": [
         {
           "id": "fr.a1.travail.2.q1",
@@ -333,12 +357,8 @@
               "fa": "ملیک ساعت نه به اداره می‌رسد."
             },
             "distractorFeedback": {
-              "o2": {
-                "fa": "ملیک زمان دیگری را می‌گوید."
-              },
-              "o3": {
-                "fa": "ساعت ده در گفت‌وگو زمان شروع جلسه نیست."
-              }
+              "o2": "ملیک می‌گوید ساعت نه می‌رسد، نه هشت.",
+              "o3": "ملیک ساعت نه می‌رسد؛ ساعت ده در گفت‌وگو گفته نشده است."
             }
           }
         },
@@ -352,7 +372,7 @@
             "objective": {
               "fa": "درک گفت‌وگوی روزمره"
             },
-            "stimulus": "Je déjeune avec Nora au café.",
+            "stimulus": "Je déjeune avec toi au café.",
             "prompt": {
               "fa": "ملیک با چه کسی ناهار می‌خورد؟"
             },
@@ -364,17 +384,13 @@
             "acceptedOptionIds": [
               "o1"
             ],
-            "evidence": "avec Nora",
+            "evidence": "avec toi",
             "feedback": {
               "fa": "ملیک با نورا ناهار می‌خورد."
             },
             "distractorFeedback": {
-              "o2": {
-                "fa": "مشتری‌ها در این بخش نام برده نمی‌شوند."
-              },
-              "o3": {
-                "fa": "ملیک می‌گوید با نورا ناهار می‌خورد."
-              }
+              "o2": "ملیک می‌گوید با تو ناهار می‌خورد، نه با مشتری‌ها.",
+              "o3": "ملیک می‌گوید با تو ناهار می‌خورد، پس تنها نیست."
             }
           }
         },
@@ -390,7 +406,7 @@
             },
             "stimulus": "J’arrive au bureau à ___ heures.",
             "prompt": {
-              "fa": "جای خالی را با واژهٔ مناسب کامل کنید."
+              "fa": "ملیک می‌گوید ساعت نه به اداره می‌رسد؛ جای خالی را کامل کنید."
             },
             "options": {
               "o1": "neuf",
@@ -399,14 +415,12 @@
             "acceptedOptionIds": [
               "o1"
             ],
-            "evidence": "___",
+            "evidence": "J’arrive au bureau à",
             "feedback": {
-              "fa": "واژهٔ درست با جملهٔ گفت‌وگو هماهنگ است."
+              "fa": "ملیک ساعت نه به اداره می‌رسد."
             },
             "distractorFeedback": {
-              "o2": {
-                "fa": "این واژه با اطلاعات گفته‌شده در گفت‌وگو سازگار نیست."
-              }
+              "o2": "ملیک ساعت نه می‌رسد، نه ده."
             }
           }
         },
@@ -416,17 +430,49 @@
             "id": "fr.a1.travail.2.q4",
             "sentence": "Et à midi, tu déjeunes où ?",
             "tokens": [
-              "Et",
+              "où",
               "à",
-              "midi",
-              "tu",
+              "midi,",
+              "?",
               "déjeunes",
-              "où"
+              "Et",
+              "tu"
             ],
             "prompt": {
               "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
             }
           }
+        },
+        {
+          "id": "fr.a1.travail.2.q5",
+          "exercise": {
+            "id": "fr.a1.travail.2.q5",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "شناخت ساختار دستوری جمله"
+            },
+            "stimulus": "Oui, je ___ mes messages.",
+            "prompt": {
+              "fa": "کدام شکل فعل برای کامل کردن جمله درست است؟"
+            },
+            "options": {
+              "o1": "lit",
+              "o2": "lis"
+            },
+            "acceptedOptionIds": [
+              "o2"
+            ],
+            "evidence": "Oui, je ___ mes messages.",
+            "feedback": {
+              "fa": "با فاعل je، شکل فعل lire در زمان حال lis است."
+            },
+            "distractorFeedback": {
+              "o1": "با je شکل lit نمی‌آید؛ je lis درست است."
+            }
+          },
+          "skill": "grammar"
         }
       ],
       "grammarNoteIds": [
@@ -441,7 +487,12 @@
             "Oui, je lis mes messages."
           ]
         }
-      ]
+      ],
+      "unitId": "fr.a1.u7",
+      "order": 2,
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1"
     },
     {
       "id": "fr.a1.travail.3",
@@ -488,14 +539,14 @@
         {
           "id": "u7l3t7",
           "speaker": "Maya",
-          "french": "Maya, tu étudies aussi ici ?",
-          "persian": "مایا، تو هم اینجا درس می‌خوانی؟"
+          "french": "Éric, tu as cours le mardi seulement ?",
+          "persian": "اریک، فقط سه‌شنبه کلاس داری؟"
         },
         {
           "id": "u7l3t8",
           "speaker": "Éric",
-          "french": "Oui, nous sommes dans la même classe.",
-          "persian": "بله، ما در یک کلاس هستیم."
+          "french": "Oui, seulement le mardi.",
+          "persian": "بله، فقط سه‌شنبه‌ها."
         }
       ],
       "vocabulary": [
@@ -524,7 +575,7 @@
           "persian": "کلاس"
         }
       ],
-      "usageNoteFa": "فعل‌های «pouvoir» و «devoir» پیش از مصدر می‌آیند.",
+      "usageNoteFa": "«un peu» یعنی کاری را تا اندازه‌ای انجام دادن یا فهمیدن.",
       "questions": [
         {
           "id": "fr.a1.travail.3.q1",
@@ -553,12 +604,8 @@
               "fa": "اریک سه‌شنبه به آموزشگاه می‌رود."
             },
             "distractorFeedback": {
-              "o2": {
-                "fa": "او روز سه‌شنبه را می‌گوید."
-              },
-              "o3": {
-                "fa": "جمعه در گفت‌وگو نیامده است."
-              }
+              "o2": "اریک سه‌شنبه به آموزشگاه می‌رود، نه دوشنبه.",
+              "o3": "اریک سه‌شنبه به آموزشگاه می‌رود، نه جمعه."
             }
           }
         },
@@ -589,14 +636,9 @@
               "fa": "اریک می‌گوید باید مرور کند."
             },
             "distractorFeedback": {
-              "o2": {
-                "fa": "پرسیدن سؤال را می‌تواند انجام دهد، اما کار لازم مرور است."
-              },
-              "o3": {
-                "fa": "صحبت با معلم در پرسش قبلی آمده است."
-              }
-            },
-            "skill": "grammar"
+              "o2": "اریک می‌گوید باید مرور کند؛ سؤال پرسیدن را می‌تواند انجام دهد.",
+              "o3": "اریک می‌گوید باید مرور کند، نه اینکه با معلم صحبت کند."
+            }
           }
         },
         {
@@ -611,7 +653,7 @@
             },
             "stimulus": "Oui, je vais à l’école le ___.",
             "prompt": {
-              "fa": "جای خالی را با واژهٔ مناسب کامل کنید."
+              "fa": "اریک می‌گوید سه‌شنبه‌ها به آموزشگاه می‌رود؛ جای خالی را کامل کنید."
             },
             "options": {
               "o1": "mardi",
@@ -620,14 +662,12 @@
             "acceptedOptionIds": [
               "o1"
             ],
-            "evidence": "___",
+            "evidence": "Oui, je vais à l’école le",
             "feedback": {
-              "fa": "واژهٔ درست با جملهٔ گفت‌وگو هماهنگ است."
+              "fa": "اریک سه‌شنبه‌ها به آموزشگاه می‌رود."
             },
             "distractorFeedback": {
-              "o2": {
-                "fa": "این واژه با اطلاعات گفته‌شده در گفت‌وگو سازگار نیست."
-              }
+              "o2": "اریک روز سه‌شنبه را می‌گوید، نه دوشنبه."
             }
           }
         },
@@ -637,16 +677,48 @@
             "id": "fr.a1.travail.3.q4",
             "sentence": "Et tu comprends les exercices ?",
             "tokens": [
+              "les",
               "Et",
               "tu",
               "comprends",
-              "les",
+              "?",
               "exercices"
             ],
             "prompt": {
               "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
             }
           }
+        },
+        {
+          "id": "fr.a1.travail.3.q5",
+          "exercise": {
+            "id": "fr.a1.travail.3.q5",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "شناخت ساختار دستوری جمله"
+            },
+            "stimulus": "Oui, je ___ poser une question.",
+            "prompt": {
+              "fa": "کدام شکل فعل برای کامل کردن جمله درست است؟"
+            },
+            "options": {
+              "o1": "peut",
+              "o2": "peux"
+            },
+            "acceptedOptionIds": [
+              "o2"
+            ],
+            "evidence": "Oui, je ___ poser une question.",
+            "feedback": {
+              "fa": "بعد از peux، مصدر poser می‌آید."
+            },
+            "distractorFeedback": {
+              "o1": "با je شکل peut نمی‌آید؛ je peux درست است."
+            }
+          },
+          "skill": "grammar"
         }
       ],
       "grammarNoteIds": [
@@ -661,7 +733,12 @@
             "Oui, je peux poser une question."
           ]
         }
-      ]
+      ],
+      "unitId": "fr.a1.u7",
+      "order": 3,
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1"
     },
     {
       "id": "fr.a1.travail.4",
@@ -696,8 +773,8 @@
         {
           "id": "u7l4t5",
           "speaker": "Zoé",
-          "french": "Zoé, tu notes les idées ?",
-          "persian": "زویی، ایده‌ها را یادداشت می‌کنی؟"
+          "french": "Thomas, tu notes les idées ?",
+          "persian": "توماس، ایده‌ها را یادداشت می‌کنی؟"
         },
         {
           "id": "u7l4t6",
@@ -744,7 +821,7 @@
           "persian": "پروژه"
         }
       ],
-      "usageNoteFa": "«devoir» برای گفتن کاری که لازم است و «pouvoir» برای توانایی یا امکان به کار می‌رود.",
+      "usageNoteFa": "در برنامه‌ریزی جلسه، روز و مکان را می‌توان در یک عبارت کوتاه گفت.",
       "questions": [
         {
           "id": "fr.a1.travail.4.q1",
@@ -773,12 +850,8 @@
               "fa": "جلسه در اتاق کوچک برگزار می‌شود."
             },
             "distractorFeedback": {
-              "o2": {
-                "fa": "کافه در برنامهٔ این جلسه نیامده است."
-              },
-              "o3": {
-                "fa": "کلاس مربوط به گفت‌وگوی دیگری است."
-              }
+              "o2": "در گفت‌وگو محل جلسه اتاق کوچک است، نه کافه.",
+              "o3": "در گفت‌وگو محل جلسه اتاق کوچک است، نه کلاس."
             }
           }
         },
@@ -798,7 +871,7 @@
             },
             "options": {
               "o1": "توماس",
-              "o2": "زویی",
+              "o2": "زوئه",
               "o3": "همکار دیگری"
             },
             "acceptedOptionIds": [
@@ -809,14 +882,9 @@
               "fa": "توماس می‌تواند قهوه را آماده کند."
             },
             "distractorFeedback": {
-              "o2": {
-                "fa": "زویی ایده‌ها را یادداشت می‌کند."
-              },
-              "o3": {
-                "fa": "در گفت‌وگو شخص دیگری برای این کار معرفی نمی‌شود."
-              }
-            },
-            "skill": "grammar"
+              "o2": "توماس می‌گوید خودش قهوه را آماده می‌کند.",
+              "o3": "توماس خودش قهوه را آماده می‌کند؛ شخص دیگری نام برده نشده است."
+            }
           }
         },
         {
@@ -831,7 +899,7 @@
             },
             "stimulus": "Oui, lundi, dans la ___ salle.",
             "prompt": {
-              "fa": "جای خالی را با واژهٔ مناسب کامل کنید."
+              "fa": "توماس می‌گوید جلسه در اتاق کوچک است؛ جای خالی را کامل کنید."
             },
             "options": {
               "o1": "petite",
@@ -840,14 +908,12 @@
             "acceptedOptionIds": [
               "o1"
             ],
-            "evidence": "___",
+            "evidence": "Oui, lundi, dans la",
             "feedback": {
-              "fa": "واژهٔ درست با جملهٔ گفت‌وگو هماهنگ است."
+              "fa": "جلسه در اتاق کوچک است."
             },
             "distractorFeedback": {
-              "o2": {
-                "fa": "این واژه با اطلاعات گفته‌شده در گفت‌وگو سازگار نیست."
-              }
+              "o2": "توماس می‌گوید اتاق کوچک، نه اتاق بزرگ."
             }
           }
         },
@@ -855,18 +921,50 @@
           "id": "fr.a1.travail.4.q4",
           "reorder": {
             "id": "fr.a1.travail.4.q4",
-            "sentence": "Zoé, tu notes les idées ?",
+            "sentence": "Thomas, tu notes les idées ?",
             "tokens": [
-              "Zoé",
-              "tu",
               "notes",
+              "idées",
+              "tu",
+              "Thomas,",
               "les",
-              "idées"
+              "?"
             ],
             "prompt": {
               "fa": "واژه‌ها را مرتب کنید تا جملهٔ گفت‌وگو ساخته شود."
             }
           }
+        },
+        {
+          "id": "fr.a1.travail.4.q5",
+          "exercise": {
+            "id": "fr.a1.travail.4.q5",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "شناخت ساختار دستوری جمله"
+            },
+            "stimulus": "Je ___ apporter les photos ?",
+            "prompt": {
+              "fa": "کدام شکل فعل برای کامل کردن جمله درست است؟"
+            },
+            "options": {
+              "o1": "doit",
+              "o2": "dois"
+            },
+            "acceptedOptionIds": [
+              "o2"
+            ],
+            "evidence": "Je ___ apporter les photos ?",
+            "feedback": {
+              "fa": "بعد از dois، مصدر apporter می‌آید."
+            },
+            "distractorFeedback": {
+              "o1": "با je شکل doit نمی‌آید؛ je dois درست است."
+            }
+          },
+          "skill": "grammar"
         }
       ],
       "grammarNoteIds": [
@@ -881,7 +979,12 @@
             "Oui, et je peux préparer le café."
           ]
         }
-      ]
+      ],
+      "unitId": "fr.a1.u7",
+      "order": 4,
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1"
     }
   ]
 }
