@@ -1,0 +1,358 @@
+{
+  "id": "fr.exam.a1.pilot",
+  "path": "exam",
+  "level": "A1",
+  "status": "draft",
+  "provenance": "original",
+  "authoringMethod": "LLM-assisted draft by Luna",
+  "reviewRequired": true,
+  "lessons": [
+    {
+      "type": "format",
+      "id": "fr.exam.a1.format.tcf-irn",
+      "titleFa": "آشنایی با ساختار TCF IRN",
+      "objectiveFa": "با بخش‌های آزمون TCF IRN و زمان هر بخش آشنا شوید.",
+      "explanationFa": "TCF IRN چهار بخش اجباری دارد: شنیداری، خواندن، نوشتاری و گفتاری. در بخش شنیداری، فایل‌ها را گوش می‌کنید و به پرسش‌ها پاسخ می‌دهید. در بخش خواندن، متن‌ها را می‌خوانید و پاسخ درست را انتخاب می‌کنید. نوشتاری سه تمرین دارد و ۳۰ دقیقه طول می‌کشد؛ گفتاری هم سه تمرین و ۱۰ دقیقه زمان دارد. شنیداری ۲۰ دقیقه و خواندن ۳۵ دقیقه است؛ کل آزمون ۱ ساعت و ۳۵ دقیقه طول می‌کشد.",
+      "strategyFa": [
+        "پیش از پاسخ، صورت سؤال را کامل بخوانید یا گوش کنید.",
+        "در متن و فایل شنیداری دنبال واژه‌ها و اطلاعات مشخص بگردید.",
+        "در نوشتن، پیام ساده و مرتبط بنویسید و هر سه تمرین را انجام دهید."
+      ],
+      "writingPrompts": [
+        {
+          "type": "EE",
+          "instructionFa": "برای دوست فرانسوی‌تان یک پیام کوتاه بنویسید: خودتان را معرفی کنید و بگویید آخر هفته کجا می‌روید و چه ساعتی می‌توانید همدیگر را ببینید.",
+          "modelAnswerOutlineFa": [
+            "سلام و خطاب به دوست",
+            "معرفی کوتاه خود",
+            "گفتن مکان و برنامهٔ آخر هفته",
+            "پیشنهاد ساعت دیدار و خداحافظی"
+          ],
+          "selfAssessment": [
+            "به هر سه بخش خواسته‌شده پاسخ دادم.",
+            "از جمله‌های کوتاه و روشن استفاده کردم.",
+            "پیام را با سلام و خداحافظی مناسب نوشتم."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "skill_drill",
+      "id": "fr.exam.a1.co.1",
+      "section": "CO",
+      "titleFa": "شنیدن یک قرار ساده",
+      "objectiveFa": "اطلاعات روشن دربارهٔ زمان، مکان و خوراکی را از یک گفت‌وگوی کوتاه پیدا کنید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Mina",
+          "french": "Salut, Paul ! Tu es libre samedi ?",
+          "persian": "سلام پل! شنبه وقت داری؟"
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Oui, je suis libre. Pourquoi ?",
+          "persian": "بله، وقت دارم. چرا؟"
+        },
+        {
+          "id": "t3",
+          "speaker": "Mina",
+          "french": "Je vais au parc avec ma sœur. Tu viens ?",
+          "persian": "با خواهرم به پارک می‌روم. تو هم می‌آیی؟"
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "Avec plaisir ! À quelle heure ?",
+          "persian": "با کمال میل! چه ساعتی؟"
+        },
+        {
+          "id": "t5",
+          "speaker": "Mina",
+          "french": "À deux heures, devant le café du parc.",
+          "persian": "ساعت دو، جلوی کافهٔ پارک."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "D’accord. J’apporte des pommes.",
+          "persian": "باشه. من سیب می‌آورم."
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.exam.a1.co.1.q1",
+          "exercise": {
+            "id": "fr.exam.a1.co.1.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک روز قرار"
+            },
+            "stimulus": "Salut, Paul ! Tu es libre samedi ? Oui, je suis libre. Pourquoi ? Je vais au parc avec ma sœur. Tu viens ? Avec plaisir ! À quelle heure ? À deux heures, devant le café du parc. D’accord. J’apporte des pommes.",
+            "prompt": {
+              "fa": "قرار برای چه روزی است؟"
+            },
+            "options": {
+              "samedi": "Samedi",
+              "dimanche": "Dimanche",
+              "lundi": "Lundi"
+            },
+            "acceptedOptionIds": [
+              "samedi"
+            ],
+            "evidence": "Tu es libre samedi ?",
+            "feedback": {
+              "fa": "درست است؛ آن‌ها برای شنبه قرار می‌گذارند."
+            },
+            "distractorFeedback": {
+              "dimanche": "در گفت‌وگو شنبه گفته می‌شود، نه یکشنبه.",
+              "lundi": "در گفت‌وگو شنبه گفته می‌شود، نه دوشنبه."
+            }
+          }
+        },
+        {
+          "id": "fr.exam.a1.co.1.q2",
+          "exercise": {
+            "id": "fr.exam.a1.co.1.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک محل قرار"
+            },
+            "stimulus": "Salut, Paul ! Tu es libre samedi ? Oui, je suis libre. Pourquoi ? Je vais au parc avec ma sœur. Tu viens ? Avec plaisir ! À quelle heure ? À deux heures, devant le café du parc. D’accord. J’apporte des pommes.",
+            "prompt": {
+              "fa": "مینا کجا می‌رود؟"
+            },
+            "options": {
+              "parc": "Au parc",
+              "ecole": "À l’école",
+              "gare": "À la gare"
+            },
+            "acceptedOptionIds": [
+              "parc"
+            ],
+            "evidence": "Je vais au parc",
+            "feedback": {
+              "fa": "درست است؛ مینا به پارک می‌رود."
+            },
+            "distractorFeedback": {
+              "ecole": "مینا از پارک می‌گوید، نه مدرسه.",
+              "gare": "مینا از پارک می‌گوید، نه ایستگاه."
+            }
+          }
+        },
+        {
+          "id": "fr.exam.a1.co.1.q3",
+          "exercise": {
+            "id": "fr.exam.a1.co.1.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک چیزی که پل می‌آورد"
+            },
+            "stimulus": "Salut, Paul ! Tu es libre samedi ? Oui, je suis libre. Pourquoi ? Je vais au parc avec ma sœur. Tu viens ? Avec plaisir ! À quelle heure ? À deux heures, devant le café du parc. D’accord. J’apporte des pommes.",
+            "prompt": {
+              "fa": "پل چه چیزی می‌آورد؟"
+            },
+            "options": {
+              "pommes": "Des pommes",
+              "pain": "Du pain",
+              "livre": "Un livre"
+            },
+            "acceptedOptionIds": [
+              "pommes"
+            ],
+            "evidence": "J’apporte des pommes.",
+            "feedback": {
+              "fa": "درست است؛ پل سیب می‌آورد."
+            },
+            "distractorFeedback": {
+              "pain": "پل می‌گوید سیب می‌آورد، نه نان.",
+              "livre": "پل می‌گوید سیب می‌آورد، نه کتاب."
+            }
+          }
+        }
+      ],
+      "writingPrompts": [
+        {
+          "type": "EE",
+          "instructionFa": "برای دوست‌تان یک پیام کوتاه بنویسید و او را به یک کافه دعوت کنید. روز و ساعت را بگویید.",
+          "modelAnswerOutlineFa": [
+            "سلام و دعوت",
+            "روز و ساعت",
+            "نام یا محل کافه و خداحافظی"
+          ],
+          "selfAssessment": [
+            "روز و ساعت را نوشتم.",
+            "دعوت من روشن است.",
+            "پیام سلام و خداحافظی دارد."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "skill_drill",
+      "id": "fr.exam.a1.ce.1",
+      "section": "CE",
+      "titleFa": "خواندن یک پیام کوتاه",
+      "objectiveFa": "اطلاعات صریح دربارهٔ روز، ساعت و وسایل لازم را در یک پیام پیدا کنید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Léa",
+          "french": "Bonjour Sara,",
+          "persian": "سلام سارا،"
+        },
+        {
+          "id": "t2",
+          "speaker": "Léa",
+          "french": "La fête est dimanche chez moi.",
+          "persian": "مهمانی یکشنبه در خانهٔ من است."
+        },
+        {
+          "id": "t3",
+          "speaker": "Léa",
+          "french": "Elle commence à quatre heures.",
+          "persian": "ساعت چهار شروع می‌شود."
+        },
+        {
+          "id": "t4",
+          "speaker": "Léa",
+          "french": "Nous mangeons une pizza et du gâteau.",
+          "persian": "پیتزا و کیک می‌خوریم."
+        },
+        {
+          "id": "t5",
+          "speaker": "Léa",
+          "french": "Tu peux apporter une boisson ?",
+          "persian": "می‌توانی یک نوشیدنی بیاوری؟"
+        },
+        {
+          "id": "t6",
+          "speaker": "Léa",
+          "french": "À dimanche ! Léa",
+          "persian": "تا یکشنبه! لئا"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.exam.a1.ce.1.q1",
+          "exercise": {
+            "id": "fr.exam.a1.ce.1.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک روز مهمانی"
+            },
+            "stimulus": "Bonjour Sara, La fête est dimanche chez moi. Elle commence à quatre heures. Nous mangeons une pizza et du gâteau. Tu peux apporter une boisson ? À dimanche ! Léa",
+            "prompt": {
+              "fa": "مهمانی چه روزی است؟"
+            },
+            "options": {
+              "dimanche": "Dimanche",
+              "samedi": "Samedi",
+              "mardi": "Mardi"
+            },
+            "acceptedOptionIds": [
+              "dimanche"
+            ],
+            "evidence": "La fête est dimanche",
+            "feedback": {
+              "fa": "درست است؛ مهمانی یکشنبه است."
+            },
+            "distractorFeedback": {
+              "samedi": "پیام می‌گوید مهمانی یکشنبه است، نه شنبه.",
+              "mardi": "پیام می‌گوید مهمانی یکشنبه است، نه سه‌شنبه."
+            }
+          }
+        },
+        {
+          "id": "fr.exam.a1.ce.1.q2",
+          "exercise": {
+            "id": "fr.exam.a1.ce.1.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک ساعت شروع مهمانی"
+            },
+            "stimulus": "Bonjour Sara, La fête est dimanche chez moi. Elle commence à quatre heures. Nous mangeons une pizza et du gâteau. Tu peux apporter une boisson ? À dimanche ! Léa",
+            "prompt": {
+              "fa": "مهمانی چه ساعتی شروع می‌شود؟"
+            },
+            "options": {
+              "quatre": "À quatre heures",
+              "trois": "À trois heures",
+              "six": "À six heures"
+            },
+            "acceptedOptionIds": [
+              "quatre"
+            ],
+            "evidence": "commence à quatre heures",
+            "feedback": {
+              "fa": "درست است؛ مهمانی ساعت چهار شروع می‌شود."
+            },
+            "distractorFeedback": {
+              "trois": "ساعت شروع چهار است، نه سه.",
+              "six": "ساعت شروع چهار است، نه شش."
+            }
+          }
+        },
+        {
+          "id": "fr.exam.a1.ce.1.q3",
+          "exercise": {
+            "id": "fr.exam.a1.ce.1.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک درخواست لئا"
+            },
+            "stimulus": "Bonjour Sara, La fête est dimanche chez moi. Elle commence à quatre heures. Nous mangeons une pizza et du gâteau. Tu peux apporter une boisson ? À dimanche ! Léa",
+            "prompt": {
+              "fa": "لئا از سارا چه می‌خواهد بیاورد؟"
+            },
+            "options": {
+              "boisson": "Une boisson",
+              "fleur": "Une fleur",
+              "chaussures": "Des chaussures"
+            },
+            "acceptedOptionIds": [
+              "boisson"
+            ],
+            "evidence": "apporter une boisson",
+            "feedback": {
+              "fa": "درست است؛ لئا از سارا می‌خواهد یک نوشیدنی بیاورد."
+            },
+            "distractorFeedback": {
+              "fleur": "لئا نوشیدنی می‌خواهد، نه گل.",
+              "chaussures": "لئا نوشیدنی می‌خواهد، نه کفش."
+            }
+          }
+        }
+      ],
+      "writingPrompts": [
+        {
+          "type": "EE",
+          "instructionFa": "برای همکلاسی‌تان پیام کوتاهی بنویسید: از او برای ناهار دعوت کنید و روز و ساعت را بگویید.",
+          "modelAnswerOutlineFa": [
+            "سلام و دعوت برای ناهار",
+            "روز و ساعت",
+            "پاسخ خواستن و خداحافظی"
+          ],
+          "selfAssessment": [
+            "دعوت و موضوع پیام روشن است.",
+            "روز و ساعت را ذکر کردم.",
+            "جمله‌ها کوتاه و قابل فهم‌اند."
+          ]
+        }
+      ]
+    }
+  ]
+}

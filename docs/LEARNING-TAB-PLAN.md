@@ -2,6 +2,8 @@
 
 Status: **single source of truth** for the Learning feature. Active branch: `docs/learning-tab-plan`. This document owns product scope, the three learning paths, phases, current progress, content policy and release gates. Other learning documents are reference notes only and must not define a separate roadmap.
 
+**Content repository:** https://github.com/Ziaeemehr/zabankhan-learn — planned home for learning content drafts, audio clips and their `manifest.json` (see §2.1 and §9.2). The app downloads only from a pinned, verified manifest there; it never calls the XTTS server.
+
 ### Current progress (2026-11-27)
 
 - **Foundation — underway:** Learn entry point and resource browser exist; shared reader, dictionary, TTS and vocabulary review flows are reused. The product scope and three learning paths are defined here. Content delivery, rights and progress-sync decisions remain open.
@@ -51,6 +53,23 @@ All paths share a concept catalog, content bank, exercise engine and learner pro
 - **Structured course / Parcours guidé:** CEFR-aligned A1–B2 supplemental progression (extensible to C1/C2) inspired by communicative textbooks (Édito, Alter Ego+, Tendances), not a reproduction or claim of full CEFR coverage. Select level, browse units, skip familiar material, revisit concepts. Each unit combines communicative objectives, grammar, vocabulary, pronunciation, reading, listening, oral and written production, culture and a bilan.
 - **Exam preparation / Préparation aux examens:** independent profiles for TCF IRN, TCF Tout Public, TCF Canada/Québec, DELF A1–B2, DALF C1–C2 deferred beyond current scope, TEF variants later. Build on the existing `exams.json` profiles and TCF prompt bank. Choose target and optional date, practice by skill, learn strategies, take timed mock sections and review errors. Verify current official format, duration, scoring and skill requirements for each variant before publication, and store the checked date (as `exams.json` already does). TCF/TEF results are attestations of level, not diplomas. Keep practice mode distinct from exam mode (no dictionary, hints or pause where official rules disallow them). Scores are unofficial; do not claim calibrated CEFR or official equivalence. Speaking/writing use prompts, rubrics, model answers and self-assessment; no automatic proficiency claims.
 - **Personalized learning / Entraînement ciblé:** choose concepts from a textbook or class, grammar, vocabulary, listening, reading, pronunciation, workplace or daily life. Search by topic, level and concept; build a daily plan from selected concepts, due reviews and errors. Optional textbook mappings by edition/unit are bibliographic pointers only, not copied content.
+
+### 2.1 Exam path (مسیر آزمون) — content plan
+
+Status: content work starts now (2026-11-29), in parallel with the structured course. Runtime wiring (index, unit routing, exam UI) comes after the first reviewed pilot.
+
+- **Scope order:** (1) TCF IRN and DELF A1 skill drills, because they match the A1 course; (2) DELF/TCF A2; (3) B1–B2 variants only after the A2 gate. TCF Canada/Québec, TEF and DALF are deferred.
+- **Source of practice prompts:** `composeApp/src/commonMain/composeResources/files/fr/exams/tcf-questions.json` (EE1–3, EO2–3, with Persian translations). Owner declared on 2026-11-29 that this bank has no licence blocker for use in lessons. Record this declaration here and in the source inventory (§10.1) as `owner_declared`, with date. Re-check before any public pack release.
+- **Textbook references:** Édito, Grammaire progressive, Taxi!, Grammaire en dialogues are used only to map coverage (concept → level). No text, dialogue or exercise is copied from them. Every mapping is recorded in the inventory.
+- **Exam format:** taken from `composeApp/src/commonMain/composeResources/files/fr/exams/exams.json` (checked 2026-10-11). Re-verify against the official France Éducation international page before publication.
+- **Lesson types (same JSON lesson schema as the structured course, path `fr.exam.*`):**
+  - A. *Format and strategy:* how the test works, timing, answering habits. Persian explanation; no bank item.
+  - B. *Skill drill* per section (CO, CE, EE, EO): original short texts or dialogues, 2–3 questions each, using the lesson question format.
+  - C. *Timed practice set:* original items, with review after submission. No claim of official simulation.
+  - D. *Production (EE/EO):* a bank prompt, a model-answer outline and a self-assessment rubric. No automatic score or proficiency claim.
+- **Listening (CO) is out of scope for the exam path for now.** Official exam audio is not shipped and synthetic audio is not used as exam audio (§10.2). Exam path covers reading (CE), writing (EE) and speaking (EO) only. Existing CO drafts stay as drafts and are not bundled.
+- **Answer keys:** exam answer keys and scored official answers are never added as lessons.
+- **Gates:** §10.3 three reviews (different model family from the author where practical), §10.4 states, and `tools/learning/validate_dialogues.py` (extended for `fr.exam.*` before any bundle change).
 
 ## 3. Curriculum
 Use CEFR Companion Volume descriptors as outcomes; use multiple textbooks as inspiration for progression, not as content sources. Consult Grammaire progressive, Vocabulaire progressif, Phonétique progressive and Grammaire en dialogues for coverage planning. Produce original texts and exercises. Maintain a matrix of level, communicative outcome, concept, prerequisite, skill and assessment. CEFR does not mandate a universal grammar syllabus. Map new concepts to existing grammar note IDs so a lesson can open the matching note instead of duplicating it.

@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Synthesize per-turn French audio for learning drills with the local XTTS server.
+
+Reads a lesson draft JSON (same shape as composeResources/files/learning units or
+tools/learning/drafts/exam/*.json), synthesizes every turn with a voice chosen per
+speaker, and writes one MP3 per turn plus a manifest.json (sha256, bytes, duration).
+
+Usage:
+  python3 tools/learning/synth_audio.py DRAFT.json OUT_DIR [--url http://127.0.0.1:8020]
+
+Requires the XTTS server to be running (`xtts-on`). Output is maintainer-side only;
+the app never calls the server.
+"""
+import argparse
+import base64
+import hashlib
+import json
+import pathlib
+import urllib.request
+
+VOICES = ["Ana Florence", "Damien Black", "Sofia Hellen", "Viktor Eka"]
+
+
+def post(url: str, payload: dict) -> dict:
+    req = urllib.request.Request(
+        url + "/synthesize",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=600) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("draft")
+    ap.add_argument("out_dir")
+    ap.add_argument("--url", default="http://127.0.0.1:8020")
+    args = ap.parse_args()
+
+    draft = json.loads(pathlib.Path(args.draft).read_text(encoding="utf-8"))
+    out = pathlib.Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    voice_of: dict[str, str] = {}
+    manifest = []
+
+    for lesson in draft.get("lessons", []):
+        for turn in lesson.get("turns", []):
+            speaker = turn["speaker"]
+            if speaker not in voice_of:
+                voice_of[speaker] = VOICES[len(voice_of) % len(VOICES)]
+            res = post(args.url, {"text": turn["french"], "speaker": voice_of[speaker], "rate_percent": 0, "language": "fr"})
+            data = base64.b64decode(res["audio_b64"])
+            name = f'{lesson["id"]}.{turn["id"]}.mp3'
+            (out / name).write_bytes(data)
+            manifest.append({
+                "lesson": lesson["id"],
+                "turn": turn["id"],
+                "speaker": speaker,
+                "voice": voice_of[speaker],
+                "file": name,
+                "bytes": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "durationMs": round(res["sentences"][-1]["offset_ms"] + res["sentences"][-1]["duration_ms"]) if res.get("sentences") else 0,
+            })
+            print(name, len(data), "bytes")
+
+    (out / "manifest.json").write_text(json.dumps({"draft": draft.get("id"), "clips": manifest}, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("done:", len(manifest), "clips ->", out)
+
+
+if __name__ == "__main__":
+    main()
