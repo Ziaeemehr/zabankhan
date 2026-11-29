@@ -1,7 +1,5 @@
 package com.ziaee.zabankhan.learning
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -38,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.data.TextDocument
 import com.ziaee.zabankhan.resources.*
@@ -49,7 +46,6 @@ import com.ziaee.zabankhan.ui.EditorialTopAppBar
 import com.ziaee.zabankhan.ui.contentStyle
 import com.ziaee.zabankhan.ui.reader.formatReaderNumber
 import kotlinx.coroutines.CancellationException
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
@@ -152,12 +148,10 @@ internal fun DialoguePreviewScreen(
                         val unitProgress = groupProgress(unitLessons.map(::stateOf))
                         EditorialCard(onClick = { selectedUnitId = unit.id }) {
                             Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                lessonCover(unit.cover)?.let { cover ->
-                                    Image(
-                                        painter = painterResource(cover),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(width = 108.dp, height = 64.dp).clip(MaterialTheme.shapes.medium),
-                                        contentScale = ContentScale.Crop,
+                                if (unit.cover != null) {
+                                    LessonCoverImage(
+                                        unit.cover,
+                                        Modifier.size(width = 108.dp, height = 64.dp).clip(MaterialTheme.shapes.medium),
                                     )
                                 }
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -197,14 +191,9 @@ internal fun DialoguePreviewScreen(
                                 color = MaterialTheme.colorScheme.primary,
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                val cover = lessonCover(lesson.cover)
                                 val coverModifier = Modifier.size(width = 108.dp, height = 64.dp).clip(MaterialTheme.shapes.medium)
-                                if (cover != null) {
-                                    Image(painterResource(cover), null, coverModifier, contentScale = ContentScale.Crop)
-                                } else {
-                                    Box(coverModifier.background(MaterialTheme.colorScheme.surfaceVariant), Alignment.Center) {
-                                        Text(formatReaderNumber(index + 1), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
+                                LessonCoverImage(lesson.cover, coverModifier) {
+                                    Text(formatReaderNumber(index + 1), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -246,14 +235,4 @@ internal fun DialoguePreviewScreen(
             }
         }
     }
-}
-
-private fun lessonCover(key: String?) = when (key) {
-    "meeting" -> Res.drawable.lesson_meeting
-    "cafe" -> Res.drawable.lesson_cafe
-    "directions" -> Res.drawable.lesson_directions
-    "market" -> Res.drawable.lesson_market
-    "train_station" -> Res.drawable.lesson_train_station
-    "family" -> Res.drawable.lesson_family
-    else -> null
 }

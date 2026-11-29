@@ -3,10 +3,13 @@ package com.ziaee.zabankhan.learning
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -30,6 +33,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -43,6 +48,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
@@ -80,6 +86,9 @@ internal fun LearnScreen(
             throw cancelled
         } catch (_: Exception) {
             null
+        }
+        if (refreshLearningPacks()) {
+            value = try { loadDialogueBundle() } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { value }
         }
     }
     val documentsByKey = documents.associateBy { it.externalKey }
@@ -257,56 +266,86 @@ fun LearningResourceScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (category == null && !searching) item {
-                OutlinedButton(importPdf, Modifier.fillMaxWidth()) {
-                    Text(stringResource(Res.string.pdf_import))
-                }
-                OutlinedButton({ showLink = true; downloadError = false }, Modifier.fillMaxWidth()) {
-                    Text(stringResource(Res.string.learn_import_pdf_link))
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Button(importPdf, Modifier.fillMaxWidth().height(48.dp)) {
+                        Text(stringResource(Res.string.pdf_import))
+                    }
+                    OutlinedButton({ showLink = true; downloadError = false }, Modifier.fillMaxWidth().height(48.dp)) {
+                        Text(stringResource(Res.string.learn_import_pdf_link))
+                    }
                 }
             }
             when {
-                result == null -> item { CircularProgressIndicator() }
-                result?.isFailure == true -> item { Text(stringResource(Res.string.learn_catalog_error)) }
-                available.isEmpty() -> item { Text(stringResource(Res.string.learn_catalog_empty)) }
+                result == null -> item {
+                    EditorialCard {
+                        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            CircularProgressIndicator()
+                            Text(stringResource(Res.string.learn_catalog_loading), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+                result?.isFailure == true -> item { ResourceMessage(stringResource(Res.string.learn_catalog_error)) }
+                available.isEmpty() -> item { ResourceMessage(stringResource(Res.string.learn_catalog_empty)) }
                 else -> {
                     item {
-                        EditorialSearchEntry(query, { query = it }, Modifier.fillMaxWidth())
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            val allLabel = stringResource(Res.string.learn_filter_all)
-                            FilterDropdown(
-                                stringResource(Res.string.learn_filter_level),
-                                listOf<Pair<String?, String>>(null to allLabel) + available.flatMap { it.levels }.distinct().sorted().map { it to it },
-                                selectedLevel,
-                            ) { selectedLevel = it }
-                            if (available.any { it.source == ResourceSource.CHANNEL }) FilterDropdown(
-                                stringResource(Res.string.learn_filter_source),
-                                listOf(
-                                    null to allLabel,
-                                    ResourceSource.CURATED.name to stringResource(Res.string.learn_source_curated),
-                                    ResourceSource.CHANNEL.name to stringResource(Res.string.learn_source_channel),
-                                ),
-                                sourceName,
-                            ) { sourceName = it }
-                        }
-                        if (source != ResourceSource.CURATED && available.any { it.source == ResourceSource.CHANNEL }) {
-                            Text(stringResource(Res.string.learn_telegram_hint), style = MaterialTheme.typography.labelMedium)
+                        EditorialCard {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                EditorialSearchEntry(query, { query = it })
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    val allLabel = stringResource(Res.string.learn_filter_all)
+                                    FilterDropdown(
+                                        stringResource(Res.string.learn_filter_level),
+                                        listOf<Pair<String?, String>>(null to allLabel) + available.flatMap { it.levels }.distinct().sorted().map { it to it },
+                                        selectedLevel,
+                                        Modifier.weight(1f).widthIn(min = 140.dp),
+                                    ) { selectedLevel = it }
+                                    if (available.any { it.source == ResourceSource.CHANNEL }) FilterDropdown(
+                                        stringResource(Res.string.learn_filter_source),
+                                        listOf(
+                                            null to allLabel,
+                                            ResourceSource.CURATED.name to stringResource(Res.string.learn_source_curated),
+                                            ResourceSource.CHANNEL.name to stringResource(Res.string.learn_source_channel),
+                                        ),
+                                        sourceName,
+                                        Modifier.weight(1f).widthIn(min = 140.dp),
+                                    ) { sourceName = it }
+                                }
+                                if (source != ResourceSource.CURATED && available.any { it.source == ResourceSource.CHANNEL }) {
+                                    Text(stringResource(Res.string.learn_telegram_hint), style = MaterialTheme.typography.labelMedium.merge(contentStyle(stringResource(Res.string.learn_telegram_hint))), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
                         }
                     }
                     when {
                         searching -> {
                             item { Text(stringResource(Res.string.learn_results_count, formatReaderNumber(filtered.size)), style = MaterialTheme.typography.titleSmall) }
-                            if (filtered.isEmpty()) item { Text(stringResource(Res.string.learn_no_matches)) }
+                            if (filtered.isEmpty()) item { ResourceMessage(stringResource(Res.string.learn_no_matches)) }
                             items(filtered.take(100), key = { it.id }) { ResourceCard(it) { url -> uriHandler.openUri(url) } }
                         }
                         category == null -> {
                             val counts = filtered.groupingBy { it.category }.eachCount()
-                            if (counts.isEmpty()) item { Text(stringResource(Res.string.learn_no_matches)) }
-                            items(resourceCategories.filter { it in counts }, key = { it }) { id ->
-                                EditorialListRow(
-                                    "${stringResource(categoryLabel(id))} · ${formatReaderNumber(counts.getValue(id))}",
-                                    categoryIcon(id),
-                                    { category = id },
-                                )
+                            if (counts.isEmpty()) item { ResourceMessage(stringResource(Res.string.learn_no_matches)) }
+                            else item {
+                                EditorialCard {
+                                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        Text(stringResource(Res.string.learn_resources), style = MaterialTheme.typography.titleMedium)
+                                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            resourceCategories.filter { it in counts }.forEach { id ->
+                                                val label = stringResource(categoryLabel(id))
+                                                AssistChip(
+                                                    onClick = { category = id },
+                                                    label = { Text("$label · ${formatReaderNumber(counts.getValue(id))}", style = MaterialTheme.typography.labelLarge.merge(contentStyle(label))) },
+                                                    leadingIcon = { Icon(categoryIcon(id), contentDescription = null, modifier = Modifier.size(18.dp)) },
+                                                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                         else -> {
@@ -322,7 +361,7 @@ fun LearningResourceScreen(
                                     }
                                 }
                             }
-                            if (shown.isEmpty()) item { Text(stringResource(Res.string.learn_no_matches)) }
+                            if (shown.isEmpty()) item { ResourceMessage(stringResource(Res.string.learn_no_matches)) }
                             val bySeries = shown.groupBy { it.series }
                             if (series != null) {
                                 items(bySeries[series].orEmpty(), key = { it.id }) { ResourceCard(it) { url -> uriHandler.openUri(url) } }
@@ -355,29 +394,44 @@ private fun ResourceCard(item: ResourceItem, open: (String) -> Unit) {
                 item.levels.joinToString(" · ").ifEmpty { null }, item.fileType?.uppercase(),
                 item.sizeBytes?.let(::formatResourceSize), item.date,
             ).joinToString(" · ")
-            if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelMedium)
+            if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelMedium.merge(contentStyle(meta)))
             if (item.draft) Text(stringResource(Res.string.learn_suggested_link), style = MaterialTheme.typography.labelMedium)
             val description = item.descriptions[androidx.compose.ui.text.intl.Locale.current.language]
                 ?: item.descriptions["en"] ?: item.descriptions["fa"]
             if (description != null) Text(description, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(description)))
-            if (url != null) OutlinedButton({ open(url) }) {
+            if (url != null) OutlinedButton({ open(url) }, Modifier.defaultMinSize(minHeight = 48.dp)) {
                 Text(stringResource(if (url.startsWith("https://t.me/")) Res.string.learn_open_in_telegram else Res.string.learn_official_source))
             }
         }
     }
 }
 
+@Composable
+private fun ResourceMessage(message: String) {
+    EditorialCard(containerColor = MaterialTheme.colorScheme.surfaceVariant) {
+        Text(message, Modifier.fillMaxWidth().padding(20.dp), style = MaterialTheme.typography.bodyMedium.merge(contentStyle(message)), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FilterDropdown(label: String, options: List<Pair<String?, String>>, selected: String?, onSelect: (String?) -> Unit) {
+private fun FilterDropdown(
+    label: String,
+    options: List<Pair<String?, String>>,
+    selected: String?,
+    modifier: Modifier = Modifier,
+    onSelect: (String?) -> Unit,
+) {
     var expanded by remember { mutableStateOf(false) }
-    ExposedDropdownMenuBox(expanded, { expanded = it }, Modifier.widthIn(max = 220.dp)) {
+    val selectedLabel = options.firstOrNull { it.first == selected }?.second.orEmpty()
+    ExposedDropdownMenuBox(expanded, { expanded = it }, modifier) {
         OutlinedTextField(
-            value = options.firstOrNull { it.first == selected }?.second.orEmpty(),
+            value = selectedLabel,
             onValueChange = {}, readOnly = true, singleLine = true,
-            label = { Text(label) },
+            label = { Text(label, style = MaterialTheme.typography.bodySmall.merge(contentStyle(label))) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-            modifier = Modifier.menuAnchor(),
+            modifier = Modifier.menuAnchor().fillMaxWidth().height(56.dp),
+            textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(selectedLabel)),
         )
         ExposedDropdownMenu(expanded, { expanded = false }) {
             options.forEach { (value, text) -> DropdownMenuItem(text = { Text(text) }, onClick = { onSelect(value); expanded = false }) }
