@@ -146,7 +146,7 @@ private fun NavHostController.navigateToTab(route: String) {
             val route = entry?.destination?.route
             val lessonDownloads = rememberLessonDownloads(
                 prefs.learningLang.orEmpty(),
-                route == "learn" || route == "learn/dialogues" || route == "learn/downloads",
+                route == "learn" || route?.startsWith("learn/dialogues") == true || route == "learn/downloads",
             )
             var reviewingCards by remember { mutableStateOf(false) }
             var reviewEntryIds by remember { mutableStateOf<Set<Long>?>(null) }
@@ -268,11 +268,13 @@ private fun NavHostController.navigateToTab(route: String) {
                             openExams = if (LanguageDataPacks.available(language)) ({ nav.navigate("exams") }) else null,
                             openResources = { nav.navigate("learn/resources") },
                             openDownloads = { nav.navigate("learn/downloads") },
+                            openLevel = { nav.navigate("learn/dialogues?level=$it") },
+                            downloads = lessonDownloads,
                             openReview = { nav.navigate("review") },
                             downloadsRevision = lessonDownloads.revision,
                         )
                     }
-                    composable("learn/dialogues") {
+                    composable("learn/dialogues?level={level}", arguments = listOf(navArgument("level") { type = NavType.StringType; defaultValue = "" })) { navEntry ->
                         val language = prefs.learningLang.orEmpty()
                         val documents by remember(language) { container.texts.observeAll(language) }.collectAsState(emptyList())
                         val bestCorrect by container.settings.lessonAnswers.best.collectAsState(emptyMap())
@@ -289,6 +291,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             bestRecap = bestRecap,
                             openRecap = { unit -> nav.navigate("learn/recap/${unit.level}/${unit.id}") },
                             openLesson = openDialogueLesson,
+                            initialLevel = navEntry.arguments?.read { getString("level") },
                         )
                     }
                     composable("learn/questions/{level}/{id}") { entry ->
@@ -314,7 +317,7 @@ private fun NavHostController.navigateToTab(route: String) {
                         )
                     }
                     composable("learn/downloads") {
-                        LessonDownloadsScreen(prefs.learningLang.orEmpty(), lessonDownloads, back = { nav.popBackStack() })
+                        LessonDownloadsScreen(prefs.learningLang.orEmpty(), lessonDownloads, back = { nav.popBackStack() }, openLevel = { nav.navigate("learn/dialogues?level=$it") })
                     }
                     composable("learn/resources?level={level}", arguments = listOf(navArgument("level") { type = NavType.StringType; defaultValue = "" })) { entry ->
                         val language = requireNotNull(prefs.learningLang)

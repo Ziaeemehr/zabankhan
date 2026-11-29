@@ -115,4 +115,16 @@
     <string name="learn_audio_play">پخش گفت‌وگو</string>
     <string name="learn_audio_stop">توقف</string>
     <string name="learn_audio_play_error">گفت‌وگو پخش نشد.</string>
+    <string name="learn_level_open">باز کردن</string>
+    <string name="learn_level_downloaded_at">%1$s · دانلود شده</string>
+    <string name="learn_your_levels">سطح‌های شما</string>
+    <string name="learn_level_row_completed">%1$s از %2$s کامل شده</string>
+    <string name="learn_level_not_downloaded">هنوز دانلود نشده</string>
+    <string name="learn_keep_learning">ادامهٔ یادگیری</string>
+    <string name="learn_keep_open">باز کردن %1$s</string>
+    <string name="learn_keep_why_video">ویدیوهای کوتاه برای تمرین شنیدن در سطح شما.</string>
+    <string name="learn_keep_why_telegram">یک پست با فایل PDF برای خواندن در سطح شما.</string>
+    <string name="learn_keep_why_website">سایتی با تمرین‌هایی در سطح شما.</string>
+    <string name="learn_keep_why_reading">متنی برای خواندن در سطح شما.</string>
+    <string name="learn_keep_why_podcast">صوتی برای تمرین شنیدن.</string>
 </resources>

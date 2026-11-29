@@ -115,4 +115,16 @@
     <string name="learn_audio_play">Play dialogue</string>
     <string name="learn_audio_stop">Stop</string>
     <string name="learn_audio_play_error">Could not play the dialogue.</string>
+    <string name="learn_level_open">Open</string>
+    <string name="learn_level_downloaded_at">%1$s · Downloaded</string>
+    <string name="learn_your_levels">Your levels</string>
+    <string name="learn_level_row_completed">%1$s of %2$s completed</string>
+    <string name="learn_level_not_downloaded">Not downloaded yet</string>
+    <string name="learn_keep_learning">Keep learning</string>
+    <string name="learn_keep_open">Open %1$s</string>
+    <string name="learn_keep_why_video">Short videos to practise listening at your level.</string>
+    <string name="learn_keep_why_telegram">A post with a PDF to read at your level.</string>
+    <string name="learn_keep_why_website">A site with exercises at your level.</string>
+    <string name="learn_keep_why_reading">A text to read at your level.</string>
+    <string name="learn_keep_why_podcast">Audio to practise listening.</string>
 </resources>

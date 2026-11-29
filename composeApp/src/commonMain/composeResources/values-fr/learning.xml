@@ -114,4 +114,16 @@
     <string name="learn_audio_play">Écouter le dialogue</string>
     <string name="learn_audio_stop">Arrêter</string>
     <string name="learn_audio_play_error">Impossible de lire le dialogue.</string>
+    <string name="learn_level_open">Ouvrir</string>
+    <string name="learn_level_downloaded_at">%1$s · Téléchargé</string>
+    <string name="learn_your_levels">Vos niveaux</string>
+    <string name="learn_level_row_completed">%1$s sur %2$s terminées</string>
+    <string name="learn_level_not_downloaded">Pas encore téléchargé</string>
+    <string name="learn_keep_learning">Pour continuer</string>
+    <string name="learn_keep_open">Ouvrir %1$s</string>
+    <string name="learn_keep_why_video">Des vidéos courtes pour s\'entraîner à écouter à votre niveau.</string>
+    <string name="learn_keep_why_telegram">Un message avec un PDF à lire à votre niveau.</string>
+    <string name="learn_keep_why_website">Un site d\'exercices à votre niveau.</string>
+    <string name="learn_keep_why_reading">Un texte à lire à votre niveau.</string>
+    <string name="learn_keep_why_podcast">Un audio pour s\'entraîner à écouter.</string>
 </resources>

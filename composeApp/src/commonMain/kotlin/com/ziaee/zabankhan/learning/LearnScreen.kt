@@ -3,6 +3,7 @@ package com.ziaee.zabankhan.learning
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,6 +37,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -66,6 +68,7 @@ import com.ziaee.zabankhan.ui.contentStyle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -81,6 +84,8 @@ internal fun LearnScreen(
     openDownloads: () -> Unit,
     openReview: () -> Unit,
     downloadsRevision: Int,
+    openLevel: (String) -> Unit,
+    downloads: LessonDownloadsState,
 ) {
     val bundle by produceState<DialoguePreviewBundle?>(null, language, downloadsRevision) {
         value = try {
@@ -98,11 +103,17 @@ internal fun LearnScreen(
         val correct = bestCorrect[lesson.id] ?: 0
         return LessonState(lessonScore(reading, correct, lesson.questions.size), lessonComplete(reading, correct, lesson.questions.size))
     }
-    val levelProgress = bundle?.let { loaded ->
-        val levels = loaded.forLanguage(language).map { it.level }.distinct().sortedBy { learningLevels.indexOf(it) }
-        val all = levels.map { it to loaded.levelProgress(language, it, ::stateOf) }
-        all.firstOrNull { it.second.lessons.completed < it.second.lessons.total } ?: all.lastOrNull()
-    }
+    val progressByLevel = bundle?.let { loaded ->
+        loaded.forLanguage(language).map { it.level }.distinct()
+            .associateWith { loaded.levelProgress(language, it, ::stateOf) }
+    }.orEmpty()
+    val levelProgress = progressByLevel.entries
+        .sortedBy { learningLevels.indexOf(it.key) }
+        .let { all -> all.firstOrNull { it.value.lessons.completed < it.value.lessons.total } ?: all.lastOrNull() }
+        ?.let { it.key to it.value }
+    val catalog = downloads.catalogResult?.getOrNull()
+    val catalogLevels = learningLevels.filter { catalog?.newestFor(language, it) != null }
+    val levelRows = learnLevelRows(progressByLevel.keys, catalogLevels)
     val nextLesson = levelProgress?.let { (level, _) ->
         bundle?.let { resumeLesson(it.orderedLessons(language, level), ::readingOf, ::stateOf) }
     }
@@ -112,20 +123,12 @@ internal fun LearnScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            levelProgress?.let { (level, progress) ->
-                item {
-                    EditorialCard(onClick = openGeneral) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(Res.string.learn_select_level, level), style = MaterialTheme.typography.titleMedium)
-                            EditorialProgressIndicator(
-                                progress.lessons.fraction,
-                                stringResource(Res.string.learn_lessons_completed, formatReaderNumber(progress.lessons.completed), formatReaderNumber(progress.lessons.total)),
-                            )
-                            Text(
-                                stringResource(Res.string.learn_units_completed, formatReaderNumber(progress.units.completed), formatReaderNumber(progress.units.total)),
-                                style = MaterialTheme.typography.labelMedium,
-                            )
-                        }
+            if (levelRows.isNotEmpty()) item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(Res.string.learn_your_levels), style = MaterialTheme.typography.titleMedium)
+                    levelRows.forEach { (level, hasLessons) ->
+                        val progress = progressByLevel[level]
+                        LevelRow(level, progress, if (hasLessons) ({ openLevel(level) }) else openDownloads)
                     }
                 }
             }
@@ -170,6 +173,41 @@ internal fun LearnScreen(
                 EditorialListRow(stringResource(Res.string.learn_downloads_title), Icons.Default.CloudDownload, openDownloads)
                 HorizontalDivider()
                 EditorialListRow(stringResource(Res.string.learn_vocab_review), Icons.Default.Style, openReview)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LevelRow(level: String, progress: LevelProgress?, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    EditorialCard(onClick = onClick) {
+        Row(
+            Modifier.fillMaxWidth().padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(shape = MaterialTheme.shapes.medium, color = colors.primaryContainer, contentColor = colors.onPrimaryContainer) {
+                Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                    Text(level, style = MaterialTheme.typography.titleMedium.merge(contentStyle(level)), maxLines = 1)
+                }
+            }
+            if (progress == null) {
+                Text(
+                    stringResource(Res.string.learn_level_not_downloaded), Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant,
+                )
+                Icon(Icons.Default.CloudDownload, stringResource(Res.string.learn_level_download), Modifier.size(20.dp), tint = colors.primary)
+            } else {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    val summary = pluralStringResource(Res.plurals.learn_downloads_lessons, progress.lessons.total, formatReaderNumber(progress.lessons.total)) +
+                        " · " + pluralStringResource(Res.plurals.learn_downloads_units, progress.units.total, formatReaderNumber(progress.units.total))
+                    Text(summary, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(summary)))
+                    EditorialProgressIndicator(
+                        progress.lessons.fraction,
+                        stringResource(Res.string.learn_level_row_completed, formatReaderNumber(progress.lessons.completed), formatReaderNumber(progress.lessons.total)),
+                    )
+                }
             }
         }
     }

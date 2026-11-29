@@ -14,6 +14,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -28,6 +34,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -46,7 +53,10 @@ import com.ziaee.zabankhan.ui.reader.formatReaderNumber
 import com.ziaee.zabankhan.ui.reader.lessonHeadingGap
 import com.ziaee.zabankhan.ui.reader.lessonHeadingStyle
 import com.ziaee.zabankhan.ui.reader.lessonIconSize
+import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.ui.theme.appFontFamily
+import com.ziaee.zabankhan.watch.VideoCatalog
+import org.jetbrains.compose.resources.StringResource
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.stringResource
 
@@ -75,6 +85,7 @@ internal fun LessonEndPanel(
             val noteIds = lesson.linkedGrammarNotes
             if (noteIds.isNotEmpty()) RelatedGrammarCard(lesson.targetLanguage, noteIds, openGrammarNote)
         }
+        KeepLearningCard(lesson)
     }
 }
 
@@ -153,6 +164,103 @@ private fun RelatedGrammarCard(language: String, noteIds: List<String>, openNote
             }
         }
     }
+}
+
+@Composable
+private fun KeepLearningCard(lesson: DialoguePreviewLesson) {
+    val items by key(lesson.id) {
+        produceState(emptyList<KeepCandidate>()) {
+            value = try {
+                suspend fun read(path: String) = Res.readBytes("files/learning/$path").decodeToString()
+                val curated = (LocalLearningResources.fromJson(read("resources.json")).entries(lesson.targetLanguage) +
+                    LocalLearningResources.fromJson(read("suggested-links.json")).entries(lesson.targetLanguage)).map { it.toItem() }
+                val channel = if (lesson.targetLanguage == "fr") parseChannelCatalog(read("channel-sorbonne.json")) else emptyList()
+                val videos = Languages.byCode(lesson.targetLanguage)?.let { VideoCatalog.channels(it) }.orEmpty()
+                keepLearning(lesson, (curated + channel).mapNotNull { it.toKeepCandidate() } + videos.map { it.toKeepCandidate() })
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                emptyList()
+            }
+        }
+    }
+    if (items.isEmpty()) return
+
+    val colors = MaterialTheme.colorScheme
+    val uriHandler = LocalUriHandler.current
+    EditorialCard(Modifier.padding(top = 8.dp)) {
+        Row(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(lessonHeadingGap),
+        ) {
+            Box(
+                Modifier.size(lessonIconSize).background(colors.primary.copy(alpha = 0.12f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Default.PlayCircle, null, Modifier.size(18.dp), tint = colors.primary)
+            }
+            Text(
+                stringResource(Res.string.learn_keep_learning),
+                Modifier.semantics { heading() },
+                style = lessonHeadingStyle(1f),
+            )
+        }
+        items.forEach { item ->
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = colors.outlineVariant)
+            val why = item.whyFa ?: stringResource(keepWhyDefault(item.kind))
+            val open = stringResource(Res.string.learn_keep_open, item.title)
+            Row(
+                Modifier.fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clickable(role = Role.Button) { runCatching { uriHandler.openUri(item.url) } }
+                    .semantics { contentDescription = "$open. $why" }
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(keepIcon(item.kind), null, Modifier.size(22.dp).clearAndSetSemantics {}, tint = colors.primary)
+                Column(
+                    Modifier.weight(1f).clearAndSetSemantics {},
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        item.title,
+                        Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Start,
+                        style = MaterialTheme.typography.titleSmall.copy(textDirection = TextDirection.Ltr),
+                    )
+                    Text(
+                        isolateLtrRuns(why),
+                        Modifier.fillMaxWidth(),
+                        color = colors.onSurfaceVariant,
+                        textAlign = TextAlign.Start,
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontFamily = appFontFamily(),
+                            textDirection = TextDirection.Rtl,
+                        ),
+                    )
+                }
+                Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+private fun keepIcon(kind: KeepKind) = when (kind) {
+    KeepKind.VIDEO -> Icons.Default.PlayCircle
+    KeepKind.TELEGRAM -> Icons.AutoMirrored.Filled.Send
+    KeepKind.WEBSITE -> Icons.Default.Language
+    KeepKind.READING -> Icons.Default.MenuBook
+    KeepKind.PODCAST -> Icons.Default.Headphones
+}
+
+private fun keepWhyDefault(kind: KeepKind): StringResource = when (kind) {
+    KeepKind.VIDEO -> Res.string.learn_keep_why_video
+    KeepKind.TELEGRAM -> Res.string.learn_keep_why_telegram
+    KeepKind.WEBSITE -> Res.string.learn_keep_why_website
+    KeepKind.READING -> Res.string.learn_keep_why_reading
+    KeepKind.PODCAST -> Res.string.learn_keep_why_podcast
 }
 
 /** Number of [lesson] words already present in the saved vocabulary [saved] (lower-cased words). */

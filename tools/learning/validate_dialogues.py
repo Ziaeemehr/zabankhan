@@ -123,7 +123,7 @@ def validate_grammar(lesson, where, known_notes):
 
 
 def validate_lesson(lesson, where, drawables=None, files_root=None):
-    optional = {"level", "cover", "grammarNoteId", "grammarNoteIds", "grammarTips", "usageNoteI18n"}
+    optional = {"level", "cover", "grammarNoteId", "grammarNoteIds", "grammarTips", "usageNoteI18n", "resourceTags"}
     exact_keys(lesson, LESSON_KEYS, where, optional=optional)
     require(lesson.get("level", "A1") in LEVELS, f"{where}: invalid level")
     require(nonblank(lesson["unitId"]) and isinstance(lesson["order"], int) and lesson["order"] > 0, f"{where}: unitId/order")

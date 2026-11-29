@@ -110,3 +110,13 @@ class LessonAnswerPrefs(private val store: DataStore<Preferences>, keyName: Stri
     private fun read(prefs: Preferences): Map<String, Int> =
         runCatching { Json.decodeFromString(serializer, prefs[key] ?: "{}") }.getOrDefault(emptyMap())
 }
+
+/** Levels shown on Learn home in A1..C2 order: those with lessons (true) plus catalog-only ones to download (false). */
+internal fun learnLevelRows(withLessons: Collection<String>, inCatalog: Collection<String>): List<Pair<String, Boolean>> =
+    learningLevels.mapNotNull { level ->
+        when {
+            level in withLessons -> level to true
+            level in inCatalog -> level to false
+            else -> null
+        }
+    }

@@ -68,8 +68,9 @@ internal fun DialoguePreviewScreen(
     bestRecap: Map<String, Int>,
     openRecap: (DialoguePreviewUnit) -> Unit,
     openLesson: (DialoguePreviewLesson) -> Unit,
+    initialLevel: String? = null,
 ) {
-    var level by rememberSaveable(language) { mutableStateOf(learningLevels.first()) }
+    var level by rememberSaveable(language, initialLevel) { mutableStateOf(initialLevel?.takeIf { it in learningLevels } ?: learningLevels.first()) }
     val catalog = downloads.catalogResult?.getOrNull()
     val catalogEntry = catalog?.newestFor(language, level)
     val working = downloads.workingPack == (language to level)

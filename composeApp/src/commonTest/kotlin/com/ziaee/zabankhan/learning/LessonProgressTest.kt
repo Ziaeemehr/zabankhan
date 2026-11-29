@@ -38,3 +38,14 @@ class MergeBestTest {
         assertEquals(emptyMap(), mergeBest(emptyMap(), emptyMap()))
     }
 }
+
+class LearnLevelRowsTest {
+    @kotlin.test.Test
+    fun ordersLevelsAndMarksCatalogOnly() {
+        kotlin.test.assertEquals(
+            listOf("A1" to true, "A2" to false, "B1" to true),
+            learnLevelRows(setOf("B1", "A1"), setOf("B1", "A2", "C2").minus("C2")),
+        )
+        kotlin.test.assertEquals(emptyList(), learnLevelRows(emptySet(), emptySet()))
+    }
+}

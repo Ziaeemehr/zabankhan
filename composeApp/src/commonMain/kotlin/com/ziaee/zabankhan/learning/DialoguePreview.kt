@@ -157,6 +157,8 @@ internal data class DialoguePreviewLesson(
     val grammarNoteIds: List<String> = emptyList(),
     val grammarTips: List<GrammarTip> = emptyList(),
     val usageNoteI18n: Map<String, String> = emptyMap(),
+    /** Optional topics (e.g. "restaurant") that steer the end-of-lesson resource suggestions. */
+    val resourceTags: List<String> = emptyList(),
 ) {
     init {
         require(level in learningLevels && order > 0 && unitId.isNotBlank())

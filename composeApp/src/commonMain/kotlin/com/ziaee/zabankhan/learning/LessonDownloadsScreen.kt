@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Layers
@@ -41,6 +42,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
@@ -153,7 +155,7 @@ private inline fun <T> downloadResult(block: () -> T): Result<T> =
     }
 
 @Composable
-internal fun LessonDownloadsScreen(language: String, state: LessonDownloadsState, back: () -> Unit) {
+internal fun LessonDownloadsScreen(language: String, state: LessonDownloadsState, back: () -> Unit, openLevel: (String) -> Unit) {
     val catalog = state.catalogResult
     val installations = state.installations[language]
     val levels = learningLevels.mapNotNull { level ->
@@ -201,7 +203,7 @@ internal fun LessonDownloadsScreen(language: String, state: LessonDownloadsState
                         )
                     }
                     items(levels, key = { it.level }) { entry ->
-                        LevelDownloadRow(entry, state)
+                        LevelDownloadRow(entry, state, openLevel = openLevel)
                     }
                 }
             }
@@ -215,6 +217,7 @@ internal fun LevelDownloadRow(
     entry: LearningPackEntry,
     state: LessonDownloadsState,
     compact: Boolean = false,
+    openLevel: ((String) -> Unit)? = null,
 ) {
     val language = entry.language
     val level = entry.level.uppercase()
@@ -235,7 +238,35 @@ internal fun LevelDownloadRow(
     val download = { state.changeInstallation(language, level, LessonDownloadAction.Download) }
     val actionHeight = with(LocalDensity.current) { 24.sp.toDp() } + 24.dp
 
-    EditorialCard {
+    val overflow: @Composable () -> Unit = {
+        Box {
+            IconButton(onClick = { menuOpen = true }, enabled = enabled) {
+                Icon(Icons.Default.MoreVert, stringResource(Res.string.more_actions))
+            }
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.learn_level_delete)) },
+                    onClick = {
+                        menuOpen = false
+                        confirmDelete = true
+                    },
+                )
+            }
+        }
+    }
+    if (compact && downloaded && !working && error == null) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 44.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val label = stringResource(Res.string.learn_level_downloaded_at, level)
+            Icon(Icons.Default.CheckCircle, null, Modifier.size(16.dp), tint = colors.tertiary)
+            Text(label, Modifier.weight(1f), style = typography.labelMedium.merge(contentStyle(label)),
+                color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            overflow()
+        }
+    } else EditorialCard {
         Column(
             Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
@@ -266,6 +297,10 @@ internal fun LevelDownloadRow(
                             pluralStringResource(Res.plurals.learn_downloads_units, entry.units, formatReaderNumber(entry.units)),
                         )
                         DownloadMeta(Icons.Default.Download, formatResourceSize(entry.bytes + entry.audioBytes))
+                        if (downloaded) DownloadMeta(
+                            Icons.Default.CheckCircle, stringResource(Res.string.learn_level_downloaded),
+                            tint = colors.tertiary,
+                        )
                     }
                 }
             }
@@ -300,38 +335,11 @@ internal fun LevelDownloadRow(
                         ) { Text(stringResource(Res.string.learn_level_retry)) }
                     }
                     downloaded -> {
-                        Surface(
-                            modifier = Modifier.weight(1f, fill = false),
-                            shape = MaterialTheme.shapes.small,
-                            color = colors.tertiaryContainer,
-                            contentColor = colors.onTertiaryContainer,
-                        ) {
-                            Row(
-                                Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(Icons.Default.CheckCircle, null, Modifier.size(16.dp))
-                                Text(
-                                    stringResource(Res.string.learn_level_downloaded), style = typography.labelMedium,
-                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                )
-                            }
+                        if (openLevel != null) FilledTonalButton(onClick = { openLevel(level) }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.padding(end = 6.dp).size(18.dp))
+                            Text(stringResource(Res.string.learn_level_open), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        Box {
-                            IconButton(onClick = { menuOpen = true }, enabled = enabled) {
-                                Icon(Icons.Default.MoreVert, stringResource(Res.string.more_actions))
-                            }
-                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(Res.string.learn_level_delete)) },
-                                    onClick = {
-                                        menuOpen = false
-                                        confirmDelete = true
-                                    },
-                                )
-                            }
-                        }
+                        overflow()
                     }
                     update -> {
                         Text(
@@ -379,9 +387,9 @@ internal fun LevelDownloadRow(
 }
 
 @Composable
-private fun DownloadMeta(icon: ImageVector, text: String) {
+private fun DownloadMeta(icon: ImageVector, text: String, tint: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        val color = MaterialTheme.colorScheme.onSurfaceVariant
+        val color = tint
         Icon(icon, null, Modifier.size(16.dp), tint = color)
         Text(text, style = MaterialTheme.typography.labelMedium.merge(contentStyle(text)), color = color,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
