@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -152,7 +153,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     val lang = requireNotNull(Languages.byCode(text.lang))
     val isDialogue = text.externalKey?.startsWith("learning:dialogue:") == true
     val lessonProgress = if (isDialogue) dialogueReadingPercent(text) else null
-    val parts = remember(text.body) { paragraphs(text.body) }
+    val parts = remember(text.body, text.externalKey) { paragraphs(text.body, text.externalKey) }
     val currentLesson = lesson?.takeIf { it.externalKey == text.externalKey }
     val lessonLines = remember(currentLesson) { currentLesson?.linesByBlock() }
     val turnAudioPaths = remember(currentLesson) {
@@ -162,7 +163,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
         }.orEmpty()
     }
     val speechParts = remember(parts, currentLesson, lessonLines, turnAudioPaths) {
-        val turnIds = currentLesson?.turnIdsByParagraph(parts.map { it.text }).orEmpty()
+        val turnIds = currentLesson?.turnIdsByParagraph(parts).orEmpty()
         parts.mapIndexed { index, part ->
             val line = lessonLines?.get(part.text)
             val audioPath = turnIds[index]?.let(turnAudioPaths::get)
@@ -171,9 +172,14 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                     SpokenParagraph(part.block.plainText, part.offset, part.sourceOffsets)
                 line == null -> SpokenParagraph("", part.offset)
                 else -> {
-                    val start = part.block.plainText.lastIndexOf(line.spokenText)
+                    val speakerEnd = part.block.speakerEnd
+                    val start = speakerEnd?.plus(LESSON_TURN_SEPARATOR.length)
+                        ?: part.block.plainText.lastIndexOf(line.spokenText)
                     if (start < 0) SpokenParagraph(part.block.plainText, part.offset, part.sourceOffsets, audioPath)
-                    else SpokenParagraph(line.spokenText, part.offset, part.sourceOffsets.drop(start), audioPath)
+                    else SpokenParagraph(
+                        part.block.plainText.substring(start), part.offset, part.sourceOffsets.drop(start), audioPath,
+                        playbackStart = part.offset
+                    )
                 }
             }
         }
@@ -269,7 +275,14 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     val lessonTranslations = remember(lessonLines, parts) {
         parts.map { part -> lessonLines?.get(part.text)?.translation?.let { ExampleTranslation(it, ExampleSource.BUNDLED) } }
     }
+    val speakerIndices = mutableMapOf<String, Int>()
+    var lessonSection: LessonSection? = null
     val chunks = parts.mapIndexed { index, part ->
+        val block = part.block
+        if (block.type == BlockType.HEADER && block.headerLevel <= 2) lessonSection = block.lessonHeading
+        val speakerIndex = if (lessonSection == LessonSection.DIALOGUE) block.speakerEnd?.let { end ->
+            speakerIndices.getOrPut(block.plainText.substring(0, end)) { speakerIndices.size }
+        } else null
         val status = when (if (index == currentParagraph && audioStatus != SpeechAudioStatus.IDLE) audioStatus else paragraphAudioStatuses[index] ?: SpeechAudioStatus.IDLE) {
             SpeechAudioStatus.PREPARING -> ChunkStatus.LOADING
             SpeechAudioStatus.ERROR -> ChunkStatus.ERROR
@@ -278,10 +291,13 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
         }
         val translation = lessonTranslations[index] ?: translations[index]?.second
         val translationStatus = if (lessonTranslations[index] != null) ChunkStatus.READY else translations[index]?.first ?: ChunkStatus.PENDING
-        ChunkState(part.block, part.sourceOffsets, status,
-            splitSentences(part.block.plainText, lang).map { range ->
-                SentenceBoundary(part.block.plainText.substring(range), range.first.toDouble(), (range.last + 1 - range.first).toDouble())
-            }, translation?.text, translationStatus, translation, recordedTurn = speechParts[index].audioPath != null)
+        val sentenceStart = if (speakerIndex != null) requireNotNull(block.speakerEnd) + LESSON_TURN_SEPARATOR.length else 0
+        val sentenceText = block.plainText.substring(sentenceStart)
+        ChunkState(block, part.sourceOffsets, status,
+            splitSentences(sentenceText, lang).map { range ->
+                SentenceBoundary(sentenceText.substring(range), (sentenceStart + range.first).toDouble(), (range.last + 1 - range.first).toDouble())
+            }, translation?.text, translationStatus, translation, recordedTurn = speechParts[index].audioPath != null,
+            lessonSection = lessonSection, speakerIndex = speakerIndex)
     }
     val findMatches = remember(parts, findQuery) { parts.flatMapIndexed { index, part ->
         findTextMatches(part.block.plainText, findQuery).map { index to it }
@@ -783,7 +799,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                         val localPosition = if (active) spokenSentence?.first?.let { offset ->
                             chunk.sourceOffsets.indexOfFirst { it >= offset }.coerceAtLeast(0).toLong()
                         } ?: -1L else -1L
-                        ChunkParagraph(chunk, active, localPosition, showTranslations && (!isDialogue || chunk.translation != null), savedVocabStatuses, highlights,
+                        ChunkParagraph(chunk, active, localPosition, (showTranslations || chunk.lessonVocabulary) && (!isDialogue || chunk.translation != null), savedVocabStatuses, highlights,
                             parts[index].offset, palette, fontScale.multiplier,
                             paragraphIndex = index,
                             lessonLayout = isDialogue,
@@ -793,7 +809,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                             onPhraseSelected = { phrase, sentence, range -> select(phrase, sentence, range, false) },
                             clearSelectionSignal = clearSelectionTick, onSelectionActiveChange = { textSelectionActive = it })
                         val next = chunks.getOrNull(index + 1)
-                        Spacer(Modifier.height(when {
+                        Spacer(Modifier.height(chunk.lessonSpacingAfter ?: when {
                             chunk.block.type == BlockType.IMAGE -> 16.dp
                             chunk.block.type == BlockType.LIST_ITEM && next?.block?.type == BlockType.LIST_ITEM -> 6.dp
                             chunk.block.type == BlockType.HEADER -> 32.dp
@@ -871,28 +887,21 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                                     val chunk = chunks.getOrNull(fragment.chunkIndex) ?: return@forEach
                                     val start = fragment.startOffset
                                     val end = fragment.endOffset
-                                    fun shifted(range: IntRange): IntRange? {
-                                        val clippedStart = maxOf(range.first, start)
-                                        val clippedEnd = minOf(range.last + 1, end)
-                                        return if (clippedStart < clippedEnd) {
-                                            (clippedStart - start)..(clippedEnd - start - 1)
-                                        } else null
-                                    }
                                     val pageFindRanges = if (findOpen) {
-                                        findMatches.filter { it.first == fragment.chunkIndex }.map { it.second }.mapNotNull(::shifted)
+                                        findMatches.filter { it.first == fragment.chunkIndex }.map { it.second }
                                     } else emptyList()
-                                    val pageActiveFind = activeFind?.takeIf { findOpen && it.first == fragment.chunkIndex }?.second?.let(::shifted)
+                                    val pageActiveFind = activeFind?.takeIf { findOpen && it.first == fragment.chunkIndex }?.second
                                     ChunkParagraph(
                                         chunk = chunk,
                                         isCurrentChunk = fragment.chunkIndex == currentParagraph,
                                         currentPositionMs = if (fragment.chunkIndex == currentParagraph) spokenSentence?.first?.let { offset ->
                                             chunk.sourceOffsets.indexOfFirst { it >= offset }.coerceAtLeast(0).toLong()
                                         } ?: -1L else -1L,
-                                        showTranslation = showTranslations && fragment.showTranslation && (!isDialogue || chunk.translation != null),
+                                        showTranslation = fragment.showTranslation,
                                         lessonLayout = isDialogue,
                                         savedVocabStatuses = savedVocabStatuses,
                                         highlights = highlights,
-                                        documentStartOffset = chunk.sourceOffsets.getOrElse(start) { parts[fragment.chunkIndex].offset + start },
+                                        documentStartOffset = parts[fragment.chunkIndex].offset,
                                         paragraphIndex = fragment.chunkIndex,
                                         palette = palette,
                                         fontScale = fontScale.multiplier,
@@ -907,7 +916,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                                         textEndOffset = end
                                     )
                                     if (!fragment.atomic && end == chunk.readingDisplayText().length) {
-                                        val spacing = when {
+                                        val spacing = chunk.lessonSpacingAfter ?: when {
                                             chunk.block.type == BlockType.LIST_ITEM &&
                                                 chunks.getOrNull(fragment.chunkIndex + 1)?.block?.type == BlockType.LIST_ITEM -> 6.dp
                                             chunk.block.type == BlockType.HEADER -> ZabankhanDesign.spacing.large
@@ -1040,49 +1049,142 @@ private fun ChunkParagraph(
     // French stays left-to-right under a Persian UI, and Persian blocks in a
     // document lay out right-to-left (alignment and list bullet included).
     val blockDirection = if (isRtlText(chunk.text)) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val sliceEnd = textEndOffset ?: chunk.text.length
+    val lastSlice = sliceEnd >= chunk.text.length
+    @Composable
+    fun ParagraphText(
+        size: TextUnit = (19f * fontScale).sp,
+        height: TextUnit = (31f * fontScale).sp,
+        weight: FontWeight? = null,
+        justify: Boolean = false,
+        start: Int = textStartOffset,
+        end: Int = sliceEnd,
+        style: TextStyle? = null,
+        wrapTextWidth: Boolean = false,
+    ) {
+        SentenceFlowText(
+            chunk = chunk,
+            isCurrentChunk = isCurrentChunk,
+            currentPositionMs = currentPositionMs,
+            fontSize = size,
+            lineHeight = height,
+            fontWeight = weight,
+            color = palette.ink,
+            palette = palette,
+            savedVocabStatuses = savedVocabStatuses,
+            highlights = highlights,
+            documentStartOffset = if (start == 0) documentStartOffset else chunk.sourceOffset(start),
+            findRanges = findRanges,
+            activeFindRange = activeFindRange,
+            onWordLookup = onWordLookup,
+            onPhraseSelected = onPhraseSelected,
+            clearSelectionSignal = clearSelectionSignal,
+            onSelectionActiveChange = onSelectionActiveChange,
+            paragraphIndex = paragraphIndex,
+            justify = justify,
+            textStartOffset = start,
+            textEndOffset = end,
+            style = style,
+            wrapTextWidth = wrapTextWidth
+        )
+    }
+    @Composable
+    fun AudioStatus() {
+        if (chunk.status == ChunkStatus.LOADING) {
+            Spacer(Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = palette.accent)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(Res.string.audio_preparing), fontSize = (12f * fontScale).sp, color = palette.inkFaded)
+            }
+        }
+        if (failed) {
+            // Just a small muted mark instead of an error message; tap to retry.
+            Icon(
+                Icons.Default.VolumeOff,
+                contentDescription = stringResource(Res.string.action_retry),
+                tint = palette.inkFaded.copy(alpha = 0.6f),
+                modifier = Modifier.padding(top = 2.dp).size(16.dp).clickable(onClick = onRetry)
+            )
+        }
+    }
+    val sectionHeading = chunk.block.lessonHeading
+    val turnStart = chunk.turnBodyStart
     CompositionLocalProvider(LocalLayoutDirection provides blockDirection) {
         Column(Modifier.fillMaxWidth()) {
-            when (chunk.block.type) {
-                BlockType.HEADER -> Column {
-                    if (textStartOffset == 0) {
-                        if (lessonLayout && chunk.block.headerLevel == 2) {
-                            HorizontalDivider(Modifier.padding(bottom = 12.dp), color = palette.divider)
-                        }
-                        Spacer(Modifier.height(if (chunk.block.headerLevel == 1) 12.dp else 4.dp))
-                    }
-                    SentenceFlowText(
-                        chunk = chunk,
-                        isCurrentChunk = isCurrentChunk,
-                        currentPositionMs = currentPositionMs,
-                        fontSize = headerFontSize(chunk.block.headerLevel, fontScale),
-                        lineHeight = headerLineHeight(chunk.block.headerLevel, fontScale),
-                        fontWeight = FontWeight.SemiBold,
-                        color = palette.ink,
-                        palette = palette,
-                        savedVocabStatuses = savedVocabStatuses,
-                        highlights = highlights,
-                        documentStartOffset = documentStartOffset,
-                        findRanges = findRanges,
-                        activeFindRange = activeFindRange,
-                        onWordLookup = onWordLookup,
-                        onPhraseSelected = onPhraseSelected,
-                        clearSelectionSignal = clearSelectionSignal,
-                        onSelectionActiveChange = onSelectionActiveChange,
-                        paragraphIndex = paragraphIndex,
-                        justify = false,
-                        textStartOffset = textStartOffset,
-                        textEndOffset = textEndOffset
-                    )
-                    if (chunk.block.headerLevel == 1 &&
-                        (textEndOffset == null || textEndOffset >= chunk.readingDisplayText().length)
+            when {
+                sectionHeading != null -> {
+                    val style = lessonHeadingStyle(fontScale)
+                    if (textStartOffset == 0) Spacer(Modifier.height(lessonHeadingTop))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(lessonHeadingGap),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
+                        if (textStartOffset == 0) {
+                            Box(
+                                Modifier.size(lessonIconSize).background(palette.accent.copy(alpha = 0.12f), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                val icon = when (sectionHeading) {
+                                    LessonSection.OBJECTIVE -> Icons.Default.Flag
+                                    LessonSection.DIALOGUE -> Icons.Default.Forum
+                                    LessonSection.VOCABULARY -> Icons.Default.Translate
+                                    LessonSection.GRAMMAR -> Icons.Default.School
+                                    LessonSection.TAKEAWAY -> Icons.Default.Bookmark
+                                }
+                                Icon(icon, null, Modifier.size(18.dp), tint = palette.accent)
+                            }
+                        } else Spacer(Modifier.width(lessonIconSize))
+                        ParagraphText(style = style)
+                    }
+                    if (lastSlice) HorizontalDivider(Modifier.padding(top = lessonHeadingDividerGap), color = palette.divider)
+                }
+                turnStart != null -> {
+                    val speakerEnd = turnStart - LESSON_TURN_SEPARATOR.length
+                    if (textStartOffset < speakerEnd) {
+                        val style = lessonSpeakerStyle(fontScale)
+                        val colors = HighlightColor.entries
+                        val color = colors[requireNotNull(chunk.speakerIndex) % colors.size]
+                        val tint = highlightSwatch(color, dark = palette.ink.luminance() > 0.5f)
+                        Box(Modifier.background(tint.copy(alpha = 0.55f), RoundedCornerShape(6.dp))
+                            .padding(horizontal = lessonSpeakerPadding)
+                            .padding(top = if (textStartOffset == 0) lessonSpeakerVerticalPadding else 0.dp,
+                                bottom = if (sliceEnd >= speakerEnd) lessonSpeakerVerticalPadding else 0.dp)) {
+                            ParagraphText(end = minOf(sliceEnd, speakerEnd), style = style, wrapTextWidth = true)
+                        }
+                        if (sliceEnd > turnStart) Spacer(Modifier.height(lessonSpeakerGap))
+                    }
+                    if (sliceEnd > turnStart) {
+                        val direction = if (isRtlText(chunk.text.substring(turnStart))) LayoutDirection.Rtl else LayoutDirection.Ltr
+                        CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                            Box(Modifier.fillMaxWidth()) {
+                                ParagraphText(start = maxOf(textStartOffset, turnStart))
+                            }
+                        }
+                    }
+                }
+                chunk.lessonObjective -> Box(
+                    Modifier.fillMaxWidth()
+                        .background(palette.accent.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
+                        .padding(horizontal = lessonCalloutPadding)
+                        .padding(top = if (textStartOffset == 0) lessonCalloutPadding else 0.dp,
+                            bottom = if (lastSlice) lessonCalloutPadding else 0.dp)
+                ) {
+                    ParagraphText()
+                }
+                chunk.lessonVocabulary -> ParagraphText(height = (26f * fontScale).sp, weight = FontWeight.Bold)
+                chunk.block.type == BlockType.HEADER -> {
+                    val level = chunk.block.headerLevel
+                    if (textStartOffset == 0) Spacer(Modifier.height(if (level == 1) 12.dp else 4.dp))
+                    ParagraphText(headerFontSize(level, fontScale), headerLineHeight(level, fontScale), FontWeight.SemiBold)
+                    if (level == 1 && lastSlice) {
                         Box(
                             Modifier.padding(top = 12.dp).width(48.dp).height(2.dp)
                                 .clip(RoundedCornerShape(1.dp)).background(palette.accent)
                         )
                     }
                 }
-                BlockType.LIST_ITEM -> Row {
+                chunk.block.type == BlockType.LIST_ITEM -> Row {
                     Text(
                         if (textStartOffset == 0) "•  " else "   ",
                         fontSize = (19f * fontScale).sp,
@@ -1090,55 +1192,11 @@ private fun ChunkParagraph(
                         color = palette.accent
                     )
                     Box(modifier = Modifier.weight(1f)) {
-                        SentenceFlowText(
-                            chunk = chunk,
-                            isCurrentChunk = isCurrentChunk,
-                            currentPositionMs = currentPositionMs,
-                            fontSize = (19f * fontScale).sp,
-                            lineHeight = (29f * fontScale).sp,
-                            fontWeight = null,
-                            color = palette.ink,
-                            palette = palette,
-                            savedVocabStatuses = savedVocabStatuses,
-                            highlights = highlights,
-                            documentStartOffset = documentStartOffset,
-                            findRanges = findRanges,
-                            activeFindRange = activeFindRange,
-                            onWordLookup = onWordLookup,
-                            onPhraseSelected = onPhraseSelected,
-                            clearSelectionSignal = clearSelectionSignal,
-                            onSelectionActiveChange = onSelectionActiveChange,
-                            paragraphIndex = paragraphIndex,
-                            justify = false,
-                            textStartOffset = textStartOffset,
-                            textEndOffset = textEndOffset
-                        )
+                        ParagraphText(height = (29f * fontScale).sp)
                     }
                 }
-                BlockType.PARAGRAPH -> SentenceFlowText(
-                    chunk = chunk,
-                    isCurrentChunk = isCurrentChunk,
-                    currentPositionMs = currentPositionMs,
-                    fontSize = (19f * fontScale).sp,
-                    lineHeight = (31f * fontScale).sp,
-                    fontWeight = null,
-                    color = palette.ink,
-                    palette = palette,
-                    savedVocabStatuses = savedVocabStatuses,
-                    highlights = highlights,
-                    documentStartOffset = documentStartOffset,
-                    findRanges = findRanges,
-                    activeFindRange = activeFindRange,
-                    onWordLookup = onWordLookup,
-                    onPhraseSelected = onPhraseSelected,
-                    clearSelectionSignal = clearSelectionSignal,
-                    onSelectionActiveChange = onSelectionActiveChange,
-                    paragraphIndex = paragraphIndex,
-                    justify = true,
-                    textStartOffset = textStartOffset,
-                    textEndOffset = textEndOffset
-                )
-                BlockType.TABLE -> TableBlock(
+                chunk.block.type == BlockType.PARAGRAPH -> ParagraphText(justify = true)
+                chunk.block.type == BlockType.TABLE -> TableBlock(
                     chunk = chunk,
                     fontScale = fontScale,
                     palette = palette,
@@ -1153,29 +1211,13 @@ private fun ChunkParagraph(
                     onSelectionActiveChange = onSelectionActiveChange,
                     paragraphIndex = paragraphIndex
                 )
-                BlockType.IMAGE -> Unit
+                else -> Unit
             }
 
-            if (chunk.status == ChunkStatus.LOADING) {
-                Spacer(Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = palette.accent)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(Res.string.audio_preparing), fontSize = (12f * fontScale).sp, color = palette.inkFaded)
-                }
-            }
-            if (failed) {
-                // Just a small muted mark instead of an error message; tap to retry.
-                Icon(
-                    Icons.Default.VolumeOff,
-                    contentDescription = stringResource(Res.string.action_retry),
-                    tint = palette.inkFaded.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(top = 2.dp).size(16.dp).clickable(onClick = onRetry)
-                )
-            }
+            if (!chunk.lessonVocabulary) AudioStatus()
 
             if (showTranslation) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(if (chunk.lessonVocabulary) lessonVocabularyMeaningGap else 6.dp))
                 when (chunk.translationStatus) {
                     ChunkStatus.READY -> chunk.translation?.let {
                         // The block is forced LTR for the French text; let the translation
@@ -1184,7 +1226,7 @@ private fun ChunkParagraph(
                             it,
                             fontSize = (14f * fontScale).sp,
                             lineHeight = (21f * fontScale).sp,
-                            fontStyle = FontStyle.Italic,
+                            fontStyle = if (chunk.lessonVocabulary) FontStyle.Normal else FontStyle.Italic,
                             color = palette.inkFaded,
                             style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
                             modifier = Modifier.fillMaxWidth()
@@ -1206,6 +1248,7 @@ private fun ChunkParagraph(
                     ChunkStatus.PENDING -> {}
                 }
             }
+            if (chunk.lessonVocabulary && lastSlice) AudioStatus()
         }
     }
 }
@@ -1426,7 +1469,9 @@ internal fun SentenceFlowText(
     paragraphIndex: Int,
     justify: Boolean,
     textStartOffset: Int = 0,
-    textEndOffset: Int? = null
+    textEndOffset: Int? = null,
+    style: TextStyle? = null,
+    wrapTextWidth: Boolean = false,
 ) {
     val readerLanguage = LocalReaderLanguage.current
     val vocabHighlighter = remember(savedVocabStatuses, readerLanguage) {
@@ -1451,8 +1496,8 @@ internal fun SentenceFlowText(
     }
     val sliceStart = textStartOffset.coerceIn(0, sourceText.length)
     val sliceEnd = (textEndOffset ?: sourceText.length).coerceIn(sliceStart, sourceText.length)
-    val sentenceSourceRanges = remember(chunk.sentences, sourceText) {
-        var cursor = 0
+    val sentenceSourceRanges = remember(chunk.sentences, sourceText, chunk.turnBodyStart) {
+        var cursor = chunk.turnBodyStart ?: 0
         chunk.sentences.map { sentence ->
             val start = sourceText.indexOf(sentence.text, cursor).takeIf { it >= 0 } ?: cursor
             val end = (start + sentence.text.length).coerceAtMost(sourceText.length)
@@ -1460,6 +1505,12 @@ internal fun SentenceFlowText(
             start until end
         }
     }
+    fun clipFindRange(range: IntRange): IntRange? {
+        val start = maxOf(range.first, sliceStart)
+        val end = minOf(range.last + 1, sliceEnd)
+        return if (start < end) (start - sliceStart) until (end - sliceStart) else null
+    }
+    val sliceActiveFind = activeFindRange?.let(::clipFindRange)
     val ranges = remember(chunk.sentences, sliceStart, sliceEnd) { mutableListOf<IntRange>() }
     val visibleSentences = remember(chunk.sentences, sentenceSourceRanges, sliceStart, sliceEnd) {
         chunk.sentences.zip(sentenceSourceRanges).mapNotNull { (sentence, range) ->
@@ -1520,9 +1571,9 @@ internal fun SentenceFlowText(
                 }
             }
             // Underlining keeps find matches visible where they overlap a manual highlight.
-            for (range in findRanges) {
-                if (range.first < 0 || range.last >= full.length) continue
-                val active = range == activeFindRange
+            for (match in findRanges) {
+                val range = clipFindRange(match) ?: continue
+                val active = match == activeFindRange
                 addStyle(
                     SpanStyle(
                         background = palette.accent.copy(alpha = if (active) 0.55f else 0.22f),
@@ -1585,8 +1636,8 @@ internal fun SentenceFlowText(
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val findRevision = LocalReaderFindRevision.current
     val findRequester = remember { BringIntoViewRequester() }
-    LaunchedEffect(activeFindRange, findRevision) {
-        val range = activeFindRange ?: return@LaunchedEffect
+    LaunchedEffect(sliceActiveFind, findRevision) {
+        val range = sliceActiveFind ?: return@LaunchedEffect
         val layout = snapshotFlow { textLayout }.filterNotNull().first()
         withFrameNanos { }
         if (annotated.isNotEmpty()) findRequester.bringIntoView(layout.getBoundingBox(range.first.coerceIn(0, annotated.lastIndex)))
@@ -1606,13 +1657,15 @@ internal fun SentenceFlowText(
     // justifyBySpaceWidening): Compose 1.7's TextAlign.Justify draws stretched lines but
     // reports unstretched glyph positions, so selection, handles and hit-testing drifted
     // off the visible characters.
-    val baseStyle = TextStyle(
+    val baseStyle = (style ?: TextStyle(
         fontSize = fontSize,
         lineHeight = lineHeight,
         letterSpacing = BASE_LETTER_SPACING,
-        color = color,
         fontWeight = fontWeight,
-        fontFamily = if (fontWeight != null) headingFontFamily else null,
+        fontFamily = if (chunk.block.type == BlockType.HEADER || (fontWeight != null && !chunk.lessonVocabulary))
+            headingFontFamily else null,
+    )).copy(
+        color = color,
         textAlign = TextAlign.Start,
         // Android's inserted hyphen glyphs have no source-text offset. Keeping
         // hyphenation off makes selection offsets identical to document offsets.
@@ -1639,6 +1692,12 @@ internal fun SentenceFlowText(
             justifyLastLine
         )
     }
+
+    val widthModifier = if (wrapTextWidth) {
+        // BasicTextField applies a minimum width even to short, read-only labels.
+        val width = textMeasurer.measure(displayed, baseStyle).size.width
+        Modifier.widthIn(max = with(density) { width.toDp() })
+    } else Modifier
 
     fun updateSelection(range: TextRange) {
         val kind = classifySelection(annotated.text, range, readerLanguage)
@@ -1678,7 +1737,7 @@ internal fun SentenceFlowText(
                 }
             },
             readOnly = true,
-            modifier = Modifier.bringIntoViewRequester(findRequester).focusRequester(focusRequester)
+            modifier = widthModifier.bringIntoViewRequester(findRequester).focusRequester(focusRequester)
                 .readOnlyTouchSelection(displayed.text, readerLanguage, enabled = !extendingSelection, layout = { textLayout }) { range, released ->
                     if (released) {
                         selectingByTouch = false

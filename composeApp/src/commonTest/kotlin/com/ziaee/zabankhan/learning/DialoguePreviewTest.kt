@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.learning
 
+import com.ziaee.zabankhan.ui.reader.LessonSection
 import com.ziaee.zabankhan.ui.reader.paragraphs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -102,17 +103,21 @@ class DialoguePreviewTest {
             turns = listOf(first.copy(image = "scene"), first.copy(id = "repeated", image = null)) + original.turns.drop(1),
             usageNoteFa = "**${second.speaker}** — ${second.french}",
         )
-        val blocks = paragraphs(lesson.asMarkdown()).map { it.text }
+        val markdown = lesson.asMarkdown().replace("## Dialogue {#lesson-dialogue}", "## Conversation {#lesson-dialogue}")
+        assertTrue("## Conversation {#lesson-dialogue}" in markdown)
+        val blocks = paragraphs(markdown, lesson.externalKey)
         val turnsByParagraph = lesson.turnIdsByParagraph(blocks)
-        val imageIndex = blocks.indexOfFirst { it.contains("lessonimg:scene") }
+        val imageIndex = blocks.indexOfFirst { it.text.contains("lessonimg:scene") }
 
         assertEquals(lesson.turns.map { it.id }, turnsByParagraph.values.toList())
-        assertEquals(first.id, turnsByParagraph[blocks.indexOf("## Dialogue") + 1])
+        assertEquals(first.id, turnsByParagraph[blocks.indexOfFirst { it.block.lessonHeading == LessonSection.DIALOGUE } + 1])
         assertTrue(imageIndex >= 0)
         assertNull(turnsByParagraph[imageIndex])
         assertNull(turnsByParagraph[blocks.lastIndex])
-        val edited = blocks.toMutableList().apply { add(imageIndex, "An inserted paragraph.") }
-        assertEquals(turnsByParagraph.values.toList(), lesson.turnIdsByParagraph(edited).values.toList())
+        val edited = markdown.replace("![](epubimg:lessonimg:scene)", "An inserted paragraph.\n\n![](epubimg:lessonimg:scene)")
+        assertEquals("repeated", lesson.turnIdsByParagraph(paragraphs(edited, lesson.externalKey))[imageIndex + 2])
+        val legacy = lesson.asMarkdown().replace(Regex(" \\{#lesson-[a-z]+}"), "")
+        assertEquals(turnsByParagraph, lesson.turnIdsByParagraph(paragraphs(legacy, lesson.externalKey)))
     }
 
     @Test
@@ -133,7 +138,7 @@ class DialoguePreviewTest {
         assertFalse(lesson.asMarkdown().contains("## Grammaire"))
         val tip = GrammarTip(null, "نکتهٔ گرامر", listOf("Je suis ici.", "Tu es là."))
         val markdown = lesson.copy(grammarTips = listOf(tip)).asMarkdown()
-        assertTrue(markdown.indexOf("## Grammaire\n\nنکتهٔ گرامر\n\n- Je suis ici.\n- Tu es là.") in 0 until markdown.indexOf("## À retenir"))
+        assertTrue(markdown.indexOf("## Grammaire {#lesson-grammar}\n\nنکتهٔ گرامر\n\n- Je suis ici.\n- Tu es là.") in 0 until markdown.indexOf("## À retenir"))
         assertEquals(MAX_GRAMMAR_TIPS, lesson.copy(grammarTips = List(MAX_GRAMMAR_TIPS) { tip }).grammarTips.size)
         assertFailsWith<IllegalArgumentException> { lesson.copy(grammarTips = List(MAX_GRAMMAR_TIPS + 1) { tip }) }
         assertFailsWith<IllegalArgumentException> { GrammarTip(null, "t", emptyList()) }

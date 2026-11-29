@@ -84,6 +84,17 @@ class ReaderPlaybackTest {
         assertEquals(2, playback.currentParagraph.value)
         assertEquals("Notes.", tts.text)
     }
+    @Test fun playFromSpeakerLabelStartsTheTurnWithoutSpeakingTheLabel() {
+        val tts = FakeTts()
+        val playback = ReaderPlayback(tts, listOf(
+            SpokenParagraph("An earlier line.", 0),
+            SpokenParagraph("Hi there.", 20, (31..39).toList(), playbackStart = 20),
+        ), Languages.ENGLISH)
+        playback.startAt(22, 1f, null)
+        assertEquals("Hi there.", tts.text)
+        assertEquals(1, playback.currentParagraph.value)
+        assertEquals(31..39, playback.sentence.value)
+    }
     @Test fun repeatModeSpeaksEachSentenceNTimesThenMovesOn() {
         val tts = FakeTts()
         val playback = ReaderPlayback(tts, listOf(SpokenParagraph("Hello. Goodbye.", 0), SpokenParagraph("Another.", 17)), Languages.ENGLISH)

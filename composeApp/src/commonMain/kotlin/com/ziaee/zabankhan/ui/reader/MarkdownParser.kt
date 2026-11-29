@@ -7,6 +7,17 @@ package com.ziaee.zabankhan.ui.reader
  */
 enum class BlockType { HEADER, LIST_ITEM, PARAGRAPH, IMAGE, TABLE }
 
+enum class LessonSection(id: String, internal val legacyTitle: String) {
+    OBJECTIVE("objective", "Objectif"),
+    DIALOGUE("dialogue", "Dialogue"),
+    VOCABULARY("vocabulary", "Vocabulaire et expressions"),
+    GRAMMAR("grammar", "Grammaire"),
+    TAKEAWAY("takeaway", "À retenir");
+
+    internal val marker = " {#lesson-$id}"
+    internal fun markdownHeading() = "## $legacyTitle$marker"
+}
+
 /**
  * A bold/italic/color run, measured as a [start, end) character range against the
  * block's plain (Markdown-syntax-stripped) display text, not against the
@@ -28,7 +39,8 @@ data class ParsedBlock(
     val imageRef: String? = null,
     val imageAlt: String = "",
     /** TABLE only: rows of cells, header row first, every row padded to the same column count. */
-    val tableRows: List<List<TableCell>> = emptyList()
+    val tableRows: List<List<TableCell>> = emptyList(),
+    val lessonHeading: LessonSection? = null,
 )
 
 /**
@@ -92,7 +104,7 @@ object MarkdownParser {
         return lines.size >= 2 && lines[0].startsWith("|") && TABLE_DELIMITER_ROW.matches(lines[1])
     }
 
-    fun parse(rawBlock: String): ParsedBlock {
+    fun parse(rawBlock: String, lesson: Boolean = false): ParsedBlock {
         val trimmed = rawBlock.trim()
 
         EPUB_IMAGE.matchEntire(trimmed)?.let { match ->
@@ -108,8 +120,14 @@ object MarkdownParser {
 
         HEADER.find(trimmed)?.let { m ->
             val level = m.groupValues[1].length
-            val (text, spans) = stripInlineEmphasis(m.groupValues[2])
-            return ParsedBlock(BlockType.HEADER, headerLevel = level, plainText = text, emphasisSpans = spans)
+            val heading = m.groupValues[2]
+            val section = if (lesson && level == 2) {
+                // Saved highlights can keep a lesson's original, unmarked body.
+                LessonSection.entries.firstOrNull { heading.endsWith(it.marker) }
+                    ?: LessonSection.entries.firstOrNull { heading == it.legacyTitle }
+            } else null
+            val (text, spans) = stripInlineEmphasis(section?.let { heading.removeSuffix(it.marker) } ?: heading)
+            return ParsedBlock(BlockType.HEADER, headerLevel = level, plainText = text, emphasisSpans = spans, lessonHeading = section)
         }
 
         LIST_ITEM.find(trimmed)?.let { m ->

@@ -10,11 +10,11 @@ data class SpokenParagraph(
     val offset: Int,
     val sourceOffsets: List<Int> = emptyList(),
     val audioPath: String? = null,
+    internal val playbackStart: Int = if (audioPath != null) offset else sourceOffsets.firstOrNull() ?: offset,
 ) {
     /** Mapping stays in UTF-16, the unit used by Compose selection and stored highlights. */
     fun sourceOffset(displayOffset: Int): Int = sourceOffsets.getOrNull(displayOffset) ?: (offset + displayOffset)
     fun sourceRange(range: IntRange): IntRange = sourceOffset(range.first)..sourceOffset(range.last)
-    internal val playbackStart get() = if (audioPath != null) offset else sourceOffset(0)
 }
 /** UTF-16 offsets stay in the original document even across paragraph boundaries. */
 class ReaderPlayback(private val tts: Tts, private val parts: List<SpokenParagraph>, private val lang: LanguageSpec, documentId: Long? = null) {

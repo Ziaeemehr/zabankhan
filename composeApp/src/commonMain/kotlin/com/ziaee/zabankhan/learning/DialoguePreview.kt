@@ -3,6 +3,10 @@ package com.ziaee.zabankhan.learning
 import com.ziaee.zabankhan.data.TextDocument
 import com.ziaee.zabankhan.ui.READ_MARK_FINISHED
 import com.ziaee.zabankhan.resources.Res
+import com.ziaee.zabankhan.ui.reader.BlockType
+import com.ziaee.zabankhan.ui.reader.LESSON_TURN_SEPARATOR
+import com.ziaee.zabankhan.ui.reader.LessonSection
+import com.ziaee.zabankhan.ui.reader.Paragraph
 import com.ziaee.zabankhan.ui.reader.READER_LESSON_COVER_PREFIX
 import com.ziaee.zabankhan.ui.reader.READER_LESSON_IMAGE_PREFIX
 import com.ziaee.zabankhan.ui.readingFraction
@@ -143,11 +147,11 @@ internal data class DialoguePreviewLesson(
         }
         appendLine("# $titleFr")
         appendLine()
-        appendLine("## Objectif")
+        appendLine(LessonSection.OBJECTIVE.markdownHeading())
         appendLine()
         appendLine("*$objectiveFr*")
         appendLine()
-        appendLine("## Dialogue")
+        appendLine(LessonSection.DIALOGUE.markdownHeading())
         appendLine()
         turns.forEach { turn ->
             appendLine(turn.markdown())
@@ -157,12 +161,12 @@ internal data class DialoguePreviewLesson(
                 appendLine()
             }
         }
-        appendLine("## Vocabulaire et expressions")
+        appendLine(LessonSection.VOCABULARY.markdownHeading())
         appendLine()
         vocabulary.forEach { appendLine(it.markdown()) }
         appendLine()
         if (grammarTips.isNotEmpty()) {
-            appendLine("## Grammaire")
+            appendLine(LessonSection.GRAMMAR.markdownHeading())
             appendLine()
             grammarTips.forEach { tip ->
                 appendLine(tip.tipFa)
@@ -171,7 +175,7 @@ internal data class DialoguePreviewLesson(
                 appendLine()
             }
         }
-        appendLine("## À retenir")
+        appendLine(LessonSection.TAKEAWAY.markdownHeading())
         appendLine()
         appendLine(usageNoteFa)
     }
@@ -181,21 +185,21 @@ internal data class DialoguePreviewLesson(
         vocabulary.forEach { put(it.markdown(), DialogueLine(it.french, it.persian)) }
     }
 
-    fun turnIdsByParagraph(paragraphs: List<String>): Map<Int, String> {
-        val heading = paragraphs.indexOf("## Dialogue")
+    fun turnIdsByParagraph(paragraphs: List<Paragraph>): Map<Int, String> {
+        val heading = paragraphs.indexOfFirst { it.block.lessonHeading == LessonSection.DIALOGUE }
         if (heading < 0) return emptyMap()
         val idsByLine = turns.groupBy({ it.markdown() }, { it.id })
             .mapValues { (_, ids) -> ArrayDeque(ids) }
         return buildMap {
             for (index in heading + 1 until paragraphs.size) {
-                val line = paragraphs[index]
-                if (line.startsWith("## ")) break
-                idsByLine[line]?.removeFirstOrNull()?.let { put(index, it) }
+                val part = paragraphs[index]
+                if (part.block.type == BlockType.HEADER && part.block.headerLevel <= 2) break
+                idsByLine[part.text]?.removeFirstOrNull()?.let { put(index, it) }
             }
         }
     }
 
-    private fun DialogueTurn.markdown() = "**$speaker** — $french"
+    private fun DialogueTurn.markdown() = "**$speaker**$LESSON_TURN_SEPARATOR$french"
 
     private fun VocabularyPair.markdown() = "- **$french**"
 }
