@@ -45,6 +45,31 @@ class RefreshAudioTest(unittest.TestCase):
             self.assertEqual((existing / 'old.mp3').read_bytes(), original)
             self.assertEqual(json.loads((existing / 'manifest.json').read_text()), source)
 
+    def test_missing_turns_require_explicit_complete_release(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            existing, output = root / 'old', root / 'new'
+            existing.mkdir()
+            (existing / 'manifest.json').write_text(json.dumps(dict(level='A1', clips=[])))
+            pack = root / 'pack.json'
+            pack.write_text(json.dumps(dict(lessons=[dict(id='newlesson', unitId='unit9', turns=[
+                dict(id='turn1', speaker='Sara', french='Bonjour.')])])))
+            args = ['refresh_audio', str(pack), str(existing), str(output), '--language', 'fr']
+            response = dict(audio_b64='bmV3IG1wMw==', sentences=[dict(offset_ms=0, duration_ms=1000)])
+            with patch('sys.argv', args), patch('refresh_audio.post', return_value=response) as synth, contextlib.redirect_stdout(io.StringIO()):
+                refresh_audio.main()
+                synth.assert_not_called()
+                args.append('--include-missing')
+                refresh_audio.main()
+                refresh_audio.main()
+                self.assertEqual(synth.call_count, 1)
+            result = json.loads((output / 'manifest.json').read_text())['clips']
+            self.assertEqual(len(result), 1)
+            self.assertEqual((result[0]['lesson'], result[0]['turn'], result[0]['unit']), ('newlesson', 'turn1', 'unit9'))
+            self.assertEqual(result[0]['voice'], 'Ana Florence')
+            self.assertTrue((output / result[0]['file']).is_file())
+            self.assertEqual(json.loads((existing / 'manifest.json').read_text())['clips'], [])
+
 
 if __name__ == '__main__':
     unittest.main()

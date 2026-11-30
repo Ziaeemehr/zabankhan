@@ -31,11 +31,22 @@ new level manifest and set the latest catalog pack's audioBytes to the clip sum.
 A new pack version triggers installed packs to download the refreshed audio.
 Do not alter immutable previously published pack JSON files.
 
-This refresh deliberately retains the existing manifest lesson set. The eight
-new curriculum lessons still use app TTS fallback. Adding their recordings needs
-a separate compatibility change: older apps reject audio manifests containing
-lesson IDs absent from their installed pack. Do not silently add those IDs to
-this shared endpoint.
+## Complete coverage release
+
+To add missing lesson turns, rerun the commands above with `--include-missing`
+and a fresh output directory. The option preserves existing recordings and adds
+all missing pack turns using their original position in the complete pack for
+voice assignment. Source manifests remain untouched until the staged release
+is validated and copied into the content repository.
+
+The complete release adds 32 clips per level (64 total), covering all 30 A1 and
+28 A2 lessons. Publish A1 v10 / A2 v9 and the extended audio manifests together.
+The pack JSON retains the same educational content and covers; new versioned
+filenames invalidate the previous pack's audio-complete marker and trigger an
+audio refresh. Update catalog `audioBytes` only on these new pack versions.
+All catalog-selected packs must contain the lesson IDs in their level audio
+manifest: older clients downloading an older cached catalog must refresh it
+before downloading the extended audio. Existing downloaded audio stays valid.
 
 Validation:
 

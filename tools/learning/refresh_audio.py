@@ -2,8 +2,8 @@
 """Stage varied recordings for an existing level manifest without changing published files.
 
 Usage: refresh_audio.py PACK_JSON EXISTING_AUDIO_DIR OUTPUT_DIR --language LANGUAGE
-Only existing manifest turns are refreshed. New lessons require a separate audio release
-because older app versions reject manifest lessons absent from their installed pack.
+By default only existing turns are refreshed. Use --include-missing for a new
+complete-pack release; older packs may lack the added lesson IDs.
 Reruns resume verified output clips; copy output into the content repo after validation.
 """
 import argparse
@@ -23,6 +23,7 @@ def main():
     parser.add_argument('pack', type=pathlib.Path)
     parser.add_argument('existing', type=pathlib.Path)
     parser.add_argument('output', type=pathlib.Path)
+    parser.add_argument('--include-missing', action='store_true', help='Include every pack turn in a new audio release')
     parser.add_argument('--language', required=True, help='XTTS language code')
     parser.add_argument('--url', default='http://127.0.0.1:8020')
     args = parser.parse_args()
@@ -33,6 +34,15 @@ def main():
         cast = {}
         for turn in lesson['turns']:
             assignments[lesson['id'], turn['id']] = (turn, voice_for(turn['speaker'], cast, index))
+    if args.include_missing:
+        present = {(clip['lesson'], clip['turn']) for clip in source['clips']}
+        for lesson in pack['lessons']:
+            for turn in lesson['turns']:
+                if (lesson['id'], turn['id']) not in present:
+                    source['clips'].append(dict(
+                        lesson=lesson['id'], turn=turn['id'], speaker=turn['speaker'],
+                        unit=lesson['unitId'], voice=None,
+                        file=f"{lesson['unitId']}/{lesson['id']}.{turn['id']}.mp3"))
     args.output.mkdir(parents=True, exist_ok=True)
     checkpoint = args.output / 'progress.json'
     done = json.loads(checkpoint.read_text()) if checkpoint.exists() else {}
