@@ -43,6 +43,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.ziaee.zabankhan.learning.DialoguePreviewLesson
 import com.ziaee.zabankhan.learning.DialogueQuestionsRoute
+import com.ziaee.zabankhan.learning.DialogueAssessmentRoute
+import com.ziaee.zabankhan.learning.DialogueSkillsRoute
 import com.ziaee.zabankhan.learning.LessonEndPanel
 import com.ziaee.zabankhan.learning.loadDialogueBundle
 import com.ziaee.zabankhan.learning.savedLessonWords
@@ -292,6 +294,25 @@ private fun NavHostController.navigateToTab(route: String) {
                             openRecap = { unit -> nav.navigate("learn/recap/${unit.level}/${unit.id}") },
                             openLesson = openDialogueLesson,
                             initialLevel = navEntry.arguments?.read { getString("level") },
+                            openAssessment = { level -> nav.navigate("learn/assessment/$level") },
+                        )
+                    }
+                    composable("learn/skills/{level}/{id}") { entry ->
+                        DialogueSkillsRoute(
+                            prefs.learningLang.orEmpty(),
+                            requireNotNull(entry.arguments?.read { getString("level") }),
+                            requireNotNull(entry.arguments?.read { getString("id") }),
+                            vm,
+                            prefs.speechRate,
+                            back = { nav.popBackStack() },
+                        )
+                    }
+                    composable("learn/assessment/{level}") { entry ->
+                        DialogueAssessmentRoute(
+                            prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }),
+                            LESSON_MEANING_LOCALE, vm, prefs,
+                            record = { key, correct -> vm.action { container.settings.recapAnswers.record(key, correct) } },
+                            back = { nav.popBackStack() },
                         )
                     }
                     composable("learn/questions/{level}/{id}") { entry ->
@@ -300,7 +321,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }), id, recap = false,
                             meaningLocale = LESSON_MEANING_LOCALE,
                             vm = vm, settings = prefs,
-                            record = { correct -> vm.action { container.settings.lessonAnswers.record(id, correct) } },
+                            record = { key, correct -> vm.action { container.settings.lessonAnswers.record(key, correct) } },
                             back = { nav.popBackStack() },
                             openLesson = { openLessonDocument(it, true) },
                             openRecap = { unit -> popStudyScreens(); nav.navigate("learn/recap/${unit.level}/${unit.id}") },
@@ -312,7 +333,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }), id, recap = true,
                             meaningLocale = LESSON_MEANING_LOCALE,
                             vm = vm, settings = prefs,
-                            record = { correct -> vm.action { container.settings.recapAnswers.record(id, correct) } },
+                            record = { key, correct -> vm.action { container.settings.recapAnswers.record(key, correct) } },
                             back = { nav.popBackStack() },
                             openLesson = { openLessonDocument(it, true) },
                             openRecap = {},
@@ -383,6 +404,7 @@ private fun NavHostController.navigateToTab(route: String) {
                                         current,
                                         savedLessonWords(current, savedWords.mapTo(mutableSetOf()) { it.word.lowercase() }),
                                         practice = { nav.navigate("learn/questions/${current.level}/${current.id}") },
+                                        skills = if (current.study != null) ({ nav.navigate("learn/skills/${current.level}/${current.id}") }) else null,
                                         saveWords = { saveLessonWords(current) },
                                         openGrammarNote = if (LanguageDataPacks.available(current.targetLanguage)) ({ noteId -> nav.navigate("grammar/note/$noteId") }) else null,
                                         openVideo = { id -> nav.navigate(watchRoute(videoId = id)) },

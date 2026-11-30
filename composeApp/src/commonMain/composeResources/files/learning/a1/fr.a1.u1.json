@@ -185,7 +185,44 @@
       "order": 1,
       "resourceTags": [
         "presentation"
-      ]
+      ],
+      "study": {
+        "canDoFr": [
+          "Je peux dire mon prénom et demander le prénom d’une autre personne.",
+          "Je peux dire dans quelle ville j’habite."
+        ],
+        "goals": [
+          "introduce_self",
+          "ask_name",
+          "give_city_of_residence"
+        ],
+        "reviewOf": [],
+        "production": {
+          "promptFr": "Vous rencontrez une nouvelle personne dans un cours. Présentez-vous, demandez son prénom et dites dans quelle ville vous habitez.",
+          "promptFa": "در یک کلاس با فرد تازه‌ای آشنا می‌شوید. خودتان را معرفی کنید، نام او را بپرسید و بگویید در کدام شهر زندگی می‌کنید.",
+          "sampleAnswer": "Bonjour, je m’appelle Sara. Et toi, comment tu t’appelles ? J’habite à Lille.",
+          "checklistFr": [
+            "Dites votre prénom avec « je m’appelle ». ",
+            "Posez une question sur le prénom.",
+            "Dites une ville avec « j’habite à ». "
+          ]
+        },
+        "listening": {
+          "turnIds": [
+            "m1",
+            "m2",
+            "m3",
+            "m4"
+          ],
+          "promptFr": "Quelle ville Noé donne-t-il comme lieu d’habitation ?",
+          "options": {
+            "a": "Lyon",
+            "b": "Paris",
+            "c": "Nantes"
+          },
+          "correctOptionId": "a"
+        }
+      }
     },
     {
       "id": "fr.a1.family",
@@ -391,7 +428,45 @@
       "resourceTags": [
         "presentation",
         "famille"
-      ]
+      ],
+      "study": {
+        "canDoFr": [
+          "Je peux présenter un membre de ma famille et dire son prénom et son âge."
+        ],
+        "goals": [
+          "describe_family",
+          "name_sibling",
+          "give_age"
+        ],
+        "reviewOf": [
+          "fr.a1.meeting"
+        ],
+        "production": {
+          "promptFr": "À un nouvel ami, présentez un membre de votre famille : dites son lien avec vous, son prénom et son âge.",
+          "promptFa": "به دوست تازه‌تان یکی از اعضای خانواده را معرفی کنید: نسبت او با خودتان، نام و سنش را بگویید.",
+          "sampleAnswer": "J’ai une sœur. Elle s’appelle Leïla et elle a douze ans.",
+          "checklistFr": [
+            "Nommez le lien familial avec « j’ai ».",
+            "Donnez son prénom.",
+            "Donnez son âge avec « il/elle a … ans ». "
+          ]
+        },
+        "listening": {
+          "turnIds": [
+            "fa1",
+            "fa2",
+            "fa3",
+            "fa4"
+          ],
+          "promptFr": "Quel âge a la sœur de Paul ?",
+          "options": {
+            "a": "Douze ans",
+            "b": "Dix ans",
+            "c": "Huit ans"
+          },
+          "correctOptionId": "b"
+        }
+      }
     }
   ]
 }

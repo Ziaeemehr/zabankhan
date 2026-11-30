@@ -128,4 +128,26 @@
     <string name="learn_keep_why_website">سایتی با تمرین‌هایی در سطح شما.</string>
     <string name="learn_keep_why_reading">متنی برای خواندن در سطح شما.</string>
     <string name="learn_keep_why_podcast">صوتی برای تمرین شنیدن.</string>
+    <string name="learn_lesson_skills">تمرین شنیدن و نوشتن</string>
+    <string name="learn_study_title">چه چیزهایی تمرین می‌کنید</string>
+    <string name="learn_study_can_do">می‌توانم</string>
+    <string name="learn_study_goals">هدف‌های درس</string>
+    <string name="learn_study_reading">این متن را بخوانید</string>
+    <string name="learn_review_of">بر پایهٔ این درس‌های قبلی</string>
+    <string name="learn_listening_prompt">گوش کنید و انتخاب کنید</string>
+    <string name="learn_listening_play">پخش تمرین شنیداری</string>
+    <string name="learn_listening_retry">پخش دوباره یا تلاش دوباره</string>
+    <string name="learn_listening_check">بررسی پاسخ</string>
+    <string name="learn_listening_error">پخش صدا کامل نشد. دوباره تلاش کنید؛ متن تا آن زمان پنهان می‌ماند.</string>
+    <string name="learn_production_prompt">پاسخ خودتان را بنویسید</string>
+    <string name="learn_personal_draft">پیش‌نویس شما</string>
+    <string name="learn_production_checklist">فهرست بررسی</string>
+    <string name="learn_self_review">با این فهرست پاسخ خودتان را بررسی کنید. پاسخ‌های درست می‌توانند متفاوت باشند.</string>
+    <string name="learn_model_answer">نمایش پاسخ نمونه</string>
+    <string name="learn_oral_rehearsal">بدون نگاه کردن به پیش‌نویس، پاسخ خودتان را با صدای بلند بگویید.</string>
+    <string name="learn_level_assessment">ارزیابی تمرینی سطح</string>
+    <string name="learn_assessment_unavailable">پرسش ارزیابی برای این سطح موجود نیست.</string>
+    <string name="learn_assessment_result">نتیجهٔ تمرین: %1$s از %2$s</string>
+    <string name="learn_practice_load_error">تمرین ذخیره‌شده بارگذاری نشد. برای تلاش دوباره درس را باز کنید.</string>
+    <string name="learn_listening_voice_note">اگر فایل صوتی موجود نباشد، متن با صدای انتخاب‌شده خوانده می‌شود.</string>
 </resources>

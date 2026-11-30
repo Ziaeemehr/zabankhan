@@ -127,4 +127,26 @@
     <string name="learn_keep_why_website">Un site d\'exercices à votre niveau.</string>
     <string name="learn_keep_why_reading">Un texte à lire à votre niveau.</string>
     <string name="learn_keep_why_podcast">Un audio pour s\'entraîner à écouter.</string>
+    <string name="learn_lesson_skills">Pratiquer l’écoute et l’écriture</string>
+    <string name="learn_study_title">Ce que vous allez pratiquer</string>
+    <string name="learn_study_can_do">Je peux</string>
+    <string name="learn_study_goals">Objectifs de la leçon</string>
+    <string name="learn_study_reading">À lire</string>
+    <string name="learn_review_of">S’appuie sur ces leçons précédentes</string>
+    <string name="learn_listening_prompt">Écoutez et choisissez</string>
+    <string name="learn_listening_play">Lancer l’écoute</string>
+    <string name="learn_listening_retry">Réécouter ou réessayer</string>
+    <string name="learn_listening_check">Vérifier la réponse</string>
+    <string name="learn_listening_error">La lecture audio n’a pas abouti. Réessayez ; la transcription reste masquée.</string>
+    <string name="learn_production_prompt">Écrivez votre propre réponse</string>
+    <string name="learn_personal_draft">Votre brouillon</string>
+    <string name="learn_production_checklist">Liste de vérification</string>
+    <string name="learn_self_review">Utilisez cette liste pour relire votre réponse. Plusieurs réponses correctes sont possibles.</string>
+    <string name="learn_model_answer">Afficher un exemple de réponse</string>
+    <string name="learn_oral_rehearsal">Dites votre réponse à voix haute sans regarder votre brouillon.</string>
+    <string name="learn_level_assessment">Évaluation d’entraînement du niveau</string>
+    <string name="learn_assessment_unavailable">Aucune question d’évaluation n’est disponible pour ce niveau.</string>
+    <string name="learn_assessment_result">Résultat d’entraînement : %1$s sur %2$s</string>
+    <string name="learn_practice_load_error">Votre travail enregistré n’a pas pu être chargé. Rouvrez la leçon pour réessayer.</string>
+    <string name="learn_listening_voice_note">Sans enregistrement disponible, la voix choisie lit le texte.</string>
 </resources>

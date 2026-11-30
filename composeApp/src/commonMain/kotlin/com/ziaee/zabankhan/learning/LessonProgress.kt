@@ -70,6 +70,18 @@ internal fun resumeLesson(
 internal fun nextLessonAfter(ordered: List<DialoguePreviewLesson>, lessonId: String): DialoguePreviewLesson? =
     ordered.indexOfFirst { it.id == lessonId }.takeIf { it >= 0 }?.let { ordered.getOrNull(it + 1) }
 
+internal const val LEARNING_REVIEW_SCORE_VERSION = "learning:review:v2"
+internal const val LEARNING_ASSESSMENT_SCORE_VERSION = "learning:assessment:v1"
+internal fun unitReviewScoreKey(language: String, unitId: String) = "$LEARNING_REVIEW_SCORE_VERSION:$language:$unitId"
+internal fun levelAssessmentScoreKey(language: String, level: String) =
+    "$LEARNING_ASSESSMENT_SCORE_VERSION:$language:${level.uppercase()}"
+
+internal fun unitReviewQuestions(bundle: DialoguePreviewBundle, language: String, unit: DialoguePreviewUnit): List<DialogueQuestion> =
+    unit.reviewQuestions.ifEmpty { bundle.lessonsIn(language, unit.id).flatMap { it.questions } }
+
+internal fun levelAssessmentQuestions(bundle: DialoguePreviewBundle, language: String, level: String): List<DialogueQuestion> =
+    bundle.unitsFor(language, level).flatMap { it.assessmentQuestions }
+
 /** Saves the lesson's vocabulary through the same VocabDao.insert the dictionary uses; words already saved are skipped. Returns the number added. */
 internal suspend fun saveLessonVocabulary(vocab: VocabDao, lang: String, lesson: DialoguePreviewLesson): Int {
     val known = vocab.getAll(lang).mapTo(mutableSetOf()) { it.word.lowercase() }

@@ -15,6 +15,54 @@ class ValidateDialoguesTest(unittest.TestCase):
     def test_bundled_lessons_are_valid(self):
         validate_bundle(self.bundle)
 
+    def study(self):
+        lesson = self.bundle["lessons"][0]
+        lesson["study"] = {
+            "canDoFr": ["Je peux me présenter."], "goals": ["personal-details"],
+            "reviewOf": [], "readingText": "Nom : Lina",
+            "production": {"promptFr": "Présentez-vous.", "promptFa": "خودتان را معرفی کنید.",
+                           "sampleAnswer": "Je m’appelle Lina.",
+                           "checklistFr": ["Je donne mon prénom.", "Je donne ma ville."]},
+            "listening": {"turnIds": [lesson["turns"][0]["id"]], "promptFr": "Où habite la personne ?",
+                          "options": {"a": "À Lyon", "b": "À Paris"}, "correctOptionId": "a"},
+        }
+        return lesson["study"]
+
+    def test_accepts_authored_study_and_fresh_unit_questions(self):
+        self.study()
+        question = copy.deepcopy(self.bundle["lessons"][0]["questions"][0])
+        question["id"] = question["exercise"]["id"] = "fresh-review"
+        question["exercise"]["stimulus"] = "Le café ouvre à neuf heures."
+        question["exercise"]["evidence"] = "neuf heures"
+        self.bundle["units"][0]["reviewQuestions"] = [question]
+        validate_bundle(self.bundle)
+
+    def test_study_rejects_missing_audio_turn_or_answer(self):
+        for field, value in (("turnIds", ["missing"]), ("turnIds", []),
+                             ("correctOptionId", "missing"), ("options", {"a": "Lyon", "b": "Lyon"})):
+            with self.subTest(field=field, value=value):
+                self.setUp()
+                study = self.study()
+                study["listening"][field] = value
+                with self.assertRaisesRegex(ValueError, "study.listening"):
+                    validate_bundle(self.bundle)
+
+    def test_study_rejects_empty_support_and_future_recycling(self):
+        study = self.study()
+        study["production"]["promptFa"] = " "
+        with self.assertRaisesRegex(ValueError, "study.production"):
+            validate_bundle(self.bundle)
+        study["production"]["promptFa"] = "معرفی کنید."
+        for reference in (self.bundle["lessons"][0]["id"], self.bundle["lessons"][-1]["id"], "missing"):
+            study["reviewOf"] = [reference]
+            with self.assertRaisesRegex(ValueError, "reviewOf"):
+                validate_bundle(self.bundle)
+
+    def test_unit_checks_cannot_reuse_question_ids(self):
+        self.bundle["units"][0]["reviewQuestions"] = [copy.deepcopy(self.bundle["lessons"][0]["questions"][0])]
+        with self.assertRaisesRegex(ValueError, "duplicate question id"):
+            validate_bundle(self.bundle)
+
     def test_accepts_optional_meaning_translations(self):
         lesson = self.bundle["lessons"][0]
         lesson["usageNoteI18n"] = {"en": "Informal usage"}

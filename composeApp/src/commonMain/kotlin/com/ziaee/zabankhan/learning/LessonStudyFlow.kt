@@ -71,11 +71,15 @@ internal fun LessonEndPanel(
     saveWords: () -> Unit,
     openGrammarNote: ((String) -> Unit)?,
     openVideo: (String) -> Unit = {},
+    skills: (() -> Unit)? = null,
 ) {
     val total = lesson.vocabulary.size
     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HorizontalDivider(Modifier.padding(bottom = 8.dp))
         Button(practice, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_practice_questions)) }
+        if (lesson.study != null && skills != null) {
+            OutlinedButton(skills, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_lesson_skills)) }
+        }
         OutlinedButton(saveWords, Modifier.fillMaxWidth(), enabled = savedWords < total) {
             Text(stringResource(if (savedWords < total) Res.string.learn_add_lesson_words else Res.string.learn_words_all_added))
         }
@@ -301,7 +305,7 @@ internal fun DialogueQuestionsRoute(
     meaningLocale: String,
     vm: com.ziaee.zabankhan.app.AppViewModel,
     settings: com.ziaee.zabankhan.data.AppSettings,
-    record: (Int) -> Unit,
+    record: (String, Int) -> Unit,
     back: () -> Unit,
     openLesson: (DialoguePreviewLesson) -> Unit,
     openRecap: (DialoguePreviewUnit) -> Unit,
@@ -329,15 +333,72 @@ internal fun DialogueQuestionsRoute(
     if (lesson != null) {
         val following = inUnit.getOrNull(inUnit.indexOfFirst { it.id == lesson.id } + 1)
         DialogueQuestionsScreen(
-            lesson.id, lesson.titleFr, lesson.questions, record, back, meaningLocale, language, vm, settings,
+            lesson.id, lesson.titleFr, lesson.questions, { record(lesson.id, it) }, back, meaningLocale, language, vm, settings,
             next = { if (following != null) openLesson(following) else openRecap(unit) },
             nextLabel = if (following != null) Res.string.learn_next_lesson else Res.string.learn_unit_recap,
         )
     } else {
         val following = nextLessonAfter(bundle.orderedLessons(language, level), inUnit.last().id)
+        val questions = unitReviewQuestions(bundle, language, unit)
+        val scoreKey = unitReviewScoreKey(language, unit.id)
         DialogueQuestionsScreen(
-            "recap:${unit.id}", unit.titleFr, inUnit.flatMap { it.questions }, record, back, meaningLocale, language, vm, settings,
+            scoreKey, unit.titleFr, questions, { record(scoreKey, it) }, back, meaningLocale, language, vm, settings,
             next = following?.let { target -> { openLesson(target) } },
+        )
+    }
+}
+
+@Composable
+internal fun DialogueAssessmentRoute(
+    language: String,
+    level: String,
+    meaningLocale: String,
+    vm: com.ziaee.zabankhan.app.AppViewModel,
+    settings: com.ziaee.zabankhan.data.AppSettings,
+    record: (String, Int) -> Unit,
+    back: () -> Unit,
+) {
+    val result by produceState<Result<DialoguePreviewBundle>?>(null, language, level) {
+        value = try { Result.success(loadDialogueBundle(language, level)) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (error: Exception) { Result.failure(error) }
+    }
+    val bundle = result?.getOrNull()
+    val questions = bundle?.let { levelAssessmentQuestions(it, language, level) }.orEmpty()
+    when {
+        result == null -> Column(Modifier.fillMaxSize()) { EditorialTopAppBar(level, back); CircularProgressIndicator() }
+        bundle == null || questions.isEmpty() -> Column(Modifier.fillMaxSize()) {
+            EditorialTopAppBar(level, back)
+            Text(stringResource(Res.string.learn_assessment_unavailable))
+        }
+        else -> {
+            val key = levelAssessmentScoreKey(language, level)
+            DialogueQuestionsScreen(
+                key, "$level · ${stringResource(Res.string.learn_level_assessment)}", questions,
+                { record(key, it) }, back, meaningLocale, language, vm, settings,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun DialogueSkillsRoute(language: String, level: String, id: String, vm: com.ziaee.zabankhan.app.AppViewModel, speechRate: Float, back: () -> Unit) {
+    val result by produceState<Result<DialoguePreviewBundle>?>(null, language, level) {
+        value = try { Result.success(loadDialogueBundle(language, level)) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (error: Exception) { Result.failure(error) }
+    }
+    val bundle = result?.getOrNull()
+    val lesson = bundle?.forLanguage(language)?.firstOrNull { it.id == id }
+    when {
+        result == null -> Column(Modifier.fillMaxSize()) { EditorialTopAppBar("", back); CircularProgressIndicator() }
+        lesson == null -> Column(Modifier.fillMaxSize()) { EditorialTopAppBar("", back); Text(stringResource(Res.string.learn_dialogue_error)) }
+        else -> LessonSkillsScreen(
+            lesson,
+            lesson.study?.reviewOf.orEmpty().mapNotNull { previous -> requireNotNull(bundle).forLanguage(language).firstOrNull { it.id == previous }?.titleFr },
+            vm,
+            speechRate,
+            back,
         )
     }
 }

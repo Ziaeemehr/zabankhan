@@ -70,7 +70,7 @@ class LearningPackRepositoryTest {
         fun pack(language: String, title: String) = Json.encodeToString(LearningPackBody(
             bundle.units.map { LearningPackUnit(it.id, it.level, it.titleFr, it.titleFa, it.order, it.cover) },
             bundle.lessons.map { it.copy(targetLanguage = language, titleFr = title) },
-        )).encodeToByteArray()
+        )).replace("\"targetLanguage\":\"fr\"", "\"targetLanguage\":\"$language\"").encodeToByteArray()
         storage.write("a1-v7.json", pack("fr", "legacy"))
         storage.write("a1-v7.json.audio", byteArrayOf())
         val http = HttpClient(MockEngine { error("An installed pack needs no network request") })

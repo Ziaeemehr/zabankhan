@@ -4,6 +4,7 @@ import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.lang.wordAt
 import com.ziaee.zabankhan.ui.reader.LessonSection
 import com.ziaee.zabankhan.ui.reader.paragraphs
+import kotlinx.serialization.encodeToString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -153,6 +154,95 @@ class DialoguePreviewTest {
         val unit = strictJson.decodeFromString<LearningPackUnit>(raw).asDialogueUnit()
         assertEquals("Introduce yourself", meaningText(unit.titleFa, unit.titleI18n, "en"))
         assertEquals("معرفی خود", meaningText(unit.titleFa, unit.titleI18n, "fa"))
+    }
+
+    @Test fun studyTasksValidateAndLessonTurnReferencesAreScoped() = kotlinx.coroutines.test.runTest {
+        assertFailsWith<IllegalArgumentException> {
+            LearningProductionTask("Écrivez.", "بنویسید", "Bonjour", listOf("یکی"))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            LearningListeningTask(listOf("x", "x"), "Que dit-elle ?", mapOf("a" to "Oui", "b" to "Non"), "a")
+        }
+        val source = bundle()
+        val lesson = source.lessons.first()
+        val legacyJson = kotlinx.serialization.json.Json { explicitNulls = false }.encodeToString(lesson.copy(study = null))
+        assertNull(strictJson.decodeFromString<DialoguePreviewLesson>(legacyJson).study)
+        val study = LearningStudy(
+            listOf("Je peux saluer.", "Je peux me présenter."), listOf("Saluer une personne."),
+            production = LearningProductionTask("Présentez-vous.", "خودتان را معرفی کنید.", "Je m'appelle Léa.", listOf("Je dis mon nom.", "Je salue.")),
+            listening = LearningListeningTask(listOf(lesson.turns.first().id), "Comment s'appelle-t-elle ?", mapOf("a" to "Lina", "b" to "Noé"), "a"),
+        )
+        assertFailsWith<IllegalArgumentException> {
+            DialoguePreviewBundle(source.units, source.lessons.map { if (it.id == lesson.id) it.copy(study = study.copy(listening = study.listening.copy(turnIds = listOf("missing")))) else it })
+        }
+        assertFailsWith<IllegalArgumentException> {
+            DialoguePreviewBundle(source.units, source.lessons.map { if (it.id == lesson.id) it.copy(study = study.copy(reviewOf = listOf("missing"))) else it })
+        }
+        assertFailsWith<IllegalArgumentException> {
+            DialoguePreviewBundle(source.units, source.lessons.map { if (it.id == lesson.id) it.copy(study = study.copy(reviewOf = listOf(lesson.id))) else it })
+        }
+        val later = source.lessonsIn(lesson.targetLanguage, lesson.unitId).firstOrNull { it.order > lesson.order }
+        if (later != null) {
+            assertFailsWith<IllegalArgumentException> {
+                DialoguePreviewBundle(source.units, source.lessons.map {
+                    if (it.id == lesson.id) it.copy(study = study.copy(reviewOf = listOf(later.id))) else it
+                })
+            }
+            val laterStudy = study.copy(
+                reviewOf = listOf(lesson.id),
+                listening = study.listening.copy(turnIds = listOf(later.turns.first().id)),
+            )
+            val valid = DialoguePreviewBundle(source.units, source.lessons.map {
+                if (it.id == later.id) it.copy(study = laterStudy) else it
+            })
+            assertEquals(listOf(lesson.id), valid.lessons.first { it.id == later.id }.study?.reviewOf)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            val unit = source.units.first { it.id == lesson.unitId }.copy(reviewQuestions = lesson.questions)
+            DialoguePreviewBundle(source.units.map { if (it.id == unit.id) unit else it }, source.lessons)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            val duplicate = source.units.first { it.id == lesson.unitId }.copy(
+                reviewQuestions = listOf(lesson.questions.first()),
+                assessmentQuestions = listOf(lesson.questions.first()),
+            )
+            DialoguePreviewBundle(source.units.map { if (it.id == duplicate.id) duplicate else it }, source.lessons)
+        }
+    }
+
+    @Test fun reviewUsesAuthoredQuestionsThenLegacyFallbackAndNewScoreNamespaces() = kotlinx.coroutines.test.runTest {
+        val bundle = bundle()
+        val unit = bundle.units.first()
+        assertEquals(unit.reviewQuestions, unitReviewQuestions(bundle, "fr", unit))
+        val legacyUnit = unit.copy(reviewQuestions = emptyList())
+        assertEquals(bundle.lessonsIn("fr", unit.id).flatMap { it.questions }, unitReviewQuestions(bundle, "fr", legacyUnit))
+        val authored = bundle.lessonsIn("fr", unit.id).first().questions.filter { it.exercise != null }
+        assertEquals(authored, unitReviewQuestions(bundle, "fr", unit.copy(reviewQuestions = authored)))
+        assertEquals("learning:review:v2:fr:${unit.id}", unitReviewScoreKey("fr", unit.id))
+        assertEquals("learning:assessment:v1:fr:A1", levelAssessmentScoreKey("fr", "A1"))
+        assertFalse(unitReviewScoreKey("fr", unit.id) == unit.id)
+    }
+
+    @Test fun studyPlaybackUsesOnlyRequestedTurnsAndPropagatesFailures() = kotlinx.coroutines.test.runTest {
+        val lesson = bundle().lessons.first()
+        val selected = lesson.turns.take(2)
+        val played = mutableListOf<String>()
+        val spoken = mutableListOf<Pair<String, String>>()
+        playStudyTurns(
+            lesson, selected.map { it.id },
+            resolveClip = { turn -> if (turn.id == selected.first().id) "${turn.id}.mp3" else null },
+            playClip = { played += it },
+            speak = { text, language -> spoken += text to language },
+        )
+        assertEquals(listOf("${selected.first().id}.mp3"), played)
+        assertEquals(listOf(selected.last().french to lesson.targetLanguage), spoken)
+        val failed = try {
+            playStudyTurns(lesson, listOf(selected.first().id), { "clip.mp3" }, { error("playback failed") }, { _, _ -> })
+            false
+        } catch (_: IllegalStateException) {
+            true
+        }
+        assertTrue(failed)
     }
 
     @Test

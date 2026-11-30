@@ -128,4 +128,26 @@
     <string name="learn_keep_why_website">A site with exercises at your level.</string>
     <string name="learn_keep_why_reading">A text to read at your level.</string>
     <string name="learn_keep_why_podcast">Audio to practise listening.</string>
+    <string name="learn_lesson_skills">Listening and writing practice</string>
+    <string name="learn_study_title">What you will practise</string>
+    <string name="learn_study_can_do">I can</string>
+    <string name="learn_study_goals">Lesson goals</string>
+    <string name="learn_study_reading">Read this</string>
+    <string name="learn_review_of">Builds on these earlier lessons</string>
+    <string name="learn_listening_prompt">Listen and choose</string>
+    <string name="learn_listening_play">Play listening</string>
+    <string name="learn_listening_retry">Replay or try again</string>
+    <string name="learn_listening_check">Check answer</string>
+    <string name="learn_listening_error">Audio could not finish. Check playback and retry; the transcript stays hidden.</string>
+    <string name="learn_production_prompt">Write your own answer</string>
+    <string name="learn_personal_draft">Your draft</string>
+    <string name="learn_production_checklist">Checklist</string>
+    <string name="learn_self_review">Use this checklist to review your own answer. Many correct answers are possible.</string>
+    <string name="learn_model_answer">Show an example answer</string>
+    <string name="learn_oral_rehearsal">Say your personal answer aloud without looking at your draft.</string>
+    <string name="learn_level_assessment">Level practice assessment</string>
+    <string name="learn_assessment_unavailable">No level assessment questions are available.</string>
+    <string name="learn_assessment_result">Practice result: %1$s of %2$s</string>
+    <string name="learn_practice_load_error">Your saved practice could not be loaded. Reopen the lesson to try again.</string>
+    <string name="learn_listening_voice_note">When a recording is unavailable, the selected voice reads the audio.</string>
 </resources>

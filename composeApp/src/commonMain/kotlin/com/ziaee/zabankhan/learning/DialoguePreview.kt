@@ -54,6 +54,38 @@ internal data class DialoguePreviewBundle(val units: List<DialoguePreviewUnit>, 
         require(lessons.all { levelByUnit[it.unitId] == it.level })
         require(lessons.map { it.unitId to it.order }.toSet().size == lessons.size)
         require(units.all { unit -> lessons.any { it.unitId == unit.id } })
+        require(lessons.map { it.questions.map(DialogueQuestion::id) }.flatten().let { ids -> ids.size == ids.toSet().size })
+        val allUnitQuestions = units.flatMap { it.reviewQuestions + it.assessmentQuestions }
+        val allQuestions = allUnitQuestions + lessons.flatMap { it.questions }
+        require(allQuestions.map(DialogueQuestion::id).toSet().size == allQuestions.size)
+        units.forEach { unit ->
+            val scoped = lessons.filter { it.unitId == unit.id }
+            val questions = unit.reviewQuestions + unit.assessmentQuestions + scoped.flatMap { it.questions }
+            require(scoped.map { it.targetLanguage }.toSet().size <= 1)
+            require(questions.all { question ->
+                val exercise = question.exercise
+                exercise == null || scoped.all { it.targetLanguage == exercise.targetLanguage } &&
+                    (scoped.firstOrNull()?.targetLanguage == exercise.targetLanguage)
+            })
+        }
+        val lessonById = lessons.associateBy { it.id }
+        val unitById = units.associateBy { it.id }
+        fun isEarlier(a: DialoguePreviewLesson, b: DialoguePreviewLesson): Boolean {
+            val levelOrder = learningLevels.indexOf(a.level).compareTo(learningLevels.indexOf(b.level))
+            if (levelOrder != 0) return levelOrder < 0
+            val unitOrder = (unitById[a.unitId]?.order ?: Int.MAX_VALUE).compareTo(unitById[b.unitId]?.order ?: Int.MAX_VALUE)
+            return if (unitOrder != 0) unitOrder < 0 else a.order < b.order
+        }
+        lessons.forEach { lesson ->
+            lesson.study?.listening?.turnIds?.forEach { turnId ->
+                require(lesson.turns.any { it.id == turnId })
+            }
+            lesson.study?.reviewOf?.forEach { reference ->
+                val earlier = lessonById[reference]
+                require(earlier != null && earlier.targetLanguage == lesson.targetLanguage &&
+                    isEarlier(earlier, lesson))
+            }
+        }
     }
 
     fun unitsFor(language: String, level: String) = forLanguage(language).map { it.unitId }.toSet().let { used ->
@@ -64,6 +96,51 @@ internal data class DialoguePreviewBundle(val units: List<DialoguePreviewUnit>, 
 
     fun forLanguage(language: String) = lessons.filter { it.targetLanguage == language }
 
+}
+
+@Serializable
+internal data class LearningStudy(
+    val canDoFr: List<String>,
+    val goals: List<String>,
+    val reviewOf: List<String> = emptyList(),
+    val readingText: String? = null,
+    val production: LearningProductionTask,
+    val listening: LearningListeningTask,
+) {
+    init {
+        require(canDoFr.isNotEmpty() && canDoFr.all(String::isNotBlank))
+        require(goals.isNotEmpty() && goals.all(String::isNotBlank))
+        require(reviewOf.all(String::isNotBlank))
+        require(readingText == null || readingText.isNotBlank())
+    }
+}
+
+@Serializable
+internal data class LearningProductionTask(
+    val promptFr: String,
+    val promptFa: String,
+    val sampleAnswer: String,
+    val checklistFr: List<String>,
+) {
+    init {
+        require(promptFr.isNotBlank() && promptFa.isNotBlank() && sampleAnswer.isNotBlank())
+        require(checklistFr.size in 2..4 && checklistFr.all(String::isNotBlank))
+    }
+}
+
+@Serializable
+internal data class LearningListeningTask(
+    val turnIds: List<String>,
+    val promptFr: String,
+    val options: Map<String, String>,
+    val correctOptionId: String,
+) {
+    init {
+        require(turnIds.isNotEmpty() && turnIds.all(String::isNotBlank) && turnIds.toSet().size == turnIds.size)
+        require(promptFr.isNotBlank() && options.size >= 2 && options.keys.all(String::isNotBlank))
+        require(options.values.all(String::isNotBlank) && options.values.toSet().size == options.size)
+        require(correctOptionId in options)
+    }
 }
 
 internal val strictJson = Json {
@@ -128,12 +205,18 @@ internal data class DialoguePreviewUnit(
     val file: String,
     val cover: String? = null,
     val titleI18n: Map<String, String> = emptyMap(),
+    val reviewQuestions: List<DialogueQuestion> = emptyList(),
+    val assessmentQuestions: List<DialogueQuestion> = emptyList(),
 ) {
     init {
         require(level in learningLevels && order > 0)
         require(id.isNotBlank() && titleFr.isNotBlank() && titleFa.isNotBlank() && file.isNotBlank())
         require(cover == null || cover.isNotBlank())
         require(validMeaningTranslations(titleI18n))
+        (reviewQuestions + assessmentQuestions).forEach { question ->
+            val exercise = requireNotNull(question.exercise) { "Unit questions must use reading exercises" }
+            require(exercise.level == level)
+        }
     }
 }
 
@@ -159,6 +242,7 @@ internal data class DialoguePreviewLesson(
     val usageNoteI18n: Map<String, String> = emptyMap(),
     /** Optional topics (e.g. "restaurant") that steer the end-of-lesson resource suggestions. */
     val resourceTags: List<String> = emptyList(),
+    val study: LearningStudy? = null,
 ) {
     init {
         require(level in learningLevels && order > 0 && unitId.isNotBlank())

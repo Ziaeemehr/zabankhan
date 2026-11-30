@@ -7,7 +7,43 @@
       "titleFa": "معرفی خود",
       "order": 1,
       "cover": "meeting",
-      "file": "a1/fr.a1.u1.json"
+      "file": "a1/fr.a1.u1.json",
+      "reviewQuestions": [
+        {
+          "id": "fr.a1.u1.review.application",
+          "exercise": {
+            "id": "fr.a1.u1.review.application",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "به‌کارگیری آموخته‌ها در موقعیتی تازه"
+            },
+            "stimulus": "Fiche du club\nPrénom : Sami\nVille : Lille\nFamille : une sœur, Nora",
+            "prompt": {
+              "fr": "Comment Sami peut-il se présenter ?",
+              "fa": "متن موقعیت را بخوانید و گزینهٔ مناسب را انتخاب کنید."
+            },
+            "options": {
+              "a": "Je m’appelle Sami. J’habite à Lille et j’ai une sœur.",
+              "b": "Je m’appelle Nora. J’habite à Lille et j’ai un frère.",
+              "c": "Je m’appelle Sami. J’habite à Lyon et j’ai deux sœurs."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Fiche du club\nPrénom : Sami\nVille : Lille\nFamille : une sœur, Nora",
+            "feedback": {
+              "fa": "در فرم، نام سامی، شهر لیل و یک خواهر آمده است."
+            },
+            "distractorFeedback": {
+              "b": "در فرم، نام سامی، شهر لیل و یک خواهر آمده است.",
+              "c": "در فرم، نام سامی، شهر لیل و یک خواهر آمده است."
+            }
+          },
+          "skill": "comprehension"
+        }
+      ]
     }
   ]
 }

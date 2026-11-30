@@ -69,6 +69,7 @@ internal fun DialoguePreviewScreen(
     openRecap: (DialoguePreviewUnit) -> Unit,
     openLesson: (DialoguePreviewLesson) -> Unit,
     initialLevel: String? = null,
+    openAssessment: (String) -> Unit = {},
 ) {
     var level by rememberSaveable(language, initialLevel) { mutableStateOf(initialLevel?.takeIf { it in learningLevels } ?: learningLevels.first()) }
     val catalog = downloads.catalogResult?.getOrNull()
@@ -191,6 +192,14 @@ internal fun DialoguePreviewScreen(
                                     stringResource(Res.string.learn_units_completed, formatReaderNumber(progress.units.completed), formatReaderNumber(progress.units.total)),
                                     style = MaterialTheme.typography.labelMedium,
                                 )
+                                if (units.any { it.assessmentQuestions.isNotEmpty() }) {
+                                    OutlinedButton({ openAssessment(level) }, Modifier.fillMaxWidth()) {
+                                        Text(stringResource(Res.string.learn_level_assessment))
+                                    }
+                                    bestRecap[levelAssessmentScoreKey(language, level)]?.let { best ->
+                                        Text(stringResource(Res.string.learn_assessment_result, formatReaderNumber(best), formatReaderNumber(levelAssessmentQuestions(requireNotNull(bundle), language, level).size)), style = MaterialTheme.typography.labelMedium)
+                                    }
+                                }
                             }
                         }
                     }
@@ -217,9 +226,10 @@ internal fun DialoguePreviewScreen(
                                         unitProgress.fraction,
                                         stringResource(Res.string.learn_unit_lessons_count, formatReaderNumber(unitProgress.completed), formatReaderNumber(unitProgress.total)),
                                     )
-                                    bestRecap[unit.id]?.let { best ->
+                                    val reviewKey = unitReviewScoreKey(language, unit.id)
+                                    bestRecap[reviewKey]?.let { best ->
                                         Text(
-                                            stringResource(Res.string.learn_recap_result, formatReaderNumber(best), formatReaderNumber(unitLessons.sumOf { it.questions.size })),
+                                            stringResource(Res.string.learn_recap_result, formatReaderNumber(best), formatReaderNumber(unitReviewQuestions(requireNotNull(bundle), language, unit).size)),
                                             style = MaterialTheme.typography.labelMedium,
                                         )
                                     }
@@ -285,8 +295,8 @@ internal fun DialoguePreviewScreen(
                         if (index != unitLessons.lastIndex) HorizontalDivider()
                     }
                     item {
-                        val recapTotal = unitLessons.sumOf { it.questions.size }
-                        val best = bestRecap[selectedUnit.id]
+                        val recapTotal = unitReviewQuestions(requireNotNull(bundle), language, selectedUnit).size
+                        val best = bestRecap[unitReviewScoreKey(language, selectedUnit.id)]
                         OutlinedButton({ openRecap(selectedUnit) }, Modifier.fillMaxWidth()) {
                             Text(
                                 stringResource(Res.string.learn_unit_recap) +

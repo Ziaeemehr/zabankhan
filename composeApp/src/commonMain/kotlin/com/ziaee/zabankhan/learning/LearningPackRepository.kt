@@ -67,8 +67,14 @@ internal data class LearningPackUnit(
     // Source unit file in the content repo; packs embed lessons, so the app ignores it.
     val file: String? = null,
     val titleI18n: Map<String, String> = emptyMap(),
+    val reviewQuestions: List<DialogueQuestion> = emptyList(),
+    val assessmentQuestions: List<DialogueQuestion> = emptyList(),
 ) {
-    fun asDialogueUnit() = DialoguePreviewUnit(id, level, titleFr, titleFa, order, "remote-pack", cover, titleI18n)
+    fun asDialogueUnit() = DialoguePreviewUnit(
+        id = id, level = level, titleFr = titleFr, titleFa = titleFa, order = order,
+        file = "remote-pack", cover = cover, titleI18n = titleI18n,
+        reviewQuestions = reviewQuestions, assessmentQuestions = assessmentQuestions,
+    )
 }
 
 internal interface LearningPackStorage {

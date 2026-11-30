@@ -67,7 +67,7 @@ def validate_reorder(ex, lesson, where):
     require(any(ex["sentence"] in t["french"] for t in lesson["turns"]), f"{where}: sentence must quote a dialogue turn")
 
 
-def validate_exercise(ex, lesson, where):
+def validate_exercise(ex, lesson, where, quote_dialogue=True):
     exact_keys(ex, EXERCISE_KEYS, where, optional={"distractorFeedbackI18n"})
     require(nonblank(ex["id"]) and isinstance(ex["revision"], int) and ex["revision"] > 0, f"{where}: id/revision")
     require(nonblank(ex["level"]) and ex["targetLanguage"] == lesson["targetLanguage"], f"{where}: level/targetLanguage")
@@ -91,7 +91,37 @@ def validate_exercise(ex, lesson, where):
         check_meaning_translations(localized_feedback, f"{where}.distractorFeedbackI18n.{option_id}")
     # A stimulus with a blank is a fill-in-the-blank: the right option must complete a dialogue line.
     quoted = ex["stimulus"].replace(BLANK, options[accepted[0]]) if BLANK in ex["stimulus"] else ex["stimulus"]
-    require(any(quoted in t["french"] for t in lesson["turns"]), f"{where}: stimulus must quote a dialogue turn")
+    if quote_dialogue:
+        require(any(quoted in t["french"] for t in lesson["turns"]), f"{where}: stimulus must quote a dialogue turn")
+
+
+def string_list(value, where, minimum=0):
+    require(isinstance(value, list) and len(value) >= minimum and all(nonblank(s) for s in value),
+            f"{where}: expected at least {minimum} non-blank strings")
+    require(len(set(value)) == len(value), f"{where}: duplicate values")
+
+
+def validate_study(study, lesson, where):
+    exact_keys(study, {"canDoFr", "goals", "production", "listening"}, where,
+               optional={"reviewOf", "readingText"})
+    for key in ("canDoFr", "goals"):
+        string_list(study[key], f"{where}.{key}", minimum=1)
+    string_list(study.get("reviewOf", []), f"{where}.reviewOf")
+    require(study.get("readingText") is None or nonblank(study["readingText"]), f"{where}.readingText: blank")
+    production = study["production"]
+    exact_keys(production, {"promptFr", "promptFa", "sampleAnswer", "checklistFr"}, f"{where}.production")
+    require(all(nonblank(production[k]) for k in ("promptFr", "promptFa", "sampleAnswer")), f"{where}.production: blank text")
+    string_list(production["checklistFr"], f"{where}.production.checklistFr", minimum=2)
+    require(len(production["checklistFr"]) <= 4, f"{where}.production: at most 4 checklist items")
+    listening = study["listening"]
+    exact_keys(listening, {"turnIds", "promptFr", "options", "correctOptionId"}, f"{where}.listening")
+    string_list(listening["turnIds"], f"{where}.listening.turnIds", minimum=1)
+    require(set(listening["turnIds"]) <= {t["id"] for t in lesson["turns"]}, f"{where}.listening: unknown turn")
+    options = listening["options"]
+    require(isinstance(options, dict) and len(options) >= 2 and all(nonblank(k) and nonblank(v) for k, v in options.items()),
+            f"{where}.listening: at least 2 non-blank options")
+    require(len(set(options.values())) == len(options), f"{where}.listening: duplicate options")
+    require(nonblank(listening["promptFr"]) and listening["correctOptionId"] in options, f"{where}.listening: prompt/answer")
 
 
 def grammar_note_ids(files_root, language):
@@ -123,7 +153,7 @@ def validate_grammar(lesson, where, known_notes):
 
 
 def validate_lesson(lesson, where, drawables=None, files_root=None):
-    optional = {"level", "cover", "grammarNoteId", "grammarNoteIds", "grammarTips", "usageNoteI18n", "resourceTags"}
+    optional = {"level", "cover", "grammarNoteId", "grammarNoteIds", "grammarTips", "usageNoteI18n", "resourceTags", "study"}
     exact_keys(lesson, LESSON_KEYS, where, optional=optional)
     require(lesson.get("level", "A1") in LEVELS, f"{where}: invalid level")
     require(nonblank(lesson["unitId"]) and isinstance(lesson["order"], int) and lesson["order"] > 0, f"{where}: unitId/order")
@@ -164,10 +194,12 @@ def validate_lesson(lesson, where, drawables=None, files_root=None):
                 f"{where}.questions[{i}]: id must equal {kind}.id")
         (validate_reorder if kind == "reorder" else validate_exercise)(q[kind], lesson, f"{where}.questions[{i}].{kind}")
     require(lesson["generation"] == "llm" and lesson["status"] == "draft", f"{where}: generation=llm, status=draft")
+    if lesson.get("study") is not None:
+        validate_study(lesson["study"], lesson, f"{where}.study")
 
 
 def validate_unit(unit, where):
-    exact_keys(unit, UNIT_KEYS, where, optional={"cover", "titleI18n"})
+    exact_keys(unit, UNIT_KEYS, where, optional={"cover", "titleI18n", "reviewQuestions", "assessmentQuestions"})
     require(unit["level"] in LEVELS, f"{where}: invalid level")
     require(all(nonblank(unit[k]) for k in ("id", "titleFr", "titleFa", "file")), f"{where}: blank field")
     check_meaning_translations(unit.get("titleI18n", {}), f"{where}.titleI18n")
@@ -196,6 +228,29 @@ def validate_bundle(bundle, drawables=None, files_root=None):
     require(len(set(orders)) == len(orders), "bundle: duplicate lesson order within unit")
     require({l["unitId"] for l in lessons} == set(level_of), "bundle: every unit needs at least one lesson")
     question_ids = [q["id"] for l in lessons for q in l["questions"]]
+    for unit in units:
+        unit_lessons = [l for l in lessons if l["unitId"] == unit["id"]]
+        languages = {l["targetLanguage"] for l in unit_lessons}
+        require(len(languages) == 1, f"{unit['id']}: unit lessons must share a target language")
+        context = {"targetLanguage": next(iter(languages)), "turns": []}
+        for key in ("reviewQuestions", "assessmentQuestions"):
+            require(isinstance(unit.get(key, []), list), f"{unit['id']}.{key}: expected a list")
+            for i, question in enumerate(unit.get(key, [])):
+                where = f"{unit['id']}.{key}[{i}]"
+                exact_keys(question, {"id", "exercise"}, where, optional={"skill"})
+                require(nonblank(question["id"]) and question["id"] == question["exercise"].get("id"), f"{where}: id mismatch")
+                require(question.get("skill", "comprehension") in SKILLS, f"{where}: invalid skill")
+                validate_exercise(question["exercise"], context, f"{where}.exercise", quote_dialogue=False)
+                require(question["exercise"]["level"] == unit["level"], f"{where}: incorrect level")
+                question_ids.append(question["id"])
+    order_by_unit = {u["id"]: (LEVELS.index(u["level"]), u["order"]) for u in units}
+    previous = {}
+    for lesson in sorted(lessons, key=lambda l: (*order_by_unit[l["unitId"]], l["order"])):
+        language = lesson["targetLanguage"]
+        earlier = previous.setdefault(language, set())
+        require(set((lesson.get("study") or {}).get("reviewOf", [])) <= earlier,
+                f"{lesson['id']}.study.reviewOf: references must be earlier lessons in the same language")
+        earlier.add(lesson["id"])
     require(len(set(question_ids)) == len(question_ids), "bundle: duplicate question id")
 
 
