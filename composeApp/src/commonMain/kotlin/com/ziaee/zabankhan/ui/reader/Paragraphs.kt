@@ -3,21 +3,24 @@ package com.ziaee.zabankhan.ui.reader
 import androidx.compose.ui.text.TextRange
 import com.ziaee.zabankhan.lang.*
 
-data class Paragraph(val text: String, val offset: Int) {
-    val block: ParsedBlock by lazy { MarkdownParser.parse(text) }
+data class Paragraph(val text: String, val offset: Int, private val lesson: Boolean = false) {
+    val block: ParsedBlock by lazy { MarkdownParser.parse(text, lesson) }
     /** Absolute original UTF-16 offsets, one per displayed character. */
     val sourceOffsets: List<Int> by lazy { displaySourceOffsets(text, block).map { it + offset } }
 }
 
 /** Same heading/list/image/table boundaries as TextChunker, retaining original UTF-16 offsets. */
-fun paragraphs(body: String): List<Paragraph> {
+fun paragraphs(body: String): List<Paragraph> = paragraphs(body, externalKey = null)
+
+fun paragraphs(body: String, externalKey: String?): List<Paragraph> {
+    val lesson = externalKey?.startsWith("learning:dialogue:") == true
     val lines = Regex("[^\\r\\n]+").findAll(body).toList()
     val result = mutableListOf<Paragraph>()
     var start = -1
     var end = -1
     var table = false
     fun flush() {
-        if (start >= 0) result += Paragraph(body.substring(start, end), start)
+        if (start >= 0) result += Paragraph(body.substring(start, end), start, lesson)
         start = -1; end = -1; table = false
     }
     val special = Regex("^(#{1,6}\\s+|([-*+•▪◦‣●■►▶✓✔➤→]|\\d+\\.)\\s+|!\\[[^]]*]\\(epubimg:)")
@@ -44,7 +47,13 @@ internal fun displaySourceOffsets(raw: String, block: ParsedBlock): List<Int> {
     fun hide(start: Int, end: Int) { for (i in start.coerceAtLeast(0) until end.coerceAtMost(raw.length)) visible[i] = false }
     val heading = Regex("^\\s*#{1,6}\\s+").find(raw)
     val list = Regex("^\\s*([-*+•▪◦‣●■►▶✓✔➤→]|\\d+\\.)\\s+").find(raw)
-    if (block.type == BlockType.HEADER) heading?.let { hide(it.range.first, it.range.last + 1) }
+    if (block.type == BlockType.HEADER) {
+        heading?.let { hide(it.range.first, it.range.last + 1) }
+        block.lessonHeading?.marker?.let { marker ->
+            val trimmed = raw.trimEnd()
+            if (trimmed.endsWith(marker)) hide(trimmed.length - marker.length, trimmed.length)
+        }
+    }
     if (block.type == BlockType.LIST_ITEM) list?.let { hide(it.range.first, it.range.last + 1) }
     Regex("!?\\[[^]]*]\\([^)]*\\)").findAll(raw).forEach { match ->
         val bracket = raw.indexOf(']', match.range.first)
@@ -113,13 +122,27 @@ internal data class ChunkState(
     val sentences: List<SentenceBoundary> = emptyList(),
     val translation: String? = null,
     val translationStatus: ChunkStatus = ChunkStatus.PENDING,
-    val translationSource: com.ziaee.zabankhan.translate.ExampleTranslation? = null
+    val translationSource: com.ziaee.zabankhan.translate.ExampleTranslation? = null,
+    val recordedTurn: Boolean = false,
+    val lessonSection: LessonSection? = null,
+    val speakerIndex: Int? = null,
 ) {
     val text get() = block.plainText
     fun readingDisplayText() = text
     fun sourceOffset(index: Int): Int = sourceOffsets.getOrElse(index) { sourceOffsets.lastOrNull()?.plus(1) ?: index }
     fun sourceEnd(exclusive: Int): Int = if (exclusive <= 0) sourceOffset(0) else sourceOffset(exclusive - 1) + 1
+    val lessonVocabulary get() = lessonSection == LessonSection.VOCABULARY && block.type == BlockType.LIST_ITEM
+    val lessonObjective get() = lessonSection == LessonSection.OBJECTIVE && block.type == BlockType.PARAGRAPH
+    val turnBodyStart get() = speakerIndex?.let { block.speakerEnd?.plus(LESSON_TURN_SEPARATOR.length) }
 }
+
+/** The speaker remains part of the original paragraph so word hits keep their source offsets. */
+internal val ParsedBlock.speakerEnd: Int?
+    get() = if (type == BlockType.PARAGRAPH) {
+        emphasisSpans.firstOrNull { it.bold && it.start == 0 && plainText.startsWith(LESSON_TURN_SEPARATOR, it.end) }?.end
+    } else null
+
+internal const val LESSON_TURN_SEPARATOR = " — "
 
 internal sealed interface SelectionKind {
     data class Word(val word: String, val range: TextRange) : SelectionKind

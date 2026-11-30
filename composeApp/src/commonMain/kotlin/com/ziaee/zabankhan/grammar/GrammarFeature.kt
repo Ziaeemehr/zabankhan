@@ -21,7 +21,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** The existing grammar destination owns its nested back stack, including related-note links. */
 @Composable
-fun GrammarScreen(settings: AppSettings, back: () -> Unit) {
+fun GrammarScreen(settings: AppSettings, initialNoteId: String? = null, back: () -> Unit) {
     val language = Languages.byCode(settings.learningLang.orEmpty()) ?: return
     val container = LocalAppContainer.current
     val preferences = remember(container, language.code) { container.grammarPreferences(language.code) }
@@ -36,9 +36,10 @@ fun GrammarScreen(settings: AppSettings, back: () -> Unit) {
         catch (_: Exception) { failed = true }
         finally { loaded = true }
     }
-    var pages by rememberSaveable(language.code) { mutableStateOf(listOf<String>()) }
-    fun pop() { if (pages.isNotEmpty()) pages = pages.dropLast(1) else back() }
-    BackHandler(enabled = pages.isNotEmpty()) { pop() }
+    var pages by rememberSaveable(language.code, initialNoteId) { mutableStateOf(listOfNotNull(initialNoteId)) }
+    val initialDepth = if (initialNoteId == null) 0 else 1
+    fun pop() { if (pages.size > initialDepth) pages = pages.dropLast(1) else back() }
+    BackHandler(enabled = pages.size > initialDepth) { pop() }
     val showPersian = settings.meaningLang == Languages.PERSIAN.code ||
         settings.uiLang == Languages.PERSIAN.code ||
         (settings.uiLang == "system" && androidx.compose.ui.text.intl.Locale.current.language == Languages.PERSIAN.code)

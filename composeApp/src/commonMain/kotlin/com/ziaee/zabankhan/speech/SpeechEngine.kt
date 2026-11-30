@@ -21,11 +21,15 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
     private var settings = AppSettings()
     private var voice: String? = null
     private var job: Job? = null
+    private val recordingPlayer by lazy { createAudioPlayer() }
+    private var playingRecording = false
     private var generation = 0
     private val selected get() = when (settings.voiceEngine) { "device" -> device; "local" -> local ?: device; else -> online }
     override val audioStatus get() = selected.audioStatus
     override val synthesisProgress get() = selected.synthesisProgress
-    override fun seekBy(deltaMs: Long): Boolean = settings.voiceEngine == "online" && online.seekBy(deltaMs)
+    override fun seekBy(deltaMs: Long): Boolean =
+        if (playingRecording) recordingPlayer.seekBy(deltaMs)
+        else settings.voiceEngine == "online" && online.seekBy(deltaMs)
     override fun setAudioDocument(owner: String?) { if (settings.voiceEngine == "online") online.setAudioDocument(owner) }
     override fun releaseAudioDocument(owner: String) = online.releaseAudioDocument(owner)
     override fun setAudioPinned(pinned: Boolean) { if (settings.voiceEngine == "online") online.setAudioPinned(pinned) }
@@ -99,8 +103,37 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
             if (token == generation) if (completed) onDone() else onError()
         }
     }
+    override fun playRecording(path: String, langCode: String, rate: Float, onError: () -> Unit, onDone: () -> Unit): Boolean {
+        val previous = job
+        stop()
+        SpeechActivity.speaking(langCode)
+        val token = generation
+        playingRecording = true
+        speaking.value = true
+        job = scope.launch {
+            previous?.join()
+            ensureActive()
+            val completed = try {
+                recordingPlayer.playFrom(path, 0, rate)
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                false
+            } finally {
+                if (token == generation) {
+                    playingRecording = false
+                    speaking.value = false
+                }
+            }
+            if (token == generation) if (completed) onDone() else onError()
+        }
+        return true
+    }
     override fun stop() {
         generation++; job?.cancel(); job = null
+        if (playingRecording) recordingPlayer.stop()
+        playingRecording = false
         online.stop(); device.stop(); local?.stop(); range.value = null; speaking.value = false
     }
 }

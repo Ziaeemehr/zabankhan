@@ -5,7 +5,13 @@ import com.ziaee.zabankhan.lang.sentenceAround
 import com.ziaee.zabankhan.lang.splitSentences
 import kotlinx.coroutines.flow.*
 
-data class SpokenParagraph(val text: String, val offset: Int, val sourceOffsets: List<Int> = emptyList()) {
+data class SpokenParagraph(
+    val text: String,
+    val offset: Int,
+    val sourceOffsets: List<Int> = emptyList(),
+    val audioPath: String? = null,
+    internal val playbackStart: Int = if (audioPath != null) offset else sourceOffsets.firstOrNull() ?: offset,
+) {
     /** Mapping stays in UTF-16, the unit used by Compose selection and stored highlights. */
     fun sourceOffset(displayOffset: Int): Int = sourceOffsets.getOrNull(displayOffset) ?: (offset + displayOffset)
     fun sourceRange(range: IntRange): IntRange = sourceOffset(range.first)..sourceOffset(range.last)
@@ -61,7 +67,9 @@ class ReaderPlayback(private val tts: Tts, private val parts: List<SpokenParagra
         if (part.text.isBlank()) return Result.success(Unit)
         tts.setVoice(voiceId)
         sectionStatus.value = sectionStatus.value + (index to SpeechAudioStatus.PREPARING)
-        val result = try { tts.prepare(part.text, lang.code, rate) }
+        val result = try {
+            if (part.audioPath != null) Result.success(Unit) else tts.prepare(part.text, lang.code, rate)
+        }
         catch (e: kotlinx.coroutines.CancellationException) {
             if (preparationToken == preparationGeneration) sectionStatus.value = sectionStatus.value - index
             throw e
@@ -93,7 +101,10 @@ class ReaderPlayback(private val tts: Tts, private val parts: List<SpokenParagra
     private var voiceId: String? = null
     private var pausedOffset: Int? = null
     private var latestSpokenOffset: Int? = null
-    private val sentences = parts.flatMap { part -> splitSentences(part.text, lang).map { part.sourceRange(it) } }
+    private val sentences = parts.flatMap { part ->
+        if (part.audioPath != null) listOf(part.offset..part.sourceOffset(part.text.lastIndex))
+        else splitSentences(part.text, lang).map { part.sourceRange(it) }
+    }
     private val current = MutableStateFlow<IntRange?>(null)
     val sentence: StateFlow<IntRange?> = current.asStateFlow()
     val isSpeaking = tts.isSpeaking
@@ -116,6 +127,10 @@ class ReaderPlayback(private val tts: Tts, private val parts: List<SpokenParagra
         val part = parts.getOrNull(next) ?: run { current.value = null; index = -1; paragraph.value = null; completion.value = true; return }
         if (part.text.isBlank()) { speakParagraph(next + 1, token); return }
         index = next; paragraph.value = next; mapSpoken = true; spokenStart = 0
+        part.audioPath?.let { path ->
+            playRecording(next, path, 1, token)
+            return
+        }
         if (repeats > 1) { speakSentence(next, splitSentences(part.text, lang), 0, 1, token); return }
         base = part.offset; spoken = part.text
         rangeChanged(0..0)
@@ -123,7 +138,29 @@ class ReaderPlayback(private val tts: Tts, private val parts: List<SpokenParagra
             onDone = { completedParagraph(next, token); speakParagraph(next + 1, token) },
             onError = { failed(next, token) })
         // Fetch the next paragraph's audio now so there is no pause between paragraphs.
-        parts.getOrNull(next + 1)?.let { tts.prefetch(it.text, lang.code, rate) }
+        prefetchNext(next)
+    }
+    private fun prefetchNext(index: Int) {
+        parts.getOrNull(index + 1)?.takeIf { it.audioPath == null }?.let { tts.prefetch(it.text, lang.code, rate) }
+    }
+    private fun playRecording(index: Int, path: String, round: Int, token: Int) {
+        if (token != generation) return
+        val part = parts[index]
+        spoken = ""
+        current.value = part.sourceRange(part.text.indices)
+        latestSpokenOffset = current.value?.first
+        val done = {
+            completedParagraph(index, token)
+            if (round < repeats) playRecording(index, path, round + 1, token)
+            else speakParagraph(index + 1, token)
+        }
+        val fallback = {
+            if (token == generation) {
+                tts.speak(part.text, lang.code, rate, onError = { failed(index, token) }, onDone = done)
+            }
+        }
+        if (!tts.playRecording(path, lang.code, rate, onError = fallback, onDone = done)) fallback()
+        if (round == 1) prefetchNext(index)
     }
     /** Repeat mode speaks sentence by sentence, each [repeats] times, with the same engine and voice. */
     private fun speakSentence(paragraph: Int, sentences: List<IntRange>, sentence: Int, round: Int, token: Int, startOffset: Int? = null) {
@@ -155,7 +192,8 @@ class ReaderPlayback(private val tts: Tts, private val parts: List<SpokenParagra
     private fun navigate(delta: Int, paragraph: Int, rate: Float, voiceId: String?, repeats: Int) {
         if (sentences.isEmpty()) return
         val fallback = parts.getOrNull(paragraph)?.let { part ->
-            splitSentences(part.text, lang).firstOrNull()?.let { part.sourceOffset(it.first) }
+            if (part.audioPath != null) part.offset
+            else splitSentences(part.text, lang).firstOrNull()?.let { part.sourceOffset(it.first) }
         }
         val offset = current.value?.first ?: pausedOffset ?: fallback ?: sentences.first().first
         val at = sentences.indexOfLast { it.first <= offset }.coerceAtLeast(0)
@@ -164,8 +202,12 @@ class ReaderPlayback(private val tts: Tts, private val parts: List<SpokenParagra
     fun startAt(offset: Int, rate: Float, voiceId: String?, repeats: Int = 1, resumeFromCurrent: Boolean = false) {
         configureAudio(rate, voiceId)
         stop(); completion.value = false; this.rate = rate; this.voiceId = voiceId; this.repeats = repeats.coerceIn(1, 3); tts.setVoice(voiceId)
-        val paragraph = parts.indexOfLast { (it.sourceOffsets.firstOrNull() ?: it.offset) <= offset }.coerceAtLeast(0)
+        val paragraph = parts.indexOfLast { it.playbackStart <= offset }.coerceAtLeast(0)
         val part = parts.getOrNull(paragraph) ?: return
+        if (part.audioPath != null) {
+            speakParagraph(paragraph, generation)
+            return
+        }
         val ranges = splitSentences(part.text, lang)
         val sentence = ranges.indexOfLast { part.sourceOffset(it.first) <= offset }.coerceAtLeast(0)
         index = paragraph
@@ -184,7 +226,7 @@ class ReaderPlayback(private val tts: Tts, private val parts: List<SpokenParagra
             tts.speak(spoken, lang.code, rate,
                 onDone = { completedParagraph(paragraph, token); speakParagraph(paragraph + 1, token) },
                 onError = { failed(paragraph, token) })
-            parts.getOrNull(paragraph + 1)?.let { tts.prefetch(it.text, lang.code, rate) }
+            prefetchNext(paragraph)
         }
     }
     /** A failed section stops like a pause, so resume retries it and the text is not marked finished. */

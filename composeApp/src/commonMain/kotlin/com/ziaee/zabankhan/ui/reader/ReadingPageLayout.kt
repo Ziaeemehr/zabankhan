@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.ui.reader
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.produceState
@@ -9,6 +10,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -20,6 +22,33 @@ import com.ziaee.zabankhan.ui.theme.ZabankhanDesign
 import kotlinx.coroutines.yield
 import kotlin.math.ceil
 
+internal val lessonIconSize = 32.dp
+internal val lessonHeadingGap = 12.dp
+internal val lessonHeadingTop = 16.dp
+internal val lessonHeadingDividerGap = 8.dp
+internal val lessonCalloutPadding = 12.dp
+internal val lessonSpeakerPadding = 10.dp
+internal val lessonSpeakerVerticalPadding = 3.dp
+internal val lessonSpeakerGap = 4.dp
+internal val lessonVocabularyMeaningGap = 3.dp
+
+internal val ChunkState.lessonSpacingAfter
+    get() = when {
+        block.lessonHeading != null || lessonObjective -> 12.dp
+        lessonVocabulary -> 14.dp
+        speakerIndex != null -> 16.dp
+        else -> null
+    }
+
+@Composable
+internal fun lessonHeadingStyle(scale: Float): TextStyle = MaterialTheme.typography.titleLarge.let {
+    it.copy(fontSize = it.fontSize * scale, lineHeight = it.lineHeight * scale)
+}
+
+@Composable
+internal fun lessonSpeakerStyle(scale: Float): TextStyle = MaterialTheme.typography.labelMedium.let {
+    it.copy(fontSize = it.fontSize * scale, lineHeight = it.lineHeight * scale)
+}
 
 /** Incrementally measures real Compose line breaks, publishing usable pages as it progresses. */
 @Composable
@@ -30,15 +59,19 @@ internal fun rememberReadingPages(
     fontScale: Float,
     showTranslations: Boolean,
     density: Density,
-    geometryThemeKey: Any?
+    geometryThemeKey: Any?,
+    lessonLayout: Boolean = false,
 ): State<List<ReadingPage>> {
     val textMeasurer = rememberTextMeasurer(cacheSize = 32)
     val mediumSpacing = ZabankhanDesign.spacing.medium
     val largeSpacing = ZabankhanDesign.spacing.large
     val headingFontFamily = readerHeadlineFamily(chunks.firstOrNull { it.block.type == BlockType.HEADER }?.text.orEmpty())
+    val lessonTitleStyle = lessonHeadingStyle(fontScale)
+    val speakerStyle = lessonSpeakerStyle(fontScale)
     val snapshot = chunks.toList()
     val measurementKey = snapshot.map {
-        listOf(it.readingDisplayText(), it.translation, it.translationStatus, it.block.type, it.block.headerLevel)
+        listOf(it.readingDisplayText(), it.translation, it.translationStatus, it.block.type, it.block.headerLevel,
+            it.block.lessonHeading, it.lessonVocabulary, it.lessonObjective, it.turnBodyStart)
     }
     return produceState(
         initialValue = emptyList(),
@@ -50,9 +83,12 @@ internal fun rememberReadingPages(
         density.density,
         density.fontScale,
         geometryThemeKey,
+        lessonLayout,
         mediumSpacing,
         largeSpacing,
-        headingFontFamily
+        headingFontFamily,
+        lessonTitleStyle,
+        speakerStyle,
     ) {
         if (widthPx <= 0 || pageHeightPx <= 0) {
             value = emptyList()
@@ -68,7 +104,15 @@ internal fun rememberReadingPages(
             if (block.type == BlockType.IMAGE || block.type == BlockType.TABLE) {
                 measured += MeasuredReadingChunk.atomic(index, chunk.text.length, pageHeightPx)
             } else {
-                val listInset = if (block.type == BlockType.LIST_ITEM) with(density) { 30.dp.roundToPx() } else 0
+                val listInset = with(density) {
+                    when {
+                        block.lessonHeading != null -> (lessonIconSize + lessonHeadingGap).roundToPx()
+                        chunk.lessonObjective -> (lessonCalloutPadding * 2).roundToPx()
+                        chunk.lessonVocabulary -> 0
+                        block.type == BlockType.LIST_ITEM -> 30.dp.roundToPx()
+                        else -> 0
+                    }
+                }
                 val maxWidth = (contentWidth - listInset).coerceAtLeast(1)
                 val fontSize = when (block.type) {
                     BlockType.HEADER -> headerFontSizeForPage(block.headerLevel, fontScale)
@@ -76,38 +120,79 @@ internal fun rememberReadingPages(
                 }
                 val lineHeight = when (block.type) {
                     BlockType.HEADER -> headerLineHeightForPage(block.headerLevel, fontScale)
-                    BlockType.LIST_ITEM -> (29f * fontScale).sp
+                    BlockType.LIST_ITEM -> ((if (chunk.lessonVocabulary) 26f else 29f) * fontScale).sp
                     else -> (31f * fontScale).sp
                 }
                 val displayText = chunk.readingDisplayText()
-                val layout = textMeasurer.measure(
-                    text = displayText,
-                    style = TextStyle(
+                val bodyStyle = when {
+                    block.lessonHeading != null -> lessonTitleStyle
+                    else -> TextStyle(
                         fontSize = fontSize,
                         lineHeight = lineHeight,
                         letterSpacing = 0.1.sp,
-                        fontWeight = if (block.type == BlockType.HEADER) FontWeight.SemiBold else null,
+                        fontWeight = when {
+                            chunk.lessonVocabulary -> FontWeight.Bold
+                            block.type == BlockType.HEADER -> FontWeight.SemiBold
+                            else -> null
+                        },
                         fontFamily = if (block.type == BlockType.HEADER) {
                             headingFontFamily
                         } else null,
-                        textAlign = if (block.type == BlockType.PARAGRAPH) TextAlign.Justify else TextAlign.Start,
-                        hyphens = Hyphens.None
-                    ),
-                    constraints = Constraints(maxWidth = maxWidth),
-                    layoutDirection = if (isRtlText(displayText)) LayoutDirection.Rtl else LayoutDirection.Ltr
-                )
-                val topExtra = if (block.type == BlockType.HEADER) with(density) {
-                    (if (block.headerLevel == 1) 12.dp else 4.dp).roundToPx()
-                } else 0
-                val lines = (0 until layout.lineCount).map { line ->
-                    MeasuredReadingLine(
-                        startOffset = layout.getLineStart(line),
-                        endOffset = layout.getLineEnd(line, visibleEnd = false),
-                        heightPx = ceil(layout.getLineBottom(line) - layout.getLineTop(line)).toInt() +
-                            if (line == 0) topExtra else 0
+                        textAlign = if (block.type == BlockType.PARAGRAPH && !chunk.lessonObjective && chunk.speakerIndex == null)
+                            TextAlign.Justify else TextAlign.Start
                     )
                 }
-                val translationHeight = if (showTranslations) {
+                val topExtra = with(density) {
+                    when {
+                        block.lessonHeading != null -> lessonHeadingTop.roundToPx()
+                        chunk.lessonObjective -> lessonCalloutPadding.roundToPx()
+                        block.type != BlockType.HEADER -> 0
+                        block.headerLevel == 1 -> 12.dp.roundToPx()
+                        else -> 4.dp.roundToPx()
+                    }
+                }
+                fun measureLines(text: String, start: Int, style: TextStyle, width: Int): List<MeasuredReadingLine> {
+                    val layout = textMeasurer.measure(
+                        text = text,
+                        style = style.copy(hyphens = Hyphens.None, textDirection = TextDirection.Content),
+                        constraints = Constraints(maxWidth = width.coerceAtLeast(1)),
+                        layoutDirection = if (isRtlText(text)) LayoutDirection.Rtl else LayoutDirection.Ltr
+                    )
+                    return List(layout.lineCount) { line ->
+                        MeasuredReadingLine(
+                            startOffset = start + layout.getLineStart(line),
+                            endOffset = start + layout.getLineEnd(line, visibleEnd = false),
+                            heightPx = ceil(layout.getLineBottom(line) - layout.getLineTop(line)).toInt()
+                        )
+                    }
+                }
+                val turnStart = chunk.turnBodyStart
+                val lines = if (turnStart != null) {
+                    val (labelInset, labelPadding, labelGap) = with(density) {
+                        Triple(lessonSpeakerPadding.roundToPx() * 2, lessonSpeakerVerticalPadding.roundToPx(),
+                            lessonSpeakerGap.roundToPx())
+                    }
+                    val speaker = measureLines(displayText.substring(0, turnStart - LESSON_TURN_SEPARATOR.length),
+                        0, speakerStyle, maxWidth - labelInset)
+                    speaker.mapIndexed { line, measurement ->
+                        val last = line == speaker.lastIndex
+                        measurement.copy(
+                            endOffset = if (last) turnStart else measurement.endOffset,
+                            heightPx = measurement.heightPx + (if (line == 0) labelPadding else 0) +
+                                (if (last) labelPadding + labelGap else 0)
+                        )
+                    } + measureLines(displayText.substring(turnStart), turnStart, bodyStyle, maxWidth)
+                } else {
+                    measureLines(displayText, 0, bodyStyle, maxWidth).mapIndexed { line, measurement ->
+                        if (line != 0) measurement else {
+                            val minHeight = if (block.lessonHeading != null) with(density) { lessonIconSize.roundToPx() } else 0
+                            measurement.copy(heightPx = maxOf(minHeight, measurement.heightPx) + topExtra)
+                        }
+                    }
+                }
+                val showTranslation = (showTranslations || chunk.lessonVocabulary) && (!lessonLayout || chunk.translation != null)
+                val translationGap = if (chunk.lessonVocabulary) lessonVocabularyMeaningGap else 6.dp
+                val translationHeight = if (showTranslation) {
                     val translated = when (chunk.translationStatus) {
                         ChunkStatus.READY -> chunk.translation
                         ChunkStatus.LOADING, ChunkStatus.ERROR -> "…"
@@ -119,24 +204,27 @@ internal fun rememberReadingPages(
                             style = TextStyle(
                                 fontSize = (14f * fontScale).sp,
                                 lineHeight = (21f * fontScale).sp,
-                                fontStyle = FontStyle.Italic
+                                fontStyle = if (chunk.lessonVocabulary) FontStyle.Normal else FontStyle.Italic,
+                                textDirection = TextDirection.Content,
                             ),
                             constraints = Constraints(maxWidth = contentWidth),
                             layoutDirection = if (isRtlText(it)) LayoutDirection.Rtl else LayoutDirection.Ltr
                         )
-                        translatedLayout.size.height + with(density) { 6.dp.roundToPx() }
-                    } ?: with(density) { 6.dp.roundToPx() }
+                        translatedLayout.size.height + with(density) { translationGap.roundToPx() }
+                    } ?: with(density) { translationGap.roundToPx() }
                 } else 0
                 val spacing = with(density) {
-                    when {
+                    (chunk.lessonSpacingAfter ?: when {
                         block.type == BlockType.LIST_ITEM && snapshot.getOrNull(index + 1)?.block?.type == BlockType.LIST_ITEM -> 6.dp
                         block.type == BlockType.HEADER -> largeSpacing
                         else -> mediumSpacing
-                    }.roundToPx()
+                    }).roundToPx()
                 }
                 val decorationHeight = with(density) {
                     var total = 0
                     if (block.type == BlockType.HEADER && block.headerLevel == 1) total += 14.dp.roundToPx()
+                    if (block.lessonHeading != null) total += lessonHeadingDividerGap.roundToPx() + 1.dp.roundToPx()
+                    if (chunk.lessonObjective) total += lessonCalloutPadding.roundToPx()
                     if (chunk.status == ChunkStatus.LOADING || chunk.status == ChunkStatus.ERROR) {
                         total += 22.dp.roundToPx()
                     }
@@ -148,7 +236,7 @@ internal fun rememberReadingPages(
                     lines = lines,
                     spacingAfterPx = spacing,
                     trailingHeightPx = translationHeight + decorationHeight,
-                    showTranslation = showTranslations,
+                    showTranslation = showTranslation,
                     keepWithNextPx = if (block.type == BlockType.HEADER) bodyLinePx else 0
                 )
             }

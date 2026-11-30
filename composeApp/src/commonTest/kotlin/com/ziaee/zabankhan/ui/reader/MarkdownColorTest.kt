@@ -3,9 +3,25 @@ package com.ziaee.zabankhan.ui.reader
 import com.ziaee.zabankhan.content.markdownToPlainText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class MarkdownColorTest {
+    @Test fun lessonHeadingMarkerKeepsTheTitleAndItsSourceOffsets() {
+        val raw = "# Leçon\n\n## **Discussion** {#lesson-dialogue}\n\nUne phrase."
+        val heading = paragraphs(raw, "learning:dialogue:sample")[1]
+        assertEquals(LessonSection.DIALOGUE, heading.block.lessonHeading)
+        assertEquals("Discussion", heading.block.plainText)
+        assertEquals("Discussion", heading.block.spokenText)
+        assertEquals(EmphasisSpan(0, 10, bold = true, italic = false), heading.block.emphasisSpans.single())
+        assertEquals((raw.indexOf("Discussion") until raw.indexOf("Discussion") + 10).toList(), heading.sourceOffsets)
+
+        val article = paragraphs(raw, "article:sample")[1].block
+        assertNull(article.lessonHeading)
+        assertEquals("Discussion {#lesson-dialogue}", article.plainText)
+        assertNull(MarkdownParser.parse("## Quelque chose {#lesson-other}", lesson = true).lessonHeading)
+    }
+
     private val red = 0xFFFF0000.toInt()
     private val blue = 0xFF0000FF.toInt()
 

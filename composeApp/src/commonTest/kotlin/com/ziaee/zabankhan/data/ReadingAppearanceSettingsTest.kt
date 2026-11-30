@@ -41,6 +41,23 @@ class ReadingAppearanceSettingsTest {
         assertEquals("pink", restored.lastHighlightColor)
         assertEquals(1.5f, restored.speechRate)
     }
+    @Test fun pdfInkSizesAndColorsSurviveRepositoryRecreation() = runTest {
+        val store = Store()
+        val repository = SettingsRepository(store, secrets = FakeSecretStore())
+        repository.setPdfPenWidth(.006f)
+        repository.setPdfHighlighterWidth(.009f)
+        repository.setPdfEraserSize(.03f)
+        repository.setPdfInkColor(highlighter = true, color = "secondary")
+        repository.setPdfInkColor(highlighter = false, color = "tertiary")
+
+        val restored = SettingsRepository(store, secrets = FakeSecretStore()).current()
+        assertEquals(.006f, restored.pdfPenWidth)
+        assertEquals(.009f, restored.pdfHighlighterWidth)
+        assertEquals(.03f, restored.pdfEraserSize)
+        assertEquals("tertiary", restored.pdfPenColor)
+        assertEquals("secondary", restored.pdfHighlighterColor)
+    }
+
     @Test fun sepiaPaletteAndDarkPaletteMatchReference() {
         val sepia = readingPaletteFor(ReadingBackground.SEPIA)
         assertEquals(Color(0xFFFBF6EC), sepia.background)

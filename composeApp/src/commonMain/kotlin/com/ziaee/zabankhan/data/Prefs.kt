@@ -1,6 +1,8 @@
 package com.ziaee.zabankhan.data
 
 import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.pdf.PDF_ERASER_DEFAULT_SIZE
+import com.ziaee.zabankhan.pdf.PDF_INK_DEFAULT_WIDTH
 import com.ziaee.zabankhan.translate.llm.LlmPrefs
 import com.ziaee.zabankhan.translate.llm.LlmProvider
 import com.ziaee.zabankhan.translate.llm.LlmSecrets
@@ -9,6 +11,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.*
@@ -76,6 +79,11 @@ data class AppSettings(
     val llmApiKey: String = "",
     val llmModel: String = "",
     val pdfInkPalette: List<String> = emptyList(),
+    val pdfPenWidth: Float = PDF_INK_DEFAULT_WIDTH,
+    val pdfHighlighterWidth: Float = PDF_INK_DEFAULT_WIDTH,
+    val pdfEraserSize: Float = PDF_ERASER_DEFAULT_SIZE,
+    val pdfPenColor: String = "primary",
+    val pdfHighlighterColor: String = "primary",
 )
 
 class SettingsRepository(private val store: DataStore<Preferences>, private val scope: CoroutineScope? = null, private val secrets: SecretStore = createSecretStore()) {
@@ -85,6 +93,9 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     }
     private val progressPrefs = com.ziaee.zabankhan.progress.ProgressPreferences(store)
     val backupPrefs = com.ziaee.zabankhan.backup.BackupPrefs(store)
+    val lessonAnswers = com.ziaee.zabankhan.learning.LessonAnswerPrefs(store)
+    val recapAnswers = com.ziaee.zabankhan.learning.LessonAnswerPrefs(store, "learning_unit_recap_best_correct")
+    internal val learningPractice = com.ziaee.zabankhan.learning.LearningPracticePrefs(store)
     private val secretMutex = Mutex()
     private val secretRevision = MutableStateFlow(0)
 
@@ -114,6 +125,11 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val autoFollow = androidx.datastore.preferences.core.booleanPreferencesKey("reader_auto_follow")
         val lastHighlight = stringPreferencesKey("last_highlight_color")
         val pdfInkPalette = stringPreferencesKey("pdf_ink_palette")
+        val pdfPenWidth = floatPreferencesKey("pdf_pen_width")
+        val pdfHighlighterWidth = floatPreferencesKey("pdf_highlighter_width")
+        val pdfEraserSize = floatPreferencesKey("pdf_eraser_size")
+        val pdfPenColor = stringPreferencesKey("pdf_pen_color")
+        val pdfHighlighterColor = stringPreferencesKey("pdf_highlighter_color")
         val watchTranslation = androidx.datastore.preferences.core.booleanPreferencesKey("watch_translation_enabled")
         val cloudTranslation = androidx.datastore.preferences.core.booleanPreferencesKey("cloud_translation_enabled")
         val watchSize = intPreferencesKey("watch_subtitle_size_percent")
@@ -175,6 +191,11 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             readerAutoFollow = p[K.autoFollow] ?: true,
             lastHighlightColor = p[K.lastHighlight] ?: "yellow",
             pdfInkPalette = p[K.pdfInkPalette]?.split(',').orEmpty(),
+            pdfPenWidth = p[K.pdfPenWidth] ?: PDF_INK_DEFAULT_WIDTH,
+            pdfHighlighterWidth = p[K.pdfHighlighterWidth] ?: PDF_INK_DEFAULT_WIDTH,
+            pdfEraserSize = p[K.pdfEraserSize] ?: PDF_ERASER_DEFAULT_SIZE,
+            pdfPenColor = p[K.pdfPenColor] ?: "primary",
+            pdfHighlighterColor = p[K.pdfHighlighterColor] ?: "primary",
             watchTranslationEnabled = p[K.watchTranslation] ?: false,
             cloudTranslationEnabled = p[K.cloudTranslation] ?: true,
             watchSubtitleSizePercent = (p[K.watchSize] ?: 100).takeIf { it in listOf(85, 100, 115, 130, 150, 175) } ?: 100,
@@ -298,6 +319,13 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         require(value in setOf("yellow", "green", "blue", "pink", "orange"))
         it[K.lastHighlight] = value
     }
+    suspend fun setPdfPenWidth(width: Float) = store.edit { it[K.pdfPenWidth] = width }
+    suspend fun setPdfHighlighterWidth(width: Float) = store.edit { it[K.pdfHighlighterWidth] = width }
+    suspend fun setPdfEraserSize(size: Float) = store.edit { it[K.pdfEraserSize] = size }
+    suspend fun setPdfInkColor(highlighter: Boolean, color: String) = store.edit {
+        it[if (highlighter) K.pdfHighlighterColor else K.pdfPenColor] = color
+    }
+
     suspend fun addPdfInkColor(color: String) = store.edit {
         val saved = it[K.pdfInkPalette]?.split(',').orEmpty()
         it[K.pdfInkPalette] = (listOf(color) + saved).distinct().joinToString(",")

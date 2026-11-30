@@ -1,0 +1,324 @@
+{
+  "id": "fr.exam.a1.tcf-irn.batch2",
+  "path": "exam",
+  "level": "A1",
+  "status": "draft",
+  "provenance": "original",
+  "authoringMethod": "LLM-assisted draft by Luna",
+  "reviewRequired": true,
+  "lessons": [
+    {
+      "type": "skill_drill",
+      "id": "fr.exam.a1.co.2",
+      "section": "CO",
+      "titleFa": "شنیدن دربارهٔ خرید روزانه",
+      "objectiveFa": "اطلاعات روشن دربارهٔ خرید، مکان و زمان را از یک گفت‌وگوی کوتاه پیدا کنید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Nora",
+          "french": "Bonjour, Sami. Tu vas au marché ce matin ?",
+          "persian": "سلام سامی. امروز صبح به بازار می‌روی؟"
+        },
+        {
+          "id": "t2",
+          "speaker": "Sami",
+          "french": "Oui, je cherche des tomates et du fromage.",
+          "persian": "بله، دنبال گوجه‌فرنگی و پنیر می‌گردم."
+        },
+        {
+          "id": "t3",
+          "speaker": "Nora",
+          "french": "Le marché est près de la mairie.",
+          "persian": "بازار نزدیک شهرداری است."
+        },
+        {
+          "id": "t4",
+          "speaker": "Sami",
+          "french": "Merci. Tu viens avec moi ?",
+          "persian": "ممنون. با من می‌آیی؟"
+        },
+        {
+          "id": "t5",
+          "speaker": "Nora",
+          "french": "Pas maintenant. Je travaille à dix heures.",
+          "persian": "الان نه. ساعت ده کار می‌کنم."
+        },
+        {
+          "id": "t6",
+          "speaker": "Sami",
+          "french": "D’accord. Je prends le bus à neuf heures.",
+          "persian": "باشه. ساعت نه سوار اتوبوس می‌شوم."
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.exam.a1.co.2.q1",
+          "exercise": {
+            "id": "fr.exam.a1.co.2.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک هدف خرید سامی"
+            },
+            "stimulus": "Bonjour, Sami. Tu vas au marché ce matin ? Oui, je cherche des tomates et du fromage. Le marché est près de la mairie. Merci. Tu viens avec moi ? Pas maintenant. Je travaille à dix heures. D’accord. Je prends le bus à neuf heures.",
+            "prompt": {
+              "fa": "سامی دنبال چه چیزی می‌گردد؟"
+            },
+            "options": {
+              "tomates": "Des tomates",
+              "pommes": "Des pommes",
+              "fleurs": "Des fleurs"
+            },
+            "acceptedOptionIds": [
+              "tomates"
+            ],
+            "evidence": "je cherche des tomates",
+            "feedback": {
+              "fa": "درست است؛ سامی دنبال گوجه‌فرنگی می‌گردد."
+            },
+            "distractorFeedback": {
+              "pommes": "سامی از گوجه‌فرنگی می‌گوید، نه سیب.",
+              "fleurs": "سامی از گوجه‌فرنگی می‌گوید، نه گل."
+            }
+          }
+        },
+        {
+          "id": "fr.exam.a1.co.2.q2",
+          "exercise": {
+            "id": "fr.exam.a1.co.2.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک محل بازار"
+            },
+            "stimulus": "Bonjour, Sami. Tu vas au marché ce matin ? Oui, je cherche des tomates et du fromage. Le marché est près de la mairie. Merci. Tu viens avec moi ? Pas maintenant. Je travaille à dix heures. D’accord. Je prends le bus à neuf heures.",
+            "prompt": {
+              "fa": "بازار کجاست؟"
+            },
+            "options": {
+              "mairie": "Près de la mairie",
+              "gare": "Près de la gare",
+              "ecole": "Près de l’école"
+            },
+            "acceptedOptionIds": [
+              "mairie"
+            ],
+            "evidence": "Le marché est près de la mairie",
+            "feedback": {
+              "fa": "درست است؛ بازار نزدیک شهرداری است."
+            },
+            "distractorFeedback": {
+              "gare": "در گفت‌وگو شهرداری گفته می‌شود، نه ایستگاه.",
+              "ecole": "در گفت‌وگو شهرداری گفته می‌شود، نه مدرسه."
+            }
+          }
+        },
+        {
+          "id": "fr.exam.a1.co.2.q3",
+          "exercise": {
+            "id": "fr.exam.a1.co.2.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک زمان رفتن سامی"
+            },
+            "stimulus": "Bonjour, Sami. Tu vas au marché ce matin ? Oui, je cherche des tomates et du fromage. Le marché est près de la mairie. Merci. Tu viens avec moi ? Pas maintenant. Je travaille à dix heures. D’accord. Je prends le bus à neuf heures.",
+            "prompt": {
+              "fa": "سامی چه ساعتی سوار اتوبوس می‌شود؟"
+            },
+            "options": {
+              "neuf": "À neuf heures",
+              "huit": "À huit heures",
+              "dix": "À dix heures"
+            },
+            "acceptedOptionIds": [
+              "neuf"
+            ],
+            "evidence": "à neuf heures",
+            "feedback": {
+              "fa": "درست است؛ سامی ساعت نه سوار اتوبوس می‌شود."
+            },
+            "distractorFeedback": {
+              "huit": "سامی ساعت نه سوار اتوبوس می‌شود، نه هشت.",
+              "dix": "ساعت ده زمان کار نورا است؛ سامی ساعت نه اتوبوس می‌گیرد."
+            }
+          }
+        }
+      ],
+      "writingPrompts": [
+        {
+          "type": "EE",
+          "instructionFa": "برای دوست‌تان پیام کوتاهی بنویسید و بگویید امروز برای خرید به کجا می‌روید، چه چیزی می‌خرید و چه ساعتی برمی‌گردید.",
+          "modelAnswerOutlineFa": [
+            "سلام و گفتن مقصد خرید",
+            "نام یک یا دو خوراکی",
+            "گفتن ساعت برگشت و خداحافظی"
+          ],
+          "selfAssessment": [
+            "مقصد و زمان را مشخص کردم.",
+            "دست‌کم یک خوراکی را نام بردم.",
+            "از جمله‌های کوتاه و روشن استفاده کردم."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "skill_drill",
+      "id": "fr.exam.a1.ce.2",
+      "section": "CE",
+      "titleFa": "خواندن یادداشت همسایه",
+      "objectiveFa": "اطلاعات صریح دربارهٔ نشانی، زمان حضور و یک درخواست ساده را در یادداشت پیدا کنید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Camille",
+          "french": "Bonjour ! Je m’appelle Camille et je suis votre voisine.",
+          "persian": "سلام! من کامیل هستم و همسایهٔ شما هستم."
+        },
+        {
+          "id": "t2",
+          "speaker": "Camille",
+          "french": "J’habite au 18, rue des Lilas, au deuxième étage.",
+          "persian": "در 18, rue des Lilas، طبقهٔ دوم زندگی می‌کنم."
+        },
+        {
+          "id": "t3",
+          "speaker": "Camille",
+          "french": "Je suis à la maison lundi et mercredi après-midi.",
+          "persian": "دوشنبه و چهارشنبه بعدازظهر خانه هستم."
+        },
+        {
+          "id": "t4",
+          "speaker": "Camille",
+          "french": "Mon numéro de téléphone est le 06 42 18 30 75.",
+          "persian": "شماره تلفنم ۰۶ ۴۲ ۱۸ ۳۰ ۷۵ است."
+        },
+        {
+          "id": "t5",
+          "speaker": "Camille",
+          "french": "Appelez-moi si vous avez un colis pour moi.",
+          "persian": "اگر بسته‌ای برای من داشتید، با من تماس بگیرید."
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.exam.a1.ce.2.q1",
+          "exercise": {
+            "id": "fr.exam.a1.ce.2.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک طبقهٔ محل زندگی کامیل"
+            },
+            "stimulus": "Bonjour ! Je m’appelle Camille et je suis votre voisine. J’habite au 18, rue des Lilas, au deuxième étage. Je suis à la maison lundi et mercredi après-midi. Mon numéro de téléphone est le 06 42 18 30 75. Appelez-moi si vous avez un colis pour moi.",
+            "prompt": {
+              "fa": "کامیل در کدام طبقه زندگی می‌کند؟"
+            },
+            "options": {
+              "deuxieme": "Au deuxième étage",
+              "premier": "Au premier étage",
+              "troisieme": "Au troisième étage"
+            },
+            "acceptedOptionIds": [
+              "deuxieme"
+            ],
+            "evidence": "au deuxième étage",
+            "feedback": {
+              "fa": "درست است؛ کامیل در طبقهٔ دوم زندگی می‌کند."
+            },
+            "distractorFeedback": {
+              "premier": "پیام می‌گوید طبقهٔ دوم، نه طبقهٔ اول.",
+              "troisieme": "پیام می‌گوید طبقهٔ دوم، نه طبقهٔ سوم."
+            }
+          }
+        },
+        {
+          "id": "fr.exam.a1.ce.2.q2",
+          "exercise": {
+            "id": "fr.exam.a1.ce.2.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک زمان حضور در خانه"
+            },
+            "stimulus": "Bonjour ! Je m’appelle Camille et je suis votre voisine. J’habite au 18, rue des Lilas, au deuxième étage. Je suis à la maison lundi et mercredi après-midi. Mon numéro de téléphone est le 06 42 18 30 75. Appelez-moi si vous avez un colis pour moi.",
+            "prompt": {
+              "fa": "کامیل چه زمانی خانه است؟"
+            },
+            "options": {
+              "lundi_mercredi": "Lundi et mercredi après-midi",
+              "mardi_jeudi": "Mardi et jeudi matin",
+              "samedi_dimanche": "Samedi et dimanche"
+            },
+            "acceptedOptionIds": [
+              "lundi_mercredi"
+            ],
+            "evidence": "lundi et mercredi après-midi",
+            "feedback": {
+              "fa": "درست است؛ کامیل دوشنبه و چهارشنبه بعدازظهر خانه است."
+            },
+            "distractorFeedback": {
+              "mardi_jeudi": "پیام از دوشنبه و چهارشنبه بعدازظهر می‌گوید.",
+              "samedi_dimanche": "پیام از دوشنبه و چهارشنبه بعدازظهر می‌گوید."
+            }
+          }
+        },
+        {
+          "id": "fr.exam.a1.ce.2.q3",
+          "exercise": {
+            "id": "fr.exam.a1.ce.2.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک کاری که باید برای بسته انجام داد"
+            },
+            "stimulus": "Bonjour ! Je m’appelle Camille et je suis votre voisine. J’habite au 18, rue des Lilas, au deuxième étage. Je suis à la maison lundi et mercredi après-midi. Mon numéro de téléphone est le 06 42 18 30 75. Appelez-moi si vous avez un colis pour moi.",
+            "prompt": {
+              "fa": "اگر بسته‌ای برای کامیل رسید، چه کار کنید؟"
+            },
+            "options": {
+              "appeler": "L’appeler",
+              "ecrire": "Lui écrire une lettre",
+              "attendre": "Attendre lundi"
+            },
+            "acceptedOptionIds": [
+              "appeler"
+            ],
+            "evidence": "Appelez-moi",
+            "feedback": {
+              "fa": "درست است؛ کامیل می‌خواهد با او تماس بگیرید."
+            },
+            "distractorFeedback": {
+              "ecrire": "کامیل درخواست تماس تلفنی دارد، نه نامه.",
+              "attendre": "این پیام از شما می‌خواهد تماس بگیرید، نه اینکه منتظر بمانید."
+            }
+          }
+        }
+      ],
+      "writingPrompts": [
+        {
+          "type": "EE",
+          "instructionFa": "برای همسایهٔ تازه‌تان یک یادداشت کوتاه بنویسید: خودتان را معرفی کنید، نشانی و طبقه را بگویید و یک زمان مناسب برای دیدار پیشنهاد دهید.",
+          "modelAnswerOutlineFa": [
+            "سلام و معرفی نام",
+            "گفتن نشانی یا طبقه",
+            "پیشنهاد روز و ساعت دیدار",
+            "خداحافظی"
+          ],
+          "selfAssessment": [
+            "نام و نشانی را نوشتم.",
+            "یک زمان برای دیدار پیشنهاد کردم.",
+            "یادداشت من سلام و خداحافظی دارد."
+          ]
+        }
+      ]
+    }
+  ]
+}

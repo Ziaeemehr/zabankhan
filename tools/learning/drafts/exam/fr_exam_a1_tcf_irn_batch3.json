@@ -1,0 +1,328 @@
+{
+  "id": "fr.exam.a1.tcf-irn.batch3",
+  "path": "exam",
+  "level": "A1",
+  "status": "draft",
+  "provenance": "original",
+  "authoringMethod": "LLM-assisted draft by Luna",
+  "reviewRequired": true,
+  "lessons": [
+    {
+      "type": "skill_drill",
+      "id": "fr.exam.a1.ce.3",
+      "section": "CE",
+      "titleFa": "خواندن اطلاعیهٔ کتابخانه",
+      "objectiveFa": "روز، ساعت و مدرک لازم را در یک اطلاعیهٔ کوتاه پیدا کنید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Bibliothèque",
+          "french": "La bibliothèque est fermée lundi.",
+          "persian": "کتابخانه دوشنبه تعطیل است."
+        },
+        {
+          "id": "t2",
+          "speaker": "Bibliothèque",
+          "french": "Mardi, elle ouvre à neuf heures.",
+          "persian": "سه‌شنبه ساعت نه باز می‌شود."
+        },
+        {
+          "id": "t3",
+          "speaker": "Bibliothèque",
+          "french": "Vous pouvez lire des livres sur place.",
+          "persian": "می‌توانید همان‌جا کتاب بخوانید."
+        },
+        {
+          "id": "t4",
+          "speaker": "Bibliothèque",
+          "french": "Pour prendre un livre, montrez votre carte.",
+          "persian": "برای امانت گرفتن کتاب، کارتتان را نشان دهید."
+        },
+        {
+          "id": "t5",
+          "speaker": "Bibliothèque",
+          "french": "À bientôt !",
+          "persian": "به امید دیدار!"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.exam.a1.ce.3.q1",
+          "exercise": {
+            "id": "fr.exam.a1.ce.3.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک روز تعطیلی"
+            },
+            "stimulus": "La bibliothèque est fermée lundi. Mardi, elle ouvre à neuf heures. Vous pouvez lire des livres sur place. Pour prendre un livre, montrez votre carte. À bientôt !",
+            "prompt": {
+              "fa": "کتابخانه چه روزی تعطیل است؟"
+            },
+            "options": {
+              "lundi": "Lundi",
+              "mardi": "Mardi",
+              "vendredi": "Vendredi"
+            },
+            "acceptedOptionIds": [
+              "lundi"
+            ],
+            "evidence": "fermée lundi",
+            "feedback": {
+              "fa": "درست است؛ کتابخانه دوشنبه تعطیل است."
+            },
+            "distractorFeedback": {
+              "mardi": "اطلاعیه می‌گوید دوشنبه تعطیل است، نه سه‌شنبه.",
+              "vendredi": "اطلاعیه می‌گوید دوشنبه تعطیل است، نه جمعه."
+            }
+          }
+        },
+        {
+          "id": "fr.exam.a1.ce.3.q2",
+          "exercise": {
+            "id": "fr.exam.a1.ce.3.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک ساعت باز شدن"
+            },
+            "stimulus": "La bibliothèque est fermée lundi. Mardi, elle ouvre à neuf heures. Vous pouvez lire des livres sur place. Pour prendre un livre, montrez votre carte. À bientôt !",
+            "prompt": {
+              "fa": "کتابخانه سه‌شنبه چه ساعتی باز می‌شود؟"
+            },
+            "options": {
+              "neuf": "À neuf heures",
+              "huit": "À huit heures",
+              "dix": "À dix heures"
+            },
+            "acceptedOptionIds": [
+              "neuf"
+            ],
+            "evidence": "ouvre à neuf heures",
+            "feedback": {
+              "fa": "درست است؛ سه‌شنبه ساعت نه باز می‌شود."
+            },
+            "distractorFeedback": {
+              "huit": "ساعت باز شدن نه است، نه هشت.",
+              "dix": "ساعت باز شدن نه است، نه ده."
+            }
+          }
+        },
+        {
+          "id": "fr.exam.a1.ce.3.q3",
+          "exercise": {
+            "id": "fr.exam.a1.ce.3.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک مدرک لازم"
+            },
+            "stimulus": "La bibliothèque est fermée lundi. Mardi, elle ouvre à neuf heures. Vous pouvez lire des livres sur place. Pour prendre un livre, montrez votre carte. À bientôt !",
+            "prompt": {
+              "fa": "برای امانت گرفتن کتاب چه چیزی باید نشان دهید؟"
+            },
+            "options": {
+              "carte": "Votre carte",
+              "passeport": "Votre passeport",
+              "photo": "Une photo"
+            },
+            "acceptedOptionIds": [
+              "carte"
+            ],
+            "evidence": "montrez votre carte",
+            "feedback": {
+              "fa": "درست است؛ باید کارتتان را نشان دهید."
+            },
+            "distractorFeedback": {
+              "passeport": "اطلاعیه کارت می‌خواهد، نه گذرنامه.",
+              "photo": "اطلاعیه کارت می‌خواهد، نه عکس."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "skill_drill",
+      "id": "fr.exam.a1.ce.4",
+      "section": "CE",
+      "titleFa": "خواندن پیام دربارهٔ کلاس",
+      "objectiveFa": "زمان، مکان و وسیلهٔ لازم را در یک پیام کوتاه پیدا کنید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Inès",
+          "french": "Salut Adam,",
+          "persian": "سلام آدام،"
+        },
+        {
+          "id": "t2",
+          "speaker": "Inès",
+          "french": "Le cours de français est jeudi à dix-sept heures.",
+          "persian": "کلاس فرانسه پنج‌شنبه ساعت هفده است."
+        },
+        {
+          "id": "t3",
+          "speaker": "Inès",
+          "french": "Nous sommes dans la salle douze.",
+          "persian": "ما در اتاق شمارهٔ دوازده هستیم."
+        },
+        {
+          "id": "t4",
+          "speaker": "Inès",
+          "french": "Apporte ton cahier, s’il te plaît.",
+          "persian": "لطفاً دفترت را بیاور."
+        },
+        {
+          "id": "t5",
+          "speaker": "Inès",
+          "french": "Après le cours, je vais au café avec Zoé.",
+          "persian": "بعد از کلاس با زوئه به کافه می‌روم."
+        },
+        {
+          "id": "t6",
+          "speaker": "Inès",
+          "french": "À jeudi !",
+          "persian": "تا پنج‌شنبه!"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.exam.a1.ce.4.q1",
+          "exercise": {
+            "id": "fr.exam.a1.ce.4.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک روز کلاس"
+            },
+            "stimulus": "Salut Adam, le cours de français est jeudi à dix-sept heures. Nous sommes dans la salle douze. Apporte ton cahier, s’il te plaît. Après le cours, je vais au café avec Zoé. À jeudi !",
+            "prompt": {
+              "fa": "کلاس فرانسه چه روزی است؟"
+            },
+            "options": {
+              "jeudi": "Jeudi",
+              "mardi": "Mardi",
+              "samedi": "Samedi"
+            },
+            "acceptedOptionIds": [
+              "jeudi"
+            ],
+            "evidence": "cours de français est jeudi",
+            "feedback": {
+              "fa": "درست است؛ کلاس پنج‌شنبه است."
+            },
+            "distractorFeedback": {
+              "mardi": "پیام پنج‌شنبه را می‌گوید، نه سه‌شنبه.",
+              "samedi": "پیام پنج‌شنبه را می‌گوید، نه شنبه."
+            }
+          }
+        },
+        {
+          "id": "fr.exam.a1.ce.4.q2",
+          "exercise": {
+            "id": "fr.exam.a1.ce.4.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک شمارهٔ اتاق"
+            },
+            "stimulus": "Salut Adam, le cours de français est jeudi à dix-sept heures. Nous sommes dans la salle douze. Apporte ton cahier, s’il te plaît. Après le cours, je vais au café avec Zoé. À jeudi !",
+            "prompt": {
+              "fa": "کلاس در کدام اتاق است؟"
+            },
+            "options": {
+              "douze": "La salle douze",
+              "dix": "La salle dix",
+              "deux": "La salle deux"
+            },
+            "acceptedOptionIds": [
+              "douze"
+            ],
+            "evidence": "dans la salle douze",
+            "feedback": {
+              "fa": "درست است؛ کلاس در اتاق دوازده است."
+            },
+            "distractorFeedback": {
+              "dix": "شمارهٔ اتاق دوازده است، نه ده.",
+              "deux": "شمارهٔ اتاق دوازده است، نه دو."
+            }
+          }
+        },
+        {
+          "id": "fr.exam.a1.ce.4.q3",
+          "exercise": {
+            "id": "fr.exam.a1.ce.4.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک وسیلهٔ لازم"
+            },
+            "stimulus": "Salut Adam, le cours de français est jeudi à dix-sept heures. Nous sommes dans la salle douze. Apporte ton cahier, s’il te plaît. Après le cours, je vais au café avec Zoé. À jeudi !",
+            "prompt": {
+              "fa": "اینِس از آدام می‌خواهد چه چیزی بیاورد؟"
+            },
+            "options": {
+              "cahier": "Son cahier",
+              "stylo": "Un stylo",
+              "livre": "Un livre"
+            },
+            "acceptedOptionIds": [
+              "cahier"
+            ],
+            "evidence": "Apporte ton cahier",
+            "feedback": {
+              "fa": "درست است؛ او باید دفترش را بیاورد."
+            },
+            "distractorFeedback": {
+              "stylo": "اینِس دفتر می‌خواهد، نه خودکار.",
+              "livre": "اینِس دفتر می‌خواهد، نه کتاب."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "skill_drill",
+      "id": "fr.exam.a1.eo.1",
+      "section": "EO",
+      "titleFa": "صحبت دربارهٔ زندگی روزمره",
+      "objectiveFa": "با جمله‌های ساده دربارهٔ برنامهٔ روزانه و عادت‌های خود صحبت کنید.",
+      "speakingPrompts": [
+        {
+          "type": "EO",
+          "instructionFa": "خودتان را معرفی کنید و بگویید چه ساعتی بیدار می‌شوید.",
+          "modelAnswerOutlineFa": [
+            "سلام و معرفی کوتاه",
+            "گفتن ساعت بیدار شدن"
+          ],
+          "selfAssessment": [
+            "دربارهٔ خودم صحبت کردم و گفتم چه ساعتی بیدار می‌شوم.",
+            "از زمان یا ساعت برای روشن کردن برنامه‌ام استفاده کردم.",
+            "جمله‌های ساده و قابل فهم گفتم."
+          ],
+          "instructionFr": "Présentez-vous et dites à quelle heure vous vous levez."
+        },
+        {
+          "type": "EO",
+          "instructionFa": "دربارهٔ عادت‌های روزانه‌تان در خانه صحبت کنید: صبحانه چه می‌خورید و چه کار خانه‌ای انجام می‌دهید؟",
+          "modelAnswerOutlineFa": [
+            "گفتن یک خوراکی برای صبحانه",
+            "نام بردن از یک کار خانه"
+          ],
+          "selfAssessment": [
+            "به هر دو بخش پرسش پاسخ دادم.",
+            "از واژه‌های ساده برای کارهای روزانه استفاده کردم.",
+            "پاسخم را با صدای روشن و جمله‌های کامل بیان کردم."
+          ],
+          "instructionFr": "Parlez de vos habitudes à la maison : que mangez-vous au petit-déjeuner et quelle tâche ménagère faites-vous ?"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "fr.website.premiere-classe",
+      "language": "fr",
+      "type": "website",
+      "audience": "general",
+      "illustrated": false,
+      "series": "TV5MONDE · Première classe",
+      "levels": [
+        "A1"
+      ],
+      "descriptions": {
+        "fa": "تمرین ویدیویی برای معرفی خود، خانواده، خرید و سفر.",
+        "en": "Video exercises on introductions, family, shopping and travel.",
+        "fr": "Exercices vidéo pour se présenter, parler de sa famille, faire des achats et voyager."
+      },
+      "provenance": "TV5MONDE",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://apprendre.tv5monde.com/fr/exercices/premiere-classe",
+      "generation": "llm"
+    },
+    {
+      "id": "fr.website.a2-grammar",
+      "language": "fr",
+      "type": "website",
+      "audience": "general",
+      "illustrated": false,
+      "series": "TV5MONDE · La grammaire en A2",
+      "levels": [
+        "A2"
+      ],
+      "descriptions": {
+        "fa": "مرور گرامر سطح A2 با تمرین‌های ویدیویی.",
+        "en": "Review A2 grammar with video exercises.",
+        "fr": "Révisez la grammaire A2 avec des exercices vidéo."
+      },
+      "provenance": "TV5MONDE",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://apprendre.tv5monde.com/fr/exercices/la-grammaire-en-a2",
+      "generation": "llm"
+    },
+    {
+      "id": "fr.website.delf-a1",
+      "language": "fr",
+      "type": "website",
+      "audience": "general",
+      "illustrated": false,
+      "series": "France Éducation international · DELF A1",
+      "levels": [
+        "A1"
+      ],
+      "descriptions": {
+        "fa": "نمونه‌سؤال و توضیح بخش‌های آزمون DELF A1.",
+        "en": "Sample papers and a guide to the DELF A1 exam.",
+        "fr": "Exemples de sujets et présentation des épreuves du DELF A1."
+      },
+      "provenance": "France Éducation international",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://www.france-education-international.fr/diplome/delf-tout-public/niveau-a1?langue=en",
+      "generation": "llm"
+    },
+    {
+      "id": "fr.website.sorbonne-je-lis-november",
+      "language": "fr",
+      "type": "website",
+      "audience": "children",
+      "illustrated": true,
+      "series": "Je lis déjà ! · Novembre 2026 · Telegram",
+      "levels": [
+        "A2",
+        "B1"
+      ],
+      "descriptions": {
+        "fa": "پست فایل در کانال سوربون. در تلگرام فایل را با زبان‌خوان به اشتراک بگذارید.",
+        "en": "File post from Sorbonne. In Telegram, share the PDF with Zabankhan.",
+        "fr": "Publication du canal Sorbonne. Dans Telegram, partagez le PDF avec Zabankhan."
+      },
+      "provenance": "Sorbonne public post link and matching issue metadata from the local export",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://t.me/sorbonne_fr/40584",
+      "generation": "llm"
+    },
+    {
+      "id": "fr.website.sorbonne-je-lis-october",
+      "language": "fr",
+      "type": "website",
+      "audience": "children",
+      "illustrated": true,
+      "series": "Je lis déjà ! · Octobre 2026 · Telegram",
+      "levels": [
+        "A2",
+        "B1"
+      ],
+      "descriptions": {
+        "fa": "پست فایل در کانال سوربون. در تلگرام فایل را با زبان‌خوان به اشتراک بگذارید.",
+        "en": "File post from Sorbonne. In Telegram, share the PDF with Zabankhan.",
+        "fr": "Publication du canal Sorbonne. Dans Telegram, partagez le PDF avec Zabankhan."
+      },
+      "provenance": "Sorbonne public post link and matching issue metadata from the local export",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://t.me/sorbonne_fr/40476",
+      "generation": "llm"
+    }
+  ]
+}

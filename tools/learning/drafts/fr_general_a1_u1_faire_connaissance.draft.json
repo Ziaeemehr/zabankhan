@@ -1,0 +1,102 @@
+{
+  "id": "fr.general.a1.u1.faire-connaissance",
+  "path": "general",
+  "level": "A1",
+  "titleFr": "Faire connaissance dans le quartier",
+  "titleFa": "آشنایی در محله",
+  "communicativeOutcomeFa": "معرفی خود، پرسیدن و گفتن اطلاعات شخصی ساده، و آغاز یک گفت‌وگوی کوتاه در موقعیت‌های روزمره.",
+  "storyBible": {
+    "setting": "Le quartier des Tilleuls, dans une ville française contemporaine.",
+    "characters": [
+      {"id":"nora","name":"Nora","role":"Nouvelle habitante du quartier; elle habite au troisième étage."},
+      {"id":"samir","name":"Samir","role":"Voisin de Nora et père de Léo."},
+      {"id":"leo","name":"Léo","role":"Fils de Samir, âgé de huit ans."},
+      {"id":"claire","name":"Claire","role":"Voisine qui aide à organiser les activités du quartier."}
+    ],
+    "continuity": "Nora vient d'emménager. Elle rencontre d'abord Samir, puis Léo et Claire. Les voisins préparent une première rencontre dans l'ancienne salle du quartier, qui pourra devenir une petite bibliothèque."
+  },
+  "unitMap": [
+    {"id":"fr.general.a1.u1.l1","order":1,"titleFr":"Dans la cour","goalFa":"گفتن نام و خوشامدگویی به همسایهٔ تازه.","status":"draft"},
+    {"id":"fr.general.a1.u1.l2","order":2,"titleFr":"Voici Léo","goalFa":"معرفی یکی از اعضای خانواده و گفتن سن.","status":"draft"},
+    {"id":"fr.general.a1.u1.l3","order":3,"titleFr":"À la boulangerie","goalFa":"خرید ساده و پرسیدن قیمت.","status":"draft"},
+    {"id":"fr.general.a1.u1.l4","order":4,"titleFr":"Ce que nous aimons","goalFa":"گفتن علاقه‌ها و پرسیدن دربارهٔ علاقهٔ دیگران.","status":"planned"},
+    {"id":"fr.general.a1.u1.l5","order":5,"titleFr":"Une invitation pour samedi","goalFa":"دعوت‌کردن، پذیرفتن یا مؤدبانه ردکردن دعوت.","status":"planned"},
+    {"id":"fr.general.a1.u1.l6","order":6,"titleFr":"La première rencontre","goalFa":"معرفی خود به چند نفر و مرور اطلاعات شخصی ساده.","status":"planned"}
+  ],
+  "lessons": [
+    {
+      "id":"fr.general.a1.u1.l1",
+      "order":1,
+      "status":"draft",
+      "titleFr":"Dans la cour",
+      "goalFa":"گفتن نام و خوشامدگویی به همسایهٔ تازه.",
+      "textFr":"Nora arrive dans le quartier des Tilleuls. Dans la cour, elle rencontre Samir.\n— Bonjour, je m'appelle Nora. Je suis nouvelle ici.\n— Bonjour Nora, moi, c'est Samir. Bienvenue dans le quartier !\n— Merci. J'habite au troisième étage. Et toi ?\n— J'habite au deuxième étage, juste en dessous.\nSamir montre la porte de la salle au fond de la cour.\n— Nous nous retrouvons ici samedi. Tu veux venir ?\n— Oui, avec plaisir. À samedi, Samir !\n— À samedi, Nora !",
+      "textFa":"نورا به محلهٔ تیول می‌آید. در حیاط با سمیر آشنا می‌شود.\n— سلام، من نورا هستم. تازه به اینجا آمده‌ام.\n— سلام نورا، من هم سمیر هستم. به محله خوش آمدی!\n— ممنون. طبقهٔ سوم زندگی می‌کنم. تو چطور؟\n— من طبقهٔ دوم زندگی می‌کنم، درست زیر طبقهٔ تو.\nسمیر درِ سالن انتهای حیاط را نشان می‌دهد.\n— شنبه اینجا دور هم جمع می‌شویم. دوست داری بیایی؟\n— بله، با کمال میل. تا شنبه، سمیر!\n— تا شنبه، نورا!",
+      "vocabulary":[
+        {"french":"une cour","persian":"حیاط"},
+        {"french":"un quartier","persian":"محله"},
+        {"french":"nouveau / nouvelle","persian":"تازه / جدید"},
+        {"french":"un étage","persian":"طبقهٔ ساختمان"},
+        {"french":"avec plaisir","persian":"با کمال میل"}
+      ],
+      "grammarNotes":[
+        {"topic":"Se présenter avec s'appeler","explanationFa":"برای گفتن نام از فعل s'appeler استفاده می‌کنیم. در گفت‌وگوی روزمره، «moi, c'est…» هم برای معرفی نام رایج است.","examplesFr":["je m'appelle Nora.","moi, c'est Samir."]},
+        {"topic":"Habiter + lieu","explanationFa":"برای گفتن محل زندگی از habiter و نام مکان استفاده می‌کنیم. طبقه را می‌توان با au و عدد ترتیبی گفت.","examplesFr":["J'habite au troisième étage.","J'habite au deuxième étage, juste en dessous."]}
+      ],
+      "questions":[
+        {"id":"fr.general.a1.u1.l1.q1","type":"single_choice","promptFa":"نورا در کدام طبقه زندگی می‌کند؟","options":[{"id":"a","text":"طبقهٔ دوم"},{"id":"b","text":"طبقهٔ سوم"}],"answerId":"b","evidenceFr":"J'habite au troisième étage.","feedbackFa":"درست است؛ نورا می‌گوید در طبقهٔ سوم زندگی می‌کند."},
+        {"id":"fr.general.a1.u1.l1.q2","type":"single_choice","promptFa":"همسایه‌ها چه روزی قرار است همدیگر را ببینند؟","options":[{"id":"a","text":"شنبه"},{"id":"b","text":"یکشنبه"}],"answerId":"a","evidenceFr":"Nous nous retrouvons ici samedi.","feedbackFa":"درست است؛ قرار آن‌ها برای شنبه است."}
+      ]
+    },
+    {
+      "id":"fr.general.a1.u1.l2",
+      "order":2,
+      "status":"draft",
+      "titleFr":"Voici Léo",
+      "goalFa":"معرفی یکی از اعضای خانواده و گفتن سن.",
+      "textFr":"Le lendemain, Nora retrouve Samir dans la cour. Un garçon joue près de la porte.\n— Bonjour ! Je m'appelle Léo, dit le garçon.\n— Bonjour Léo. Tu es le fils de Samir ?\n— Oui. J'ai huit ans. Et toi, tu as des enfants ?\n— Non, je n'ai pas d'enfants. J'ai une sœur, mais elle habite loin d'ici.\nSamir arrive avec un ballon.\n— Léo, tu peux montrer la salle à Nora ?\n— Oui, papa ! La salle est juste là.\nNora regarde la pièce. Il y a une grande table et plusieurs chaises.\n— C'est une jolie salle, dit-elle.\n— Oui, répond Léo. Nous pouvons nous retrouver ici samedi.",
+      "textFa":"روز بعد، نورا دوباره در حیاط سمیر را می‌بیند. پسری نزدیک در بازی می‌کند.\nپسر می‌گوید: — سلام! من لئو هستم.\n— سلام لئو. تو پسر سمیر هستی؟\n— بله. من هشت سال دارم. تو بچه داری؟\n— نه، بچه ندارم. یک خواهر دارم، اما او دور از اینجا زندگی می‌کند.\nسمیر با یک توپ می‌آید.\n— لئو، می‌توانی سالن را به نورا نشان بدهی؟\n— بله، بابا! سالن همین‌جاست.\nنورا اتاق را نگاه می‌کند. یک میز بزرگ و چند صندلی آنجاست.\n— سالن قشنگی است، می‌گوید.\nلئو جواب می‌دهد: — بله. می‌توانیم شنبه اینجا دور هم جمع شویم.",
+      "vocabulary":[
+        {"french":"un garçon","persian":"پسر"},
+        {"french":"un fils / une fille","persian":"پسر / دختر (فرزند)"},
+        {"french":"avoir huit ans","persian":"هشت سال داشتن"},
+        {"french":"une sœur","persian":"خواهر"},
+        {"french":"loin d'ici","persian":"دور از اینجا"}
+      ],
+      "grammarNotes":[
+        {"topic":"Avoir pour l'âge","explanationFa":"در فرانسوی سن را با فعل avoir بیان می‌کنیم، نه با être.","examplesFr":["J'ai huit ans.","tu as des enfants ?"]},
+        {"topic":"La négation ne… pas","explanationFa":"برای منفی‌کردن فعل، ne پیش از فعل و pas پس از آن می‌آید. در گفتار، ne گاهی حذف می‌شود؛ در نوشتار معیار آن را می‌آوریم.","examplesFr":["je n'ai pas d'enfants."]}
+      ],
+      "questions":[
+        {"id":"fr.general.a1.u1.l2.q1","type":"single_choice","promptFa":"لئو چند سال دارد؟","options":[{"id":"a","text":"هشت سال"},{"id":"b","text":"ده سال"}],"answerId":"a","evidenceFr":"J'ai huit ans.","feedbackFa":"درست است؛ لئو می‌گوید هشت سال دارد."},
+        {"id":"fr.general.a1.u1.l2.q2","type":"single_choice","promptFa":"خواهر نورا کجا زندگی می‌کند؟","options":[{"id":"a","text":"در همان ساختمان"},{"id":"b","text":"دور از اینجا"}],"answerId":"b","evidenceFr":"elle habite loin d'ici","feedbackFa":"درست است؛ خواهر نورا دور از اینجا زندگی می‌کند."}
+      ]
+    },
+    {
+      "id":"fr.general.a1.u1.l3",
+      "order":3,
+      "status":"draft",
+      "titleFr":"À la boulangerie",
+      "goalFa":"خرید ساده و پرسیدن قیمت.",
+      "textFr":"Samedi matin, Nora et Samir vont à la boulangerie. Ils achètent du pain pour la rencontre du quartier.\n— Bonjour madame, dit Samir. Deux baguettes, s'il vous plaît.\n— Bien sûr. Vous désirez autre chose ? demande la boulangère.\nNora regarde les gâteaux.\n— Combien coûte cette tarte ?\n— Elle coûte douze euros.\n— D'accord. Je prends aussi quatre croissants, dit Samir.\nLa boulangère met le pain et les croissants dans un sac.\n— Ça fait dix-huit euros, s'il vous plaît.\nSamir paie. Nora prend le sac.\n— Merci et bonne journée ! dit-elle.\n— Bonne journée ! répond la boulangère.",
+      "textFa":"صبح شنبه، نورا و سمیر به نانوایی می‌روند. برای دورهمی محله نان می‌خرند.\nسمیر می‌گوید: — سلام خانم. لطفاً دو باگت.\nنانوا می‌پرسد: — حتماً. چیز دیگری میل دارید؟\nنورا به شیرینی‌ها نگاه می‌کند.\n— قیمت این تارت چقدر است؟\n— دوازده یورو است.\nسمیر می‌گوید: — بسیار خوب. من چهار کروسان هم برمی‌دارم.\nنانوا نان و کروسان‌ها را در یک کیسه می‌گذارد.\n— لطفاً هجده یورو می‌شود.\nسمیر پول را می‌پردازد. نورا کیسه را برمی‌دارد.\n— ممنون، روز خوبی داشته باشید!\nنانوا جواب می‌دهد: — روز خوبی داشته باشید!",
+      "vocabulary":[
+        {"french":"une boulangerie","persian":"نانوایی"},
+        {"french":"une baguette","persian":"نان باگت"},
+        {"french":"un croissant","persian":"کروسان"},
+        {"french":"coûter","persian":"قیمت داشتن"},
+        {"french":"payer","persian":"پرداخت کردن"}
+      ],
+      "grammarNotes":[
+        {"topic":"Demander le prix avec combien coûte","explanationFa":"برای پرسیدن قیمت یک چیز مفرد می‌توان گفت «Combien coûte… ?». پاسخ با هزینه و واحد پول می‌آید.","examplesFr":["Combien coûte cette tarte ?","Elle coûte douze euros."]},
+        {"topic":"Les quantités et l'article partitif","explanationFa":"برای بیان مقدار دقیق، عدد پیش از اسم می‌آید. برای مقداری از یک خوراکی که تعدادش را نمی‌شماریم، از حرف تعریف جزئی مثل du استفاده می‌کنیم.","examplesFr":["Deux baguettes, s'il vous plaît","quatre croissants, dit Samir","du pain"]}
+      ],
+      "questions":[
+        {"id":"fr.general.a1.u1.l3.q1","type":"single_choice","promptFa":"قیمت تارت چقدر است؟","options":[{"id":"a","text":"دوازده یورو"},{"id":"b","text":"هجده یورو"}],"answerId":"a","evidenceFr":"Elle coûte douze euros.","feedbackFa":"درست است؛ تارت دوازده یورو قیمت دارد."},
+        {"id":"fr.general.a1.u1.l3.q2","type":"single_choice","promptFa":"سمیر چند کروسان می‌خرد؟","options":[{"id":"a","text":"دو تا"},{"id":"b","text":"چهار تا"}],"answerId":"b","evidenceFr":"Je prends aussi quatre croissants","feedbackFa":"درست است؛ سمیر چهار کروسان هم می‌خرد."}
+      ]
+    }
+  ],
+  "reviewStatus": "unreviewed_draft",
+  "reviewNoteFa": "سه درس نخست و نقشهٔ شش‌درسی آماده‌اند. پیش از ادامهٔ تولید، سطح زبانی، طبیعی‌بودن گفت‌وگوها، ترجمه و نکات آموزشی این بسته باید بازبینی شود. این پیش‌نویس هنوز تأیید آموزشی یا ویراستاری نشده است."
+}
