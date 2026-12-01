@@ -16,6 +16,7 @@ import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -25,6 +26,8 @@ import kotlinx.serialization.json.*
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
+
+private val dictionaryWhitespace = Regex("\\s+")
 
 private val accents = buildMap<Char, Char> {
     listOf("àáâãäåāăąǎ" to 'a', "çćĉċč" to 'c', "ď" to 'd', "èéêëēĕėęě" to 'e',
@@ -39,14 +42,14 @@ fun normalizeDictionaryQuery(value: String): String = buildString {
         if (c.category != CharCategory.NON_SPACING_MARK && c.category != CharCategory.COMBINING_SPACING_MARK &&
             c.category != CharCategory.ENCLOSING_MARK) append(accents[c] ?: if (c == '’') '\'' else c)
     }
-}.trim().split(Regex("\\s+")).filter(String::isNotEmpty).joinToString(" ")
+}.trim().split(dictionaryWhitespace).filter(String::isNotEmpty).joinToString(" ")
 
 /** Exact query first, followed by headword candidates with known leading articles removed. */
 fun dictionaryLookupCandidates(value: String, lang: LanguageSpec): List<String> =
     dictionarySpellings(value, lang).map(::normalizeDictionaryQuery).distinct()
 
 private fun dictionarySpelling(value: String): String =
-    value.lowercase().replace('’', '\'').trim().split(Regex("\\s+")).joinToString(" ")
+    value.lowercase().replace('’', '\'').trim().split(dictionaryWhitespace).joinToString(" ")
 
 private fun dictionarySpellings(value: String, lang: LanguageSpec): List<String> {
     var rest = dictionarySpelling(value)
@@ -65,12 +68,15 @@ private fun dictionarySpellings(value: String, lang: LanguageSpec): List<String>
     return candidates
 }
 
-fun dictionaryShardKey(word: String, split: Set<String> = emptySet()): String {
+fun dictionaryShardKey(word: String, split: Set<String> = emptySet()): String =
+    dictionaryShardKey(word, split::contains)
+
+private fun dictionaryShardKey(word: String, shouldSplit: (String) -> Boolean): String {
     val first = normalizeDictionaryQuery(word).substringBefore(' ')
     var width = 2
     fun key(size: Int) = first.take(size).map { if (it in 'a'..'z') it else '_' }.joinToString("").padEnd(size, '_')
     var result = key(width)
-    while (result in split) { width += 1; result = key(width) }
+    while (shouldSplit(result)) { width += 1; result = key(width) }
     return result
 }
 
@@ -139,11 +145,18 @@ data class DictionaryDownload(val completed: Int, val total: Int, val bytes: Lon
 data class DictionaryIndex(
     val lang: String, val format: Int, val version: JsonElement, val entries: Int, val persian: Int,
     val shards: List<String>, val split: Map<String, JsonElement>, val audio_prefixes: List<String>,
-)
-data class DictionaryShard(val entries: List<Entry>, val redirects: Map<String, List<DictionaryRedirect>>, val targets: Map<String, Pair<String, String>>, val formLabels: List<String>)
-
-private fun DictionaryShard.redirectsFor(query: String): List<DictionaryRedirect> =
-    redirects.filterKeys { normalizeDictionaryQuery(it) == query }.values.flatten()
+    val reverse: Map<String, List<String>> = emptyMap(),
+) {
+    internal val shardKeys = shards.toSet()
+    internal val splitChildren = split.keys.associateWith { parent -> shards.filter { it.startsWith(parent) } }
+    internal val downloadKeys = (shards + reverse.values.flatten()).distinct()
+}
+data class DictionaryShard(val entries: List<Entry>, val redirects: Map<String, List<DictionaryRedirect>>, val targets: Map<String, Pair<String, String>>, val formLabels: List<String>) {
+    internal val headwords = DictionaryPrefixIndex(entries) { normalizeDictionaryQuery(it.word) }
+    internal val redirectForms = DictionaryPrefixIndex(redirects.entries) { normalizeDictionaryQuery(it.key) }
+    internal val entriesById = entries.groupBy(Entry::id)
+    internal fun redirectsFor(query: String): List<DictionaryRedirect> = redirectForms.exact(query).flatMap { it.value }
+}
 
 private fun List<DictionaryRedirect>.preferSpelling(spelling: String): List<DictionaryRedirect> =
     filter { dictionarySpelling(it.form) == spelling }.ifEmpty { this }
@@ -157,9 +170,8 @@ private fun List<MonolingualEntry>.excludeOtherSpellings(
 
 private fun DictionaryIndex.prefixShardKeys(query: String): List<String> {
     val firstWordLength = query.substringBefore(' ').length
-    val shorterParents = split.keys.filter { it.length < firstWordLength }.toSet()
-    val key = dictionaryShardKey(query, shorterParents)
-    return if (key in split) shards.filter { it.startsWith(key) } else listOf(key)
+    val key = dictionaryShardKey(query) { it.length < firstWordLength && it in split }
+    return splitChildren[key] ?: listOf(key)
 }
 
 private fun JsonElement?.stringOrEmpty() = (this as? JsonPrimitive)?.contentOrNull.orEmpty()
@@ -279,8 +291,6 @@ private val formNames = mapOf("ind" to "indicative", "subj" to "subjunctive", "c
     "1" to "1st person", "2" to "2nd person", "3" to "3rd person", "m" to "masculine", "f" to "feminine", "sg" to "singular", "pl" to "plural", "refl" to "reflexive", "form" to "form")
 fun formLabelText(code: String, nameOf: (String) -> String = { formNames[it] ?: it }): String = formLabelTokens(code).joinToString("; ") { it.joinToString(" ") { token -> nameOf(token) } }
 
-private fun shardKeyInShards(index: DictionaryIndex, key: String) = key in index.shards
-
 class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") cache: com.ziaee.zabankhan.translate.KeyValueCache,
     private val root: Path = "${AppFiles.filesDir}/own-dictionary".toPath(), private val fs: FileSystem = FileSystem.SYSTEM,
     private val readNegationLinks: suspend (LanguageSpec) -> String = {
@@ -296,7 +306,15 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     private val mutex = Mutex()
-    private val checkedPacks = mutableSetOf<String>()
+    private val indexes = DictionaryLru<Path, DictionaryIndex>(8)
+    private val forwardShards = DictionaryLru<Path, DictionaryShard>(12)
+    private val reverseShards = DictionaryLru<Path, List<ReverseDictionaryRow>>(4)
+    private val definitionIndexes = DictionaryLru<Path, List<String>>(8)
+    private val monolingualShards = DictionaryLru<Path, List<Pair<String, MonolingualEntry>>>(8)
+    private val learnerShards = DictionaryLru<Path, List<Pair<String, LearnerEntry>>>(8)
+    private val checkedBilingualIndexes = mutableSetOf<String>()
+    private val checkedReverseIndexes = mutableSetOf<String>()
+    private val reverseShardName = Regex("reverse-[a-z]+-[0-9a-f]{4}")
     private val adverbLinks = mutableMapOf<String, Map<DictionaryHeadword, List<DictionaryHeadword>>>()
     private val negationLinks = mutableMapOf<String, Map<DictionaryHeadword, Pair<DictionaryHeadword, Boolean>>>()
     private val familyExclusions = mutableMapOf<String, Map<DictionaryHeadword, Set<DictionaryHeadword>>>()
@@ -396,79 +414,154 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
             require(shards.all { it is JsonPrimitive && it.isString && it.content.isNotBlank() })
         }
 
-    private suspend fun index(lang: LanguageSpec, refresh: Boolean = true): DictionaryIndex {
-        val file = directory(lang) / "index.json"
-        fun decode(raw: String): DictionaryIndex {
+    private suspend fun decodeBilingualIndex(raw: String, lang: LanguageSpec): DictionaryIndex =
+        withContext(Dispatchers.Default) {
             val obj = decodeIndex(raw, lang, 2)
-            return DictionaryIndex(lang.code, 2, obj["version"] ?: JsonNull, obj["entries"].intOrZero(), obj["persian"].intOrZero(),
-                obj["shards"].stringList(), (obj["split"] as? JsonObject).orEmpty(), obj["audio_prefixes"].stringList())
+            DictionaryIndex(lang.code, 2, obj["version"] ?: JsonNull, obj["entries"].intOrZero(), obj["persian"].intOrZero(),
+                obj["shards"].stringList(), (obj["split"] as? JsonObject).orEmpty(), obj["audio_prefixes"].stringList(),
+                (obj["reverse"] as? JsonObject).orEmpty().mapValues { (_, keys) ->
+                    keys.stringList().filter(reverseShardName::matches)
+                })
         }
-        val cached = read(file)?.let { raw -> runCatching { decode(raw) }.getOrNull() }
-        if (!refresh && cached != null) return cached
+
+    private suspend fun cachedIndex(lang: LanguageSpec): DictionaryIndex? {
+        val path = directory(lang) / "index.json"
+        return indexes[path] ?: read(path)?.let { raw ->
+            cachedDecode { decodeBilingualIndex(raw, lang) }?.also { indexes[path] = it }
+        }
+    }
+
+    private fun invalidateBilingual(base: Path) {
+        indexes.removeKeys { it.parent == base }
+        forwardShards.removeKeys { it.parent == base }
+        reverseShards.removeKeys { it.parent == base }
+    }
+
+    private suspend fun index(
+        lang: LanguageSpec, refresh: Boolean = false, checkReverse: Boolean = false,
+        checkForUpdates: Boolean = true,
+    ): DictionaryIndex {
+        val base = directory(lang)
+        val cached = cachedIndex(lang)
+        val needsReverse = checkReverse && Languages.PERSIAN.code !in cached?.reverse.orEmpty() &&
+            lang.code !in checkedReverseIndexes
+        val needsUpdate = checkForUpdates && lang.code !in checkedBilingualIndexes
+        if (!refresh && !needsReverse && !needsUpdate && cached != null) return cached
         val (freshRaw, fresh) = try {
             val raw = fetch(lang, "index")
-            raw to decode(raw).also { require(it.version is JsonPrimitive && it.version != JsonNull) }
+            raw to decodeBilingualIndex(raw, lang).also { require(it.version is JsonPrimitive && it.version != JsonNull) }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
+            if (checkReverse) checkedReverseIndexes += lang.code
+            if (cached != null) checkedBilingualIndexes += lang.code
             return cached ?: throw IllegalStateException("Dictionary index unavailable", failure)
         }
-        if (cached?.version != fresh.version) fs.deleteRecursively(directory(lang), mustExist = false)
-        write(directory(lang) / "index.json", freshRaw)
+        if (cached?.version != fresh.version) {
+            fs.deleteRecursively(base, mustExist = false)
+            invalidateBilingual(base)
+        } else if (cached?.audio_prefixes != fresh.audio_prefixes) {
+            forwardShards.removeKeys { it.parent == base }
+        }
+        val path = base / "index.json"
+        write(path, freshRaw)
+        indexes[path] = fresh
+        checkedBilingualIndexes += lang.code
+        if (checkReverse) checkedReverseIndexes += lang.code
         return fresh
     }
-    private suspend fun shard(lang: LanguageSpec, index: DictionaryIndex, key: String): DictionaryShard {
-        require(shardKeyInShards(index, key))
-        val path = directory(lang) / "$key.json"
-        read(path)?.let { cached -> runCatching { decodeDictionaryShard(json.parseToJsonElement(cached), index.audio_prefixes) }.getOrNull()?.let { return it } }
-        val raw = fetch(lang, key)
-        val result = decodeDictionaryShard(json.parseToJsonElement(raw), index.audio_prefixes)
-        write(path, raw)
-        return result
+
+    private suspend fun <T> cachedDecode(decode: suspend () -> T): T? = try {
+        decode()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        null
     }
-    private suspend fun safeShard(lang: LanguageSpec, index: DictionaryIndex, key: String): DictionaryShard? = try { shard(lang, index, key) } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { null }
+
+    private suspend fun <T : Any> loadShard(
+        path: Path, fetch: suspend () -> String, decode: (String) -> T,
+    ): T {
+        read(path)?.let { cached ->
+            cachedDecode { withContext(Dispatchers.Default) { decode(cached) } }?.let { return it }
+        }
+        val raw = fetch()
+        val decoded = withContext(Dispatchers.Default) { decode(raw) }
+        write(path, raw)
+        return decoded
+    }
+
+    private fun decodeForwardShard(raw: String, index: DictionaryIndex): DictionaryShard =
+        decodeDictionaryShard(json.parseToJsonElement(raw), index.audio_prefixes)
+
+    private suspend fun shard(lang: LanguageSpec, index: DictionaryIndex, key: String): DictionaryShard {
+        require(key in index.shardKeys)
+        val path = directory(lang) / "$key.json"
+        return forwardShards[path] ?: loadShard(path, { fetch(lang, key) }) { decodeForwardShard(it, index) }
+            .also { forwardShards[path] = it }
+    }
+
+    private suspend fun safeShard(lang: LanguageSpec, index: DictionaryIndex, key: String): DictionaryShard? =
+        cachedDecode { shard(lang, index, key) }
+
+    internal suspend fun searchPersian(prefix: String, lang: LanguageSpec, limit: Int = 30): List<ReverseDictionaryHit> =
+        withContext(Dispatchers.IO) {
+            val query = normalizePersianSearch(prefix)
+            if (!lang.ownDictionaryAvailable || query.isEmpty() || limit <= 0) return@withContext emptyList()
+            mutex.withLock {
+                val index = index(lang, checkReverse = true, checkForUpdates = false)
+                val code = Languages.PERSIAN.code
+                val key = "reverse-$code-${query.first().code.toString(16).padStart(4, '0')}"
+                if (key !in index.reverse[code].orEmpty()) return@withLock emptyList()
+                val path = directory(lang) / "$key.json"
+                val rows = reverseShards[path] ?: loadShard(path, { fetch(lang, key) }, ::decodeReverseDictionaryShard)
+                    .also { reverseShards[path] = it }
+                rows.searchPersian(query, limit)
+            }
+        }
 
     private suspend fun packIndex(lang: LanguageSpec, pack: String): List<String>? {
         val base = packDirectory(lang, pack)
-        val indexFile = base / "index.json"
-        val cached = read(indexFile)?.let { raw -> runCatching { decodeIndex(raw, lang, 1) }.getOrNull() }
-        // One version check per pack per session; later lookups read the cached index without network.
-        if (cached != null && pack in checkedPacks) return cached["shards"].stringList()
-        val fresh = try {
-            val response = http.get("https://ziaeemehr.github.io/zabankhan-dict/$pack/v1/index.json")
-            if (response.status.value !in 200..299) null else {
-                val raw = response.bodyAsText()
-                val index = decodeIndex(raw, lang, 1)
-                val version = index["version"]
-                require(version is JsonPrimitive && version != JsonNull)
-                raw to index
-            }
-        } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { null }
+        val path = base / "index.json"
+        definitionIndexes[path]?.let { return it }
+        val cached = read(path)?.let { raw ->
+            cachedDecode { withContext(Dispatchers.Default) { decodeIndex(raw, lang, 1) } }
+        }
+        val fresh = cachedDecode {
+            val raw = fetchDefinitionPack(pack, "index")
+            val index = withContext(Dispatchers.Default) { decodeIndex(raw, lang, 1) }
+            val version = index["version"]
+            require(version is JsonPrimitive && version != JsonNull)
+            raw to index
+        }
         val index = fresh?.second ?: cached ?: return null
-        checkedPacks += pack  // also when offline: do not retry the network on every lookup
         if (fresh != null) {
             val previousVersion = cached?.get("version")
             if (previousVersion != null && previousVersion != index["version"]) {
                 fs.list(base).filter { it.name != "index.json" }.forEach { fs.delete(it) }
+                invalidateDefinitions(base)
             }
-            write(indexFile, fresh.first)
+            write(path, fresh.first)
         }
-        return index["shards"].stringList()
+        return index["shards"].stringList().also { definitionIndexes[path] = it }
     }
 
-    private suspend fun packShard(lang: LanguageSpec, pack: String, key: String): String? {
-        val path = packDirectory(lang, pack) / "$key.json"
-        val cached = read(path)
-        if (cached != null) {
-            val valid = runCatching { json.parseToJsonElement(cached).jsonObject["entries"] as? JsonArray }.getOrNull()
-            if (valid != null) return cached
-        }
+    private suspend fun fetchDefinitionPack(pack: String, key: String): String {
         val response = http.get("https://ziaeemehr.github.io/zabankhan-dict/$pack/v1/$key.json")
-        if (response.status.value !in 200..299) return null
-        val raw = response.bodyAsText()
-        if (runCatching { json.parseToJsonElement(raw).jsonObject["entries"] as? JsonArray }.getOrNull() == null) return null
-        write(path, raw)
-        return raw
+        check(response.status.value in 200..299) { "Dictionary HTTP ${response.status.value}" }
+        return response.bodyAsText()
+    }
+
+    private fun decodeDefinitionShard(raw: String): JsonObject =
+        json.parseToJsonElement(raw).jsonObject.also { require(it["entries"] is JsonArray) }
+
+    private suspend fun <T : Any> packShard(
+        lang: LanguageSpec, pack: String, key: String, cache: DictionaryLru<Path, T>, decode: (JsonObject) -> T,
+    ): T? {
+        val path = packDirectory(lang, pack) / "$key.json"
+        return cache[path] ?: cachedDecode {
+            loadShard(path, { fetchDefinitionPack(pack, key) }) { decode(decodeDefinitionShard(it)) }
+        }?.also { cache[path] = it }
     }
 
     private suspend fun packEntries(lang: LanguageSpec, pack: String?, words: List<String>): List<MonolingualEntry> {
@@ -487,10 +580,11 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
         }.toSet()
         val keys = candidates.map(::dictionaryShardKey).distinct().filter { it in available }
         val entries = keys.flatMap { key ->
-            val raw = try { packShard(lang, pack, key) } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { null } ?: return@flatMap emptyList()
-            runCatching { decodeMonolingualShard(json.parseToJsonElement(raw)) }.getOrDefault(emptyList())
+            packShard(lang, pack, key, monolingualShards) { shard ->
+                decodeMonolingualShard(shard).map { normalizeForMatch(it.word, lang) to it }
+            }.orEmpty()
         }
-        return entries.filter { normalizeForMatch(it.word, lang) in candidates }
+        return entries.mapNotNull { (word, entry) -> entry.takeIf { word in candidates } }
     }
 
     private suspend fun monolingualEntries(lang: LanguageSpec, words: List<String>): List<MonolingualEntry> =
@@ -510,9 +604,10 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
         val wanted = headwords.map(::normalizeDictionaryQuery).toSet()
         val keys = headwords.map(::dictionaryShardKey).distinct().filter { it in available }
         return keys.flatMap { key ->
-            val raw = try { packShard(lang, pack, key) } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { null } ?: return@flatMap emptyList()
-            runCatching { decodeLearnerShard(json.parseToJsonElement(raw)) }.getOrDefault(emptyList())
-        }.filter { normalizeDictionaryQuery(it.word) in wanted }
+            packShard(lang, pack, key, learnerShards) { shard ->
+                decodeLearnerShard(shard).map { normalizeDictionaryQuery(it.word) to it }
+            }.orEmpty()
+        }.mapNotNull { (word, entry) -> entry.takeIf { word in wanted } }
     }
 
     suspend fun lookup(word: String, lang: LanguageSpec, sentence: String? = null, exactEntry: DictionaryHeadword? = null): DictionaryLookup = withContext(Dispatchers.IO) {
@@ -528,16 +623,16 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
             spellings.forEach { spelling ->
                 val query = normalizeDictionaryQuery(spelling)
                 val key = dictionaryShardKey(query, splitParents)
-                val queryShard = if (key in index.shards) shard(lang, index, key) else null
-                exact += queryShard?.entries.orEmpty().filter { normalizeDictionaryQuery(it.word) == query }
+                val queryShard = if (key in index.shardKeys) shard(lang, index, key) else null
+                exact += queryShard?.headwords?.exact(query).orEmpty()
                 val matches = queryShard?.redirectsFor(query).orEmpty()
                 allRedirects += matches
                 redirects += matches.preferSpelling(spelling)
             }
             val resolved = redirects.distinctBy { it.entryId to it.pos }.mapNotNull { redirect ->
                 val key = dictionaryShardKey(redirect.lemma, splitParents)
-                val targetShard = if (key in index.shards) shard(lang, index, key) else null
-                targetShard?.entries?.firstOrNull { it.id == redirect.entryId && it.pos == redirect.pos }
+                val targetShard = if (key in index.shardKeys) shard(lang, index, key) else null
+                targetShard?.entriesById?.get(redirect.entryId)?.firstOrNull { it.pos == redirect.pos }
             }.distinctBy { it.id }
             // Same headword, several POS: the more frequent POS leads (pendant: preposition before noun), then the richer entry.
             val direct = exact.distinctBy { it.id }.sortedWith(compareByDescending<Entry> { dictionarySpelling(it.word) in spellings }
@@ -550,7 +645,7 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
             val idiomNames = bases.flatMap { it.expressions }.filter { dictionaryIdiomMatches(it, sentence.orEmpty()) }.distinct()
             val idioms = idiomNames.mapNotNull { expression ->
                 val key = dictionaryShardKey(expression, splitParents)
-                if (key !in index.shards) null else safeShard(lang, index, key)?.entries?.firstOrNull { normalizeDictionaryQuery(it.word) == normalizeDictionaryQuery(expression) }
+                if (key !in index.shardKeys) null else safeShard(lang, index, key)?.headwords?.exact(normalizeDictionaryQuery(expression))?.firstOrNull()
             }.distinctBy { it.id }.filter { entry -> idiomWords.isNotEmpty() && dictionaryIdiomMatches(entry.word, sentence.orEmpty()) }
             val queriedHeadwords = queriedDefinitions.map { DictionaryHeadword(it.word, it.pos) }.toSet()
             val missingDefinitions = bases.filter { DictionaryHeadword(it.word, it.pos) !in queriedHeadwords }.map { it.word }.distinct()
@@ -581,7 +676,7 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
     suspend fun wordFamily(entry: Entry, lang: LanguageSpec): List<Entry> = withContext(Dispatchers.IO) {
         if (entry.wordFamily.isEmpty()) return@withContext emptyList()
         mutex.withLock {
-            val index = index(lang, refresh = false)
+            val index = index(lang, checkForUpdates = false)
             val negations = bundledNegationLinks(lang)
             val self = DictionaryHeadword(entry.word, entry.pos)
             val excluded = bundledFamilyExclusions(lang)[self].orEmpty() + self
@@ -626,9 +721,8 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
             val index = index(lang)
             val suggestions = linkedSetOf<String>()
             for (shardKey in index.prefixShardKeys(query)) {
-                val entries = safeShard(lang, index, shardKey)?.entries.orEmpty()
-                for (entry in entries.filter { normalizeDictionaryQuery(it.word).let { word -> word.startsWith(query) && word != query } }
-                    .sortedBy { it.rank }) {
+                val entries = safeShard(lang, index, shardKey)?.headwords?.prefixed(query, excludeExact = true).orEmpty()
+                for (entry in entries.sortedBy { it.rank }) {
                     suggestions += entry.word
                     if (suggestions.size == 6) break
                 }
@@ -655,10 +749,10 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
                 val key = dictionaryShardKey(query, index.split.keys)
                 suspend fun resolve(redirect: DictionaryRedirect): Entry? {
                     val lemmaKey = dictionaryShardKey(redirect.lemma, index.split.keys)
-                    return if (lemmaKey !in index.shards) null else load(lemmaKey).entries.firstOrNull { it.id == redirect.entryId && it.pos == redirect.pos }
+                    return if (lemmaKey !in index.shardKeys) null else load(lemmaKey).entriesById[redirect.entryId]?.firstOrNull { it.pos == redirect.pos }
                 }
-                val shard = if (key in index.shards) load(key) else null
-                exact += shard?.entries.orEmpty().filter { normalizeDictionaryQuery(it.word) == query }
+                val shard = if (key in index.shardKeys) load(key) else null
+                exact += shard?.headwords?.exact(query).orEmpty()
                 val matches = shard?.redirectsFor(query).orEmpty()
                 allRedirects += matches
                 val chosen = matches.preferSpelling(spelling)
@@ -666,11 +760,11 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
                 chosen.mapNotNullTo(exactRedirects) { resolve(it) }
                 for (prefixKey in index.prefixShardKeys(query)) {
                     val prefixShard = if (prefixKey == key) shard else safeShard(lang, index, prefixKey)
-                    prefixMatches += prefixShard?.entries.orEmpty().filter { normalizeDictionaryQuery(it.word).startsWith(query) }
+                    prefixMatches += prefixShard?.headwords?.prefixed(query).orEmpty()
                 }
-                for ((form, redirects) in shard?.redirects.orEmpty()) {
-                    val normalized = normalizeDictionaryQuery(form)
-                    if (normalized != query && normalized.startsWith(query)) redirects.mapNotNullTo(prefixMatches) { resolve(it) }
+                for ((_, redirects) in shard?.redirectForms?.prefixed(query, excludeExact = true).orEmpty()) {
+                    ensureActive()
+                    redirects.mapNotNullTo(prefixMatches) { resolve(it) }
                 }
             }
             val candidates = spellings.map(::normalizeDictionaryQuery).distinct()
@@ -696,29 +790,52 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
     }
     suspend fun downloadAll(lang: LanguageSpec, onProgress: (done: Int, total: Int) -> Unit) = withContext(Dispatchers.IO) {
         require(lang.ownDictionaryAvailable)
-        val idx = mutex.withLock { index(lang) }
+        mutex.withLock {
+            val index = index(lang, refresh = true, checkReverse = true)
+            val base = directory(lang)
+            downloadShards(index.downloadKeys, onProgress) { key ->
+                val path = base / "$key.json"
+                if (key in index.shardKeys) {
+                    loadShard(path, { fetch(lang, key) }) { decodeForwardShard(it, index) }
+                } else {
+                    loadShard(path, { fetch(lang, key) }, ::decodeReverseDictionaryShard)
+                }
+            }
+        }
+    }
+
+    suspend fun downloadAllMonolingual(lang: LanguageSpec, onProgress: (Int, Int) -> Unit) = withContext(Dispatchers.IO) {
+        require(lang.monolingualPackId != null)
+        mutex.withLock {
+            val jobs = listOfNotNull(lang.monolingualPackId, lang.learnerPackId).flatMap { pack ->
+                val keys = packIndex(lang, pack) ?: error("Dictionary index unavailable: $pack")
+                keys.map { pack to it }
+            }
+            downloadShards(jobs, onProgress) { (pack, key) ->
+                loadShard(packDirectory(lang, pack) / "$key.json",
+                    { fetchDefinitionPack(pack, key) }, ::decodeDefinitionShard)
+            }
+        }
+    }
+
+    // The caller holds the pack mutex for the batch. Workers write distinct files without touching the LRUs.
+    private suspend fun <T> downloadShards(
+        jobs: List<T>, onProgress: (Int, Int) -> Unit, download: suspend (T) -> Unit,
+    ) {
         val progressMutex = Mutex()
         var done = 0
         var failed = 0
-        onProgress(0, idx.shards.size)
+        onProgress(0, jobs.size)
         coroutineScope {
             repeat(4) { worker ->
                 launch {
-                    for (i in worker until idx.shards.size step 4) {
+                    for (i in worker until jobs.size step 4) {
                         var succeeded = false
-                        for (attempt in 0..1) {
-                            try {
-                                shard(lang, idx, idx.shards[i]) // different keys, atomic writes: safe in parallel
-                                succeeded = true
-                                break
-                            } catch (cancelled: CancellationException) {
-                                throw cancelled
-                            } catch (_: Exception) {
-                                // Retry once, then continue so other shards can still be cached.
-                            }
+                        repeat(2) {
+                            if (!succeeded) succeeded = cachedDecode { download(jobs[i]); true } ?: false
                         }
                         progressMutex.withLock {
-                            if (succeeded) onProgress(++done, idx.shards.size) else failed++
+                            if (succeeded) onProgress(++done, jobs.size) else failed++
                         }
                     }
                 }
@@ -727,41 +844,10 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
         check(failed == 0) { "Dictionary download failed: $failed shards unavailable" }
     }
 
-    suspend fun downloadAllMonolingual(lang: LanguageSpec, onProgress: (Int, Int) -> Unit) = withContext(Dispatchers.IO) {
-        require(lang.monolingualPackId != null)
-        val packs = listOfNotNull(lang.monolingualPackId, lang.learnerPackId)
-        val keys = mutex.withLock { packs.associateWith { pack -> packIndex(lang, pack) ?: error("Dictionary index unavailable: $pack") } }
-        val total = keys.values.sumOf { it.size }
-        val progressMutex = Mutex()
-        var done = 0
-        var failed = 0
-        onProgress(0, total)
-        coroutineScope {
-            val jobs = packs.flatMap { pack -> keys.getValue(pack).map { pack to it } }
-            repeat(4) { worker -> launch {
-                for (i in worker until jobs.size step 4) {
-                    var succeeded = false
-                    for (attempt in 0..1) try {
-                        if (packShard(lang, jobs[i].first, jobs[i].second) != null) { succeeded = true; break }
-                    } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { }
-                    progressMutex.withLock { if (succeeded) onProgress(++done, total) else failed++ }
-                }
-            } }
-        }
-        check(failed == 0) { "Dictionary download failed: $failed shards unavailable" }
-    }
-
-
     suspend fun status(lang: LanguageSpec): DictionaryDownload = withContext(Dispatchers.IO) { mutex.withLock {
-        val idx = read(directory(lang) / "index.json")?.let { raw -> runCatching {
-            val obj = json.parseToJsonElement(raw).jsonObject
-            DictionaryIndex(obj["lang"].stringOrEmpty(), obj["format"].intOrZero(), obj["version"] ?: JsonNull,
-                obj["entries"].intOrZero(), obj["persian"].intOrZero(),
-                obj["shards"].stringList(),
-                (obj["split"] as? JsonObject).orEmpty(), obj["audio_prefixes"].stringList())
-        }.getOrNull() }
-        val files = idx?.shards.orEmpty().map { directory(lang) / "$it.json" }.filter(fs::exists)
-        DictionaryDownload(files.size, idx?.shards?.size ?: 0, files.sumOf { fs.metadata(it).size ?: 0L })
+        val keys = cachedIndex(lang)?.downloadKeys.orEmpty()
+        val files = keys.map { directory(lang) / "$it.json" }.filter(fs::exists)
+        DictionaryDownload(files.size, keys.size, files.sumOf { fs.metadata(it).size ?: 0L })
     } }
     suspend fun monolingualStatus(lang: LanguageSpec): DictionaryDownload = withContext(Dispatchers.IO) { mutex.withLock {
         val packs = listOfNotNull(lang.monolingualPackId, lang.learnerPackId)
@@ -782,8 +868,31 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
         val total = if (keysByPack.values.any { it == null }) 0 else keysByPack.values.sumOf { it.orEmpty().size }
         DictionaryDownload(files.size, total, files.sumOf { fs.metadata(it).size ?: 0L })
     } }
-    suspend fun deleteMonolingual(lang: LanguageSpec) = withContext(Dispatchers.IO) { mutex.withLock { listOfNotNull(lang.monolingualPackId, lang.learnerPackId).forEach { fs.deleteRecursively(packDirectory(lang, it), mustExist = false) } } }
-    suspend fun delete(lang: LanguageSpec) = withContext(Dispatchers.IO) { mutex.withLock { fs.deleteRecursively(directory(lang), mustExist = false) } }
+    private fun invalidateDefinitions(base: Path) {
+        definitionIndexes.removeKeys { it.parent == base }
+        monolingualShards.removeKeys { it.parent == base }
+        learnerShards.removeKeys { it.parent == base }
+    }
+
+    suspend fun deleteMonolingual(lang: LanguageSpec) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            for (pack in listOfNotNull(lang.monolingualPackId, lang.learnerPackId)) {
+                val base = packDirectory(lang, pack)
+                fs.deleteRecursively(base, mustExist = false)
+                invalidateDefinitions(base)
+            }
+        }
+    }
+
+    suspend fun delete(lang: LanguageSpec) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val base = directory(lang)
+            fs.deleteRecursively(base, mustExist = false)
+            invalidateBilingual(base)
+            checkedBilingualIndexes -= lang.code
+            checkedReverseIndexes -= lang.code
+        }
+    }
 }
 
 suspend fun OwnDictionary.lookupOrEmpty(word: String, lang: LanguageSpec, sentence: String? = null): DictionaryLookup = try { lookup(word, lang, sentence) } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { DictionaryLookup(word, emptyList(), emptyList(), emptyList()) }

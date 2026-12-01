@@ -6,6 +6,7 @@ import com.ziaee.zabankhan.translate.ExampleSource
 import com.ziaee.zabankhan.learning.DialoguePreviewLesson
 import com.ziaee.zabankhan.learning.dialogueReadingPercent
 import com.ziaee.zabankhan.learning.lessonTurnAudioPath
+import com.ziaee.zabankhan.learning.lessonPlaybackQueue
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -162,27 +163,12 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                 .toMap().takeIf { it.size == current.turns.size }
         }.orEmpty()
     }
-    val speechParts = remember(parts, currentLesson, lessonLines, turnAudioPaths) {
-        val turnIds = currentLesson?.turnIdsByParagraph(parts).orEmpty()
-        parts.mapIndexed { index, part ->
-            val line = lessonLines?.get(part.text)
-            val audioPath = turnIds[index]?.let(turnAudioPaths::get)
-            when {
-                lessonLines == null || (line == null && turnAudioPaths.isNotEmpty()) ->
-                    SpokenParagraph(part.block.plainText, part.offset, part.sourceOffsets)
-                line == null -> SpokenParagraph("", part.offset)
-                else -> {
-                    val speakerEnd = part.block.speakerEnd
-                    val start = speakerEnd?.plus(LESSON_TURN_SEPARATOR.length)
-                        ?: part.block.plainText.lastIndexOf(line.spokenText)
-                    if (start < 0) SpokenParagraph(part.block.plainText, part.offset, part.sourceOffsets, audioPath)
-                    else SpokenParagraph(
-                        part.block.plainText.substring(start), part.offset, part.sourceOffsets.drop(start), audioPath,
-                        playbackStart = part.offset
-                    )
-                }
-            }
-        }
+    val speechParts = remember(parts, isDialogue, currentLesson, turnAudioPaths) {
+        if (isDialogue) {
+            val recordedTurns = currentLesson?.turnIdsByParagraph(parts).orEmpty()
+                .mapNotNull { (index, id) -> turnAudioPaths[id]?.let { index to it } }.toMap()
+            lessonPlaybackQueue(parts, currentLesson?.grammarTips.orEmpty().flatMap { it.examplesFr }, recordedTurns)
+        } else parts.map { SpokenParagraph(it.block.plainText, it.offset, it.sourceOffsets) }
     }
     val words by remember(text.lang) { vm.container.vocab.observeAll(text.lang) }.collectAsState(emptyList())
     val highlights by remember(textId) { vm.container.highlights.observeForText(textId) }.collectAsState(emptyList())
@@ -205,12 +191,14 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     val startOfflineDownload = remember { mutableStateOf(false) }
     val offlineModelPresent = com.ziaee.zabankhan.speech.offline.offlineFrenchModelPresent()
     val offlineInternet = com.ziaee.zabankhan.speech.offline.offlineFrenchInternetAvailable()
-    val shouldPromptOffline = com.ziaee.zabankhan.speech.offline.shouldOfferOfflineDownload(
-        settings.offlineFrenchExperimental, !offlineInternet, offlineModelPresent,
-        settings.offlineFrenchPromptLaterCount, com.ziaee.zabankhan.speech.offline.isDebugBuild)
+    val shouldPromptOffline = settings.voiceEngine == "online" &&
+        com.ziaee.zabankhan.speech.offline.OfflineVoicePolicy.supportsLanguage(lang.code) &&
+        com.ziaee.zabankhan.speech.offline.shouldOfferOfflineDownload(
+            settings.offlineFrenchExperimental, !offlineInternet, offlineModelPresent,
+            settings.offlineFrenchPromptLaterCount, com.ziaee.zabankhan.speech.offline.isDebugBuild)
     fun startReaderPlayback(start: () -> Unit) { if (shouldPromptOffline) showOfflinePrompt.value = true else start() }
     val playback = remember(textId, speechParts, lang, settings.voiceEngine) {
-        ReaderPlayback(tts, speechParts, lang, textId)
+        ReaderPlayback(tts, speechParts, lang, textId, skipFailedItems = isDialogue)
     }
     val speaking by playback.isSpeaking.collectAsState()
     val spokenSentence by playback.sentence.collectAsState()
@@ -684,7 +672,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                                 onClick = { moreMenuExpanded = false; showSourceInfoSheet = true })
                         }
                         EditorialActionMenu(voiceEngineMenuExpanded, onDismissRequest = { voiceEngineMenuExpanded = false }) {
-                            voiceEngineOptions().forEach { (engine, label) ->
+                            voiceEngineOptions(settings).forEach { (engine, label) ->
                                 DropdownMenuItem(
                                     text = { Text(label) },
                                     leadingIcon = { if (settings.voiceEngine == engine) Icon(Icons.Default.Check, null) },

@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.speech.offline
 
+import com.ziaee.zabankhan.lang.Languages
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
@@ -62,13 +63,15 @@ fun splitSentences(text: String): List<IntRange> {
 enum class VoiceEngine { ONLINE, DEVICE, LOCAL, OFFLINE_FRENCH }
 data class VoiceChoice(val engine: VoiceEngine, val switchedBecauseOffline: Boolean)
 object OfflineVoicePolicy {
-    fun choose(userEngine: String, internetAvailable: Boolean, flagOn: Boolean, modelPresent: Boolean, alwaysOffline: Boolean, langCode: String): VoiceEngine = chooseDecision(userEngine, internetAvailable, flagOn, modelPresent, alwaysOffline, langCode).engine
-    fun chooseDecision(userEngine: String, internetAvailable: Boolean, flagOn: Boolean, modelPresent: Boolean, alwaysOffline: Boolean, langCode: String): VoiceChoice {
-        val eligible = langCode.startsWith("fr", ignoreCase = true) && flagOn && modelPresent
-        if (eligible && alwaysOffline) return VoiceChoice(VoiceEngine.OFFLINE_FRENCH, userEngine.equals("online", true))
+    fun supportsLanguage(langCode: String): Boolean =
+        langCode.substringBefore('-').substringBefore('_').equals(Languages.FRENCH.code, ignoreCase = true)
+
+    fun chooseDecision(userEngine: String, internetAvailable: Boolean, flagOn: Boolean, modelPresent: Boolean, langCode: String): VoiceChoice {
+        val eligible = flagOn && modelPresent && supportsLanguage(langCode)
         return when (userEngine.lowercase()) {
             "online" -> if (internetAvailable) VoiceChoice(VoiceEngine.ONLINE, false)
                 else if (eligible) VoiceChoice(VoiceEngine.OFFLINE_FRENCH, true) else VoiceChoice(VoiceEngine.DEVICE, true)
+            "offline" -> VoiceChoice(if (eligible) VoiceEngine.OFFLINE_FRENCH else VoiceEngine.DEVICE, false)
             "local" -> VoiceChoice(VoiceEngine.LOCAL, false)
             else -> VoiceChoice(VoiceEngine.DEVICE, false)
         }

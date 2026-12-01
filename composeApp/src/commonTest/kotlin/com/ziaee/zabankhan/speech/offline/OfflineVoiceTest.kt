@@ -36,12 +36,18 @@ class OfflineVoiceTest {
         assertEquals(emptyList(), splitSentences(" \n  "))
     }
 
-    @Test fun policyRequiresFrenchFlagAndModel() {
-        assertEquals(VoiceEngine.OFFLINE_FRENCH, OfflineVoicePolicy.chooseDecision("online", false, true, true, false, "fr-FR").engine)
-        assertEquals(VoiceChoice(VoiceEngine.DEVICE, true), OfflineVoicePolicy.chooseDecision("online", false, true, false, false, "fr"))
-        assertEquals(VoiceChoice(VoiceEngine.ONLINE, false), OfflineVoicePolicy.chooseDecision("online", true, true, true, false, "fr"))
-        assertEquals(VoiceEngine.LOCAL, OfflineVoicePolicy.chooseDecision("local", false, true, true, false, "fr").engine)
-        assertEquals(VoiceEngine.DEVICE, OfflineVoicePolicy.chooseDecision("device", false, true, true, true, "en").engine)
-        assertEquals(VoiceEngine.OFFLINE_FRENCH, OfflineVoicePolicy.chooseDecision("device", false, true, true, true, "fr").engine)
+    @Test fun onlineFallsBackToPiperOnlyWhenDisconnectedAndEligible() {
+        assertEquals(VoiceChoice(VoiceEngine.OFFLINE_FRENCH, true), OfflineVoicePolicy.chooseDecision("online", false, true, true, "fr-FR"))
+        assertEquals(VoiceChoice(VoiceEngine.DEVICE, true), OfflineVoicePolicy.chooseDecision("online", false, true, false, "fr"))
+        assertEquals(VoiceChoice(VoiceEngine.ONLINE, false), OfflineVoicePolicy.chooseDecision("online", true, true, true, "fr"))
+        assertEquals(VoiceChoice(VoiceEngine.LOCAL, false), OfflineVoicePolicy.chooseDecision("local", false, true, true, "fr"))
+        assertEquals(VoiceChoice(VoiceEngine.DEVICE, false), OfflineVoicePolicy.chooseDecision("device", false, true, true, "fr"))
+    }
+
+    @Test fun explicitPiperChoiceRequiresFrenchFlagAndModel() {
+        assertEquals(VoiceChoice(VoiceEngine.OFFLINE_FRENCH, false), OfflineVoicePolicy.chooseDecision("offline", true, true, true, "fr"))
+        assertEquals(VoiceChoice(VoiceEngine.DEVICE, false), OfflineVoicePolicy.chooseDecision("offline", true, true, true, "en"))
+        assertEquals(VoiceChoice(VoiceEngine.DEVICE, false), OfflineVoicePolicy.chooseDecision("offline", true, true, false, "fr"))
+        assertEquals(VoiceChoice(VoiceEngine.DEVICE, false), OfflineVoicePolicy.chooseDecision("offline", true, false, true, "fr"))
     }
 }

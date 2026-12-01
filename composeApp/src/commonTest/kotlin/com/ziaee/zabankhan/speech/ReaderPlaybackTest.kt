@@ -13,7 +13,11 @@ private class FakeTts : Tts {
     var error: () -> Unit = {}
     var rate = 0f
     var recording: String? = null
-    override fun speak(text: String, langCode: String, rate: Float, onError: () -> Unit, onDone: () -> Unit) { this.text = text; this.rate = rate; done = onDone; error = onError; isSpeaking.value = true }
+    var throwForText: String? = null
+    override fun speak(text: String, langCode: String, rate: Float, onError: () -> Unit, onDone: () -> Unit) {
+        check(text != throwForText)
+        this.text = text; this.rate = rate; done = onDone; error = onError; isSpeaking.value = true
+    }
     override fun playRecording(path: String, langCode: String, rate: Float, onError: () -> Unit, onDone: () -> Unit): Boolean {
         recording = path
         this.rate = rate
@@ -164,6 +168,23 @@ class ReaderPlaybackTest {
         tts.text = ""
         playback.resume(0, 1f, null)
         assertEquals("Last line.", tts.text)
+    }
+    @Test fun lessonPlaybackSkipsCallbackErrorsAndThrownSynthesisFailures() {
+        val tts = FakeTts().apply { throwForText = "Two." }
+        val playback = ReaderPlayback(tts, listOf(
+            SpokenParagraph("One.", 0), SpokenParagraph("", 5),
+            SpokenParagraph("Two.", 10), SpokenParagraph("Three.", 15),
+        ), Languages.ENGLISH, skipFailedItems = true)
+
+        playback.start(0, 1f, null)
+        val stale = tts.done
+        tts.error()
+        stale()
+        assertEquals("Three.", tts.text)
+        assertEquals(3, playback.currentParagraph.value)
+        assertEquals(mapOf(0 to SpeechAudioStatus.ERROR, 2 to SpeechAudioStatus.ERROR), playback.paragraphAudioStatuses.value)
+        tts.done()
+        assertTrue(playback.isComplete.value)
     }
     @Test fun persianNavigationUsesOriginalOffsetsAndEmptyDocumentIsSafe() {
         val tts = FakeTts()

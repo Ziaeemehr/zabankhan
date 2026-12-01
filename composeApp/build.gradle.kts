@@ -15,7 +15,7 @@ plugins {
     alias(libs.plugins.room)
 }
 
-val sherpaAar = layout.projectDirectory.file("libs/sherpa-onnx-2.0.3.aar")
+val sherpaAar = layout.projectDirectory.file("libs/sherpa-onnx-1.13.8.aar")
 val downloadSherpaAar by tasks.registering {
     outputs.file(sherpaAar)
     doLast {
@@ -23,11 +23,11 @@ val downloadSherpaAar by tasks.registering {
         if (!target.exists()) {
             target.parentFile.mkdirs()
             val part = target.resolveSibling(target.name + ".part")
-            URL("https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-2.0.3.aar").openStream().use { input -> part.outputStream().use(input::copyTo) }
+            URL("https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-1.13.8.aar").openStream().use { input -> part.outputStream().use(input::copyTo) }
             part.renameTo(target)
         }
         val hash = MessageDigest.getInstance("SHA-256").digest(sherpaAar.asFile.readBytes()).joinToString("") { "%02x".format(it) }
-        check(hash == "4c766e2e74c9d33d595338c21fe3b305c73ba45d47e96a235675c33142a2ec50") { "sherpa-onnx AAR SHA-256 mismatch: $hash" }
+        check(hash == "633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96") { "sherpa-onnx AAR SHA-256 mismatch: $hash" }
     }
 }
 tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(downloadSherpaAar) }
@@ -73,7 +73,7 @@ kotlin {
         }
         androidMain.dependencies {
             implementation("org.apache.commons:commons-compress:1.27.1")
-            implementation(files("libs/sherpa-onnx-2.0.3.aar"))
+            implementation(files("libs/sherpa-onnx-1.13.8.aar"))
             // Apache-2.0 Vosk native runtime, shared; language models download separately (~40 MB).
             implementation("com.alphacephei:vosk-android:0.3.47")
             implementation("androidx.work:work-runtime-ktx:2.10.1")

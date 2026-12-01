@@ -65,7 +65,14 @@ case $TARGET in
       if ! adb connect "$PHONE" | grep -q connected; then
         # A sandboxed adb server reports "No route to host"; a fresh server fixes it.
         adb kill-server; adb start-server
-        adb connect "$PHONE" | grep -q connected || { echo "Cannot reach $PHONE. Plug in USB once, or set PHONE_IP." >&2; exit 1; }
+        if ! adb connect "$PHONE" | grep -q connected; then
+          # Saved IP may be stale (phone moved networks): scan this Mac's /24 for an open adb port.
+          NET=$(ipconfig getifaddr en0 2>/dev/null | cut -d. -f1-3)
+          FOUND=$([[ -n $NET ]] && for i in {2..254}; do (nc -z -G 1 "$NET.$i" 5555 2>/dev/null && echo "$NET.$i") & done; wait)
+          FOUND=${FOUND%%$'\n'*}
+          [[ -n $FOUND ]] && PHONE="$FOUND:5555" && adb connect "$PHONE" | grep -q connected && echo "$FOUND" > "$IP_FILE" \
+            || { echo "Cannot reach $PHONE. Plug in USB once, or set PHONE_IP." >&2; exit 1; }
+        fi
       fi
       export ANDROID_SERIAL=$PHONE
     fi

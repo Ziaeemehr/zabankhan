@@ -11,6 +11,7 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.sp
 import com.ziaee.zabankhan.ui.theme.*
@@ -38,6 +40,8 @@ import com.ziaee.zabankhan.data.AppSettings
 import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.speech.*
 import com.ziaee.zabankhan.speech.offline.OfflineFrenchSettings
+import com.ziaee.zabankhan.speech.offline.isDebugBuild
+import com.ziaee.zabankhan.speech.offline.offlineFrenchAvailable
 import com.ziaee.zabankhan.resources.*
 import org.jetbrains.compose.resources.stringResource
 import com.ziaee.zabankhan.backup.rememberDriveAuth
@@ -182,7 +186,7 @@ fun SettingsScreen(vm: AppViewModel, settings: AppSettings, progress: () -> Unit
     val tts = remember { createTts() }
     val speaking by tts.isSpeaking.collectAsState()
     var voices by remember { mutableStateOf(emptyMap<String, List<TtsVoice>>()) }
-    LaunchedEffect(tts, speaking, settings.voiceEngine) {
+    LaunchedEffect(tts, speaking, settings.voiceEngine, settings.offlineFrenchAvailable) {
         repeat(10) {
             voices = Languages.learnable.associate { it.code to tts.voices(it.code) }
             if (voices.values.any { it.isNotEmpty() }) return@LaunchedEffect
@@ -312,36 +316,60 @@ fun SettingsScreen(vm: AppViewModel, settings: AppSettings, progress: () -> Unit
 
                             }
                             2 -> {
-
-                                SettingsChoice(stringResource(Res.string.edge_engine), settings.voiceEngine,
-                                    voiceEngineOptions()) {
-                                    vm.action { repository.setVoiceEngine(it) }
-                                }
-                                if (settings.voiceEngine == "local") LocalTtsSettings(learningLanguage)
-                                if (com.ziaee.zabankhan.speech.offline.isDebugBuild && Languages.learnable.any { it.code.startsWith("fr") }) {
-                                    SettingsGroup {
-                                        OfflineFrenchSettings(settings.offlineFrenchExperimental, settings.offlineFrenchAlwaysUse,
-                                            { vm.action { repository.setOfflineFrenchExperimental(it) } }, { vm.action { repository.setOfflineFrenchAlwaysUse(it) } })
+                                val activeLanguages = Languages.learnable.filter { it.code in settings.learningLangs }
+                                val offlineSelected = settings.voiceEngine == "offline" && settings.offlineFrenchAvailable
+                                val engine = if (settings.voiceEngine == "offline" && !offlineSelected) "device" else settings.voiceEngine
+                                SettingsGroup(title = stringResource(Res.string.speech_section_voice)) {
+                                    if (isDebugBuild && Languages.FRENCH in Languages.learnable) {
+                                        SettingsSwitchRow(
+                                            stringResource(Res.string.offline_french_experimental),
+                                            stringResource(Res.string.offline_french_experimental_description),
+                                            settings.offlineFrenchExperimental,
+                                            onCheckedChange = { vm.action { repository.setOfflineFrenchExperimental(it) } },
+                                        )
+                                    }
+                                    SettingsChoice(stringResource(Res.string.edge_engine), engine, voiceEngineOptions(settings)) {
+                                        vm.action { repository.setVoiceEngine(it) }
+                                    }
+                                    if (offlineSelected) OfflineFrenchSettings(speechSettingsScope)
+                                    if (engine == "local") LocalTtsSettings(learningLanguage)
+                                    activeLanguages.forEach { lang ->
+                                        key(lang.code) {
+                                            HorizontalDivider()
+                                            Choice(
+                                                languageName(lang),
+                                                settings.ttsVoices[lang.code].orEmpty(),
+                                                listOf("" to stringResource(Res.string.speech_default)) +
+                                                    voices[lang.code].orEmpty().map { it.id to it.name },
+                                                modifier = Modifier.fillMaxWidth(),
+                                            ) { id -> vm.action { repository.setTtsVoice(lang.code, id.ifBlank { null }) } }
+                                            OutlinedButton(
+                                                onClick = {
+                                                    if (tts is SelectedTts) {
+                                                        tts.preview(lang.voicePreview, lang.code, settings.speechRate, engine, settings.ttsVoices[lang.code])
+                                                    } else {
+                                                        tts.pronounce(lang.voicePreview, lang.code, settings)
+                                                    }
+                                                },
+                                                modifier = Modifier.fillMaxWidth(),
+                                            ) { Text(stringResource(Res.string.edge_preview)) }
+                                        }
                                     }
                                 }
-                                SettingsGroup {
+                                SettingsGroup(title = stringResource(Res.string.speech_section_playback)) {
                                     SettingsChoice(stringResource(Res.string.speech_rate), settings.speechRate, listOf(.75f, 1f, 1.25f).map { it to "${it}×" }) { vm.action { repository.setSpeechRate(it) } }
                                     SettingsChoice(stringResource(Res.string.speech_repeat), settings.speechRepeat, (1..3).map { it to "${it}×" }) { vm.action { repository.setSpeechRepeat(it) } }
                                 }
-                                Languages.learnable.filter { it.code in settings.learningLangs }.forEach { lang ->
-                                    Choice("${languageName(lang)} — ${stringResource(Res.string.speech_voice)}", settings.ttsVoices[lang.code].orEmpty(),
-                                        listOf("" to stringResource(Res.string.speech_default)) + voices[lang.code].orEmpty().map { it.id to it.name }) { id -> vm.action { repository.setTtsVoice(lang.code, id.ifBlank { null }) } }
-                                    TextButton(onClick = { tts.pronounce(lang.voicePreview, lang.code, settings) }) { Text(stringResource(Res.string.edge_preview)) }
-                                }
-                                Languages.learnable.filter { it.code in settings.learningLangs }.forEach { lang ->
+                                activeLanguages.forEach { lang ->
                                     key(lang.code) {
-                                        Text(languageName(lang), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
-                                        ShadowingSettings(vm.container, settings, lang, speechSettingsScope, speechSettingsSnackbar)
+                                        SettingsGroup(title = stringResource(Res.string.speech_section_recognition, languageName(lang))) {
+                                            ShadowingSettings(vm.container, settings, lang, speechSettingsScope, speechSettingsSnackbar)
+                                        }
                                     }
                                 }
-                                Text(stringResource(Res.string.settings_section_tts_cache), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
-                                TtsCacheSettings(vm.container, settings, speechSettingsScope, speechSettingsSnackbar)
-
+                                SettingsGroup(title = stringResource(Res.string.settings_section_tts_cache)) {
+                                    TtsCacheSettings(vm.container, settings, speechSettingsScope, speechSettingsSnackbar)
+                                }
                             }
                             3 -> {
                                 var searchDictionary by remember { mutableStateOf(false) }
@@ -434,13 +462,17 @@ private fun SettingsMenu(tabTitles: List<StringResource>, onSelect: (Int) -> Uni
 }
 
 @Composable
-private fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
+private fun SettingsGroup(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
     EditorialCard {
         Column(
             Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            content = content,
-        )
+        ) {
+            if (title != null) {
+                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+            }
+            content()
+        }
     }
 }
 
@@ -560,10 +592,25 @@ private fun <T : Enum<T>> ReadingColorGrid(
 }
 
 @Composable
-private fun SettingsSwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+internal fun SettingsSwitchRow(
+    label: String,
+    description: String,
+    checked: Boolean,
+    enabled: Boolean = true,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 

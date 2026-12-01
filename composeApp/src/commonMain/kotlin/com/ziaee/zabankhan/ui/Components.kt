@@ -27,10 +27,18 @@ fun contentStyle(text: String): TextStyle {
     return if (isRtlText(text)) base.copy(fontFamily = com.ziaee.zabankhan.ui.theme.appFontFamily()) else base
 }
 
-@Composable fun <T> Choice(label: String, value: T, options: List<Pair<T, String>>, onSelect: (T) -> Unit) {
+@Composable fun <T> Choice(
+    label: String,
+    value: T,
+    options: List<Pair<T, String>>,
+    modifier: Modifier = Modifier,
+    onSelect: (T) -> Unit,
+) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(onClick = { expanded = true }) { Text("$label: ${options.firstOrNull { it.first == value }?.second.orEmpty()}") }
+        OutlinedButton(onClick = { expanded = true }, modifier = modifier) {
+            Text("$label: ${options.firstOrNull { it.first == value }?.second.orEmpty()}")
+        }
         DropdownMenu(expanded, { expanded = false }) {
             options.forEach { (key, name) -> DropdownMenuItem(text = { Text(name) }, onClick = { expanded = false; onSelect(key) }) }
         }

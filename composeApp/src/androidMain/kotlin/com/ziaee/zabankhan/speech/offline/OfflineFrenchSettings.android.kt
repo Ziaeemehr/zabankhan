@@ -5,48 +5,69 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.ziaee.zabankhan.ui.contentStyle
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.resources.*
 
-@Composable actual fun OfflineFrenchSettings(enabled: Boolean, alwaysUse: Boolean, onEnabled: (Boolean) -> Unit, onAlwaysUse: (Boolean) -> Unit) {
+@Composable actual fun OfflineFrenchSettings(downloadScope: CoroutineScope) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val store = remember(context) { OfflineModelStore.get(context) }
-    val status by store.status.collectAsState()
+    val status = store.status.collectAsState().value
     var wifiWarning by remember { mutableStateOf(false) }
     var requested by remember { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SettingsLine(stringResource(Res.string.offline_french_experimental), enabled, onEnabled)
-        Text(stringResource(Res.string.offline_french_model_status, when (val value = status) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val modelStatus = stringResource(Res.string.offline_french_model_status, when (status) {
             OfflineModelStatus.MISSING -> stringResource(Res.string.offline_french_not_installed)
-            is OfflineModelStatus.DOWNLOADING -> stringResource(Res.string.offline_french_downloading, (value.progress * 100).toInt())
+            is OfflineModelStatus.DOWNLOADING -> stringResource(Res.string.offline_french_downloading, (status.progress * 100).toInt())
             OfflineModelStatus.VERIFYING -> stringResource(Res.string.offline_french_verifying)
             OfflineModelStatus.EXTRACTING -> stringResource(Res.string.offline_french_extracting)
             OfflineModelStatus.READY -> stringResource(Res.string.offline_french_installed)
-            is OfflineModelStatus.ERROR -> stringResource(Res.string.offline_french_error, value.message)
-        }), style = MaterialTheme.typography.bodyMedium)
-        if (status is OfflineModelStatus.DOWNLOADING) LinearProgressIndicator(progress = { (status as OfflineModelStatus.DOWNLOADING).progress }, modifier = Modifier.fillMaxWidth())
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(enabled = status !is OfflineModelStatus.DOWNLOADING && status !is OfflineModelStatus.VERIFYING && status !is OfflineModelStatus.EXTRACTING && status != OfflineModelStatus.READY,
-                onClick = { requested = true; if (!isOnWifi(context)) wifiWarning = true else download(store, scope) }) { Text(stringResource(Res.string.offline_french_download)) }
-            OutlinedButton(enabled = status == OfflineModelStatus.READY || status is OfflineModelStatus.ERROR, onClick = { store.delete() }) { Text(stringResource(Res.string.offline_french_delete)) }
+            is OfflineModelStatus.ERROR -> stringResource(Res.string.offline_french_error, status.message)
+        })
+        Text(
+            modelStatus,
+            style = contentStyle(modelStatus).merge(MaterialTheme.typography.bodyMedium),
+            color = if (status is OfflineModelStatus.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.fillMaxWidth().then(
+                if (status is OfflineModelStatus.ERROR) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
+            ),
+        )
+        Text(
+            stringResource(Res.string.offline_french_download_size, OfflineVoiceModel.SIZE_BYTES / (1024 * 1024)),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        // Capture now: the progress lambda runs later, when status may already be VERIFYING.
+        val progress = (status as? OfflineModelStatus.DOWNLOADING)?.progress
+        if (progress != null) {
+            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
         }
-        SettingsLine(stringResource(Res.string.offline_french_always_use), alwaysUse, onAlwaysUse)
+        Button(
+            enabled = status == OfflineModelStatus.MISSING || status is OfflineModelStatus.ERROR,
+            onClick = {
+                requested = true
+                if (!isOnWifi(context)) wifiWarning = true else download(store, downloadScope)
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(Res.string.offline_french_download)) }
+        OutlinedButton(
+            enabled = status == OfflineModelStatus.READY || status is OfflineModelStatus.ERROR,
+            onClick = { store.delete() },
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(Res.string.offline_french_delete)) }
     }
     if (wifiWarning && requested) AlertDialog(onDismissRequest = { wifiWarning = false },
         title = { Text(stringResource(Res.string.offline_french_wifi_title)) }, text = { Text(stringResource(Res.string.offline_french_wifi_message)) },
-        confirmButton = { TextButton(onClick = { wifiWarning = false; download(store, scope) }) { Text(stringResource(Res.string.offline_french_download_anyway)) } },
+        confirmButton = { TextButton(onClick = { wifiWarning = false; download(store, downloadScope) }) { Text(stringResource(Res.string.offline_french_download_anyway)) } },
         dismissButton = { TextButton(onClick = { wifiWarning = false }) { Text(stringResource(Res.string.cancel)) } })
 }
 
-@Composable private fun SettingsLine(label: String, checked: Boolean, changed: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-        Text(label, modifier = Modifier.weight(1f)); Switch(checked, changed)
-    }
-}
 private fun download(store: OfflineModelStore, scope: kotlinx.coroutines.CoroutineScope) { scope.launch { store.download() } }
 
 @Composable
