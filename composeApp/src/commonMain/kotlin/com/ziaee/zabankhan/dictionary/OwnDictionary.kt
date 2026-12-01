@@ -293,6 +293,8 @@ fun formLabelText(code: String, nameOf: (String) -> String = { formNames[it] ?: 
 
 class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") cache: com.ziaee.zabankhan.translate.KeyValueCache,
     private val root: Path = "${AppFiles.filesDir}/own-dictionary".toPath(), private val fs: FileSystem = FileSystem.SYSTEM,
+    /** Reads a file (path relative to the dictionary root) from the sibling dictionary app, or null. */
+    private val readPeer: suspend (String) -> String? = { null },
     private val readNegationLinks: suspend (LanguageSpec) -> String = {
         Res.readBytes("files/${it.code}/lexicon/dictionary_negation_links.tsv").decodeToString()
     },
@@ -402,7 +404,19 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
     private fun packDirectory(lang: LanguageSpec, pack: String) = root / lang.code / pack.substringAfter('/') / "v1"
     private fun read(path: Path): String? = if (fs.exists(path)) fs.read(path) { readUtf8() } else null
     private fun write(path: Path, raw: String) { fs.createDirectories(requireNotNull(path.parent)); val tmp = path.parent!! / "${path.name}.tmp"; fs.write(tmp) { writeUtf8(raw) }; fs.atomicMove(tmp, path) }
+    /** Shard from the sibling app's cache when its index version matches ours, so installing both apps downloads once. */
+    private suspend fun peerShard(dir: String, name: String): String? = try {
+        fun version(raw: String?) = raw?.let { json.parseToJsonElement(it).jsonObject["version"] }
+        val peer = version(readPeer("$dir/index.json"))
+        if (peer == null || peer == JsonNull || peer != version(read(root.resolve(dir) / "index.json"))) null
+        else readPeer("$dir/$name.json")
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        null
+    }
     private suspend fun fetch(lang: LanguageSpec, name: String): String {
+        if (name != "index") peerShard("${lang.code}/v2", name)?.let { return it }
         val response = http.get("https://ziaeemehr.github.io/zabankhan-dict/${lang.code}/v2/$name.json")
         check(response.status.value in 200..299) { "Dictionary HTTP ${response.status.value}" }
         return response.bodyAsText()
@@ -547,6 +561,7 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
     }
 
     private suspend fun fetchDefinitionPack(pack: String, key: String): String {
+        if (key != "index") peerShard("$pack/v1", key)?.let { return it }
         val response = http.get("https://ziaeemehr.github.io/zabankhan-dict/$pack/v1/$key.json")
         check(response.status.value in 200..299) { "Dictionary HTTP ${response.status.value}" }
         return response.bodyAsText()

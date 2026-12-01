@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <permission android:name="${dictionaryPermission}" android:protectionLevel="signature" />
+    <uses-permission android:name="com.ziaee.zabankhan.permission.DICTIONARY_FILES" />
+    <uses-permission android:name="com.ziaee.zabankhan.permission.DICTIONARY_FILES_DEBUG" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <queries><intent><action android:name="android.speech.RecognitionService" /></intent><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent><intent><action android:name="android.intent.action.PROCESS_TEXT" /><data android:mimeType="text/plain" /></intent></queries>
+    <queries><intent><action android:name="android.speech.RecognitionService" /></intent><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent><intent><action android:name="android.intent.action.PROCESS_TEXT" /><data android:mimeType="text/plain" /></intent><provider android:authorities="com.ziaee.zabankhan.dict.dictionaryshare" /></queries>
 
     <application
         android:name=".ZabankhanApp"
@@ -86,5 +89,8 @@
                 <action android:name="android.intent.action.TIME_SET" />
             </intent-filter>
         </receiver>
+        <provider android:name=".dictionary.DictionaryShareProvider"
+            android:authorities="${applicationId}.dictionaryshare" android:exported="true"
+            android:readPermission="${dictionaryPermission}" />
     </application>
 </manifest>

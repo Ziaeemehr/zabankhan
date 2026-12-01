@@ -375,6 +375,34 @@ class OwnDictionaryTest {
         assertEquals("la ", noun.copy(word = "lecture").wordFamilyArticle(lang))
     }
 
+    @Test fun shardsComeFromSiblingAppOnlyWhenItsIndexVersionMatches() = runTest {
+        val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "dictionary-peer-${Random.nextLong()}"
+        val fs = FileSystem.SYSTEM
+        val lang = Languages.FRENCH.copy(monolingualPackId = null, learnerPackId = null)
+        fs.createDirectories(root / lang.code / "v2")
+        fs.write(root / lang.code / "v2" / "index.json") {
+            writeUtf8("""{"lang":"fr","format":2,"version":1,"shards":["ra"]}""")
+        }
+        val shard = """{"entries":[[1,"rapide","adjective",5]]}"""
+        var peerVersion = 2
+        val http = HttpClient(MockEngine { respond("offline", HttpStatusCode.ServiceUnavailable) })
+        try {
+            val dictionary = OwnDictionary(http, InMemoryKeyValueCache(), root, fs, readPeer = { path ->
+                when (path) {
+                    "fr/v2/index.json" -> """{"lang":"fr","format":2,"version":$peerVersion,"shards":["ra"]}"""
+                    "fr/v2/ra.json" -> shard
+                    else -> null
+                }
+            })
+            assertFails { dictionary.lookup("rapide", lang) } // version mismatch: falls through to the offline network
+            peerVersion = 1
+            assertEquals(listOf("rapide"), dictionary.lookup("rapide", lang).entries.map { it.word })
+        } finally {
+            http.close()
+            fs.deleteRecursively(root, mustExist = false)
+        }
+    }
+
     @Test fun bundledAdverbLinksEnrichCachedHeadwordsInBothDirections() = runTest {
         val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "dictionary-adverbs-${Random.nextLong()}"
         val fs = FileSystem.SYSTEM
