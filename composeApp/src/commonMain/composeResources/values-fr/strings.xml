@@ -386,4 +386,24 @@
     <string name="selection_extend_hint">Touchez un mot pour étendre la sélection</string>
     <string name="library_select_folder">Sélectionner le dossier</string>
     <string name="library_folder_selection_count">%1$d dossiers sélectionnés</string>
+    <string name="offline_french_experimental">Voix française hors ligne expérimentale</string>
+    <string name="offline_french_model_status">Modèle : %1$s</string>
+    <string name="offline_french_not_installed">non installé</string>
+    <string name="offline_french_downloading">téléchargement (%1$d %%)</string>
+    <string name="offline_french_verifying">vérification</string>
+    <string name="offline_french_extracting">extraction</string>
+    <string name="offline_french_installed">installé · environ 64 Mo</string>
+    <string name="offline_french_error">erreur : %1$s</string>
+    <string name="offline_french_download">Télécharger</string>
+    <string name="offline_french_delete">Supprimer</string>
+    <string name="offline_french_always_use">Toujours utiliser la voix hors ligne</string>
+    <string name="offline_french_wifi_title">Télécharger avec les données mobiles ?</string>
+    <string name="offline_french_wifi_message">Vous n’êtes pas en Wi-Fi. Le modèle vocal fait environ 64 Mo.</string>
+    <string name="offline_french_download_anyway">Télécharger quand même</string>
+    <string name="offline_french_prompt_title">Voix française hors ligne</string>
+    <string name="offline_french_prompt_message">Internet est indisponible. Télécharger la voix hors ligne pour vos prochaines lectures ?</string>
+    <string name="offline_french_later">Plus tard</string>
+    <string name="offline_french_switched_notice">Voix hors ligne activée faute de connexion.</string>
+    <string name="open_source_licenses">Licences open source</string>
+    <string name="experimental_debug_only">expérimental · debug uniquement</string>
 </resources>

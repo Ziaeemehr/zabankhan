@@ -390,4 +390,24 @@
     <string name="selection_extend_hint">برای گسترش انتخاب، روی یک واژه بزنید</string>
     <string name="library_select_folder">انتخاب پوشه</string>
     <string name="library_folder_selection_count">%1$d پوشه انتخاب شده</string>
+    <string name="offline_french_experimental">صدای آزمایشی فرانسوی بدون اینترنت</string>
+    <string name="offline_french_model_status">وضعیت مدل: %1$s</string>
+    <string name="offline_french_not_installed">نصب نشده</string>
+    <string name="offline_french_downloading">در حال دریافت (%1$d٪)</string>
+    <string name="offline_french_verifying">در حال بررسی</string>
+    <string name="offline_french_extracting">در حال استخراج</string>
+    <string name="offline_french_installed">نصب شده · حدود ۶۴ مگابایت</string>
+    <string name="offline_french_error">خطا: %1$s</string>
+    <string name="offline_french_download">دریافت</string>
+    <string name="offline_french_delete">حذف</string>
+    <string name="offline_french_always_use">همیشه از صدای آفلاین استفاده کن</string>
+    <string name="offline_french_wifi_title">دریافت با اینترنت همراه؟</string>
+    <string name="offline_french_wifi_message">به وای‌فای وصل نیستید. حجم مدل صدا حدود ۶۴ مگابایت است.</string>
+    <string name="offline_french_download_anyway">با همین اینترنت دریافت کن</string>
+    <string name="offline_french_prompt_title">صدای فرانسوی آفلاین</string>
+    <string name="offline_french_prompt_message">اینترنت در دسترس نیست. برای مطالعه‌های بعدی صدای آفلاین را دریافت کنید؟</string>
+    <string name="offline_french_later">بعداً</string>
+    <string name="offline_french_switched_notice">به‌دلیل نبود اینترنت، صدا به حالت آفلاین تغییر کرد.</string>
+    <string name="open_source_licenses">مجوزهای متن‌باز</string>
+    <string name="experimental_debug_only">آزمایشی · فقط نسخهٔ توسعه</string>
 </resources>

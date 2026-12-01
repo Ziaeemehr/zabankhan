@@ -60,6 +60,9 @@ data class AppSettings(
     // How many times reader playback speaks each sentence before moving on.
     val speechRepeat: Int = 1,
     val voiceEngine: String = "online",
+    val offlineFrenchExperimental: Boolean = false,
+    val offlineFrenchAlwaysUse: Boolean = false,
+    val offlineFrenchPromptLaterCount: Int = 0,
     val reviewAudioAutoplay: AudioAutoplay = AudioAutoplay.OFF,
     val speechRecognitionEngine: String = "offline",
     val cardPronunciationPractice: Boolean = false,
@@ -143,6 +146,9 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val cacheSize = intPreferencesKey("tts_cache_max_size_mb")
         val cacheAge = intPreferencesKey("tts_cache_max_age_days")
         val engine = stringPreferencesKey("voice_engine")
+        val offlineFrenchExperimental = androidx.datastore.preferences.core.booleanPreferencesKey("offline_french_experimental")
+        val offlineFrenchAlwaysUse = androidx.datastore.preferences.core.booleanPreferencesKey("offline_french_always_use")
+        val offlineFrenchPromptLaterCount = intPreferencesKey("offline_french_prompt_later_count")
         val voices = stringPreferencesKey("tts_voices")
         val dictionaryProviders = stringPreferencesKey("last_dictionary_providers")
         val newsCategories = stringPreferencesKey("news_categories")
@@ -203,6 +209,9 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             speechRate = p[K.speechRate] ?: 1f,
             speechRepeat = (p[K.speechRepeat] ?: 1).coerceIn(1, 3),
             voiceEngine = p[K.engine]?.takeIf { it in setOf("device", "local") } ?: "online",
+            offlineFrenchExperimental = p[K.offlineFrenchExperimental] ?: false,
+            offlineFrenchAlwaysUse = p[K.offlineFrenchAlwaysUse] ?: false,
+            offlineFrenchPromptLaterCount = (p[K.offlineFrenchPromptLaterCount] ?: 0).coerceAtLeast(0),
             reviewAudioAutoplay = AudioAutoplay.restored(p[K.autoplay], p[K.autoCards] ?: false),
             speechRecognitionEngine = p[K.recognitionEngine]?.takeIf { it in listOf("offline", "system") } ?: "offline",
             cardPronunciationPractice = p[K.cardPractice] ?: false,
@@ -351,6 +360,10 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         require(engine == "online" || engine == "device" || engine == "local")
         it[K.engine] = engine
     }
+    suspend fun setOfflineFrenchExperimental(enabled: Boolean) = store.edit { it[K.offlineFrenchExperimental] = enabled }
+    suspend fun setOfflineFrenchAlwaysUse(enabled: Boolean) = store.edit { it[K.offlineFrenchAlwaysUse] = enabled }
+    suspend fun incrementOfflineFrenchPromptLaterCount() = store.edit { it[K.offlineFrenchPromptLaterCount] = ((it[K.offlineFrenchPromptLaterCount] ?: 0) + 1).coerceAtMost(2) }
+    suspend fun setOfflineFrenchPromptLaterCount(count: Int) = store.edit { it[K.offlineFrenchPromptLaterCount] = count.coerceIn(0, 2) }
     suspend fun setTtsVoice(lang: String, id: String?) = store.edit {
         com.ziaee.zabankhan.speech.learningSpeechLanguage(lang)
         val voices = runCatching { kotlinx.serialization.json.Json.decodeFromString<Map<String, String>>(it[K.voices] ?: "{}") }.getOrDefault(emptyMap())

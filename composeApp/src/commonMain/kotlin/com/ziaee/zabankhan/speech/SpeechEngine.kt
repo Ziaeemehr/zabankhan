@@ -17,7 +17,8 @@ object SpeechEngine {
 }
 
 /** A single router is used by every speech caller, including dictionary and shadowing. */
-class SelectedTts(private val online: EdgeTts, private val device: Tts, private val scope: CoroutineScope, private val local: Tts? = null) : Tts {
+class SelectedTts(private val online: EdgeTts, private val device: Tts, private val scope: CoroutineScope, private val local: Tts? = null,
+    private val offline: Tts? = null, private val internetAvailable: () -> Boolean = { true }, private val modelPresent: () -> Boolean = { false }) : Tts {
     private val range = MutableStateFlow<IntRange?>(null)
     private val speaking = MutableStateFlow(false)
     override val speakingRange = range.asStateFlow()
@@ -28,9 +29,11 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
     private val recordingPlayer by lazy { createAudioPlayer() }
     private var playingRecording = false
     private var generation = 0
+    val offlineSwitchedNotice = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private var activeEngine: Tts? = null
     private val selected get() = when (settings.voiceEngine) { "device" -> device; "local" -> local ?: device; else -> online }
-    override val audioStatus get() = selected.audioStatus
-    override val synthesisProgress get() = selected.synthesisProgress
+    override val audioStatus get() = activeEngine?.audioStatus ?: selected.audioStatus
+    override val synthesisProgress get() = activeEngine?.synthesisProgress ?: selected.synthesisProgress
     override fun seekBy(deltaMs: Long): Boolean =
         if (playingRecording) recordingPlayer.seekBy(deltaMs)
         else settings.voiceEngine == "online" && online.seekBy(deltaMs)
@@ -68,8 +71,23 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
             var completed = false
             var resumeAt = 0
             try {
-                if (settings.voiceEngine == "local") {
+                val choice = com.ziaee.zabankhan.speech.offline.OfflineVoicePolicy.chooseDecision(
+                    settings.voiceEngine, internetAvailable(), settings.offlineFrenchExperimental && com.ziaee.zabankhan.speech.offline.isDebugBuild,
+                    modelPresent(), settings.offlineFrenchAlwaysUse, langCode)
+                if (choice.engine == com.ziaee.zabankhan.speech.offline.VoiceEngine.OFFLINE_FRENCH && offline != null) {
+                    if (choice.switchedBecauseOffline) offlineSwitchedNotice.tryEmit(Unit)
+                    activeEngine = offline
+                    val tracking = launch { offline.speakingRange.collect { range.value = it } }
+                    try {
+                        completed = suspendCancellableCoroutine { continuation ->
+                            offline.speak(text, langCode, rate,
+                                onError = { if (continuation.isActive) continuation.resume(false) },
+                                onDone = { if (continuation.isActive) continuation.resume(true) })
+                        }
+                    } finally { tracking.cancelAndJoin(); range.value = null; activeEngine = null }
+                } else if (settings.voiceEngine == "local") {
                     val active = local ?: device
+                    activeEngine = active
                     val tracking = launch { active.speakingRange.collect { range.value = it } }
                     try {
                         suspendCancellableCoroutine<Boolean> { continuation ->
@@ -78,8 +96,9 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
                                 onError = { if (continuation.isActive) continuation.resume(false) },
                                 onDone = { if (continuation.isActive) continuation.resume(true) })
                         }.also { completed = it }
-                    } finally { tracking.cancelAndJoin() }
+                    } finally { tracking.cancelAndJoin(); activeEngine = null }
                 } else if (settings.voiceEngine == "online") {
+                    activeEngine = online
                     online.setVoice(requestedVoice)
                     val tracking = launch { online.speakingRange.collect { range.value = it } }
                     try {
@@ -87,7 +106,7 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
                         completed = true
                     } catch (e: CancellationException) { throw e }
                     catch (_: Exception) { SpeechEngine.onlineUnavailable.value = true }
-                    finally { tracking.cancelAndJoin(); range.value = null }
+                    finally { tracking.cancelAndJoin(); range.value = null; activeEngine = null }
                 }
                 if (!completed && settings.voiceEngine != "local") {
                     val remaining = text.substring(resumeAt)
@@ -140,6 +159,6 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
         generation++; job?.cancel(); job = null
         if (playingRecording) recordingPlayer.stop()
         playingRecording = false
-        online.stop(); device.stop(); local?.stop(); range.value = null; speaking.value = false
+        online.stop(); device.stop(); local?.stop(); offline?.stop(); activeEngine = null; range.value = null; speaking.value = false
     }
 }

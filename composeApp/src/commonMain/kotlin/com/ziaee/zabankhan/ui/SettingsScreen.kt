@@ -37,6 +37,7 @@ import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.data.AppSettings
 import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.speech.*
+import com.ziaee.zabankhan.speech.offline.OfflineFrenchSettings
 import com.ziaee.zabankhan.resources.*
 import org.jetbrains.compose.resources.stringResource
 import com.ziaee.zabankhan.backup.rememberDriveAuth
@@ -174,7 +175,7 @@ private fun OnboardingValue(icon: androidx.compose.ui.graphics.vector.ImageVecto
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-fun SettingsScreen(vm: AppViewModel, settings: AppSettings, progress: () -> Unit = {}, grammar: () -> Unit = {}, exams: () -> Unit = {}) {
+fun SettingsScreen(vm: AppViewModel, settings: AppSettings, progress: () -> Unit = {}, grammar: () -> Unit = {}, exams: () -> Unit = {}, licenses: () -> Unit = {}) {
     val repository = vm.container.settings
     val speechSettingsScope = rememberCoroutineScope()
     val speechSettingsSnackbar = remember { SnackbarHostState() }
@@ -230,6 +231,9 @@ fun SettingsScreen(vm: AppViewModel, settings: AppSettings, progress: () -> Unit
         Column(Modifier.fillMaxWidth().padding(padding)) {
             if (selectedTab < 0) {
                 SettingsMenu(tabTitles = tabTitles, onSelect = { if (it == 7) guideScreen = "help" else selectedTab = it })
+                Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = licenses).padding(horizontal = 32.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Gavel, null, Modifier.padding(end = 14.dp)); Text(stringResource(Res.string.open_source_licenses), style = MaterialTheme.typography.titleSmall)
+                }
             } else {
                 key(selectedTab) {
                     Column(
@@ -314,6 +318,12 @@ fun SettingsScreen(vm: AppViewModel, settings: AppSettings, progress: () -> Unit
                                     vm.action { repository.setVoiceEngine(it) }
                                 }
                                 if (settings.voiceEngine == "local") LocalTtsSettings(learningLanguage)
+                                if (com.ziaee.zabankhan.speech.offline.isDebugBuild && Languages.learnable.any { it.code.startsWith("fr") }) {
+                                    SettingsGroup {
+                                        OfflineFrenchSettings(settings.offlineFrenchExperimental, settings.offlineFrenchAlwaysUse,
+                                            { vm.action { repository.setOfflineFrenchExperimental(it) } }, { vm.action { repository.setOfflineFrenchAlwaysUse(it) } })
+                                    }
+                                }
                                 SettingsGroup {
                                     SettingsChoice(stringResource(Res.string.speech_rate), settings.speechRate, listOf(.75f, 1f, 1.25f).map { it to "${it}×" }) { vm.action { repository.setSpeechRate(it) } }
                                     SettingsChoice(stringResource(Res.string.speech_repeat), settings.speechRepeat, (1..3).map { it to "${it}×" }) { vm.action { repository.setSpeechRepeat(it) } }

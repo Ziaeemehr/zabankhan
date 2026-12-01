@@ -20,6 +20,7 @@
 
 # Vosk loads its native entry points through JNA reflection (both Android flavors).
 -keep class org.vosk.** { *; }
+-keep class com.k2fsa.sherpa.onnx.** { *; }
 -keep class com.sun.jna.** { *; }
 
 # JNA (Vosk) references desktop AWT classes that do not exist on Android.

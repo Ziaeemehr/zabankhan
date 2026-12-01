@@ -198,6 +198,17 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
         HighlightColor.entries.firstOrNull { it.name == settings.readingHighlightColor } ?: HighlightColor.YELLOW)
     val fontScale = FontScale.entries.firstOrNull { it.name == settings.readerFontScale } ?: FontScale.MEDIUM
     val tts = remember { createTts() }
+    val speechRouter = com.ziaee.zabankhan.speech.SpeechEngine.current as? com.ziaee.zabankhan.speech.SelectedTts
+    var offlineNotice by remember { mutableStateOf(false) }
+    LaunchedEffect(speechRouter) { speechRouter?.offlineSwitchedNotice?.collect { offlineNotice = true; delay(2200); offlineNotice = false } }
+    val showOfflinePrompt = remember { mutableStateOf(false) }
+    val startOfflineDownload = remember { mutableStateOf(false) }
+    val offlineModelPresent = com.ziaee.zabankhan.speech.offline.offlineFrenchModelPresent()
+    val offlineInternet = com.ziaee.zabankhan.speech.offline.offlineFrenchInternetAvailable()
+    val shouldPromptOffline = com.ziaee.zabankhan.speech.offline.shouldOfferOfflineDownload(
+        settings.offlineFrenchExperimental, !offlineInternet, offlineModelPresent,
+        settings.offlineFrenchPromptLaterCount, com.ziaee.zabankhan.speech.offline.isDebugBuild)
+    fun startReaderPlayback(start: () -> Unit) { if (shouldPromptOffline) showOfflinePrompt.value = true else start() }
     val playback = remember(textId, speechParts, lang, settings.voiceEngine) {
         ReaderPlayback(tts, speechParts, lang, textId)
     }
@@ -362,6 +373,18 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
         // Both scroll and paged readers persist anchors as they change; an old playback
         // instance must not overwrite the reset anchor after a document body edit.
         onDispose { playback.close() }
+    }
+    if (startOfflineDownload.value) com.ziaee.zabankhan.speech.offline.OfflineFrenchPromptDownload { startOfflineDownload.value = false }
+    if (showOfflinePrompt.value) androidx.compose.material3.ModalBottomSheet(onDismissRequest = { showOfflinePrompt.value = false }) {
+        Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(Res.string.offline_french_prompt_title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(Res.string.offline_french_prompt_message), style = MaterialTheme.typography.bodyMedium)
+            Button(onClick = {
+                showOfflinePrompt.value = false
+                startOfflineDownload.value = true
+            }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.offline_french_download)) }
+            TextButton(onClick = { showOfflinePrompt.value = false; vm.action { vm.container.settings.incrementOfflineFrenchPromptLaterCount() } }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.offline_french_later)) }
+        }
     }
     LaunchedEffect(activeFind, findRevision) {
         activeFind?.let {
@@ -710,7 +733,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                             currentParagraph?.let { speechParts[it].audioPath } != null ||
                                 (audioStatus == SpeechAudioStatus.READY && settings.voiceEngine == "online")
                         ),
-                        toggle = { if (speaking) playback.pause() else { lastFollowedChunk = -1; playback.resume(if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex, rate, settings.ttsVoices[lang.code], settings.speechRepeat) } },
+                        toggle = { if (speaking) playback.pause() else startReaderPlayback { lastFollowedChunk = -1; playback.resume(if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex, rate, settings.ttsVoices[lang.code], settings.speechRepeat) } },
                         changeRate = { rate = it; vm.action { vm.container.settings.setSpeechRate(it) }
                             if (speaking) playback.startAt(spokenSentence?.first ?: parts.getOrNull(listState.firstVisibleItemIndex)?.offset ?: 0,
                                 rate, settings.ttsVoices[lang.code], settings.speechRepeat) },
@@ -721,6 +744,9 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                 }
             }
         }) { padding ->
+            if (offlineNotice) Surface(Modifier.fillMaxWidth().padding(padding).padding(horizontal = 16.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.inverseSurface, shape = RoundedCornerShape(12.dp)) {
+                Text(stringResource(Res.string.offline_french_switched_notice), Modifier.padding(12.dp), color = MaterialTheme.colorScheme.inverseOnSurface)
+            }
             var boxOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
             Box(Modifier.fillMaxSize().padding(padding).onGloballyPositioned { boxOrigin = it.positionInWindow() }
                 .pointerInput(parts, pageNavigation, lang) {

@@ -390,4 +390,24 @@
     <string name="selection_extend_hint">Tap a word to extend the selection</string>
     <string name="library_select_folder">Select folder</string>
     <string name="library_folder_selection_count">%1$d folders selected</string>
+    <string name="offline_french_experimental">Experimental offline French voice</string>
+    <string name="offline_french_model_status">Model: %1$s</string>
+    <string name="offline_french_not_installed">not installed</string>
+    <string name="offline_french_downloading">downloading (%1$d%%)</string>
+    <string name="offline_french_verifying">verifying</string>
+    <string name="offline_french_extracting">extracting</string>
+    <string name="offline_french_installed">installed · about 64 MB</string>
+    <string name="offline_french_error">error: %1$s</string>
+    <string name="offline_french_download">Download</string>
+    <string name="offline_french_delete">Delete</string>
+    <string name="offline_french_always_use">Always use offline voice</string>
+    <string name="offline_french_wifi_title">Download over mobile data?</string>
+    <string name="offline_french_wifi_message">You are not on Wi-Fi. The voice model is about 64 MB.</string>
+    <string name="offline_french_download_anyway">Download anyway</string>
+    <string name="offline_french_prompt_title">Offline French voice</string>
+    <string name="offline_french_prompt_message">The internet is unavailable. Download the offline voice for future reading?</string>
+    <string name="offline_french_later">Later</string>
+    <string name="offline_french_switched_notice">Switched to the offline voice because you are offline.</string>
+    <string name="open_source_licenses">Open-source licenses</string>
+    <string name="experimental_debug_only">experimental · debug only</string>
 </resources>
