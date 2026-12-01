@@ -2,6 +2,8 @@ import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.gradle.api.attributes.Usage
 import org.gradle.api.tasks.testing.Test
+import java.net.URL
+import java.security.MessageDigest
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -12,6 +14,23 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
 }
+
+val sherpaAar = layout.projectDirectory.file("libs/sherpa-onnx-1.13.8.aar")
+val downloadSherpaAar by tasks.registering {
+    outputs.file(sherpaAar)
+    doLast {
+        val target = sherpaAar.asFile
+        if (!target.exists()) {
+            target.parentFile.mkdirs()
+            val part = target.resolveSibling(target.name + ".part")
+            URL("https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-1.13.8.aar").openStream().use { input -> part.outputStream().use(input::copyTo) }
+            part.renameTo(target)
+        }
+        val hash = MessageDigest.getInstance("SHA-256").digest(sherpaAar.asFile.readBytes()).joinToString("") { "%02x".format(it) }
+        check(hash == "633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96") { "sherpa-onnx AAR SHA-256 mismatch: $hash" }
+    }
+}
+tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(downloadSherpaAar) }
 
 kotlin {
     androidTarget {
@@ -32,6 +51,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation("com.squareup.okio:okio:3.9.1")
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
@@ -52,6 +72,8 @@ kotlin {
             implementation(libs.kotlinx.datetime)
         }
         androidMain.dependencies {
+            implementation("org.apache.commons:commons-compress:1.27.1")
+            implementation(files("libs/sherpa-onnx-1.13.8.aar"))
             // Apache-2.0 Vosk native runtime, shared; language models download separately (~40 MB).
             implementation("com.alphacephei:vosk-android:0.3.47")
             implementation("androidx.work:work-runtime-ktx:2.10.1")

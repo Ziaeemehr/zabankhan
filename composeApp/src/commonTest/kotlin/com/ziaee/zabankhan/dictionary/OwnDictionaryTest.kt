@@ -14,6 +14,9 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
+import okio.ForwardingFileSystem
+import okio.Path
+import okio.Source
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,6 +25,116 @@ import kotlin.test.assertTrue
 import kotlin.test.assertFails
 
 class OwnDictionaryTest {
+    @Test fun persianSearchRanksAndDeduplicatesWhileKeepingTheMatchingMeaning() {
+        val rows = decodeReverseDictionaryShard("""[
+            ["کتابخوان",1,"lecteur","noun",2,"","کتاب‌خوان"],
+            ["کتابخوان",2,"liseur","noun",3,"","کتاب‌خوان"],
+            ["کتابخوانحرفهای",1,"lecteur","noun",2,"","کتاب‌خوان حرفه‌ای"],
+            ["کتابخواندن",3,"lire","verb",5,"","کتاب خواندن"]
+        ]""")
+        assertTrue(hasPersianSearchInput("كِتاب خوان"))
+        assertFalse(hasPersianSearchInput("lire"))
+        assertTrue(hasPersianSearchInput("ﻛﺘﺎﺏ"))
+        assertEquals("کتاب", normalizePersianSearch("ﻛﺘﺎﺏ"))
+        assertEquals("آرام", normalizePersianSearch("ا\u0653رام"))
+        assertEquals("زیبایی", normalizePersianSearch("زِيبَايى"))
+        val exact = rows.searchPersian(normalizePersianSearch("كِتاب خوان"), 10)
+        assertEquals(listOf("liseur", "lecteur", "lire"), exact.map { it.headword.word })
+        assertEquals("کتاب‌خوان", exact.first().meaning)
+        assertEquals(listOf("lire"), rows.searchPersian("کتابخو", 1).map { it.headword.word })
+        assertEquals(listOf("lire"), rows.searchPersian(normalizePersianSearch("کتاب‌خواند"), 10).map { it.headword.word })
+    }
+
+    @Test fun legacyOfflinePackUpgradesAdditivelyAndDownloadsPersianSearch() = runTest {
+        val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "dictionary-persian-search-${Random.nextLong()}"
+        val fs = FileSystem.SYSTEM
+        val lang = Languages.FRENCH.copy(monolingualPackId = null, learnerPackId = null)
+        var online = true
+        var published = false
+        var forwardRequests = 0
+        var reverseRequests = 0
+        val http = HttpClient(MockEngine { request ->
+            check(online) { "Offline" }
+            when (request.url.encodedPath.substringAfterLast('/')) {
+                "index.json" -> {
+                    val reverse = if (published) ""","reverse":{"fa":["reverse-fa-0632","reverse-fa-06a9"]}""" else ""
+                    respond("""{"lang":"fr","format":2,"version":1,"shards":["jo"]$reverse}""")
+                }
+                "reverse-fa-0632.json" -> {
+                    reverseRequests++
+                    respond("""[["زیبا",7,"joli","adjective",4,"","زیبا"]]""")
+                }
+                "reverse-fa-06a9.json" -> respond("[]")
+                "jo.json" -> {
+                    forwardRequests++
+                    respond("""{"entries":[[7,"joli","adjective",4,"","","",[["nice","دلپذیر"],["pretty","زیبا"]]]]}""")
+                }
+                else -> respond("", HttpStatusCode.NotFound)
+            }
+        })
+        try {
+            val dictionary = OwnDictionary(http, InMemoryKeyValueCache(), root, fs)
+            dictionary.downloadAll(lang) { _, _ -> }
+            assertTrue(dictionary.status(lang).complete)
+            online = false
+            assertTrue(dictionary.searchPersian("زیبا", lang).isEmpty())
+            assertEquals("joli", dictionary.search("joli", lang).first().word)
+            online = true
+            published = true
+            val lazy = OwnDictionary(http, InMemoryKeyValueCache(), root, fs)
+            assertEquals("joli", lazy.searchPersian("زیبا", lang).single().headword.word)
+            assertEquals(1, reverseRequests)
+            assertFalse(fs.exists(root / lang.code / "v2" / "reverse-fa-06a9.json"))
+            val progress = mutableListOf<Pair<Int, Int>>()
+            dictionary.downloadAll(lang) { done, total -> progress += done to total }
+            assertEquals(listOf(0 to 3, 1 to 3, 2 to 3, 3 to 3), progress)
+            assertTrue(dictionary.status(lang).complete)
+            assertEquals(1, forwardRequests)
+            assertEquals(1, reverseRequests)
+            online = false
+            val restarted = OwnDictionary(http, InMemoryKeyValueCache(), root, fs)
+            val hit = restarted.searchPersian("زيبا", lang).single()
+            assertEquals("زیبا", hit.meaning)
+            val entry = restarted.lookup(hit.headword.word, lang, exactEntry = hit.headword).entries.single()
+            assertEquals(listOf("دلپذیر", "زیبا"), entry.persian)
+            restarted.delete(lang)
+            assertEquals(0, restarted.status(lang).total)
+        } finally {
+            http.close()
+            fs.deleteRecursively(root, mustExist = false)
+        }
+    }
+
+    @Test fun repeatedSearchReusesDecodedFilesAndKeepsPackOrderForRankTies() = runTest {
+        val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "dictionary-cache-${Random.nextLong()}"
+        val lang = Languages.FRENCH.copy(monolingualPackId = null, learnerPackId = null)
+        val reads = mutableListOf<String>()
+        val fs = object : ForwardingFileSystem(FileSystem.SYSTEM) {
+            override fun source(file: Path): Source {
+                reads += file.name
+                return super.source(file)
+            }
+        }
+        val http = HttpClient(MockEngine { request ->
+            when (request.url.encodedPath.substringAfterLast('/')) {
+                "index.json" -> respond("""{"lang":"${lang.code}","format":2,"version":1,"shards":["ca"]}""")
+                "ca.json" -> respond("""{"entries":[[1,"cas","noun",5],[2,"calme","noun",5]]}""")
+                else -> error("Unexpected dictionary request")
+            }
+        })
+        try {
+            val dictionary = OwnDictionary(http, InMemoryKeyValueCache(), root, fs)
+            dictionary.downloadAll(lang) { _, _ -> }
+            assertEquals(listOf("cas", "calme"), dictionary.search("ca", lang).map { it.word })
+            assertEquals(listOf("calme"), dictionary.search("cal", lang).map { it.word })
+            assertEquals(listOf("cas", "calme"), dictionary.search("ca", lang).map { it.word })
+            assertEquals(listOf("ca.json"), reads)
+        } finally {
+            http.close()
+            fs.deleteRecursively(root, mustExist = false)
+        }
+    }
+
     @Test fun packPersianIsMachineGeneratedButUserOverrideIsNot() = runTest {
         val http = HttpClient(MockEngine { error("Meanings should not require the network") })
         val cache = InMemoryKeyValueCache()

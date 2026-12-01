@@ -6,7 +6,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -18,6 +17,8 @@ import com.ziaee.zabankhan.speech.SpeechAudioStatus
 import com.ziaee.zabankhan.speech.createTts
 import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.resources.*
+import com.ziaee.zabankhan.ui.SettingsSwitchRow
+import com.ziaee.zabankhan.ui.contentStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -68,13 +69,15 @@ internal fun LocalTtsSettings(language: LanguageSpec) {
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         if (paired != null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(Res.string.local_tts_paired, paired!!.name), modifier = Modifier.weight(1f))
-                TextButton(onClick = { serverPrefs.forget(); paired = null; usePaired = false; prefs.setUsePaired(context, false) }) { Text(forgetLabel) }
-            }
+            val pairedLabel = stringResource(Res.string.local_tts_paired, paired!!.name)
+            Text(pairedLabel, style = contentStyle(pairedLabel))
+            OutlinedButton(
+                onClick = { serverPrefs.forget(); paired = null; usePaired = false; prefs.setUsePaired(context, false) },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(forgetLabel) }
         } else {
             var found by remember { mutableStateOf(emptyList<FoundComputer>()) }
-            Button(enabled = !busy, onClick = {
+            Button(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                 busy = true; status = searchingLabel
                 scope.launch {
                     try { found = withContext(Dispatchers.IO) { LocalServerFinder.discover(context) }; if (found.isEmpty()) status = noComputerLabel else status = "" }
@@ -83,25 +86,36 @@ internal fun LocalTtsSettings(language: LanguageSpec) {
                 }
             }) { Text(if (busy) searchingLabel else discoverLabel) }
             found.forEach { computer ->
-                TextButton(enabled = !busy, onClick = {
+                OutlinedButton(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                     serverPrefs.pair(computer); paired = serverPrefs.paired; usePaired = true; prefs.setUsePaired(context, true); status = pairLabel
-                }) { Text("$pairLabel: ${computer.name}") }
+                }) {
+                    val pairingLabel = "$pairLabel: ${computer.name}"
+                    Text(pairingLabel, style = contentStyle(pairingLabel))
+                }
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.local_tts_use_paired), modifier = Modifier.weight(1f))
-            Switch(usePaired, { usePaired = it; prefs.setUsePaired(context, it) }, enabled = paired != null)
+        SettingsSwitchRow(
+            stringResource(Res.string.local_tts_use_paired),
+            stringResource(Res.string.local_tts_use_paired_description),
+            usePaired,
+            enabled = paired != null,
+        ) {
+            usePaired = it
+            prefs.setUsePaired(context, it)
         }
         OutlinedTextField(url, { url = it; prefs.setServerUrl(context, it) }, Modifier.fillMaxWidth(), label = { Text(stringResource(Res.string.local_tts_server_url)) }, singleLine = true)
         OutlinedTextField(token, { token = it; prefs.setToken(context, it) }, Modifier.fillMaxWidth(), label = { Text(stringResource(Res.string.local_tts_token)) }, singleLine = true)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.local_tts_speaker), modifier = Modifier.weight(1f))
+        Text(stringResource(Res.string.local_tts_speaker), style = MaterialTheme.typography.bodySmall)
+        Box {
             var expanded by remember { mutableStateOf(false) }
-            TextButton(onClick = { expanded = true }) { Text(speaker.ifBlank { stringResource(Res.string.local_tts_choose_speaker) }) }
+            OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
+                val speakerLabel = speaker.ifBlank { stringResource(Res.string.local_tts_choose_speaker) }
+                Text(speakerLabel, style = contentStyle(speakerLabel))
+            }
             DropdownMenu(expanded, { expanded = false; stopPreview() }) {
                 speakers.forEach { name ->
                     DropdownMenuItem(
-                        text = { Text(name) },
+                        text = { Text(name, style = contentStyle(name)) },
                         onClick = { stopPreview(); speaker = name; prefs.setSpeaker(context, name); expanded = false },
                         trailingIcon = {
                             val active = previewSpeaker == name
@@ -119,7 +133,7 @@ internal fun LocalTtsSettings(language: LanguageSpec) {
                 }
             }
         }
-        Button(enabled = !busy, onClick = {
+        Button(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
             busy = true
             scope.launch {
                 try { speakers = withContext(Dispatchers.IO) { engine.speakers() }; engine.updateSpeakers(speakers); status = "${speakers.size}" }

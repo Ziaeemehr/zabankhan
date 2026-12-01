@@ -146,6 +146,9 @@
     <string name="speech_rate">Speech rate</string>
     <string name="speech_repeat">Repeat each sentence</string>
     <string name="speech_voice">Voice</string>
+    <string name="speech_section_voice">Voice and engine</string>
+    <string name="speech_section_playback">Playback</string>
+    <string name="speech_section_recognition">Speech recognition · %1$s</string>
     <string name="speech_default">System default</string>
     <string name="speech_auto_cards">Pronounce cards automatically</string>
     <string name="speech_score">Score: %1$d%%</string>
@@ -369,6 +372,7 @@
     <string name="gesture_reading_title">Reading</string>
     <string name="pdf_add_to_leitner">Add to Leitner</string>
     <string name="pdf_full_dictionary">Full dictionary</string>
+    <string name="pdf_open_dictionary_search">Open dictionary search</string>
     <string name="pdf_dictionary_on_tap">Open dictionary on tap</string>
     <string name="pdf_translation_engine">Translation engine</string>
     <string name="pdf_vocab_save_failed">Could not save. Please try again.</string>
@@ -390,4 +394,27 @@
     <string name="selection_extend_hint">Tap a word to extend the selection</string>
     <string name="library_select_folder">Select folder</string>
     <string name="library_folder_selection_count">%1$d folders selected</string>
+    <string name="offline_french_experimental">Enable experimental voice</string>
+    <string name="offline_french_experimental_description">Adds Piper to the voice engine choices. The online engine can also use the downloaded voice when there’s no connection.</string>
+    <string name="offline_french_engine">Offline French (Piper)</string>
+    <string name="offline_french_model_status">Model: %1$s</string>
+    <string name="offline_french_not_installed">not installed</string>
+    <string name="offline_french_downloading">downloading (%1$d%)</string>
+    <string name="offline_french_verifying">verifying</string>
+    <string name="offline_french_extracting">extracting</string>
+    <string name="offline_french_installed">installed</string>
+    <string name="offline_french_download_size">Download size: about %1$d MB</string>
+    <string name="offline_french_error">error: %1$s</string>
+    <string name="offline_french_download">Download</string>
+    <string name="offline_french_delete">Delete</string>
+    <string name="local_tts_use_paired_description">Use the paired computer for voice playback.</string>
+    <string name="offline_french_wifi_title">Download over mobile data?</string>
+    <string name="offline_french_wifi_message">You are not on Wi-Fi. The voice model is about 64 MB.</string>
+    <string name="offline_french_download_anyway">Download anyway</string>
+    <string name="offline_french_prompt_title">Offline French voice</string>
+    <string name="offline_french_prompt_message">The internet is unavailable. Download the offline voice for future reading?</string>
+    <string name="offline_french_later">Later</string>
+    <string name="offline_french_switched_notice">Switched to the offline voice because you are offline.</string>
+    <string name="open_source_licenses">Open-source licenses</string>
+    <string name="experimental_debug_only">experimental · debug only</string>
 </resources>

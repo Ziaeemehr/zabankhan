@@ -4,7 +4,6 @@ package com.ziaee.zabankhan.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.AppContainer
@@ -25,7 +24,6 @@ internal fun ShadowingSettings(container: AppContainer, settings: AppSettings, l
     val androidAvailable = support.systemAvailable
     val failed = stringResource(Res.string.shadowing_model_failed)
 
-    CompactSettingLabel(Res.string.shadowing_engine_title)
     val picker = com.ziaee.zabankhan.files.rememberFilePicker(listOf(com.ziaee.zabankhan.files.FileKind.ZIP)) { file ->
         if (file != null && progress == null) {
             progress = 0f
@@ -63,7 +61,8 @@ internal fun ShadowingSettings(container: AppContainer, settings: AppSettings, l
         return
     }
     if (language.offlineSpeechModel == null) return
-    Text(stringResource(Res.string.shadowing_model_title, languageName(language)), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp, bottom = 3.dp))
+    HorizontalDivider()
+    Text(stringResource(Res.string.shadowing_model_title, languageName(language)), style = MaterialTheme.typography.bodyMedium)
     val p = progress
     when {
         p != null -> {
@@ -73,13 +72,13 @@ internal fun ShadowingSettings(container: AppContainer, settings: AppSettings, l
             )
             LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
         }
-        installed -> Row(verticalAlignment = Alignment.CenterVertically) {
+        installed -> {
             Text(
                 stringResource(Res.string.shadowing_model_installed, manager.sizeBytes() / (1024 * 1024)),
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f)
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            TextButton(onClick = {
+            OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = {
                 scope.launch {
                     manager.deleteAndUnload()
                     installed = false
@@ -88,7 +87,7 @@ internal fun ShadowingSettings(container: AppContainer, settings: AppSettings, l
                 Text(stringResource(Res.string.shadowing_model_delete))
             }
         }
-        else -> OutlinedButton(onClick = {
+        else -> OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = {
             progress = 0f
             scope.launch {
                 val ok = try {
@@ -107,7 +106,9 @@ internal fun ShadowingSettings(container: AppContainer, settings: AppSettings, l
             Text(stringResource(Res.string.shadowing_model_download))
         }
     }
-    if (progress == null) TextButton(onClick = picker) { Text(stringResource(Res.string.g_model_install_zip)) }
+    if (progress == null) OutlinedButton(onClick = picker, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(Res.string.g_model_install_zip))
+    }
 }
 
 
@@ -130,7 +131,6 @@ internal fun TtsCacheSettings(
     Text(
         stringResource(Res.string.tts_cache_current_size, cacheMegabytes(cacheSizeBytes)),
         style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.padding(vertical = 8.dp)
     )
     StepperSetting(stringResource(Res.string.tts_cache_max_size), maxSizeMb, 50, 5000) {
         scope.launch { container.settings.setTtsCacheMaxSizeMb(it) }
@@ -142,9 +142,8 @@ internal fun TtsCacheSettings(
         stringResource(Res.string.tts_cache_pinned_note),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(vertical = 8.dp)
     )
-    OutlinedButton(onClick = { showClearConfirm = true }) {
+    OutlinedButton(onClick = { showClearConfirm = true }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(Res.string.tts_cache_clear))
     }
 
@@ -174,10 +173,6 @@ internal fun TtsCacheSettings(
     }
 }
 
-
-@Composable private fun CompactSettingLabel(resource: StringResource) {
-    Text(stringResource(resource), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp, bottom = 3.dp))
-}
 
 // Compose Resources supports %s/%d, so format the reference's %.1f argument in common Kotlin.
 internal fun cacheMegabytes(bytes: Long): String {

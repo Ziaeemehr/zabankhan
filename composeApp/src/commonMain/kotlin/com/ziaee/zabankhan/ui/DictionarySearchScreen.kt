@@ -9,19 +9,26 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.data.AppSettings
 import com.ziaee.zabankhan.dictionary.*
 import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.speech.createTts
-import com.ziaee.zabankhan.speech.pronounce
 import com.ziaee.zabankhan.speech.togglePronounce
 import com.ziaee.zabankhan.ui.reader.partOfSpeechResource
-import com.ziaee.zabankhan.ui.contentStyle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
+
+private data class DictionarySearchPreview(
+    val headword: DictionaryHeadword,
+    val ipa: String,
+    val persianMeaning: String = "",
+    val entry: Entry? = null,
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,21 +36,34 @@ fun DictionarySearchDialog(vm: AppViewModel, settings: AppSettings, onDismiss: (
     val lang = settings.learningLang?.let(Languages::byCode) ?: return
     val tts = remember { createTts() }
     var query by remember { mutableStateOf("") }
-    var results by remember { mutableStateOf(emptyList<Entry>()) }
     var selected by remember { mutableStateOf<DictionaryHeadword?>(null) }
     var lookup by remember(selected, lang, settings.meaningLang) { mutableStateOf<DictionaryLookup?>(null) }
-    var searching by remember { mutableStateOf(false) }
-    var searchFailed by remember { mutableStateOf(false) }
+    var completedSearch by remember(lang) { mutableStateOf<Pair<String, Result<List<DictionarySearchPreview>>>?>(null) }
+    val search = completedSearch?.takeIf { it.first == query }?.second
+    val results = search?.getOrNull().orEmpty()
     val target = settings.meaningLang
-    LaunchedEffect(query, lang) {
-        if (query.isBlank()) { results = emptyList(); searchFailed = false; searching = false; return@LaunchedEffect }
-        delay(300)
-        searching = true
-        searchFailed = false
-        try { results = vm.container.ownDictionary.search(query, lang) }
-        catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Exception) { results = emptyList(); searchFailed = true }
-        finally { searching = false }
+    val dictionary = vm.container.ownDictionary
+    LaunchedEffect(dictionary, lang) {
+        snapshotFlow { query }.collectLatest { input ->
+            completedSearch = null
+            if (input.isBlank()) return@collectLatest
+            delay(200)
+            val result = try {
+                val previews = if (hasPersianSearchInput(input)) {
+                    dictionary.searchPersian(input, lang).map { DictionarySearchPreview(it.headword, it.ipa, it.meaning) }
+                } else {
+                    dictionary.search(input, lang).map {
+                        DictionarySearchPreview(DictionaryHeadword(it.word, it.pos), it.ipa, entry = it)
+                    }
+                }
+                Result.success(previews)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                Result.failure(failure)
+            }
+            completedSearch = input to result
+        }
     }
     LaunchedEffect(selected, lang, target) {
         val entry = selected ?: return@LaunchedEffect
@@ -52,7 +72,7 @@ fun DictionarySearchDialog(vm: AppViewModel, settings: AppSettings, onDismiss: (
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            DictionaryLookup(entry.word, results.filter { it.word == entry.word && it.pos == entry.pos }, emptyList(), emptyList())
+            DictionaryLookup(entry.word, results.filter { it.headword == entry }.mapNotNull { it.entry }, emptyList(), emptyList())
         }
     }
     AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(Res.string.own_search)) },
@@ -61,7 +81,7 @@ fun DictionarySearchDialog(vm: AppViewModel, settings: AppSettings, onDismiss: (
                 EditorialSearchEntry(
                     value = query,
                     onValueChange = { query = it; selected = null },
-                    hint = stringResource(Res.string.own_search_hint),
+                    hint = stringResource(Res.string.own_search_hint, lang.nativeName),
                     keyboardOptions = KeyboardOptions.Default.copy(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = {}),
                 )
@@ -79,15 +99,21 @@ fun DictionarySearchDialog(vm: AppViewModel, settings: AppSettings, onDismiss: (
                     }
                 } else Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                     when {
-                        searching || selected != null -> Text(stringResource(Res.string.own_searching), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        searchFailed -> Text(stringResource(Res.string.own_search_error), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
+                        (query.isNotBlank() && search == null) || selected != null -> Text(stringResource(Res.string.own_searching), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        search?.isFailure == true -> Text(stringResource(Res.string.own_search_error), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
                         query.isNotBlank() && results.isEmpty() -> Text(stringResource(Res.string.own_no_entry), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         else -> results.forEach { entry ->
-                            TextButton(onClick = { selected = DictionaryHeadword(entry.word, entry.pos) }) {
+                            TextButton(onClick = { selected = entry.headword }) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(entry.word, style = contentStyle(entry.word))
-                                    val pos = partOfSpeechResource(entry.pos)?.let { stringResource(it) } ?: entry.pos
+                                    Text(entry.headword.word, style = contentStyle(entry.headword.word))
+                                    val pos = partOfSpeechResource(entry.headword.pos)?.let { stringResource(it) } ?: entry.headword.pos
                                     if (pos.isNotBlank()) Text(pos, style = MaterialTheme.typography.labelSmall.merge(contentStyle(pos)))
+                                    if (entry.persianMeaning.isNotBlank()) {
+                                        Text(
+                                            entry.persianMeaning, Modifier.fillMaxWidth(),
+                                            style = contentStyle(entry.persianMeaning), textAlign = TextAlign.Right,
+                                        )
+                                    }
                                 }
                                 if (entry.ipa.isNotBlank()) Text(entry.ipa, style = contentStyle(entry.ipa))
                             }

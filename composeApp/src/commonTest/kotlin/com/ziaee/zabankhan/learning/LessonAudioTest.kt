@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.learning
 
+import com.ziaee.zabankhan.ui.reader.paragraphs
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -13,6 +14,48 @@ import okio.ByteString.Companion.toByteString
 import okio.FileSystem
 
 class LessonAudioTest {
+    @Test fun lessonQueueKeepsOnlyLearningLanguageFieldsWithOrWithoutRecordings() {
+        val body = """
+            # Au café
+
+            ## Objectif
+            *Commander un café.*
+
+            ## Dialogue
+            **مینا** — Un café, s'il vous plaît.
+
+            ## Vocabulaire et expressions
+            - **un café**
+
+            ## Grammaire
+            Use this expression to order politely.
+
+            - Je voudrais un café.
+            - Bonjour سلام
+            - Bonjour ${'\u0750'}
+            - Bonjour ${'\uFB50'}
+            - Bonjour ${'\uFE70'}
+            - Another grammar explanation.
+
+            ## À retenir
+            **مینا** — Un café, s'il vous plaît.
+        """.trimIndent()
+        val parts = paragraphs(body, "learning:dialogue:cafe")
+        val turnIndex = parts.indexOfFirst { it.text.startsWith("**مینا**") }
+        val examples = listOf("Je voudrais un café.", "Bonjour سلام", "Bonjour \u0750", "Bonjour \uFB50", "Bonjour \uFE70")
+
+        for (recordings in listOf(emptyMap(), mapOf(turnIndex to "turn.mp3"))) {
+            val queue = lessonPlaybackQueue(parts, examples, recordings)
+            assertEquals(parts.map { it.offset }, queue.map { it.offset })
+            assertEquals(listOf("Commander un café.", "Un café, s'il vous plaît.", "un café", "Je voudrais un café."),
+                queue.map { it.text }.filter { it.isNotBlank() })
+            assertEquals(recordings[turnIndex], queue[turnIndex].audioPath)
+            assertEquals(body.indexOf("Un café, s'il vous plaît."), queue[turnIndex].sourceOffset(0))
+        }
+        assertEquals(listOf("Commander un café.", "Un café, s'il vous plaît.", "un café"),
+            lessonPlaybackQueue(parts, emptyList()).map { it.text }.filter { it.isNotBlank() })
+    }
+
     private val payload = byteArrayOf(1, 2, 3)
 
     private fun clip(lesson: String, turn: String, file: String = "fr.a1.u1/$lesson.$turn.mp3"): String =

@@ -2,6 +2,12 @@ package com.ziaee.zabankhan.learning
 
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.pdf.AppFiles
+import com.ziaee.zabankhan.speech.SpokenParagraph
+import com.ziaee.zabankhan.ui.reader.BlockType
+import com.ziaee.zabankhan.ui.reader.LESSON_TURN_SEPARATOR
+import com.ziaee.zabankhan.ui.reader.LessonSection
+import com.ziaee.zabankhan.ui.reader.Paragraph
+import com.ziaee.zabankhan.ui.reader.speakerEnd
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.request.get
@@ -65,6 +71,37 @@ internal fun lessonTurnAudioPath(lesson: DialoguePreviewLesson, turnId: String):
 
 internal fun isLessonAudioDownloaded(lesson: DialoguePreviewLesson): Boolean =
     lesson.turns.all { lessonTurnAudioPath(lesson, it.id) != null }
+
+internal fun lessonPlaybackQueue(
+    parts: List<Paragraph>,
+    grammarExamples: List<String>,
+    recordedTurns: Map<Int, String> = emptyMap(),
+): List<SpokenParagraph> {
+    val exampleBlocks = grammarExamples.mapTo(mutableSetOf()) { "- $it" }
+    var section: LessonSection? = null
+    return parts.mapIndexed { index, part ->
+        val block = part.block
+        if (block.type == BlockType.HEADER && block.headerLevel <= 2) section = block.lessonHeading
+        val start = when (section) {
+            LessonSection.OBJECTIVE -> 0.takeIf { block.type == BlockType.PARAGRAPH }
+            LessonSection.DIALOGUE -> block.speakerEnd?.plus(LESSON_TURN_SEPARATOR.length)
+            LessonSection.VOCABULARY -> 0.takeIf { block.type == BlockType.LIST_ITEM }
+            LessonSection.GRAMMAR -> 0.takeIf { block.type == BlockType.LIST_ITEM && part.text in exampleBlocks }
+            else -> null
+        }
+        // Keep document indices and offsets even for blocks absent from playback.
+        if (start == null) return@mapIndexed SpokenParagraph("", part.offset)
+        val spoken = block.plainText.substring(start)
+        if (!isLessonSpeechText(spoken)) SpokenParagraph("", part.offset)
+        else SpokenParagraph(spoken, part.offset, part.sourceOffsets.drop(start), recordedTurns[index],
+            playbackStart = part.offset)
+    }
+}
+
+internal fun isLessonSpeechText(text: String): Boolean = text.isNotBlank() && text.none { char ->
+    char in '\u0600'..'\u06FF' || char in '\u0750'..'\u077F' ||
+        char in '\uFB50'..'\uFDFF' || char in '\uFE70'..'\uFEFF'
+}
 
 internal suspend fun downloadLevelAudio(
     http: HttpClient,

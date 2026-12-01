@@ -86,6 +86,40 @@ class EdgePlaybackTest {
             assertEquals(1, requests)
         } finally { http.close(); FileSystem.SYSTEM.deleteRecursively(dir, mustExist = false) }
     }
+    @Test fun previewUsesRequestedEngineAndVoiceEvenIfNetworkIsReportedOffline() = runTest {
+        val dir = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "edge-preview-${Random.nextLong()}"
+        val http = HttpClient(MockEngine { error("Not used") })
+        try {
+            var previewedVoice: String? = null
+            val client = object : EdgeTtsClient(http) {
+                override suspend fun synthesize(text: String, voice: String, locale: String, ratePercent: Int): EdgeSpeech {
+                    previewedVoice = voice
+                    return EdgeSpeech(byteArrayOf(1), emptyList())
+                }
+            }
+            val player = Player().apply { finish.complete(Unit) }
+            val device = Device()
+            val piper = Device()
+            val selected = SelectedTts(
+                EdgeTts(client, TtsCache(dir.toString()), player, this), device, this,
+                offline = piper, internetAvailable = { false }, modelPresent = { true },
+            )
+            selected.configure(AppSettings(voiceEngine = "offline", offlineFrenchExperimental = true))
+            val lang = Languages.FRENCH
+            val voice = lang.onlineVoices.last()
+            selected.preview("Bonjour.", lang.code, 1f, "online", voice)
+            // The cache works on a real IO thread, so wait in real time rather than virtual time.
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                kotlinx.coroutines.withTimeout(5_000) { while (previewedVoice == null) kotlinx.coroutines.delay(10) }
+            }
+            advanceUntilIdle()
+
+            assertEquals(voice, previewedVoice)
+            assertNull(device.spoken)
+            assertNull(piper.spoken)
+            selected.stop(); advanceUntilIdle()
+        } finally { http.close(); FileSystem.SYSTEM.deleteRecursively(dir, mustExist = false) }
+    }
     @Test fun stopDuringRequestCancelsWithoutFallbackOrStaleCompletion() = runTest {
         val dir = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "edge-stop-${Random.nextLong()}"
         val http = HttpClient(MockEngine { error("Not used") })

@@ -252,8 +252,19 @@ internal suspend fun playStudyTurns(
 ) {
     turnIds.forEach { id ->
         val turn = requireNotNull(lesson.turns.firstOrNull { it.id == id })
+        if (!isLessonSpeechText(turn.french)) return@forEach
         val clip = resolveClip(turn)
-        if (clip == null) speak(turn.french, lesson.targetLanguage) else playClip(clip)
+        if (clip != null) {
+            playClip(clip)
+        } else {
+            try {
+                speak(turn.french, lesson.targetLanguage)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                // Continue with the next listening turn.
+            }
+        }
     }
 }
 

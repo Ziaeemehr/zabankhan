@@ -22,7 +22,7 @@ import kotlin.coroutines.resume
 import kotlin.time.TimeSource
 
 internal lateinit var speechContext: Context
-fun initializeSpeech(context: Context) { speechContext = context.applicationContext }
+fun initializeSpeech(context: Context) { speechContext = context.applicationContext; com.ziaee.zabankhan.speech.offline.OfflineDebugHolder.context = speechContext }
 private val main = Handler(Looper.getMainLooper())
 private class AndroidTts : Tts {
     private val range = MutableStateFlow<IntRange?>(null)

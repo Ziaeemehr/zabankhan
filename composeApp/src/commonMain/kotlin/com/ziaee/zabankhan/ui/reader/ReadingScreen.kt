@@ -6,6 +6,7 @@ import com.ziaee.zabankhan.translate.ExampleSource
 import com.ziaee.zabankhan.learning.DialoguePreviewLesson
 import com.ziaee.zabankhan.learning.dialogueReadingPercent
 import com.ziaee.zabankhan.learning.lessonTurnAudioPath
+import com.ziaee.zabankhan.learning.lessonPlaybackQueue
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -162,27 +163,12 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                 .toMap().takeIf { it.size == current.turns.size }
         }.orEmpty()
     }
-    val speechParts = remember(parts, currentLesson, lessonLines, turnAudioPaths) {
-        val turnIds = currentLesson?.turnIdsByParagraph(parts).orEmpty()
-        parts.mapIndexed { index, part ->
-            val line = lessonLines?.get(part.text)
-            val audioPath = turnIds[index]?.let(turnAudioPaths::get)
-            when {
-                lessonLines == null || (line == null && turnAudioPaths.isNotEmpty()) ->
-                    SpokenParagraph(part.block.plainText, part.offset, part.sourceOffsets)
-                line == null -> SpokenParagraph("", part.offset)
-                else -> {
-                    val speakerEnd = part.block.speakerEnd
-                    val start = speakerEnd?.plus(LESSON_TURN_SEPARATOR.length)
-                        ?: part.block.plainText.lastIndexOf(line.spokenText)
-                    if (start < 0) SpokenParagraph(part.block.plainText, part.offset, part.sourceOffsets, audioPath)
-                    else SpokenParagraph(
-                        part.block.plainText.substring(start), part.offset, part.sourceOffsets.drop(start), audioPath,
-                        playbackStart = part.offset
-                    )
-                }
-            }
-        }
+    val speechParts = remember(parts, isDialogue, currentLesson, turnAudioPaths) {
+        if (isDialogue) {
+            val recordedTurns = currentLesson?.turnIdsByParagraph(parts).orEmpty()
+                .mapNotNull { (index, id) -> turnAudioPaths[id]?.let { index to it } }.toMap()
+            lessonPlaybackQueue(parts, currentLesson?.grammarTips.orEmpty().flatMap { it.examplesFr }, recordedTurns)
+        } else parts.map { SpokenParagraph(it.block.plainText, it.offset, it.sourceOffsets) }
     }
     val words by remember(text.lang) { vm.container.vocab.observeAll(text.lang) }.collectAsState(emptyList())
     val highlights by remember(textId) { vm.container.highlights.observeForText(textId) }.collectAsState(emptyList())
@@ -198,8 +184,21 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
         HighlightColor.entries.firstOrNull { it.name == settings.readingHighlightColor } ?: HighlightColor.YELLOW)
     val fontScale = FontScale.entries.firstOrNull { it.name == settings.readerFontScale } ?: FontScale.MEDIUM
     val tts = remember { createTts() }
+    val speechRouter = com.ziaee.zabankhan.speech.SpeechEngine.current as? com.ziaee.zabankhan.speech.SelectedTts
+    var offlineNotice by remember { mutableStateOf(false) }
+    LaunchedEffect(speechRouter) { speechRouter?.offlineSwitchedNotice?.collect { offlineNotice = true; delay(2200); offlineNotice = false } }
+    val showOfflinePrompt = remember { mutableStateOf(false) }
+    val startOfflineDownload = remember { mutableStateOf(false) }
+    val offlineModelPresent = com.ziaee.zabankhan.speech.offline.offlineFrenchModelPresent()
+    val offlineInternet = com.ziaee.zabankhan.speech.offline.offlineFrenchInternetAvailable()
+    val shouldPromptOffline = settings.voiceEngine == "online" &&
+        com.ziaee.zabankhan.speech.offline.OfflineVoicePolicy.supportsLanguage(lang.code) &&
+        com.ziaee.zabankhan.speech.offline.shouldOfferOfflineDownload(
+            settings.offlineFrenchExperimental, !offlineInternet, offlineModelPresent,
+            settings.offlineFrenchPromptLaterCount, com.ziaee.zabankhan.speech.offline.isDebugBuild)
+    fun startReaderPlayback(start: () -> Unit) { if (shouldPromptOffline) showOfflinePrompt.value = true else start() }
     val playback = remember(textId, speechParts, lang, settings.voiceEngine) {
-        ReaderPlayback(tts, speechParts, lang, textId)
+        ReaderPlayback(tts, speechParts, lang, textId, skipFailedItems = isDialogue)
     }
     val speaking by playback.isSpeaking.collectAsState()
     val spokenSentence by playback.sentence.collectAsState()
@@ -362,6 +361,18 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
         // Both scroll and paged readers persist anchors as they change; an old playback
         // instance must not overwrite the reset anchor after a document body edit.
         onDispose { playback.close() }
+    }
+    if (startOfflineDownload.value) com.ziaee.zabankhan.speech.offline.OfflineFrenchPromptDownload { startOfflineDownload.value = false }
+    if (showOfflinePrompt.value) androidx.compose.material3.ModalBottomSheet(onDismissRequest = { showOfflinePrompt.value = false }) {
+        Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(Res.string.offline_french_prompt_title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(Res.string.offline_french_prompt_message), style = MaterialTheme.typography.bodyMedium)
+            Button(onClick = {
+                showOfflinePrompt.value = false
+                startOfflineDownload.value = true
+            }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.offline_french_download)) }
+            TextButton(onClick = { showOfflinePrompt.value = false; vm.action { vm.container.settings.incrementOfflineFrenchPromptLaterCount() } }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.offline_french_later)) }
+        }
     }
     LaunchedEffect(activeFind, findRevision) {
         activeFind?.let {
@@ -661,7 +672,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                                 onClick = { moreMenuExpanded = false; showSourceInfoSheet = true })
                         }
                         EditorialActionMenu(voiceEngineMenuExpanded, onDismissRequest = { voiceEngineMenuExpanded = false }) {
-                            voiceEngineOptions().forEach { (engine, label) ->
+                            voiceEngineOptions(settings).forEach { (engine, label) ->
                                 DropdownMenuItem(
                                     text = { Text(label) },
                                     leadingIcon = { if (settings.voiceEngine == engine) Icon(Icons.Default.Check, null) },
@@ -710,7 +721,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                             currentParagraph?.let { speechParts[it].audioPath } != null ||
                                 (audioStatus == SpeechAudioStatus.READY && settings.voiceEngine == "online")
                         ),
-                        toggle = { if (speaking) playback.pause() else { lastFollowedChunk = -1; playback.resume(if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex, rate, settings.ttsVoices[lang.code], settings.speechRepeat) } },
+                        toggle = { if (speaking) playback.pause() else startReaderPlayback { lastFollowedChunk = -1; playback.resume(if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex, rate, settings.ttsVoices[lang.code], settings.speechRepeat) } },
                         changeRate = { rate = it; vm.action { vm.container.settings.setSpeechRate(it) }
                             if (speaking) playback.startAt(spokenSentence?.first ?: parts.getOrNull(listState.firstVisibleItemIndex)?.offset ?: 0,
                                 rate, settings.ttsVoices[lang.code], settings.speechRepeat) },
@@ -721,6 +732,9 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                 }
             }
         }) { padding ->
+            if (offlineNotice) Surface(Modifier.fillMaxWidth().padding(padding).padding(horizontal = 16.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.inverseSurface, shape = RoundedCornerShape(12.dp)) {
+                Text(stringResource(Res.string.offline_french_switched_notice), Modifier.padding(12.dp), color = MaterialTheme.colorScheme.inverseOnSurface)
+            }
             var boxOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
             Box(Modifier.fillMaxSize().padding(padding).onGloballyPositioned { boxOrigin = it.positionInWindow() }
                 .pointerInput(parts, pageNavigation, lang) {

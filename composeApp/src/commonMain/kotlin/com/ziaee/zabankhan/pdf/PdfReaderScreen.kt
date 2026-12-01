@@ -231,6 +231,7 @@ private data class PdfTextNoteEditor(
     var recentInkColors by rememberSaveable(path) { mutableStateOf(emptyList<String>()) }
     var selection by remember(path) { mutableStateOf<ReaderSelection?>(null) }
     var dictionaryOnTap by remember(path) { mutableStateOf(true) }
+    var dictionarySearchOpen by rememberSaveable(path) { mutableStateOf(false) }
     var range by remember(path) { mutableStateOf<PdfRange?>(null) }
     var selecting by remember(path) { mutableStateOf(false) }
     var areaMode by remember(path) { mutableStateOf(false) }
@@ -321,6 +322,9 @@ private data class PdfTextNoteEditor(
                         modifier = Modifier.semantics { contentDescription = indicator })
                 }
                 Spacer(Modifier.weight(1f))
+                IconButton(onClick = { dictionarySearchOpen = true }, modifier = Modifier.size(40.dp)) {
+                    Icon(Icons.AutoMirrored.Filled.MenuBook, stringResource(Res.string.pdf_open_dictionary_search), Modifier.size(20.dp))
+                }
                 IconToggleButton(checked = dictionaryOnTap, onCheckedChange = { dictionaryOnTap = it },
                     modifier = Modifier.size(40.dp)) {
                     Icon(if (dictionaryOnTap) Icons.Filled.TouchApp else Icons.Filled.DoNotTouch, stringResource(Res.string.pdf_dictionary_on_tap), Modifier.size(20.dp),
@@ -646,6 +650,9 @@ private data class PdfTextNoteEditor(
             onListen = { tts.pronounce(source.word, text.lang, settings) },
             onDictionary = { translationSource = null; selection = source },
             dismiss = { translationSource = null })
+    }
+    if (dictionarySearchOpen) {
+        DictionarySearchDialog(vm, settings.copy(learningLang = text.lang)) { dictionarySearchOpen = false }
     }
     selection?.let { DictionarySheet(vm, settings, text, it, vocab, emptyList(), dismiss = { selection = null }) }
     areaText?.let { recognized ->

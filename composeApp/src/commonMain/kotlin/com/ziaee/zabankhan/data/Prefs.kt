@@ -25,6 +25,7 @@ import kotlinx.coroutines.sync.withLock
 import okio.Path.Companion.toPath
 
 const val PREFS_FILE = "zabankhan.preferences_pb"
+private val voiceEngines = setOf("online", "device", "local", "offline")
 
 fun createPrefsStore(path: String, scope: CoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())): DataStore<Preferences> =
     PreferenceDataStoreFactory.createWithPath(scope = scope, produceFile = { path.toPath() })
@@ -60,6 +61,8 @@ data class AppSettings(
     // How many times reader playback speaks each sentence before moving on.
     val speechRepeat: Int = 1,
     val voiceEngine: String = "online",
+    val offlineFrenchExperimental: Boolean = false,
+    val offlineFrenchPromptLaterCount: Int = 0,
     val reviewAudioAutoplay: AudioAutoplay = AudioAutoplay.OFF,
     val speechRecognitionEngine: String = "offline",
     val cardPronunciationPractice: Boolean = false,
@@ -99,11 +102,14 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     private val secretMutex = Mutex()
     private val secretRevision = MutableStateFlow(0)
 
-    private suspend fun migrateSecret() = secretMutex.withLock {
+    private suspend fun migratePreferences() = secretMutex.withLock {
         store.edit { prefs ->
             val legacy = prefs[K.llmKey]
             if (!legacy.isNullOrBlank() && secrets.get(LLM_API_KEY) == null) secrets.set(LLM_API_KEY, legacy)
             prefs.remove(K.llmKey)
+            // remove() is typed non-null but returns null for absent keys; read first.
+            if (prefs[K.legacyOfflineFrenchAlwaysUse] == true) prefs[K.engine] = "offline"
+            prefs.remove(K.legacyOfflineFrenchAlwaysUse)
         }
     }
     private object K {
@@ -143,6 +149,9 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val cacheSize = intPreferencesKey("tts_cache_max_size_mb")
         val cacheAge = intPreferencesKey("tts_cache_max_age_days")
         val engine = stringPreferencesKey("voice_engine")
+        val offlineFrenchExperimental = androidx.datastore.preferences.core.booleanPreferencesKey("offline_french_experimental")
+        val legacyOfflineFrenchAlwaysUse = androidx.datastore.preferences.core.booleanPreferencesKey("offline_french_always_use")
+        val offlineFrenchPromptLaterCount = intPreferencesKey("offline_french_prompt_later_count")
         val voices = stringPreferencesKey("tts_voices")
         val dictionaryProviders = stringPreferencesKey("last_dictionary_providers")
         val newsCategories = stringPreferencesKey("news_categories")
@@ -157,7 +166,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val llmModel = stringPreferencesKey("llm_model")
     }
 
-    val settings: Flow<AppSettings> = store.data.onStart { migrateSecret() }.combine(secretRevision) { p, _ ->
+    val settings: Flow<AppSettings> = store.data.onStart { migratePreferences() }.combine(secretRevision) { p, _ ->
         val allowed = Languages.enabledLearning.map { it.code }.toSet()
         val storedLangs = p[K.langs]?.split(',')?.filter { it.isNotBlank() }.orEmpty()
         val storedActive = p[K.lang]
@@ -202,7 +211,9 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             watchCompactPlayer = p[K.watchCompact] ?: false,
             speechRate = p[K.speechRate] ?: 1f,
             speechRepeat = (p[K.speechRepeat] ?: 1).coerceIn(1, 3),
-            voiceEngine = p[K.engine]?.takeIf { it in setOf("device", "local") } ?: "online",
+            voiceEngine = p[K.engine]?.takeIf { it in voiceEngines } ?: "online",
+            offlineFrenchExperimental = p[K.offlineFrenchExperimental] ?: false,
+            offlineFrenchPromptLaterCount = (p[K.offlineFrenchPromptLaterCount] ?: 0).coerceAtLeast(0),
             reviewAudioAutoplay = AudioAutoplay.restored(p[K.autoplay], p[K.autoCards] ?: false),
             speechRecognitionEngine = p[K.recognitionEngine]?.takeIf { it in listOf("offline", "system") } ?: "offline",
             cardPronunciationPractice = p[K.cardPractice] ?: false,
@@ -236,7 +247,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
 
     /** Persist defaults before a file-based backup, even on a fresh installation. */
     suspend fun persistForBackup() {
-        migrateSecret()
+        migratePreferences()
         store.edit { if (it[K.theme] == null) it[K.theme] = "SYSTEM" }
     }
 
@@ -348,9 +359,13 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     suspend fun setTtsCacheMaxSizeMb(value: Int) = store.edit { it[K.cacheSize] = value.coerceIn(50, 5000) }
     suspend fun setTtsCacheMaxAgeDays(value: Int) = store.edit { it[K.cacheAge] = value.coerceIn(1, 365) }
     suspend fun setVoiceEngine(engine: String) = store.edit {
-        require(engine == "online" || engine == "device" || engine == "local")
+        require(engine in voiceEngines)
         it[K.engine] = engine
+        it.remove(K.legacyOfflineFrenchAlwaysUse)
     }
+    suspend fun setOfflineFrenchExperimental(enabled: Boolean) = store.edit { it[K.offlineFrenchExperimental] = enabled }
+    suspend fun incrementOfflineFrenchPromptLaterCount() = store.edit { it[K.offlineFrenchPromptLaterCount] = ((it[K.offlineFrenchPromptLaterCount] ?: 0) + 1).coerceAtMost(2) }
+    suspend fun setOfflineFrenchPromptLaterCount(count: Int) = store.edit { it[K.offlineFrenchPromptLaterCount] = count.coerceIn(0, 2) }
     suspend fun setTtsVoice(lang: String, id: String?) = store.edit {
         com.ziaee.zabankhan.speech.learningSpeechLanguage(lang)
         val voices = runCatching { kotlinx.serialization.json.Json.decodeFromString<Map<String, String>>(it[K.voices] ?: "{}") }.getOrDefault(emptyMap())

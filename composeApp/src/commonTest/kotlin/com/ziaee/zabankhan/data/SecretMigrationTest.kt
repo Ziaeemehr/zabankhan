@@ -39,6 +39,20 @@ class SecretMigrationTest {
         assertEquals("legacy", repo.current().llmApiKey)
     }
 
+    @Test fun legacyOfflineVoicePreferenceMigratesOnce() = runTest {
+        val legacy = booleanPreferencesKey("offline_french_always_use")
+        val engine = stringPreferencesKey("voice_engine")
+        val prefs = MemoryStore(preferencesOf(legacy to true, engine to "local"))
+        val repo = SettingsRepository(prefs, secrets = FakeSecretStore())
+
+        assertEquals("offline", repo.current().voiceEngine)
+        assertEquals("offline", prefs.data.value[engine])
+        assertNull(prefs.data.value[legacy])
+
+        repo.setVoiceEngine("online")
+        assertEquals("online", repo.current().voiceEngine)
+    }
+
     @Test fun existingSecureKeyWinsOverLegacyValue() = runTest {
         val prefs = MemoryStore(preferencesOf(key to "old"))
         val secrets = FakeSecretStore().apply { set(LLM_API_KEY, "new") }
