@@ -15,6 +15,7 @@ import io.ktor.client.statement.*
 import kotlinx.serialization.json.*
 import okio.Path
 import okio.Buffer
+import okio.ByteString.Companion.toByteString
 import io.ktor.utils.io.*
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.CancellationException
@@ -33,7 +34,7 @@ data class DatasetStatus(
     val stories: Map<String, DatasetPackStatus>
 )
 
-data class DatasetInstallResult(val added: Int, val skipped: Int)
+data class DatasetInstallResult(val added: Int, val skipped: Int, val updated: Int = 0)
 
 class DatasetRepository(
     private val db: AppDatabase,
@@ -91,6 +92,7 @@ class DatasetRepository(
     suspend fun installDeck(pack: DatasetDeckPack, progress: (Long, Long?) -> Unit = { _, _ -> }): DatasetInstallResult = withContext(Dispatchers.IO) {
         download(pack, progress)
         val rows = parseDatasetDeck(asset(pack.source, pack.file))
+        if (pack.source is DatasetSource.Remote) downloadDeckAudio(pack, progress)
         val metadata = loadManifest()
         val now = nowMs()
         db.useWriterConnection { connection -> connection.immediateTransaction {
@@ -100,31 +102,40 @@ class DatasetRepository(
                 ?: db.vocab().insertList(VocabList(lang = language.code, name = pack.displayName))
             val existing = db.vocab().getAll(language.code)
                 .filter { it.listId == listId }
-                .map { it.word.lowercase() }
-                .toMutableSet()
+                .associateBy { it.word.lowercase() }
+                .toMutableMap()
             var added = 0
+            var updated = 0
             rows.forEach { row ->
-                if (existing.add(row.word.lowercase())) {
-                    db.vocab().insert(
-                        VocabEntry(
-                            lang = language.code,
-                            meaningLang = metadata.meaningLanguage.ifBlank { meaningLanguage },
-                            word = row.word,
-                            sentence = row.sentence,
-                            textId = 0,
-                            dictionaryUrl = language.dictionaryLinks.firstOrNull { it.supportsMeaningLanguage(meaningLanguage) }?.urlFor(row.word),
-                            meaning = datasetMeaning(row.meaning, row.lesson, metadata.lessonLabel),
-                            listId = listId,
-                            createdAtMs = now + added,
-                            nextReviewAtMs = now,
-                            leitnerBox = 1,
-                            lastReviewedAtMs = null
-                        )
+                val meaning = datasetMeaning(row.meaning, row.lesson, metadata.lessonLabel)
+                val current = existing[row.word.lowercase()]
+                if (current != null) {
+                    // Refresh text only; review progress fields stay untouched.
+                    if (current.sentence != row.sentence || current.meaning != meaning) {
+                        db.vocab().update(current.copy(sentence = row.sentence, meaning = meaning))
+                        updated++
+                    }
+                } else {
+                    val entry = VocabEntry(
+                        lang = language.code,
+                        meaningLang = metadata.meaningLanguage.ifBlank { meaningLanguage },
+                        word = row.word,
+                        sentence = row.sentence,
+                        textId = 0,
+                        dictionaryUrl = language.dictionaryLinks.firstOrNull { it.supportsMeaningLanguage(meaningLanguage) }?.urlFor(row.word),
+                        meaning = meaning,
+                        listId = listId,
+                        createdAtMs = now + added,
+                        nextReviewAtMs = now,
+                        leitnerBox = 1,
+                        lastReviewedAtMs = null
                     )
+                    db.vocab().insert(entry)
+                    existing[row.word.lowercase()] = entry
                     added++
                 }
             }
-            DatasetInstallResult(added, rows.size - added)
+            DatasetInstallResult(added, rows.size - added - updated, updated)
             }
         } }
     }
@@ -256,7 +267,8 @@ class DatasetRepository(
         return installPacks(manifest.decks, manifest.stories)
     }
 
-    suspend fun downloadSize(pack: DatasetDeckPack): Long? = pack.sizeBytes ?: downloadedSizes[pack.key] ?: remoteFileSize(pack.source, pack.file)
+    suspend fun downloadSize(pack: DatasetDeckPack): Long? =
+        (pack.sizeBytes ?: downloadedSizes[pack.key] ?: remoteFileSize(pack.source, pack.file))?.plus(pack.audioBytes ?: 0L)
     suspend fun downloadSize(pack: DatasetStoryPack): Long? = pack.sizeBytes ?: downloadedSizes[pack.key] ?: remoteFileSize(pack.sourceRef, pack.file)
 
     private suspend fun remoteFileSize(source: DatasetSource, file: String): Long? = try {
@@ -270,6 +282,31 @@ class DatasetRepository(
 
     suspend fun download(pack: DatasetDeckPack, progress: (Long, Long?) -> Unit = { _, _ -> }) {
         downloadFile(pack.source, pack.file, pack.key, progress)
+    }
+
+    // Audio is optional: any failure leaves the deck installed and playback falls back to TTS.
+    private suspend fun downloadDeckAudio(pack: DatasetDeckPack, progress: (Long, Long?) -> Unit) {
+        val file = pack.audioFile ?: return
+        try {
+            validateDatasetFile(file)
+            val response = http.get(fileUrl(pack.source, file))
+            check(response.status.value in 200..299) { "Deck audio download failed (${response.status.value})" }
+            val total = response.headers["Content-Length"]?.toLongOrNull() ?: pack.audioBytes
+            val sink = Buffer()
+            val chunk = ByteArray(16 * 1024)
+            val channel = response.bodyAsChannel()
+            while (true) {
+                val count = channel.readAvailable(chunk, 0, chunk.size)
+                if (count < 0) break
+                if (count == 0) continue
+                sink.write(chunk, 0, count)
+                progress(sink.size, total)
+            }
+            val bytes = sink.readByteArray()
+            pack.audioBytes?.let { require(bytes.size.toLong() == it) { "Deck audio size mismatch" } }
+            pack.audioSha256?.let { require(bytes.toByteString().sha256().hex() == it) { "Deck audio hash mismatch" } }
+            extractDeckAudio(bytes, deckAudioDir(pack.source.language))
+        } catch (e: CancellationException) { throw e } catch (_: Exception) { }
     }
 
     suspend fun download(pack: DatasetStoryPack, progress: (Long, Long?) -> Unit = { _, _ -> }) {
@@ -353,8 +390,8 @@ class DatasetRepository(
     private suspend fun asset(source: DatasetSource, path: String): String = assetBytes(source, path).decodeToString()
 
     private fun datasetRoot(source: DatasetSource): Path = "${AppFiles.filesDir}/dataset_packs/${source.language}".toPath()
-    private fun manifestUrl(source: DatasetSource) = "https://ziaeemehr.github.io/zabankhan-dict/packs/${source.language}/dataset/manifest.json"
-    private fun fileUrl(source: DatasetSource, file: String) = "https://ziaeemehr.github.io/zabankhan-dict/packs/${source.language}/dataset/$file"
+    private fun manifestUrl(source: DatasetSource) = "https://ziaeemehr.github.io/zabankhan-learn/packs/${source.language}/dataset/manifest.json"
+    private fun fileUrl(source: DatasetSource, file: String) = "https://ziaeemehr.github.io/zabankhan-learn/packs/${source.language}/dataset/$file"
     private fun validateDatasetFile(file: String) { require(!file.startsWith('/') && file.split('/').none { it == ".." }) }
 }
 

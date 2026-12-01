@@ -2,7 +2,11 @@ package com.ziaee.zabankhan.speech
 
 import com.ziaee.zabankhan.data.AppSettings
 import com.ziaee.zabankhan.speech.edge.EdgeTts
+import com.ziaee.zabankhan.content.deckClipName
+import com.ziaee.zabankhan.pdf.AppFiles
 import kotlinx.coroutines.*
+import okio.FileSystem
+import okio.Path.Companion.toPath
 import kotlinx.coroutines.flow.*
 import kotlin.coroutines.resume
 
@@ -49,6 +53,8 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
         if (settings.voiceEngine == "online") { online.setVoice(voice); online.prefetch(text, langCode, rate) }
     }
     override fun speak(text: String, langCode: String, rate: Float, onError: () -> Unit, onDone: () -> Unit) {
+        val clip = runCatching { "${AppFiles.filesDir}/dataset_packs/$langCode/audio/${deckClipName(text)}" }.getOrNull()
+        if (clip != null && FileSystem.SYSTEM.exists(clip.toPath()) && playRecording(clip, langCode, rate, onError, onDone)) return
         learningSpeechLanguage(langCode)
         val previous = job
         stop()

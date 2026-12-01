@@ -15,7 +15,10 @@ data class DatasetDeckPack(
     val count: Int,
     val starter: Boolean = false,
     val source: DatasetSource = DatasetSource.Bundled(""),
-    val sizeBytes: Long? = null
+    val sizeBytes: Long? = null,
+    val audioFile: String? = null,
+    val audioBytes: Long? = null,
+    val audioSha256: String? = null
 ) { val key: String get() = "${source.key}:$id" }
 
 data class DatasetStoryPack(
@@ -83,7 +86,9 @@ internal fun parseDatasetManifest(json: String, source: DatasetSource): DatasetM
         val deck = value.jsonObject
         DatasetDeckPack(deck.string("id"), deck.string("name"), deck.string("level"), deck.string("kind"), deck.string("file"), deck.getValue("count").jsonPrimitive.int,
             (deck["starter"] as? JsonPrimitive)?.booleanOrNull ?: false, source,
-            (deck["sizeBytes"] as? JsonPrimitive)?.longOrNull)
+            (deck["sizeBytes"] as? JsonPrimitive)?.longOrNull,
+            (deck["audioFile"] as? JsonPrimitive)?.contentOrNull, (deck["audioBytes"] as? JsonPrimitive)?.longOrNull,
+            (deck["audioSha256"] as? JsonPrimitive)?.contentOrNull)
     }
     val stories = root.getValue("stories").jsonArray.map { value ->
         val story = value.jsonObject
