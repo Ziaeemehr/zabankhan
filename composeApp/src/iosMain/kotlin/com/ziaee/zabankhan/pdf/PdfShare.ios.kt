@@ -3,14 +3,27 @@ package com.ziaee.zabankhan.pdf
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import kotlinx.cinterop.useContents
+import platform.CoreGraphics.CGPointMake
+import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
+import platform.PDFKit.PDFAnnotation
+import platform.PDFKit.PDFAnnotationSubtypeInk
+import platform.PDFKit.PDFBorder
+import platform.PDFKit.addBezierPath
+import platform.PDFKit.PDFDocument
+import platform.PDFKit.kPDFDisplayBoxCropBox
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
+import platform.UIKit.UIBezierPath
+import platform.UIKit.UIColor
 import platform.UIKit.UIViewController
 import platform.UIKit.popoverPresentationController
 
-@Composable internal actual fun rememberPdfShare(): (String) -> Unit = remember { { path: String ->
-    val controller = UIActivityViewController(listOf(NSURL.fileURLWithPath(path)), null)
+@Composable internal actual fun rememberPdfShare(): (String, Map<Int, List<InkStroke>>, (InkStroke) -> Color) -> Unit = remember { { path, ink, color ->
+    val url = if (ink.isEmpty()) NSURL.fileURLWithPath(path) else annotatedCopy(path, ink, color)
+    val controller = UIActivityViewController(listOf(url), null)
     var presenter: UIViewController? = UIApplication.sharedApplication.keyWindow?.rootViewController
     while (presenter?.presentedViewController != null) presenter = presenter?.presentedViewController
     presenter?.let {
@@ -19,3 +32,39 @@ import platform.UIKit.popoverPresentationController
         it.presentViewController(controller, true, null)
     }
 } }
+
+/** Copy of the PDF with each stroke as a real ink annotation, so other readers can still edit or remove it. */
+private fun annotatedCopy(path: String, ink: Map<Int, List<InkStroke>>, color: (InkStroke) -> Color): NSURL {
+    val document = PDFDocument(NSURL.fileURLWithPath(path))
+    for ((index, strokes) in ink) {
+        val page = document.pageAtIndex(index.toULong()) ?: continue
+        val bounds = page.boundsForBox(kPDFDisplayBoxCropBox)
+        val (width, height) = bounds.useContents { size.width to size.height }
+        for (stroke in strokes) {
+            // Ink paths are relative to the annotation bounds; PDF y grows upward, ours downward.
+            val bezier = UIBezierPath()
+            val p = stroke.points
+            fun point(i: Int) = CGPointMake(p[i] * width, (1.0 - p[i + 1]) * height)
+            bezier.moveToPoint(point(0))
+            if (p.size == 2) bezier.addLineToPoint(point(0))
+            else if (p.size == 4) bezier.addLineToPoint(point(2))
+            else {
+                inkCurveSegments(p).forEach { s ->
+                    bezier.addQuadCurveToPoint(CGPointMake(s.endX * width, (1.0 - s.endY) * height),
+                        CGPointMake(s.controlX * width, (1.0 - s.controlY) * height))
+                }
+                bezier.addLineToPoint(point(p.size - 2))
+            }
+            val annotation = PDFAnnotation(bounds, PDFAnnotationSubtypeInk, null)
+            annotation.border = PDFBorder().apply { lineWidth = stroke.width * width }
+            val c = color(stroke)
+            annotation.color = UIColor(red = c.red.toDouble(), green = c.green.toDouble(), blue = c.blue.toDouble(), alpha = c.alpha.toDouble())
+            annotation.addBezierPath(bezier)
+            page.addAnnotation(annotation)
+        }
+    }
+    val name = path.substringAfterLast('/').removeSuffix(".pdf").ifBlank { "document" }
+    val out = NSTemporaryDirectory() + "$name-annotated.pdf"
+    check(document.writeToFile(out)) { "PDF export failed" }
+    return NSURL.fileURLWithPath(out)
+}

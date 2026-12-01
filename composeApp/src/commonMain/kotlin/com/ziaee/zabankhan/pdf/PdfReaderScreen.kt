@@ -263,6 +263,7 @@ private data class PdfTextNoteEditor(
     val tts = remember { createTts() }
     DisposableEffect(tts) { onDispose { tts.stop() } }
     val share = rememberPdfShare()
+    val shareColors = MaterialTheme.colorScheme
     var overflow by remember(path) { mutableStateOf(false) }
     var lastSentence by remember(path) { mutableStateOf<String?>(null) }
     var translationSource by remember(path) { mutableStateOf<ReaderSelection?>(null) }
@@ -349,7 +350,13 @@ private data class PdfTextNoteEditor(
                         DropdownMenuItem(text = { Text(stringResource(Res.string.pdf_share)) },
                             leadingIcon = { Icon(Icons.Default.Share, null) }, onClick = {
                             overflow = false
-                            try { share(path) } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { failed = true }
+                            try {
+                                val pages = (savedInk?.map { it.page }.orEmpty() + ink.keys).toSet()
+                                share(path, pages.associateWith { pageInk(it) }.filterValues { it.isNotEmpty() }) { stroke ->
+                                    inkColor(stroke.colorKey, shareColors.primary, shareColors.secondary, shareColors.tertiary)
+                                        .copy(alpha = if (stroke.highlighter) .35f else .9f)
+                                }
+                            } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { failed = true }
                         })
                         DropdownMenuItem(enabled = lastSentence != null,
                             text = { Text(stringResource(Res.string.pdf_translate_sentence)) },
