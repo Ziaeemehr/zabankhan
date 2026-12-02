@@ -5,11 +5,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import kotlinx.cinterop.useContents
-import platform.CoreGraphics.CGPDFBox
 import platform.CoreGraphics.CGPDFPageGetBoxRect
 import platform.CoreGraphics.CGPointMake
 import platform.CoreGraphics.CGRectIntersection
 import platform.CoreGraphics.CGRectIsEmpty
+import platform.CoreGraphics.kCGPDFCropBox
+import platform.CoreGraphics.kCGPDFMediaBox
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
 import platform.PDFKit.PDFAnnotation
@@ -40,8 +41,8 @@ import platform.UIKit.popoverPresentationController
 
 // Read the unrotated crop rectangle from the underlying PDF, in annotation page space.
 internal fun PDFPage.inkCropBounds() = pageRef?.let { pdfPage ->
-    val media = CGPDFPageGetBoxRect(pdfPage, CGPDFBox.kCGPDFMediaBox)
-    val crop = CGRectIntersection(CGPDFPageGetBoxRect(pdfPage, CGPDFBox.kCGPDFCropBox), media)
+    val media = CGPDFPageGetBoxRect(pdfPage, kCGPDFMediaBox)
+    val crop = CGRectIntersection(CGPDFPageGetBoxRect(pdfPage, kCGPDFCropBox), media)
     if (CGRectIsEmpty(crop)) media else crop
 } ?: boundsForBox(kPDFDisplayBoxCropBox)
 
