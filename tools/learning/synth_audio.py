@@ -6,7 +6,7 @@ tools/learning/drafts/exam/*.json), synthesizes every turn with a voice chosen p
 speaker, and writes one MP3 per turn plus a manifest.json (sha256, bytes, duration).
 
 Usage:
-  python3 tools/learning/synth_audio.py DRAFT.json OUT_DIR [--url http://127.0.0.1:8020]
+  python3 tools/learning/synth_audio.py DRAFT.json OUT_DIR [--url http://127.0.0.1:8020] [--rate-percent 0]
 
 Requires the XTTS server to be running (`xtts-on`). Output is maintainer-side only;
 the app never calls the server.
@@ -61,6 +61,8 @@ def main() -> None:
     ap.add_argument("draft")
     ap.add_argument("out_dir")
     ap.add_argument("--url", default="http://127.0.0.1:8020")
+    ap.add_argument("--rate-percent", type=int, default=0,
+                    help="Playback rate adjustment sent to XTTS (0 uses the server default)")
     args = ap.parse_args()
 
     draft = json.loads(pathlib.Path(args.draft).read_text(encoding="utf-8"))
@@ -73,7 +75,7 @@ def main() -> None:
         for turn in lesson.get("turns", []):
             speaker = turn["speaker"]
             voice_for(speaker, voice_of, lesson_index)
-            res = post(args.url, {"text": turn["french"], "speaker": voice_of[speaker], "rate_percent": 0, "language": "fr"})
+            res = post(args.url, {"text": turn["french"], "speaker": voice_of[speaker], "rate_percent": args.rate_percent, "language": "fr"})
             data = base64.b64decode(res["audio_b64"])
             name = f'{lesson["id"]}.{turn["id"]}.mp3'
             (out / name).write_bytes(data)

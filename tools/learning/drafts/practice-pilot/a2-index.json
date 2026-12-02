@@ -1,0 +1,116 @@
+{
+  "units": [
+    {
+      "id": "fr.a2.pilot",
+      "level": "A2",
+      "titleFr": "Organiser un rendez-vous",
+      "titleFa": "هماهنگی قرار و برنامه",
+      "order": 1,
+      "file": "a2.json",
+      "reviewQuestions": [
+        {
+          "id": "fr.a2.pilot.transfer.1",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.transfer.1",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "زمان و محل جدید ملاقات را پیدا کنید."
+            },
+            "stimulus": "SMS — Visite reportée à samedi, 11 h. Retrouvez-nous à l’entrée du bâtiment B.",
+            "prompt": {
+              "fr": "Quand et où faut-il venir ?",
+              "fa": "زمان و محل جدید ملاقات را پیدا کنید."
+            },
+            "options": {
+              "a": "Samedi à 11 h, à l’entrée du bâtiment B.",
+              "b": "Samedi à 11 h, au bâtiment A.",
+              "c": "Vendredi à 11 h, au bâtiment B."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "SMS — Visite reportée à samedi, 11 h. Retrouvez-nous à l’entrée du bâtiment B.",
+            "feedback": {
+              "fa": "قرار شنبه ساعت ۱۱، ورودی ساختمان B است."
+            },
+            "distractorFeedback": {
+              "b": "ساختمان B ذکر شده است.",
+              "c": "بازدید به شنبه منتقل شده است."
+            }
+          }
+        },
+        {
+          "id": "fr.a2.pilot.transfer.2",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.transfer.2",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "زمانی را انتخاب کنید که هنوز ظرفیت دارد."
+            },
+            "stimulus": "Atelier de dessin — Mercredi à 15 h : complet. Vendredi à 17 h : une place. Apportez un crayon.",
+            "prompt": {
+              "fr": "Quel créneau peut-on réserver ?",
+              "fa": "زمانی را انتخاب کنید که هنوز ظرفیت دارد."
+            },
+            "options": {
+              "a": "Vendredi à 17 h.",
+              "b": "Mercredi à 15 h.",
+              "c": "Vendredi à 15 h."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Atelier de dessin — Mercredi à 15 h : complet. Vendredi à 17 h : une place. Apportez un crayon.",
+            "feedback": {
+              "fa": "برای جمعه ساعت ۱۷ یک جا مانده است."
+            },
+            "distractorFeedback": {
+              "b": "چهارشنبه ظرفیت پر شده است.",
+              "c": "ساعت ۱۵ برای چهارشنبه است."
+            }
+          }
+        },
+        {
+          "id": "fr.a2.pilot.transfer.3",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.transfer.3",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "آخرین روز تحویل را پیدا کنید."
+            },
+            "stimulus": "Courriel — Retrait possible jusqu’à lundi inclus. Montrez ce message au comptoir.",
+            "prompt": {
+              "fr": "Quel est le dernier jour pour retirer la commande ?",
+              "fa": "آخرین روز تحویل را پیدا کنید."
+            },
+            "options": {
+              "a": "Lundi.",
+              "b": "Dimanche.",
+              "c": "Mardi."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Courriel — Retrait possible jusqu’à lundi inclus. Montrez ce message au comptoir.",
+            "feedback": {
+              "fa": "عبارت «lundi inclus» خود دوشنبه را هم شامل می‌شود."
+            },
+            "distractorFeedback": {
+              "b": "یکشنبه آخرین روز نیست، چون دوشنبه هم فرصت هست.",
+              "c": "سه‌شنبه بعد از مهلت تحویل است."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
