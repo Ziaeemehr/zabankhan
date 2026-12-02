@@ -39,7 +39,11 @@ private class IosPdf(path: String): PdfDocumentHandle {
     override val pageCount = requireNotNull(document) { "Cannot open PDF" }.pageCount.toInt()
     // openPdf is called on IO before the reader is published. No PDFKit access/lock for item layout.
     private val aspects = FloatArray(pageCount) { index ->
-        page(index).boundsForBox(kPDFDisplayBoxCropBox).useContents { (size.height / size.width).toFloat() }
+        val page = page(index)
+        page.inkCropBounds().useContents {
+            val geometry = PdfInkExportGeometry(size.width, size.height, page.rotation.toInt())
+            (geometry.displayedHeight / geometry.displayedWidth).toFloat()
+        }
     }
     private fun page(index: Int): PDFPage {
         require(index in 0 until pageCount)

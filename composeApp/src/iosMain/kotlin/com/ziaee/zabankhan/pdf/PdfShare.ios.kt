@@ -5,7 +5,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import kotlinx.cinterop.useContents
+import platform.CoreGraphics.CGPDFBox
+import platform.CoreGraphics.CGPDFPageGetBoxRect
 import platform.CoreGraphics.CGPointMake
+import platform.CoreGraphics.CGRectIntersection
+import platform.CoreGraphics.CGRectIsEmpty
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
 import platform.PDFKit.PDFAnnotation
@@ -13,6 +17,7 @@ import platform.PDFKit.PDFAnnotationSubtypeInk
 import platform.PDFKit.PDFBorder
 import platform.PDFKit.addBezierPath
 import platform.PDFKit.PDFDocument
+import platform.PDFKit.PDFPage
 import platform.PDFKit.kPDFDisplayBoxCropBox
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
@@ -33,30 +38,37 @@ import platform.UIKit.popoverPresentationController
     }
 } }
 
+// Read the unrotated crop rectangle from the underlying PDF, in annotation page space.
+internal fun PDFPage.inkCropBounds() = pageRef?.let { pdfPage ->
+    val media = CGPDFPageGetBoxRect(pdfPage, CGPDFBox.kCGPDFMediaBox)
+    val crop = CGRectIntersection(CGPDFPageGetBoxRect(pdfPage, CGPDFBox.kCGPDFCropBox), media)
+    if (CGRectIsEmpty(crop)) media else crop
+} ?: boundsForBox(kPDFDisplayBoxCropBox)
+
 /** Copy of the PDF with each stroke as a real ink annotation, so other readers can still edit or remove it. */
 private fun annotatedCopy(path: String, ink: Map<Int, List<InkStroke>>, color: (InkStroke) -> Color): NSURL {
     val document = PDFDocument(NSURL.fileURLWithPath(path))
     for ((index, strokes) in ink) {
         val page = document.pageAtIndex(index.toULong()) ?: continue
-        val bounds = page.boundsForBox(kPDFDisplayBoxCropBox)
-        val (width, height) = bounds.useContents { size.width to size.height }
+        val bounds = page.inkCropBounds()
+        val geometry = bounds.useContents { PdfInkExportGeometry(size.width, size.height, page.rotation.toInt()) }
         for (stroke in strokes) {
-            // Ink paths are relative to the annotation bounds; PDF y grows upward, ours downward.
+            // Ink paths are relative to the annotation bounds.
             val bezier = UIBezierPath()
             val p = stroke.points
-            fun point(i: Int) = CGPointMake(p[i] * width, (1.0 - p[i + 1]) * height)
+            fun point(x: Float, y: Float) = CGPointMake(geometry.x(x, y), geometry.y(x, y))
+            fun point(i: Int) = point(p[i], p[i + 1])
             bezier.moveToPoint(point(0))
             if (p.size == 2) bezier.addLineToPoint(point(0))
             else if (p.size == 4) bezier.addLineToPoint(point(2))
             else {
                 inkCurveSegments(p).forEach { s ->
-                    bezier.addQuadCurveToPoint(CGPointMake(s.endX * width, (1.0 - s.endY) * height),
-                        CGPointMake(s.controlX * width, (1.0 - s.controlY) * height))
+                    bezier.addQuadCurveToPoint(point(s.endX, s.endY), point(s.controlX, s.controlY))
                 }
                 bezier.addLineToPoint(point(p.size - 2))
             }
             val annotation = PDFAnnotation(bounds, PDFAnnotationSubtypeInk, null)
-            annotation.border = PDFBorder().apply { lineWidth = stroke.width * width }
+            annotation.border = PDFBorder().apply { lineWidth = stroke.width * geometry.displayedWidth }
             val c = color(stroke)
             annotation.color = UIColor(red = c.red.toDouble(), green = c.green.toDouble(), blue = c.blue.toDouble(), alpha = c.alpha.toDouble())
             annotation.addBezierPath(bezier)
