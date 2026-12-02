@@ -138,6 +138,8 @@ android {
             manifestPlaceholders["dictionaryPermission"] = "com.ziaee.zabankhan.permission.DICTIONARY_FILES"
             isMinifyEnabled = true
             isShrinkResources = true
+            // Phones are ARM; x86 libs only serve the emulator (debug) and doubled the APK size.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
