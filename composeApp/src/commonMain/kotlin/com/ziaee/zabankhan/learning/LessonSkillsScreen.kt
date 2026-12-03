@@ -13,7 +13,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,7 +45,6 @@ import com.ziaee.zabankhan.resources.learn_listening_prompt
 import com.ziaee.zabankhan.resources.learn_listening_retry
 import com.ziaee.zabankhan.resources.learn_model_answer
 import com.ziaee.zabankhan.resources.learn_oral_rehearsal
-import com.ziaee.zabankhan.resources.learn_personal_draft
 import com.ziaee.zabankhan.resources.learn_production_checklist
 import com.ziaee.zabankhan.resources.learn_writing_prompt
 import com.ziaee.zabankhan.resources.learn_production_prompt
@@ -211,22 +209,20 @@ internal fun LessonSkillsScreen(
                     TextButton(onClick = { showSupport = !showSupport }) { Text(stringResource(Res.string.pdf_translate)) }
                     if (showSupport) Text(study.production.promptFa, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(study.production.promptFa)))
                     ProductionHint(study.production.hintFa, lesson.id)
-                    CopyWritingFeedbackButton(lesson.level, study.production, lesson.id)
                     if (loadError) Text(stringResource(Res.string.learn_practice_load_error), color = MaterialTheme.colorScheme.error)
                     else if (!loaded) CircularProgressIndicator()
                     else {
-                        Text(stringResource(Res.string.learn_personal_draft), style = MaterialTheme.typography.labelLarge)
-                        OutlinedTextField(
-                            value = draft,
-                            onValueChange = { value ->
-                                draft = value
-                                vm.action { practice.updateDraft(practiceId, value) }
-                            },
-                            enabled = loaded,
-                            modifier = Modifier.fillMaxWidth(),
-                            minLines = 3,
-                            textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(draft)),
-                        )
+                        val feedback: @Composable (String) -> Unit = { text ->
+                            WritingDraftFeedback(
+                                vm, practice, "CEFR ${lesson.level}", study.production.promptFr,
+                                study.production.checklistFr, text,
+                            )
+                        }
+                        WritingDraftLauncher(lesson.titleFr, listOf(study.production.promptFr), draft, loaded, feedback = feedback) { value ->
+                            draft = value
+                            vm.action { practice.updateDraft(practiceId, value) }
+                        }
+                        feedback(draft)
                         Text(stringResource(Res.string.learn_production_checklist), style = MaterialTheme.typography.titleSmall)
                         Text(stringResource(Res.string.learn_self_review), style = MaterialTheme.typography.bodySmall)
                         study.production.checklistFr.forEachIndexed { index, item ->

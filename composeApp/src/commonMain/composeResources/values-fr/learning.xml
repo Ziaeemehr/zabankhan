@@ -165,7 +165,6 @@
     <string name="learn_hint_hide">Masquer le plan de réponse</string>
     <string name="learn_copy_feedback">Copier la consigne de correction</string>
     <string name="learn_feedback_copied">Consigne copiée</string>
-    <string name="learn_feedback_template">Mon niveau de français est %1$s. Vérifie si mon texte répond à la consigne, explique jusqu’à trois points importants en français et donne-moi un indice pour améliorer mon texte moi-même.\n\nConsigne : %2$s\n\nCritères :\n%3$s\n\nMon texte :</string>
     <string name="learn_daily_writing">Atelier d’écriture</string>
     <string name="learn_daily_day">Jour %1$s</string>
     <string name="learn_daily_done">Exercice terminé</string>
@@ -217,4 +216,5 @@
     <string name="learn_write_open_editor">Ouvrir l’éditeur</string>
     <string name="learn_write_show_task">Voir la consigne</string>
     <string name="learn_feedback_language">Retour en %1$s</string>
+    <string name="learn_write_word_count_only">Mots écrits : %1$s</string>
 </resources>

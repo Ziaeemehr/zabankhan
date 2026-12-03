@@ -37,8 +37,9 @@ internal enum class WritingFeedbackLanguage(val label: String, val template: Str
 internal fun WritingDraftFeedback(
     vm: AppViewModel,
     practice: LearningPracticePrefs,
-    level: String,
-    task: LearningProductionTask,
+    context: String,
+    instructions: String,
+    criteria: List<String>,
     draft: String,
 ) {
     val clipboard = LocalClipboardManager.current
@@ -51,12 +52,12 @@ internal fun WritingDraftFeedback(
         else -> WritingFeedbackLanguage.ENGLISH
     }
     var expanded by remember { mutableStateOf(false) }
-    var copied by remember(draft, language) { mutableStateOf(false) }
+    var copied by remember(draft, language, context, instructions, criteria) { mutableStateOf(false) }
     val prompt = stringResource(
         language.template,
-        level,
-        task.promptFr,
-        task.checklistFr.joinToString("\n") { "• $it" },
+        context,
+        instructions,
+        criteria.joinToString("\n") { "• $it" },
         draft,
     )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
@@ -77,7 +78,6 @@ internal fun WritingDraftFeedback(
             }
         }
         FilledTonalButton(
-            enabled = draft.isNotBlank(),
             onClick = {
                 clipboard.setText(AnnotatedString(prompt))
                 copied = true
