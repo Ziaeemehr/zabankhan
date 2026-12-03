@@ -12,38 +12,38 @@
         {
           "id": "t1",
           "speaker": "Paul",
-          "french": "La salle annoncée était accessible par un ascenseur, mais il était en panne.",
-          "persian": "سالن معرفی‌شده با آسانسور قابل دسترسی بود، اما آسانسور خراب بود."
+          "french": "La salle annoncée était accessible par un ascenseur, mais il était en panne. J’avais vérifié le plan avant de venir, puis je suis restée à l’entrée avec une autre participante.",
+          "persian": "سالن معرفی‌شده با آسانسور قابل دسترسی بود، اما آسانسور خراب بود. پیش از آمدن نقشه را بررسی کرده بودم، بعد همراه یک شرکت‌کنندهٔ دیگر دم ورودی ماندم."
         },
         {
           "id": "t2",
           "speaker": "Lina",
-          "french": "Avez-vous pu assister à la réunion ?",
-          "persian": "توانستید در جلسه شرکت کنید؟"
+          "french": "Avez-vous pu assister à la réunion ? L’équipe n’a appris la panne qu’au moment de fermer la salle. On aurait dû afficher un numéro à l’entrée.",
+          "persian": "توانستید در جلسه شرکت کنید؟ گروه تازه هنگام بستن اتاق از خرابی خبردار شد. باید شماره‌ای دم ورودی می‌گذاشتیم."
         },
         {
           "id": "t3",
           "speaker": "Paul",
-          "french": "Non. Je vous appelle pour demander un compte rendu et savoir comment assister à la prochaine réunion.",
-          "persian": "نه. برای درخواست گزارش جلسه و پرسیدن راه شرکت در جلسهٔ بعد تماس می‌گیرم."
+          "french": "Non. Je vous appelle pour demander un compte rendu et savoir comment assister à la prochaine réunion. J’aurais aimé donner mon avis sur les horaires. Y aura-t-il un moyen de le transmettre après coup ?",
+          "persian": "نه. برای درخواست گزارش جلسه و پرسیدن راه شرکت در جلسهٔ بعد تماس می‌گیرم. دوست داشتم نظرم را دربارهٔ ساعت‌ها بگویم. آیا راهی هست که بعداً آن را بفرستم؟"
         },
         {
           "id": "t4",
           "speaker": "Lina",
-          "french": "Je peux vous envoyer le compte rendu demain matin.",
-          "persian": "می‌توانم فردا صبح گزارش را برایتان بفرستم."
+          "french": "Je peux vous envoyer le compte rendu demain matin. Vous pourrez répondre au courriel avec vos remarques et je les ajouterai aux documents de travail de l’équipe.",
+          "persian": "می‌توانم فردا صبح گزارش را برایتان بفرستم. می‌توانید نظرهایتان را در پاسخ به ایمیل بفرستید و من به اسناد کاری گروه اضافه‌شان می‌کنم."
         },
         {
           "id": "t5",
           "speaker": "Paul",
-          "french": "Pour la prochaine fois, serait-il possible d’envoyer un lien de participation à distance ?",
-          "persian": "برای دفعهٔ بعد امکان فرستادن لینک شرکت از راه دور هست؟"
+          "french": "Pour la prochaine fois, serait-il possible d’envoyer un lien de participation à distance ? Si ce n’est pas possible, une salle au rez-de-chaussée me permettrait aussi d’être présente.",
+          "persian": "برای دفعهٔ بعد امکان فرستادن لینک شرکت از راه دور هست؟ اگر ممکن نباشد، اتاقی در طبقهٔ همکف هم امکان حضور را به من می‌دهد."
         },
         {
           "id": "t6",
           "speaker": "Lina",
-          "french": "Je vais le proposer à l’équipe. Je vous confirmerai la solution avant la prochaine réunion.",
-          "persian": "به گروه پیشنهاد می‌دهم. قبل از جلسهٔ بعد راه‌حل را تأیید می‌کنم."
+          "french": "Je vais le proposer à l’équipe. Je vous confirmerai la solution avant la prochaine réunion. Je noterai les deux possibilités. Pouvez-vous me confirmer l’adresse à laquelle je dois envoyer le compte rendu ?",
+          "persian": "به گروه پیشنهاد می‌دهم. قبل از جلسهٔ بعد راه‌حل را تأیید می‌کنم. هر دو امکان را یادداشت می‌کنم. می‌توانید تأیید کنید صورت‌جلسه را به چه نشانی بفرستم؟"
         }
       ],
       "vocabulary": [
@@ -141,16 +141,21 @@
         "goals": [
           "Je peux signaler une difficulté et proposer une solution réalisable."
         ],
-        "readingText": "L’accès à la salle a été interrompu par une panne d’ascenseur. Un compte rendu sera envoyé demain matin. Une option à distance sera proposée à l’équipe avant la prochaine séance.",
+        "readingText": "Bonjour, je vous écris au sujet de la réunion d’hier. L’ascenseur indiqué sur le plan ne fonctionnait pas et je n’ai pas pu rejoindre la salle. Une autre participante attendait aussi devant l’entrée. Nous n’avons pas trouvé de numéro à appeler sur place. J’avais préparé des remarques sur les horaires et j’aurais aimé les présenter pendant la discussion.\n\nPourriez-vous m’envoyer le compte rendu demain matin, comme convenu par téléphone ? Je vous transmettrai mes remarques en réponse à votre courriel. Merci de les joindre aux documents qui seront examinés lors de la prochaine réunion.\n\nPour la suite, serait-il possible d’envoyer un lien de participation à distance ? Une salle au rez-de-chaussée me permettrait aussi d’être présente. Si vous retenez l’une de ces solutions, pourriez-vous la confirmer avant la prochaine séance ? Cela me laisserait le temps de m’organiser. Je vous remercie pour votre aide et reste disponible si vous avez besoin de précisions.",
         "listening": {
           "turnIds": [
-            "t5"
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
           ],
-          "promptFr": "Quelle solution est proposée pour la prochaine réunion ?",
+          "promptFr": "Comment la participante pourra-t-elle transmettre ses remarques et demander une solution pour la suite ?",
           "options": {
-            "b": "Une réunion sans compte rendu.",
-            "c": "Un déménagement définitif.",
-            "a": "Un lien pour participer à distance."
+            "a": "Répondre au courriel du compte rendu et proposer un lien ou une salle accessible.",
+            "b": "Attendre la réparation de l’ascenseur avant de lire le compte rendu.",
+            "c": "Envoyer son adresse à l’équipe et relire le plan de la salle d’origine."
           },
           "correctOptionId": "a"
         },
@@ -201,38 +206,38 @@
         {
           "id": "t1",
           "speaker": "Lina",
-          "french": "Pour la fête de samedi, il nous manque deux personnes pour installer les tables.",
-          "persian": "برای جشن شنبه دو نفر کم داریم که میزها را بچینند."
+          "french": "Pour la fête de samedi, il nous manque deux personnes pour installer les tables. Le gardien peut nous ouvrir le local. Les tables les plus grandes sont au fond, derrière les chaises.",
+          "persian": "برای جشن شنبه دو نفر کم داریم که میزها را بچینند. سرایدار می‌تواند انبار را برایمان باز کند. میزهای بزرگ ته انبار، پشت صندلی‌ها هستند."
         },
         {
           "id": "t2",
           "speaker": "Paul",
-          "french": "Je peux venir à neuf heures, mais je dois partir avant midi.",
-          "persian": "می‌توانم ساعت نه بیایم، ولی باید پیش از ظهر بروم."
+          "french": "Je peux venir à neuf heures, mais je dois partir avant midi. Je suis venue l’an dernier. À deux, on devrait pouvoir préparer le matériel avant l’arrivée des familles.",
+          "persian": "می‌توانم ساعت نه بیایم، ولی باید پیش از ظهر بروم. سال گذشته آمده بودم. دو نفری باید بتوانیم پیش از رسیدن خانواده‌ها وسایل را آماده کنیم."
         },
         {
           "id": "t3",
           "speaker": "Lina",
-          "french": "Ça suffit pour les tables. Il faut aussi quelqu’un pour accueillir les voisins à partir de onze heures.",
-          "persian": "برای میزها کافی است. یک نفر دیگر هم باید از ساعت یازده به همسایه‌ها خوشامد بگوید."
+          "french": "Ça suffit pour les tables. Il faut aussi quelqu’un pour accueillir les voisins à partir de onze heures. À l’entrée, il faudra indiquer les activités et écrire le prénom des personnes inscrites à l’atelier.",
+          "persian": "برای میزها کافی است. یک نفر دیگر هم باید از ساعت یازده به همسایه‌ها خوشامد بگوید. دم ورودی باید برنامه‌ها را نشان بدهیم و نام کوچک ثبت‌نام‌کنندگان کارگاه را بنویسیم."
         },
         {
           "id": "t4",
           "speaker": "Paul",
-          "french": "Je vais demander à Nora si elle peut prendre l’accueil après onze heures.",
-          "persian": "از نورا می‌پرسم که آیا می‌تواند بعد از ساعت یازده مسئول خوشامدگویی باشد."
+          "french": "Je vais demander à Nora si elle peut prendre l’accueil après onze heures. Si elle est disponible, je lui montrerai où sont les listes avant de partir, pour qu’elle puisse prendre le relais.",
+          "persian": "از نورا می‌پرسم که آیا می‌تواند بعد از ساعت یازده مسئول خوشامدگویی باشد. اگر وقت داشته باشد، پیش از رفتن نشانش می‌دهم فهرست‌ها کجا هستند تا بتواند کار را تحویل بگیرد."
         },
         {
           "id": "t5",
           "speaker": "Lina",
-          "french": "Super. On se donne rendez-vous à neuf heures devant la salle ?",
-          "persian": "عالی. ساعت نه جلوی سالن همدیگر را ببینیم؟"
+          "french": "Super. On se donne rendez-vous à neuf heures devant la salle ? Je demanderai au gardien de laisser le passage libre devant la porte, sinon on aura du mal à sortir les tables.",
+          "persian": "عالی. ساعت نه جلوی سالن همدیگر را ببینیم؟ از سرایدار می‌خواهم راه جلوی در را باز بگذارد، وگرنه بیرون آوردن میزها سخت می‌شود."
         },
         {
           "id": "t6",
           "speaker": "Paul",
-          "french": "D’accord. Je mets les informations dans le groupe ce soir.",
-          "persian": "موافقم. امشب اطلاعات را در گروه می‌گذارم."
+          "french": "D’accord. Je mets les informations dans le groupe ce soir. Pour éviter les malentendus, je préciserai ce qui est confirmé et ce qui dépend encore de la réponse de Nora.",
+          "persian": "موافقم. امشب اطلاعات را در گروه می‌گذارم. برای جلوگیری از سوءتفاهم، مشخص می‌کنم چه چیزهایی قطعی‌اند و چه چیزهایی هنوز به جواب نورا بستگی دارند."
         }
       ],
       "vocabulary": [
@@ -330,18 +335,23 @@
         "goals": [
           "Je peux collaborer, clarifier les responsabilités et résumer un accord."
         ],
-        "readingText": "Planning provisoire — Tables : rendez-vous à 9 h devant la salle. Accueil des voisins : début à 11 h. Nora sera contactée. Merci de confirmer vos disponibilités dans le groupe.",
+        "readingText": "Bonjour tout le monde, voici le planning provisoire pour la fête de samedi. L’équipe chargée des tables se retrouve à neuf heures devant la salle. Le gardien ouvrira le local où sont rangées les chaises et les grandes tables. Gardez le passage libre devant la porte pour pouvoir sortir le matériel. L’installation devrait être terminée avant l’arrivée des familles.\n\nL’accueil commencera à onze heures. La personne à l’entrée indiquera les activités et notera le prénom des personnes inscrites à l’atelier. L’une des personnes disponibles pour les tables doit repartir avant midi. Elle va demander à Nora si elle peut prendre en charge l’accueil après onze heures. Si Nora accepte, on lui montrera où se trouvent les listes avant le départ de l’équipe du matin.\n\nMerci de répondre dans le groupe en précisant votre heure d’arrivée et de départ. Le rendez-vous de neuf heures est confirmé. Nous compléterons le planning de l’accueil dès que nous aurons la réponse de Nora.",
         "listening": {
           "turnIds": [
-            "t3"
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
           ],
-          "promptFr": "Quand commence l’accueil des voisins ?",
+          "promptFr": "Comment l’équipe prévoit-elle de passer de l’installation à l’accueil ?",
           "options": {
-            "b": "À 9 h.",
-            "a": "À 11 h.",
-            "c": "Après midi."
+            "a": "Elle attend Nora à neuf heures pour ouvrir la salle et lui confier les tables.",
+            "b": "Elle installe à neuf heures et demande à Nora de prendre l’accueil après onze heures.",
+            "c": "Elle remet les listes aux voisins avant de sortir les tables à midi."
           },
-          "correctOptionId": "a"
+          "correctOptionId": "b"
         },
         "production": {
           "promptFr": "Rédigez un message de groupe qui résume le rendez-vous, les tâches et la question encore ouverte.",
@@ -393,38 +403,38 @@
         {
           "id": "t1",
           "speaker": "Lina",
-          "french": "On annonce de la pluie pour samedi. La fête ne pourra pas avoir lieu sur la place.",
-          "persian": "برای شنبه باران پیش‌بینی شده. جشن نمی‌تواند در میدان برگزار شود."
+          "french": "On annonce de la pluie pour samedi. La fête ne pourra pas avoir lieu sur la place. L’électricité sur la place est prévue pour le beau temps. Je préfère annoncer le changement dès que tout sera certain.",
+          "persian": "برای شنبه باران پیش‌بینی شده. جشن نمی‌تواند در میدان برگزار شود. برق‌کشی میدان برای هوای صاف در نظر گرفته شده است. ترجیح می‌دهم به‌محض قطعی شدن همه‌چیز تغییر را اعلام کنیم."
         },
         {
           "id": "t2",
           "speaker": "Paul",
-          "french": "La salle municipale est libre à partir de quatorze heures, mais elle est plus petite.",
-          "persian": "سالن شهرداری از ساعت ۱۴ آزاد است، ولی کوچک‌تر است."
+          "french": "La salle municipale est libre à partir de quatorze heures, mais elle est plus petite. Il faudra revoir le plan des tables, pour que les gens puissent circuler sans bloquer la sortie.",
+          "persian": "سالن شهرداری از ساعت ۱۴ آزاد است، ولی کوچک‌تر است. باید چیدمان میزها را دوباره بررسی کنیم تا مردم بدون بستن خروجی بتوانند رفت‌وآمد کنند."
         },
         {
           "id": "t3",
           "speaker": "Lina",
-          "french": "On peut garder les activités calmes et déplacer le concert à une autre date.",
-          "persian": "می‌توانیم فعالیت‌های آرام را نگه داریم و کنسرت را به تاریخ دیگری منتقل کنیم."
+          "french": "On peut garder les activités calmes et déplacer le concert à une autre date. L’atelier dessin et le coin lecture peuvent fonctionner avec moins de tables. Je vais prévenir les bénévoles concernés.",
+          "persian": "می‌توانیم فعالیت‌های آرام را نگه داریم و کنسرت را به تاریخ دیگری منتقل کنیم. کارگاه نقاشی و گوشهٔ کتاب‌خوانی با میزهای کمتری هم برگزار می‌شوند. به داوطلبان مربوط خبر می‌دهم."
         },
         {
           "id": "t4",
           "speaker": "Paul",
-          "french": "D’accord. Il faudrait prévenir les familles avant vendredi soir.",
-          "persian": "موافقم. باید قبل از جمعه شب به خانواده‌ها خبر بدهیم."
+          "french": "D’accord. Il faudrait prévenir les familles avant vendredi soir. Certaines familles ne regardent pas le groupe tous les jours. On pourra aussi mettre une affiche près de la place.",
+          "persian": "موافقم. باید قبل از جمعه شب به خانواده‌ها خبر بدهیم. بعضی از خانواده‌ها هر روز گروه را نگاه نمی‌کنند. می‌توانیم نزدیک میدان هم اطلاعیه‌ای بزنیم."
         },
         {
           "id": "t5",
           "speaker": "Lina",
-          "french": "Je prépare le message. Je précise que l’entrée se fait par la cour.",
-          "persian": "من پیام را آماده می‌کنم. می‌گویم ورود از حیاط است."
+          "french": "Je prépare le message. Je précise que l’entrée se fait par la cour. Je vais préciser que nous n’avons pas encore de nouvelle date pour le concert. Les familles sauront à quoi s’attendre.",
+          "persian": "من پیام را آماده می‌کنم. می‌گویم ورود از حیاط است. می‌نویسم که هنوز تاریخ جدیدی برای کنسرت نداریم. خانواده‌ها می‌دانند باید انتظار چه چیزی را داشته باشند."
         },
         {
           "id": "t6",
           "speaker": "Paul",
-          "french": "Merci. Je confirmerai l’heure avec la mairie avant que tu l’envoies.",
-          "persian": "ممنون. قبل از اینکه پیام را بفرستی ساعت را با شهرداری تأیید می‌کنم."
+          "french": "Merci. Je confirmerai l’heure avec la mairie avant que tu l’envoies. Vérifions aussi si le portail de la cour sera ouvert à quatorze heures, histoire de ne faire attendre personne dehors.",
+          "persian": "ممنون. قبل از اینکه پیام را بفرستی ساعت را با شهرداری تأیید می‌کنم. بررسی کنیم درِ حیاط هم ساعت دو باز باشد تا کسی بیرون منتظر نماند."
         }
       ],
       "vocabulary": [
@@ -532,18 +542,23 @@
         "reviewOf": [
           "fr.b1.participer.fete"
         ],
-        "readingText": "Fête du quartier — Samedi, salle municipale à partir de 14 h. Entrée par la cour. Activités calmes maintenues. Concert reporté.",
+        "readingText": "La météo annonce de la pluie samedi. La fête ne pourra donc pas avoir lieu sur la place. Nous avons réservé la salle municipale, qui sera accessible à partir de quatorze heures. Entrez par la cour. L’équipe vérifiera l’ouverture du portail avant l’arrivée du public. Une affiche près de la place indiquera le nouveau lieu aux personnes qui n’ont pas reçu ce message.\n\nLa salle est plus petite, mais l’atelier de dessin et le coin lecture seront maintenus. Les bénévoles vont revoir la disposition des tables pour laisser le passage libre vers la sortie. Le concert est reporté. Nous communiquerons la nouvelle date dès qu’elle sera fixée avec les musiciens.\n\nSi vous veniez surtout pour le concert, vous pouvez choisir de nous rejoindre une autre fois. Si vous avez inscrit un enfant à l’atelier, son inscription reste valable. Merci de prévenir les proches avec qui vous aviez prévu de venir et de leur préciser que l’entrée se fait par la cour.",
         "listening": {
           "turnIds": [
-            "t4"
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
           ],
-          "promptFr": "Avant quand faut-il prévenir les familles ?",
+          "promptFr": "Que doit comprendre une famille qui prévoyait d’assister à toutes les activités ?",
           "options": {
-            "b": "Avant samedi soir.",
-            "c": "Après la fête.",
-            "a": "Avant vendredi soir."
+            "a": "Les activités ont été avancées sur la place avant la pluie.",
+            "b": "Le concert aura lieu dans la salle et les ateliers seront reportés.",
+            "c": "Les activités calmes sont maintenues dans la salle, mais le concert est reporté."
           },
-          "correctOptionId": "a"
+          "correctOptionId": "c"
         },
         "production": {
           "promptFr": "Votre pique-nique est déplacé dans une salle à 15 h. Le jeu en plein air est reporté. Écrivez aux participants et indiquez l’entrée par la cour.",

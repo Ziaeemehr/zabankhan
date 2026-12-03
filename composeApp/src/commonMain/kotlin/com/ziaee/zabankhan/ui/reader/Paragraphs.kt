@@ -133,6 +133,8 @@ internal data class ChunkState(
     fun sourceEnd(exclusive: Int): Int = if (exclusive <= 0) sourceOffset(0) else sourceOffset(exclusive - 1) + 1
     val lessonVocabulary get() = lessonSection == LessonSection.VOCABULARY && block.type == BlockType.LIST_ITEM
     val lessonObjective get() = lessonSection == LessonSection.OBJECTIVE && block.type == BlockType.PARAGRAPH
+    val lessonNote get() = block.type == BlockType.PARAGRAPH &&
+        (lessonSection == LessonSection.GRAMMAR || lessonSection == LessonSection.TAKEAWAY)
     val turnBodyStart get() = speakerIndex?.let { block.speakerEnd?.plus(LESSON_TURN_SEPARATOR.length) }
 }
 

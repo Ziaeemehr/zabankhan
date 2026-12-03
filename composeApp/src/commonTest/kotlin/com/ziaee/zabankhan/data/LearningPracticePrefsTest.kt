@@ -35,6 +35,21 @@ class LearningPracticePrefsTest {
         assertEquals(LearningPracticeState("Je travaille à Lyon.", setOf(1)), restored.observe("lesson-one").first())
     }
 
+    @Test fun lastWritingDraftFollowsNonemptyDraftAndPreservesCompletion() = runTest {
+        val store = Store()
+        val prefs = LearningPracticePrefs(store)
+        prefs.setCompleted("daily-writing:A1:20791", true)
+        prefs.updateWritingDraft("daily-writing:A1:20791", "Bonjour !")
+        prefs.updateWritingDraft("path-writing:fr:voyage:1", "Je vois un train.")
+        val restored = LearningPracticePrefs(store)
+        assertEquals("path-writing:fr:voyage:1", restored.observeLastWritingDraft().first())
+        restored.updateWritingDraft("daily-writing:A1:20791", "")
+        assertEquals("path-writing:fr:voyage:1", restored.observeLastWritingDraft().first())
+        assertEquals(true, restored.observe("daily-writing:A1:20791").first().completed)
+        restored.updateWritingDraft("path-writing:fr:voyage:1", "")
+        assertEquals(null, restored.observeLastWritingDraft().first())
+    }
+
     @Test fun dailyCompletionPersistsSeparatelyForEachDateAndLevel() = runTest {
         val store = Store()
         val prefs = LearningPracticePrefs(store)

@@ -382,9 +382,16 @@ class DialoguePreviewTest {
     fun grammarTipsRenderBeforeUsageNoteAndAreLimited() = kotlinx.coroutines.test.runTest {
         val lesson = bundle().lessons.first()
         assertFalse(lesson.asMarkdown().contains("## Grammaire"))
-        val tip = GrammarTip(null, "نکتهٔ گرامر", listOf("Je suis ici.", "Tu es là."))
+        val tip = GrammarTip(null, "Je suis یعنی «من هستم».", listOf("Je suis ici.", "Tu es là."))
         val markdown = lesson.copy(grammarTips = listOf(tip)).asMarkdown()
-        assertTrue(markdown.indexOf("## Grammaire {#lesson-grammar}\n\nنکتهٔ گرامر\n\n- Je suis ici.\n- Tu es là.") in 0 until markdown.indexOf("## À retenir"))
+        val grammar = markdown.indexOf("## نکته‌های دستور زبان {#lesson-grammar}")
+        val takeaway = markdown.indexOf("## نکته‌ای برای یادآوری {#lesson-takeaway}")
+        assertTrue(grammar in 0 until takeaway)
+        val blocks = paragraphs(markdown, lesson.externalKey).map { it.block }
+        val explanation = blocks.first { "یعنی" in it.plainText }
+        assertTrue(explanation.plainText.startsWith("\u200F\u2066Je suis\u2069"))
+        assertTrue(blocks.any { it.lessonHeading == LessonSection.TAKEAWAY })
+        assertTrue(blocks.any { it.plainText == "Je suis ici." })
         assertEquals(MAX_GRAMMAR_TIPS, lesson.copy(grammarTips = List(MAX_GRAMMAR_TIPS) { tip }).grammarTips.size)
         assertFailsWith<IllegalArgumentException> { lesson.copy(grammarTips = List(MAX_GRAMMAR_TIPS + 1) { tip }) }
         assertFailsWith<IllegalArgumentException> { GrammarTip(null, "t", emptyList()) }

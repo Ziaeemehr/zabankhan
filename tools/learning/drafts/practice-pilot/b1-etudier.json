@@ -12,38 +12,38 @@
         {
           "id": "t1",
           "speaker": "Lina",
-          "french": "On présente notre travail mardi. Il nous reste à préparer l’introduction et les diapositives.",
-          "persian": "سه‌شنبه کارمان را ارائه می‌کنیم. هنوز مقدمه و اسلایدها را باید آماده کنیم."
+          "french": "On présente notre travail mardi. Il nous reste à préparer l’introduction et les diapositives. Le professeur nous a donné dix minutes. Il faudra garder un peu de temps pour les questions du groupe.",
+          "persian": "سه‌شنبه کارمان را ارائه می‌کنیم. هنوز مقدمه و اسلایدها را باید آماده کنیم. استاد ده دقیقه به ما داده است. باید کمی وقت برای سؤال‌های گروه نگه داریم."
         },
         {
           "id": "t2",
           "speaker": "Paul",
-          "french": "Je peux faire les diapositives si tu m’envoies les chiffres avant dimanche midi.",
-          "persian": "اگر آمار را تا پیش از ظهر یکشنبه بفرستی، می‌توانم اسلایدها را بسازم."
+          "french": "Je peux faire les diapositives si tu m’envoies les chiffres avant dimanche midi. Je voudrais transformer le tableau en graphique, pour que tout le monde voie la différence entre les deux années.",
+          "persian": "اگر آمار را تا پیش از ظهر یکشنبه بفرستی، می‌توانم اسلایدها را بسازم. می‌خواهم جدول را به نمودار تبدیل کنم تا همه تفاوت دو سال را ببینند."
         },
         {
           "id": "t3",
           "speaker": "Lina",
-          "french": "D’accord. Je propose qu’on répète lundi après les cours.",
-          "persian": "باشه. پیشنهاد می‌کنم دوشنبه بعد از کلاس تمرین کنیم."
+          "french": "D’accord. Je propose qu’on répète lundi après les cours. À la première répétition, chacun pourra expliquer sa partie sans lire. On verra ensuite ce qu’il faut raccourcir.",
+          "persian": "باشه. پیشنهاد می‌کنم دوشنبه بعد از کلاس تمرین کنیم. در تمرین اول هر کس بخش خودش را بدون خواندن توضیح می‌دهد. بعد می‌بینیم چه چیزی را باید کوتاه کنیم."
         },
         {
           "id": "t4",
           "speaker": "Paul",
-          "french": "J’ai un rendez-vous à dix-huit heures. Est-ce qu’on peut commencer à dix-sept heures ?",
-          "persian": "ساعت ۱۸ قرار دارم. می‌توانیم ساعت ۱۷ شروع کنیم؟"
+          "french": "J’ai un rendez-vous à dix-huit heures. Est-ce qu’on peut commencer à dix-sept heures ? Je dois quitter le bâtiment quelques minutes avant mon rendez-vous, mais on aura le temps de faire un essai.",
+          "persian": "ساعت ۱۸ قرار دارم. می‌توانیم ساعت ۱۷ شروع کنیم؟ باید چند دقیقه پیش از قرارم از ساختمان بروم، ولی برای یک اجرای آزمایشی وقت داریم."
         },
         {
           "id": "t5",
           "speaker": "Lina",
-          "french": "Oui. Je réserverai une salle pour une heure.",
-          "persian": "بله، یک اتاق را برای یک ساعت رزرو می‌کنم."
+          "french": "Oui. Je réserverai une salle pour une heure. Je vérifierai qu’il y a un écran dans la salle. Pense à apporter une copie des diapositives.",
+          "persian": "بله، یک اتاق را برای یک ساعت رزرو می‌کنم. بررسی می‌کنم که اتاق نمایشگر داشته باشد. یادت باشد یک نسخه از اسلایدها را بیاوری."
         },
         {
           "id": "t6",
           "speaker": "Paul",
-          "french": "Donc tu m’envoies les chiffres dimanche matin, et on répète lundi à dix-sept heures.",
-          "persian": "پس یکشنبه صبح آمار را برایم می‌فرستی و دوشنبه ساعت ۱۷ تمرین می‌کنیم."
+          "french": "Donc tu m’envoies les chiffres dimanche matin, et on répète lundi à dix-sept heures. Si je termine les diapositives dimanche soir, je te les enverrai pour que tu puisses relire les titres avant lundi.",
+          "persian": "پس یکشنبه صبح آمار را برایم می‌فرستی و دوشنبه ساعت ۱۷ تمرین می‌کنیم. اگر اسلایدها را یکشنبه شب تمام کردم، برایت می‌فرستم تا بتوانی عنوان‌ها را پیش از دوشنبه بازخوانی کنی."
         }
       ],
       "vocabulary": [
@@ -141,18 +141,23 @@
         "goals": [
           "Je peux répartir des tâches et reformuler un accord."
         ],
-        "readingText": "Message de groupe — Chiffres à transmettre dimanche matin. Diapositives à préparer après réception des chiffres. Répétition lundi à 17 h. Présentation mardi.",
+        "readingText": "Bonjour à tous, notre exposé aura lieu mardi et nous aurons dix minutes, questions comprises. Je propose de consacrer deux minutes à l’introduction, puis de présenter les résultats à l’aide d’un graphique. Si le graphique tient sur une seule page, le public pourra comparer les deux années sans avoir à lire tout le tableau.\n\nJ’enverrai les chiffres dimanche matin, au plus tard à midi. Les diapositives pourront être préparées dans l’après-midi. Dès que la première version sera prête, relisez ensemble les titres et vérifiez que les dates correspondent bien aux chiffres. Nous répéterons lundi à dix-sept heures. J’ai réservé une salle pour une heure, mais l’un de nous doit partir quelques minutes avant dix-huit heures.\n\nCommençons par faire une présentation complète sans nous interrompre. Ensuite, chacun pourra proposer une modification. Si nous dépassons le temps prévu, raccourcissons les explications les moins importantes avant de modifier le graphique. N’oubliez pas d’apporter une copie des diapositives au cas où la connexion ne fonctionnerait pas.",
         "listening": {
           "turnIds": [
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
             "t6"
           ],
-          "promptFr": "Quand est prévue la répétition ?",
+          "promptFr": "Quel accord permet de préparer les diapositives et de répéter avant mardi ?",
           "options": {
-            "b": "Dimanche à midi.",
-            "a": "Lundi à 17 h.",
-            "c": "Lundi à 18 h."
+            "a": "Faire le graphique lundi et répéter après le rendez-vous de dix-huit heures.",
+            "b": "Recevoir les chiffres dimanche matin, puis répéter lundi à dix-sept heures.",
+            "c": "Réserver la salle dimanche et apporter les chiffres mardi matin."
           },
-          "correctOptionId": "a"
+          "correctOptionId": "b"
         },
         "production": {
           "promptFr": "Écrivez au groupe pour résumer la répartition des tâches et confirmer l’heure de répétition.",
@@ -204,38 +209,38 @@
         {
           "id": "t1",
           "speaker": "Lina",
-          "french": "La salle prévue est fermée mardi. On peut répéter lundi à midi ou mercredi à dix-sept heures.",
-          "persian": "اتاق تعیین‌شده سه‌شنبه بسته است. می‌توانیم دوشنبه ظهر یا چهارشنبه ساعت ۱۷ تمرین کنیم."
+          "french": "La salle prévue est fermée mardi. On peut répéter lundi à midi ou mercredi à dix-sept heures. On a besoin d’une salle assez calme pour s’entendre. Le couloir n’est vraiment pas adapté.",
+          "persian": "اتاق تعیین‌شده سه‌شنبه بسته است. می‌توانیم دوشنبه ظهر یا چهارشنبه ساعت ۱۷ تمرین کنیم. اتاقی نسبتاً آرام لازم داریم تا صدای هم را بشنویم. راهرو واقعاً مناسب نیست."
         },
         {
           "id": "t2",
           "speaker": "Paul",
-          "french": "Lundi, je travaille jusqu’à treize heures. Mercredi, je suis libre, mais Malik a un cours.",
-          "persian": "دوشنبه تا ساعت ۱۳ کار می‌کنم. چهارشنبه آزادم، ولی مالک کلاس دارد."
+          "french": "Lundi, je travaille jusqu’à treize heures. Mercredi, je suis libre, mais Malik a un cours. Comme Malik présente les résultats, ce serait dommage de faire la dernière répétition sans lui.",
+          "persian": "دوشنبه تا ساعت ۱۳ کار می‌کنم. چهارشنبه آزادم، ولی مالک کلاس دارد. چون مالک نتایج را ارائه می‌دهد، حیف است تمرین آخر را بدون او انجام دهیم."
         },
         {
           "id": "t3",
           "speaker": "Lina",
-          "french": "Malik peut se libérer à dix-sept heures trente. La salle reste ouverte jusqu’à dix-neuf heures.",
-          "persian": "مالک می‌تواند ساعت ۱۷:۳۰ آزاد شود. اتاق تا ساعت ۱۹ باز است."
+          "french": "Malik peut se libérer à dix-sept heures trente. La salle reste ouverte jusqu’à dix-neuf heures. On pourrait préparer le matériel pendant qu’il termine son cours, pour commencer dès qu’il arrive.",
+          "persian": "مالک می‌تواند ساعت ۱۷:۳۰ آزاد شود. اتاق تا ساعت ۱۹ باز است. می‌توانیم وقتی کلاسش تمام می‌شود وسایل را آماده کنیم تا به‌محض رسیدنش شروع کنیم."
         },
         {
           "id": "t4",
           "speaker": "Paul",
-          "french": "Alors, on pourrait commencer mercredi à dix-sept heures trente.",
-          "persian": "پس می‌توانیم چهارشنبه ساعت ۱۷:۳۰ شروع کنیم."
+          "french": "Alors, on pourrait commencer mercredi à dix-sept heures trente. Je viendrai un peu avant pour vérifier la connexion. La dernière fois, on a perdu du temps avec le projecteur.",
+          "persian": "پس می‌توانیم چهارشنبه ساعت ۱۷:۳۰ شروع کنیم. کمی زودتر می‌آیم تا اتصال را بررسی کنم. دفعهٔ پیش با پروژکتور وقت از دست دادیم."
         },
         {
           "id": "t5",
           "speaker": "Lina",
-          "french": "Oui, à condition de réserver la salle aujourd’hui.",
-          "persian": "بله، به شرطی که امروز اتاق را رزرو کنیم."
+          "french": "Oui, à condition de réserver la salle aujourd’hui. Si quelqu’un prend la salle avant nous, je regarderai s’il reste un créneau ailleurs dans le bâtiment.",
+          "persian": "بله، به شرطی که امروز اتاق را رزرو کنیم. اگر کسی قبل از ما اتاق را رزرو کرد، می‌بینم در جای دیگری از ساختمان زمانی خالی هست یا نه."
         },
         {
           "id": "t6",
           "speaker": "Paul",
-          "french": "Je m’en occupe et j’envoie une confirmation au groupe.",
-          "persian": "من پیگیری می‌کنم و برای گروه تأیید می‌فرستم."
+          "french": "Je m’en occupe et j’envoie une confirmation au groupe. Je demanderai à chacun de répondre, histoire de vérifier que tout le monde a bien vu le changement.",
+          "persian": "من پیگیری می‌کنم و برای گروه تأیید می‌فرستم. از همه می‌خواهم جواب بدهند تا مطمئن شویم همگی تغییر را دیده‌اند."
         }
       ],
       "vocabulary": [
@@ -343,18 +348,23 @@
         "reviewOf": [
           "fr.b1.etudier.expose"
         ],
-        "readingText": "Salle B : disponible mercredi de 17 h à 19 h. Lina et Paul peuvent venir à 17 h. Malik est libre après son cours, à partir de 17 h 30.",
+        "readingText": "La salle que nous avions réservée pour mardi sera fermée. Il nous faut un autre endroit pour répéter, car dans le couloir on n’entend pas bien les personnes qui parlent. On nous a proposé lundi à midi ou mercredi à partir de dix-sept heures. Lundi ne convient pas à Lina, qui travaille jusqu’à treize heures. Mercredi, elle et Paul sont libres à dix-sept heures, alors que le cours de Malik finit à dix-sept heures trente.\n\nComme Malik présente les résultats avec le reste du groupe, je propose de commencer la répétition mercredi à dix-sept heures trente. La salle B reste ouverte jusqu’à dix-neuf heures. Les personnes disponibles plus tôt pourront vérifier le projecteur et ouvrir les diapositives avant son arrivée.\n\nJe vais demander une réservation aujourd’hui. Si la salle n’est plus disponible, je chercherai un autre espace dans le même bâtiment. Dès que j’aurai une confirmation, je vous écrirai. Merci de répondre au message pour confirmer que vous avez bien vu le changement.",
         "listening": {
           "turnIds": [
-            "t3"
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
           ],
-          "promptFr": "À partir de quelle heure Malik est-il libre mercredi ?",
+          "promptFr": "Que propose le groupe pour que Malik puisse participer à la répétition ?",
           "options": {
-            "b": "À partir de 17 h.",
-            "a": "À partir de 17 h 30.",
-            "c": "À partir de 19 h."
+            "a": "Maintenir lundi midi et enregistrer les résultats pour Malik.",
+            "b": "Répéter mercredi à dix-sept heures et laisser le projecteur à Malik.",
+            "c": "Réserver la salle mercredi pour commencer à dix-sept heures trente."
           },
-          "correctOptionId": "a"
+          "correctOptionId": "c"
         },
         "production": {
           "promptFr": "Le labo propose mardi à 14 h ou jeudi à 16 h. Deux personnes ont cours mardi. Écrivez au groupe pour justifier l’autre option et demander une confirmation.",
@@ -393,38 +403,38 @@
         {
           "id": "t1",
           "speaker": "Lina",
-          "french": "J’ai relu votre introduction. On comprend le sujet, mais le plan n’est pas encore clair.",
-          "persian": "مقدمهٔ شما را دوباره خواندم. موضوع روشن است، اما ساختار هنوز روشن نیست."
+          "french": "J’ai relu votre introduction. On comprend le sujet, mais le plan n’est pas encore clair. En vous écoutant, je ne savais pas si vous alliez d’abord raconter l’enquête ou passer directement aux résultats.",
+          "persian": "مقدمهٔ شما را دوباره خواندم. موضوع روشن است، اما ساختار هنوز روشن نیست. وقتی گوش می‌دادم، نمی‌دانستم اول دربارهٔ تحقیق توضیح می‌دهید یا مستقیم سراغ نتایج می‌روید."
         },
         {
           "id": "t2",
           "speaker": "Paul",
-          "french": "Vous voulez dire qu’il faut annoncer les deux parties dès le début ?",
-          "persian": "یعنی باید دو بخش را همان اول معرفی کنیم؟"
+          "french": "Vous voulez dire qu’il faut annoncer les deux parties dès le début ? On pourrait dire en une phrase comment on a recueilli les réponses, puis annoncer ce qu’on a découvert.",
+          "persian": "یعنی باید دو بخش را همان اول معرفی کنیم؟ می‌توانیم در یک جمله بگوییم چطور پاسخ‌ها را جمع کردیم و بعد یافته‌هایمان را معرفی کنیم."
         },
         {
           "id": "t3",
           "speaker": "Lina",
-          "french": "Oui. Et donnez un exemple quand vous présentez le premier résultat.",
-          "persian": "بله. هنگام ارائهٔ نتیجهٔ اول هم یک مثال بیاورید."
+          "french": "Oui. Et donnez un exemple quand vous présentez le premier résultat. Un chiffre seul est difficile à retenir. Choisissez un exemple que le public peut imaginer dans sa vie quotidienne.",
+          "persian": "بله. هنگام ارائهٔ نتیجهٔ اول هم یک مثال بیاورید. به خاطر سپردن عددِ تنها سخت است. مثالی انتخاب کنید که مخاطب بتواند در زندگی روزمره‌اش تصور کند."
         },
         {
           "id": "t4",
           "speaker": "Paul",
-          "french": "D’accord. Je peux ajouter une phrase de plan et choisir un exemple dans le tableau.",
-          "persian": "باشه. می‌توانم یک جمله دربارهٔ ساختار اضافه کنم و از جدول یک نمونه بردارم."
+          "french": "D’accord. Je peux ajouter une phrase de plan et choisir un exemple dans le tableau. Je vais l’expliquer à l’oral. Si je mets tout le texte sur la page, les gens risquent de lire.",
+          "persian": "باشه. می‌توانم یک جمله دربارهٔ ساختار اضافه کنم و از جدول یک نمونه بردارم. شفاهی توضیح می‌دهم. اگر تمام متن را روی صفحه بگذارم، ممکن است مخاطبان سرگرم خواندن شوند."
         },
         {
           "id": "t5",
           "speaker": "Lina",
-          "french": "Très bien. Envoyez-moi la nouvelle version jeudi, sans refaire toutes les diapositives.",
-          "persian": "خیلی خوب. نسخهٔ تازه را پنجشنبه بفرستید. لازم نیست همهٔ اسلایدها را دوباره بسازید."
+          "french": "Très bien. Envoyez-moi la nouvelle version jeudi, sans refaire toutes les diapositives. Le reste fonctionne déjà bien. Relisez surtout les transitions, pour que l’exemple arrive au bon moment.",
+          "persian": "خیلی خوب. نسخهٔ تازه را پنجشنبه بفرستید. لازم نیست همهٔ اسلایدها را دوباره بسازید. بقیهٔ ارائه همین حالا خوب است. بیشتر گذارها را بازخوانی کنید تا مثال سر جای خودش بیاید."
         },
         {
           "id": "t6",
           "speaker": "Paul",
-          "french": "Je résume : je clarifie le plan, j’ajoute un exemple et je garde le reste.",
-          "persian": "خلاصه کنم: ساختار را روشن می‌کنم، مثال اضافه می‌کنم و بقیه را نگه می‌دارم."
+          "french": "Je résume : je clarifie le plan, j’ajoute un exemple et je garde le reste. J’indiquerai dans mon message où se trouvent les changements, pour que vous puissiez les repérer facilement.",
+          "persian": "خلاصه کنم: ساختار را روشن می‌کنم، مثال اضافه می‌کنم و بقیه را نگه می‌دارم. در پیامم مشخص می‌کنم تغییرها کجا هستند تا بتوانید راحت پیدایشان کنید."
         }
       ],
       "vocabulary": [
@@ -532,16 +542,21 @@
         "reviewOf": [
           "fr.b1.etudier.report"
         ],
-        "readingText": "Retour de répétition : le sujet est clair, mais annoncez le plan au début et illustrez le premier résultat. Version corrigée attendue jeudi.",
+        "readingText": "Bonjour, merci pour votre travail. Pendant la répétition, j’ai compris le sujet dès le début. J’avais toutefois du mal à savoir dans quel ordre vous alliez présenter l’enquête et les résultats. Vous pouvez résoudre ce problème avec une phrase qui annonce les deux parties, par exemple en expliquant d’abord comment vous avez recueilli les réponses et ensuite ce que vous avez découvert.\n\nQuand vous expliquerez le premier résultat, choisissez un exemple dans le tableau et présentez-le à l’oral. Essayez de prendre un cas facile à imaginer dans la vie quotidienne. Le public pourra regarder le chiffre sur la diapositive pendant que vous expliquez ce qu’il signifie. Évitez de lire une longue phrase qui apparaît aussi à l’écran.\n\nLes autres diapositives peuvent rester en place. Vérifiez seulement que la transition vers l’exemple est claire. Envoyez-moi la version corrigée jeudi et indiquez dans le courriel où vous avez fait les changements. Je pourrai ainsi relire les passages concernés avant la présentation.",
         "listening": {
           "turnIds": [
-            "t3"
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
           ],
-          "promptFr": "Qu’attend-on pour le premier résultat ?",
+          "promptFr": "Quelles modifications faut-il envoyer jeudi ?",
           "options": {
-            "a": "Un exemple.",
-            "b": "Un nouveau titre.",
-            "c": "Un deuxième tableau."
+            "a": "Une annonce du plan et un exemple pour le premier résultat.",
+            "b": "Une série de nouvelles diapositives et un autre sujet.",
+            "c": "Un tableau corrigé en remplacement de toute l’introduction."
           },
           "correctOptionId": "a"
         },

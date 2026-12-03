@@ -80,6 +80,7 @@ internal fun LessonSkillsScreen(
     vm: com.ziaee.zabankhan.app.AppViewModel,
     speechRate: Float,
     back: () -> Unit,
+    writingOnly: Boolean = false,
 ) {
     val study = lesson.study
     if (study == null) {
@@ -147,8 +148,11 @@ internal fun LessonSkillsScreen(
 
     Column(Modifier.fillMaxSize()) {
         EditorialTopAppBar(lesson.titleFr, back, titleStyle = MaterialTheme.typography.titleMedium.merge(contentStyle(lesson.titleFr)))
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item {
+        LazyColumn(
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (!writingOnly) item {
                 Text(stringResource(Res.string.learn_study_title), style = MaterialTheme.typography.headlineSmall)
                 EditorialCard { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(Res.string.learn_study_can_do), style = MaterialTheme.typography.titleMedium)
@@ -159,7 +163,7 @@ internal fun LessonSkillsScreen(
                     }
                 } }
             }
-            item {
+            if (!writingOnly) item {
                 EditorialCard { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(Res.string.learn_listening_prompt), style = MaterialTheme.typography.titleMedium)
                     Text(listening.promptFr, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(listening.promptFr)))
@@ -193,7 +197,7 @@ internal fun LessonSkillsScreen(
                     }
                 } }
             }
-            if (study.readingText != null) item {
+            if (!writingOnly && study.readingText != null) item {
                 EditorialCard { Column(Modifier.padding(16.dp)) {
                     TextButton(onClick = { showReading = !showReading }) { Text(stringResource(Res.string.learn_study_reading)) }
                     if (showReading) Text(study.readingText, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(study.readingText)))
@@ -201,7 +205,7 @@ internal fun LessonSkillsScreen(
             }
             item {
                 EditorialCard { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val title = if (study.speaking == null) Res.string.learn_production_prompt else Res.string.learn_writing_prompt
+                    val title = if (!writingOnly && study.speaking == null) Res.string.learn_production_prompt else Res.string.learn_writing_prompt
                     Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
                     Text(study.production.promptFr, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(study.production.promptFr)))
                     TextButton(onClick = { showSupport = !showSupport }) { Text(stringResource(Res.string.pdf_translate)) }
@@ -243,12 +247,12 @@ internal fun LessonSkillsScreen(
                         }
                         if (showModel) Text(study.production.sampleAnswer, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(study.production.sampleAnswer)))
                     }
-                    if (study.speaking == null) {
+                    if (!writingOnly && study.speaking == null) {
                         Text(stringResource(Res.string.learn_oral_rehearsal), style = MaterialTheme.typography.bodyMedium)
                     }
                 } }
             }
-            study.speaking?.let { task -> item { SpeakingPracticeCard(task, lesson.id) } }
+            if (!writingOnly) study.speaking?.let { task -> item { SpeakingPracticeCard(task, lesson.id) } }
         }
     }
 }

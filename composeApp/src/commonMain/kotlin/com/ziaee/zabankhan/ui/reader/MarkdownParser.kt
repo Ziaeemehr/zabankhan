@@ -7,15 +7,22 @@ package com.ziaee.zabankhan.ui.reader
  */
 enum class BlockType { HEADER, LIST_ITEM, PARAGRAPH, IMAGE, TABLE }
 
-enum class LessonSection(id: String, internal val legacyTitle: String) {
+enum class LessonSection(
+    id: String,
+    internal val legacyTitle: String,
+    internal val persianTitle: String? = null,
+) {
     OBJECTIVE("objective", "Objectif"),
     DIALOGUE("dialogue", "Dialogue"),
     VOCABULARY("vocabulary", "Vocabulaire et expressions"),
-    GRAMMAR("grammar", "Grammaire"),
-    TAKEAWAY("takeaway", "À retenir");
+    GRAMMAR("grammar", "Grammaire", "نکته‌های دستور زبان"),
+    TAKEAWAY("takeaway", "À retenir", "نکته‌ای برای یادآوری");
 
     internal val marker = " {#lesson-$id}"
-    internal fun markdownHeading() = "## $legacyTitle$marker"
+    internal fun markdownHeading(locale: String? = null): String {
+        val title = if (locale?.substringBefore('-') == "fa") persianTitle ?: legacyTitle else legacyTitle
+        return "## $title$marker"
+    }
 }
 
 /**
@@ -124,7 +131,7 @@ object MarkdownParser {
             val section = if (lesson && level == 2) {
                 // Saved highlights can keep a lesson's original, unmarked body.
                 LessonSection.entries.firstOrNull { heading.endsWith(it.marker) }
-                    ?: LessonSection.entries.firstOrNull { heading == it.legacyTitle }
+                    ?: LessonSection.entries.firstOrNull { heading == it.legacyTitle || heading == it.persianTitle }
             } else null
             val (text, spans) = stripInlineEmphasis(section?.let { heading.removeSuffix(it.marker) } ?: heading)
             return ParsedBlock(BlockType.HEADER, headerLevel = level, plainText = text, emphasisSpans = spans, lessonHeading = section)

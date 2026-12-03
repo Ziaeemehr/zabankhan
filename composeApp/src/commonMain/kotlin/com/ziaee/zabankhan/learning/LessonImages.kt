@@ -36,7 +36,7 @@ internal fun isRemoteLessonImageKey(key: String?): Boolean =
 internal fun learningImageCachePath(filesDir: String, path: String): String =
     "${filesDir.trimEnd('/')}/learning/images/$path"
 
-private fun bundledLessonCover(key: String?) = when (key) {
+internal fun bundledLessonCover(key: String?) = when (key) {
     "meeting" -> Res.drawable.lesson_meeting
     "cafe" -> Res.drawable.lesson_cafe
     "directions" -> Res.drawable.lesson_directions

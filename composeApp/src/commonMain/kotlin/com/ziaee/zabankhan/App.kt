@@ -280,7 +280,7 @@ private fun NavHostController.navigateToTab(route: String) {
                         )
                     }
                     composable("learn/daily-writing") {
-                        com.ziaee.zabankhan.learning.DailyWritingScreen(container.settings.learningPractice) { nav.popBackStack() }
+                        com.ziaee.zabankhan.learning.DailyWritingScreen(vm, prefs.learningLang.orEmpty()) { nav.popBackStack() }
                     }
                     composable("learn/dialogues?level={level}", arguments = listOf(navArgument("level") { type = NavType.StringType; defaultValue = "" })) { navEntry ->
                         val language = prefs.learningLang.orEmpty()
@@ -304,7 +304,10 @@ private fun NavHostController.navigateToTab(route: String) {
                             openMidcourse = { level -> nav.navigate("learn/assessment/$level?midcourse=true") },
                         )
                     }
-                    composable("learn/skills/{level}/{id}") { entry ->
+                    composable(
+                        "learn/skills/{level}/{id}?writing={writing}",
+                        arguments = listOf(navArgument("writing") { type = NavType.BoolType; defaultValue = false }),
+                    ) { entry ->
                         DialogueSkillsRoute(
                             prefs.learningLang.orEmpty(),
                             requireNotNull(entry.arguments?.read { getString("level") }),
@@ -312,6 +315,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             vm,
                             prefs.speechRate,
                             back = { nav.popBackStack() },
+                            writingOnly = entry.arguments?.read { getBoolean("writing") } ?: false,
                         )
                     }
                     composable(
@@ -417,6 +421,10 @@ private fun NavHostController.navigateToTab(route: String) {
                                         savedLessonWords(current, savedWords.mapTo(mutableSetOf()) { it.word.lowercase() }),
                                         practice = { nav.navigate("learn/questions/${current.level}/${current.id}") },
                                         skills = if (current.study != null) ({ nav.navigate("learn/skills/${current.level}/${current.id}") }) else null,
+                                        writing = if (current.study != null) ({
+                                            nav.navigate("learn/skills/${current.level}/${current.id}?writing=true")
+                                        }) else null,
+                                        meaningLocale = prefs.meaningLang,
                                         saveWords = { saveLessonWords(current) },
                                         openGrammarNote = if (LanguageDataPacks.available(current.targetLanguage)) ({ noteId -> nav.navigate("grammar/note/$noteId") }) else null,
                                         openVideo = { id -> nav.navigate(watchRoute(videoId = id)) },

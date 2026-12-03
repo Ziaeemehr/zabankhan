@@ -60,12 +60,17 @@ checks do not replace a French pronunciation listening review.
 
 ## Pilot listening profiles
 
-The pilot script rotates two voice pairs by authored lesson order. Keep the
-same XTTS voice for each dialogue character from the first to the last turn.
-Use the pair rotation for variety across dialogues and audition every voice in
-French before accepting it for a level. The current CLI sends one rate for the
-whole batch. The values below are audition starting points, and the final
-choice depends on how each sample sounds on the local server.
+The Bash runner reuses the local XTTS server and rotates Ana Florence,
+Sofia Hellen, Daisy Studious, Damien Black, Viktor Eka, and Andrew Chipper
+by lesson order. Each character keeps their voice within a dialogue.
+It writes a level manifest after every turn is present. The output directory
+holds a checkpoint keyed by utterance, voice, language, and rate. Rerun with
+the same output directory to reuse verified recordings. Only the files listed
+in the finished manifest belong in the learning content repository.
+
+The CLI sends one rate for the batch. The Bash defaults are −5% for A1,
+−3% for A2, and the server's baseline for B1 and above. To compare rates,
+use a separate output directory and pass `--rate-percent`.
 
 | Level | Try first | What to listen for |
 | --- | --- | --- |

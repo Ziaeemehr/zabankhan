@@ -301,7 +301,7 @@ internal data class DialoguePreviewLesson(
         vocabulary.forEach { appendLine(it.markdown()) }
         appendLine()
         if (grammarTips.isNotEmpty()) {
-            appendLine(LessonSection.GRAMMAR.markdownHeading())
+            appendLine(LessonSection.GRAMMAR.markdownHeading(locale))
             appendLine()
             grammarTips.forEach { tip ->
                 val explanation = meaningText(tip.tipFa, tip.tipI18n, locale)
@@ -313,9 +313,10 @@ internal data class DialoguePreviewLesson(
                 appendLine()
             }
         }
-        appendLine(LessonSection.TAKEAWAY.markdownHeading())
+        appendLine(LessonSection.TAKEAWAY.markdownHeading(locale))
         appendLine()
-        appendLine(isolateLtrRuns(meaningText(usageNoteFa, usageNoteI18n, locale)))
+        val takeaway = meaningText(usageNoteFa, usageNoteI18n, locale)
+        appendLine(if (grammarIsRtlText(takeaway)) "\u200F" + isolateGrammarText(takeaway, rtl = true).text else takeaway)
     }
 
     fun linesByBlock(locale: String = "fa"): Map<String, DialogueLine> = buildMap {

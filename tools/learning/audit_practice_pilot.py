@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check cross-file coverage and display what is available in the learning pilot."""
 import json
+import re
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -10,6 +11,26 @@ ROOT = Path(__file__).resolve().parents[2]
 PILOT = ROOT / "tools/learning/drafts/practice-pilot"
 RESOURCES = ROOT / "composeApp/src/commonMain/composeResources"
 COVER_MAP = ROOT / "composeApp/src/commonMain/kotlin/com/ziaee/zabankhan/learning/LessonImages.kt"
+
+
+FRENCH_WORD = re.compile(r"[^\W\d_]+(?:[’'-][^\W\d_]+)*")
+DIALOGUE_WORDS = {"A1": (25, 65), "A2": (65, 110), "B1": (140, 195)}
+READING_WORDS = {"A1": (1, 45), "A2": (60, 95), "B1": (150, 200)}
+
+
+def check_lesson_length(lesson):
+    level = lesson["level"]
+    dialogue = sum(len(FRENCH_WORD.findall(turn["french"])) for turn in lesson["turns"])
+    reading = len(FRENCH_WORD.findall((lesson.get("study") or {}).get("readingText", "")))
+    for kind, count, (minimum, maximum) in (
+        ("dialogue", dialogue, DIALOGUE_WORDS[level]),
+        ("reading", reading, READING_WORDS[level]),
+    ):
+        if kind == "reading" and level == "A1" and count == 0:
+            continue
+        if not minimum <= count <= maximum:
+            raise ValueError(f"{lesson['id']}: {kind} has {count} words; expected {minimum}–{maximum}")
+    return dialogue, reading
 
 
 def is_youtube(item):
@@ -37,13 +58,17 @@ def main():
         units, lessons = bundle["units"], bundle["lessons"]
         youtube_count = 0
         for lesson in lessons:
+            check_lesson_length(lesson)
             id_ = lesson["id"]
             study = lesson["study"]
             if not all(study.get(kind, {}).get("hintFa") for kind in ("production", "speaking")):
                 raise ValueError(f"{id_}: missing practice hints")
             dialogue = {turn["french"] for turn in lesson["turns"]}
             tips = lesson.get("grammarTips", [])
-            if not tips or any(example not in dialogue for tip in tips for example in tip["examplesFr"]):
+            if not tips or any(
+                not any(example in turn for turn in dialogue)
+                for tip in tips for example in tip["examplesFr"]
+            ):
                 raise ValueError(f"{id_}: grammar tip must quote the lesson dialogue")
             key = lesson["cover"]
             if f'"{key}" -> Res.drawable.lesson_{key}' not in cover_map:

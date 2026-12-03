@@ -1,0 +1,68 @@
+package com.ziaee.zabankhan.learning
+
+import com.ziaee.zabankhan.exams.ExamQuestionSet
+import com.ziaee.zabankhan.exams.ExamQuestionItem
+import kotlinx.serialization.Serializable
+
+@Serializable
+internal data class PictureWritingEntry(
+    val image: String,
+    val titleFr: String,
+    val task: LearningProductionTask,
+) {
+    init { require(image.isNotBlank() && titleFr.isNotBlank()) }
+}
+
+internal fun writingWordCount(text: String): Int = text.splitToSequence(Regex("\\s+"))
+    .count { word -> word.any(Char::isLetterOrDigit) }
+
+internal fun ExamQuestionSet.writingTasks() = tasks
+    .filter { it.skill == "EE" && it.task in 1..3 }
+    .sortedBy { it.task }
+
+internal fun tcfWritingWordRange(task: Int): IntRange = when (task) {
+    1 -> 60..120
+    2 -> 120..150
+    3 -> 120..180
+    else -> error("Unknown TCF writing task: $task")
+}
+
+
+@Serializable
+internal data class WritingPath(
+    val id: String,
+    val titleFr: String,
+    val image: String,
+    val steps: List<LearningProductionTask>,
+) {
+    init { require(id.isNotBlank() && titleFr.isNotBlank() && image.isNotBlank() && steps.size == 3) }
+}
+
+@Serializable
+internal data class TcfWritingModel(val checklist: List<String>, val answer: String) {
+    init { require(checklist.isNotEmpty() && checklist.all(String::isNotBlank) && answer.isNotBlank()) }
+}
+
+private fun String.writingSearchKey(): String = lowercase().map {
+    when (it) {
+        'à', 'â', 'ä' -> 'a'
+        'é', 'è', 'ê', 'ë' -> 'e'
+        'î', 'ï' -> 'i'
+        'ô', 'ö' -> 'o'
+        'ù', 'û', 'ü' -> 'u'
+        'ç' -> 'c'
+        'ي', 'ى' -> 'ی'
+        'ك' -> 'ک'
+        '‌' -> ' '
+        else -> it
+    }
+}.joinToString("")
+
+internal fun List<ExamQuestionItem>.searchWritingTopics(query: String): List<ExamQuestionItem> {
+    val terms = query.writingSearchKey().split(Regex("""\s+""")).filter(String::isNotEmpty)
+    if (terms.isEmpty()) return this
+    return filter { item ->
+        val text = item.texts.joinToString(" ") { "${it.fr} ${it.fa}" }.writingSearchKey()
+        terms.all { it in text }
+    }
+}

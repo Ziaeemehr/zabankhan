@@ -12,38 +12,38 @@
         {
           "id": "t1",
           "speaker": "Paul",
-          "french": "L’atelier est ouvert aux débutants, mais il faut réserver un créneau avant de venir.",
-          "persian": "کارگاه برای مبتدی‌ها باز است، اما لازم است قبل از مراجعه یک نوبت رزرو کنید."
+          "french": "L’atelier est ouvert aux débutants, mais il faut réserver un créneau avant de venir. Les créneaux durent une heure. Choisis-en un où tu peux rester jusqu’au bout, même si la réparation paraît simple.",
+          "persian": "کارگاه برای مبتدی‌ها باز است، اما لازم است قبل از مراجعه یک نوبت رزرو کنید. نوبت‌ها یک ساعت‌اند. زمانی را بگیر که بتوانی تا آخر بمانی، حتی اگر تعمیر ساده به نظر برسد."
         },
         {
           "id": "t2",
           "speaker": "Lina",
-          "french": "Est-ce qu’on doit apporter des outils ?",
-          "persian": "باید ابزار بیاوریم؟"
+          "french": "Est-ce qu’on doit apporter des outils ? Ma voisine a entendu un bruit près de la roue. Elle ne sait pas du tout quel outil utiliser.",
+          "persian": "باید ابزار بیاوریم؟ همسایه‌ام کنار چرخ صدایی شنیده است. اصلاً نمی‌داند از چه ابزاری استفاده کند."
         },
         {
           "id": "t3",
           "speaker": "Paul",
-          "french": "Non, les outils sont sur place. Il faut apporter son vélo et une pièce de rechange si on sait déjà ce qui manque.",
-          "persian": "نه، ابزار در محل هست. باید دوچرخه و در صورت اطلاع از قطعهٔ موردنیاز، قطعهٔ یدکی بیاورید."
+          "french": "Non, les outils sont sur place. Il faut apporter son vélo et une pièce de rechange si on sait déjà ce qui manque. Dans son cas, il vaut mieux attendre le diagnostic avant d’acheter quoi que ce soit.",
+          "persian": "نه، ابزار در محل هست. باید دوچرخه و در صورت اطلاع از قطعهٔ موردنیاز، قطعهٔ یدکی بیاورید. در مورد او بهتر است پیش از خریدن هر چیزی منتظر تشخیص مشکل بماند."
         },
         {
           "id": "t4",
           "speaker": "Lina",
-          "french": "Quelqu’un peut aider si on ne connaît pas la panne ?",
-          "persian": "اگر ندانیم عیب از چیست، کسی کمک می‌کند؟"
+          "french": "Quelqu’un peut aider si on ne connaît pas la panne ? Elle pourrait décrire le bruit au moment de réserver. Comme ça, l’équipe saura pourquoi elle vient.",
+          "persian": "اگر ندانیم عیب از چیست، کسی کمک می‌کند؟ موقع رزرو می‌تواند صدا را توصیف کند. این‌طوری گروه می‌داند برای چه می‌آید."
         },
         {
           "id": "t5",
           "speaker": "Paul",
-          "french": "Oui, un bénévole commence par regarder le vélo avec toi.",
-          "persian": "بله، یک داوطلب اول با خودت دوچرخه را بررسی می‌کند."
+          "french": "Oui, un bénévole commence par regarder le vélo avec toi. Le but, c’est qu’elle puisse essayer elle-même pendant que quelqu’un lui montre les gestes, si nécessaire.",
+          "persian": "بله، یک داوطلب اول با خودت دوچرخه را بررسی می‌کند. هدف این است که خودش امتحان کند و اگر لازم شد کسی روش کار را نشانش بدهد."
         },
         {
           "id": "t6",
           "speaker": "Lina",
-          "french": "Je vais transmettre les informations à ma voisine avant qu’elle réserve.",
-          "persian": "پیش از رزرو به همسایه‌ام اطلاعات را منتقل می‌کنم."
+          "french": "Je vais transmettre les informations à ma voisine avant qu’elle réserve. Je lui dirai qu’elle peut venir sans pièce, puisqu’elle n’a pas encore identifié la cause du bruit.",
+          "persian": "پیش از رزرو به همسایه‌ام اطلاعات را منتقل می‌کنم. به او می‌گویم که می‌تواند بدون قطعه بیاید، چون هنوز علت صدا را پیدا نکرده است."
         }
       ],
       "vocabulary": [
@@ -141,18 +141,23 @@
         "goals": [
           "Je peux transmettre des consignes utiles à quelqu’un qui n’a pas lu l’annonce."
         ],
-        "readingText": "Atelier vélo — Débutants bienvenus sur réservation. Les outils sont fournis. Apportez votre vélo. Si vous connaissez déjà la pièce à changer, apportez une pièce de rechange.",
+        "readingText": "Salut, j’ai regardé les conditions de l’atelier vélo pour toi. Les débutants sont les bienvenus, à condition de réserver un créneau d’une heure avant de venir. Inscris-toi à un moment où tu pourras rester jusqu’à la fin. Tu peux expliquer dans le formulaire que tu entends un bruit près de la roue. Cela indiquera au bénévole ce que tu veux regarder en premier.\n\nApporte ton vélo. L’équipe prête les outils, donc tu n’as pas besoin d’en acheter. La fiche demande d’apporter une pièce de rechange si tu sais déjà laquelle il faut changer. Comme tu ne connais pas la cause du bruit, attends que quelqu’un examine le vélo avec toi avant d’acheter une pièce.\n\nSur place, le bénévole pourra te montrer les gestes et te laisser essayer. Si la réparation prend plus de temps que prévu, demande-lui quelles étapes tu peux faire ce jour-là. Tu pourras ensuite décider s’il faut revenir avec une pièce ou prendre un autre rendez-vous.",
         "listening": {
           "turnIds": [
-            "t1"
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
           ],
-          "promptFr": "L’atelier accepte-t-il les débutants ?",
+          "promptFr": "Que faut-il dire à la voisine avant qu’elle réserve ?",
           "options": {
-            "a": "Oui, sur réservation.",
-            "b": "Oui, sans réservation.",
-            "c": "Non, il est réservé aux mécaniciens."
+            "a": "Qu’elle doit trouver l’origine du bruit et acheter des outils avant de venir.",
+            "b": "Qu’elle peut venir avec son vélo sans acheter de pièce tant que la panne est inconnue.",
+            "c": "Qu’elle peut venir sans rendez-vous pour emprunter une roue de rechange."
           },
-          "correctOptionId": "a"
+          "correctOptionId": "b"
         },
         "production": {
           "promptFr": "Votre voisine n’a pas lu l’annonce. Résumez les étapes pour participer en distinguant ce qui est fourni et ce qu’elle apporte.",
@@ -204,38 +209,38 @@
         {
           "id": "t1",
           "speaker": "Lina",
-          "french": "Je voudrais reprendre mon pantalon à l’atelier couture, mais je débute.",
-          "persian": "می‌خواهم شلوارم را در کارگاه خیاطی اندازه کنم، ولی مبتدی‌ام."
+          "french": "Je voudrais reprendre mon pantalon à l’atelier couture, mais je débute. Il me va bien à la taille, mais les jambes sont trop longues. Je voudrais apprendre à les raccourcir.",
+          "persian": "می‌خواهم شلوارم را در کارگاه خیاطی اندازه کنم، ولی مبتدی‌ام. دورش اندازه است، ولی پاچه‌ها بلندند. می‌خواهم یاد بگیرم کوتاهشان کنم."
         },
         {
           "id": "t2",
           "speaker": "Paul",
-          "french": "Les débutants sont acceptés. Il suffit de s’inscrire avant mercredi.",
-          "persian": "مبتدی‌ها پذیرفته می‌شوند. کافی است تا قبل از چهارشنبه ثبت‌نام کنید."
+          "french": "Les débutants sont acceptés. Il suffit de s’inscrire avant mercredi. Dans le formulaire, indiquez ce que vous voulez faire. Cela nous aide à préparer le matériel avant votre arrivée.",
+          "persian": "مبتدی‌ها پذیرفته می‌شوند. کافی است تا قبل از چهارشنبه ثبت‌نام کنید. در فرم بگویید چه کاری می‌خواهید انجام دهید. این کمک می‌کند پیش از رسیدنتان وسایل را آماده کنیم."
         },
         {
           "id": "t3",
           "speaker": "Lina",
-          "french": "Est-ce que je dois apporter une machine ?",
-          "persian": "باید چرخ خیاطی بیاورم؟"
+          "french": "Est-ce que je dois apporter une machine ? Je n’ai jamais utilisé de machine à coudre. D’habitude, je fais les petites réparations à la main.",
+          "persian": "باید چرخ خیاطی بیاورم؟ تا حالا با چرخ خیاطی کار نکرده‌ام. معمولاً تعمیرهای کوچک را با دست انجام می‌دهم."
         },
         {
           "id": "t4",
           "speaker": "Paul",
-          "french": "Non, elle est fournie. Apportez le vêtement et, si possible, du fil de la bonne couleur.",
-          "persian": "نه، چرخ در محل هست. لباس و در صورت امکان نخ هم‌رنگ بیاورید."
+          "french": "Non, elle est fournie. Apportez le vêtement et, si possible, du fil de la bonne couleur. Une personne vous montrera comment régler la machine. Vous pourrez essayer d’abord sur un morceau de tissu.",
+          "persian": "نه، چرخ در محل هست. لباس و در صورت امکان نخ هم‌رنگ بیاورید. کسی به شما نشان می‌دهد چرخ را چطور تنظیم کنید. می‌توانید اول روی یک تکه پارچه امتحان کنید."
         },
         {
           "id": "t5",
           "speaker": "Lina",
-          "french": "Et si je ne trouve pas la bonne couleur ?",
-          "persian": "اگر رنگ مناسب پیدا نکنم چه؟"
+          "french": "Et si je ne trouve pas la bonne couleur ? Je préfère essayer avec quelqu’un avant de commencer sur le pantalon. C’est celui que je porte au travail.",
+          "persian": "اگر رنگ مناسب پیدا نکنم چه؟ ترجیح می‌دهم قبل از شروع روی شلوار، با کسی تمرین کنم. همان شلواری است که سر کار می‌پوشم."
         },
         {
           "id": "t6",
           "speaker": "Paul",
-          "french": "Vous pourrez demander conseil au début. Le plus important, c’est d’apporter le vêtement.",
-          "persian": "در ابتدای کار می‌توانید راهنمایی بگیرید. مهم‌ترین چیز آوردن لباس است."
+          "french": "Vous pourrez demander conseil au début. Le plus important, c’est d’apporter le vêtement. Si vous voulez vérifier la longueur sur place, apportez aussi les chaussures que vous portez avec ce pantalon.",
+          "persian": "در ابتدای کار می‌توانید راهنمایی بگیرید. مهم‌ترین چیز آوردن لباس است. اگر می‌خواهید اندازهٔ پاچه را همان‌جا بررسی کنید، کفشی را هم که با این شلوار می‌پوشید بیاورید."
         }
       ],
       "vocabulary": [
@@ -343,18 +348,23 @@
         "reviewOf": [
           "fr.b1.mediation.velo"
         ],
-        "readingText": "Atelier couture — débutants acceptés, inscription avant mercredi. Machines disponibles sur place. Apportez surtout le vêtement à réparer.",
+        "readingText": "Pour participer à l’atelier couture, inscrivez-vous avant mercredi, même si vous débutez. Dans le formulaire, indiquez ce que vous voulez apprendre : raccourcir un pantalon, changer une fermeture ou faire une autre petite réparation. L’équipe prépare le matériel en fonction de vos réponses. Apportez le vêtement concerné. Si vous souhaitez en vérifier la longueur, pensez aussi aux chaussures avec lesquelles vous le portez.\n\nDes machines sont disponibles sur place. Au début, une personne peut vous montrer comment en régler une et vous laisser faire quelques essais sur un morceau de tissu. Si vous avez du fil de la bonne couleur, apportez-le. Si vous êtes encore en train de choisir, demandez conseil au début de la séance plutôt que d’acheter une bobine au hasard.\n\nLe but est que vous puissiez terminer une étape simple et comprendre comment la refaire. Si la réparation est trop longue pour une séance, l’équipe vous expliquera par quelle partie commencer.",
         "listening": {
           "turnIds": [
-            "t4"
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
           ],
-          "promptFr": "Quel matériel est fourni ?",
+          "promptFr": "Que peut préparer la personne qui débute et ne connaît pas la bonne couleur du fil ?",
           "options": {
-            "a": "La machine.",
-            "b": "Le vêtement.",
-            "c": "Le fil assorti."
+            "a": "Une machine à emporter et une bobine choisie avant mercredi.",
+            "b": "Un morceau de tissu à montrer en laissant le pantalon à la maison.",
+            "c": "Son inscription et son pantalon, puis demander conseil pour le fil sur place."
           },
-          "correctOptionId": "a"
+          "correctOptionId": "c"
         },
         "production": {
           "promptFr": "Un ami débutant veut participer à un atelier cuisine. Inscription avant vendredi. Ustensiles fournis. Apporter un tablier. Résumez les trois informations utiles.",

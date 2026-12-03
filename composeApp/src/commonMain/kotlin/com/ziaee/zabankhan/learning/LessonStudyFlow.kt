@@ -50,6 +50,7 @@ import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.EditorialCard
 import com.ziaee.zabankhan.ui.EditorialTopAppBar
 import com.ziaee.zabankhan.ui.MetadataBadge
+import com.ziaee.zabankhan.ui.contentStyle
 import com.ziaee.zabankhan.ui.reader.formatReaderNumber
 import com.ziaee.zabankhan.ui.reader.lessonHeadingGap
 import com.ziaee.zabankhan.ui.reader.lessonHeadingStyle
@@ -72,10 +73,13 @@ internal fun LessonEndPanel(
     openGrammarNote: ((String) -> Unit)?,
     openVideo: (String) -> Unit = {},
     skills: (() -> Unit)? = null,
+    writing: (() -> Unit)? = null,
+    meaningLocale: String = "fa",
 ) {
     val total = lesson.vocabulary.size
     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HorizontalDivider(Modifier.padding(bottom = 8.dp))
+        LessonProductionCard(lesson.study, meaningLocale, writing)
         Button(practice, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_practice_questions)) }
         if (lesson.study != null && skills != null) {
             OutlinedButton(skills, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_lesson_skills)) }
@@ -93,6 +97,58 @@ internal fun LessonEndPanel(
             if (noteIds.isNotEmpty()) RelatedGrammarCard(lesson.targetLanguage, noteIds, openGrammarNote)
         }
         KeepLearningCard(lesson, openVideo)
+    }
+}
+
+@Composable
+private fun LessonProductionCard(study: LearningStudy?, meaningLocale: String, writing: (() -> Unit)?) {
+    val colors = MaterialTheme.colorScheme
+    EditorialCard {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (study != null && writing != null) {
+                val task = study.production
+                Text(
+                    stringResource(Res.string.learn_lesson_writing),
+                    Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    task.promptFr,
+                    Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.bodyMedium.merge(contentStyle(task.promptFr)),
+                )
+                if (meaningLocale.substringBefore('-') == "fa") {
+                    val support = "\u200F" + isolateLtrRuns(task.promptFa)
+                    Text(
+                        support,
+                        Modifier.fillMaxWidth(),
+                        color = colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall.merge(contentStyle(support)),
+                    )
+                }
+                OutlinedButton(writing, Modifier.fillMaxWidth()) {
+                    Text(stringResource(Res.string.learn_open_lesson_writing))
+                }
+                HorizontalDivider(color = colors.outlineVariant)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    stringResource(Res.string.learn_retell_title),
+                    Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(if (study?.readingText == null) Res.string.learn_retell_dialogue else Res.string.learn_retell_reading),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                listOf(Res.string.learn_retell_main_idea, Res.string.learn_retell_detail, Res.string.learn_retell_rephrase).forEach { step ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("•", Modifier.clearAndSetSemantics {}, color = colors.primary)
+                        Text(stringResource(step), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -383,7 +439,15 @@ internal fun DialogueAssessmentRoute(
 }
 
 @Composable
-internal fun DialogueSkillsRoute(language: String, level: String, id: String, vm: com.ziaee.zabankhan.app.AppViewModel, speechRate: Float, back: () -> Unit) {
+internal fun DialogueSkillsRoute(
+    language: String,
+    level: String,
+    id: String,
+    vm: com.ziaee.zabankhan.app.AppViewModel,
+    speechRate: Float,
+    back: () -> Unit,
+    writingOnly: Boolean = false,
+) {
     val result by produceState<Result<DialoguePreviewBundle>?>(null, language, level) {
         value = try { Result.success(loadDialogueBundle(language, level)) }
         catch (cancelled: CancellationException) { throw cancelled }
@@ -400,6 +464,7 @@ internal fun DialogueSkillsRoute(language: String, level: String, id: String, vm
             vm,
             speechRate,
             back,
+            writingOnly = writingOnly,
         )
     }
 }

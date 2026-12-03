@@ -42,8 +42,8 @@
         {
           "id": "t6",
           "speaker": "Lina",
-          "french": "Je serai devant l’immeuble un peu avant la visite.",
-          "persian": "کمی قبل از بازدید جلوی ساختمان خواهم بود."
+          "french": "Je serai devant l’immeuble un peu avant la visite. Je vais vous envoyer un SMS ce soir pour confirmer.",
+          "persian": "کمی قبل از بازدید جلوی ساختمان خواهم بود. امشب برای تأیید به شما پیامک می‌زنم."
         }
       ],
       "vocabulary": [
@@ -141,7 +141,7 @@
         "goals": [
           "Je peux confirmer l’heure et le lieu d’un nouveau rendez-vous."
         ],
-        "readingText": "SMS de Paul\nVisite du logement — jeudi, 16 h 30\nRendez-vous devant l’immeuble, 12 rue des Tilleuls.\nMerci de confirmer par SMS avant mercredi soir.",
+        "readingText": "Bonjour, la visite du logement prévue jeudi à quinze heures est déplacée à seize heures trente. Le lieu du rendez-vous ne change pas : je vous attends devant l’immeuble, au douze, rue des Tilleuls. Merci de confirmer par SMS avant mercredi soir. Si vous ne pouvez pas venir à cette heure, dites-moi quand vous êtes libre. Je vous appellerai pour fixer un autre rendez-vous. Paul, de l’agence.",
         "listening": {
           "turnIds": [
             "t2"
@@ -222,14 +222,14 @@
         {
           "id": "t5",
           "speaker": "Lina",
-          "french": "Qu’est-ce qu’il faut apporter ?",
-          "persian": "چه چیزی باید بیاورم؟"
+          "french": "Qu’est-ce qu’il faut apporter ? Jeudi, je termine le travail à cinq heures, alors je peux venir.",
+          "persian": "چه چیزی باید بیاورم؟ پنجشنبه ساعت پنج کارم تمام می‌شود، پس می‌توانم بیایم."
         },
         {
           "id": "t6",
           "speaker": "Paul",
-          "french": "Apportez simplement un carnet. L’atelier est gratuit.",
-          "persian": "فقط یک دفترچه بیاورید. کارگاه رایگان است."
+          "french": "Apportez simplement un carnet. L’atelier est gratuit. Vous pouvez donner votre nom à l’accueil. Je vais vous garder une place pour jeudi.",
+          "persian": "فقط یک دفترچه بیاورید. کارگاه رایگان است. می‌توانید نامتان را به پذیرش بدهید. برای پنجشنبه جایی برایتان نگه می‌دارم."
         }
       ],
       "vocabulary": [
@@ -327,7 +327,7 @@
         "goals": [
           "Je peux lire les horaires d’un atelier et demander une place."
         ],
-        "readingText": "Atelier de conversation — inscription nécessaire\nMardi 17 h–18 h : complet\nJeudi 18 h–19 h : deux places\nTarif : gratuit. Matériel : un carnet.",
+        "readingText": "Vous voulez pratiquer le français en petit groupe ? Inscrivez-vous à notre atelier de conversation. Le groupe du mardi est complet. Il reste deux places le jeudi, de dix-huit heures à dix-neuf heures. L’atelier est gratuit. Apportez seulement un carnet. Pour réserver votre place, donnez votre nom à l’accueil. Si vous ne pouvez plus venir, prévenez-nous pour que nous puissions inviter quelqu’un d’autre.",
         "listening": {
           "turnIds": [
             "t4"
@@ -417,8 +417,8 @@
         {
           "id": "t6",
           "speaker": "Paul",
-          "french": "Vous pouvez simplement montrer le courriel sur votre téléphone.",
-          "persian": "کافی است ایمیل را روی گوشی‌تان نشان بدهید."
+          "french": "Vous pouvez simplement montrer le courriel sur votre téléphone. Il y a un comptoir pour les commandes, juste à côté de l’accueil.",
+          "persian": "کافی است ایمیل را روی گوشی‌تان نشان بدهید. کنار پذیرش، پیشخوانی برای سفارش‌ها هست."
         }
       ],
       "vocabulary": [
@@ -516,7 +516,7 @@
         "goals": [
           "Je peux expliquer un empêchement et proposer un autre jour."
         ],
-        "readingText": "Courriel — Votre commande vous attend\nRetrait jusqu’à vendredi inclus.\nFermeture exceptionnelle jeudi : 19 h.\nPrésentez ce courriel au comptoir.",
+        "readingText": "Bonjour, votre commande est prête. Vous pouvez la retirer au comptoir jusqu’à vendredi inclus. Jeudi, le magasin reste ouvert jusqu’à dix-neuf heures, une heure de plus que d’habitude. Au comptoir, présentez ce courriel. Vous pouvez le montrer sur votre téléphone sans l’imprimer. Si vous ne trouvez pas le comptoir, demandez à l’accueil où sont les commandes. Merci et à bientôt.",
         "listening": {
           "turnIds": [
             "t4"
@@ -600,8 +600,8 @@
         {
           "id": "t5",
           "speaker": "Lina",
-          "french": "D’accord, je passerai vendredi après le travail.",
-          "persian": "باشه، جمعه بعد از کار می‌آیم."
+          "french": "D’accord, je passerai vendredi après le travail. Je finis à dix-sept heures et je viendrai directement ici.",
+          "persian": "باشه، جمعه بعد از کار می‌آیم. ساعت هفده کارم تمام می‌شود و مستقیم به اینجا می‌آیم."
         },
         {
           "id": "t6",
@@ -705,7 +705,7 @@
         "goals": [
           "Je peux lire un avis et demander de prolonger une réservation."
         ],
-        "readingText": "Avis de réservation\nVotre livre est disponible jusqu’à jeudi inclus.\nRetrait à l’accueil avec votre carte de bibliothèque.\nFermeture exceptionnelle samedi.",
+        "readingText": "Votre livre est arrivé à la bibliothèque. Vous pouvez venir le chercher à l’accueil jusqu’à jeudi inclus. Pensez à prendre votre carte de bibliothèque. Si vous ne pouvez pas passer avant jeudi soir, appelez-nous. Nous pouvons parfois garder un livre un jour de plus. Attention : la bibliothèque est fermée ce samedi. Pour connaître les horaires de vendredi, regardez la page d’accueil de notre site.",
         "listening": {
           "turnIds": [
             "t4"
@@ -795,8 +795,8 @@
         {
           "id": "t6",
           "speaker": "Paul",
-          "french": "À partir de vendredi. Vous recevrez un code par SMS.",
-          "persian": "از جمعه به بعد. کدی با پیامک دریافت می‌کنید."
+          "french": "À partir de vendredi. Vous recevrez un code par SMS. Gardez le message pour le montrer quand vous viendrez chercher le colis.",
+          "persian": "از جمعه به بعد. کدی با پیامک دریافت می‌کنید. پیام را نگه دارید تا هنگام تحویل گرفتن بسته آن را نشان بدهید."
         }
       ],
       "vocabulary": [
@@ -894,7 +894,7 @@
         "goals": [
           "Je peux comprendre un changement de livraison et choisir une solution."
         ],
-        "readingText": "Avis de livraison\nÀ domicile demain entre 9 h et 12 h.\nEn cas d’absence : demandez la livraison en point relais.\nAttendez le SMS avant de vous déplacer.",
+        "readingText": "Votre colis doit arriver demain entre neuf heures et midi. Si vous n’êtes pas chez vous, vous pouvez demander une livraison au point relais de la rue Victor-Hugo. Attendez de recevoir le code par SMS avant de vous déplacer. Le message vous dira aussi à partir de quel jour vous pourrez récupérer le colis. Gardez ce code sur votre téléphone pour le montrer au comptoir.",
         "listening": {
           "turnIds": [
             "t2"
@@ -1083,7 +1083,7 @@
         "goals": [
           "Je peux vérifier les conditions d’un échange et choisir une autre séance."
         ],
-        "readingText": "Échange de billets\nÉchange sans frais au moins une heure avant la séance.\nLa nouvelle séance doit avoir des places disponibles.",
+        "readingText": "Vous pouvez échanger votre billet gratuitement au moins une heure avant le début de votre séance. Allez au guichet avec votre billet et demandez les horaires du même film. Si la séance qui vous intéresse est complète, choisissez une autre heure. Après l’échange, vérifiez l’heure et le numéro de salle sur votre nouveau billet. L’ancien billet ne permet plus d’entrer dans la salle.",
         "listening": {
           "turnIds": [
             "t2"
@@ -1155,8 +1155,8 @@
         {
           "id": "t3",
           "speaker": "Lina",
-          "french": "Près du vestiaire numéro quatre. Il est noir avec une poignée en bois.",
-          "persian": "نزدیک رختکن شمارهٔ چهار. مشکی است و دستهٔ چوبی دارد."
+          "french": "Près du vestiaire numéro quatre. Il est noir avec une poignée en bois. J’y suis retournée ce matin, mais le vestiaire était fermé.",
+          "persian": "نزدیک رختکن شمارهٔ چهار. مشکی است و دستهٔ چوبی دارد. امروز صبح دوباره به آنجا رفتم، ولی رختکن بسته بود."
         },
         {
           "id": "t4",
@@ -1173,8 +1173,8 @@
         {
           "id": "t6",
           "speaker": "Paul",
-          "french": "Oui, à partir de neuf heures. Demandez les objets trouvés.",
-          "persian": "بله، از ساعت نه به بعد. سراغ بخش اشیای پیداشده را بگیرید."
+          "french": "Oui, à partir de neuf heures. Demandez les objets trouvés. Donnez votre nom et décrivez la poignée quand vous arrivez à l’accueil.",
+          "persian": "بله، از ساعت نه به بعد. سراغ بخش اشیای پیداشده را بگیرید. وقتی به پذیرش رسیدید، نامتان را بگویید و دستهٔ چتر را توصیف کنید."
         }
       ],
       "vocabulary": [
@@ -1272,7 +1272,7 @@
         "goals": [
           "Je peux décrire un objet perdu et demander comment le récupérer."
         ],
-        "readingText": "Objets trouvés — Piscine municipale\nAdressez-vous à l’accueil à partir de 9 h.\nPrécisez le lieu, la date et la description de l’objet.",
+        "readingText": "Vous avez oublié un objet à la piscine ? Demandez les objets trouvés à l’accueil, à partir de neuf heures. Dites quel jour vous êtes venu et où vous pensez avoir laissé votre objet. Décrivez sa couleur ou un détail qui permet de le reconnaître. Par exemple, pour un parapluie, indiquez la couleur du tissu et le type de poignée. Si vous téléphonez, laissez aussi votre nom.",
         "listening": {
           "turnIds": [
             "t5",

@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 @Serializable
@@ -46,6 +47,25 @@ internal class LearningPracticePrefs(private val store: DataStore<Preferences>) 
     suspend fun setCompleted(lessonId: String, completed: Boolean) = update(lessonId) { it.copy(completed = completed) }
 
     suspend fun updateDraft(lessonId: String, draft: String) = update(lessonId) { it.copy(draft = draft) }
+
+    private val recentWritingDrafts = stringPreferencesKey("writing:recent-drafts")
+
+    private fun recentDraftIds(value: String?): List<String> =
+        runCatching { Json.decodeFromString<List<String>>(value.orEmpty()) }.getOrDefault(emptyList())
+
+    fun observeLastWritingDraft(): Flow<String?> =
+        store.data.map { recentDraftIds(it[recentWritingDrafts]).firstOrNull() }.distinctUntilChanged()
+
+    suspend fun updateWritingDraft(id: String, draft: String) {
+        require(id.isNotBlank())
+        val key = stringPreferencesKey("$PRACTICE_PREFIX$id")
+        store.edit { prefs ->
+            prefs[key] = Json.encodeToString(LearningPracticeState.serializer(), decode(prefs[key]).copy(draft = draft))
+            val recent = recentDraftIds(prefs[recentWritingDrafts]).filterNot { it == id }
+            val updated = if (draft.isBlank()) recent else listOf(id) + recent
+            prefs[recentWritingDrafts] = Json.encodeToString(updated.take(30))
+        }
+    }
 
     suspend fun updateCheckedItems(lessonId: String, checkedItems: Set<Int>) =
         update(lessonId) { it.copy(checkedItems = checkedItems) }

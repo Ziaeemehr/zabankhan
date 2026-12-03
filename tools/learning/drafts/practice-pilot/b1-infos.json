@@ -12,38 +12,38 @@
         {
           "id": "t1",
           "speaker": "Lina",
-          "french": "Le journal dit que la ville va ouvrir une bibliothèque de quartier ?",
-          "persian": "روزنامه می‌گوید شهرداری در محله کتابخانه باز می‌کند؟"
+          "french": "Le journal dit que la ville va ouvrir une bibliothèque de quartier ? J’ai lu le titre dans le bus, mais je n’ai pas eu le temps d’aller jusqu’à la fin.",
+          "persian": "روزنامه می‌گوید شهرداری در محله کتابخانه باز می‌کند؟ عنوان را در اتوبوس خواندم، ولی فرصت نکردم تا آخر متن را بخوانم."
         },
         {
           "id": "t2",
           "speaker": "Paul",
-          "french": "Il dit que la mairie étudie le projet. L’ouverture n’a pas encore été décidée.",
-          "persian": "می‌گوید شهرداری طرح را بررسی می‌کند. هنوز دربارهٔ افتتاح تصمیم نگرفته‌اند."
+          "french": "Il dit que la mairie étudie le projet. L’ouverture n’a pas encore été décidée. Il reste notamment à vérifier si la salle est assez grande pour accueillir les lecteurs et les activités.",
+          "persian": "می‌گوید شهرداری طرح را بررسی می‌کند. هنوز دربارهٔ افتتاح تصمیم نگرفته‌اند. از جمله هنوز باید بررسی کنند اتاق برای پذیرش خوانندگان و برگزاری برنامه‌ها به‌اندازهٔ کافی بزرگ هست یا نه."
         },
         {
           "id": "t3",
           "speaker": "Lina",
-          "french": "Quels éléments sont déjà certains ?",
-          "persian": "چه چیزهایی از قبل قطعی است؟"
+          "french": "Quels éléments sont déjà certains ? Pour le bulletin de l’association, je voudrais donner aux voisins deux informations qu’ils pourront vérifier eux-mêmes.",
+          "persian": "چه چیزهایی از قبل قطعی است؟ برای خبرنامهٔ انجمن می‌خواهم دو نکته به همسایه‌ها بدهم که خودشان بتوانند درستی‌شان را بررسی کنند."
         },
         {
           "id": "t4",
           "speaker": "Paul",
-          "french": "La salle a été visitée par les élus, et une réunion publique aura lieu jeudi.",
-          "persian": "اعضای منتخب شورا از سالن بازدید کرده‌اند و پنجشنبه جلسه‌ای عمومی برگزار می‌شود."
+          "french": "La salle a été visitée par les élus, et une réunion publique aura lieu jeudi. À la réunion, les habitants pourront poser leurs questions. L’article indique qu’elle se tiendra à la mairie.",
+          "persian": "اعضای منتخب شورا از سالن بازدید کرده‌اند و پنجشنبه جلسه‌ای عمومی برگزار می‌شود. در جلسه ساکنان می‌توانند سؤال‌هایشان را بپرسند. مقاله می‌گوید جلسه در شهرداری برگزار می‌شود."
         },
         {
           "id": "t5",
           "speaker": "Lina",
-          "french": "Le journaliste trouve que ce serait utile pour les étudiants.",
-          "persian": "روزنامه‌نگار فکر می‌کند برای دانشجویان مفید خواهد بود."
+          "french": "Le journaliste trouve que ce serait utile pour les étudiants. Son argument, c’est qu’ils auraient un endroit calme pour travailler après la fermeture de leur établissement.",
+          "persian": "روزنامه‌نگار فکر می‌کند برای دانشجویان مفید خواهد بود. استدلالش این است که بعد از بسته شدن مرکز آموزشی‌شان جای آرامی برای مطالعه خواهند داشت."
         },
         {
           "id": "t6",
           "speaker": "Paul",
-          "french": "Oui, c’est son avis. Il ne faut pas le présenter comme une décision de la mairie.",
-          "persian": "بله، این نظر اوست. نباید آن را تصمیم شهرداری معرفی کرد."
+          "french": "Oui, c’est son avis. Il ne faut pas le présenter comme une décision de la mairie. Si tu reprends cette idée, écris selon le journaliste. Garde une phrase séparée pour les faits déjà établis.",
+          "persian": "بله، این نظر اوست. نباید آن را تصمیم شهرداری معرفی کرد. اگر این نظر را نقل می‌کنی، بنویس به‌گفتهٔ خبرنگار. برای واقعیت‌های قطعی جملهٔ جداگانه‌ای بنویس."
         }
       ],
       "vocabulary": [
@@ -141,18 +141,23 @@
         "goals": [
           "Je peux distinguer un fait, un projet et une opinion dans un texte simple."
         ],
-        "readingText": "Le conseil municipal étudie l’ouverture d’une bibliothèque. Des élus ont visité la salle mardi. Une réunion publique est prévue jeudi. Selon l’auteur de l’article, une bibliothèque serait utile aux étudiants.",
+        "readingText": "Le conseil municipal étudie l’ouverture d’une bibliothèque dans le quartier. Mardi, des élus ont visité la salle qui pourrait l’accueillir. Ils doivent encore vérifier si elle est assez grande pour les livres et pour les activités proposées. À ce stade, aucune date d’ouverture n’a été fixée et le conseil n’a pas encore décidé de lancer le projet.\n\nLa mairie tiendra une réunion publique jeudi. Les habitants pourront poser leurs questions et expliquer quels services ils aimeraient trouver sur place. L’association de quartier prévoit d’y envoyer deux personnes. Elles voudraient notamment savoir si la salle serait ouverte le soir et accessible à pied depuis l’arrêt du bus.\n\nÀ mon avis, une bibliothèque serait utile aux étudiants qui cherchent un endroit calme pour travailler après la fermeture de leur établissement. D’autres habitants pourraient avoir des besoins différents. La réunion permettra de recueillir leurs avis. Ensuite, il faudra attendre une décision de la mairie avant d’annoncer un changement dans le quartier.",
         "listening": {
           "turnIds": [
-            "t2"
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
           ],
-          "promptFr": "Quelle est la situation actuelle du projet ?",
+          "promptFr": "Quel résumé distingue correctement les faits de l’avis du journaliste ?",
           "options": {
-            "b": "Il est adopté définitivement.",
-            "c": "Il est abandonné.",
-            "a": "Il est à l’étude."
+            "a": "La bibliothèque ouvrira jeudi parce que le conseil l’a jugée utile.",
+            "b": "Le projet est à l’étude et la réunion est prévue ; l’utilité pour les étudiants est l’avis du journaliste.",
+            "c": "Les étudiants ont demandé l’ouverture avant la visite des élus."
           },
-          "correctOptionId": "a"
+          "correctOptionId": "b"
         },
         "production": {
           "promptFr": "Résumez l’article à un ami : donnez un fait, indiquez ce qui reste incertain et attribuez l’opinion à son auteur.",
@@ -201,38 +206,38 @@
         {
           "id": "t1",
           "speaker": "Lina",
-          "french": "Le journal dit que le marché pourrait déménager sur la place de la mairie.",
-          "persian": "روزنامه می‌گوید ممکن است بازار به میدان شهرداری منتقل شود."
+          "french": "Le journal dit que le marché pourrait déménager sur la place de la mairie. D’après l’article, les camions occupent beaucoup de place dans la rue actuelle dès le début de la matinée.",
+          "persian": "روزنامه می‌گوید ممکن است بازار به میدان شهرداری منتقل شود. به‌گفتهٔ مقاله، کامیون‌ها از اول صبح جای زیادی در خیابان فعلی می‌گیرند."
         },
         {
           "id": "t2",
           "speaker": "Paul",
-          "french": "Sur le site de la ville, je lis qu’un essai est prévu samedi, mais aucune décision définitive n’est annoncée.",
-          "persian": "در سایت شهر می‌خوانم که شنبه آزمایشی در کار است، اما تصمیم قطعی اعلام نشده."
+          "french": "Sur le site de la ville, je lis qu’un essai est prévu samedi, mais aucune décision définitive n’est annoncée. La page municipale invite les gens à donner leur avis après avoir fait leurs courses ce jour-là.",
+          "persian": "در سایت شهر می‌خوانم که شنبه آزمایشی در کار است، اما تصمیم قطعی اعلام نشده. صفحهٔ شهرداری از مردم می‌خواهد بعد از خریدشان در همان روز نظر بدهند."
         },
         {
           "id": "t3",
           "speaker": "Lina",
-          "french": "Les deux sources parlent donc du projet, mais seul le site précise la date de l’essai.",
-          "persian": "پس هر دو منبع دربارهٔ طرح می‌گویند، اما فقط سایت تاریخ آزمایش را مشخص می‌کند."
+          "french": "Les deux sources parlent donc du projet, mais seul le site précise la date de l’essai. Pour que les voisins sachent où aller samedi, je vais leur donner le lien vers la page officielle.",
+          "persian": "پس هر دو منبع دربارهٔ طرح می‌گویند، اما فقط سایت تاریخ آزمایش را مشخص می‌کند. برای اینکه همسایه‌ها بدانند شنبه کجا بروند، پیوند صفحهٔ رسمی را به آن‌ها می‌دهم."
         },
         {
           "id": "t4",
           "speaker": "Paul",
-          "french": "Oui. Le journal cite aussi une commerçante qui craint de perdre des clients.",
-          "persian": "بله. روزنامه از یک فروشنده هم نقل می‌کند که نگران ازدست‌دادن مشتریان است."
+          "french": "Oui. Le journal cite aussi une commerçante qui craint de perdre des clients. Elle explique que ses habitués viennent à pied et qu’ils ne connaissent pas toujours le chemin jusqu’à la place.",
+          "persian": "بله. روزنامه از یک فروشنده هم نقل می‌کند که نگران ازدست‌دادن مشتریان است. توضیح می‌دهد که مشتریان همیشگی‌اش پیاده می‌آیند و بعضی‌هایشان راه میدان را بلد نیستند."
         },
         {
           "id": "t5",
           "speaker": "Lina",
-          "french": "C’est un témoignage, pas un résultat confirmé.",
-          "persian": "این گفتهٔ یک نفر است، نه نتیجه‌ای تأییدشده."
+          "french": "C’est un témoignage, pas un résultat confirmé. Après le test, on pourra lui demander si elle a remarqué un changement et ce que ses clients lui ont dit.",
+          "persian": "این گفتهٔ یک نفر است، نه نتیجه‌ای تأییدشده. بعد از امتحان می‌شود از او پرسید آیا تغییری دیده و مشتریانش به او چه گفته‌اند."
         },
         {
           "id": "t6",
           "speaker": "Paul",
-          "french": "Je vais résumer l’essentiel et préciser d’où vient chaque information.",
-          "persian": "اصل مطلب را خلاصه می‌کنم و می‌گویم هر خبر از کجا آمده است."
+          "french": "Je vais résumer l’essentiel et préciser d’où vient chaque information. Je noterai aussi la date où j’ai consulté le site. Les détails pourraient changer avant le week-end.",
+          "persian": "اصل مطلب را خلاصه می‌کنم و می‌گویم هر خبر از کجا آمده است. تاریخ مراجعه‌ام به سایت را هم می‌نویسم. شاید جزئیات تا پیش از آخر هفته عوض شوند."
         }
       ],
       "vocabulary": [
@@ -340,18 +345,23 @@
         "reviewOf": [
           "fr.b1.infos.article"
         ],
-        "readingText": "Source A, journal : le marché pourrait déménager et une commerçante s’inquiète. Source B, site municipal : essai samedi, déplacement définitif encore à l’étude.",
+        "readingText": "Dans le journal de ce matin, on apprend que le marché pourrait quitter sa rue actuelle et s’installer sur la place de la mairie. L’article indique que les camions occupent beaucoup d’espace le matin. Il donne aussi la parole à une commerçante. Elle craint que certains clients qui viennent à pied ne trouvent pas le nouvel emplacement. C’est une inquiétude qu’elle exprime avant le déplacement.\n\nLe site officiel de la ville donne une précision utile pour les courses de ce week-end : un essai se tiendra samedi, sur la place. Après leurs achats, les habitants pourront donner leur avis. La page ne dit pas que le changement sera définitif.\n\nPour le bulletin du quartier, vous pouvez donc annoncer où se tiendra l’essai et joindre le lien municipal. Si vous mentionnez la crainte de la commerçante, attribuez-la à la personne interrogée par le journal. Vous pourrez comparer ses prévisions et son expérience après le samedi d’essai, quand elle aura vu comment les clients réagissent.",
         "listening": {
           "turnIds": [
-            "t3"
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
           ],
-          "promptFr": "Quelle source donne la date de l’essai ?",
+          "promptFr": "Que faut-il attribuer au site municipal et que faut-il attribuer à la commerçante ?",
           "options": {
-            "b": "Le journal.",
-            "c": "Aucune des deux.",
-            "a": "Le site de la ville."
+            "a": "La décision de déménager vient du site, le prix des places vient de la commerçante.",
+            "b": "La date du test vient de la commerçante, la baisse des ventes vient du site.",
+            "c": "Le site annonce l’essai de samedi et la commerçante exprime une crainte pour sa clientèle."
           },
-          "correctOptionId": "a"
+          "correctOptionId": "c"
         },
         "production": {
           "promptFr": "Un blog annonce qu’une rue sera piétonne. La mairie annonce un essai d’une journée, sans décision définitive. Rédigez un bref résumé qui distingue les deux sources.",
@@ -390,38 +400,38 @@
         {
           "id": "t1",
           "speaker": "Lina",
-          "french": "Le message du groupe affirme que la bibliothèque est fermée toute la semaine.",
-          "persian": "پیام گروه با قطعیت می‌گوید کتابخانه تمام هفته بسته است."
+          "french": "Le message du groupe affirme que la bibliothèque est fermée toute la semaine. Une voisine a failli annuler son rendez-vous avec le club de lecture. Elle avait déjà transféré la nouvelle.",
+          "persian": "پیام گروه با قطعیت می‌گوید کتابخانه تمام هفته بسته است. نزدیک بود همسایه‌ای قرارش با گروه کتاب‌خوانی را لغو کند. خبر را هم برای دیگران فرستاده بود."
         },
         {
           "id": "t2",
           "speaker": "Paul",
-          "french": "L’affiche dit seulement que l’entrée principale sera fermée mercredi matin.",
-          "persian": "روی تابلو فقط نوشته که ورودی اصلی چهارشنبه صبح بسته خواهد بود."
+          "french": "L’affiche dit seulement que l’entrée principale sera fermée mercredi matin. J’ai pris une photo en passant devant. On y voit aussi un petit plan avec le chemin à suivre.",
+          "persian": "روی تابلو فقط نوشته که ورودی اصلی چهارشنبه صبح بسته خواهد بود. وقتی از جلویش رد شدم عکس گرفتم. در عکس نقشهٔ کوچکی هم از مسیر پیداست."
         },
         {
           "id": "t3",
           "speaker": "Lina",
-          "french": "Est-ce qu’on peut entrer par la cour pendant les travaux ?",
-          "persian": "موقع کار می‌توان از حیاط وارد شد؟"
+          "french": "Est-ce qu’on peut entrer par la cour pendant les travaux ? Je voudrais vérifier avant de répondre, parce que certaines personnes ont déjà organisé leur déplacement pour ce matin-là.",
+          "persian": "موقع کار می‌توان از حیاط وارد شد؟ می‌خواهم قبل از پاسخ مطمئن شوم، چون بعضی‌ها برای رفتن در آن صبح برنامه ریخته‌اند."
         },
         {
           "id": "t4",
           "speaker": "Paul",
-          "french": "Oui, l’entrée par la cour est autorisée de neuf heures à midi.",
-          "persian": "بله، ورود از حیاط از ساعت نه تا ظهر مجاز است."
+          "french": "Oui, l’entrée par la cour est autorisée de neuf heures à midi. Pour trouver la cour, il faut longer le bâtiment et prendre le portail à gauche après les travaux.",
+          "persian": "بله، ورود از حیاط از ساعت نه تا ظهر مجاز است. برای پیدا کردن حیاط باید از کنار ساختمان بروید و بعد از محل تعمیرات از درِ سمت چپ وارد شوید."
         },
         {
           "id": "t5",
           "speaker": "Lina",
-          "french": "Alors je corrige le message en précisant le jour, l’heure et l’entrée.",
-          "persian": "پس پیام را با ذکر روز، ساعت و ورودی درست اصلاح می‌کنم."
+          "french": "Alors je corrige le message en précisant le jour, l’heure et l’entrée. Je vais joindre la photo de l’avis et demander aux personnes qui ont partagé l’information de transmettre la correction.",
+          "persian": "پس پیام را با ذکر روز، ساعت و ورودی درست اصلاح می‌کنم. عکس اطلاعیه را ضمیمه می‌کنم و از کسانی که خبر را پخش کرده‌اند می‌خواهم اصلاحیه را هم بفرستند."
         },
         {
           "id": "t6",
           "speaker": "Paul",
-          "french": "Bonne idée. Ajoute que les horaires habituels reprennent l’après-midi.",
-          "persian": "فکر خوبی است. اضافه کن که بعدازظهر ساعت‌های عادی دوباره برقرار می‌شود."
+          "french": "Bonne idée. Ajoute que les horaires habituels reprennent l’après-midi. Mets le mot correction au début du message. Les gens comprendront qu’il remplace celui qu’ils ont déjà lu.",
+          "persian": "فکر خوبی است. اضافه کن که بعدازظهر ساعت‌های عادی دوباره برقرار می‌شود. کلمهٔ اصلاحیه را اول پیام بگذار. این‌طوری می‌فهمند جای پیام قبلی را می‌گیرد."
         }
       ],
       "vocabulary": [
@@ -529,16 +539,21 @@
         "reviewOf": [
           "fr.b1.infos.sources"
         ],
-        "readingText": "Avis officiel — Mercredi matin : entrée principale fermée. Accès par la cour de 9 h à 12 h. Horaires habituels l’après-midi.",
+        "readingText": "Correction au sujet de la bibliothèque municipale. Un message diffusé hier dans le groupe annonçait une fermeture pour toute la semaine. Nous avons vérifié l’affiche à l’entrée : seuls les travaux de mercredi matin empêchent d’utiliser la porte principale. La bibliothèque restera ouverte et le club de lecture se retrouvera à l’heure prévue.\n\nMercredi, entre neuf heures et midi, prenez l’entrée qui donne sur la cour. En venant de l’arrêt de bus, longez le bâtiment, puis prenez le portail à gauche après la zone de travaux. Le plan joint à ce message montre ce trajet. L’après-midi, l’entrée principale sera à nouveau ouverte et la bibliothèque reprendra ses horaires habituels.\n\nSi vous avez transféré le premier message, merci d’envoyer cette correction aux mêmes personnes. Une lectrice avait déjà prévu de changer son rendez-vous à cause de cette erreur. En cas de doute, vérifiez l’affiche ou demandez confirmation à l’accueil avant de modifier vos projets.",
         "listening": {
           "turnIds": [
-            "t4"
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
           ],
-          "promptFr": "Par où peut-on entrer de 9 h à midi ?",
+          "promptFr": "Quelle correction le groupe doit-il transmettre aux personnes qui ont lu le premier message ?",
           "options": {
-            "b": "Par l’entrée principale.",
-            "a": "Par la cour.",
-            "c": "Par le parking."
+            "a": "Mercredi matin, on peut entrer par la cour, puis les horaires habituels reprennent l’après-midi.",
+            "b": "Toute la bibliothèque est fermée jusqu’à mercredi midi, puis la cour rouvre.",
+            "c": "L’entrée principale ferme toute la semaine et l’accès passe par la cour chaque jour."
           },
           "correctOptionId": "a"
         },

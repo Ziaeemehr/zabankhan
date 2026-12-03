@@ -1062,7 +1062,8 @@ private fun ChunkParagraph(
     // Each block takes the direction of its own text, not the surrounding UI's:
     // French stays left-to-right under a Persian UI, and Persian blocks in a
     // document lay out right-to-left (alignment and list bullet included).
-    val blockDirection = if (isRtlText(chunk.text)) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val rtl = if (chunk.lessonNote) com.ziaee.zabankhan.grammar.grammarIsRtlText(chunk.text) else isRtlText(chunk.text)
+    val blockDirection = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     val sliceEnd = textEndOffset ?: chunk.text.length
     val lastSlice = sliceEnd >= chunk.text.length
     @Composable
@@ -1209,6 +1210,12 @@ private fun ChunkParagraph(
                         ParagraphText(height = (29f * fontScale).sp)
                     }
                 }
+                chunk.lessonNote -> ParagraphText(style = TextStyle(
+                    fontSize = (19f * fontScale).sp,
+                    lineHeight = (31f * fontScale).sp,
+                    letterSpacing = BASE_LETTER_SPACING,
+                    textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr,
+                ))
                 chunk.block.type == BlockType.PARAGRAPH -> ParagraphText(justify = true)
                 chunk.block.type == BlockType.TABLE -> TableBlock(
                     chunk = chunk,
@@ -1684,7 +1691,7 @@ internal fun SentenceFlowText(
         // Android's inserted hyphen glyphs have no source-text offset. Keeping
         // hyphenation off makes selection offsets identical to document offsets.
         hyphens = Hyphens.None,
-        textDirection = TextDirection.Content
+        textDirection = style?.textDirection ?: TextDirection.Content
     )
     val textMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
     val density = androidx.compose.ui.platform.LocalDensity.current

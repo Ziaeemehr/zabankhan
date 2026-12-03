@@ -12,38 +12,38 @@
         {
           "id": "t1",
           "speaker": "Lina",
-          "french": "Avant le concert, j’espérais que ce serait une expérience inoubliable.",
-          "persian": "قبل از کنسرت امیدوار بودم تجربه‌ای فراموش‌نشدنی باشد."
+          "french": "Avant le concert, j’espérais que ce serait une expérience inoubliable. J’avais écouté son album tout l’hiver, alors j’avais réservé nos places dès leur mise en vente.",
+          "persian": "قبل از کنسرت امیدوار بودم تجربه‌ای فراموش‌نشدنی باشد. تمام زمستان به آلبومش گوش داده بودم، برای همین به‌محض شروع فروش جاهایمان را رزرو کرده بودم."
         },
         {
           "id": "t2",
           "speaker": "Paul",
-          "french": "Alors, qu’est-ce que tu en as pensé ?",
-          "persian": "خب، نظرت درباره‌اش چه بود؟"
+          "french": "Alors, qu’est-ce que tu en as pensé ? De ma place, je voyais surtout les gens qui se penchaient pour mieux entendre.",
+          "persian": "خب، نظرت درباره‌اش چه بود؟ از جایم بیشتر کسانی را می‌دیدم که خم می‌شدند تا بهتر بشنوند."
         },
         {
           "id": "t3",
           "speaker": "Lina",
-          "french": "Au début, j’ai été déçue : on entendait à peine la chanteuse.",
-          "persian": "اوایل ناامید شدم. صدای خواننده به‌سختی شنیده می‌شد."
+          "french": "Au début, j’ai été déçue : on entendait à peine la chanteuse. J’ai même pensé à sortir, surtout quand le public autour de nous s’est mis à parler.",
+          "persian": "اوایل ناامید شدم. صدای خواننده به‌سختی شنیده می‌شد. حتی فکر کردم بیرون بروم، به‌خصوص وقتی تماشاگرهای دوروبرمان شروع کردند به حرف زدن."
         },
         {
           "id": "t4",
           "speaker": "Paul",
-          "french": "Le problème a duré tout le concert ?",
-          "persian": "مشکل تمام کنسرت ادامه داشت؟"
+          "french": "Le problème a duré tout le concert ? J’ai vu passer quelqu’un de l’équipe avec un casque, mais je ne savais pas pourquoi.",
+          "persian": "مشکل تمام کنسرت ادامه داشت؟ دیدم یکی از اعضای گروه با هدفون رد شد، ولی نمی‌دانستم چرا."
         },
         {
           "id": "t5",
           "speaker": "Lina",
-          "french": "Non, le son s’est amélioré après la pause. La dernière chanson m’a vraiment émue.",
-          "persian": "نه، بعد از استراحت صدا بهتر شد. ترانهٔ آخر واقعاً مرا تحت تأثیر قرار داد."
+          "french": "Non, le son s’est amélioré après la pause. La dernière chanson m’a vraiment émue. On distinguait enfin les paroles, et tout le monde s’est tu dès les premières notes.",
+          "persian": "نه، بعد از استراحت صدا بهتر شد. ترانهٔ آخر واقعاً مرا تحت تأثیر قرار داد. بالاخره کلمات ترانه را می‌شد فهمید و همه از همان نت‌های اول ساکت شدند."
         },
         {
           "id": "t6",
           "speaker": "Paul",
-          "french": "Tu as donc bien fait de rester jusqu’à la fin.",
-          "persian": "پس کار خوبی کردی که تا آخر ماندی."
+          "french": "Tu as donc bien fait de rester jusqu’à la fin. Si elle revient, on pourrait prendre des places plus près de la scène, juste pour comparer.",
+          "persian": "پس کار خوبی کردی که تا آخر ماندی. اگر دوباره آمد، می‌توانیم برای مقایسه جاهایی نزدیک‌تر به صحنه بگیریم."
         }
       ],
       "vocabulary": [
@@ -141,16 +141,21 @@
         "goals": [
           "Je peux comparer ce que j’espérais et mon expérience réelle."
         ],
-        "readingText": "Au départ, Lina s’attendait à passer une soirée mémorable. Le début du concert l’a déçue à cause du son. Après la pause, elle entendait mieux la chanteuse et a beaucoup aimé la dernière chanson.",
+        "readingText": "Salut Paul, je repense à notre soirée de samedi. J’avais acheté les billets dès leur mise en vente, parce que j’écoutais cet album depuis des mois. Assise loin de la scène, je voyais bien la chanteuse, mais j’entendais à peine sa voix. Au bout de trois chansons, j’hésitais entre sortir prendre l’air et attendre la fin de la première partie.\n\nPendant la pause, une personne de l’équipe est passée dans notre rangée avec un casque. Je ne sais pas ce qu’elle a changé, mais, quand la musique a repris, j’ai enfin distingué les paroles. Tout le monde s’est tu dès les premières notes de la dernière chanson. C’est le moment que je garderai en mémoire.\n\nSi la chanteuse revient, je suis prête à réserver de nouveau. Je choisirai tout de même un siège plus près de la scène afin de voir si l’on entend mieux depuis le début. Et cette fois, je demanderai ton avis sur les places avant de payer.",
         "listening": {
           "turnIds": [
-            "t3"
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
           ],
-          "promptFr": "Pourquoi Lina est-elle d’abord déçue ?",
+          "promptFr": "Pourquoi Lina hésite-t-elle moins à revenir après cette soirée ?",
           "options": {
-            "a": "Elle entend mal la chanteuse.",
-            "b": "Le concert commence en retard.",
-            "c": "La chanteuse change de programme."
+            "a": "Elle entend mieux après la pause et la dernière chanson la touche.",
+            "b": "Elle obtient une meilleure place avant la pause.",
+            "c": "Elle découvre que la chanteuse fera une autre tournée."
           },
           "correctOptionId": "a"
         },
@@ -199,38 +204,38 @@
         {
           "id": "t1",
           "speaker": "Paul",
-          "french": "Tu conseillerais l’exposition sur le quartier ?",
-          "persian": "نمایشگاه دربارهٔ محله را پیشنهاد می‌کنی؟"
+          "french": "Tu conseillerais l’exposition sur le quartier ? J’hésite à y emmener ma tante ce dimanche. Elle a grandi près de la place.",
+          "persian": "نمایشگاه دربارهٔ محله را پیشنهاد می‌کنی؟ مردد هستم یکشنبه خاله‌ام را به آنجا ببرم. او نزدیک میدان بزرگ شده است."
         },
         {
           "id": "t2",
           "speaker": "Lina",
-          "french": "Oui, surtout si tu aimes les photos anciennes de la ville.",
-          "persian": "بله، مخصوصاً اگر عکس‌های قدیمی شهر را دوست داری."
+          "french": "Oui, surtout si tu aimes les photos anciennes de la ville. Il y a des images du marché avant les travaux. Elle reconnaîtra peut-être son ancienne rue.",
+          "persian": "بله، مخصوصاً اگر عکس‌های قدیمی شهر را دوست داری. عکس‌هایی از بازار پیش از بازسازی هست. شاید خیابان قدیمی‌اش را بشناسد."
         },
         {
           "id": "t3",
           "speaker": "Paul",
-          "french": "Tu as appris des choses sur la vie des habitants ?",
-          "persian": "دربارهٔ زندگی ساکنان چیزهایی یاد گرفتی؟"
+          "french": "Tu as appris des choses sur la vie des habitants ? Elle me raconte souvent ce que faisaient les commerçants quand les magasins fermaient le soir.",
+          "persian": "دربارهٔ زندگی ساکنان چیزهایی یاد گرفتی؟ او اغلب برایم تعریف می‌کند که مغازه‌دارها شب‌ها بعد از بستن مغازه چه می‌کردند."
         },
         {
           "id": "t4",
           "speaker": "Lina",
-          "french": "Un peu. Je m’attendais à lire davantage de témoignages, mais il y en avait peu.",
-          "persian": "کمی. انتظار داشتم روایت‌های بیشتری بخوانم، اما تعدادشان کم بود."
+          "french": "Un peu. Je m’attendais à lire davantage de témoignages, mais il y en avait peu. Les dates sont bien indiquées, pourtant on sait rarement qui a prêté les photos et pourquoi.",
+          "persian": "کمی. انتظار داشتم روایت‌های بیشتری بخوانم، اما تعدادشان کم بود. تاریخ‌ها واضح نوشته شده‌اند، اما به‌ندرت معلوم است چه کسی عکس‌ها را امانت داده و چرا."
         },
         {
           "id": "t5",
           "speaker": "Paul",
-          "french": "Ça vaut quand même le déplacement ?",
-          "persian": "با این حال ارزش رفتن دارد؟"
+          "french": "Ça vaut quand même le déplacement ? J’aimerais qu’elle puisse retrouver des endroits familiers et me raconter ce dont elle se souvient.",
+          "persian": "با این حال ارزش رفتن دارد؟ دوست دارم جاهای آشنا را دوباره پیدا کند و خاطراتش را برایم تعریف کند."
         },
         {
           "id": "t6",
           "speaker": "Lina",
-          "french": "Oui, les photos sont bien choisies. J’y retournerais avec quelqu’un qui connaît le quartier.",
-          "persian": "بله، عکس‌ها خوب انتخاب شده‌اند. با کسی که محله را می‌شناسد دوباره می‌روم."
+          "french": "Oui, les photos sont bien choisies. J’y retournerais avec quelqu’un qui connaît le quartier. Ta tante pourrait t’expliquer des détails qui échappent à quelqu’un qui vient ici pour la première fois.",
+          "persian": "بله، عکس‌ها خوب انتخاب شده‌اند. با کسی که محله را می‌شناسد دوباره می‌روم. خاله‌ات می‌تواند جزئیاتی را برایت توضیح بدهد که کسی که بار اول به اینجا می‌آید متوجهشان نمی‌شود."
         }
       ],
       "vocabulary": [
@@ -328,18 +333,23 @@
         "goals": [
           "Je peux donner un avis en expliquant une réserve et un point positif."
         ],
-        "readingText": "Si les photos anciennes vous intéressent, cette exposition vaut le détour. Les images montrent bien les changements du quartier. En revanche, j’aurais aimé lire plus de témoignages d’habitants.",
+        "readingText": "À l’entrée de l’exposition sur le quartier, une photographie montre la place du marché avant les travaux. On reconnaît la fontaine, mais la rue qui mène à l’école est presque méconnaissable. Chaque image porte une date, ce qui aide à suivre les transformations du quartier. J’ai beaucoup apprécié de voir ensemble les photos d’un même endroit prises à des époques différentes.\n\nJ’aurais toutefois aimé savoir qui avait pris certaines photos et ce que les habitants pensaient des changements. Il y a peu de témoignages. On apprend comment les rues ont changé, mais il est parfois difficile d’imaginer ce que les gens y faisaient au quotidien.\n\nJe recommande donc la visite, surtout si les photographies anciennes vous intéressent. Si vous connaissez une personne qui a vécu dans le quartier, proposez-lui de vous accompagner. Elle pourra peut-être retrouver son ancienne rue ou vous raconter une histoire qui n’apparaît sur aucun panneau. C’est ainsi que j’aimerais revoir l’exposition.",
         "listening": {
           "turnIds": [
-            "t4"
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
           ],
-          "promptFr": "Qu’est-ce que Lina pensait trouver en plus grand nombre ?",
+          "promptFr": "Pourquoi une visite avec la tante serait-elle intéressante ?",
           "options": {
-            "b": "Des plans.",
-            "c": "Des affiches.",
-            "a": "Des témoignages."
+            "a": "La tante pourrait dater toutes les photos de l’exposition.",
+            "b": "La tante pourrait compléter les photos par ses souvenirs du quartier.",
+            "c": "L’exposition présente de nombreux entretiens avec la tante."
           },
-          "correctOptionId": "a"
+          "correctOptionId": "b"
         },
         "production": {
           "promptFr": "Rédigez un avis de 60 à 80 mots sur une exposition ou un lieu culturel. Donnez un point positif, une réserve et un conseil pour les visiteurs.",
@@ -388,38 +398,38 @@
         {
           "id": "t1",
           "speaker": "Lina",
-          "french": "Tu avais prévu d’aller à l’atelier photo samedi, non ?",
-          "persian": "قرار بود شنبه به کارگاه عکاسی بروی، نه؟"
+          "french": "Tu avais prévu d’aller à l’atelier photo samedi, non ? Tu m’avais montré ton appareil la veille et tu avais même préparé une liste de questions.",
+          "persian": "قرار بود شنبه به کارگاه عکاسی بروی، نه؟ شب قبل دوربینت را نشانم داده بودی و حتی فهرستی از سؤال‌ها آماده کرده بودی."
         },
         {
           "id": "t2",
           "speaker": "Paul",
-          "french": "Oui, mais l’atelier a été annulé parce que l’animatrice était malade.",
-          "persian": "بله، ولی کارگاه به‌خاطر بیماری مربی لغو شد."
+          "french": "Oui, mais l’atelier a été annulé parce que l’animatrice était malade. J’ai découvert le message sur la porte. Deux autres personnes attendaient déjà devant le bâtiment.",
+          "persian": "بله، ولی کارگاه به‌خاطر بیماری مربی لغو شد. پیام را روی در دیدم. دو نفر دیگر هم جلوی ساختمان منتظر بودند."
         },
         {
           "id": "t3",
           "speaker": "Lina",
-          "french": "Tu es rentré chez toi, alors ?",
-          "persian": "پس برگشتی خانه؟"
+          "french": "Tu es rentré chez toi, alors ? Vous auriez pu échanger vos coordonnées et attendre qu’on vous propose une autre date.",
+          "persian": "پس برگشتی خانه؟ می‌توانستید راه تماس بگیرید و منتظر بمانید تا تاریخ دیگری پیشنهاد کنند."
         },
         {
           "id": "t4",
           "speaker": "Paul",
-          "french": "Finalement, je suis allé à la médiathèque avec deux personnes du groupe.",
-          "persian": "در نهایت با دو نفر از گروه به کتابخانه رفتم."
+          "french": "Finalement, je suis allé à la médiathèque avec deux personnes du groupe. Il pleuvait, et je savais qu’on y trouverait une table où poser nos affaires.",
+          "persian": "در نهایت با دو نفر از گروه به کتابخانه رفتم. باران می‌بارید و می‌دانستم آنجا میزی پیدا می‌کنیم که وسایلمان را رویش بگذاریم."
         },
         {
           "id": "t5",
           "speaker": "Lina",
-          "french": "Qu’est-ce que vous avez fait là-bas ?",
-          "persian": "آنجا چه کردید؟"
+          "french": "Qu’est-ce que vous avez fait là-bas ? Tu as réussi à résoudre le problème de lumière dont tu m’avais parlé vendredi ?",
+          "persian": "آنجا چه کردید؟ توانستی مشکلی را که جمعه دربارهٔ نور گفته بودی حل کنی؟"
         },
         {
           "id": "t6",
           "speaker": "Paul",
-          "french": "On a comparé nos photos et échangé des conseils. Ça s’est mieux passé que prévu.",
-          "persian": "عکس‌هایمان را مقایسه کردیم و به هم پیشنهاد دادیم. بهتر از انتظار پیش رفت."
+          "french": "On a comparé nos photos et échangé des conseils. Ça s’est mieux passé que prévu. Une participante m’a montré comment régler mon appareil près d’une fenêtre. Je vais refaire l’essai chez moi.",
+          "persian": "عکس‌هایمان را مقایسه کردیم و به هم پیشنهاد دادیم. بهتر از انتظار پیش رفت. یکی از شرکت‌کننده‌ها کنار پنجره نشانم داد چطور دوربینم را تنظیم کنم. در خانه دوباره امتحان می‌کنم."
         }
       ],
       "vocabulary": [
@@ -517,18 +527,23 @@
         "goals": [
           "Je peux expliquer comment un imprévu a changé mon programme."
         ],
-        "readingText": "Paul comptait participer à un atelier photo. Quand il a appris que la séance était annulée, il a proposé à deux personnes d’aller à la médiathèque. Leur échange de conseils lui a plu.",
+        "readingText": "Samedi, j’avais prévu de passer deux heures à un atelier photo. La veille, j’avais préparé mon appareil et noté les questions que je voulais poser, notamment sur la façon de photographier près d’une fenêtre. En arrivant, j’ai trouvé un message collé à la porte : l’animatrice était malade et la séance était annulée. Deux autres personnes attendaient devant le bâtiment.\n\nComme il pleuvait, je leur ai proposé de rejoindre la médiathèque. Nous avons trouvé une table libre et chacun a montré une photo dont il voulait discuter. Une participante m’a aidé à tester plusieurs réglages. En échange, j’ai expliqué comment j’avais choisi le cadre de ma photo du marché. Nous n’avions rien préparé, mais les conseils étaient assez précis pour que chacun puisse refaire un essai à la maison.\n\nJe m’inscrirai à la prochaine séance si une date est proposée. D’ici là, nous avons décidé de nous envoyer une nouvelle photo pour voir ce que nos essais ont changé.",
         "listening": {
           "turnIds": [
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
             "t6"
           ],
-          "promptFr": "Comment Paul juge-t-il son après-midi ?",
+          "promptFr": "Qu’est-ce que Paul a trouvé à la médiathèque qu’il espérait obtenir à l’atelier ?",
           "options": {
-            "b": "Il a regretté d’être sorti.",
-            "a": "Il s’est mieux passé qu’il ne le pensait.",
-            "c": "Il est déçu des conseils reçus."
+            "a": "Une nouvelle date pour la séance et des coordonnées.",
+            "b": "Un appareil plus simple à utiliser quand il pleut.",
+            "c": "Un conseil pour régler son appareil quand la lumière pose problème."
           },
-          "correctOptionId": "a"
+          "correctOptionId": "c"
         },
         "production": {
           "promptFr": "En 60 à 80 mots, écrivez à une personne qui n’a pas pu venir. Expliquez pourquoi le programme a changé, ce que vous avez fait et proposez une nouvelle rencontre.",
@@ -577,38 +592,38 @@
         {
           "id": "t1",
           "speaker": "Lina",
-          "french": "À la réunion du quartier, on a proposé de déplacer l’arrêt devant la médiathèque.",
-          "persian": "در جلسهٔ محله پیشنهاد شد ایستگاه به جلوی کتابخانه منتقل شود."
+          "french": "À la réunion du quartier, on a proposé de déplacer l’arrêt devant la médiathèque. Plusieurs élèves doivent actuellement traverser deux rues pour rejoindre le bâtiment quand ils descendent du bus.",
+          "persian": "در جلسهٔ محله پیشنهاد شد ایستگاه به جلوی کتابخانه منتقل شود. الان چندین دانش‌آموز وقتی از اتوبوس پیاده می‌شوند باید از دو خیابان رد شوند تا به ساختمان برسند."
         },
         {
           "id": "t2",
           "speaker": "Paul",
-          "french": "C’est plus pratique pour les élèves, mais plus loin pour les habitants de la rue des Lilas.",
-          "persian": "برای دانش‌آموزان راحت‌تر است، اما برای ساکنان خیابان لیلا دورتر است."
+          "french": "C’est plus pratique pour les élèves, mais plus loin pour les habitants de la rue des Lilas. Ma voisine marche avec une canne. Ce qui nous paraît court peut lui prendre dix minutes.",
+          "persian": "برای دانش‌آموزان راحت‌تر است، اما برای ساکنان خیابان لیلا دورتر است. همسایه‌ام با عصا راه می‌رود. مسیری که به نظر ما کوتاه است ممکن است ده دقیقه از او وقت بگیرد."
         },
         {
           "id": "t3",
           "speaker": "Lina",
-          "french": "On pourrait faire un essai d’un mois avant de prendre une décision.",
-          "persian": "می‌توانیم پیش از تصمیم‌گیری یک ماه آزمایشی اجرا کنیم."
+          "french": "On pourrait faire un essai d’un mois avant de prendre une décision. Pendant cet essai, la mairie pourrait installer un panneau provisoire avec une carte et les horaires.",
+          "persian": "می‌توانیم پیش از تصمیم‌گیری یک ماه آزمایشی اجرا کنیم. در دورهٔ آزمایشی، شهرداری می‌تواند تابلویی موقت با نقشه و ساعت‌ها نصب کند."
         },
         {
           "id": "t4",
           "speaker": "Paul",
-          "french": "D’accord, à condition d’interroger les personnes qui utilisent l’arrêt actuel.",
-          "persian": "موافقم، به شرطی که از کسانی که از ایستگاه فعلی استفاده می‌کنند نظر بخواهیم."
+          "french": "D’accord, à condition d’interroger les personnes qui utilisent l’arrêt actuel. Il faudrait aussi aller les voir à l’arrêt. Tout le monde ne répondra pas sur Internet.",
+          "persian": "موافقم، به شرطی که از کسانی که از ایستگاه فعلی استفاده می‌کنند نظر بخواهیم. باید در ایستگاه هم سراغشان برویم. همه در اینترنت پاسخ نمی‌دهند."
         },
         {
           "id": "t5",
           "speaker": "Lina",
-          "french": "On peut leur demander combien de temps dure leur trajet à pied.",
-          "persian": "می‌توانیم بپرسیم مسیر پیادهٔ آن‌ها چقدر طول می‌کشد."
+          "french": "On peut leur demander combien de temps dure leur trajet à pied. Notons également s’ils doivent traverser une rue très fréquentée ou s’ils trouvent un banc sur le chemin.",
+          "persian": "می‌توانیم بپرسیم مسیر پیادهٔ آن‌ها چقدر طول می‌کشد. یادداشت کنیم آیا باید از خیابان شلوغی عبور کنند یا در مسیر نیمکتی پیدا می‌کنند."
         },
         {
           "id": "t6",
           "speaker": "Paul",
-          "french": "Et comparer les réponses avant et après le déplacement.",
-          "persian": "و جواب‌ها را قبل و بعد از جابه‌جایی مقایسه کنیم."
+          "french": "Et comparer les réponses avant et après le déplacement. Si les réponses sont très différentes selon les groupes, il faudra en parler à la prochaine réunion.",
+          "persian": "و جواب‌ها را قبل و بعد از جابه‌جایی مقایسه کنیم. اگر پاسخ‌های گروه‌ها خیلی متفاوت بود، باید در جلسهٔ بعد درباره‌اش حرف بزنیم."
         }
       ],
       "vocabulary": [
@@ -706,16 +721,21 @@
         "goals": [
           "Je peux présenter deux points de vue et proposer un compromis."
         ],
-        "readingText": "Compte rendu — Réunion du quartier\nLe déplacement de l’arrêt pourrait faciliter l’accès à la médiathèque. Plusieurs habitants craignent cependant un trajet plus long. Le groupe propose de tester le nouvel emplacement pendant un mois, puis de consulter les voyageurs avant de décider.",
+        "readingText": "Compte rendu de la réunion du quartier. La mairie propose de déplacer l’arrêt de bus devant la médiathèque. Les élèves auraient moins de rues à traverser après être descendus du bus. Plusieurs habitants de la rue des Lilas ont cependant expliqué que leur trajet serait plus long, en particulier pour ceux qui se déplacent lentement ou qui ont besoin de faire une pause en chemin.\n\nLe groupe suggère donc un essai d’un mois. Un panneau provisoire, installé à l’emplacement actuel, donnerait les horaires et le chemin vers le nouvel arrêt. Avant le déplacement, des bénévoles iraient à la rencontre des voyageurs pour leur demander combien de temps ils mettent à pied et quels passages leur posent problème. Les mêmes questions seraient posées à la fin de l’essai.\n\nLes réponses recueillies sur place et en ligne seront présentées lors de la prochaine réunion. La décision tiendra compte du temps de marche, des traversées difficiles et des besoins des différents voyageurs.",
         "listening": {
           "turnIds": [
-            "t3"
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
           ],
-          "promptFr": "Quelle est la durée de l’essai proposé ?",
+          "promptFr": "Comment les habitants proposent-ils de vérifier les effets du déplacement ?",
           "options": {
-            "b": "Une semaine.",
-            "c": "Deux mois.",
-            "a": "Un mois."
+            "a": "En comparant les trajets des voyageurs avant et après un mois d’essai.",
+            "b": "En relevant les horaires du bus après la fermeture de la médiathèque.",
+            "c": "En demandant aux élèves de proposer un nouvel itinéraire définitif."
           },
           "correctOptionId": "a"
         },
