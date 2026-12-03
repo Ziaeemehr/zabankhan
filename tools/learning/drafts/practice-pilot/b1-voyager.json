@@ -176,7 +176,15 @@
         }
       },
       "order": 1,
-      "cover": "pilot_b1_correspondance"
+      "cover": "pilot_b1_correspondance",
+      "grammarTips": [
+        {
+          "tipFa": "در « un itinéraire qui me permette… »، عبارت وابسته ویژگی مسیری را بیان می‌کند که هنوز معلوم نیست وجود داشته باشد. به همین دلیل « permette » در subjonctif آمده است.",
+          "examplesFr": [
+            "Est-ce qu’il y a un itinéraire qui me permette d’arriver avant vingt et une heures ?"
+          ]
+        }
+      ]
     },
     {
       "id": "fr.b1.voyager.trajets",
@@ -358,7 +366,15 @@
             "Je propose une autre solution."
           ]
         }
-      }
+      },
+      "grammarTips": [
+        {
+          "tipFa": "پس از « même si » فعل در وجه اخباری می‌آید. این عبارت نشان می‌دهد تعویض وسیله دلیل کنار گذاشتن انتخاب نیست.",
+          "examplesFr": [
+            "On aura vingt minutes pour rejoindre le métro. Je préfère ce trajet, même s’il y a un changement."
+          ]
+        }
+      ]
     },
     {
       "id": "fr.b1.voyager.hotel",
@@ -540,7 +556,15 @@
             "Je propose un autre canal et je vérifie l’entrée."
           ]
         }
-      }
+      },
+      "grammarTips": [
+        {
+          "tipFa": "« Si vous ne le recevez pas » با حال اخباری شرط را بیان می‌کند. فعل امری « appelez » می‌گوید در آن صورت چه کار کنید.",
+          "examplesFr": [
+            "Je vous envoie un code par SMS. Si vous ne le recevez pas, appelez le numéro affiché sur la porte."
+          ]
+        }
+      ]
     }
   ]
 }

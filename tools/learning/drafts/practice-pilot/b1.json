@@ -177,7 +177,15 @@
         }
       },
       "order": 1,
-      "cover": "pilot_b1_concert"
+      "cover": "pilot_b1_concert",
+      "grammarTips": [
+        {
+          "tipFa": "« Ce serait » در conditionnel présent آمده تا اتفاقی را بیان کند که هنگام امید داشتن هنوز در آینده بوده است.",
+          "examplesFr": [
+            "Avant le concert, j’espérais que ce serait une expérience inoubliable."
+          ]
+        }
+      ]
     },
     {
       "id": "fr.b1.pilot.exposition",
@@ -355,7 +363,15 @@
         }
       },
       "order": 2,
-      "cover": "pilot_b1_exposition"
+      "cover": "pilot_b1_exposition",
+      "grammarTips": [
+        {
+          "tipFa": "« Y » به محلِ گفته‌شده، یعنی نمایشگاه، اشاره دارد و پیش از فعل می‌آید. « Retournerais » بازگشت را در حد یک امکان یا پیشنهاد مطرح می‌کند.",
+          "examplesFr": [
+            "Oui, les photos sont bien choisies. J’y retournerais avec quelqu’un qui connaît le quartier."
+          ]
+        }
+      ]
     },
     {
       "id": "fr.b1.pilot.atelier",
@@ -533,7 +549,15 @@
         }
       },
       "order": 3,
-      "cover": "pilot_b1_atelier"
+      "cover": "pilot_b1_atelier",
+      "grammarTips": [
+        {
+          "tipFa": "« Avais prévu » از imparfait فعل کمکی « avoir » و اسم مفعول ساخته شده است. این plus-que-parfait برنامه‌ای را نشان می‌دهد که پیش از اتفاق‌های روایت شکل گرفته بود.",
+          "examplesFr": [
+            "Tu avais prévu d’aller à l’atelier photo samedi, non ?"
+          ]
+        }
+      ]
     },
     {
       "id": "fr.b1.pilot.arret",
@@ -711,7 +735,15 @@
         }
       },
       "order": 4,
-      "cover": "pilot_b1_arret"
+      "cover": "pilot_b1_arret",
+      "grammarTips": [
+        {
+          "tipFa": "« À condition de + مصدر » شرط موافقت را بیان می‌کند. در این جمله « interroger » کاری است که برای موافقت باید انجام شود.",
+          "examplesFr": [
+            "D’accord, à condition d’interroger les personnes qui utilisent l’arrêt actuel."
+          ]
+        }
+      ]
     }
   ]
 }

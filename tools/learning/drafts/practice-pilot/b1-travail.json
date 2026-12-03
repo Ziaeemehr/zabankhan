@@ -176,7 +176,15 @@
         }
       },
       "order": 1,
-      "cover": "pilot_b1_accueil"
+      "cover": "pilot_b1_accueil",
+      "grammarTips": [
+        {
+          "tipFa": "در دستور مثبت برای مخاطب « tu »، فعل‌های « envoyer » و « préciser » اینجا به صورت « envoie » و « précise » و بدون ضمیر فاعل می‌آیند.",
+          "examplesFr": [
+            "Envoie une capture d’écran et précise à quel moment le message d’erreur apparaît."
+          ]
+        }
+      ]
     }
   ]
 }

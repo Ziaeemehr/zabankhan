@@ -176,7 +176,15 @@
         }
       },
       "order": 1,
-      "cover": "pilot_b1_location"
+      "cover": "pilot_b1_location",
+      "grammarTips": [
+        {
+          "tipFa": "« Plus + صفت » برای مقایسه است و گزینهٔ دوم می‌تواند از بافت فهمیده شود. « Mais » مزیت جبرانی را معرفی می‌کند.",
+          "examplesFr": [
+            "Le studio près de la gare est plus cher, mais les charges sont comprises."
+          ]
+        }
+      ]
     },
     {
       "id": "fr.b1.habiter.reparation",
@@ -357,7 +365,15 @@
         ]
       },
       "order": 2,
-      "cover": "pilot_b1_reparation"
+      "cover": "pilot_b1_reparation",
+      "grammarTips": [
+        {
+          "tipFa": "« Depuis + نقطهٔ شروع » با زمان حال نشان می‌دهد وضعیت از گذشته شروع شده و هنوز برقرار است.",
+          "examplesFr": [
+            "Depuis lundi, l’eau passe sous le cadre de la fenêtre quand il pleut."
+          ]
+        }
+      ]
     },
     {
       "id": "fr.b1.habiter.chauffage",
@@ -539,7 +555,15 @@
             "Je propose un autre créneau et je demande une confirmation."
           ]
         }
-      }
+      },
+      "grammarTips": [
+        {
+          "tipFa": "پس از « Il faut que » فعل جملهٔ وابسته به صورت subjonctif می‌آید. « Soit » صورت سوم‌شخص مفرد « être » است.",
+          "examplesFr": [
+            "Le technicien peut passer entre quinze et seize heures. Il faut que quelqu’un soit présent pour lui ouvrir."
+          ]
+        }
+      ]
     }
   ]
 }

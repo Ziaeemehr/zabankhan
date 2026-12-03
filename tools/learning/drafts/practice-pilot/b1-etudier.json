@@ -176,7 +176,15 @@
         }
       },
       "order": 1,
-      "cover": "pilot_b1_expose"
+      "cover": "pilot_b1_expose",
+      "grammarTips": [
+        {
+          "tipFa": "« Si + حال اخباری » شرط عملی را بیان می‌کند. اینجا آماده‌کردن اسلایدها به دریافت آمار وابسته است.",
+          "examplesFr": [
+            "Je peux faire les diapositives si tu m’envoies les chiffres avant dimanche midi."
+          ]
+        }
+      ]
     }
   ]
 }

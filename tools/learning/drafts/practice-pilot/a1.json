@@ -176,7 +176,15 @@
         }
       },
       "order": 1,
-      "cover": "pilot_a1_boulangerie"
+      "cover": "pilot_a1_boulangerie",
+      "grammarTips": [
+        {
+          "tipFa": "« Je voudrais + اسم » یک قالب مؤدبانه برای سفارش است. « Une » پیش از اسم مؤنث مفرد « baguette » آمده است.",
+          "examplesFr": [
+            "Bonjour, je voudrais une baguette, s’il vous plaît."
+          ]
+        }
+      ]
     }
   ]
 }

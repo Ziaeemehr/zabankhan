@@ -176,7 +176,15 @@
         }
       },
       "order": 1,
-      "cover": "pilot_b1_velo"
+      "cover": "pilot_b1_velo",
+      "grammarTips": [
+        {
+          "tipFa": "پس از « avant que » فعل جملهٔ وابسته در subjonctif می‌آید. اینجا فاعل اصلی « je » است و فاعل بخش دوم « elle ».",
+          "examplesFr": [
+            "Je vais transmettre les informations à ma voisine avant qu’elle réserve."
+          ]
+        }
+      ]
     }
   ]
 }

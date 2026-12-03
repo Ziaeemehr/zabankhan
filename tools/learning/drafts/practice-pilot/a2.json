@@ -176,7 +176,15 @@
         }
       },
       "order": 1,
-      "cover": "pilot_a2_visite"
+      "cover": "pilot_a2_visite",
+      "grammarTips": [
+        {
+          "tipFa": "« À » پیش از ساعتِ قرار می‌آید. « Au lieu de » زمان قبلی را در برابر زمان جدید نشان می‌دهد.",
+          "examplesFr": [
+            "La visite est déplacée : rendez-vous à seize heures trente, au lieu de quinze heures."
+          ]
+        }
+      ]
     },
     {
       "id": "fr.a2.pilot.atelier",
@@ -354,7 +362,15 @@
         }
       },
       "order": 2,
-      "cover": "pilot_a2_atelier"
+      "cover": "pilot_a2_atelier",
+      "grammarTips": [
+        {
+          "tipFa": "« Il faut + مصدر » یعنی انجام کاری لازم است. « Qu’est-ce qu’il faut + مصدر ? » می‌پرسد چه کاری لازم است.",
+          "examplesFr": [
+            "Qu’est-ce qu’il faut apporter ?"
+          ]
+        }
+      ]
     },
     {
       "id": "fr.a2.pilot.retrait",
@@ -532,7 +548,15 @@
         }
       },
       "order": 3,
-      "cover": "pilot_a2_retrait"
+      "cover": "pilot_a2_retrait",
+      "grammarTips": [
+        {
+          "tipFa": "« La » جانشین « la commande » است. وقتی فعل « retirer » بعد از « pouvez » به شکل مصدر می‌آید، ضمیر درست پیش از مصدر قرار می‌گیرد.",
+          "examplesFr": [
+            "Elle est prête. Vous pouvez la retirer au plus tard vendredi."
+          ]
+        }
+      ]
     },
     {
       "id": "fr.a2.pilot.bibliotheque",
@@ -710,7 +734,15 @@
         }
       },
       "order": 4,
-      "cover": "pilot_a2_bibliotheque"
+      "cover": "pilot_a2_bibliotheque",
+      "grammarTips": [
+        {
+          "tipFa": "« Que » بخش توصیفی را به « le livre » وصل می‌کند. کتاب مفعول « réserver » است و در بخش دوم دوباره تکرار نمی‌شود.",
+          "examplesFr": [
+            "Bonjour, j’ai reçu un message : le livre que j’ai réservé est arrivé."
+          ]
+        }
+      ]
     },
     {
       "id": "fr.a2.pilot.livraison",
@@ -888,7 +920,15 @@
         }
       },
       "order": 5,
-      "cover": "pilot_a2_livraison"
+      "cover": "pilot_a2_livraison",
+      "grammarTips": [
+        {
+          "tipFa": "در « Je ne serai pas… » فعل « être » به صورت آیندهٔ ساده آمده است. « Ne » و « pas » دو طرف فعل صرف‌شده قرار می‌گیرند.",
+          "examplesFr": [
+            "Je ne serai pas chez moi. Est-ce qu’il peut venir après dix-huit heures ?"
+          ]
+        }
+      ]
     },
     {
       "id": "fr.a2.pilot.cinema",
@@ -1066,7 +1106,15 @@
         }
       },
       "order": 6,
-      "cover": "pilot_a2_cinema"
+      "cover": "pilot_a2_cinema",
+      "grammarTips": [
+        {
+          "tipFa": "« L’ » در « l’échanger » جانشین « le billet » است. « Le » پیش از مصدری که با واکه شروع می‌شود به « l’ » تبدیل می‌شود.",
+          "examplesFr": [
+            "Bonjour, j’ai un billet pour la séance de dix-huit heures. Est-ce que je peux l’échanger ?"
+          ]
+        }
+      ]
     },
     {
       "id": "fr.a2.pilot.parapluie",
@@ -1246,7 +1294,15 @@
         }
       },
       "order": 7,
-      "cover": "pilot_a2_parapluie"
+      "cover": "pilot_a2_parapluie",
+      "grammarTips": [
+        {
+          "tipFa": "« J’ai oublié » با « avoir » و اسم مفعول ساخته شده و کار انجام‌شده در گذشته را بیان می‌کند. « Hier soir » زمان آن را مشخص می‌کند.",
+          "examplesFr": [
+            "Bonjour, j’ai oublié mon parapluie à la piscine hier soir."
+          ]
+        }
+      ]
     }
   ]
 }

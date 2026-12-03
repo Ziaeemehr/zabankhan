@@ -176,7 +176,15 @@
         }
       },
       "order": 1,
-      "cover": "pilot_b1_acces"
+      "cover": "pilot_b1_acces",
+      "grammarTips": [
+        {
+          "tipFa": "« Serait-il possible de + مصدر ? » با شرطی حال و وارونگی، درخواست را مؤدبانه و غیرمستقیم مطرح می‌کند.",
+          "examplesFr": [
+            "Pour la prochaine fois, serait-il possible d’envoyer un lien de participation à distance ?"
+          ]
+        }
+      ]
     },
     {
       "id": "fr.b1.participer.fete",
@@ -354,7 +362,15 @@
         }
       },
       "order": 2,
-      "cover": "pilot_b1_fete"
+      "cover": "pilot_b1_fete",
+      "grammarTips": [
+        {
+          "tipFa": "بعد از « demander »، بخش « si elle peut… » پرسش غیرمستقیم بله‌یاخیر است. ترتیب فاعل و فعل در آن عادی می‌ماند.",
+          "examplesFr": [
+            "Je vais demander à Nora si elle peut prendre l’accueil après onze heures."
+          ]
+        }
+      ]
     }
   ]
 }

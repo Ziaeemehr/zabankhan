@@ -176,7 +176,15 @@
         }
       },
       "order": 1,
-      "cover": "pilot_b1_article"
+      "cover": "pilot_b1_article",
+      "grammarTips": [
+        {
+          "tipFa": "در مجهولِ گذشتهٔ مرکب، « a été » با اسم مفعول می‌آید. « Visitée » با فاعل مؤنث « la salle » مطابقت دارد. « Par » عامل را معرفی می‌کند.",
+          "examplesFr": [
+            "La salle a été visitée par les élus, et une réunion publique aura lieu jeudi."
+          ]
+        }
+      ]
     }
   ]
 }
