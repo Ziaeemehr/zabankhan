@@ -1,0 +1,13 @@
+{
+  "units": [
+    {
+      "id": "fr.a1.pilot",
+      "level": "A1",
+      "titleFr": "Acheter du pain",
+      "titleFa": "خرید نان",
+      "order": 99,
+      "file": "a1.json",
+      "cover": "pilot_a1_boulangerie"
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "lessons": [
+    {
+      "id": "fr.b1.travail.accueil",
+      "unitId": "fr.b1.travail",
+      "targetLanguage": "fr",
+      "level": "B1",
+      "titleFr": "Accueillir une collègue",
+      "objectiveFr": "Je peux expliquer une procédure simple au travail.",
+      "usageNoteFa": "برای توضیح یک روند، مراحل را با «d’abord» و «ensuite» مرتب کنید. از «si» برای توضیح واکنش به خطا استفاده کنید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Paul",
+          "french": "Pour accéder au dossier partagé, il faut d’abord demander un accès à l’équipe informatique.",
+          "persian": "برای دسترسی به پوشهٔ مشترک، اول باید از تیم فناوری اطلاعات مجوز بخواهید."
+        },
+        {
+          "id": "t2",
+          "speaker": "Lina",
+          "french": "Et si le lien ne fonctionne toujours pas ?",
+          "persian": "اگر لینک همچنان کار نکند چه؟"
+        },
+        {
+          "id": "t3",
+          "speaker": "Paul",
+          "french": "Envoie une capture d’écran et précise à quel moment le message d’erreur apparaît.",
+          "persian": "یک اسکرین‌شات بفرست و مشخص کن پیام خطا چه زمانی ظاهر می‌شود."
+        },
+        {
+          "id": "t4",
+          "speaker": "Lina",
+          "french": "Est-ce que je dois aussi prévenir la responsable ?",
+          "persian": "باید به مسئول هم خبر بدهم؟"
+        },
+        {
+          "id": "t5",
+          "speaker": "Paul",
+          "french": "Seulement si tu ne peux pas terminer le travail prévu aujourd’hui.",
+          "persian": "فقط اگر نتوانی کار برنامه‌ریزی‌شدهٔ امروز را تمام کنی."
+        },
+        {
+          "id": "t6",
+          "speaker": "Lina",
+          "french": "D’accord, je vais essayer et je te tiens au courant.",
+          "persian": "باشه، امتحان می‌کنم و بهت خبر می‌دهم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "un accès",
+          "persian": "دسترسی"
+        },
+        {
+          "french": "une capture d’écran",
+          "persian": "تصویر صفحه"
+        },
+        {
+          "french": "préciser",
+          "persian": "دقیق مشخص کردن"
+        },
+        {
+          "french": "tenir au courant",
+          "persian": "در جریان گذاشتن"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.travail.accueil.q1",
+          "exercise": {
+            "id": "fr.b1.travail.accueil.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Pour accéder au dossier partagé, il faut d’abord demander un accès à l’équipe informatique.",
+            "evidence": "Pour accéder au dossier partagé, il faut d’abord demander un accès à l’équipe informatique.",
+            "prompt": {
+              "fr": "À qui demande-t-on l’accès ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "À l’équipe informatique.",
+              "b": "À la responsable.",
+              "c": "À un client."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "باید از تیم فناوری اطلاعات درخواست کرد."
+            },
+            "distractorFeedback": {
+              "b": "اطلاع به مسئول فقط در شرایط مشخصی لازم است.",
+              "c": "درخواست به مشتری مربوط نیست."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.travail.accueil.q2",
+          "exercise": {
+            "id": "fr.b1.travail.accueil.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Seulement si tu ne peux pas terminer le travail prévu aujourd’hui.",
+            "evidence": "Seulement si tu ne peux pas terminer le travail prévu aujourd’hui.",
+            "prompt": {
+              "fr": "Dans quel cas faut-il prévenir la responsable ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Si le travail du jour ne peut pas être terminé.",
+              "b": "Dès qu’un lien est envoyé.",
+              "c": "Seulement après une semaine."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "اگر کار امروز به پایان نرسد، اطلاع می‌دهید."
+            },
+            "distractorFeedback": {
+              "b": "ارسال لینک به‌تنهایی دلیل اطلاع دادن نیست.",
+              "c": "مهلت یک هفته ذکر نشده است."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux expliquer une procédure simple au travail."
+        ],
+        "goals": [
+          "Je peux expliquer une procédure simple au travail."
+        ],
+        "readingText": "Note interne — Accès au dossier partagé : demander une autorisation à l’équipe informatique. Si le lien ne fonctionne pas, envoyer la capture du message d’erreur. Prévenir la responsable si le travail du jour ne peut pas être terminé.",
+        "listening": {
+          "turnIds": [
+            "t3"
+          ],
+          "promptFr": "Quel justificatif aide à comprendre l’erreur ?",
+          "options": {
+            "b": "Le contrat de travail.",
+            "c": "Un nouveau mot de passe.",
+            "a": "Une capture d’écran."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Rédigez une note à une nouvelle collègue : expliquez les étapes pour obtenir l’accès et quoi faire en cas de problème.",
+          "promptFa": "به همکار تازه‌ای پیام بدهید و مراحل گرفتن دسترسی و راه پیگیری خطا را توضیح دهید.",
+          "sampleAnswer": "Bonjour, pour ouvrir le dossier partagé, demande d’abord l’accès à l’équipe informatique. Dès que tu as reçu le lien, essaie de l’ouvrir. S’il ne fonctionne pas, envoie une capture d’écran et indique quand l’erreur apparaît. Si ce problème t’empêche de finir ton travail aujourd’hui, préviens aussi la responsable.",
+          "hintFa": "با «d’abord» مرحلهٔ اول را بگویید و با «si» برای حالت خطا یک دستور روشن بدهید.",
+          "checklistFr": [
+            "Je donne les étapes dans l’ordre.",
+            "J’explique quoi faire si le problème continue."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Expliquez la procédure oralement à une collègue et vérifiez qu’elle sait quoi faire si le lien ne marche pas.",
+          "promptFa": "روند را شفاهی به یک همکار توضیح دهید و مطمئن شوید می‌داند اگر لینک کار نکرد چه کند.",
+          "sampleAnswer": "D’abord, demande l’accès à l’équipe informatique. Quand tu reçois le lien, teste-le. En cas d’erreur, prends une capture et indique à quel moment le problème apparaît. Tu peux me redire ce que tu feras si le lien ne s’ouvre pas ?",
+          "hintFa": "مراحل را با قیدهای زمانی مرتب کنید و در پایان از همکار بخواهید یک مرحله را بازگو کند.",
+          "checklistFr": [
+            "J’explique dans un ordre clair.",
+            "Je vérifie la compréhension."
+          ]
+        }
+      },
+      "order": 1,
+      "cover": "pilot_b1_accueil"
+    }
+  ]
+}

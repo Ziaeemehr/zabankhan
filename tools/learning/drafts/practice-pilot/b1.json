@@ -148,8 +148,8 @@
           ],
           "promptFr": "Pourquoi Lina est-elle d’abord déçue ?",
           "options": {
-            "b": "Le concert commence en retard.",
             "a": "Elle entend mal la chanteuse.",
+            "b": "Le concert commence en retard.",
             "c": "La chanteuse change de programme."
           },
           "correctOptionId": "a"
@@ -162,7 +162,8 @@
             "Je situe mon attente avant la sortie.",
             "Je décris un problème précis.",
             "Je termine par mon impression finale."
-          ]
+          ],
+          "hintFa": "ابتدا با «J’espérais que…» انتظار را بگویید. بعد با «mais» مشکل را بیاورید و با «finalement» برداشت آخر را جمع‌بندی کنید."
         },
         "speaking": {
           "promptFr": "En 45 à 60 secondes, racontez une sortie qui ne s’est pas passée comme prévu. Expliquez à quel moment votre impression a changé.",
@@ -171,10 +172,12 @@
           "checklistFr": [
             "Je donne mon attente et ce qui s’est réellement passé.",
             "J’indique le moment où mon impression change."
-          ]
+          ],
+          "hintFa": "با زمان و مکان شروع کنید. یک جمله برای انتظار و یک جمله برای اتفاق واقعی بگویید. بعد لحظه‌ای را مشخص کنید که نظرتان تغییر کرد."
         }
       },
-      "order": 1
+      "order": 1,
+      "cover": "pilot_b1_concert"
     },
     {
       "id": "fr.b1.pilot.exposition",
@@ -337,7 +340,8 @@
           "checklistFr": [
             "Je précise ce que j’ai apprécié et ce qui m’a manqué.",
             "J’ajoute un conseil concret pour la visite."
-          ]
+          ],
+          "hintFa": "موضوع نمایشگاه را معرفی کنید. یک ویژگی خوب و یک کاستی بیاورید. در پایان توصیه‌ای مثل مدت بازدید یا ساعت مناسب بدهید."
         },
         "speaking": {
           "promptFr": "Un ami vous demande s’il devrait visiter un lieu que vous connaissez. En 45 à 60 secondes, donnez un avis nuancé et dites à qui le lieu pourrait plaire.",
@@ -346,10 +350,12 @@
           "checklistFr": [
             "Je cite un avantage et une réserve.",
             "Je précise à quel public je recommande la visite."
-          ]
+          ],
+          "hintFa": "ابتدا بگویید رفتن را پیشنهاد می‌کنید یا نه. با «par contre» یک کاستی بگویید و در آخر مشخص کنید اینجا برای چه کسی جذاب است."
         }
       },
-      "order": 2
+      "order": 2,
+      "cover": "pilot_b1_exposition"
     },
     {
       "id": "fr.b1.pilot.atelier",
@@ -499,8 +505,8 @@
           ],
           "promptFr": "Comment Paul juge-t-il son après-midi ?",
           "options": {
-            "a": "Il s’est mieux passé qu’il ne le pensait.",
             "b": "Il a regretté d’être sorti.",
+            "a": "Il s’est mieux passé qu’il ne le pensait.",
             "c": "Il est déçu des conseils reçus."
           },
           "correctOptionId": "a"
@@ -512,7 +518,8 @@
           "checklistFr": [
             "J’explique la raison du changement et le programme de remplacement.",
             "Je propose une nouvelle rencontre avec un moment précis."
-          ]
+          ],
+          "hintFa": "اول برنامهٔ قبلی و علت تغییر را توضیح دهید. بعد بگویید در عمل چه کردید و با یک پیشنهاد مشخص پیام را تمام کنید."
         },
         "speaking": {
           "promptFr": "En 45 à 60 secondes, racontez comment votre groupe a réagi à un imprévu. Terminez par une chose que vous referiez ou que vous changeriez.",
@@ -521,10 +528,190 @@
           "checklistFr": [
             "Je présente le projet initial, l’imprévu et la solution du groupe.",
             "Je dis ce que je changerais la prochaine fois."
-          ]
+          ],
+          "hintFa": "ترتیب روایت را حفظ کنید: برنامه، اتفاق غیرمنتظره، واکنش گروه. در آخر یک تصمیم برای دفعهٔ بعد بگویید."
         }
       },
-      "order": 3
+      "order": 3,
+      "cover": "pilot_b1_atelier"
+    },
+    {
+      "id": "fr.b1.pilot.arret",
+      "unitId": "fr.b1.pilot",
+      "targetLanguage": "fr",
+      "level": "B1",
+      "titleFr": "Faut-il déplacer l’arrêt ?",
+      "objectiveFr": "Je peux présenter deux points de vue et proposer un compromis.",
+      "usageNoteFa": "ابتدا یک دلیل برای تغییر بیاورید، سپس نگرانی طرف دیگر را با «En revanche» مطرح کنید و در آخر یک راه‌حل پیشنهاد دهید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "À la réunion du quartier, on a proposé de déplacer l’arrêt devant la médiathèque.",
+          "persian": "در جلسهٔ محله پیشنهاد شد ایستگاه به جلوی کتابخانه منتقل شود."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "C’est plus pratique pour les élèves, mais plus loin pour les habitants de la rue des Lilas.",
+          "persian": "برای دانش‌آموزان راحت‌تر است، اما برای ساکنان خیابان لیلا دورتر است."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "On pourrait faire un essai d’un mois avant de prendre une décision.",
+          "persian": "می‌توانیم پیش از تصمیم‌گیری یک ماه آزمایشی اجرا کنیم."
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "D’accord, à condition d’interroger les personnes qui utilisent l’arrêt actuel.",
+          "persian": "موافقم، به شرطی که از کسانی که از ایستگاه فعلی استفاده می‌کنند نظر بخواهیم."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "On peut leur demander combien de temps dure leur trajet à pied.",
+          "persian": "می‌توانیم بپرسیم مسیر پیادهٔ آن‌ها چقدر طول می‌کشد."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Et comparer les réponses avant et après le déplacement.",
+          "persian": "و جواب‌ها را قبل و بعد از جابه‌جایی مقایسه کنیم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "déplacer un arrêt",
+          "persian": "جابه‌جا کردن ایستگاه"
+        },
+        {
+          "french": "faire un essai",
+          "persian": "آزمایشی اجرا کردن"
+        },
+        {
+          "french": "à condition de",
+          "persian": "به شرط انجام کاری"
+        },
+        {
+          "french": "un trajet à pied",
+          "persian": "مسیر پیاده"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.pilot.arret.q1",
+          "exercise": {
+            "id": "fr.b1.pilot.arret.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "گروهی را مشخص کنید که از تغییر سود می‌برد."
+            },
+            "stimulus": "C’est plus pratique pour les élèves, mais plus loin pour les habitants de la rue des Lilas.",
+            "evidence": "C’est plus pratique pour les élèves, mais plus loin pour les habitants de la rue des Lilas.",
+            "prompt": {
+              "fr": "Quel groupe serait avantagé ?",
+              "fa": "گروهی را مشخص کنید که از تغییر سود می‌برد."
+            },
+            "options": {
+              "a": "Les élèves.",
+              "b": "Les habitants de la rue des Lilas.",
+              "c": "Les conducteurs."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "تغییر برای دانش‌آموزان راحت‌تر است."
+            },
+            "distractorFeedback": {
+              "b": "مسیر ساکنان آن خیابان طولانی‌تر می‌شود.",
+              "c": "اثر تغییر بر رانندگان مطرح نشده است."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.pilot.arret.q2",
+          "exercise": {
+            "id": "fr.b1.pilot.arret.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "شرط پل برای موافقت را مشخص کنید."
+            },
+            "stimulus": "D’accord, à condition d’interroger les personnes qui utilisent l’arrêt actuel.",
+            "evidence": "D’accord, à condition d’interroger les personnes qui utilisent l’arrêt actuel.",
+            "prompt": {
+              "fr": "Quelle condition Paul pose-t-il ?",
+              "fa": "شرط پل برای موافقت را مشخص کنید."
+            },
+            "options": {
+              "a": "Interroger les usagers de l’arrêt actuel.",
+              "b": "Fermer la médiathèque pendant un mois.",
+              "c": "Décider immédiatement."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "باید از استفاده‌کنندگان فعلی نظر بگیرند."
+            },
+            "distractorFeedback": {
+              "b": "پل دربارهٔ تعطیلی کتابخانه صحبت نمی‌کند.",
+              "c": "شرطش گرفتن نظر کاربران فعلی است."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux présenter deux points de vue et proposer un compromis."
+        ],
+        "goals": [
+          "Je peux présenter deux points de vue et proposer un compromis."
+        ],
+        "readingText": "Compte rendu — Réunion du quartier\nLe déplacement de l’arrêt pourrait faciliter l’accès à la médiathèque. Plusieurs habitants craignent cependant un trajet plus long. Le groupe propose de tester le nouvel emplacement pendant un mois, puis de consulter les voyageurs avant de décider.",
+        "listening": {
+          "turnIds": [
+            "t3"
+          ],
+          "promptFr": "Quelle est la durée de l’essai proposé ?",
+          "options": {
+            "b": "Une semaine.",
+            "c": "Deux mois.",
+            "a": "Un mois."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "En 60 à 80 mots, écrivez à la mairie au sujet du déplacement de l’arrêt. Présentez un avantage, une difficulté et une proposition.",
+          "promptFa": "در ۶۰ تا ۸۰ واژه دربارهٔ جابه‌جایی ایستگاه به شهرداری بنویسید. یک مزیت، یک مشکل و یک پیشنهاد مطرح کنید.",
+          "sampleAnswer": "Bonjour,\nLe nouvel arrêt serait plus pratique pour les élèves qui vont à la médiathèque. En revanche, les habitants de la rue des Lilas devraient marcher davantage. Je propose donc un essai d’un mois. Pendant cette période, on pourrait demander aux voyageurs de noter leur temps de marche. Les réponses aideraient à décider s’il faut déplacer l’arrêt définitivement.\nCordialement,\nLina",
+          "checklistFr": [
+            "Je présente un avantage et une difficulté.",
+            "Je propose une étape avant la décision définitive."
+          ],
+          "hintFa": "اول مزیت پیشنهاد را توضیح دهید. با «En revanche» مشکل را مطرح کنید و با «Je propose…» یک راه عملی برای تصمیم‌گیری بدهید."
+        },
+        "speaking": {
+          "promptFr": "En 45 à 60 secondes, donnez votre avis à la réunion. Expliquez l’intérêt du projet, puis proposez une façon de vérifier son effet.",
+          "promptFa": "در ۴۵ تا ۶۰ ثانیه نظر خود را در جلسه بگویید. فایدهٔ طرح و روشی برای بررسی اثر آن را مطرح کنید.",
+          "sampleAnswer": "Je comprends l’intérêt du nouvel arrêt. Les élèves pourraient aller plus facilement à la médiathèque après les cours. Mais pour les habitants de la rue des Lilas, le trajet à pied serait plus long. Je proposerais de tester le changement pendant un mois. Il faudrait demander aux voyageurs combien de temps ils mettent avant et après. Comme ça, on pourrait décider avec des informations plus précises.",
+          "checklistFr": [
+            "Je donne un avantage et une difficulté.",
+            "Je propose une façon concrète de mesurer l’effet."
+          ],
+          "hintFa": "یکی از مزایا و یکی از نگرانی‌ها را بگویید. در پایان توضیح دهید چه اطلاعاتی را چطور جمع می‌کنید تا نتیجه روشن شود."
+        }
+      },
+      "order": 4,
+      "cover": "pilot_b1_arret"
     }
   ]
 }

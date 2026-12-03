@@ -205,6 +205,7 @@ internal fun LessonSkillsScreen(
                     Text(study.production.promptFr, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(study.production.promptFr)))
                     TextButton(onClick = { showSupport = !showSupport }) { Text(stringResource(Res.string.pdf_translate)) }
                     if (showSupport) Text(study.production.promptFa, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(study.production.promptFa)))
+                    ProductionHint(study.production.hintFa, lesson.id)
                     if (loadError) Text(stringResource(Res.string.learn_practice_load_error), color = MaterialTheme.colorScheme.error)
                     else if (!loaded) CircularProgressIndicator()
                     else {

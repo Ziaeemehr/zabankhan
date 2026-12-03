@@ -66,6 +66,7 @@ internal fun SpeakingPracticeCard(task: LearningProductionTask, lessonId: String
             if (showTranslation) {
                 Text(task.promptFa, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(task.promptFa)))
             }
+            ProductionHint(task.hintFa, lessonId)
             Text(stringResource(Res.string.learn_speaking_first), style = MaterialTheme.typography.bodySmall)
             task.checklistFr.forEach { criterion ->
                 Text("• $criterion", style = MaterialTheme.typography.bodyMedium.merge(contentStyle(criterion)))
@@ -77,5 +78,17 @@ internal fun SpeakingPracticeCard(task: LearningProductionTask, lessonId: String
                 Text(task.sampleAnswer, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(task.sampleAnswer)))
             }
         }
+    }
+}
+
+@Composable
+internal fun ProductionHint(hintFa: String?, lessonId: String) {
+    if (hintFa == null) return
+    var expanded by rememberSaveable(lessonId) { mutableStateOf(false) }
+    TextButton(onClick = { expanded = !expanded }) {
+        Text(stringResource(if (expanded) Res.string.learn_hint_hide else Res.string.learn_hint_show))
+    }
+    if (expanded) {
+        Text(hintFa, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(hintFa)))
     }
 }

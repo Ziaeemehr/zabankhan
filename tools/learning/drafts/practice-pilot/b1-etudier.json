@@ -1,0 +1,182 @@
+{
+  "lessons": [
+    {
+      "id": "fr.b1.etudier.expose",
+      "unitId": "fr.b1.etudier",
+      "targetLanguage": "fr",
+      "level": "B1",
+      "titleFr": "Préparer un exposé en groupe",
+      "objectiveFr": "Je peux répartir des tâches et reformuler un accord.",
+      "usageNoteFa": "با «donc» توافق را بازگو کنید. «Si tu m’envoies…» بیان می‌کند که انجام یک کار به انجام کار دیگری بستگی دارد.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "On présente notre travail mardi. Il nous reste à préparer l’introduction et les diapositives.",
+          "persian": "سه‌شنبه کارمان را ارائه می‌کنیم. هنوز مقدمه و اسلایدها را باید آماده کنیم."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Je peux faire les diapositives si tu m’envoies les chiffres avant dimanche midi.",
+          "persian": "اگر آمار را تا پیش از ظهر یکشنبه بفرستی، می‌توانم اسلایدها را بسازم."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "D’accord. Je propose qu’on répète lundi après les cours.",
+          "persian": "باشه. پیشنهاد می‌کنم دوشنبه بعد از کلاس تمرین کنیم."
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "J’ai un rendez-vous à dix-huit heures. Est-ce qu’on peut commencer à dix-sept heures ?",
+          "persian": "ساعت ۱۸ قرار دارم. می‌توانیم ساعت ۱۷ شروع کنیم؟"
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Oui. Je réserverai une salle pour une heure.",
+          "persian": "بله، یک اتاق را برای یک ساعت رزرو می‌کنم."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Donc tu m’envoies les chiffres dimanche matin, et on répète lundi à dix-sept heures.",
+          "persian": "پس یکشنبه صبح آمار را برایم می‌فرستی و دوشنبه ساعت ۱۷ تمرین می‌کنیم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "il nous reste à",
+          "persian": "هنوز باید"
+        },
+        {
+          "french": "une diapositive",
+          "persian": "اسلاید"
+        },
+        {
+          "french": "répartir",
+          "persian": "تقسیم کردن"
+        },
+        {
+          "french": "répéter",
+          "persian": "تمرین یا مرور اجرا"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.etudier.expose.q1",
+          "exercise": {
+            "id": "fr.b1.etudier.expose.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Je peux faire les diapositives si tu m’envoies les chiffres avant dimanche midi.",
+            "evidence": "Je peux faire les diapositives si tu m’envoies les chiffres avant dimanche midi.",
+            "prompt": {
+              "fr": "De quoi la personne a-t-elle besoin pour préparer les diapositives ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Des chiffres.",
+              "b": "De la salle réservée.",
+              "c": "D’un nouveau sujet."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "برای اسلایدها به آمار نیاز دارد."
+            },
+            "distractorFeedback": {
+              "b": "اتاق برای تمرین است.",
+              "c": "موضوع جدیدی خواسته نشده است."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.etudier.expose.q2",
+          "exercise": {
+            "id": "fr.b1.etudier.expose.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Oui. Je réserverai une salle pour une heure.",
+            "evidence": "Oui. Je réserverai une salle pour une heure.",
+            "prompt": {
+              "fr": "Combien de temps la salle sera-t-elle réservée ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Une heure.",
+              "b": "Deux heures.",
+              "c": "Tout l’après-midi."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "رزرو برای یک ساعت است."
+            },
+            "distractorFeedback": {
+              "b": "دو ساعت گفته نشده است.",
+              "c": "فقط یک ساعت رزرو می‌شود."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux répartir des tâches et reformuler un accord."
+        ],
+        "goals": [
+          "Je peux répartir des tâches et reformuler un accord."
+        ],
+        "readingText": "Message de groupe — Chiffres à transmettre dimanche matin. Diapositives à préparer après réception des chiffres. Répétition lundi à 17 h. Présentation mardi.",
+        "listening": {
+          "turnIds": [
+            "t6"
+          ],
+          "promptFr": "Quand est prévue la répétition ?",
+          "options": {
+            "b": "Dimanche à midi.",
+            "a": "Lundi à 17 h.",
+            "c": "Lundi à 18 h."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Écrivez au groupe pour résumer la répartition des tâches et confirmer l’heure de répétition.",
+          "promptFa": "به گروه پیام بدهید و خلاصهٔ تقسیم وظایف و ساعت تمرین را تأیید کنید.",
+          "sampleAnswer": "Bonjour, voici ce qu’on a décidé. Je vous envoie les chiffres dimanche matin, et Paul prépare les diapositives ensuite. On répète lundi à 17 heures dans une salle que je vais réserver. La présentation est prévue mardi. Si vous avez un empêchement lundi, merci de proposer un autre horaire aujourd’hui.",
+          "hintFa": "اول نقش هر نفر را بنویسید، بعد زمان تمرین و راه اعلام مشکل را مشخص کنید.",
+          "checklistFr": [
+            "Je nomme les tâches et les personnes.",
+            "Je confirme l’heure de répétition."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Un membre du groupe ne peut plus venir lundi. Proposez une autre organisation et reformulez l’accord possible.",
+          "promptFa": "یکی از اعضا دوشنبه نمی‌تواند بیاید. برنامه‌ای جایگزین مطرح کنید و توافق احتمالی را خلاصه کنید.",
+          "sampleAnswer": "Si lundi est impossible pour toi, on peut répéter l’introduction à deux et t’envoyer l’enregistrement. Tu pourrais ensuite annoter les diapositives. Si ça te convient, on se retrouve dix minutes avant l’exposé pour vérifier les transitions.",
+          "hintFa": "با «si» مشکل را بازگو کنید، کار جایگزین پیشنهاد بدهید و توافق را در یک جمله جمع کنید.",
+          "checklistFr": [
+            "Je propose une nouvelle organisation.",
+            "Je vérifie l’accord de l’autre personne."
+          ]
+        }
+      },
+      "order": 1,
+      "cover": "pilot_b1_expose"
+    }
+  ]
+}

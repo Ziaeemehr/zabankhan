@@ -1,0 +1,182 @@
+{
+  "lessons": [
+    {
+      "id": "fr.b1.voyager.correspondance",
+      "unitId": "fr.b1.voyager",
+      "targetLanguage": "fr",
+      "level": "B1",
+      "titleFr": "Une correspondance manquée",
+      "objectiveFr": "Je peux expliquer un problème de voyage et négocier une solution.",
+      "usageNoteFa": "هنگام درخواست مسیر جایگزین، ابتدا مشکل و سپس محدودیت زمانی را توضیح دهید. «Est-ce qu’il y a… ?» برای پرسیدن دربارهٔ گزینه‌ها کاربرد دارد.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Paul",
+          "french": "Mon train a pris du retard et j’ai manqué la correspondance pour Tours.",
+          "persian": "قطارم تأخیر داشت و قطار بعدی به تور را از دست دادم."
+        },
+        {
+          "id": "t2",
+          "speaker": "Lina",
+          "french": "Le prochain train direct part à vingt heures dix.",
+          "persian": "قطار مستقیم بعدی ساعت ۲۰:۱۰ حرکت می‌کند."
+        },
+        {
+          "id": "t3",
+          "speaker": "Paul",
+          "french": "Est-ce qu’il y a un itinéraire qui me permette d’arriver avant vingt et une heures ?",
+          "persian": "مسیری هست که بتوانم قبل از ساعت ۲۱ برسم؟"
+        },
+        {
+          "id": "t4",
+          "speaker": "Lina",
+          "french": "Vous pouvez partir à dix-huit heures quarante et changer à Orléans. Vous arriverez à vingt heures cinquante.",
+          "persian": "می‌توانید ساعت ۱۸:۴۰ حرکت کنید و در اورلئان قطار عوض کنید. ساعت ۲۰:۵۰ می‌رسید."
+        },
+        {
+          "id": "t5",
+          "speaker": "Paul",
+          "french": "Y a-t-il un supplément à payer ?",
+          "persian": "باید هزینهٔ اضافه بدهم؟"
+        },
+        {
+          "id": "t6",
+          "speaker": "Lina",
+          "french": "Non, je peux modifier votre réservation sans frais.",
+          "persian": "نه، می‌توانم رزروتان را رایگان تغییر بدهم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "manquer une correspondance",
+          "persian": "قطار یا وسیلهٔ بعدی را از دست دادن"
+        },
+        {
+          "french": "un itinéraire",
+          "persian": "مسیر"
+        },
+        {
+          "french": "un supplément",
+          "persian": "هزینهٔ اضافه"
+        },
+        {
+          "french": "sans frais",
+          "persian": "رایگان، بدون هزینهٔ اضافه"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.voyager.correspondance.q1",
+          "exercise": {
+            "id": "fr.b1.voyager.correspondance.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Vous pouvez partir à dix-huit heures quarante et changer à Orléans. Vous arriverez à vingt heures cinquante.",
+            "evidence": "Vous pouvez partir à dix-huit heures quarante et changer à Orléans. Vous arriverez à vingt heures cinquante.",
+            "prompt": {
+              "fr": "Où faut-il changer de train pour arriver avant 21 h ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "À Orléans.",
+              "b": "À Tours.",
+              "c": "Il n’y a aucun changement."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "باید در اورلئان قطار عوض کرد."
+            },
+            "distractorFeedback": {
+              "b": "تور مقصد نهایی است.",
+              "c": "گزینهٔ زودتر نیاز به تعویض دارد."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.voyager.correspondance.q2",
+          "exercise": {
+            "id": "fr.b1.voyager.correspondance.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Non, je peux modifier votre réservation sans frais.",
+            "evidence": "Non, je peux modifier votre réservation sans frais.",
+            "prompt": {
+              "fr": "Combien coûte la modification proposée ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Elle est gratuite.",
+              "b": "Elle coûte dix euros.",
+              "c": "Le prix n’est pas indiqué."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "«Sans frais» یعنی بدون هزینه."
+            },
+            "distractorFeedback": {
+              "b": "مبلغ ده یورو گفته نشده است.",
+              "c": "«Sans frais» هزینه را مشخص می‌کند."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux expliquer un problème de voyage et négocier une solution."
+        ],
+        "goals": [
+          "Je peux expliquer un problème de voyage et négocier une solution."
+        ],
+        "readingText": "Info voyageurs — Le train direct part à 20 h 10. Pour arriver avant 21 h, prendre le train de 18 h 40 et changer à Orléans. Arrivée prévue à Tours à 20 h 50.",
+        "listening": {
+          "turnIds": [
+            "t4"
+          ],
+          "promptFr": "À quelle heure arrive l’itinéraire avec changement ?",
+          "options": {
+            "a": "À 20 h 50.",
+            "b": "À 18 h 40.",
+            "c": "À 21 h 50."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Votre train est en retard. Écrivez à la personne qui vous attend : expliquez le changement et proposez un nouveau lieu de rendez-vous.",
+          "promptFa": "به کسی که منتظرتان است پیام بدهید، تغییر مسیر را توضیح دهید و محل دیدار تازه پیشنهاد کنید.",
+          "sampleAnswer": "Salut, mon premier train a eu du retard, alors j’ai raté ma correspondance. J’ai trouvé un autre trajet avec un changement à Orléans et je devrais arriver à 20 h 50. Pour t’éviter d’attendre sur le quai, on peut se retrouver devant la gare à 21 h. Dis-moi si ça te va.",
+          "hintFa": "به‌ترتیب دلیل تأخیر، ساعت رسیدن و محل تازه را ذکر کنید.",
+          "checklistFr": [
+            "J’explique le changement.",
+            "Je précise l’heure et le lieu de rencontre."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Au guichet, expliquez que vous avez manqué un train et demandez deux précisions sur le trajet proposé.",
+          "promptFa": "در باجه توضیح دهید قطارتان را از دست داده‌اید و دو نکته دربارهٔ مسیر جایگزین بپرسید.",
+          "sampleAnswer": "Bonjour, mon train est arrivé en retard et j’ai manqué ma correspondance. Je dois être à Tours avant 21 heures. Est-ce que le prochain itinéraire comporte un changement ? Et est-ce que je peux garder le même billet ?",
+          "hintFa": "مشکل را در یک جمله بگویید، محدودیت زمانی را توضیح دهید، بعد دو سؤال مشخص بپرسید.",
+          "checklistFr": [
+            "J’explique mon problème et ma contrainte.",
+            "Je pose deux questions utiles."
+          ]
+        }
+      },
+      "order": 1,
+      "cover": "pilot_b1_correspondance"
+    }
+  ]
+}

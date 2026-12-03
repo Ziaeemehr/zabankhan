@@ -1,0 +1,182 @@
+{
+  "lessons": [
+    {
+      "id": "fr.b1.mediation.velo",
+      "unitId": "fr.b1.mediation",
+      "targetLanguage": "fr",
+      "level": "B1",
+      "titleFr": "Expliquer un atelier vélo",
+      "objectiveFr": "Je peux transmettre des consignes utiles à quelqu’un qui n’a pas lu l’annonce.",
+      "usageNoteFa": "برای انتقال دستورالعمل به دیگری، از «il faut» برای الزام و «si» برای شرط استفاده کنید. فقط جزئیات مؤثر بر اقدام را منتقل کنید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Paul",
+          "french": "L’atelier est ouvert aux débutants, mais il faut réserver un créneau avant de venir.",
+          "persian": "کارگاه برای مبتدی‌ها باز است، اما لازم است قبل از مراجعه یک نوبت رزرو کنید."
+        },
+        {
+          "id": "t2",
+          "speaker": "Lina",
+          "french": "Est-ce qu’on doit apporter des outils ?",
+          "persian": "باید ابزار بیاوریم؟"
+        },
+        {
+          "id": "t3",
+          "speaker": "Paul",
+          "french": "Non, les outils sont sur place. Il faut apporter son vélo et une pièce de rechange si on sait déjà ce qui manque.",
+          "persian": "نه، ابزار در محل هست. باید دوچرخه و در صورت اطلاع از قطعهٔ موردنیاز، قطعهٔ یدکی بیاورید."
+        },
+        {
+          "id": "t4",
+          "speaker": "Lina",
+          "french": "Quelqu’un peut aider si on ne connaît pas la panne ?",
+          "persian": "اگر ندانیم عیب از چیست، کسی کمک می‌کند؟"
+        },
+        {
+          "id": "t5",
+          "speaker": "Paul",
+          "french": "Oui, un bénévole commence par regarder le vélo avec toi.",
+          "persian": "بله، یک داوطلب اول با خودت دوچرخه را بررسی می‌کند."
+        },
+        {
+          "id": "t6",
+          "speaker": "Lina",
+          "french": "Je vais transmettre les informations à ma voisine avant qu’elle réserve.",
+          "persian": "پیش از رزرو به همسایه‌ام اطلاعات را منتقل می‌کنم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "sur place",
+          "persian": "در محل"
+        },
+        {
+          "french": "une pièce de rechange",
+          "persian": "قطعهٔ یدکی"
+        },
+        {
+          "french": "une panne",
+          "persian": "خرابی"
+        },
+        {
+          "french": "un bénévole",
+          "persian": "داوطلب"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.mediation.velo.q1",
+          "exercise": {
+            "id": "fr.b1.mediation.velo.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Non, les outils sont sur place. Il faut apporter son vélo et une pièce de rechange si on sait déjà ce qui manque.",
+            "evidence": "Non, les outils sont sur place. Il faut apporter son vélo et une pièce de rechange si on sait déjà ce qui manque.",
+            "prompt": {
+              "fr": "Quels outils faut-il apporter ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Aucun outil.",
+              "b": "Tous ses outils.",
+              "c": "Seulement un tournevis."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "ابزار در محل فراهم است."
+            },
+            "distractorFeedback": {
+              "b": "نیازی نیست همهٔ ابزار را بیاورید.",
+              "c": "پیچ‌گوشتی از ابزارهای لازم برای آوردن نیست."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.mediation.velo.q2",
+          "exercise": {
+            "id": "fr.b1.mediation.velo.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Oui, un bénévole commence par regarder le vélo avec toi.",
+            "evidence": "Oui, un bénévole commence par regarder le vélo avec toi.",
+            "prompt": {
+              "fr": "Qui regarde le vélo avec le participant ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Un bénévole.",
+              "b": "Le vendeur du vélo.",
+              "c": "La voisine."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "داوطلب ابتدا دوچرخه را بررسی می‌کند."
+            },
+            "distractorFeedback": {
+              "b": "فروشنده نقشی در متن ندارد.",
+              "c": "همسایه فقط اطلاعات را دریافت می‌کند."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux transmettre des consignes utiles à quelqu’un qui n’a pas lu l’annonce."
+        ],
+        "goals": [
+          "Je peux transmettre des consignes utiles à quelqu’un qui n’a pas lu l’annonce."
+        ],
+        "readingText": "Atelier vélo — Débutants bienvenus sur réservation. Les outils sont fournis. Apportez votre vélo. Si vous connaissez déjà la pièce à changer, apportez une pièce de rechange.",
+        "listening": {
+          "turnIds": [
+            "t1"
+          ],
+          "promptFr": "L’atelier accepte-t-il les débutants ?",
+          "options": {
+            "a": "Oui, sur réservation.",
+            "b": "Oui, sans réservation.",
+            "c": "Non, il est réservé aux mécaniciens."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Votre voisine n’a pas lu l’annonce. Résumez les étapes pour participer en distinguant ce qui est fourni et ce qu’elle apporte.",
+          "promptFa": "همسایه‌تان آگهی را نخوانده. مراحل شرکت را خلاصه کنید و بگویید چه چیزی در محل هست و چه چیزی را باید بیاورد.",
+          "sampleAnswer": "Bonjour, l’atelier vélo accepte les débutants. Il faut réserver un créneau avant de venir. Apporte ton vélo : les outils sont déjà sur place. Si tu sais quelle pièce doit être remplacée, apporte-la aussi. Si tu ne connais pas la panne, un bénévole regardera le vélo avec toi au début de la séance.",
+          "hintFa": "به ترتیب رزرو، وسایل لازم و کمک داوطلب را توضیح دهید. بین «sur place» و «à apporter» فرق بگذارید.",
+          "checklistFr": [
+            "Je transmets les étapes essentielles.",
+            "Je distingue les outils et les pièces."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Un ami ne sait pas s’il peut venir sans connaître la panne. Rassurez-le et expliquez deux choses à faire avant l’atelier.",
+          "promptFa": "دوستی نمی‌داند بدون شناخت خرابی می‌تواند شرکت کند یا نه. خیال او را راحت کنید و دو کار قبل از مراجعه را بگویید.",
+          "sampleAnswer": "Oui, tu peux y aller même si tu ne sais pas d’où vient la panne. Un bénévole examinera le vélo avec toi. Avant de partir, réserve un créneau, puis prépare ton vélo. Les outils sont fournis. Si tu connais la pièce à remplacer, prends-la, sinon tu peux en parler sur place.",
+          "hintFa": "اول به نگرانی پاسخ دهید، بعد دو اقدام عملی را به ترتیب بگویید.",
+          "checklistFr": [
+            "Je réponds clairement à la question.",
+            "Je donne deux indications pratiques."
+          ]
+        }
+      },
+      "order": 1,
+      "cover": "pilot_b1_velo"
+    }
+  ]
+}

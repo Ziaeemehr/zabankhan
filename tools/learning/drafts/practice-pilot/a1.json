@@ -1,0 +1,182 @@
+{
+  "lessons": [
+    {
+      "id": "fr.a1.pilot.boulangerie",
+      "unitId": "fr.a1.pilot",
+      "targetLanguage": "fr",
+      "level": "A1",
+      "titleFr": "À la boulangerie",
+      "objectiveFr": "Je peux demander du pain et comprendre un prix.",
+      "usageNoteFa": "برای سفارش مؤدبانه از «Je voudrais…» و برای پرسیدن قیمت از «C’est combien ?» استفاده کنید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "Bonjour, je voudrais une baguette, s’il vous plaît.",
+          "persian": "سلام، یک نان باگت می‌خواهم، لطفاً."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Bien sûr. Et avec ceci ?",
+          "persian": "حتماً. چیز دیگری هم می‌خواهید؟"
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Deux croissants, s’il vous plaît.",
+          "persian": "دو کروسان، لطفاً."
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "Ça fait trois euros cinquante.",
+          "persian": "می‌شود سه یورو و پنجاه سنت."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Je peux payer par carte ?",
+          "persian": "می‌توانم با کارت پرداخت کنم؟"
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Oui, bien sûr. Bonne journée !",
+          "persian": "بله، حتماً. روز خوبی داشته باشید!"
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "une baguette",
+          "persian": "نان باگت"
+        },
+        {
+          "french": "un croissant",
+          "persian": "کروسان"
+        },
+        {
+          "french": "ça fait",
+          "persian": "به این مبلغ می‌رسد"
+        },
+        {
+          "french": "payer par carte",
+          "persian": "با کارت پرداخت کردن"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.a1.pilot.boulangerie.q1",
+          "exercise": {
+            "id": "fr.a1.pilot.boulangerie.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تعداد کروسان‌ها را مشخص کنید."
+            },
+            "stimulus": "Deux croissants, s’il vous plaît.",
+            "evidence": "Deux croissants, s’il vous plaît.",
+            "prompt": {
+              "fr": "Combien de croissants demande Lina ?",
+              "fa": "تعداد کروسان‌ها را مشخص کنید."
+            },
+            "options": {
+              "a": "Deux.",
+              "b": "Un.",
+              "c": "Trois."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "«Deux» یعنی دو."
+            },
+            "distractorFeedback": {
+              "b": "لینا دو کروسان خواسته است.",
+              "c": "عدد سه مربوط به بخش یورویی قیمت است."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.pilot.boulangerie.q2",
+          "exercise": {
+            "id": "fr.a1.pilot.boulangerie.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "روش پرداخت موردنظر را مشخص کنید."
+            },
+            "stimulus": "Je peux payer par carte ?",
+            "evidence": "Je peux payer par carte ?",
+            "prompt": {
+              "fr": "Comment Lina voudrait-elle payer ?",
+              "fa": "روش پرداخت موردنظر را مشخص کنید."
+            },
+            "options": {
+              "a": "Par carte.",
+              "b": "En espèces.",
+              "c": "Par chèque."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "«Par carte» یعنی با کارت."
+            },
+            "distractorFeedback": {
+              "b": "«En espèces» یعنی نقدی.",
+              "c": "در این سؤال صحبتی از چک نیست."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux demander du pain et comprendre un prix."
+        ],
+        "goals": [
+          "Je peux demander du pain et comprendre un prix."
+        ],
+        "readingText": "À la boulangerie\nBaguette : 1,10 €\nCroissant : 1,20 €",
+        "listening": {
+          "turnIds": [
+            "t4"
+          ],
+          "promptFr": "Combien ça coûte ?",
+          "options": {
+            "b": "3 €",
+            "a": "3,50 €",
+            "c": "2,50 €"
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Écrivez un SMS à un ami : dites ce que vous voulez acheter à la boulangerie.",
+          "promptFa": "به دوستتان پیام بدهید و بگویید از نانوایی چه می‌خواهید بخرید.",
+          "sampleAnswer": "Salut ! Je vais acheter une baguette et deux croissants.",
+          "checklistFr": [
+            "Je nomme les produits.",
+            "J’indique les quantités."
+          ],
+          "hintFa": "با «Salut !» شروع کنید، بعد با «Je vais acheter…» نام و تعداد را بگویید."
+        },
+        "speaking": {
+          "promptFr": "Commandez deux baguettes, puis demandez le prix.",
+          "promptFa": "دو باگت سفارش دهید و بعد قیمت را بپرسید.",
+          "sampleAnswer": "Bonjour, je voudrais deux baguettes, s’il vous plaît. C’est combien ?",
+          "checklistFr": [
+            "Je demande deux baguettes.",
+            "Je demande le prix poliment."
+          ],
+          "hintFa": "اول سلام کنید. با «Je voudrais…» سفارش دهید و بعد با یک سؤال کوتاه قیمت را بپرسید."
+        }
+      },
+      "order": 1,
+      "cover": "pilot_a1_boulangerie"
+    }
+  ]
+}

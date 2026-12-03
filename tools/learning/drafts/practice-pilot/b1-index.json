@@ -6,7 +6,359 @@
       "titleFr": "Attentes et expériences",
       "titleFa": "انتظارها و تجربه‌ها",
       "order": 1,
-      "file": "b1.json"
+      "file": "b1.json",
+      "cover": "pilot_b1_concert",
+      "reviewQuestions": [
+        {
+          "id": "fr.b1.pilot.transfer",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.pilot.transfer",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "به‌کارگیری آموخته‌ها در موقعیتی تازه"
+            },
+            "stimulus": "Le départ a été retardé par l’orage. Une fois sur place, les randonneurs ont découvert que le sentier avait rouvert. Ana a finalement apprécié la sortie.",
+            "prompt": {
+              "fr": "Quel événement a changé l’impression d’Ana ?",
+              "fa": "متن تازه را بخوانید و پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "b": "L’annulation définitive de la sortie.",
+              "a": "La réouverture du sentier.",
+              "c": "Un départ à l’heure."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Le départ a été retardé par l’orage. Une fois sur place, les randonneurs ont découvert que le sentier avait rouvert. Ana a finalement apprécié la sortie.",
+            "feedback": {
+              "fa": "بازشدن مسیر باعث شد گردش در نهایت خوشایند باشد."
+            },
+            "distractorFeedback": {
+              "b": "بازشدن مسیر باعث شد گردش در نهایت خوشایند باشد.",
+              "c": "بازشدن مسیر باعث شد گردش در نهایت خوشایند باشد."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr.b1.habiter",
+      "level": "B1",
+      "titleFr": "Habiter",
+      "titleFa": "مسکن و زندگی روزمره",
+      "order": 2,
+      "file": "b1-habiter.json",
+      "cover": "pilot_b1_location",
+      "reviewQuestions": [
+        {
+          "id": "fr.b1.habiter.transfer",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.habiter.transfer",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "به‌کارگیری آموخته‌ها در موقعیتی تازه"
+            },
+            "stimulus": "Le chauffage sera coupé de 8 h à 11 h mercredi. Si la température ne remonte pas dans l’après-midi, prévenez le gardien.",
+            "prompt": {
+              "fr": "Quand faut-il contacter le gardien ?",
+              "fa": "متن تازه را بخوانید و پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "b": "Avant la coupure de 8 h.",
+              "c": "Pendant toute la matinée.",
+              "a": "Si le chauffage ne reprend pas correctement l’après-midi."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Le chauffage sera coupé de 8 h à 11 h mercredi. Si la température ne remonte pas dans l’après-midi, prévenez le gardien.",
+            "feedback": {
+              "fa": "اطلاع به سرایدار در صورت ادامهٔ مشکل در بعدازظهر لازم است."
+            },
+            "distractorFeedback": {
+              "b": "اطلاع به سرایدار در صورت ادامهٔ مشکل در بعدازظهر لازم است.",
+              "c": "اطلاع به سرایدار در صورت ادامهٔ مشکل در بعدازظهر لازم است."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr.b1.voyager",
+      "level": "B1",
+      "titleFr": "Voyager",
+      "titleFa": "سفر و حل مشکل",
+      "order": 3,
+      "file": "b1-voyager.json",
+      "cover": "pilot_b1_correspondance",
+      "reviewQuestions": [
+        {
+          "id": "fr.b1.voyager.transfer",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.voyager.transfer",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "به‌کارگیری آموخته‌ها در موقعیتی تازه"
+            },
+            "stimulus": "Le départ direct est à 19 h 50. Pour arriver avant 20 h 30, prenez le train de 18 h 25 avec une correspondance à Chartres.",
+            "prompt": {
+              "fr": "Quel trajet répond à la contrainte d’arrivée ?",
+              "fa": "متن تازه را بخوانید و پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Le train de 18 h 25 via Chartres.",
+              "b": "Le départ direct de 19 h 50.",
+              "c": "Un changement après 20 h 30."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Le départ direct est à 19 h 50. Pour arriver avant 20 h 30, prenez le train de 18 h 25 avec une correspondance à Chartres.",
+            "feedback": {
+              "fa": "مسیر ساعت ۱۸:۲۵ برای رسیدن پیش از ساعت ۲۰:۳۰ پیشنهاد شده است."
+            },
+            "distractorFeedback": {
+              "b": "مسیر ساعت ۱۸:۲۵ برای رسیدن پیش از ساعت ۲۰:۳۰ پیشنهاد شده است.",
+              "c": "مسیر ساعت ۱۸:۲۵ برای رسیدن پیش از ساعت ۲۰:۳۰ پیشنهاد شده است."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr.b1.travail",
+      "level": "B1",
+      "titleFr": "Travailler",
+      "titleFa": "محیط کار",
+      "order": 4,
+      "file": "b1-travail.json",
+      "cover": "pilot_b1_accueil",
+      "reviewQuestions": [
+        {
+          "id": "fr.b1.travail.transfer",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.travail.transfer",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "به‌کارگیری آموخته‌ها در موقعیتی تازه"
+            },
+            "stimulus": "Si le lien de téléchargement expire, demandez un nouveau lien au support. Contactez votre responsable seulement si le délai du projet est menacé.",
+            "prompt": {
+              "fr": "Quelle est la première démarche si le lien a expiré ?",
+              "fa": "متن تازه را بخوانید و پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "b": "Prévenir systématiquement la responsable.",
+              "a": "Demander un nouveau lien au support.",
+              "c": "Annuler le projet."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Si le lien de téléchargement expire, demandez un nouveau lien au support. Contactez votre responsable seulement si le délai du projet est menacé.",
+            "feedback": {
+              "fa": "اول باید از پشتیبانی لینک تازه گرفت."
+            },
+            "distractorFeedback": {
+              "b": "اول باید از پشتیبانی لینک تازه گرفت.",
+              "c": "اول باید از پشتیبانی لینک تازه گرفت."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr.b1.etudier",
+      "level": "B1",
+      "titleFr": "Étudier",
+      "titleFa": "تحصیل و همکاری",
+      "order": 5,
+      "file": "b1-etudier.json",
+      "cover": "pilot_b1_expose",
+      "reviewQuestions": [
+        {
+          "id": "fr.b1.etudier.transfer",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.etudier.transfer",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "به‌کارگیری آموخته‌ها در موقعیتی تازه"
+            },
+            "stimulus": "Le groupe répétera mercredi. Jules prépare les images et Lina relit le texte. La salle reste à confirmer.",
+            "prompt": {
+              "fr": "Qu’est-ce qui n’est pas encore fixé ?",
+              "fa": "متن تازه را بخوانید و پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "b": "Le jour de la répétition.",
+              "c": "La personne qui prépare les images.",
+              "a": "La salle."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Le groupe répétera mercredi. Jules prépare les images et Lina relit le texte. La salle reste à confirmer.",
+            "feedback": {
+              "fa": "فقط محل تمرین هنوز تأیید نشده است."
+            },
+            "distractorFeedback": {
+              "b": "فقط محل تمرین هنوز تأیید نشده است.",
+              "c": "فقط محل تمرین هنوز تأیید نشده است."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr.b1.infos",
+      "level": "B1",
+      "titleFr": "S’informer",
+      "titleFa": "خبر و رسانه",
+      "order": 6,
+      "file": "b1-infos.json",
+      "cover": "pilot_b1_article",
+      "reviewQuestions": [
+        {
+          "id": "fr.b1.infos.transfer",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.infos.transfer",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "به‌کارگیری آموخته‌ها در موقعیتی تازه"
+            },
+            "stimulus": "Le journal rapporte qu’un projet de rénovation a été présenté. L’auteur espère une ouverture en septembre. La mairie ne donne aucune date.",
+            "prompt": {
+              "fr": "Qu’est-ce qui est établi ?",
+              "fa": "متن تازه را بخوانید و پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Le projet a été présenté.",
+              "b": "L’ouverture est décidée pour septembre.",
+              "c": "La mairie promet une ouverture cette année."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Le journal rapporte qu’un projet de rénovation a été présenté. L’auteur espère une ouverture en septembre. La mairie ne donne aucune date.",
+            "feedback": {
+              "fa": "ارائهٔ طرح اعلام شده است. تاریخ افتتاح هنوز قطعی نیست."
+            },
+            "distractorFeedback": {
+              "b": "ارائهٔ طرح اعلام شده است. تاریخ افتتاح هنوز قطعی نیست.",
+              "c": "ارائهٔ طرح اعلام شده است. تاریخ افتتاح هنوز قطعی نیست."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr.b1.mediation",
+      "level": "B1",
+      "titleFr": "Expliquer",
+      "titleFa": "توضیح و انتقال اطلاعات",
+      "order": 7,
+      "file": "b1-mediation.json",
+      "cover": "pilot_b1_velo",
+      "reviewQuestions": [
+        {
+          "id": "fr.b1.mediation.transfer",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.mediation.transfer",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "به‌کارگیری آموخته‌ها در موقعیتی تازه"
+            },
+            "stimulus": "Atelier couture — débutants acceptés, machines sur place. Apportez du tissu. Réservez avant vendredi.",
+            "prompt": {
+              "fr": "Quelles informations faut-il transmettre à un ami débutant ?",
+              "fa": "متن تازه را بخوانید و پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "b": "Il doit apporter une machine.",
+              "a": "Il peut venir s’il réserve et apporte son tissu.",
+              "c": "L’atelier est réservé aux personnes expérimentées."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Atelier couture — débutants acceptés, machines sur place. Apportez du tissu. Réservez avant vendredi.",
+            "feedback": {
+              "fa": "مبتدی پذیرفته می‌شود و باید نوبت رزرو کند و پارچه بیاورد."
+            },
+            "distractorFeedback": {
+              "b": "مبتدی پذیرفته می‌شود و باید نوبت رزرو کند و پارچه بیاورد.",
+              "c": "مبتدی پذیرفته می‌شود و باید نوبت رزرو کند و پارچه بیاورد."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fr.b1.participer",
+      "level": "B1",
+      "titleFr": "Participer",
+      "titleFa": "مشارکت و حل اختلاف",
+      "order": 8,
+      "file": "b1-participer.json",
+      "cover": "pilot_b1_acces",
+      "reviewQuestions": [
+        {
+          "id": "fr.b1.participer.transfer",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.participer.transfer",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "به‌کارگیری آموخته‌ها در موقعیتی تازه"
+            },
+            "stimulus": "La réunion commencera à 18 h au rez-de-chaussée. Le lien à distance sera confirmé demain. Les bénévoles se retrouvent à 17 h pour préparer la salle.",
+            "prompt": {
+              "fr": "Qu’est-ce qui reste à confirmer ?",
+              "fa": "متن تازه را بخوانید و پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "b": "L’heure de préparation.",
+              "c": "L’étage de la réunion.",
+              "a": "Le lien à distance."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "La réunion commencera à 18 h au rez-de-chaussée. Le lien à distance sera confirmé demain. Les bénévoles se retrouvent à 17 h pour préparer la salle.",
+            "feedback": {
+              "fa": "لینک شرکت از راه دور فردا تأیید می‌شود."
+            },
+            "distractorFeedback": {
+              "b": "لینک شرکت از راه دور فردا تأیید می‌شود.",
+              "c": "لینک شرکت از راه دور فردا تأیید می‌شود."
+            }
+          }
+        }
+      ]
     }
   ]
 }

@@ -43,6 +43,27 @@ private fun bundledLessonCover(key: String?) = when (key) {
     "market" -> Res.drawable.lesson_market
     "train_station" -> Res.drawable.lesson_train_station
     "family" -> Res.drawable.lesson_family
+    "pilot_a2_visite" -> Res.drawable.lesson_pilot_a2_visite
+    "pilot_a2_atelier" -> Res.drawable.lesson_pilot_a2_atelier
+    "pilot_a2_retrait" -> Res.drawable.lesson_pilot_a2_retrait
+    "pilot_a2_bibliotheque" -> Res.drawable.lesson_pilot_a2_bibliotheque
+    "pilot_a2_livraison" -> Res.drawable.lesson_pilot_a2_livraison
+    "pilot_a2_cinema" -> Res.drawable.lesson_pilot_a2_cinema
+    "pilot_b1_concert" -> Res.drawable.lesson_pilot_b1_concert
+    "pilot_b1_exposition" -> Res.drawable.lesson_pilot_b1_exposition
+    "pilot_b1_atelier" -> Res.drawable.lesson_pilot_b1_atelier
+    "pilot_a1_boulangerie" -> Res.drawable.lesson_pilot_a1_boulangerie
+    "pilot_a2_parapluie" -> Res.drawable.lesson_pilot_a2_parapluie
+    "pilot_b1_arret" -> Res.drawable.lesson_pilot_b1_arret
+    "pilot_b1_location" -> Res.drawable.lesson_pilot_b1_location
+    "pilot_b1_correspondance" -> Res.drawable.lesson_pilot_b1_correspondance
+    "pilot_b1_accueil" -> Res.drawable.lesson_pilot_b1_accueil
+    "pilot_b1_expose" -> Res.drawable.lesson_pilot_b1_expose
+    "pilot_b1_article" -> Res.drawable.lesson_pilot_b1_article
+    "pilot_b1_reparation" -> Res.drawable.lesson_pilot_b1_reparation
+    "pilot_b1_velo" -> Res.drawable.lesson_pilot_b1_velo
+    "pilot_b1_acces" -> Res.drawable.lesson_pilot_b1_acces
+    "pilot_b1_fete" -> Res.drawable.lesson_pilot_b1_fete
     else -> null
 }
 

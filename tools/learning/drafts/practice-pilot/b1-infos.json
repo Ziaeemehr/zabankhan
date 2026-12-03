@@ -1,0 +1,182 @@
+{
+  "lessons": [
+    {
+      "id": "fr.b1.infos.article",
+      "unitId": "fr.b1.infos",
+      "targetLanguage": "fr",
+      "level": "B1",
+      "titleFr": "Résumer un article local",
+      "objectiveFr": "Je peux distinguer un fait, un projet et une opinion dans un texte simple.",
+      "usageNoteFa": "با «selon» نظر را به گوینده نسبت دهید. «La mairie étudie le projet» یعنی طرح هنوز در دست بررسی است.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "Le journal dit que la ville va ouvrir une bibliothèque de quartier ?",
+          "persian": "روزنامه می‌گوید شهرداری در محله کتابخانه باز می‌کند؟"
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Il dit que la mairie étudie le projet. L’ouverture n’a pas encore été décidée.",
+          "persian": "می‌گوید شهرداری طرح را بررسی می‌کند. هنوز دربارهٔ افتتاح تصمیم نگرفته‌اند."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Quels éléments sont déjà certains ?",
+          "persian": "چه چیزهایی از قبل قطعی است؟"
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "La salle a été visitée par les élus, et une réunion publique aura lieu jeudi.",
+          "persian": "اعضای منتخب شورا از سالن بازدید کرده‌اند و پنجشنبه جلسه‌ای عمومی برگزار می‌شود."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Le journaliste trouve que ce serait utile pour les étudiants.",
+          "persian": "روزنامه‌نگار فکر می‌کند برای دانشجویان مفید خواهد بود."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Oui, c’est son avis. Il ne faut pas le présenter comme une décision de la mairie.",
+          "persian": "بله، این نظر اوست. نباید آن را تصمیم شهرداری معرفی کرد."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "étudier un projet",
+          "persian": "بررسی یک طرح"
+        },
+        {
+          "french": "un élu",
+          "persian": "نمایندهٔ منتخب"
+        },
+        {
+          "french": "une réunion publique",
+          "persian": "جلسهٔ عمومی"
+        },
+        {
+          "french": "un avis",
+          "persian": "نظر"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.infos.article.q1",
+          "exercise": {
+            "id": "fr.b1.infos.article.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "La salle a été visitée par les élus, et une réunion publique aura lieu jeudi.",
+            "evidence": "La salle a été visitée par les élus, et une réunion publique aura lieu jeudi.",
+            "prompt": {
+              "fr": "Qu’est-ce qui a déjà eu lieu ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "La visite de la salle.",
+              "b": "L’ouverture de la bibliothèque.",
+              "c": "La réunion publique de jeudi."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "بازدید از سالن انجام شده است."
+            },
+            "distractorFeedback": {
+              "b": "افتتاح هنوز تصویب نشده است.",
+              "c": "جلسه هنوز برگزار نشده است."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.infos.article.q2",
+          "exercise": {
+            "id": "fr.b1.infos.article.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Le journaliste trouve que ce serait utile pour les étudiants.",
+            "evidence": "Le journaliste trouve que ce serait utile pour les étudiants.",
+            "prompt": {
+              "fr": "Qui pense que le projet serait utile aux étudiants ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "L’auteur de l’article.",
+              "b": "Tous les élus.",
+              "c": "La mairie dans une décision officielle."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "این نظر نویسنده است."
+            },
+            "distractorFeedback": {
+              "b": "نظر همهٔ منتخبان ذکر نشده است.",
+              "c": "نظر نویسنده تصمیم رسمی نیست."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux distinguer un fait, un projet et une opinion dans un texte simple."
+        ],
+        "goals": [
+          "Je peux distinguer un fait, un projet et une opinion dans un texte simple."
+        ],
+        "readingText": "Le conseil municipal étudie l’ouverture d’une bibliothèque. Des élus ont visité la salle mardi. Une réunion publique est prévue jeudi. Selon l’auteur de l’article, une bibliothèque serait utile aux étudiants.",
+        "listening": {
+          "turnIds": [
+            "t2"
+          ],
+          "promptFr": "Quelle est la situation actuelle du projet ?",
+          "options": {
+            "b": "Il est adopté définitivement.",
+            "c": "Il est abandonné.",
+            "a": "Il est à l’étude."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Résumez l’article à un ami : donnez un fait, indiquez ce qui reste incertain et attribuez l’opinion à son auteur.",
+          "promptFa": "خبر را برای دوستی خلاصه کنید. یک واقعیت بگویید، نکتهٔ نامعلوم را ذکر کنید و نظر را به نویسنده نسبت دهید.",
+          "sampleAnswer": "La mairie étudie un projet de bibliothèque dans le quartier. Des élus ont déjà visité la salle et une réunion publique doit se tenir jeudi. L’ouverture n’a pas été décidée. L’auteur de l’article pense que la bibliothèque aiderait les étudiants, mais il s’agit de son point de vue.",
+          "hintFa": "با یک واقعیت شروع کنید، بعد وضعیت تصمیم را توضیح دهید و دیدگاه نویسنده را با «selon…» جدا کنید.",
+          "checklistFr": [
+            "Je distingue le projet et les faits établis.",
+            "J’attribue l’opinion à son auteur."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Un ami croit que la bibliothèque ouvre jeudi. Corrigez le malentendu et reformulez ce qui se passe jeudi.",
+          "promptFa": "دوستی فکر می‌کند کتابخانه پنجشنبه افتتاح می‌شود. سوءتفاهم را برطرف کنید و توضیح دهید پنجشنبه چه اتفاقی می‌افتد.",
+          "sampleAnswer": "Je comprends la confusion, mais jeudi, c’est la réunion publique. La mairie étudie encore le projet. Des élus ont visité le lieu, mais l’ouverture n’a pas été décidée. On pourra en savoir plus après la réunion.",
+          "hintFa": "اول رویداد واقعی پنجشنبه را روشن کنید، بعد دربارهٔ وضعیت افتتاح توضیح کوتاهی بدهید.",
+          "checklistFr": [
+            "Je corrige l’information avec tact.",
+            "Je signale que l’ouverture reste incertaine."
+          ]
+        }
+      },
+      "order": 1,
+      "cover": "pilot_b1_article"
+    }
+  ]
+}

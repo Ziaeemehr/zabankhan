@@ -18,6 +18,8 @@ import json
 import pathlib
 import urllib.request
 
+from validate_dialogues import load_bundle
+
 FEMALE_VOICES = ["Ana Florence", "Sofia Hellen"]
 MALE_VOICES = ["Damien Black", "Viktor Eka"]
 # Accueil and Affiche are deliberately cast as female narrators.
@@ -60,12 +62,14 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("draft")
     ap.add_argument("out_dir")
+    ap.add_argument("--index", action="store_true", help="Read a learning index and its unit files")
     ap.add_argument("--url", default="http://127.0.0.1:8020")
     ap.add_argument("--rate-percent", type=int, default=0,
                     help="Playback rate adjustment sent to XTTS (0 uses the server default)")
     args = ap.parse_args()
 
-    draft = json.loads(pathlib.Path(args.draft).read_text(encoding="utf-8"))
+    path = pathlib.Path(args.draft)
+    draft = load_bundle(path) if args.index else json.loads(path.read_text(encoding="utf-8"))
     out = pathlib.Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     manifest = []

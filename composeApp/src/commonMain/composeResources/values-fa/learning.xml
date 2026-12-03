@@ -161,4 +161,6 @@
     <string name="learn_speaking_first">اول بلند جواب دهید. بعد پاسخ خودتان را با معیارهای زیر بررسی کنید.</string>
     <string name="learn_hide_model">بستن پاسخ نمونه</string>
     <string name="learn_hide_translation">بستن ترجمه</string>
+    <string name="learn_hint_show">راهنمای ساخت پاسخ</string>
+    <string name="learn_hint_hide">بستن راهنمای پاسخ</string>
 </resources>

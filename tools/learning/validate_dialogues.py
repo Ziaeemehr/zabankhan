@@ -102,8 +102,9 @@ def string_list(value, where, minimum=0):
 
 
 def validate_production(task, where):
-    exact_keys(task, {"promptFr", "promptFa", "sampleAnswer", "checklistFr"}, where)
+    exact_keys(task, {"promptFr", "promptFa", "sampleAnswer", "checklistFr"}, where, optional={"hintFa"})
     require(all(nonblank(task[k]) for k in ("promptFr", "promptFa", "sampleAnswer")), f"{where}: blank text")
+    require("hintFa" not in task or nonblank(task["hintFa"]), f"{where}: blank hint")
     string_list(task["checklistFr"], f"{where}.checklistFr", minimum=2)
     require(len(task["checklistFr"]) <= 4, f"{where}: at most 4 checklist items")
 

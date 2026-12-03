@@ -161,4 +161,6 @@
     <string name="learn_speaking_first">Speak aloud first. Use the checklist to review your answer.</string>
     <string name="learn_hide_model">Hide sample answer</string>
     <string name="learn_hide_translation">Hide translation</string>
+    <string name="learn_hint_show">Show response guide</string>
+    <string name="learn_hint_hide">Hide response guide</string>
 </resources>

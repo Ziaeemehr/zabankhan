@@ -160,4 +160,6 @@
     <string name="learn_speaking_first">Parlez d’abord à voix haute. Utilisez les critères pour vérifier votre réponse.</string>
     <string name="learn_hide_model">Masquer la réponse proposée</string>
     <string name="learn_hide_translation">Masquer la traduction</string>
+    <string name="learn_hint_show">Voir le plan de réponse</string>
+    <string name="learn_hint_hide">Masquer le plan de réponse</string>
 </resources>

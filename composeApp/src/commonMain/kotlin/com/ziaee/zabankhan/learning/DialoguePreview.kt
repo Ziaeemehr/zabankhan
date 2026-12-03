@@ -122,9 +122,11 @@ internal data class LearningProductionTask(
     val promptFa: String,
     val sampleAnswer: String,
     val checklistFr: List<String>,
+    val hintFa: String? = null,
 ) {
     init {
         require(promptFr.isNotBlank() && promptFa.isNotBlank() && sampleAnswer.isNotBlank())
+        require(hintFa == null || hintFa.isNotBlank())
         require(checklistFr.size in 2..4 && checklistFr.all(String::isNotBlank))
     }
 }
