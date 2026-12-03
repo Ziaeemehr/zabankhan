@@ -166,4 +166,15 @@
     <string name="learn_copy_feedback">Copy feedback prompt</string>
     <string name="learn_feedback_copied">Feedback prompt copied</string>
     <string name="learn_feedback_template">My French level is %1$s. First, check whether my text meets the task. Explain up to three important points in English and give me a hint for revising the text myself.\n\nTask: %2$s\n\nChecklist:\n%3$s\n\nMy text:</string>
+    <string name="learn_daily_writing">Writing today</string>
+    <string name="learn_daily_intro">Write on paper or in your preferred editor. Try the task before opening the example.</string>
+    <string name="learn_daily_previous">Previous day</string>
+    <string name="learn_daily_next">Next day</string>
+    <string name="learn_daily_today">Today · Day %1$s</string>
+    <string name="learn_daily_day">Day %1$s</string>
+    <string name="learn_daily_done">Practice completed</string>
+    <string name="learn_daily_undo">Undo completion</string>
+    <string name="learn_daily_mark_done">Mark as completed</string>
+    <string name="learn_daily_save_error">Could not save your progress. Try again.</string>
+    <string name="learn_midcourse_assessment">Midcourse assessment</string>
 </resources>

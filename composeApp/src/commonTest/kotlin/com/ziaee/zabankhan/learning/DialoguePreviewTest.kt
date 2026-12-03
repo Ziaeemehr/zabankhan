@@ -220,6 +220,7 @@ class DialoguePreviewTest {
         assertEquals(authored, unitReviewQuestions(bundle, "fr", unit.copy(reviewQuestions = authored)))
         assertEquals("learning:review:v2:fr:${unit.id}", unitReviewScoreKey("fr", unit.id))
         assertEquals("learning:assessment:v1:fr:A1", levelAssessmentScoreKey("fr", "A1"))
+        assertEquals("learning:midcourse:v1:fr:B1", levelAssessmentScoreKey("fr", "b1", midcourse = true))
         assertFalse(unitReviewScoreKey("fr", unit.id) == unit.id)
     }
 

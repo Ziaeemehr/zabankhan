@@ -377,6 +377,195 @@
           ]
         }
       ]
+    },
+    {
+      "id": "fr.b1.participer.pluie",
+      "unitId": "fr.b1.participer",
+      "level": "B1",
+      "targetLanguage": "fr",
+      "titleFr": "Déplacer un événement sans annuler",
+      "objectiveFr": "Je peux négocier un changement et transmettre un nouvel accord.",
+      "order": 3,
+      "cover": "pilot_b1_pluie",
+      "generation": "llm",
+      "status": "draft",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "On annonce de la pluie pour samedi. La fête ne pourra pas avoir lieu sur la place.",
+          "persian": "برای شنبه باران پیش‌بینی شده. جشن نمی‌تواند در میدان برگزار شود."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "La salle municipale est libre à partir de quatorze heures, mais elle est plus petite.",
+          "persian": "سالن شهرداری از ساعت ۱۴ آزاد است، ولی کوچک‌تر است."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "On peut garder les activités calmes et déplacer le concert à une autre date.",
+          "persian": "می‌توانیم فعالیت‌های آرام را نگه داریم و کنسرت را به تاریخ دیگری منتقل کنیم."
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "D’accord. Il faudrait prévenir les familles avant vendredi soir.",
+          "persian": "موافقم. باید قبل از جمعه شب به خانواده‌ها خبر بدهیم."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Je prépare le message. Je précise que l’entrée se fait par la cour.",
+          "persian": "من پیام را آماده می‌کنم. می‌گویم ورود از حیاط است."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Merci. Je confirmerai l’heure avec la mairie avant que tu l’envoies.",
+          "persian": "ممنون. قبل از اینکه پیام را بفرستی ساعت را با شهرداری تأیید می‌کنم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "avoir lieu",
+          "persian": "برگزار شدن"
+        },
+        {
+          "french": "déplacer",
+          "persian": "جابه‌جا کردن"
+        },
+        {
+          "french": "prévenir",
+          "persian": "خبر دادن"
+        },
+        {
+          "french": "la cour",
+          "persian": "حیاط"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.participer.pluie.q1",
+          "exercise": {
+            "id": "fr.b1.participer.pluie.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+            },
+            "stimulus": "On peut garder les activités calmes et déplacer le concert à une autre date.",
+            "prompt": {
+              "fr": "Quelle activité est reportée ?",
+              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "b": "Toutes les activités.",
+              "c": "La réunion à la mairie.",
+              "a": "Le concert."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "On peut garder les activités calmes et déplacer le concert à une autre date.",
+            "feedback": {
+              "fa": "پاسخ درست « Le concert. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            },
+            "distractorFeedback": {
+              "b": "پاسخ درست « Le concert. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+              "c": "پاسخ درست « Le concert. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.participer.pluie.q2",
+          "exercise": {
+            "id": "fr.b1.participer.pluie.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+            },
+            "stimulus": "Merci. Je confirmerai l’heure avec la mairie avant que tu l’envoies.",
+            "prompt": {
+              "fr": "Que faut-il vérifier avant l’envoi du message ?",
+              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "L’heure auprès de la mairie.",
+              "b": "Le nombre de billets vendus.",
+              "c": "Le prix de l’entrée."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Merci. Je confirmerai l’heure avec la mairie avant que tu l’envoies.",
+            "feedback": {
+              "fa": "پاسخ درست « L’heure auprès de la mairie. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            },
+            "distractorFeedback": {
+              "b": "پاسخ درست « L’heure auprès de la mairie. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+              "c": "پاسخ درست « L’heure auprès de la mairie. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            }
+          }
+        }
+      ],
+      "usageNoteFa": "در پیام تغییر برنامه، محل و ساعت جدید را زود بگویید و فعالیت‌های برقرار را از بخش‌های عقب‌افتاده جدا کنید.",
+      "grammarTips": [
+        {
+          "tipFa": "« Avant que » با subjonctif می‌آید. اینجا دو فاعل متفاوت داریم: « je » زمان را تأیید می‌کند و « tu » پیام را می‌فرستد.",
+          "examplesFr": [
+            "Merci. Je confirmerai l’heure avec la mairie avant que tu l’envoies."
+          ]
+        }
+      ],
+      "study": {
+        "canDoFr": [
+          "Je peux négocier un changement et transmettre un nouvel accord."
+        ],
+        "goals": [
+          "Je peux négocier un changement et transmettre un nouvel accord."
+        ],
+        "reviewOf": [
+          "fr.b1.participer.fete"
+        ],
+        "readingText": "Fête du quartier — Samedi, salle municipale à partir de 14 h. Entrée par la cour. Activités calmes maintenues. Concert reporté.",
+        "listening": {
+          "turnIds": [
+            "t4"
+          ],
+          "promptFr": "Avant quand faut-il prévenir les familles ?",
+          "options": {
+            "b": "Avant samedi soir.",
+            "c": "Après la fête.",
+            "a": "Avant vendredi soir."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Votre pique-nique est déplacé dans une salle à 15 h. Le jeu en plein air est reporté. Écrivez aux participants et indiquez l’entrée par la cour.",
+          "promptFa": "پیک‌نیک به سالنی در ساعت ۱۵ منتقل شده و بازی فضای باز عقب افتاده. به شرکت‌کننده‌ها بنویسید و بگویید ورود از حیاط است.",
+          "hintFa": "اول زمان و جای تازه را اعلام کنید. فعالیت برقرار و فعالیت عقب‌افتاده را جدا توضیح دهید.",
+          "sampleAnswer": "Bonjour, à cause de la pluie, le pique-nique aura lieu dans la salle à 15 h. L’entrée se fait par la cour. Nous nous retrouvons comme prévu pour manger ensemble, mais le jeu en plein air est reporté. Nous vous communiquerons une nouvelle date.",
+          "checklistFr": [
+            "J’indique l’heure et l’accès.",
+            "Je distingue ce qui est maintenu et ce qui est reporté."
+          ]
+        },
+        "speaking": {
+          "promptFr": "La salle est confirmée, mais une famille ne peut passer par la cour avec sa poussette. Proposez de vérifier un autre accès et reformulez ce qui reste prévu.",
+          "promptFa": "سالن تأیید شده، اما خانواده‌ای با کالسکه نمی‌تواند از حیاط عبور کند. پیشنهاد دهید ورودی دیگری را بررسی کنید و برنامهٔ قطعی را بازگو کنید.",
+          "hintFa": "نیاز خانواده را تأیید کنید. گزینهٔ جایگزین را مشروط بگویید و بخش قطعی را خلاصه کنید.",
+          "sampleAnswer": "Je comprends que la cour soit difficile avec la poussette. Je vais vérifier si la porte principale peut rester ouverte. Le pique-nique reste prévu dans la salle à 15 h. Je vous confirme l’accès dès que j’ai la réponse.",
+          "checklistFr": [
+            "Je réagis au problème d’accès.",
+            "Je distingue l’accord confirmé de la solution à vérifier."
+          ]
+        }
+      }
     }
   ]
 }

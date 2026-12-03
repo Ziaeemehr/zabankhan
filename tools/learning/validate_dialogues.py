@@ -205,7 +205,7 @@ def validate_lesson(lesson, where, drawables=None, files_root=None):
 
 
 def validate_unit(unit, where):
-    exact_keys(unit, UNIT_KEYS, where, optional={"cover", "titleI18n", "reviewQuestions", "assessmentQuestions"})
+    exact_keys(unit, UNIT_KEYS, where, optional={"cover", "titleI18n", "reviewQuestions", "assessmentQuestions", "midcourseQuestions"})
     require(unit["level"] in LEVELS, f"{where}: invalid level")
     require(all(nonblank(unit[k]) for k in ("id", "titleFr", "titleFa", "file")), f"{where}: blank field")
     check_meaning_translations(unit.get("titleI18n", {}), f"{where}.titleI18n")
@@ -239,7 +239,7 @@ def validate_bundle(bundle, drawables=None, files_root=None):
         languages = {l["targetLanguage"] for l in unit_lessons}
         require(len(languages) == 1, f"{unit['id']}: unit lessons must share a target language")
         context = {"targetLanguage": next(iter(languages)), "turns": []}
-        for key in ("reviewQuestions", "assessmentQuestions"):
+        for key in ("reviewQuestions", "assessmentQuestions", "midcourseQuestions"):
             require(isinstance(unit.get(key, []), list), f"{unit['id']}.{key}: expected a list")
             for i, question in enumerate(unit.get(key, [])):
                 where = f"{unit['id']}.{key}[{i}]"

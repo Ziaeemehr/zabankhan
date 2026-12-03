@@ -267,6 +267,9 @@ private fun NavHostController.navigateToTab(route: String) {
                             back = { nav.popBackStack() },
                             openLesson = openDialogueLesson,
                             openGeneral = { nav.navigate("learn/dialogues") },
+                            openDailyWriting = if (language == com.ziaee.zabankhan.lang.Languages.FRENCH.code) {
+                                { nav.navigate("learn/daily-writing") }
+                            } else null,
                             openExams = if (LanguageDataPacks.available(language)) ({ nav.navigate("exams") }) else null,
                             openResources = { nav.navigate("learn/resources") },
                             openDownloads = { nav.navigate("learn/downloads") },
@@ -275,6 +278,9 @@ private fun NavHostController.navigateToTab(route: String) {
                             openReview = { nav.navigate("review") },
                             downloadsRevision = lessonDownloads.revision,
                         )
+                    }
+                    composable("learn/daily-writing") {
+                        com.ziaee.zabankhan.learning.DailyWritingScreen(container.settings.learningPractice) { nav.popBackStack() }
                     }
                     composable("learn/dialogues?level={level}", arguments = listOf(navArgument("level") { type = NavType.StringType; defaultValue = "" })) { navEntry ->
                         val language = prefs.learningLang.orEmpty()
@@ -295,6 +301,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             openLesson = openDialogueLesson,
                             initialLevel = navEntry.arguments?.read { getString("level") },
                             openAssessment = { level -> nav.navigate("learn/assessment/$level") },
+                            openMidcourse = { level -> nav.navigate("learn/assessment/$level?midcourse=true") },
                         )
                     }
                     composable("learn/skills/{level}/{id}") { entry ->
@@ -307,12 +314,16 @@ private fun NavHostController.navigateToTab(route: String) {
                             back = { nav.popBackStack() },
                         )
                     }
-                    composable("learn/assessment/{level}") { entry ->
+                    composable(
+                        "learn/assessment/{level}?midcourse={midcourse}",
+                        arguments = listOf(navArgument("midcourse") { type = NavType.BoolType; defaultValue = false }),
+                    ) { entry ->
                         DialogueAssessmentRoute(
                             prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }),
                             LESSON_MEANING_LOCALE, vm, prefs,
                             record = { key, correct -> vm.action { container.settings.recapAnswers.record(key, correct) } },
                             back = { nav.popBackStack() },
+                            midcourse = entry.arguments?.read { getBoolean("midcourse") } ?: false,
                         )
                     }
                     composable("learn/questions/{level}/{id}") { entry ->

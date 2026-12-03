@@ -79,6 +79,7 @@ internal fun LearnScreen(
     back: () -> Unit,
     openLesson: (DialoguePreviewLesson) -> Unit,
     openGeneral: () -> Unit,
+    openDailyWriting: (() -> Unit)?,
     openExams: (() -> Unit)?,
     openResources: () -> Unit,
     openDownloads: () -> Unit,
@@ -124,6 +125,13 @@ internal fun LearnScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item { StudyGuideCard() }
+            openDailyWriting?.let { open ->
+                item {
+                    EditorialCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
+                        EditorialListRow(stringResource(Res.string.learn_daily_writing), Icons.Default.Spellcheck, open)
+                    }
+                }
+            }
             if (levelRows.isNotEmpty()) item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(Res.string.learn_your_levels), style = MaterialTheme.typography.titleMedium)

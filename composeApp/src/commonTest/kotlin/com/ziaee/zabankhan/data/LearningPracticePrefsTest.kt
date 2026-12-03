@@ -33,4 +33,16 @@ class LearningPracticePrefsTest {
         restored.setCheckedItem("lesson-one", 2, false)
         assertEquals(LearningPracticeState("Je travaille à Lyon.", setOf(1)), restored.observe("lesson-one").first())
     }
+
+    @Test fun dailyCompletionPersistsSeparatelyForEachDateAndLevel() = runTest {
+        val store = Store()
+        val prefs = LearningPracticePrefs(store)
+        prefs.setCompleted("daily-writing:A2:20791", true)
+        val restored = LearningPracticePrefs(store)
+        assertEquals(true, restored.observe("daily-writing:A2:20791").first().completed)
+        assertEquals(false, restored.observe("daily-writing:A1:20791").first().completed)
+        assertEquals(false, restored.observe("daily-writing:A2:20792").first().completed)
+        restored.setCompleted("daily-writing:A2:20791", false)
+        assertEquals(false, prefs.observe("daily-writing:A2:20791").first().completed)
+    }
 }

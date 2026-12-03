@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 @Serializable
-internal data class LearningPracticeState(val draft: String = "", val checkedItems: Set<Int> = emptySet())
+internal data class LearningPracticeState(val draft: String = "", val checkedItems: Set<Int> = emptySet(), val completed: Boolean = false)
 
 /** Each lesson has one atomically updated record so editing one field preserves the latest value of the other. */
 internal class LearningPracticePrefs(private val store: DataStore<Preferences>) {
@@ -20,6 +20,8 @@ internal class LearningPracticePrefs(private val store: DataStore<Preferences>) 
         val key = stringPreferencesKey("learning_practice:$lessonId")
         return store.data.map { decode(it[key]) }.distinctUntilChanged()
     }
+
+    suspend fun setCompleted(lessonId: String, completed: Boolean) = update(lessonId) { it.copy(completed = completed) }
 
     suspend fun updateDraft(lessonId: String, draft: String) = update(lessonId) { it.copy(draft = draft) }
 

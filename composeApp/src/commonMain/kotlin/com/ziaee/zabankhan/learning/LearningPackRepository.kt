@@ -69,11 +69,12 @@ internal data class LearningPackUnit(
     val titleI18n: Map<String, String> = emptyMap(),
     val reviewQuestions: List<DialogueQuestion> = emptyList(),
     val assessmentQuestions: List<DialogueQuestion> = emptyList(),
+    val midcourseQuestions: List<DialogueQuestion> = emptyList(),
 ) {
     fun asDialogueUnit() = DialoguePreviewUnit(
         id = id, level = level, titleFr = titleFr, titleFa = titleFa, order = order,
         file = "remote-pack", cover = cover, titleI18n = titleI18n,
-        reviewQuestions = reviewQuestions, assessmentQuestions = assessmentQuestions,
+        reviewQuestions = reviewQuestions, assessmentQuestions = assessmentQuestions, midcourseQuestions = midcourseQuestions,
     )
 }
 

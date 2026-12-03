@@ -185,6 +185,384 @@
           ]
         }
       ]
+    },
+    {
+      "id": "fr.b1.travail.support",
+      "unitId": "fr.b1.travail",
+      "level": "B1",
+      "targetLanguage": "fr",
+      "titleFr": "Préciser une demande d’assistance",
+      "objectiveFr": "Je peux décrire une panne et répondre à une demande de précision.",
+      "order": 2,
+      "cover": "pilot_b1_support",
+      "generation": "llm",
+      "status": "draft",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "Depuis ce matin, je n’arrive plus à ouvrir le planning partagé.",
+          "persian": "از امروز صبح دیگر نمی‌توانم برنامهٔ مشترک را باز کنم."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Est-ce que tous les fichiers sont bloqués ou seulement le planning ?",
+          "persian": "همهٔ فایل‌ها باز نمی‌شوند یا فقط برنامه؟"
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Les autres fichiers s’ouvrent. Le message d’erreur apparaît quand je clique sur le lien du planning.",
+          "persian": "بقیهٔ فایل‌ها باز می‌شوند. وقتی روی لینک برنامه کلیک می‌کنم پیام خطا می‌آید."
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "Dans ce cas, envoyez-moi le lien exact et une capture de l’erreur.",
+          "persian": "در این صورت نشانی دقیق لینک و تصویری از خطا را برایم بفرستید."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Je vous envoie les deux. J’ai besoin du planning avant la réunion de quinze heures.",
+          "persian": "هر دو را می‌فرستم. قبل از جلسهٔ ساعت ۱۵ به برنامه نیاز دارم."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Je regarde tout de suite. En attendant, vous pouvez demander une copie à votre collègue.",
+          "persian": "همین حالا بررسی می‌کنم. تا آن موقع می‌توانید از همکارتان یک کپی بخواهید."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "un planning partagé",
+          "persian": "برنامهٔ مشترک"
+        },
+        {
+          "french": "un message d’erreur",
+          "persian": "پیام خطا"
+        },
+        {
+          "french": "une capture",
+          "persian": "تصویر صفحه"
+        },
+        {
+          "french": "en attendant",
+          "persian": "تا آن موقع"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.travail.support.q1",
+          "exercise": {
+            "id": "fr.b1.travail.support.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+            },
+            "stimulus": "Les autres fichiers s’ouvrent. Le message d’erreur apparaît quand je clique sur le lien du planning.",
+            "prompt": {
+              "fr": "Quand le message d’erreur apparaît-il ?",
+              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "b": "À l’ouverture de tous les fichiers.",
+              "a": "Quand Lina clique sur le lien du planning.",
+              "c": "Après la réunion."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Les autres fichiers s’ouvrent. Le message d’erreur apparaît quand je clique sur le lien du planning.",
+            "feedback": {
+              "fa": "پاسخ درست « Quand Lina clique sur le lien du planning. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            },
+            "distractorFeedback": {
+              "b": "پاسخ درست « Quand Lina clique sur le lien du planning. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+              "c": "پاسخ درست « Quand Lina clique sur le lien du planning. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.travail.support.q2",
+          "exercise": {
+            "id": "fr.b1.travail.support.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+            },
+            "stimulus": "Je regarde tout de suite. En attendant, vous pouvez demander une copie à votre collègue.",
+            "prompt": {
+              "fr": "Quelle solution est proposée en attendant ?",
+              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "b": "Supprimer le planning.",
+              "c": "Annuler la réunion.",
+              "a": "Demander une copie à un collègue."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Je regarde tout de suite. En attendant, vous pouvez demander une copie à votre collègue.",
+            "feedback": {
+              "fa": "پاسخ درست « Demander une copie à un collègue. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            },
+            "distractorFeedback": {
+              "b": "پاسخ درست « Demander une copie à un collègue. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+              "c": "پاسخ درست « Demander une copie à un collègue. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            }
+          }
+        }
+      ],
+      "usageNoteFa": "برای گزارش خطا، فایل یا مرحله‌ای را که کار نمی‌کند دقیق مشخص کنید. سپس بگویید چه بخش‌هایی همچنان درست کار می‌کنند.",
+      "grammarTips": [
+        {
+          "tipFa": "« Avoir besoin de + اسم » یعنی به چیزی نیاز داشتن. « Avant » مهلت موردنظر را مشخص می‌کند.",
+          "examplesFr": [
+            "Je vous envoie les deux. J’ai besoin du planning avant la réunion de quinze heures."
+          ]
+        }
+      ],
+      "study": {
+        "canDoFr": [
+          "Je peux décrire une panne et répondre à une demande de précision."
+        ],
+        "goals": [
+          "Je peux décrire une panne et répondre à une demande de précision."
+        ],
+        "reviewOf": [
+          "fr.b1.travail.accueil"
+        ],
+        "readingText": "Ticket du support — Indiquez le fichier concerné, l’heure d’apparition du problème et l’action qui déclenche l’erreur. Ajoutez une capture et indiquez si le travail est urgent.",
+        "listening": {
+          "turnIds": [
+            "t4"
+          ],
+          "promptFr": "Que faut-il envoyer au support ?",
+          "options": {
+            "a": "Le lien et une capture.",
+            "b": "Un planning imprimé.",
+            "c": "Les horaires de tous les collègues."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Écrivez au support : le dossier Formation s’ouvre, mais le formulaire Calendrier affiche une erreur depuis 9 h. Le document est nécessaire avant midi.",
+          "promptFa": "به پشتیبانی پیام دهید. پوشهٔ آموزش باز می‌شود ولی فرم تقویم از ساعت ۹ خطا دارد و تا ظهر به آن نیاز دارید.",
+          "hintFa": "مشکل و دامنهٔ آن ← زمان شروع ← مهلت. اگر تصویری دارید، آن را ذکر کنید.",
+          "sampleAnswer": "Bonjour, le dossier Formation s’ouvre normalement, mais le formulaire Calendrier affiche une erreur depuis 9 h. Je joins une capture. J’ai besoin du formulaire avant midi pour mettre à jour le programme. Pouvez-vous vérifier le lien ?",
+          "checklistFr": [
+            "Je distingue ce qui fonctionne et ce qui bloque.",
+            "Je précise l’heure de début et le délai."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Le support vous demande si le problème touche tout le dossier. Répondez, puis demandez une solution provisoire.",
+          "promptFa": "پشتیبانی می‌پرسد مشکل کل پوشه را درگیر کرده یا نه. پاسخ دهید و راه موقت بخواهید.",
+          "hintFa": "دامنهٔ مشکل را مشخص کنید، سپس با « en attendant » راه موقت بخواهید.",
+          "sampleAnswer": "Le dossier fonctionne. C’est seulement le formulaire Calendrier qui ne s’ouvre pas. En attendant la réparation, pourriez-vous m’envoyer une copie par courriel ?",
+          "checklistFr": [
+            "Je clarifie la portée du problème.",
+            "Je demande une solution provisoire."
+          ]
+        }
+      }
+    },
+    {
+      "id": "fr.b1.travail.relais",
+      "unitId": "fr.b1.travail",
+      "level": "B1",
+      "targetLanguage": "fr",
+      "titleFr": "Passer le relais avant une absence",
+      "objectiveFr": "Je peux transmettre les tâches prioritaires et préciser qui contacter.",
+      "order": 3,
+      "cover": "pilot_b1_relais",
+      "generation": "llm",
+      "status": "draft",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "Je serai absente vendredi. Le dossier des inscriptions est presque prêt.",
+          "persian": "جمعه نیستم. پروندهٔ ثبت‌نام‌ها تقریباً آماده است."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Qu’est-ce qu’il reste à faire avant de le fermer ?",
+          "persian": "قبل از بستن پرونده چه کاری مانده؟"
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Il faut vérifier deux formulaires, puis envoyer le total à Sofia avant midi.",
+          "persian": "باید دو فرم را بررسی کرد و بعد تا ظهر جمع کل را برای سوفیا فرستاد."
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "Et si un formulaire est incomplet, je le compte quand même ?",
+          "persian": "اگر فرمی ناقص بود، باز هم آن را حساب کنم؟"
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Non, note le nom de la personne et demande-lui la pièce qui manque.",
+          "persian": "نه، نام شخص را یادداشت کن و مدرک ناقص را از او بخواه."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "D’accord. En cas de doute, je demanderai à Sofia avant d’envoyer le total.",
+          "persian": "باشه. اگر مطمئن نبودم قبل از فرستادن جمع کل از سوفیا می‌پرسم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "un formulaire",
+          "persian": "فرم"
+        },
+        {
+          "french": "une pièce manquante",
+          "persian": "مدرک ناقص"
+        },
+        {
+          "french": "un total",
+          "persian": "جمع کل"
+        },
+        {
+          "french": "en cas de doute",
+          "persian": "در صورت تردید"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.travail.relais.q1",
+          "exercise": {
+            "id": "fr.b1.travail.relais.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+            },
+            "stimulus": "Il faut vérifier deux formulaires, puis envoyer le total à Sofia avant midi.",
+            "prompt": {
+              "fr": "À qui faut-il envoyer le total ?",
+              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "b": "Aux personnes inscrites.",
+              "c": "Au service informatique.",
+              "a": "À Sofia."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Il faut vérifier deux formulaires, puis envoyer le total à Sofia avant midi.",
+            "feedback": {
+              "fa": "پاسخ درست « À Sofia. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            },
+            "distractorFeedback": {
+              "b": "پاسخ درست « À Sofia. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+              "c": "پاسخ درست « À Sofia. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.travail.relais.q2",
+          "exercise": {
+            "id": "fr.b1.travail.relais.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+            },
+            "stimulus": "Non, note le nom de la personne et demande-lui la pièce qui manque.",
+            "prompt": {
+              "fr": "Que faire si une pièce manque ?",
+              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "La demander à la personne.",
+              "b": "Compter le formulaire en l’état.",
+              "c": "Supprimer son nom."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Non, note le nom de la personne et demande-lui la pièce qui manque.",
+            "feedback": {
+              "fa": "پاسخ درست « La demander à la personne. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            },
+            "distractorFeedback": {
+              "b": "پاسخ درست « La demander à la personne. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+              "c": "پاسخ درست « La demander à la personne. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            }
+          }
+        }
+      ],
+      "usageNoteFa": "در پیام واگذاری کار، مسئول، زمان تحویل و اقدام لازم در صورت ناقص بودن اطلاعات را جدا و روشن بیان کنید.",
+      "grammarTips": [
+        {
+          "tipFa": "« En cas de + اسم » موقعیتی را معرفی می‌کند که در آن باید کاری انجام داد. فعل آینده، اقدام بعدی را بیان می‌کند.",
+          "examplesFr": [
+            "D’accord. En cas de doute, je demanderai à Sofia avant d’envoyer le total."
+          ]
+        }
+      ],
+      "study": {
+        "canDoFr": [
+          "Je peux transmettre les tâches prioritaires et préciser qui contacter."
+        ],
+        "goals": [
+          "Je peux transmettre les tâches prioritaires et préciser qui contacter."
+        ],
+        "reviewOf": [
+          "fr.b1.travail.support"
+        ],
+        "readingText": "Note de passation — Vendredi : vérifier deux dossiers. Envoyer le total à Sofia avant 12 h. Pour un dossier incomplet, demander la pièce avant de le compter.",
+        "listening": {
+          "turnIds": [
+            "t3"
+          ],
+          "promptFr": "Quel est le délai pour envoyer le total ?",
+          "options": {
+            "b": "À la fin de la journée.",
+            "c": "Après vendredi.",
+            "a": "Avant midi."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Vous serez absent lundi. Demandez à un collègue de vérifier trois reçus avant 11 h. En cas de reçu manquant, il doit contacter Nora et attendre son retour avant d’envoyer le total.",
+          "promptFa": "دوشنبه حضور ندارید. از همکارتان بخواهید سه رسید را تا ساعت ۱۱ بررسی کند. اگر رسیدی کم بود، از نورا بپرسد و تا پاسخ او جمع کل را نفرستد.",
+          "hintFa": "وظیفهٔ اول، شرط و ترتیب ارسال را در جمله‌های جدا بیاورید.",
+          "sampleAnswer": "Bonjour, je serai absent lundi. Peux-tu vérifier les trois reçus avant 11 h ? S’il en manque un, contacte Nora et attends sa réponse avant d’envoyer le total. Merci pour ton aide.",
+          "checklistFr": [
+            "Je donne le délai.",
+            "Je précise quoi faire si un reçu manque."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Votre collègue vous dit que Nora est en congé. Proposez un autre contact et reformulez l’accord.",
+          "promptFa": "همکارتان می‌گوید نورا مرخصی است. شخص دیگری پیشنهاد دهید و توافق را بازگو کنید.",
+          "hintFa": "به خبر تازه واکنش نشان دهید. فرد جایگزین و شرط ارسال را روشن بگویید.",
+          "sampleAnswer": "Dans ce cas, demande à Sofia. On garde le même principe : tu vérifies les reçus avant 11 h et tu envoies le total seulement quand Sofia t’a répondu.",
+          "checklistFr": [
+            "Je propose un autre contact.",
+            "Je reformule l’accord et la condition."
+          ]
+        }
+      }
     }
   ]
 }

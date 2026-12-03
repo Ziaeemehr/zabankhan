@@ -357,6 +357,7 @@ internal fun DialogueAssessmentRoute(
     settings: com.ziaee.zabankhan.data.AppSettings,
     record: (String, Int) -> Unit,
     back: () -> Unit,
+    midcourse: Boolean = false,
 ) {
     val result by produceState<Result<DialoguePreviewBundle>?>(null, language, level) {
         value = try { Result.success(loadDialogueBundle(language, level)) }
@@ -364,7 +365,7 @@ internal fun DialogueAssessmentRoute(
         catch (error: Exception) { Result.failure(error) }
     }
     val bundle = result?.getOrNull()
-    val questions = bundle?.let { levelAssessmentQuestions(it, language, level) }.orEmpty()
+    val questions = bundle?.let { levelAssessmentQuestions(it, language, level, midcourse) }.orEmpty()
     when {
         result == null -> Column(Modifier.fillMaxSize()) { EditorialTopAppBar(level, back); CircularProgressIndicator() }
         bundle == null || questions.isEmpty() -> Column(Modifier.fillMaxSize()) {
@@ -372,9 +373,9 @@ internal fun DialogueAssessmentRoute(
             Text(stringResource(Res.string.learn_assessment_unavailable))
         }
         else -> {
-            val key = levelAssessmentScoreKey(language, level)
+            val key = levelAssessmentScoreKey(language, level, midcourse)
             DialogueQuestionsScreen(
-                key, "$level · ${stringResource(Res.string.learn_level_assessment)}", questions,
+                key, "$level · ${stringResource(if (midcourse) Res.string.learn_midcourse_assessment else Res.string.learn_level_assessment)}", questions,
                 { record(key, it) }, back, meaningLocale, language, vm, settings,
             )
         }

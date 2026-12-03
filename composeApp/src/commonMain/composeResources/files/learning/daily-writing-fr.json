@@ -1,0 +1,281 @@
+{
+  "A1": [
+    {
+      "titleFr": "Me présenter",
+      "task": {
+        "promptFr": "Écrivez 2 ou 3 phrases pour vous présenter au groupe de votre cours. Dites votre prénom et où vous habitez.",
+        "promptFa": "در دو یا سه جمله خودتان را به هم‌کلاسی‌ها معرفی کنید. نام و شهر محل سکونتتان را بگویید.",
+        "hintFa": "اول سلام کنید. از « Je m’appelle… » و « J’habite à… » کمک بگیرید.",
+        "sampleAnswer": "Bonjour ! Je m’appelle Sara. J’habite à Lyon.",
+        "checklistFr": [
+          "Je donne mon prénom.",
+          "Je dis où j’habite."
+        ]
+      }
+    },
+    {
+      "titleFr": "Commander du pain",
+      "task": {
+        "promptFr": "Écrivez un petit mot pour commander deux baguettes et demander le prix.",
+        "promptFa": "پیام کوتاهی برای سفارش دو باگت و پرسیدن قیمت بنویسید.",
+        "hintFa": "از « Je voudrais… » برای سفارش و « C’est combien ? » برای قیمت استفاده کنید.",
+        "sampleAnswer": "Bonjour, je voudrais deux baguettes, s’il vous plaît. C’est combien ?",
+        "checklistFr": [
+          "Je précise le produit et la quantité.",
+          "Je demande le prix."
+        ]
+      }
+    },
+    {
+      "titleFr": "Donner rendez-vous",
+      "task": {
+        "promptFr": "Envoyez un SMS à un ami. Proposez samedi à 15 h devant la bibliothèque.",
+        "promptFa": "به دوستی پیام بدهید و شنبه ساعت ۱۵ جلوی کتابخانه قرار بگذارید.",
+        "hintFa": "روز، ساعت و مکان را بعد از « On se retrouve… ? » بیاورید.",
+        "sampleAnswer": "Salut ! On se retrouve samedi à 15 h devant la bibliothèque ?",
+        "checklistFr": [
+          "Je donne le jour et l’heure.",
+          "Je nomme le lieu."
+        ]
+      }
+    },
+    {
+      "titleFr": "Décrire mon quartier",
+      "task": {
+        "promptFr": "Présentez votre quartier en 2 à 4 phrases. Nommez deux lieux proches de chez vous.",
+        "promptFa": "محله‌تان را در دو تا چهار جمله معرفی کنید. دو جای نزدیک خانه را نام ببرید.",
+        "hintFa": "با « J’habite… » شروع کنید و برای معرفی مکان‌ها « Il y a… » را به کار ببرید.",
+        "sampleAnswer": "J’habite dans un quartier calme. Près de chez moi, il y a un parc et une pharmacie.",
+        "checklistFr": [
+          "Je décris mon quartier.",
+          "Je nomme deux lieux."
+        ]
+      }
+    },
+    {
+      "titleFr": "Prévenir d’un retard",
+      "task": {
+        "promptFr": "Vous avez dix minutes de retard. Écrivez un SMS à votre ami et donnez votre nouvelle heure d’arrivée : 17 h 10.",
+        "promptFa": "ده دقیقه دیر می‌رسید. به دوستتان پیام دهید و ساعت تازهٔ رسیدن، یعنی ۱۷:۱۰، را بگویید.",
+        "hintFa": "با یک عذرخواهی کوتاه شروع کنید. بعد با « J’arrive à… » ساعت را بگویید.",
+        "sampleAnswer": "Désolée, j’ai dix minutes de retard. J’arrive à 17 h 10.",
+        "checklistFr": [
+          "Je dis que je suis en retard.",
+          "Je donne la nouvelle heure."
+        ]
+      }
+    },
+    {
+      "titleFr": "Relire et préciser",
+      "task": {
+        "promptFr": "Reprenez votre message de rendez-vous. Ajoutez un détail utile, par exemple l’entrée à utiliser.",
+        "promptFa": "پیام قرار روز سوم را بردارید و یک جزئیات کاربردی، مثلاً ورودی درست، اضافه کنید.",
+        "hintFa": "ساعت و مکان را حفظ کنید. یک عبارت مثل « près de l’entrée » اضافه کنید.",
+        "sampleAnswer": "Salut ! On se retrouve samedi à 15 h devant la bibliothèque, près de l’entrée principale ?",
+        "checklistFr": [
+          "Je garde l’heure et le lieu.",
+          "J’ajoute un détail utile."
+        ]
+      }
+    },
+    {
+      "titleFr": "Prendre une place",
+      "task": {
+        "promptFr": "Écrivez à un café pour demander une table pour deux à 19 h vendredi.",
+        "promptFa": "برای یک کافه پیام بنویسید و برای دو نفر جمعه ساعت ۱۹ میز بخواهید.",
+        "hintFa": "از قالب سفارش کمک بگیرید، سپس تعداد نفرات و زمان را بگویید.",
+        "sampleAnswer": "Bonjour, je voudrais une table pour deux vendredi à 19 h, s’il vous plaît. Merci !",
+        "checklistFr": [
+          "J’indique le nombre de personnes.",
+          "Je précise le jour et l’heure."
+        ]
+      }
+    }
+  ],
+  "A2": [
+    {
+      "titleFr": "Déplacer une visite",
+      "task": {
+        "promptFr": "Vous ne pouvez pas visiter le logement jeudi à 16 h. Écrivez à l’agence, proposez vendredi à 11 h et demandez où attendre.",
+        "promptFa": "پنجشنبه ساعت ۱۶ نمی‌توانید خانه را ببینید. به آژانس پیام دهید، جمعه ساعت ۱۱ را پیشنهاد کنید و بپرسید کجا منتظر بمانید.",
+        "hintFa": "اول بگویید قرار قبلی ممکن نیست. بعد زمان تازه و سؤال دربارهٔ محل را بیاورید.",
+        "sampleAnswer": "Bonjour, je ne peux pas venir jeudi à 16 h pour la visite. Est-ce que vendredi à 11 h vous convient ? Où dois-je attendre ? Merci.",
+        "checklistFr": [
+          "Je propose un nouveau créneau.",
+          "Je demande où attendre."
+        ]
+      }
+    },
+    {
+      "titleFr": "S’inscrire à un atelier",
+      "task": {
+        "promptFr": "Écrivez au centre culturel. Vous voulez participer à l’atelier du jeudi. Demandez s’il reste une place et ce qu’il faut apporter.",
+        "promptFa": "به مرکز فرهنگی پیام دهید. برای کارگاه پنجشنبه جا بخواهید و بپرسید چه چیزی باید بیاورید.",
+        "hintFa": "هدف پیام را بگویید و دو سؤال کوتاه و مجزا بپرسید.",
+        "sampleAnswer": "Bonjour, je voudrais participer à l’atelier du jeudi. Est-ce qu’il reste une place ? Pourriez-vous me dire ce qu’il faut apporter ? Merci !",
+        "checklistFr": [
+          "Je précise le jour.",
+          "Je demande une place et le matériel."
+        ]
+      }
+    },
+    {
+      "titleFr": "Changer le retrait d’un colis",
+      "task": {
+        "promptFr": "Vous êtes absent demain matin. Écrivez au service de livraison pour demander un retrait en point relais et vérifier son adresse.",
+        "promptFa": "فردا صبح خانه نیستید. به شرکت تحویل پیام دهید، مرکز تحویل بخواهید و نشانی را بپرسید.",
+        "hintFa": "نبودن ← راه دلخواه ← نشانی.",
+        "sampleAnswer": "Bonjour, je serai absent demain matin. Est-ce que je peux récupérer mon colis en point relais ? Pouvez-vous m’indiquer son adresse ? Merci.",
+        "checklistFr": [
+          "Je signale mon absence.",
+          "Je demande un point relais et son adresse."
+        ]
+      }
+    },
+    {
+      "titleFr": "Décrire un objet oublié",
+      "task": {
+        "promptFr": "Vous avez oublié un parapluie bleu à la piscine lundi. Décrivez-le et demandez quand vous pouvez passer s’il a été retrouvé.",
+        "promptFa": "دوشنبه چتری آبی در استخر جا گذاشتید. آن را توصیف کنید و بپرسید اگر پیدا شده چه زمانی می‌توانید مراجعه کنید.",
+        "hintFa": "زمان و مکان ← رنگ یا نشانهٔ دیگر ← سؤال برای پیگیری.",
+        "sampleAnswer": "Bonjour, j’ai oublié mon parapluie bleu à la piscine lundi. Il a une poignée noire. Si vous l’avez retrouvé, à quelle heure puis-je passer ? Merci.",
+        "checklistFr": [
+          "Je décris clairement l’objet.",
+          "Je pose une question sur le retrait."
+        ]
+      }
+    },
+    {
+      "titleFr": "Échanger un billet",
+      "task": {
+        "promptFr": "Vous avez un billet de cinéma pour 17 h. Écrivez au cinéma pour demander la séance de 19 h et vérifier s’il y a des frais.",
+        "promptFa": "برای سانس ۱۷ بلیت دارید. به سینما بنویسید، درخواست تعویض به ۱۹ بدهید و هزینه را بپرسید.",
+        "hintFa": "بلیت فعلی و ساعت تازه را مقایسه کنید. آخر پیام یک سؤال دربارهٔ هزینه بگذارید.",
+        "sampleAnswer": "Bonjour, j’ai un billet pour la séance de 17 h. Est-ce que je peux l’échanger pour la séance de 19 h ? Est-ce que l’échange est gratuit ? Merci.",
+        "checklistFr": [
+          "Je précise les deux séances.",
+          "Je vérifie le prix de l’échange."
+        ]
+      }
+    },
+    {
+      "titleFr": "Réécrire avec précision",
+      "task": {
+        "promptFr": "Reprenez votre message pour l’agence. Précisez l’heure proposée et posez une question à laquelle l’agence peut répondre directement.",
+        "promptFa": "پیام آژانس را بازنویسی کنید. ساعت پیشنهادی را دقیق بنویسید و سؤال روشنی بپرسید.",
+        "hintFa": "پیام را کوتاه نگه دارید. برای محل انتظار دو گزینه پیشنهاد دهید.",
+        "sampleAnswer": "Bonjour, vendredi à 11 h vous conviendrait-il pour la visite ? Dois-je attendre devant l’immeuble ou passer d’abord à l’agence ? Merci.",
+        "checklistFr": [
+          "Je confirme un jour et une heure.",
+          "Je formule une question précise."
+        ]
+      }
+    },
+    {
+      "titleFr": "Prolonger une réservation",
+      "task": {
+        "promptFr": "Un livre vous attend jusqu’à mardi, mais vous ne pouvez venir que mercredi. Écrivez à la bibliothèque pour demander un jour de plus.",
+        "promptFa": "کتاب تا سه‌شنبه آمادهٔ تحویل است اما فقط چهارشنبه می‌توانید بروید. از کتابخانه یک روز مهلت بیشتر بخواهید.",
+        "hintFa": "رزرو را معرفی کنید، محدودیتتان را بگویید و زمان تازه پیشنهاد کنید.",
+        "sampleAnswer": "Bonjour, mon livre réservé est disponible jusqu’à mardi, mais je ne peux venir que mercredi. Pourriez-vous le garder jusqu’à mercredi soir ? Merci pour votre aide.",
+        "checklistFr": [
+          "J’explique le problème.",
+          "Je demande une prolongation précise."
+        ]
+      }
+    }
+  ],
+  "B1": [
+    {
+      "titleFr": "Annoncer un retard",
+      "task": {
+        "promptFr": "Votre train a quarante minutes de retard. Prévenez un ami et proposez une nouvelle heure et un nouveau lieu de rendez-vous.",
+        "promptFa": "قطارتان ۴۰ دقیقه دیرتر می‌رسد. به دوستتان خبر بدهید و ساعت و جای تازهٔ ملاقات را پیشنهاد کنید.",
+        "hintFa": "دلیل تأخیر ← زمان رسیدن ← پیشنهاد دیدار.",
+        "sampleAnswer": "Salut Nora, mon train a quarante minutes de retard. Je devrais arriver vers 19 h 20. Pour éviter que tu attendes sur le quai, on peut se retrouver à 19 h 30 devant la gare. Est-ce que ça te va ?",
+        "checklistFr": [
+          "J’explique le retard.",
+          "Je propose un nouveau rendez-vous précis."
+        ]
+      }
+    },
+    {
+      "titleFr": "Entrer à l’hôtel après la fermeture",
+      "task": {
+        "promptFr": "Vous avez une réservation et arrivez à 0 h 15. L’accueil ferme à 22 h. Demandez comment entrer et récupérer votre clé.",
+        "promptFa": "رزرو دارید و ساعت ۰۰:۱۵ می‌رسید. پذیرش ساعت ۲۲ می‌بندد. راه ورود و گرفتن کلید را بپرسید.",
+        "hintFa": "نام رزرو ← زمان ← دو درخواست مرتبط.",
+        "sampleAnswer": "Bonsoir, j’ai une réservation au nom de Lina Martin. Mon autocar arrivera vers 0 h 15, après la fermeture de l’accueil. Pourriez-vous m’indiquer comment entrer dans l’hôtel et récupérer ma clé ? Merci d’avance pour votre aide.",
+        "checklistFr": [
+          "J’indique le nom et l’heure.",
+          "Je demande comment entrer et obtenir la clé."
+        ]
+      }
+    },
+    {
+      "titleFr": "Choisir un trajet",
+      "task": {
+        "promptFr": "Le train à 18 € arrive à 21 h 20, le car à 24 € arrive à 20 h 50. Dernier métro à 21 h 10 et dix minutes de marche depuis l’arrêt du car. Votre budget est de 25 €. Expliquez votre choix à un ami.",
+        "promptFa": "قطار ۱۸ یورویی ساعت ۲۱:۲۰ و اتوبوس ۲۴ یورویی ساعت ۲۰:۵۰ می‌رسند. آخرین مترو ۲۱:۱۰ است و از ایستگاه اتوبوس ده دقیقه راه دارید. بودجه ۲۵ یوروست. انتخابتان را توضیح دهید.",
+        "hintFa": "دو گزینه را با بودجه و زمان بسنجید. با « mais » دلیل ردّ گزینهٔ دیگر را بگویید.",
+        "sampleAnswer": "Je choisirais le car. Il coûte 24 €, donc il reste dans notre budget. On arrivera à 20 h 50 et, avec dix minutes de marche, on pourra prendre le métro. Le train direct est moins cher, mais il arrive après le départ du dernier métro.",
+        "checklistFr": [
+          "Je tiens compte du temps de marche.",
+          "Je compare les coûts et je justifie mon choix."
+        ]
+      }
+    },
+    {
+      "titleFr": "Signaler une infiltration",
+      "task": {
+        "promptFr": "Depuis lundi, l’eau entre par la fenêtre quand il pleut. Vous avez des photos. Écrivez à la gestion et proposez jeudi après 16 h ou vendredi matin.",
+        "promptFa": "از دوشنبه هنگام باران از پنجره آب وارد می‌شود. عکس دارید. به مدیریت پیام دهید و پنجشنبه بعد از ۱۶ یا جمعه صبح را پیشنهاد کنید.",
+        "hintFa": "مشکل و زمان شروع ← عکس ← دو بازهٔ مراجعه.",
+        "sampleAnswer": "Bonjour, depuis lundi, de l’eau entre par le bas de la fenêtre du salon chaque fois qu’il pleut. Je joins deux photos prises après la dernière averse. Je suis disponible jeudi après 16 heures ou vendredi matin. Pourriez-vous me confirmer un rendez-vous ?",
+        "checklistFr": [
+          "Je précise quand le problème apparaît.",
+          "Je mentionne les photos et propose deux créneaux."
+        ]
+      }
+    },
+    {
+      "titleFr": "Réagir à un changement d’heure",
+      "task": {
+        "promptFr": "Le technicien ne pourra venir qu’à 18 h 30, mais vous partez à 18 h. Proposez le vendredi matin et demandez une confirmation écrite.",
+        "promptFa": "تعمیرکار فقط ساعت ۱۸:۳۰ می‌تواند بیاید و شما ساعت ۱۸ می‌روید. جمعه صبح را پیشنهاد دهید و تأیید کتبی بخواهید.",
+        "hintFa": "زمان تازه ← محدودیت ← پیشنهاد عملی ← تأیید.",
+        "sampleAnswer": "Bonjour, à 18 h 30, je ne serai plus à la maison. Serait-il possible de reporter l’intervention à vendredi matin ? Je peux être présent entre 8 heures et midi. Si ce créneau est disponible, pourriez-vous me le confirmer par courriel ?",
+        "checklistFr": [
+          "J’explique mon empêchement.",
+          "Je propose une solution et demande une confirmation."
+        ]
+      }
+    },
+    {
+      "titleFr": "Réviser un message",
+      "task": {
+        "promptFr": "Reprenez le courriel à l’hôtel. Améliorez la précision de l’heure et rendez la demande plus facile à traiter.",
+        "promptFa": "ایمیل هتل را بازنویسی کنید. ساعت را دقیق‌تر کنید و درخواست را طوری بنویسید که جواب‌دادن آسان باشد.",
+        "hintFa": "یک جزئیات کاربردی اضافه کنید و یک سؤال کلی را به درخواست مشخص تبدیل کنید.",
+        "sampleAnswer": "Bonsoir, ma réservation est au nom de Lina Martin. Mon autocar arrivera vers 0 h 15. Pourriez-vous me préciser quelle porte utiliser après la fermeture et comment récupérer la clé ? Merci d’avance.",
+        "checklistFr": [
+          "Je garde l’objectif de mon premier message.",
+          "Je rends deux informations plus précises."
+        ]
+      }
+    },
+    {
+      "titleFr": "Proposer un autre horaire",
+      "task": {
+        "promptFr": "La visite de votre groupe à la bibliothèque est déplacée à 17 h 30. Vous partez à 17 h. Écrivez au responsable du groupe et proposez une alternative.",
+        "promptFa": "بازدید گروهی کتابخانه به ۱۷:۳۰ منتقل شده و شما ساعت ۱۷ می‌روید. به مسئول گروه پیام بدهید و زمان دیگری پیشنهاد کنید.",
+        "hintFa": "بدون نگاه‌کردن به نمونه بنویسید. در صورت نیاز از این ترتیب کمک بگیرید: تغییر ← محدودیت ← گزینهٔ جایگزین.",
+        "sampleAnswer": "Bonjour, j’ai vu que la visite a été déplacée à 17 h 30. Je dois partir à 17 heures. Pourrait-on proposer une visite le lendemain à 15 heures ? Dites-moi si cet horaire convient au reste du groupe.",
+        "checklistFr": [
+          "J’indique la nouvelle heure et ma contrainte.",
+          "Je propose un créneau précis et sollicite une réponse."
+        ]
+      }
+    }
+  ]
+}

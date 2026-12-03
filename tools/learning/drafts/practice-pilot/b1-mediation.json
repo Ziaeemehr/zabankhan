@@ -188,6 +188,195 @@
           ]
         }
       ]
+    },
+    {
+      "id": "fr.b1.mediation.couture",
+      "unitId": "fr.b1.mediation",
+      "level": "B1",
+      "targetLanguage": "fr",
+      "titleFr": "Expliquer une fiche d’inscription",
+      "objectiveFr": "Je peux reformuler des conditions de participation selon la situation d’une autre personne.",
+      "order": 2,
+      "cover": "pilot_b1_couture",
+      "generation": "llm",
+      "status": "draft",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "Je voudrais reprendre mon pantalon à l’atelier couture, mais je débute.",
+          "persian": "می‌خواهم شلوارم را در کارگاه خیاطی اندازه کنم، ولی مبتدی‌ام."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Les débutants sont acceptés. Il suffit de s’inscrire avant mercredi.",
+          "persian": "مبتدی‌ها پذیرفته می‌شوند. کافی است تا قبل از چهارشنبه ثبت‌نام کنید."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Est-ce que je dois apporter une machine ?",
+          "persian": "باید چرخ خیاطی بیاورم؟"
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "Non, elle est fournie. Apportez le vêtement et, si possible, du fil de la bonne couleur.",
+          "persian": "نه، چرخ در محل هست. لباس و در صورت امکان نخ هم‌رنگ بیاورید."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Et si je ne trouve pas la bonne couleur ?",
+          "persian": "اگر رنگ مناسب پیدا نکنم چه؟"
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Vous pourrez demander conseil au début. Le plus important, c’est d’apporter le vêtement.",
+          "persian": "در ابتدای کار می‌توانید راهنمایی بگیرید. مهم‌ترین چیز آوردن لباس است."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "un vêtement",
+          "persian": "لباس"
+        },
+        {
+          "french": "du fil",
+          "persian": "نخ"
+        },
+        {
+          "french": "débuter",
+          "persian": "مبتدی بودن"
+        },
+        {
+          "french": "demander conseil",
+          "persian": "راهنمایی خواستن"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.mediation.couture.q1",
+          "exercise": {
+            "id": "fr.b1.mediation.couture.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+            },
+            "stimulus": "Les débutants sont acceptés. Il suffit de s’inscrire avant mercredi.",
+            "prompt": {
+              "fr": "Quelle démarche est obligatoire ?",
+              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "b": "Acheter une machine.",
+              "a": "S’inscrire avant mercredi.",
+              "c": "Trouver le fil avant mercredi."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Les débutants sont acceptés. Il suffit de s’inscrire avant mercredi.",
+            "feedback": {
+              "fa": "پاسخ درست « S’inscrire avant mercredi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            },
+            "distractorFeedback": {
+              "b": "پاسخ درست « S’inscrire avant mercredi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+              "c": "پاسخ درست « S’inscrire avant mercredi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.mediation.couture.q2",
+          "exercise": {
+            "id": "fr.b1.mediation.couture.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+            },
+            "stimulus": "Vous pourrez demander conseil au début. Le plus important, c’est d’apporter le vêtement.",
+            "prompt": {
+              "fr": "Que faut-il apporter en priorité ?",
+              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "b": "La machine.",
+              "c": "Un deuxième pantalon.",
+              "a": "Le vêtement."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Vous pourrez demander conseil au début. Le plus important, c’est d’apporter le vêtement.",
+            "feedback": {
+              "fa": "پاسخ درست « Le vêtement. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            },
+            "distractorFeedback": {
+              "b": "پاسخ درست « Le vêtement. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+              "c": "پاسخ درست « Le vêtement. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            }
+          }
+        }
+      ],
+      "usageNoteFa": "برای خلاصه‌کردن شرایط، روشن کنید چه چیزی الزامی است، چه چیزی در محل فراهم است و چه چیزی صرفاً مفید است.",
+      "grammarTips": [
+        {
+          "tipFa": "« Il suffit de + مصدر » کاری را بیان می‌کند که برای یک هدف کافی است. در این جمله ثبت‌نام شرط ورود است.",
+          "examplesFr": [
+            "Les débutants sont acceptés. Il suffit de s’inscrire avant mercredi."
+          ]
+        }
+      ],
+      "study": {
+        "canDoFr": [
+          "Je peux reformuler des conditions de participation selon la situation d’une autre personne."
+        ],
+        "goals": [
+          "Je peux reformuler des conditions de participation selon la situation d’une autre personne."
+        ],
+        "reviewOf": [
+          "fr.b1.mediation.velo"
+        ],
+        "readingText": "Atelier couture — débutants acceptés, inscription avant mercredi. Machines disponibles sur place. Apportez surtout le vêtement à réparer.",
+        "listening": {
+          "turnIds": [
+            "t4"
+          ],
+          "promptFr": "Quel matériel est fourni ?",
+          "options": {
+            "a": "La machine.",
+            "b": "Le vêtement.",
+            "c": "Le fil assorti."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Un ami débutant veut participer à un atelier cuisine. Inscription avant vendredi. Ustensiles fournis. Apporter un tablier. Résumez les trois informations utiles.",
+          "promptFa": "دوست مبتدی‌تان می‌خواهد در کارگاه آشپزی شرکت کند. ثبت‌نام تا پیش از جمعه است، ابزار در محل هست و باید پیش‌بند بیاورد. سه نکتهٔ کاربردی را خلاصه کنید.",
+          "hintFa": "اطلاعات را با توجه به نیاز مخاطب مرتب کنید: مهلت، وسایل حاضر، وسیله‌ای که باید بیاورد.",
+          "sampleAnswer": "Tu peux participer même si tu débutes. Inscris-toi avant vendredi. Les ustensiles sont fournis, donc tu n’as pas besoin d’en apporter. Pense seulement à prendre un tablier.",
+          "checklistFr": [
+            "Je transmets le délai.",
+            "Je distingue ce qui est fourni de ce qu’il faut apporter."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Votre ami n’a pas de tablier. Reformulez la consigne et dites comment demander si un prêt est possible.",
+          "promptFa": "دوستتان پیش‌بند ندارد. راهنما را با زبان ساده بازگو کنید و بگویید چطور دربارهٔ امکان امانت‌گرفتن بپرسد.",
+          "hintFa": "الزام را مشخص کنید ولی دربارهٔ امکان امانت فرض نکنید. یک سؤال آماده پیشنهاد دهید.",
+          "sampleAnswer": "Les outils de cuisine sont sur place, mais il faut venir avec un tablier. Tu peux demander : « Est-ce que vous prêtez un tablier si je n’en ai pas ? »",
+          "checklistFr": [
+            "Je distingue l’obligation du prêt éventuel.",
+            "Je propose une question qu’il peut utiliser."
+          ]
+        }
+      }
     }
   ]
 }

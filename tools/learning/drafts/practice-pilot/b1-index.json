@@ -79,6 +79,42 @@
             }
           }
         }
+      ],
+      "midcourseQuestions": [
+        {
+          "id": "fr.b1.pilot.midcourse.application",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.pilot.midcourse.application",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تفاوت انتظار و تجربه را پیدا کنید."
+            },
+            "stimulus": "On pensait que la visite serait ennuyeuse. Pourtant, la guide a raconté des histoires surprenantes et plusieurs personnes veulent revenir.",
+            "evidence": "On pensait que la visite serait ennuyeuse. Pourtant, la guide a raconté des histoires surprenantes et plusieurs personnes veulent revenir.",
+            "prompt": {
+              "fr": "Quel contraste le texte présente-t-il ?",
+              "fa": "تفاوت انتظار و تجربه را پیدا کنید."
+            },
+            "options": {
+              "a": "La visite a été plus intéressante que prévu.",
+              "b": "La guide a annulé la visite.",
+              "c": "La visite a confirmé une mauvaise impression."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "بازدید به کمک روایت راهنما از انتظار جالب‌تر شد."
+            },
+            "distractorFeedback": {
+              "b": "بازدید انجام شد.",
+              "c": "چند نفر می‌خواهند دوباره برگردند."
+            }
+          }
+        }
       ]
     },
     {
@@ -157,6 +193,42 @@
             "distractorFeedback": {
               "a": "دوشنبه از ساعت ۹ خانه هستید و ابتدای بازه را از دست می‌دهید.",
               "b": "این بازه بخشی از زمان آزادی شماست ولی نوبت پیشنهادی تعمیرکار نیست."
+            }
+          }
+        }
+      ],
+      "midcourseQuestions": [
+        {
+          "id": "fr.b1.habiter.midcourse.application",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.habiter.midcourse.application",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "نوبتی را پیدا کنید که با زمان حضور ساکن هماهنگ است."
+            },
+            "stimulus": "Le plombier peut passer mardi entre 9 h et 11 h ou vendredi à 14 h. Le locataire ne sera chez lui mardi qu’à partir de 10 h 30. Vendredi, il est libre toute la journée.",
+            "evidence": "Le plombier peut passer mardi entre 9 h et 11 h ou vendredi à 14 h. Le locataire ne sera chez lui mardi qu’à partir de 10 h 30. Vendredi, il est libre toute la journée.",
+            "prompt": {
+              "fr": "Quel créneau respecte les disponibilités du locataire ?",
+              "fa": "نوبتی را پیدا کنید که با زمان حضور ساکن هماهنگ است."
+            },
+            "options": {
+              "b": "Mardi entre 9 h et 11 h.",
+              "a": "Vendredi à 14 h.",
+              "c": "Mardi avant 9 h."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "ساکن جمعه ساعت ۱۴ وقت دارد."
+            },
+            "distractorFeedback": {
+              "b": "ساکن در تمام بازهٔ سه‌شنبه حاضر نیست.",
+              "c": "پیش از ۹ نوبتی پیشنهاد نشده است."
             }
           }
         }
@@ -241,6 +313,42 @@
             }
           }
         }
+      ],
+      "midcourseQuestions": [
+        {
+          "id": "fr.b1.voyager.midcourse.application",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.voyager.midcourse.application",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "اقدام لازم پیش از حرکت را مشخص کنید."
+            },
+            "stimulus": "Le train arrivera à 22 h 40. Après 22 h 30, l’hôtel remet les clés en suivant une procédure envoyée sur demande. Prévenez la réception avant le départ.",
+            "evidence": "Le train arrivera à 22 h 40. Après 22 h 30, l’hôtel remet les clés en suivant une procédure envoyée sur demande. Prévenez la réception avant le départ.",
+            "prompt": {
+              "fr": "Que doit faire le voyageur avant de partir ?",
+              "fa": "اقدام لازم پیش از حرکت را مشخص کنید."
+            },
+            "options": {
+              "b": "Attendre la fermeture devant l’hôtel.",
+              "c": "Annuler sa réservation.",
+              "a": "Prévenir la réception pour obtenir la procédure."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "چون مسافر بعد از بسته‌شدن می‌رسد، باید پیش از حرکت با پذیرش هماهنگ کند."
+            },
+            "distractorFeedback": {
+              "b": "پیام می‌خواهد پیش از حرکت خبر بدهد.",
+              "c": "گرفتن کلید پس از ساعت اعلام‌شده ممکن است."
+            }
+          }
+        }
       ]
     },
     {
@@ -319,6 +427,42 @@
             "distractorFeedback": {
               "b": "اطلاع به مسئول در صورت ادامهٔ مشکل است.",
               "c": "پوشهٔ جایگزین برای اختلال عمومی است."
+            }
+          }
+        }
+      ],
+      "midcourseQuestions": [
+        {
+          "id": "fr.b1.travail.midcourse.application",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.travail.midcourse.application",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "اطلاعات لازم پس از برطرف‌شدن مشکل را پیدا کنید."
+            },
+            "stimulus": "Pour un écran bloqué, contactez le support et décrivez l’action qui précède le blocage. Si l’écran se débloque, envoyez quand même l’heure du problème pour le suivi.",
+            "evidence": "Pour un écran bloqué, contactez le support et décrivez l’action qui précède le blocage. Si l’écran se débloque, envoyez quand même l’heure du problème pour le suivi.",
+            "prompt": {
+              "fr": "Quelle information reste utile même si le problème disparaît ?",
+              "fa": "اطلاعات لازم پس از برطرف‌شدن مشکل را پیدا کنید."
+            },
+            "options": {
+              "a": "L’heure du blocage.",
+              "b": "Le prix de l’écran.",
+              "c": "Le nom du prochain utilisateur."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "حتی پس از رفع خطا، ساعت رخداد را برای پیگیری می‌خواهند."
+            },
+            "distractorFeedback": {
+              "b": "قیمت صفحه در دستورالعمل خواسته نشده است.",
+              "c": "نام کاربر بعدی در متن مطرح نیست."
             }
           }
         }

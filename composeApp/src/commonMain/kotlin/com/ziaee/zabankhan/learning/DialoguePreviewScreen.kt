@@ -70,6 +70,7 @@ internal fun DialoguePreviewScreen(
     openLesson: (DialoguePreviewLesson) -> Unit,
     initialLevel: String? = null,
     openAssessment: (String) -> Unit = {},
+    openMidcourse: (String) -> Unit = {},
 ) {
     var level by rememberSaveable(language, initialLevel) { mutableStateOf(initialLevel?.takeIf { it in learningLevels } ?: learningLevels.first()) }
     val catalog = downloads.catalogResult?.getOrNull()
@@ -192,6 +193,18 @@ internal fun DialoguePreviewScreen(
                                     stringResource(Res.string.learn_units_completed, formatReaderNumber(progress.units.completed), formatReaderNumber(progress.units.total)),
                                     style = MaterialTheme.typography.labelMedium,
                                 )
+                                if (units.any { it.midcourseQuestions.isNotEmpty() }) {
+                                    OutlinedButton({ openMidcourse(level) }, Modifier.fillMaxWidth()) {
+                                        Text(stringResource(Res.string.learn_midcourse_assessment))
+                                    }
+                                    bestRecap[levelAssessmentScoreKey(language, level, midcourse = true)]?.let { best ->
+                                        val count = units.sumOf { it.midcourseQuestions.size }
+                                        Text(
+                                            stringResource(Res.string.learn_assessment_result, formatReaderNumber(best), formatReaderNumber(count)),
+                                            style = MaterialTheme.typography.labelMedium,
+                                        )
+                                    }
+                                }
                                 if (units.any { it.assessmentQuestions.isNotEmpty() }) {
                                     OutlinedButton({ openAssessment(level) }, Modifier.fillMaxWidth()) {
                                         Text(stringResource(Res.string.learn_level_assessment))

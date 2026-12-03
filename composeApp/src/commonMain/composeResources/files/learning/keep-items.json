@@ -735,7 +735,8 @@
       "whyFa": "مصاحبهٔ زیرنویس‌دار را ببینید و یک مانع و یک فرصت را از هم جدا کنید.",
       "lessonIds": [
         "fr.b1.etudier.expose",
-        "fr.b1.voyager.trajets"
+        "fr.b1.voyager.trajets",
+        "fr.b1.etudier.report"
       ]
     },
     {
@@ -778,7 +779,9 @@
       "url": "https://apprendre.tv5monde.com/fr/exercices/b1-intermediaire/poser-sa-candidature",
       "whyFa": "در ویدیوی زیرنویس‌دار به لحن در موقعیت کاری توجه کنید و یک عبارت مناسب را یادداشت کنید.",
       "lessonIds": [
-        "fr.b1.travail.accueil"
+        "fr.b1.travail.accueil",
+        "fr.b1.travail.support",
+        "fr.b1.etudier.retour"
       ]
     },
     {
@@ -792,7 +795,9 @@
       "url": "https://apprendre.tv5monde.com/fr/exercices/b1-intermediaire/comment-fabrique-t-linfo",
       "whyFa": "با زیرنویس، مراحل تهیهٔ خبر را دنبال کنید و یک مرحله را با واژه‌های خودتان توضیح دهید.",
       "lessonIds": [
-        "fr.b1.infos.article"
+        "fr.b1.infos.article",
+        "fr.b1.infos.sources",
+        "fr.b1.infos.rectificatif"
       ]
     },
     {
@@ -821,7 +826,8 @@
       "whyFa": "بعد از دیدن پرترهٔ زیرنویس‌دار، یک پیشنهاد برای بهترشدن زندگی جمعی مطرح کنید و دلیل بیاورید.",
       "lessonIds": [
         "fr.b1.pilot.arret",
-        "fr.b1.participer.fete"
+        "fr.b1.participer.fete",
+        "fr.b1.participer.pluie"
       ]
     },
     {
@@ -835,7 +841,8 @@
       "url": "https://www.heureux-cyclage.org/IMG/pdf/ateliers_velo_en_territoires_peu_denses_-_guide_de_mise_en_oeuvre_-_lhc_2020.pdf#page=6",
       "whyFa": "معرفی کوتاه کارگاه را بخوانید و برای یک دوست توضیح دهید در آنجا چه یاد می‌گیرد.",
       "lessonIds": [
-        "fr.b1.mediation.velo"
+        "fr.b1.mediation.velo",
+        "fr.b1.mediation.couture"
       ]
     },
     {
@@ -950,7 +957,8 @@
       "url": "https://www.youtube.com/watch?v=PjcbR7TxxF8",
       "whyFa": "در نقش‌آفرینی محیط کار به لحن مؤدبانه توجه کنید و یکی از پرسش‌ها را یادداشت کنید.",
       "lessonIds": [
-        "fr.b1.travail.accueil"
+        "fr.b1.travail.accueil",
+        "fr.b1.travail.relais"
       ]
     },
     {
@@ -966,6 +974,20 @@
       "lessonIds": [
         "fr.b1.habiter.reparation",
         "fr.b1.habiter.chauffage"
+      ]
+    },
+    {
+      "id": "fr.keep.pilot.couture",
+      "language": "fr",
+      "kind": "video",
+      "title": "TV5MONDE · France : la teinture naturelle",
+      "levels": [
+        "B1"
+      ],
+      "url": "https://apprendre.tv5monde.com/fr/exercices/b1-intermediaire/france-la-teinture-naturelle",
+      "whyFa": "در این پرترهٔ زیرنویس‌دار دربارهٔ رنگ‌کردن لباس، مراحل کار را پیدا کنید و دو مرحله را با واژه‌های خودتان توضیح دهید.",
+      "lessonIds": [
+        "fr.b1.mediation.couture"
       ]
     }
  ]

@@ -165,4 +165,15 @@
     <string name="learn_copy_feedback">Copier la consigne de correction</string>
     <string name="learn_feedback_copied">Consigne copiée</string>
     <string name="learn_feedback_template">Mon niveau de français est %1$s. Vérifie si mon texte répond à la consigne, explique jusqu’à trois points importants en français et donne-moi un indice pour améliorer mon texte moi-même.\n\nConsigne : %2$s\n\nCritères :\n%3$s\n\nMon texte :</string>
+    <string name="learn_daily_writing">Écrire aujourd’hui</string>
+    <string name="learn_daily_intro">Écrivez sur papier ou dans votre éditeur. Essayez avant de consulter l’exemple.</string>
+    <string name="learn_daily_previous">Jour précédent</string>
+    <string name="learn_daily_next">Jour suivant</string>
+    <string name="learn_daily_today">Aujourd’hui · Jour %1$s</string>
+    <string name="learn_daily_day">Jour %1$s</string>
+    <string name="learn_daily_done">Exercice terminé</string>
+    <string name="learn_daily_undo">Annuler la validation</string>
+    <string name="learn_daily_mark_done">Marquer comme terminé</string>
+    <string name="learn_daily_save_error">La progression n’a pas été enregistrée. Réessayez.</string>
+    <string name="learn_midcourse_assessment">Bilan de mi-parcours</string>
 </resources>

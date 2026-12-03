@@ -185,6 +185,384 @@
           ]
         }
       ]
+    },
+    {
+      "id": "fr.b1.infos.sources",
+      "unitId": "fr.b1.infos",
+      "level": "B1",
+      "targetLanguage": "fr",
+      "titleFr": "Comparer deux annonces locales",
+      "objectiveFr": "Je peux repérer ce que deux sources confirment et ce qui reste incertain.",
+      "order": 2,
+      "cover": "pilot_b1_sources",
+      "generation": "llm",
+      "status": "draft",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "Le journal dit que le marché pourrait déménager sur la place de la mairie.",
+          "persian": "روزنامه می‌گوید ممکن است بازار به میدان شهرداری منتقل شود."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Sur le site de la ville, je lis qu’un essai est prévu samedi, mais aucune décision définitive n’est annoncée.",
+          "persian": "در سایت شهر می‌خوانم که شنبه آزمایشی در کار است، اما تصمیم قطعی اعلام نشده."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Les deux sources parlent donc du projet, mais seul le site précise la date de l’essai.",
+          "persian": "پس هر دو منبع دربارهٔ طرح می‌گویند، اما فقط سایت تاریخ آزمایش را مشخص می‌کند."
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "Oui. Le journal cite aussi une commerçante qui craint de perdre des clients.",
+          "persian": "بله. روزنامه از یک فروشنده هم نقل می‌کند که نگران ازدست‌دادن مشتریان است."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "C’est un témoignage, pas un résultat confirmé.",
+          "persian": "این گفتهٔ یک نفر است، نه نتیجه‌ای تأییدشده."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Je vais résumer l’essentiel et préciser d’où vient chaque information.",
+          "persian": "اصل مطلب را خلاصه می‌کنم و می‌گویم هر خبر از کجا آمده است."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "une source",
+          "persian": "منبع"
+        },
+        {
+          "french": "un essai",
+          "persian": "اجرای آزمایشی"
+        },
+        {
+          "french": "un témoignage",
+          "persian": "گفتهٔ شاهد"
+        },
+        {
+          "french": "une décision définitive",
+          "persian": "تصمیم قطعی"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.infos.sources.q1",
+          "exercise": {
+            "id": "fr.b1.infos.sources.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+            },
+            "stimulus": "Sur le site de la ville, je lis qu’un essai est prévu samedi, mais aucune décision définitive n’est annoncée.",
+            "prompt": {
+              "fr": "Qu’est-ce que le site indique ?",
+              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "b": "Le transfert est définitif.",
+              "c": "Le marché est supprimé.",
+              "a": "Un essai est prévu samedi."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Sur le site de la ville, je lis qu’un essai est prévu samedi, mais aucune décision définitive n’est annoncée.",
+            "feedback": {
+              "fa": "پاسخ درست « Un essai est prévu samedi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            },
+            "distractorFeedback": {
+              "b": "پاسخ درست « Un essai est prévu samedi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+              "c": "پاسخ درست « Un essai est prévu samedi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.infos.sources.q2",
+          "exercise": {
+            "id": "fr.b1.infos.sources.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+            },
+            "stimulus": "C’est un témoignage, pas un résultat confirmé.",
+            "prompt": {
+              "fr": "Comment traiter la crainte de la commerçante ?",
+              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Comme un témoignage.",
+              "b": "Comme un résultat vérifié.",
+              "c": "Comme une décision de la mairie."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "C’est un témoignage, pas un résultat confirmé.",
+            "feedback": {
+              "fa": "پاسخ درست « Comme un témoignage. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            },
+            "distractorFeedback": {
+              "b": "پاسخ درست « Comme un témoignage. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+              "c": "پاسخ درست « Comme un témoignage. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            }
+          }
+        }
+      ],
+      "usageNoteFa": "نام منبع را کنار هر خبر بیاورید. پیشنهاد، نظر و تصمیم اجراشده را از هم جدا کنید.",
+      "grammarTips": [
+        {
+          "tipFa": "در « aucune décision … n’est annoncée »، « aucune » همراه « ne » نفی کامل را بیان می‌کند.",
+          "examplesFr": [
+            "Sur le site de la ville, je lis qu’un essai est prévu samedi, mais aucune décision définitive n’est annoncée."
+          ]
+        }
+      ],
+      "study": {
+        "canDoFr": [
+          "Je peux repérer ce que deux sources confirment et ce qui reste incertain."
+        ],
+        "goals": [
+          "Je peux repérer ce que deux sources confirment et ce qui reste incertain."
+        ],
+        "reviewOf": [
+          "fr.b1.infos.article"
+        ],
+        "readingText": "Source A, journal : le marché pourrait déménager et une commerçante s’inquiète. Source B, site municipal : essai samedi, déplacement définitif encore à l’étude.",
+        "listening": {
+          "turnIds": [
+            "t3"
+          ],
+          "promptFr": "Quelle source donne la date de l’essai ?",
+          "options": {
+            "b": "Le journal.",
+            "c": "Aucune des deux.",
+            "a": "Le site de la ville."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Un blog annonce qu’une rue sera piétonne. La mairie annonce un essai d’une journée, sans décision définitive. Rédigez un bref résumé qui distingue les deux sources.",
+          "promptFa": "وبلاگی می‌گوید خیابانی پیاده‌راه می‌شود. شهرداری فقط از اجرای آزمایشی یک‌روزه خبر می‌دهد. خلاصه‌ای بنویسید که تفاوت دو منبع را روشن کند.",
+          "hintFa": "هر خبر را به منبعش نسبت دهید. مشخص کنید چه چیزی قطعی و چه چیزی در دست بررسی است.",
+          "sampleAnswer": "Le blog présente la rue comme un futur espace piéton. Selon la mairie, seul un essai d’une journée est prévu. Le passage permanent en rue piétonne n’a donc pas encore été décidé.",
+          "checklistFr": [
+            "J’attribue les informations aux deux sources.",
+            "Je sépare l’essai de la décision."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Un voisin annonce un déménagement définitif dès samedi. Corrigez l’information et dites où la vérifier.",
+          "promptFa": "همسایه می‌گوید جابه‌جایی از شنبه قطعی است. خبر را اصلاح کنید و منبع بررسی را پیشنهاد دهید.",
+          "hintFa": "اول بخش درست را بگویید. بعد برداشت قطعی را با اشاره به منبع اصلاح کنید.",
+          "sampleAnswer": "Samedi, il y aura bien un changement, mais c’est seulement un essai. Pour savoir si le déplacement deviendra permanent, on peut consulter la prochaine annonce sur le site de la ville.",
+          "checklistFr": [
+            "Je clarifie ce qui a lieu samedi.",
+            "Je donne une source de vérification."
+          ]
+        }
+      }
+    },
+    {
+      "id": "fr.b1.infos.rectificatif",
+      "unitId": "fr.b1.infos",
+      "level": "B1",
+      "targetLanguage": "fr",
+      "titleFr": "Rectifier une information publique",
+      "objectiveFr": "Je peux corriger un malentendu sans diffuser de détails incertains.",
+      "order": 3,
+      "cover": "pilot_b1_rectificatif",
+      "generation": "llm",
+      "status": "draft",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "Le message du groupe affirme que la bibliothèque est fermée toute la semaine.",
+          "persian": "پیام گروه با قطعیت می‌گوید کتابخانه تمام هفته بسته است."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "L’affiche dit seulement que l’entrée principale sera fermée mercredi matin.",
+          "persian": "روی تابلو فقط نوشته که ورودی اصلی چهارشنبه صبح بسته خواهد بود."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Est-ce qu’on peut entrer par la cour pendant les travaux ?",
+          "persian": "موقع کار می‌توان از حیاط وارد شد؟"
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "Oui, l’entrée par la cour est autorisée de neuf heures à midi.",
+          "persian": "بله، ورود از حیاط از ساعت نه تا ظهر مجاز است."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Alors je corrige le message en précisant le jour, l’heure et l’entrée.",
+          "persian": "پس پیام را با ذکر روز، ساعت و ورودی درست اصلاح می‌کنم."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Bonne idée. Ajoute que les horaires habituels reprennent l’après-midi.",
+          "persian": "فکر خوبی است. اضافه کن که بعدازظهر ساعت‌های عادی دوباره برقرار می‌شود."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "un rectificatif",
+          "persian": "اصلاحیه"
+        },
+        {
+          "french": "affirmer",
+          "persian": "با قطعیت گفتن"
+        },
+        {
+          "french": "une entrée principale",
+          "persian": "ورودی اصلی"
+        },
+        {
+          "french": "reprendre",
+          "persian": "از سر گرفته شدن"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.infos.rectificatif.q1",
+          "exercise": {
+            "id": "fr.b1.infos.rectificatif.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+            },
+            "stimulus": "L’affiche dit seulement que l’entrée principale sera fermée mercredi matin.",
+            "prompt": {
+              "fr": "Qu’est-ce qui ferme mercredi matin ?",
+              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "L’entrée principale.",
+              "b": "Toute la bibliothèque.",
+              "c": "La cour."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "L’affiche dit seulement que l’entrée principale sera fermée mercredi matin.",
+            "feedback": {
+              "fa": "پاسخ درست « L’entrée principale. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            },
+            "distractorFeedback": {
+              "b": "پاسخ درست « L’entrée principale. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+              "c": "پاسخ درست « L’entrée principale. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.infos.rectificatif.q2",
+          "exercise": {
+            "id": "fr.b1.infos.rectificatif.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+            },
+            "stimulus": "Bonne idée. Ajoute que les horaires habituels reprennent l’après-midi.",
+            "prompt": {
+              "fr": "Quand les horaires habituels reprennent-ils ?",
+              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "b": "Vendredi.",
+              "a": "L’après-midi.",
+              "c": "La semaine suivante."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Bonne idée. Ajoute que les horaires habituels reprennent l’après-midi.",
+            "feedback": {
+              "fa": "پاسخ درست « L’après-midi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            },
+            "distractorFeedback": {
+              "b": "پاسخ درست « L’après-midi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+              "c": "پاسخ درست « L’après-midi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            }
+          }
+        }
+      ],
+      "usageNoteFa": "اصلاحیه را با همان بخش اشتباه شروع کنید و تنها اطلاعاتی را قطعی بنویسید که در اطلاعیه آمده است.",
+      "grammarTips": [
+        {
+          "tipFa": "« De … à … » دو سر یک بازه را مشخص می‌کند. این بازه به مجوز ورود از حیاط مربوط است.",
+          "examplesFr": [
+            "Oui, l’entrée par la cour est autorisée de neuf heures à midi."
+          ]
+        }
+      ],
+      "study": {
+        "canDoFr": [
+          "Je peux corriger un malentendu sans diffuser de détails incertains."
+        ],
+        "goals": [
+          "Je peux corriger un malentendu sans diffuser de détails incertains."
+        ],
+        "reviewOf": [
+          "fr.b1.infos.sources"
+        ],
+        "readingText": "Avis officiel — Mercredi matin : entrée principale fermée. Accès par la cour de 9 h à 12 h. Horaires habituels l’après-midi.",
+        "listening": {
+          "turnIds": [
+            "t4"
+          ],
+          "promptFr": "Par où peut-on entrer de 9 h à midi ?",
+          "options": {
+            "b": "Par l’entrée principale.",
+            "a": "Par la cour.",
+            "c": "Par le parking."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Un groupe affirme que la piscine ferme vendredi. L’avis dit que seul le grand bassin ferme vendredi matin. Le petit bassin reste ouvert. Écrivez un rectificatif.",
+          "promptFa": "گروه می‌گوید استخر جمعه بسته است. اطلاعیه می‌گوید فقط حوض بزرگ جمعه صبح بسته است و حوض کوچک باز می‌ماند. اصلاحیه بنویسید.",
+          "hintFa": "به پیام قبلی اشاره کنید، تفاوت را بگویید و گزینهٔ قابل استفاده را مشخص کنید.",
+          "sampleAnswer": "Petite correction : la piscine ne ferme pas entièrement vendredi. Selon l’avis, seul le grand bassin est fermé le matin. Le petit bassin reste ouvert. Pensez à vérifier les horaires habituels avant de venir.",
+          "checklistFr": [
+            "Je corrige la généralisation.",
+            "Je précise ce qui reste ouvert."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Quelqu’un demande si les vestiaires seront ouverts. L’avis n’en parle pas. Répondez en distinguant ce que vous savez de ce qu’il faut vérifier.",
+          "promptFa": "کسی می‌پرسد رختکن‌ها بازند یا نه. اطلاعیه چیزی نمی‌گوید. دانسته‌ها را از اطلاعاتی که باید بررسی شوند جدا کنید.",
+          "hintFa": "آنچه را اطلاعیه تأیید می‌کند بگویید و برای بخش نامعلوم یک راه بررسی بدهید.",
+          "sampleAnswer": "Je sais que le petit bassin reste ouvert, mais l’avis ne donne aucune information sur les vestiaires. Le mieux serait d’appeler l’accueil avant de partir.",
+          "checklistFr": [
+            "Je marque la limite de l’information.",
+            "Je propose une vérification concrète."
+          ]
+        }
+      }
     }
   ]
 }

@@ -55,12 +55,12 @@ internal data class DialoguePreviewBundle(val units: List<DialoguePreviewUnit>, 
         require(lessons.map { it.unitId to it.order }.toSet().size == lessons.size)
         require(units.all { unit -> lessons.any { it.unitId == unit.id } })
         require(lessons.map { it.questions.map(DialogueQuestion::id) }.flatten().let { ids -> ids.size == ids.toSet().size })
-        val allUnitQuestions = units.flatMap { it.reviewQuestions + it.assessmentQuestions }
+        val allUnitQuestions = units.flatMap { it.reviewQuestions + it.assessmentQuestions + it.midcourseQuestions }
         val allQuestions = allUnitQuestions + lessons.flatMap { it.questions }
         require(allQuestions.map(DialogueQuestion::id).toSet().size == allQuestions.size)
         units.forEach { unit ->
             val scoped = lessons.filter { it.unitId == unit.id }
-            val questions = unit.reviewQuestions + unit.assessmentQuestions + scoped.flatMap { it.questions }
+            val questions = unit.reviewQuestions + unit.assessmentQuestions + unit.midcourseQuestions + scoped.flatMap { it.questions }
             require(scoped.map { it.targetLanguage }.toSet().size <= 1)
             require(questions.all { question ->
                 val exercise = question.exercise
@@ -210,13 +210,14 @@ internal data class DialoguePreviewUnit(
     val titleI18n: Map<String, String> = emptyMap(),
     val reviewQuestions: List<DialogueQuestion> = emptyList(),
     val assessmentQuestions: List<DialogueQuestion> = emptyList(),
+    val midcourseQuestions: List<DialogueQuestion> = emptyList(),
 ) {
     init {
         require(level in learningLevels && order > 0)
         require(id.isNotBlank() && titleFr.isNotBlank() && titleFa.isNotBlank() && file.isNotBlank())
         require(cover == null || cover.isNotBlank())
         require(validMeaningTranslations(titleI18n))
-        (reviewQuestions + assessmentQuestions).forEach { question ->
+        (reviewQuestions + assessmentQuestions + midcourseQuestions).forEach { question ->
             val exercise = requireNotNull(question.exercise) { "Unit questions must use reading exercises" }
             require(exercise.level == level)
         }
