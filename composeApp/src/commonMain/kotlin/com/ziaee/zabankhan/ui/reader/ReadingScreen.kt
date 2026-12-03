@@ -173,6 +173,11 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     val words by remember(text.lang) { vm.container.vocab.observeAll(text.lang) }.collectAsState(emptyList())
     val highlights by remember(textId) { vm.container.highlights.observeForText(textId) }.collectAsState(emptyList())
     val savedVocabStatuses = remember(words, lang) { words.associate { it.word to it.srsState().status() } }
+    val lessonPhrases = remember(currentLesson, lang) {
+        currentLesson?.vocabulary?.map { it.french }?.filter { phrase ->
+            com.ziaee.zabankhan.lang.tokenizeSurface(phrase, lang).size > 1
+        }.orEmpty()
+    }
     val dark = when (settings.themeMode) {
         "DARK" -> true
         "LIGHT" -> false
@@ -813,7 +818,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                         val localPosition = if (active) spokenSentence?.first?.let { offset ->
                             chunk.sourceOffsets.indexOfFirst { it >= offset }.coerceAtLeast(0).toLong()
                         } ?: -1L else -1L
-                        ChunkParagraph(chunk, active, localPosition, (showTranslations || chunk.lessonVocabulary) && (!isDialogue || chunk.translation != null), savedVocabStatuses, highlights,
+                        ChunkParagraph(chunk, active, localPosition, (showTranslations || chunk.lessonVocabulary) && (!isDialogue || chunk.translation != null), savedVocabStatuses, lessonPhrases, highlights,
                             parts[index].offset, palette, fontScale.multiplier,
                             paragraphIndex = index,
                             lessonLayout = isDialogue,
@@ -914,6 +919,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                                         showTranslation = fragment.showTranslation,
                                         lessonLayout = isDialogue,
                                         savedVocabStatuses = savedVocabStatuses,
+                                        lessonPhrases = lessonPhrases,
                                         highlights = highlights,
                                         documentStartOffset = parts[fragment.chunkIndex].offset,
                                         paragraphIndex = fragment.chunkIndex,
@@ -1028,6 +1034,7 @@ private fun ChunkParagraph(
     currentPositionMs: Long,
     showTranslation: Boolean,
     savedVocabStatuses: Map<String, VocabStatus>,
+    lessonPhrases: List<String>,
     highlights: List<HighlightEntry>,
     documentStartOffset: Int,
     palette: ReadingPalette,
@@ -1498,6 +1505,9 @@ internal fun SentenceFlowText(
     val vocabHighlighter = remember(savedVocabStatuses, readerLanguage) {
         VocabHighlighter(savedVocabStatuses.map { SavedVocab(it.key, it.value) }, readerLanguage)
     }
+    val lessonPhraseHighlighter = remember(lessonPhrases, readerLanguage) {
+        VocabHighlighter(lessonPhrases.map { SavedVocab(it, VocabStatus.NEW) }, readerLanguage)
+    }
     // Pick colors for the reading page's own background, not the system
     // theme: a light sepia page can sit under a dark system theme.
     val darkPage = palette.ink.luminance() > 0.5f
@@ -1566,6 +1576,7 @@ internal fun SentenceFlowText(
         activeRange,
         palette,
         savedVocabStatuses,
+        lessonPhrases,
         vocabStyles,
         highlights,
         documentStartOffset,
@@ -1589,6 +1600,15 @@ internal fun SentenceFlowText(
                 for (match in vocabHighlighter.findMatches(full)) {
                     val style = vocabStyles.getValue(match.status)
                     addStyle(style, match.range.first, match.range.last + 1)
+                }
+            }
+            if (lessonPhrases.isNotEmpty()) {
+                for (match in lessonPhraseHighlighter.findMatches(full)) {
+                    addStyle(
+                        SpanStyle(background = palette.highlightBg, color = palette.highlightInk),
+                        match.range.first,
+                        match.range.last + 1
+                    )
                 }
             }
             // Underlining keeps find matches visible where they overlap a manual highlight.

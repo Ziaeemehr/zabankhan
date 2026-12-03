@@ -85,6 +85,7 @@ private fun ReferenceDictionarySheet(
     EditorialBottomSheet(
         onDismissRequest = dismiss,
         sheetState = sheetState,
+        sheetMaxWidth = Dp.Unspecified,
         contentWindowInsets = { WindowInsets(0) },
     ) {
         ReferenceDictionaryPane(vm, settings, text, selection, words, highlights, dismiss, listen, listenFromHere, shadow, Modifier.fillMaxHeight().navigationBarsPadding())

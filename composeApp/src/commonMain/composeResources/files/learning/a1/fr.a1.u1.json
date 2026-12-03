@@ -49,8 +49,20 @@
           "persian": "نام داشتن"
         },
         {
+          "french": "Et toi ?",
+          "persian": "تو چطور؟"
+        },
+        {
+          "french": "moi, c’est…",
+          "persian": "من ... هستم"
+        },
+        {
           "french": "habiter",
           "persian": "زندگی کردن"
+        },
+        {
+          "french": "près du parc",
+          "persian": "نزدیک پارک"
         },
         {
           "french": "près de",
@@ -299,6 +311,22 @@
         {
           "french": "les parents",
           "persian": "پدر و مادر"
+        },
+        {
+          "french": "avoir un frère / une sœur",
+          "persian": "برادر / خواهر داشتن"
+        },
+        {
+          "french": "avoir dix ans",
+          "persian": "ده سال داشتن"
+        },
+        {
+          "french": "habiter ensemble",
+          "persian": "با هم زندگی کردن"
+        },
+        {
+          "french": "avec nos parents",
+          "persian": "با پدر و مادرمان"
         }
       ],
       "usageNoteFa": "برای گفتن «خواهر و برادر»، در فرانسوی از عبارت «frères et sœurs» استفاده می‌شود.",
