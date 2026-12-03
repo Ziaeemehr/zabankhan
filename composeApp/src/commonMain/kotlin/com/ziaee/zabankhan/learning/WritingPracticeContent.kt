@@ -11,7 +11,7 @@ internal val dailyWritingStart = LocalDate(2026, 11, 30)
 internal fun dailyWritingDayIndex(date: LocalDate): Int {
     val elapsed = date.toEpochDays() - dailyWritingStart.toEpochDays()
     // Dates before the expanded plan still use the original Monday–Sunday prompts.
-    return if (elapsed < 0) date.dayOfWeek.ordinal else elapsed % DAILY_WRITING_DAYS
+    return if (elapsed < 0) date.dayOfWeek.ordinal else (elapsed % DAILY_WRITING_DAYS).toInt()
 }
 
 @Serializable
