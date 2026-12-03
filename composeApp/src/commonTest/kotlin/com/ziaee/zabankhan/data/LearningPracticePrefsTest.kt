@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import com.ziaee.zabankhan.learning.LearningPracticeState
 import com.ziaee.zabankhan.learning.LearningPracticePrefs
+import com.ziaee.zabankhan.learning.WritingFeedbackLanguage
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -48,6 +49,19 @@ class LearningPracticePrefsTest {
         assertEquals(true, restored.observe("daily-writing:A1:20791").first().completed)
         restored.updateWritingDraft("path-writing:fr:voyage:1", "")
         assertEquals(null, restored.observeLastWritingDraft().first())
+    }
+
+    @Test fun feedbackLanguagePersistsAcrossPracticePrefInstances() = runTest {
+        val store = Store()
+        val prefs = LearningPracticePrefs(store)
+        assertEquals(null, prefs.observeFeedbackLanguage().first())
+
+        prefs.setFeedbackLanguage(WritingFeedbackLanguage.PERSIAN)
+        val restored = LearningPracticePrefs(store)
+        assertEquals(WritingFeedbackLanguage.PERSIAN, restored.observeFeedbackLanguage().first())
+
+        restored.setFeedbackLanguage(WritingFeedbackLanguage.FRENCH)
+        assertEquals(WritingFeedbackLanguage.FRENCH, prefs.observeFeedbackLanguage().first())
     }
 
     @Test fun dailyCompletionPersistsSeparatelyForEachDateAndLevel() = runTest {

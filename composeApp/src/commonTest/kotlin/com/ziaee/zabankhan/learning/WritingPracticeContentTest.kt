@@ -5,10 +5,21 @@ import com.ziaee.zabankhan.exams.ExamQuestionItem
 import com.ziaee.zabankhan.exams.ExamQuestionText
 import com.ziaee.zabankhan.exams.ExamQuestionTask
 import com.ziaee.zabankhan.exams.ExamSource
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class WritingPracticeContentTest {
+    @Test
+    fun dailyWritingKeepsHistoricalWeekdaysAndRotatesEveryThirtyDays() {
+        assertEquals(6, dailyWritingDayIndex(LocalDate(2026, 11, 29)))
+        assertEquals(0, dailyWritingDayIndex(LocalDate(2026, 11, 30)))
+        assertEquals(6, dailyWritingDayIndex(LocalDate(2026, 12, 6)))
+        assertEquals(7, dailyWritingDayIndex(LocalDate(2026, 12, 7)))
+        assertEquals(29, dailyWritingDayIndex(LocalDate(2026, 12, 29)))
+        assertEquals(0, dailyWritingDayIndex(LocalDate(2026, 12, 30)))
+    }
+
     @Test
     fun countsFrenchContractionsAndHyphensAsOneWord() {
         assertEquals(5, writingWordCount("  J’habite ici !\nC’est-à-dire près d’ici.  "))

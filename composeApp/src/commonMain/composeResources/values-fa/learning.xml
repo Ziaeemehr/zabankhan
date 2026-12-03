@@ -167,7 +167,6 @@
     <string name="learn_feedback_copied">دستور بازخورد کپی شد</string>
     <string name="learn_feedback_template">سطح فرانسوی من %1$s است. اول بررسی کن متن به خواسته‌های تمرین جواب می‌دهد یا نه. حداکثر سه نکتهٔ مهم را به فارسی توضیح بده و یک سرنخ بده تا خودم متن را بهتر کنم.\n\nصورت تمرین: %2$s\n\nمعیارها:\n%3$s\n\nمتن من:</string>
     <string name="learn_daily_writing">تمرین نوشتن</string>
-    <string name="learn_daily_today">امروز · روز %1$s</string>
     <string name="learn_daily_day">روز %1$s</string>
     <string name="learn_daily_done">تمرین انجام شد</string>
     <string name="learn_daily_undo">لغو ثبت</string>
@@ -185,7 +184,7 @@
     <string name="learn_write_daily_tab">روزانه</string>
     <string name="learn_write_picture_tab">توصیف تصویر</string>
     <string name="learn_write_tcf_tab">TCF کانادا</string>
-    <string name="learn_write_daily_intro">با یک پیام کوتاه شروع کنید. در سطح‌های بالاتر جزئیات اضافه کنید و دلیل انتخابتان را بنویسید.</string>
+    <string name="learn_write_daily_intro">هر روز کمی به فرانسوی بنویسید. سطح خود را انتخاب کنید و ۳۰ تمرین آن را انجام دهید.</string>
     <string name="learn_write_picture_intro">به صحنه با دقت نگاه کنید و آنچه می‌بینید با جمله‌های خودتان توصیف کنید.</string>
     <string name="learn_write_tcf_intro">سه تسک نوشتاری را با موضوع‌های بانک آمادگی آزمون تمرین کنید.</string>
     <string name="learn_write_position">%1$s از %2$s</string>
@@ -213,4 +212,9 @@
     <string name="learn_write_back_today">بازگشت به تمرین امروز</string>
     <string name="learn_write_search_topics">جست‌وجوی موضوع</string>
     <string name="learn_write_no_topics">موضوعی مطابق جست‌وجو پیدا نشد.</string>
+    <string name="learn_write_day_position">روز %1$s از %2$s</string>
+    <string name="learn_write_today_position">امروز · روز %1$s از %2$s</string>
+    <string name="learn_write_open_editor">باز کردن ویرایشگر</string>
+    <string name="learn_write_show_task">دیدن صورت تمرین</string>
+    <string name="learn_feedback_language">زبان بازخورد: %1$s</string>
 </resources>

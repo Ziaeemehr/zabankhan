@@ -2,7 +2,22 @@ package com.ziaee.zabankhan.learning
 
 import com.ziaee.zabankhan.exams.ExamQuestionSet
 import com.ziaee.zabankhan.exams.ExamQuestionItem
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
+
+internal const val DAILY_WRITING_DAYS = 30
+internal val dailyWritingStart = LocalDate(2026, 11, 30)
+
+internal fun dailyWritingDayIndex(date: LocalDate): Int {
+    val elapsed = date.toEpochDays() - dailyWritingStart.toEpochDays()
+    // Dates before the expanded plan still use the original Monday–Sunday prompts.
+    return if (elapsed < 0) date.dayOfWeek.ordinal else elapsed % DAILY_WRITING_DAYS
+}
+
+@Serializable
+internal data class DailyWritingEntry(val titleFr: String, val task: LearningProductionTask) {
+    init { require(titleFr.isNotBlank()) }
+}
 
 @Serializable
 internal data class PictureWritingEntry(
