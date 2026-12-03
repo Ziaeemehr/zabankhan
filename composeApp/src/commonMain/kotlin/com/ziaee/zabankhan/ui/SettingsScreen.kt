@@ -179,7 +179,15 @@ private fun OnboardingValue(icon: androidx.compose.ui.graphics.vector.ImageVecto
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-fun SettingsScreen(vm: AppViewModel, settings: AppSettings, progress: () -> Unit = {}, grammar: () -> Unit = {}, exams: () -> Unit = {}, licenses: () -> Unit = {}) {
+fun SettingsScreen(
+    vm: AppViewModel,
+    settings: AppSettings,
+    progress: () -> Unit = {},
+    grammar: () -> Unit = {},
+    exams: () -> Unit = {},
+    licenses: () -> Unit = {},
+    feedback: (() -> Unit)? = null,
+) {
     val repository = vm.container.settings
     val speechSettingsScope = rememberCoroutineScope()
     val speechSettingsSnackbar = remember { SnackbarHostState() }
@@ -203,8 +211,8 @@ fun SettingsScreen(vm: AppViewModel, settings: AppSettings, progress: () -> Unit
         Res.string.ed_settings_review,
         Res.string.ed_settings_backup,
         Res.string.about,
-        Res.string.help_guides_title
-    )
+        Res.string.help_guides_title,
+    ) + listOfNotNull(Res.string.feedback_title.takeIf { feedback != null })
     var selectedTab by rememberSaveable { mutableIntStateOf(-1) }
     BackHandler(enabled = selectedTab >= 0 || guideScreen != null) {
         when (guideScreen) {
@@ -218,7 +226,7 @@ fun SettingsScreen(vm: AppViewModel, settings: AppSettings, progress: () -> Unit
         "gestures" -> { com.ziaee.zabankhan.ui.reader.GestureGuideScreen(learningLanguage) { guideScreen = "help" }; return }
     }
     if (selectedTab == 6) {
-        AboutScreen(learningLanguage, onBack = { selectedTab = -1 }, onHelp = { guideScreen = "help" })
+        AboutScreen(learningLanguage, onBack = { selectedTab = -1 }, onHelp = { guideScreen = "help" }, onFeedback = feedback)
         return
     }
     Scaffold(
@@ -234,7 +242,13 @@ fun SettingsScreen(vm: AppViewModel, settings: AppSettings, progress: () -> Unit
     ) { padding ->
         Column(Modifier.fillMaxWidth().padding(padding)) {
             if (selectedTab < 0) {
-                SettingsMenu(tabTitles = tabTitles, onSelect = { if (it == 7) guideScreen = "help" else selectedTab = it })
+                SettingsMenu(tabTitles) { index ->
+                    when (index) {
+                        7 -> guideScreen = "help"
+                        8 -> feedback?.invoke()
+                        else -> selectedTab = index
+                    }
+                }
                 Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = licenses).padding(horizontal = 32.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Gavel, null, Modifier.padding(end = 14.dp)); Text(stringResource(Res.string.open_source_licenses), style = MaterialTheme.typography.titleSmall)
                 }
@@ -434,7 +448,7 @@ fun SettingsScreen(vm: AppViewModel, settings: AppSettings, progress: () -> Unit
 private fun SettingsMenu(tabTitles: List<StringResource>, onSelect: (Int) -> Unit) {
     val icons = listOf(
         Icons.Default.Settings, Icons.Default.MenuBook, Icons.Default.RecordVoiceOver, Icons.Default.Translate,
-        Icons.Default.Style, Icons.Default.Backup, Icons.Default.Info, Icons.Default.HelpOutline,
+        Icons.Default.Style, Icons.Default.Backup, Icons.Default.Info, Icons.Default.HelpOutline, Icons.Default.Feedback,
     )
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
         EditorialCard {

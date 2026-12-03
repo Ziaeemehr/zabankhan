@@ -1,8 +1,8 @@
 # Privacy Policy
 
-_Last updated: 6 November 2026_
+_Last updated: 3 December 2026_
 
-Zabankhan is an Android and iOS app for learning languages through reading, listening and review. It has no accounts, ads, app-level analytics, crash reporting or developer-operated server. Android’s bundled ML Kit SDK has its own diagnostics and usage reporting, described below. The developer does not receive your study data.
+Zabankhan is an Android and iOS app for learning languages through reading, listening and review. It has no accounts, ads, app-level analytics, crash reporting. Android’s bundled ML Kit SDK has its own diagnostics and usage reporting, described below. The developer does not receive your study data.
 
 ## What the app stores
 
@@ -27,6 +27,16 @@ Android ML Kit may send Google device/app information, installation identifiers 
 
 PDF rendering and OCR use local libraries (Android PDFBox/ML Kit bundled recognition; Apple PDFKit/Vision). Local video and imported subtitles are processed on the device. Microphone audio is used for speech recognition and is not saved by Zabankhan as recordings; recognition services may process it under their own policies.
 
+## Voluntary Android feedback
+
+In Android builds with feedback enabled, you can send a report directly from
+the app. Zabankhan sends the message, its category, the app version and a random
+report ID to the developer's private Cloudflare inbox. An email address is
+included only if you enter one, so the developer can reply. No account is
+required. Cloudflare handles network information such as the IP address for
+rate limiting. The feedback inbox stores the submitted fields and receipt time.
+The Home invitation uses a local visit count.
+
 ## Backups
 
 Local ZIP backups contain the database (texts, vocabulary, history and statistics), settings **excluding the LLM API key**, imported PDFs and videos/subtitles. After restoring, re-enter your API key. They are not encrypted by the app. Keep them private. Automatic local snapshots retain the five newest successful backups; exported copies remain where you put them.
@@ -47,7 +57,7 @@ Files are selected through system pickers; the app does not request broad storag
 
 ## Children
 
-The developer does not knowingly collect personal information from anyone, including children. Online services have their own terms and age requirements.
+The developer collects contact information only when it is voluntarily provided and does not knowingly collect personal information from children. Online services have their own terms and age requirements.
 
 ## Changes
 
@@ -55,6 +65,6 @@ Policy updates will be published here with a revised date.
 
 ## Contact
 
-Open an issue at <https://github.com/Ziaeemehr/zabankhan/issues>. Do not include private texts, API keys or backups in public issues.
+Send feedback from the Android app when available, or open a public issue at <https://github.com/Ziaeemehr/zabankhan/issues>. Do not include private texts, API keys or backups in public issues.
 
 The dictionary panel loads the selected provider’s website in an embedded browser; the looked-up word is sent to that provider.

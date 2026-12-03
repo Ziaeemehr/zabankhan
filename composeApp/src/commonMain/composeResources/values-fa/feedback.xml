@@ -1,0 +1,21 @@
+<resources>
+    <string name="feedback_title">ارسال بازخورد</string>
+    <string name="feedback_bug">گزارش مشکل</string>
+    <string name="feedback_suggestion">پیشنهاد</string>
+    <string name="feedback_criticism">انتقاد</string>
+    <string name="feedback_message">پیام شما</string>
+    <string name="feedback_bug_hint">مشکل در کدام بخش پیش آمد و انتظار داشتی چه اتفاقی بیفتد؟</string>
+    <string name="feedback_message_limit">حداکثر %1$d نویسه وارد کن.</string>
+    <string name="feedback_email_optional">ایمیل (اختیاری)</string>
+    <string name="feedback_email_help">برای ارسال ناشناس خالی بگذار. اگر دوست داری جواب بگیری، ایمیلت را وارد کن.</string>
+    <string name="feedback_email_invalid">یک آدرس ایمیل معتبر وارد کن.</string>
+    <string name="feedback_privacy">پیام و نسخهٔ اپ به‌صورت خصوصی برای توسعه‌دهنده فرستاده می‌شود.</string>
+    <string name="feedback_send">ارسال</string>
+    <string name="feedback_sending">در حال ارسال…</string>
+    <string name="feedback_sent">بازخوردت ارسال شد. ممنون!</string>
+    <string name="feedback_done">تمام</string>
+    <string name="feedback_failed">بازخورد ارسال نشد. پیامت همین‌جا مانده و می‌توانی دوباره تلاش کنی.</string>
+    <string name="feedback_rate_limited">تعداد درخواست‌ها زیاد است. یک دقیقه صبر کن و دوباره تلاش کن.</string>
+    <string name="feedback_invitation">تجربه‌ات با زبان‌خوان چطور بوده؟ بگو چه چیزی بهتر شود یا اگر مشکلی دیدی، گزارش کن.</string>
+    <string name="feedback_dismiss_invitation">بستن دعوت به ارسال بازخورد</string>
+</resources>

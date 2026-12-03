@@ -23,6 +23,7 @@ import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.data.*
 import com.ziaee.zabankhan.discover.*
 import com.ziaee.zabankhan.lang.*
+import com.ziaee.zabankhan.feedback.HomeFeedbackEntry
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.srs.*
 import com.ziaee.zabankhan.statistics.*
@@ -46,6 +47,7 @@ import com.ziaee.zabankhan.watch.WatchHistory
     words: () -> Unit = {}, news: () -> Unit = {}, achievements: () -> Unit = {}, watchVideo: (String, String, String) -> Unit = { _, _, _ -> },
     datasets: () -> Unit = {},
     shadow: () -> Unit = {},
+    feedback: (() -> Unit)? = null,
 ) {
     val motivation by vm.progress.collectAsState()
     val lang = requireNotNull(settings.learningLang)
@@ -113,6 +115,9 @@ import com.ziaee.zabankhan.watch.WatchHistory
             contentPadding = PaddingValues(horizontal = spacing.small, vertical = spacing.small),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (feedback != null) item(key = "feedback") {
+                HomeFeedbackEntry(vm.container.settings.feedbackPrompt, today, onOpen = feedback)
+            }
             if (statsReady) item {
                 ProgressCard(
                     HomeProgress(activityStreak(activity, today, reviews, attemptsState.orEmpty()), allWords.count { it.createdAtMs >= com.ziaee.zabankhan.data.nowMs() - 7 * 86_400_000L },

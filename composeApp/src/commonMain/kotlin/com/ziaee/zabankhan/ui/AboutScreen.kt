@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Code
@@ -68,7 +69,12 @@ private const val PROJECT_URL = "https://github.com/Ziaeemehr/zabankhan"
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-fun AboutScreen(learningLang: LanguageSpec, onBack: () -> Unit, onHelp: () -> Unit) {
+fun AboutScreen(
+    learningLang: LanguageSpec,
+    onBack: () -> Unit,
+    onHelp: () -> Unit,
+    onFeedback: (() -> Unit)? = null,
+) {
     BackHandler(onBack = onBack)
     val uriHandler = LocalUriHandler.current
     val version = remember { com.ziaee.zabankhan.backup.appVersion() }
@@ -117,7 +123,11 @@ fun AboutScreen(learningLang: LanguageSpec, onBack: () -> Unit, onHelp: () -> Un
                 AboutLinkRow(Icons.Default.HelpOutline, stringResource(Res.string.help_guides_title), null) { onHelp() }
                 AboutLinkRow(Icons.Default.Star, stringResource(Res.string.about_star), stringResource(Res.string.about_star_detail)) { openUrl(PROJECT_URL) }
                 AboutLinkRow(Icons.Default.Code, stringResource(Res.string.about_source_code), PROJECT_URL) { openUrl(PROJECT_URL) }
-                AboutLinkRow(Icons.Default.BugReport, stringResource(Res.string.about_report_bug), "$PROJECT_URL/issues/new") { openUrl("$PROJECT_URL/issues/new") }
+                if (onFeedback != null) {
+                    AboutLinkRow(Icons.Default.Feedback, stringResource(Res.string.feedback_title), null, external = false, onClick = onFeedback)
+                } else {
+                    AboutLinkRow(Icons.Default.BugReport, stringResource(Res.string.about_report_bug), "$PROJECT_URL/issues/new") { openUrl("$PROJECT_URL/issues/new") }
+                }
                 AboutLinkRow(Icons.Default.Policy, stringResource(Res.string.about_privacy_policy), "PRIVACY.md") { openUrl("$PROJECT_URL/blob/main/PRIVACY.md") }
                 AboutLinkRow(Icons.Default.Description, stringResource(Res.string.about_license), "MIT License") { openUrl("$PROJECT_URL/blob/main/LICENSE") }
                 CreditText(stringResource(Res.string.edge_privacy))
@@ -222,6 +232,7 @@ private fun AboutLinkRow(
     icon: ImageVector,
     title: String,
     subtitle: String?,
+    external: Boolean = true,
     onClick: () -> Unit
 ) {
     Surface(onClick = onClick, color = androidx.compose.ui.graphics.Color.Transparent) {
@@ -237,7 +248,7 @@ private fun AboutLinkRow(
                 subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             Icon(
-                Icons.Default.OpenInNew,
+                if (external) Icons.Default.OpenInNew else Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant

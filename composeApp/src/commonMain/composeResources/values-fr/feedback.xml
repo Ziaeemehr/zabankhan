@@ -1,0 +1,21 @@
+<resources>
+    <string name="feedback_title">Envoyer un retour</string>
+    <string name="feedback_bug">Signaler un problème</string>
+    <string name="feedback_suggestion">Suggestion</string>
+    <string name="feedback_criticism">Critique</string>
+    <string name="feedback_message">Votre message</string>
+    <string name="feedback_bug_hint">Où le problème est-il survenu ? À quoi vous attendiez-vous ?</string>
+    <string name="feedback_message_limit">%1$d caractères maximum.</string>
+    <string name="feedback_email_optional">Adresse e-mail (facultative)</string>
+    <string name="feedback_email_help">Laissez ce champ vide pour envoyer un retour anonyme. Ajoutez votre adresse si vous souhaitez une réponse.</string>
+    <string name="feedback_email_invalid">Saisissez une adresse e-mail valide.</string>
+    <string name="feedback_privacy">Votre message et la version de l’application sont transmis en privé au développeur.</string>
+    <string name="feedback_send">Envoyer</string>
+    <string name="feedback_sending">Envoi en cours…</string>
+    <string name="feedback_sent">Votre retour a été envoyé. Merci !</string>
+    <string name="feedback_done">Terminé</string>
+    <string name="feedback_failed">Votre retour n’a pas pu être envoyé. Votre message est conservé ici pour réessayer.</string>
+    <string name="feedback_rate_limited">Trop de demandes. Patientez une minute avant de réessayer.</string>
+    <string name="feedback_invitation">Comment se passe votre expérience avec Zabankhan ? Suggérez une amélioration ou signalez un problème.</string>
+    <string name="feedback_dismiss_invitation">Fermer l’invitation à donner un retour</string>
+</resources>

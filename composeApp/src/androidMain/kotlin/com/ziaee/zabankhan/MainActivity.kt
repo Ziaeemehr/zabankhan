@@ -43,7 +43,12 @@ class ZabankhanApp : Application() {
     }
     private fun newContainer(): AppContainer {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-        return AppContainer(androidDatabase(this), SettingsRepository(createPrefsStore(androidPrefsPath(this), scope), scope), HttpClient(OkHttp))
+        return AppContainer(
+            androidDatabase(this),
+            SettingsRepository(createPrefsStore(androidPrefsPath(this), scope), scope),
+            HttpClient(OkHttp),
+            feedbackEndpoint = BuildConfig.FEEDBACK_ENDPOINT.takeIf { it.isNotEmpty() },
+        )
     }
     private val containerLock = Any()
     private var currentContainer by mutableStateOf<AppContainer?>(null)

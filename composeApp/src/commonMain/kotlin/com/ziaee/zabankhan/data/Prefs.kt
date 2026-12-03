@@ -94,6 +94,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         secrets.remove(LLM_API_KEY)
         scope?.coroutineContext?.get(Job)?.cancelAndJoin()
     }
+    internal val feedbackPrompt = com.ziaee.zabankhan.feedback.FeedbackPromptPrefs(store)
     private val progressPrefs = com.ziaee.zabankhan.progress.ProgressPreferences(store)
     val backupPrefs = com.ziaee.zabankhan.backup.BackupPrefs(store)
     val lessonAnswers = com.ziaee.zabankhan.learning.LessonAnswerPrefs(store)

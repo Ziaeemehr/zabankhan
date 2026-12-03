@@ -2,6 +2,7 @@ import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.gradle.api.attributes.Usage
 import org.gradle.api.tasks.testing.Test
+import java.net.URI
 import java.net.URL
 import java.security.MessageDigest
 
@@ -104,11 +105,23 @@ kotlin {
     }
 }
 
+val feedbackEndpoint = providers.environmentVariable("ZABANKHAN_FEEDBACK_ENDPOINT")
+    .getOrElse("").trim().takeIf { it.isNotEmpty() }?.let { value ->
+        val uri = URI(value)
+        require(uri.scheme == "https" && uri.host != null && uri.userInfo == null &&
+            uri.rawQuery == null && uri.rawFragment == null) {
+            "ZABANKHAN_FEEDBACK_ENDPOINT must be an HTTPS URL without credentials, a query, or a fragment"
+        }
+        uri.toASCIIString()
+    }.orEmpty()
+
 android {
+    buildFeatures { buildConfig = true }
     namespace = "com.ziaee.zabankhan"
     compileSdk = 36
     defaultConfig {
         applicationId = "com.ziaee.zabankhan"
+        buildConfigField("String", "FEEDBACK_ENDPOINT", "\"$feedbackEndpoint\"")
         minSdk = 26
         targetSdk = 36
         versionCode = providers.gradleProperty("APP_VERSION_CODE").get().toInt()

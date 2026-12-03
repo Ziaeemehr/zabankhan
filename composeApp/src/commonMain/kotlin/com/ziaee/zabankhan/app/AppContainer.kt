@@ -2,6 +2,7 @@ package com.ziaee.zabankhan.app
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.ziaee.zabankhan.data.*
+import com.ziaee.zabankhan.feedback.FeedbackClient
 import com.ziaee.zabankhan.translate.*
 import com.ziaee.zabankhan.translate.llm.*
 import io.ktor.client.HttpClient
@@ -16,9 +17,17 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-class AppContainer(val database: AppDatabase, val settings: SettingsRepository, http: HttpClient) {
+class AppContainer(
+    val database: AppDatabase,
+    val settings: SettingsRepository,
+    http: HttpClient,
+    feedbackEndpoint: String? = null,
+) {
     private val sourceHttp = http
     val http = http.config { install(WebSockets) }
+    internal val feedback = feedbackEndpoint?.let { endpoint ->
+        FeedbackClient(http.config { followRedirects = false }, endpoint)
+    }
     internal val videoThumbnails = com.ziaee.zabankhan.watch.VideoThumbnailLoader(this.http)
     private val speechScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val syncDeviceId: String = loadOrCreateSyncDeviceId()
@@ -79,6 +88,7 @@ class AppContainer(val database: AppDatabase, val settings: SettingsRepository, 
         tts.stop()
         if (SpeechEngine.current === tts) SpeechEngine.current = null
         speechScope.cancel()
+        feedback?.close()
         http.close()
         sourceHttp.close()
     }

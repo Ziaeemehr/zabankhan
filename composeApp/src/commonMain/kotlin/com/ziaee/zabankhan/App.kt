@@ -25,6 +25,7 @@ import com.ziaee.zabankhan.ui.theme.*
 import org.jetbrains.compose.resources.stringResource
 import com.ziaee.zabankhan.content.ImportRepository
 import com.ziaee.zabankhan.data.TextDocument
+import com.ziaee.zabankhan.feedback.FeedbackScreen
 import androidx.room.immediateTransaction
 import androidx.room.useWriterConnection
 import com.ziaee.zabankhan.files.PickedFile
@@ -158,6 +159,12 @@ private fun NavHostController.navigateToTab(route: String) {
             val snackbar = remember { SnackbarHostState() }
             val scope = androidx.compose.runtime.rememberCoroutineScope()
             com.ziaee.zabankhan.update.UpdateReminder(container.http, snackbar, show = route == "home")
+            val openFeedback: (() -> Unit)? = if (container.feedback != null) {
+                {
+                    scope.launch { container.settings.feedbackPrompt.dismiss() }
+                    nav.navigate("feedback") { launchSingleTop = true }
+                }
+            } else null
             val errorMessage = stringResource(Res.string.error_save)
             LaunchedEffect(vm.failed) { if (vm.failed) { snackbar.showSnackbar(errorMessage); vm.clearError() } }
             val unavailable by com.ziaee.zabankhan.speech.SpeechEngine.onlineUnavailable.collectAsState()
@@ -239,7 +246,7 @@ private fun NavHostController.navigateToTab(route: String) {
                 }
             }) { padding ->
                 NavHost(nav, "home", Modifier.padding(padding).consumeWindowInsets(padding)) {
-                    composable("home") { HomeScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("review") }, { nav.navigate("videos") }, { nav.navigate("statistics") }, { nav.navigate("discover") }, { nav.navigate("grammar") }, { nav.navigate("exams") }, { nav.navigate("settings") }, { nav.navigate("words") { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }, { nav.navigate("news") }, datasets = { nav.navigate("datasets") }, achievements = { nav.navigate("achievements") }, watchVideo = { video, path, subs -> nav.navigate(watchRoute(video, path, subs)) }, shadow = { nav.navigate("shadow") }) }
+                    composable("home") { HomeScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("review") }, { nav.navigate("videos") }, { nav.navigate("statistics") }, { nav.navigate("discover") }, { nav.navigate("grammar") }, { nav.navigate("exams") }, { nav.navigate("settings") }, { nav.navigate("words") { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }, { nav.navigate("news") }, datasets = { nav.navigate("datasets") }, achievements = { nav.navigate("achievements") }, watchVideo = { video, path, subs -> nav.navigate(watchRoute(video, path, subs)) }, shadow = { nav.navigate("shadow") }, feedback = openFeedback) }
                     composable("library") { LibraryScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("videos") }, { nav.navigate("discover") }, openAt = { id, query ->
                         nav.navigate(readerRoute(id, query))
                     }, openDatasets = { nav.navigate("datasets") }) }
@@ -389,7 +396,13 @@ private fun NavHostController.navigateToTab(route: String) {
                     }
                     composable("datasets") { DatasetScreen(vm, prefs) { nav.popBackStack() } }
                     composable("review") { ReviewScreen(container, prefs, { nav.popBackStack() }, { nav.navigateToTab("settings") }, onOpenDatasets = { nav.navigate("datasets") }, onReviewingCardsChanged = { reviewingCards = it }) }
-                    composable("settings") { SettingsScreen(vm, prefs, { nav.navigate("statistics") }, { nav.navigate("grammar") }, { nav.navigate("exams") }, { nav.navigate("licenses") }) }
+                    composable("settings") {
+                        SettingsScreen(vm, prefs, { nav.navigate("statistics") }, { nav.navigate("grammar") },
+                            { nav.navigate("exams") }, { nav.navigate("licenses") }, feedback = openFeedback)
+                    }
+                    container.feedback?.let { client ->
+                        composable("feedback") { FeedbackScreen(client) { nav.popBackStack() } }
+                    }
                     composable("licenses") { com.ziaee.zabankhan.ui.OpenSourceLicensesScreen { nav.popBackStack() } }
                     composable("add") { AddTextScreen(vm, prefs, { sharedText = ""; nav.popBackStack() }, { id -> sharedText = ""; nav.navigate("reader/$id") { popUpTo("add") { inclusive = true } } }, initialText = sharedText) }
                     composable("pdf/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
