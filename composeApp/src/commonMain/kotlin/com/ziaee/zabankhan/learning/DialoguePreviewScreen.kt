@@ -75,7 +75,7 @@ internal fun DialoguePreviewScreen(
     var level by rememberSaveable(language, initialLevel) { mutableStateOf(initialLevel?.takeIf { it in learningLevels } ?: learningLevels.first()) }
     val catalog = downloads.catalogResult?.getOrNull()
     val catalogEntry = catalog?.newestFor(language, level)
-    val working = downloads.workingPack == (language to level)
+    val working = (language to level) in downloads.operations
     val revision = downloads.revision
     val result = key(language, level, revision) {
         val loaded by produceState<Result<DialoguePreviewBundle>?>(null) {

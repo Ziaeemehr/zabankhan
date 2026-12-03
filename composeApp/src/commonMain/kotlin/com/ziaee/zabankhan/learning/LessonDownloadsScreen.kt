@@ -81,14 +81,16 @@ internal enum class LessonDownloadAction(val errorMessage: StringResource) {
     Delete(Res.string.learn_level_delete_error),
 }
 
+internal class LessonPackOperation(action: LessonDownloadAction) {
+    var progress by mutableStateOf(0f.takeIf { action == LessonDownloadAction.Download })
+}
+
 internal class LessonDownloadsState(private val scope: CoroutineScope) {
     var catalogResult by mutableStateOf<Result<LearningPackCatalog>?>(null)
         private set
     var installations by mutableStateOf(emptyMap<String, Result<Map<String, LearningLevelInstallation?>>>())
         private set
-    var workingPack by mutableStateOf<Pair<String, String>?>(null)
-        private set
-    var progress by mutableStateOf<Float?>(null)
+    var operations by mutableStateOf(emptyMap<Pair<String, String>, LessonPackOperation>())
         private set
     var failures by mutableStateOf(emptyMap<Pair<String, String>, LessonDownloadAction>())
         private set
@@ -116,30 +118,33 @@ internal class LessonDownloadsState(private val scope: CoroutineScope) {
     }
 
     fun changeInstallation(language: String, level: String, action: LessonDownloadAction) {
-        if (workingPack != null) return
         val catalog = catalogResult?.getOrNull() ?: return
-        val installed = installations[language]?.getOrNull() ?: return
+        if (installations[language]?.getOrNull() == null) return
         val pack = language to level
-        workingPack = pack
-        progress = 0f.takeIf { action == LessonDownloadAction.Download }
+        if (pack in operations) return
+        val operation = LessonPackOperation(action)
+        operations = operations + (pack to operation)
         failures = failures - pack
         scope.launch {
             try {
                 val result = downloadResult {
                     when (action) {
                         LessonDownloadAction.Download ->
-                            appLearningPackRepository.downloadLevel(language, level, catalog) { progress = it }
+                            appLearningPackRepository.downloadLevel(language, level, catalog) { operation.progress = it }
                         LessonDownloadAction.Delete -> appLearningPackRepository.deleteLevel(language, level)
                     }
                 }
                 if (result.isFailure) failures = failures + (pack to action)
-                val refreshed = downloadResult {
-                    installed + (level to appLearningPackRepository.installation(language, level))
+                val refreshed = downloadResult { appLearningPackRepository.installation(language, level) }
+                if (refreshed.isSuccess) {
+                    val latest = installations[language]?.getOrNull().orEmpty()
+                    installations = installations + (language to Result.success(latest + (level to refreshed.getOrNull())))
+                } else {
+                    failures = failures + (pack to action)
                 }
-                installations = installations + (language to refreshed)
             } finally {
                 revision++
-                workingPack = null
+                operations = operations - pack
             }
         }
     }
@@ -224,8 +229,9 @@ internal fun LevelDownloadRow(
     val pack = language to level
     val installations = state.installations[language]?.getOrNull()
     val installation = installations?.get(level)
-    val enabled = installations != null && state.workingPack == null
-    val working = state.workingPack == pack
+    val operation = state.operations[pack]
+    val working = operation != null
+    val enabled = installations != null && !working
     val failure = state.failures[pack]
     val update = installation != null && entry.version > installation.version
     val downloaded = installation?.audioComplete == true && !update
@@ -311,7 +317,7 @@ internal fun LevelDownloadRow(
             ) {
                 when {
                     working -> {
-                        val progress = state.progress
+                        val progress = operation?.progress
                         if (progress == null) {
                             CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                         } else {
