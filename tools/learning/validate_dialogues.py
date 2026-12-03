@@ -101,18 +101,23 @@ def string_list(value, where, minimum=0):
     require(len(set(value)) == len(value), f"{where}: duplicate values")
 
 
+def validate_production(task, where):
+    exact_keys(task, {"promptFr", "promptFa", "sampleAnswer", "checklistFr"}, where)
+    require(all(nonblank(task[k]) for k in ("promptFr", "promptFa", "sampleAnswer")), f"{where}: blank text")
+    string_list(task["checklistFr"], f"{where}.checklistFr", minimum=2)
+    require(len(task["checklistFr"]) <= 4, f"{where}: at most 4 checklist items")
+
+
 def validate_study(study, lesson, where):
     exact_keys(study, {"canDoFr", "goals", "production", "listening"}, where,
-               optional={"reviewOf", "readingText"})
+               optional={"reviewOf", "readingText", "speaking"})
     for key in ("canDoFr", "goals"):
         string_list(study[key], f"{where}.{key}", minimum=1)
     string_list(study.get("reviewOf", []), f"{where}.reviewOf")
     require(study.get("readingText") is None or nonblank(study["readingText"]), f"{where}.readingText: blank")
-    production = study["production"]
-    exact_keys(production, {"promptFr", "promptFa", "sampleAnswer", "checklistFr"}, f"{where}.production")
-    require(all(nonblank(production[k]) for k in ("promptFr", "promptFa", "sampleAnswer")), f"{where}.production: blank text")
-    string_list(production["checklistFr"], f"{where}.production.checklistFr", minimum=2)
-    require(len(production["checklistFr"]) <= 4, f"{where}.production: at most 4 checklist items")
+    validate_production(study["production"], f"{where}.production")
+    if "speaking" in study:
+        validate_production(study["speaking"], f"{where}.speaking")
     listening = study["listening"]
     exact_keys(listening, {"turnIds", "promptFr", "options", "correctOptionId"}, f"{where}.listening")
     string_list(listening["turnIds"], f"{where}.listening.turnIds", minimum=1)

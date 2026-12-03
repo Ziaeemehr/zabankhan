@@ -150,4 +150,15 @@
     <string name="learn_assessment_result">Practice result: %1$s of %2$s</string>
     <string name="learn_practice_load_error">Your saved practice could not be loaded. Reopen the lesson to try again.</string>
     <string name="learn_listening_voice_note">When a recording is unavailable, the selected voice reads the audio.</string>
+    <string name="learn_guide_title">How to study a lesson</string>
+    <string name="learn_guide_hide">Hide study guide</string>
+    <string name="learn_guide_listen">Listen once without the text. Pick out the situation and one key detail.</string>
+    <string name="learn_guide_read">Read the dialogue and use the translation if needed. Save two useful expressions to Leitner.</string>
+    <string name="learn_guide_practice">Try the exercises. Write or speak before opening the sample answer, then use the checklist.</string>
+    <string name="learn_guide_review">Next day, review your saved expressions and try a fresh situation.</string>
+    <string name="learn_writing_prompt">Writing practice</string>
+    <string name="learn_speaking_prompt">Speaking practice</string>
+    <string name="learn_speaking_first">Speak aloud first. Use the checklist to review your answer.</string>
+    <string name="learn_hide_model">Hide sample answer</string>
+    <string name="learn_hide_translation">Hide translation</string>
 </resources>

@@ -123,6 +123,7 @@ internal fun LearnScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            item { StudyGuideCard() }
             if (levelRows.isNotEmpty()) item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(Res.string.learn_your_levels), style = MaterialTheme.typography.titleMedium)

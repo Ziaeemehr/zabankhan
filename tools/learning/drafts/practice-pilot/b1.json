@@ -148,19 +148,29 @@
           ],
           "promptFr": "Pourquoi Lina est-elle d’abord déçue ?",
           "options": {
-            "a": "Elle entend mal la chanteuse.",
             "b": "Le concert commence en retard.",
+            "a": "Elle entend mal la chanteuse.",
             "c": "La chanteuse change de programme."
           },
           "correctOptionId": "a"
         },
         "production": {
-          "promptFr": "Racontez à voix haute une sortie : dites ce que vous espériez avant et ce qui s’est réellement passé.",
-          "promptFa": "دربارهٔ یک گردش یا برنامه بلند صحبت کنید. بگویید اول چه انتظاری داشتید و در عمل چه اتفاقی افتاد.",
-          "sampleAnswer": "Avant la visite, j’espérais que le musée serait calme. Il y avait beaucoup de monde, mais j’ai quand même apprécié l’exposition.",
+          "promptFr": "Écrivez un court message à un ami après une sortie. En 60 à 80 mots, présentez votre attente, un problème et votre impression finale.",
+          "promptFa": "در ۶۰ تا ۸۰ واژه برای دوستی دربارهٔ یک برنامه بنویسید. انتظار اولیه، یک مشکل و برداشت نهایی‌تان را بگویید.",
+          "sampleAnswer": "Salut Inès,\nJ’espérais que la visite du musée serait tranquille, mais il y avait un groupe dans presque chaque salle. Au début, j’ai eu du mal à profiter des tableaux. Après une pause, je suis remontée au dernier étage et j’ai trouvé une petite salle presque vide. J’ai enfin pu prendre le temps de regarder les paysages. Finalement, je suis contente d’y être allée !",
           "checklistFr": [
-            "Je situe mon attente dans le passé.",
-            "Je compare cette attente avec un fait précis."
+            "Je situe mon attente avant la sortie.",
+            "Je décris un problème précis.",
+            "Je termine par mon impression finale."
+          ]
+        },
+        "speaking": {
+          "promptFr": "En 45 à 60 secondes, racontez une sortie qui ne s’est pas passée comme prévu. Expliquez à quel moment votre impression a changé.",
+          "promptFa": "در ۴۵ تا ۶۰ ثانیه دربارهٔ برنامه‌ای بگویید که مطابق انتظار پیش نرفت. توضیح دهید چه زمانی نظرتان عوض شد.",
+          "sampleAnswer": "Samedi, je suis allé à une projection en plein air. J’espérais qu’il ferait beau, mais il a commencé à pleuvoir juste avant le film. Au début, je pensais rentrer. Puis les organisateurs nous ont proposé de regarder le film dans une petite salle juste à côté. On était moins nombreux et on a pu discuter avec la réalisatrice après la projection. Finalement, j’ai passé une très bonne soirée.",
+          "checklistFr": [
+            "Je donne mon attente et ce qui s’est réellement passé.",
+            "J’indique le moment où mon impression change."
           ]
         }
       },
@@ -314,19 +324,28 @@
           ],
           "promptFr": "Qu’est-ce que Lina pensait trouver en plus grand nombre ?",
           "options": {
-            "a": "Des témoignages.",
             "b": "Des plans.",
-            "c": "Des affiches."
+            "c": "Des affiches.",
+            "a": "Des témoignages."
           },
           "correctOptionId": "a"
         },
         "production": {
-          "promptFr": "Donnez votre avis à un ami : recommandez un lieu, puis expliquez ce qui vous a manqué.",
-          "promptFa": "به یک دوست جایی را پیشنهاد کنید و توضیح دهید جای چه چیزی برایتان خالی بود.",
-          "sampleAnswer": "Je te conseille cette exposition pour les photos. En revanche, je m’attendais à lire plus d’explications sur les habitants.",
+          "promptFr": "Rédigez un avis de 60 à 80 mots sur une exposition ou un lieu culturel. Donnez un point positif, une réserve et un conseil pour les visiteurs.",
+          "promptFa": "در ۶۰ تا ۸۰ واژه دربارهٔ یک نمایشگاه یا مکان فرهنگی نظر بدهید. یک نکتهٔ مثبت، یک کاستی و یک توصیه برای بازدیدکنندگان بنویسید.",
+          "sampleAnswer": "J’ai apprécié la petite exposition sur l’histoire du quartier. Les photos permettent de comparer les mêmes rues à différentes époques. En revanche, je m’attendais à lire davantage de témoignages sur la vie des habitants. Les légendes expliquent surtout quand les photos ont été prises. Je recommande quand même la visite, surtout si vous aimez la photographie. Prévoyez une heure pour bien regarder les images.",
           "checklistFr": [
-            "Je recommande le lieu en donnant une raison.",
-            "J’exprime une réserve précise."
+            "Je précise ce que j’ai apprécié et ce qui m’a manqué.",
+            "J’ajoute un conseil concret pour la visite."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Un ami vous demande s’il devrait visiter un lieu que vous connaissez. En 45 à 60 secondes, donnez un avis nuancé et dites à qui le lieu pourrait plaire.",
+          "promptFa": "دوستی دربارهٔ بازدید از جایی که می‌شناسید نظر می‌خواهد. در ۴۵ تا ۶۰ ثانیه مزیت و کاستی آن را بگویید و توضیح دهید برای چه کسی مناسب است.",
+          "sampleAnswer": "Je te conseille le musée du train si tu aimes les machines anciennes. On peut entrer dans certains wagons et voir comment les gens voyageaient autrefois. Par contre, je m’attendais à trouver plus d’explications sur le travail des conducteurs. Il y a surtout des panneaux techniques. Si tu y vas avec des enfants, je te conseille la visite guidée : les exemples sont plus faciles à suivre.",
+          "checklistFr": [
+            "Je cite un avantage et une réserve.",
+            "Je précise à quel public je recommande la visite."
           ]
         }
       },
@@ -487,12 +506,21 @@
           "correctOptionId": "a"
         },
         "production": {
-          "promptFr": "Racontez à voix haute un projet qui a changé : dites pourquoi et ce que vous avez fait à la place.",
-          "promptFa": "بلند تعریف کنید چه برنامه‌ای تغییر کرد، چرا و به جایش چه کردید.",
-          "sampleAnswer": "Je pensais aller au marché, mais il a fermé plus tôt que prévu. Finalement, je suis passé chez un ami et on a préparé le dîner ensemble.",
+          "promptFr": "En 60 à 80 mots, écrivez à une personne qui n’a pas pu venir. Expliquez pourquoi le programme a changé, ce que vous avez fait et proposez une nouvelle rencontre.",
+          "promptFa": "در ۶۰ تا ۸۰ واژه برای کسی که نتوانسته بیاید بنویسید. دلیل تغییر برنامه، کاری که انجام دادید و پیشنهاد دیدار بعدی را بیان کنید.",
+          "sampleAnswer": "Salut Maya,\nLa balade prévue ce matin a été annulée à cause de la pluie. Comme nous étions déjà près de la gare, nous sommes allés dans un café. Nous avons comparé nos idées d’itinéraires et choisi une promenade plus courte pour la prochaine fois. Ça s’est mieux passé que prévu ! Si tu es libre dimanche prochain, on peut essayer le nouvel itinéraire ensemble.",
           "checklistFr": [
-            "Je donne le programme initial et la raison du changement.",
-            "Je décris ce que j’ai fait à la place."
+            "J’explique la raison du changement et le programme de remplacement.",
+            "Je propose une nouvelle rencontre avec un moment précis."
+          ]
+        },
+        "speaking": {
+          "promptFr": "En 45 à 60 secondes, racontez comment votre groupe a réagi à un imprévu. Terminez par une chose que vous referiez ou que vous changeriez.",
+          "promptFa": "در ۴۵ تا ۶۰ ثانیه بگویید گروهتان در یک موقعیت پیش‌بینی‌نشده چه واکنشی نشان داد. در پایان بگویید دفعهٔ بعد چه کاری را تکرار می‌کنید یا تغییر می‌دهید.",
+          "sampleAnswer": "On devait pique-niquer au parc, mais en arrivant, on a appris qu’il était fermé. Une amie connaissait un autre parc à vingt minutes à pied. Au lieu d’annuler le pique-nique, on y est allés ensemble. On a même trouvé une table à l’ombre. La prochaine fois, je vérifierai quand même les horaires avant de donner rendez-vous au groupe.",
+          "checklistFr": [
+            "Je présente le projet initial, l’imprévu et la solution du groupe.",
+            "Je dis ce que je changerais la prochaine fois."
           ]
         }
       },

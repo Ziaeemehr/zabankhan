@@ -150,4 +150,15 @@
     <string name="learn_assessment_result">نتیجهٔ تمرین: %1$s از %2$s</string>
     <string name="learn_practice_load_error">تمرین ذخیره‌شده بارگذاری نشد. برای تلاش دوباره درس را باز کنید.</string>
     <string name="learn_listening_voice_note">اگر فایل صوتی موجود نباشد، متن با صدای انتخاب‌شده خوانده می‌شود.</string>
+    <string name="learn_guide_title">چطور یک درس را بخوانم؟</string>
+    <string name="learn_guide_hide">بستن راهنمای مطالعه</string>
+    <string name="learn_guide_listen">یک بار بدون نگاه به متن گوش بدهید. موقعیت و یک نکتهٔ مهم را پیدا کنید.</string>
+    <string name="learn_guide_read">گفت‌وگو را بخوانید و در صورت نیاز ترجمه را ببینید. دو عبارت کاربردی را در لایتنر ذخیره کنید.</string>
+    <string name="learn_guide_practice">تمرین‌ها را انجام دهید. پیش از دیدن نمونه، خودتان بنویسید یا بلند جواب دهید. بعد معیارها را بررسی کنید.</string>
+    <string name="learn_guide_review">فردا عبارت‌های ذخیره‌شده را مرور کنید و یک موقعیت تازه را امتحان کنید.</string>
+    <string name="learn_writing_prompt">تمرین نوشتاری</string>
+    <string name="learn_speaking_prompt">تمرین گفتاری</string>
+    <string name="learn_speaking_first">اول بلند جواب دهید. بعد پاسخ خودتان را با معیارهای زیر بررسی کنید.</string>
+    <string name="learn_hide_model">بستن پاسخ نمونه</string>
+    <string name="learn_hide_translation">بستن ترجمه</string>
 </resources>

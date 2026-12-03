@@ -47,6 +47,7 @@ import com.ziaee.zabankhan.resources.learn_model_answer
 import com.ziaee.zabankhan.resources.learn_oral_rehearsal
 import com.ziaee.zabankhan.resources.learn_personal_draft
 import com.ziaee.zabankhan.resources.learn_production_checklist
+import com.ziaee.zabankhan.resources.learn_writing_prompt
 import com.ziaee.zabankhan.resources.learn_production_prompt
 import com.ziaee.zabankhan.resources.learn_review_of
 import com.ziaee.zabankhan.resources.learn_self_review
@@ -199,7 +200,8 @@ internal fun LessonSkillsScreen(
             }
             item {
                 EditorialCard { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(Res.string.learn_production_prompt), style = MaterialTheme.typography.titleMedium)
+                    val title = if (study.speaking == null) Res.string.learn_production_prompt else Res.string.learn_writing_prompt
+                    Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
                     Text(study.production.promptFr, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(study.production.promptFr)))
                     TextButton(onClick = { showSupport = !showSupport }) { Text(stringResource(Res.string.pdf_translate)) }
                     if (showSupport) Text(study.production.promptFa, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(study.production.promptFa)))
@@ -236,9 +238,12 @@ internal fun LessonSkillsScreen(
                         TextButton(onClick = { showModel = !showModel }) { Text(stringResource(Res.string.learn_model_answer)) }
                         if (showModel) Text(study.production.sampleAnswer, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(study.production.sampleAnswer)))
                     }
-                    Text(stringResource(Res.string.learn_oral_rehearsal), style = MaterialTheme.typography.bodyMedium)
+                    if (study.speaking == null) {
+                        Text(stringResource(Res.string.learn_oral_rehearsal), style = MaterialTheme.typography.bodyMedium)
+                    }
                 } }
             }
+            study.speaking?.let { task -> item { SpeakingPracticeCard(task, lesson.id) } }
         }
     }
 }

@@ -149,4 +149,15 @@
     <string name="learn_assessment_result">Résultat d’entraînement : %1$s sur %2$s</string>
     <string name="learn_practice_load_error">Votre travail enregistré n’a pas pu être chargé. Rouvrez la leçon pour réessayer.</string>
     <string name="learn_listening_voice_note">Sans enregistrement disponible, la voix choisie lit le texte.</string>
+    <string name="learn_guide_title">Comment étudier une leçon</string>
+    <string name="learn_guide_hide">Masquer le guide</string>
+    <string name="learn_guide_listen">Écoutez une fois sans lire. Repérez la situation et un détail important.</string>
+    <string name="learn_guide_read">Lisez le dialogue et consultez la traduction si besoin. Enregistrez deux expressions utiles dans Leitner.</string>
+    <string name="learn_guide_practice">Faites les exercices. Écrivez ou parlez avant de lire la réponse proposée, puis vérifiez les critères.</string>
+    <string name="learn_guide_review">Le lendemain, révisez les expressions enregistrées et essayez une nouvelle situation.</string>
+    <string name="learn_writing_prompt">Expression écrite</string>
+    <string name="learn_speaking_prompt">Expression orale</string>
+    <string name="learn_speaking_first">Parlez d’abord à voix haute. Utilisez les critères pour vérifier votre réponse.</string>
+    <string name="learn_hide_model">Masquer la réponse proposée</string>
+    <string name="learn_hide_translation">Masquer la traduction</string>
 </resources>

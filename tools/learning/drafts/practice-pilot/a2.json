@@ -148,8 +148,8 @@
           ],
           "promptFr": "À quelle heure est la visite maintenant ?",
           "options": {
-            "a": "À 16 h 30.",
             "b": "À 15 h.",
+            "a": "À 16 h 30.",
             "c": "À 16 h."
           },
           "correctOptionId": "a"
@@ -314,9 +314,9 @@
           ],
           "promptFr": "À quelle heure se termine l’atelier du jeudi ?",
           "options": {
-            "a": "À 19 h.",
             "b": "À 18 h.",
-            "c": "À 20 h."
+            "c": "À 20 h.",
+            "a": "À 19 h."
           },
           "correctOptionId": "a"
         },
@@ -497,6 +497,504 @@
         }
       },
       "order": 3
+    },
+    {
+      "id": "fr.a2.pilot.bibliotheque",
+      "unitId": "fr.a2.pilot",
+      "targetLanguage": "fr",
+      "level": "A2",
+      "titleFr": "Une réservation à la bibliothèque",
+      "objectiveFr": "Je peux lire un avis et demander de prolonger une réservation.",
+      "usageNoteFa": "«Jusqu’à jeudi inclus» یعنی پنجشنبه هم فرصت دارید. برای درخواست زمان بیشتر از «Est-ce que vous pouvez le garder jusqu’à… ?» استفاده کنید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "Bonjour, j’ai reçu un message : le livre que j’ai réservé est arrivé.",
+          "persian": "سلام، پیام گرفتم که کتابی که رزرو کرده بودم رسیده است."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Oui. Vous pouvez venir le chercher jusqu’à jeudi inclus.",
+          "persian": "بله. تا پایان پنجشنبه می‌توانید برای گرفتنش بیایید."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Je suis en déplacement jusqu’à jeudi. Est-ce que vous pouvez le garder jusqu’à samedi ?",
+          "persian": "تا پنجشنبه در سفرم. می‌توانید کتاب را تا شنبه نگه دارید؟"
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "Je peux le garder jusqu’à vendredi soir. Samedi, la bibliothèque est fermée.",
+          "persian": "می‌توانم تا جمعه عصر نگهش دارم. شنبه کتابخانه تعطیل است."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "D’accord, je passerai vendredi après le travail.",
+          "persian": "باشه، جمعه بعد از کار می‌آیم."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Pensez à prendre votre carte de bibliothèque.",
+          "persian": "یادتان باشد کارت کتابخانه را بیاورید."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "venir chercher",
+          "persian": "برای گرفتن چیزی آمدن"
+        },
+        {
+          "french": "inclus",
+          "persian": "با احتساب خود آن روز"
+        },
+        {
+          "french": "être en déplacement",
+          "persian": "در سفر بودن"
+        },
+        {
+          "french": "penser à",
+          "persian": "به یاد داشتن، فراموش نکردن"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.a2.pilot.bibliotheque.q1",
+          "exercise": {
+            "id": "fr.a2.pilot.bibliotheque.q1",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "آخرین روز مهلت اولیه را مشخص کنید."
+            },
+            "stimulus": "Oui. Vous pouvez venir le chercher jusqu’à jeudi inclus.",
+            "evidence": "Oui. Vous pouvez venir le chercher jusqu’à jeudi inclus.",
+            "prompt": {
+              "fr": "Quel jour est compris dans le délai initial ?",
+              "fa": "آخرین روز مهلت اولیه را مشخص کنید."
+            },
+            "options": {
+              "a": "Jeudi.",
+              "b": "Vendredi.",
+              "c": "Samedi."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "خود پنجشنبه هم در مهلت اولیه حساب می‌شود."
+            },
+            "distractorFeedback": {
+              "b": "جمعه بعد از تمدید امکان‌پذیر است.",
+              "c": "شنبه کتابخانه تعطیل است."
+            }
+          }
+        },
+        {
+          "id": "fr.a2.pilot.bibliotheque.q2",
+          "exercise": {
+            "id": "fr.a2.pilot.bibliotheque.q2",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "مدرک لازم را مشخص کنید."
+            },
+            "stimulus": "Pensez à prendre votre carte de bibliothèque.",
+            "evidence": "Pensez à prendre votre carte de bibliothèque.",
+            "prompt": {
+              "fr": "Que doit apporter Lina ?",
+              "fa": "مدرک لازم را مشخص کنید."
+            },
+            "options": {
+              "a": "Sa carte de bibliothèque.",
+              "b": "Le livre qu’elle a réservé.",
+              "c": "Une photo d’identité."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "باید کارت کتابخانه را بیاورد."
+            },
+            "distractorFeedback": {
+              "b": "برای گرفتن کتاب می‌آید.",
+              "c": "عکس هویتی خواسته نشده است."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux lire un avis et demander de prolonger une réservation."
+        ],
+        "goals": [
+          "Je peux lire un avis et demander de prolonger une réservation."
+        ],
+        "readingText": "Avis de réservation\nVotre livre est disponible jusqu’à jeudi inclus.\nRetrait à l’accueil avec votre carte de bibliothèque.\nFermeture exceptionnelle samedi.",
+        "listening": {
+          "turnIds": [
+            "t4"
+          ],
+          "promptFr": "Quand le livre peut-il être gardé au plus tard ?",
+          "options": {
+            "b": "Jusqu’à samedi soir.",
+            "a": "Jusqu’à vendredi soir.",
+            "c": "Jusqu’à jeudi soir."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Votre livre est disponible jusqu’à mardi. Vous ne pouvez venir que mercredi. Écrivez un message pour demander un jour de plus.",
+          "promptFa": "کتاب تا سه‌شنبه آمادهٔ تحویل است و شما فقط چهارشنبه می‌توانید بروید. یک پیام برای درخواست تمدید یک‌روزه بنویسید.",
+          "sampleAnswer": "Bonjour, je ne peux pas venir mardi. Est-ce que vous pourriez garder mon livre réservé jusqu’à mercredi ? Merci beaucoup.",
+          "checklistFr": [
+            "J’explique pourquoi je demande un autre jour.",
+            "Je précise que je peux venir mercredi."
+          ]
+        }
+      },
+      "order": 4
+    },
+    {
+      "id": "fr.a2.pilot.livraison",
+      "unitId": "fr.a2.pilot",
+      "targetLanguage": "fr",
+      "level": "A2",
+      "titleFr": "Une livraison en votre absence",
+      "objectiveFr": "Je peux comprendre un changement de livraison et choisir une solution.",
+      "usageNoteFa": "«En votre absence» یعنی وقتی حضور ندارید. برای انتخاب یکی از راه‌ها می‌توانید بگویید «Je préfère le retirer en point relais».",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Paul",
+          "french": "Bonjour, je vous appelle pour la livraison de votre colis demain.",
+          "persian": "سلام، برای تحویل فردای بسته‌تان تماس می‌گیرم."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Le livreur passera entre neuf heures et midi.",
+          "persian": "پیک بین ساعت ۹ و ظهر می‌آید."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Je ne serai pas chez moi. Est-ce qu’il peut venir après dix-huit heures ?",
+          "persian": "خانه نخواهم بود. می‌تواند بعد از ساعت ۱۸ بیاید؟"
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "Le soir, ce n’est pas possible. Nous pouvons livrer le colis au point relais de la rue Victor-Hugo.",
+          "persian": "عصر امکانش نیست. می‌توانیم بسته را به مرکز تحویل خیابان ویکتور هوگو ببریم."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Ça me convient. Quand pourrai-je le récupérer ?",
+          "persian": "برایم مناسب است. کی می‌توانم آن را بگیرم؟"
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "À partir de vendredi. Vous recevrez un code par SMS.",
+          "persian": "از جمعه به بعد. کدی با پیامک دریافت می‌کنید."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "un colis",
+          "persian": "بسته"
+        },
+        {
+          "french": "en votre absence",
+          "persian": "در نبود شما"
+        },
+        {
+          "french": "un point relais",
+          "persian": "مرکز تحویل بسته"
+        },
+        {
+          "french": "à partir de",
+          "persian": "از زمانی به بعد"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.a2.pilot.livraison.q1",
+          "exercise": {
+            "id": "fr.a2.pilot.livraison.q1",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "راه جایگزین را انتخاب کنید."
+            },
+            "stimulus": "Le soir, ce n’est pas possible. Nous pouvons livrer le colis au point relais de la rue Victor-Hugo.",
+            "evidence": "Le soir, ce n’est pas possible. Nous pouvons livrer le colis au point relais de la rue Victor-Hugo.",
+            "prompt": {
+              "fr": "Quelle solution propose le service ?",
+              "fa": "راه جایگزین را انتخاب کنید."
+            },
+            "options": {
+              "a": "La livraison en point relais.",
+              "b": "Une livraison à domicile le soir.",
+              "c": "Le retour du colis à l’expéditeur."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "تحویل در مرکز خیابان ویکتور هوگو پیشنهاد شده است."
+            },
+            "distractorFeedback": {
+              "b": "تحویل شبانه امکان‌پذیر نیست.",
+              "c": "قرار نیست بسته به فرستنده برگردد."
+            }
+          }
+        },
+        {
+          "id": "fr.a2.pilot.livraison.q2",
+          "exercise": {
+            "id": "fr.a2.pilot.livraison.q2",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "روش دریافت کد را مشخص کنید."
+            },
+            "stimulus": "À partir de vendredi. Vous recevrez un code par SMS.",
+            "evidence": "À partir de vendredi. Vous recevrez un code par SMS.",
+            "prompt": {
+              "fr": "Comment Lina recevra-t-elle le code ?",
+              "fa": "روش دریافت کد را مشخص کنید."
+            },
+            "options": {
+              "a": "Par SMS.",
+              "b": "Par courrier.",
+              "c": "Au téléphone."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "کد با پیامک می‌آید."
+            },
+            "distractorFeedback": {
+              "b": "نامهٔ کاغذی ذکر نشده است.",
+              "c": "در تماس گفته می‌شود که کد را پیامک می‌کنند."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux comprendre un changement de livraison et choisir une solution."
+        ],
+        "goals": [
+          "Je peux comprendre un changement de livraison et choisir une solution."
+        ],
+        "readingText": "Avis de livraison\nÀ domicile demain entre 9 h et 12 h.\nEn cas d’absence : demandez la livraison en point relais.\nAttendez le SMS avant de vous déplacer.",
+        "listening": {
+          "turnIds": [
+            "t2"
+          ],
+          "promptFr": "Quel est le créneau de livraison à domicile ?",
+          "options": {
+            "b": "De midi à 18 h.",
+            "c": "Après 18 h.",
+            "a": "De 9 h à midi."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Vous êtes absent demain matin. Écrivez au service de livraison pour choisir le point relais et demander son adresse.",
+          "promptFa": "فردا صبح خانه نیستید. به شرکت تحویل پیام دهید، مرکز تحویل را انتخاب کنید و نشانی آن را بپرسید.",
+          "sampleAnswer": "Bonjour, je serai absent demain matin. Je préfère retirer mon colis en point relais. Pouvez-vous m’envoyer l’adresse ? Merci.",
+          "checklistFr": [
+            "Je signale mon absence.",
+            "Je choisis le point relais et je demande son adresse."
+          ]
+        }
+      },
+      "order": 5
+    },
+    {
+      "id": "fr.a2.pilot.cinema",
+      "unitId": "fr.a2.pilot",
+      "targetLanguage": "fr",
+      "level": "A2",
+      "titleFr": "Échanger un billet de cinéma",
+      "objectiveFr": "Je peux vérifier les conditions d’un échange et choisir une autre séance.",
+      "usageNoteFa": "«Sans frais» یعنی بدون هزینهٔ اضافه. «Au moins une heure avant» یعنی باید دست‌کم یک ساعت زودتر اقدام کنید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "Bonjour, j’ai un billet pour la séance de dix-huit heures. Est-ce que je peux l’échanger ?",
+          "persian": "سلام، برای سانس ساعت ۱۸ بلیت دارم. می‌توانم عوضش کنم؟"
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Oui, l’échange est gratuit jusqu’à une heure avant la séance.",
+          "persian": "بله، تا یک ساعت قبل از سانس، تعویض رایگان است."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Il est seize heures trente. Il reste des places pour la séance de vingt heures ?",
+          "persian": "ساعت ۱۶:۳۰ است. برای سانس ساعت ۲۰ هنوز جا هست؟"
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "La séance de vingt heures est complète. Il reste des places à vingt et une heures.",
+          "persian": "سانس ساعت ۲۰ پر است. برای ساعت ۲۱ هنوز جا هست."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Alors je prends une place à vingt et une heures, s’il vous plaît.",
+          "persian": "پس لطفاً یک جا برای ساعت ۲۱ می‌گیرم."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "C’est fait. Voici le nouveau billet. Le film passe dans la salle trois.",
+          "persian": "انجام شد. این هم بلیت جدید. فیلم در سالن سه پخش می‌شود."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "une séance",
+          "persian": "سانس"
+        },
+        {
+          "french": "échanger un billet",
+          "persian": "بلیت را عوض کردن"
+        },
+        {
+          "french": "sans frais",
+          "persian": "بدون هزینهٔ اضافه"
+        },
+        {
+          "french": "il reste des places",
+          "persian": "هنوز جا هست"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.a2.pilot.cinema.q1",
+          "exercise": {
+            "id": "fr.a2.pilot.cinema.q1",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "سانسی را که ظرفیت دارد مشخص کنید."
+            },
+            "stimulus": "La séance de vingt heures est complète. Il reste des places à vingt et une heures.",
+            "evidence": "La séance de vingt heures est complète. Il reste des places à vingt et une heures.",
+            "prompt": {
+              "fr": "Quelle séance peut-elle choisir ?",
+              "fa": "سانسی را که ظرفیت دارد مشخص کنید."
+            },
+            "options": {
+              "a": "Celle de 21 h.",
+              "b": "Celle de 20 h.",
+              "c": "Celle de 22 h."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "ساعت ۲۱ هنوز بلیت دارد."
+            },
+            "distractorFeedback": {
+              "b": "سانس ساعت ۲۰ پر است.",
+              "c": "سانس ساعت ۲۲ در پیام مطرح نشده است."
+            }
+          }
+        },
+        {
+          "id": "fr.a2.pilot.cinema.q2",
+          "exercise": {
+            "id": "fr.a2.pilot.cinema.q2",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "شمارهٔ سالن را پیدا کنید."
+            },
+            "stimulus": "C’est fait. Voici le nouveau billet. Le film passe dans la salle trois.",
+            "evidence": "C’est fait. Voici le nouveau billet. Le film passe dans la salle trois.",
+            "prompt": {
+              "fr": "Dans quelle salle passe le film ?",
+              "fa": "شمارهٔ سالن را پیدا کنید."
+            },
+            "options": {
+              "a": "Salle 3.",
+              "b": "Salle 2.",
+              "c": "Salle 1."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "فیلم در سالن سه پخش می‌شود."
+            },
+            "distractorFeedback": {
+              "b": "در پیام سالن دو ذکر نشده است.",
+              "c": "در پیام سالن یک ذکر نشده است."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux vérifier les conditions d’un échange et choisir une autre séance."
+        ],
+        "goals": [
+          "Je peux vérifier les conditions d’un échange et choisir une autre séance."
+        ],
+        "readingText": "Échange de billets\nÉchange sans frais au moins une heure avant la séance.\nLa nouvelle séance doit avoir des places disponibles.",
+        "listening": {
+          "turnIds": [
+            "t2"
+          ],
+          "promptFr": "Jusqu’à quand l’échange est-il gratuit ?",
+          "options": {
+            "a": "Jusqu’à une heure avant la séance.",
+            "b": "Jusqu’au début de la séance.",
+            "c": "Jusqu’à une heure après la séance."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Votre séance est à 17 h et il est 15 h. Demandez un échange pour 19 h et vérifiez le prix.",
+          "promptFa": "سانس شما ساعت ۱۷ است و الان ساعت ۱۵ است. برای ساعت ۱۹ درخواست تعویض بدهید و هزینه را بپرسید.",
+          "sampleAnswer": "Bonjour, j’ai un billet pour la séance de 17 h. Puis-je l’échanger pour celle de 19 h ? Est-ce que l’échange est gratuit ?",
+          "checklistFr": [
+            "Je précise les deux horaires.",
+            "Je demande si l’échange est gratuit."
+          ]
+        }
+      },
+      "order": 6
     }
   ]
 }

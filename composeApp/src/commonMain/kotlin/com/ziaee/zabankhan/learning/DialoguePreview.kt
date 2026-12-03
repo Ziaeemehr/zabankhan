@@ -106,6 +106,7 @@ internal data class LearningStudy(
     val readingText: String? = null,
     val production: LearningProductionTask,
     val listening: LearningListeningTask,
+    val speaking: LearningProductionTask? = null,
 ) {
     init {
         require(canDoFr.isNotEmpty() && canDoFr.all(String::isNotBlank))

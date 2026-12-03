@@ -109,6 +109,108 @@
               "c": "سه‌شنبه بعد از مهلت تحویل است."
             }
           }
+        },
+        {
+          "id": "fr.a2.pilot.transfer.4",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.transfer.4",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "آخرین روزی را پیدا کنید که هنوز می‌توانید کتاب را بگیرید."
+            },
+            "stimulus": "Bibliothèque — Ouvrage disponible jusqu’au 12 juin inclus. Le 13 juin, la réservation expire.",
+            "prompt": {
+              "fr": "Quel jour pouvez-vous encore venir chercher le livre ?",
+              "fa": "آخرین روزی را پیدا کنید که هنوز می‌توانید کتاب را بگیرید."
+            },
+            "options": {
+              "a": "Le 11 juin au plus tard.",
+              "b": "Le 12 juin au plus tard.",
+              "c": "Le 13 juin au plus tard."
+            },
+            "acceptedOptionIds": [
+              "b"
+            ],
+            "evidence": "Bibliothèque — Ouvrage disponible jusqu’au 12 juin inclus. Le 13 juin, la réservation expire.",
+            "feedback": {
+              "fa": "خود ۱۲ ژوئن هم در مهلت حساب می‌شود."
+            },
+            "distractorFeedback": {
+              "a": "روز یازدهم امکان تحویل هست، ولی آخرین روز نیست.",
+              "c": "رزرو سیزدهم منقضی می‌شود."
+            }
+          }
+        },
+        {
+          "id": "fr.a2.pilot.transfer.5",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.transfer.5",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "مشخص کنید در مرکز تحویل چه چیزی باید نشان دهید."
+            },
+            "stimulus": "Point relais — Colis disponible à partir de mardi. Présentez le code reçu par SMS.",
+            "prompt": {
+              "fr": "Que devez-vous présenter au point relais ?",
+              "fa": "مشخص کنید در مرکز تحویل چه چیزی باید نشان دهید."
+            },
+            "options": {
+              "a": "Le code reçu par SMS.",
+              "b": "Le numéro de la rue.",
+              "c": "Le courriel de réservation."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Point relais — Colis disponible à partir de mardi. Présentez le code reçu par SMS.",
+            "feedback": {
+              "fa": "باید کد پیامک‌شده را نشان دهید."
+            },
+            "distractorFeedback": {
+              "b": "شمارهٔ خیابان مدرک تحویل نیست.",
+              "c": "در پیام کد خواسته شده، نه ایمیل."
+            }
+          }
+        },
+        {
+          "id": "fr.a2.pilot.transfer.6",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.transfer.6",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "مشخص کنید آیا هنوز می‌توانید بلیت را رایگان عوض کنید."
+            },
+            "stimulus": "Cinéma — Séance de 16 h. Échange sans frais jusqu’à 15 h. Il reste des places à 18 h. Il est 14 h 30.",
+            "prompt": {
+              "fr": "Pouvez-vous échanger le billet pour 18 h sans frais ?",
+              "fa": "مشخص کنید آیا هنوز می‌توانید بلیت را رایگان عوض کنید."
+            },
+            "options": {
+              "a": "Non, la séance de 18 h est complète.",
+              "b": "Non, il est trop tard.",
+              "c": "Oui, la séance de 18 h a des places et il est encore temps."
+            },
+            "acceptedOptionIds": [
+              "c"
+            ],
+            "evidence": "Cinéma — Séance de 16 h. Échange sans frais jusqu’à 15 h. Il reste des places à 18 h. Il est 14 h 30.",
+            "feedback": {
+              "fa": "ساعت ۱۴:۳۰ است و تا ۱۵ فرصت دارید. سانس ۱۸ هم ظرفیت دارد."
+            },
+            "distractorFeedback": {
+              "a": "سانس ساعت ۱۸ هنوز جا دارد.",
+              "b": "مهلت تا ساعت ۱۵ است."
+            }
+          }
         }
       ]
     }
