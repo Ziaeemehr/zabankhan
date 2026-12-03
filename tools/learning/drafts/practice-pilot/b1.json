@@ -360,7 +360,10 @@
             "Je précise à quel public je recommande la visite."
           ],
           "hintFa": "ابتدا بگویید رفتن را پیشنهاد می‌کنید یا نه. با «par contre» یک کاستی بگویید و در آخر مشخص کنید اینجا برای چه کسی جذاب است."
-        }
+        },
+        "reviewOf": [
+          "fr.b1.pilot.concert"
+        ]
       },
       "order": 2,
       "cover": "pilot_b1_exposition",
@@ -546,7 +549,10 @@
             "Je dis ce que je changerais la prochaine fois."
           ],
           "hintFa": "ترتیب روایت را حفظ کنید: برنامه، اتفاق غیرمنتظره، واکنش گروه. در آخر یک تصمیم برای دفعهٔ بعد بگویید."
-        }
+        },
+        "reviewOf": [
+          "fr.b1.pilot.concert"
+        ]
       },
       "order": 3,
       "cover": "pilot_b1_atelier",

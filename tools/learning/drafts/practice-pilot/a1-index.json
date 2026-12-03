@@ -7,7 +7,79 @@
       "titleFa": "خرید نان",
       "order": 99,
       "file": "a1.json",
-      "cover": "pilot_a1_boulangerie"
+      "cover": "pilot_a1_boulangerie",
+      "reviewQuestions": [
+        {
+          "id": "fr.a1.pilot.review.price",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a1.pilot.review.price",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "قیمت نان بریوش را پیدا کنید."
+            },
+            "prompt": {
+              "fa": "قیمت نان بریوش را پیدا کنید.",
+              "fr": "Combien coûte la brioche ?"
+            },
+            "stimulus": "Boulangerie\nPain : 2 €\nBrioche : 3 €",
+            "evidence": "Boulangerie\nPain : 2 €\nBrioche : 3 €",
+            "options": {
+              "b": "2 €",
+              "a": "3 €",
+              "c": "5 €"
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "بریوش سه یورو است."
+            },
+            "distractorFeedback": {
+              "b": "دو یورو قیمت نان است.",
+              "c": "پنج یورو جمع دو قیمت است."
+            }
+          }
+        }
+      ],
+      "assessmentQuestions": [
+        {
+          "id": "fr.a1.pilot.assessment.commande",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a1.pilot.assessment.commande",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "سفارش مشتری را پیدا کنید."
+            },
+            "prompt": {
+              "fa": "سفارش مشتری را پیدا کنید.",
+              "fr": "Que commande le client ?"
+            },
+            "stimulus": "Client : Bonjour, je voudrais deux pains et un croissant. Je paie par carte.",
+            "evidence": "Client : Bonjour, je voudrais deux pains et un croissant. Je paie par carte.",
+            "options": {
+              "b": "Un pain et deux croissants.",
+              "a": "Deux pains et un croissant.",
+              "c": "Deux croissants seulement."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "مشتری دو نان و یک کروسان سفارش می‌دهد."
+            },
+            "distractorFeedback": {
+              "b": "تعداد نان و کروسان جابه‌جا شده است.",
+              "c": "مشتری نان هم خواسته است."
+            }
+          }
+        }
+      ]
     }
   ]
 }

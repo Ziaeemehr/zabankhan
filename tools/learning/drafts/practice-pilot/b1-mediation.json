@@ -173,7 +173,10 @@
             "Je réponds clairement à la question.",
             "Je donne deux indications pratiques."
           ]
-        }
+        },
+        "reviewOf": [
+          "fr.b1.travail.accueil"
+        ]
       },
       "order": 1,
       "cover": "pilot_b1_velo",

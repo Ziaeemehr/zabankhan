@@ -211,9 +211,113 @@
               "b": "مهلت تا ساعت ۱۵ است."
             }
           }
+        },
+        {
+          "id": "fr.a2.pilot.transfer.objet",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.transfer.objet",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "محل تحویل شال را پیدا کنید."
+            },
+            "prompt": {
+              "fa": "محل تحویل شال را پیدا کنید.",
+              "fr": "Où peut-on récupérer l’écharpe ?"
+            },
+            "stimulus": "Message de l’accueil — Votre écharpe rouge a été retrouvée. Vous pouvez la récupérer demain après 14 h, au bureau des objets trouvés.",
+            "evidence": "Message de l’accueil — Votre écharpe rouge a été retrouvée. Vous pouvez la récupérer demain après 14 h, au bureau des objets trouvés.",
+            "options": {
+              "b": "À l’entrée de la piscine.",
+              "a": "Au bureau des objets trouvés.",
+              "c": "Au vestiaire."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "پیام بخش اشیای پیداشده را مشخص می‌کند."
+            },
+            "distractorFeedback": {
+              "b": "در پیام از ورودی استخر نام برده نشده است.",
+              "c": "رختکن محل تحویل تعیین‌شده نیست."
+            }
+          }
         }
       ],
-      "cover": "pilot_a2_visite"
+      "cover": "pilot_a2_visite",
+      "assessmentQuestions": [
+        {
+          "id": "fr.a2.pilot.assessment.horaire",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.assessment.horaire",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "روز و ساعت تازه را پیدا کنید."
+            },
+            "prompt": {
+              "fa": "روز و ساعت تازه را پیدا کنید.",
+              "fr": "Quel nouveau rendez-vous faut-il confirmer ?"
+            },
+            "stimulus": "SMS — L’atelier de mardi est reporté à jeudi, même salle. Début à 18 h au lieu de 17 h. Merci de confirmer avant mercredi midi.",
+            "evidence": "SMS — L’atelier de mardi est reporté à jeudi, même salle. Début à 18 h au lieu de 17 h. Merci de confirmer avant mercredi midi.",
+            "options": {
+              "b": "Mardi à 18 h.",
+              "c": "Jeudi à 17 h.",
+              "a": "Jeudi à 18 h."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "کارگاه به پنجشنبه ساعت ۱۸ منتقل شده."
+            },
+            "distractorFeedback": {
+              "b": "سه‌شنبه روز قبلی است.",
+              "c": "ساعت ۱۷ زمان قبلی است."
+            }
+          }
+        },
+        {
+          "id": "fr.a2.pilot.assessment.retrait",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.assessment.retrait",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "مشخص کنید چه چیزی را باید در پذیرش نشان دهید."
+            },
+            "prompt": {
+              "fa": "مشخص کنید چه چیزی را باید در پذیرش نشان دهید.",
+              "fr": "Que faut-il présenter à l’accueil ?"
+            },
+            "stimulus": "Courriel — Le magasin est fermé samedi. Votre commande sera disponible dès lundi à l’accueil. Présentez votre numéro de commande.",
+            "evidence": "Courriel — Le magasin est fermé samedi. Votre commande sera disponible dès lundi à l’accueil. Présentez votre numéro de commande.",
+            "options": {
+              "b": "Le code de la porte.",
+              "a": "Le numéro de commande.",
+              "c": "Un billet du cinéma."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "در پذیرش شمارهٔ سفارش می‌خواهند."
+            },
+            "distractorFeedback": {
+              "b": "کد در در پیام ذکر نشده است.",
+              "c": "بلیت سینما به این پیام ربطی ندارد."
+            }
+          }
+        }
+      ]
     }
   ]
 }

@@ -173,7 +173,10 @@
             "Je propose une nouvelle organisation.",
             "Je vérifie l’accord de l’autre personne."
           ]
-        }
+        },
+        "reviewOf": [
+          "fr.b1.travail.accueil"
+        ]
       },
       "order": 1,
       "cover": "pilot_b1_expose",

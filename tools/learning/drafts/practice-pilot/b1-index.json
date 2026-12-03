@@ -43,6 +43,42 @@
             }
           }
         }
+      ],
+      "assessmentQuestions": [
+        {
+          "id": "fr.b1.pilot.assessment.transfer",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.pilot.assessment.transfer",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تفاوت انتظار و تجربهٔ واقعی را مشخص کنید."
+            },
+            "prompt": {
+              "fa": "تفاوت انتظار و تجربهٔ واقعی را مشخص کنید.",
+              "fr": "En quoi le film a-t-il surpris Ana ?"
+            },
+            "stimulus": "Avant la projection, Ana s’attendait à un film triste. Le début était sérieux, mais la fin l’a fait rire. Elle recommande le film.",
+            "evidence": "Avant la projection, Ana s’attendait à un film triste. Le début était sérieux, mais la fin l’a fait rire. Elle recommande le film.",
+            "options": {
+              "b": "Le film n’a pas été projeté.",
+              "c": "La fin l’a rendue triste.",
+              "a": "La fin l’a fait rire."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "پایان فیلم برخلاف انتظار آنا خنده‌دار بود."
+            },
+            "distractorFeedback": {
+              "b": "فیلم پخش شد و آنا آن را توصیه می‌کند.",
+              "c": "پایان فیلم آنا را خنداند."
+            }
+          }
+        }
       ]
     },
     {
@@ -250,6 +286,42 @@
             }
           }
         }
+      ],
+      "assessmentQuestions": [
+        {
+          "id": "fr.b1.travail.assessment.transfer",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.travail.assessment.transfer",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "اولین اقدام را از دستورالعمل پیدا کنید."
+            },
+            "prompt": {
+              "fa": "اولین اقدام را از دستورالعمل پیدا کنید.",
+              "fr": "Que faut-il faire d’abord si seul le dossier ne s’ouvre pas ?"
+            },
+            "stimulus": "Si le dossier partagé ne s’ouvre pas, envoyez une capture au support. En cas de panne générale, utilisez le dossier de secours. Prévenez votre responsable si le dossier reste inaccessible après ces étapes.",
+            "evidence": "Si le dossier partagé ne s’ouvre pas, envoyez une capture au support. En cas de panne générale, utilisez le dossier de secours. Prévenez votre responsable si le dossier reste inaccessible après ces étapes.",
+            "options": {
+              "b": "Prévenir la responsable immédiatement.",
+              "a": "Envoyer une capture au support.",
+              "c": "Utiliser directement le dossier de secours."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "اول باید تصویر خطا را برای پشتیبانی فرستاد."
+            },
+            "distractorFeedback": {
+              "b": "اطلاع به مسئول در صورت ادامهٔ مشکل است.",
+              "c": "پوشهٔ جایگزین برای اختلال عمومی است."
+            }
+          }
+        }
       ]
     },
     {
@@ -292,6 +364,42 @@
             "distractorFeedback": {
               "b": "فقط محل تمرین هنوز تأیید نشده است.",
               "c": "فقط محل تمرین هنوز تأیید نشده است."
+            }
+          }
+        }
+      ],
+      "assessmentQuestions": [
+        {
+          "id": "fr.b1.etudier.assessment.transfer",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.etudier.assessment.transfer",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "شرط آماده‌کردن خلاصه را مشخص کنید."
+            },
+            "prompt": {
+              "fa": "شرط آماده‌کردن خلاصه را مشخص کنید.",
+              "fr": "De quoi dépend la préparation du résumé ?"
+            },
+            "stimulus": "Le groupe se réunit lundi à 16 h. Nina préparera le résumé si Malik lui envoie les résultats dimanche soir. La présentation de mercredi est confirmée.",
+            "evidence": "Le groupe se réunit lundi à 16 h. Nina préparera le résumé si Malik lui envoie les résultats dimanche soir. La présentation de mercredi est confirmée.",
+            "options": {
+              "a": "De l’envoi des résultats dimanche soir.",
+              "b": "Du changement de la présentation.",
+              "c": "De la présence de Nina dimanche matin."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "نینا به نتیجه‌هایی نیاز دارد که یکشنبه عصر فرستاده شوند."
+            },
+            "distractorFeedback": {
+              "b": "ارائهٔ چهارشنبه تأیید شده است.",
+              "c": "صحبتی از حضور یکشنبه صبح نیست."
             }
           }
         }
@@ -340,6 +448,42 @@
             }
           }
         }
+      ],
+      "assessmentQuestions": [
+        {
+          "id": "fr.b1.infos.assessment.transfer",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.infos.assessment.transfer",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "نظر خبرنگار را از خبر قطعی جدا کنید."
+            },
+            "prompt": {
+              "fa": "نظر خبرنگار را از خبر قطعی جدا کنید.",
+              "fr": "Quel élément correspond à l’avis de la journaliste ?"
+            },
+            "stimulus": "La commune a annoncé une consultation sur un nouveau marché. Aucun emplacement n’a été choisi. La journaliste estime que la place du centre serait pratique.",
+            "evidence": "La commune a annoncé une consultation sur un nouveau marché. Aucun emplacement n’a été choisi. La journaliste estime que la place du centre serait pratique.",
+            "options": {
+              "b": "Une consultation a été annoncée.",
+              "c": "La commune a choisi un emplacement.",
+              "a": "La place du centre serait pratique."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "پیشنهاد میدان مرکزی نظر خبرنگار است."
+            },
+            "distractorFeedback": {
+              "b": "اعلام مشورت خبری است که در متن آمده.",
+              "c": "محل هنوز انتخاب نشده است."
+            }
+          }
+        }
       ]
     },
     {
@@ -385,6 +529,42 @@
             }
           }
         }
+      ],
+      "assessmentQuestions": [
+        {
+          "id": "fr.b1.mediation.assessment.transfer",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.mediation.assessment.transfer",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "اطلاعات لازم برای دوستتان را انتخاب کنید."
+            },
+            "prompt": {
+              "fa": "اطلاعات لازم برای دوستتان را انتخاب کنید.",
+              "fr": "Que dire à un ami débutant qui veut garder ses fichiers ?"
+            },
+            "stimulus": "Atelier informatique — Inscription jusqu’à mercredi. Les ordinateurs sont fournis, mais apportez une clé USB si vous souhaitez garder les fichiers. Les débutants sont les bienvenus.",
+            "evidence": "Atelier informatique — Inscription jusqu’à mercredi. Les ordinateurs sont fournis, mais apportez une clé USB si vous souhaitez garder les fichiers. Les débutants sont les bienvenus.",
+            "options": {
+              "b": "Apporte ton ordinateur et viens sans inscription.",
+              "c": "Attends jeudi pour t’inscrire.",
+              "a": "Inscris-toi avant la fin de mercredi et apporte une clé USB."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "برای شرکت باید تا چهارشنبه ثبت‌نام کند و برای ذخیرهٔ فایل فلش بیاورد."
+            },
+            "distractorFeedback": {
+              "b": "رایانه فراهم است و ثبت‌نام لازم است.",
+              "c": "پنجشنبه از مهلت گذشته است."
+            }
+          }
+        }
       ]
     },
     {
@@ -427,6 +607,42 @@
             "distractorFeedback": {
               "b": "لینک شرکت از راه دور فردا تأیید می‌شود.",
               "c": "لینک شرکت از راه دور فردا تأیید می‌شود."
+            }
+          }
+        }
+      ],
+      "assessmentQuestions": [
+        {
+          "id": "fr.b1.participer.assessment.transfer",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.participer.assessment.transfer",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "تغییر ضروری برای حضور در محل را مشخص کنید."
+            },
+            "prompt": {
+              "fa": "تغییر ضروری برای حضور در محل را مشخص کنید.",
+              "fr": "Que faut-il annoncer à une personne qui vient sur place ?"
+            },
+            "stimulus": "Message des bénévoles : la réunion reste à 18 h. Comme l’ascenseur est en panne, elle aura lieu dans la salle du rez-de-chaussée. Le lien vidéo ne sera envoyé que demain.",
+            "evidence": "Message des bénévoles : la réunion reste à 18 h. Comme l’ascenseur est en panne, elle aura lieu dans la salle du rez-de-chaussée. Le lien vidéo ne sera envoyé que demain.",
+            "options": {
+              "a": "La réunion est à 18 h au rez-de-chaussée.",
+              "b": "La réunion a été reportée à demain.",
+              "c": "La réunion se tient à l’étage et l’ascenseur fonctionne."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "زمان همان ۱۸ است و جلسه به طبقهٔ همکف منتقل شده."
+            },
+            "distractorFeedback": {
+              "b": "ارسال لینک به فردا موکول شده، نه جلسه.",
+              "c": "آسانسور خراب است و جلسه در همکف برگزار می‌شود."
             }
           }
         }

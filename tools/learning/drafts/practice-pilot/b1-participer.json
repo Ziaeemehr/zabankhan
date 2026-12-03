@@ -173,7 +173,10 @@
             "Je réagis à la réponse de l’organisateur.",
             "Je demande une solution de remplacement."
           ]
-        }
+        },
+        "reviewOf": [
+          "fr.b1.voyager.hotel"
+        ]
       },
       "order": 1,
       "cover": "pilot_b1_acces",
@@ -359,7 +362,10 @@
             "Je propose une tâche compatible avec mon horaire.",
             "Je vérifie qui prendra la suite."
           ]
-        }
+        },
+        "reviewOf": [
+          "fr.b1.etudier.expose"
+        ]
       },
       "order": 2,
       "cover": "pilot_b1_fete",

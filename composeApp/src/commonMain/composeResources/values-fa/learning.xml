@@ -163,4 +163,7 @@
     <string name="learn_hide_translation">بستن ترجمه</string>
     <string name="learn_hint_show">راهنمای ساخت پاسخ</string>
     <string name="learn_hint_hide">بستن راهنمای پاسخ</string>
+    <string name="learn_copy_feedback">کپی دستور بازخورد</string>
+    <string name="learn_feedback_copied">دستور بازخورد کپی شد</string>
+    <string name="learn_feedback_template">سطح فرانسوی من %1$s است. اول بررسی کن متن به خواسته‌های تمرین جواب می‌دهد یا نه. حداکثر سه نکتهٔ مهم را به فارسی توضیح بده و یک سرنخ بده تا خودم متن را بهتر کنم.\n\nصورت تمرین: %2$s\n\nمعیارها:\n%3$s\n\nمتن من:</string>
 </resources>

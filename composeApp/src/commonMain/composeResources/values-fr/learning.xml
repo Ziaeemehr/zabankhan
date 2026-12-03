@@ -162,4 +162,7 @@
     <string name="learn_hide_translation">Masquer la traduction</string>
     <string name="learn_hint_show">Voir le plan de réponse</string>
     <string name="learn_hint_hide">Masquer le plan de réponse</string>
+    <string name="learn_copy_feedback">Copier la consigne de correction</string>
+    <string name="learn_feedback_copied">Consigne copiée</string>
+    <string name="learn_feedback_template">Mon niveau de français est %1$s. Vérifie si mon texte répond à la consigne, explique jusqu’à trois points importants en français et donne-moi un indice pour améliorer mon texte moi-même.\n\nConsigne : %2$s\n\nCritères :\n%3$s\n\nMon texte :</string>
 </resources>

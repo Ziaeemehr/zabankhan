@@ -359,7 +359,10 @@
             "Je demande une place pour jeudi.",
             "Je demande le matériel."
           ]
-        }
+        },
+        "reviewOf": [
+          "fr.a2.pilot.visite"
+        ]
       },
       "order": 2,
       "cover": "pilot_a2_atelier",
@@ -545,7 +548,10 @@
             "J’explique mon empêchement.",
             "Je propose samedi."
           ]
-        }
+        },
+        "reviewOf": [
+          "fr.a2.pilot.atelier"
+        ]
       },
       "order": 3,
       "cover": "pilot_a2_retrait",
@@ -731,7 +737,10 @@
             "J’explique de quel livre il s’agit.",
             "Je précise le nouveau jour."
           ]
-        }
+        },
+        "reviewOf": [
+          "fr.a2.pilot.retrait"
+        ]
       },
       "order": 4,
       "cover": "pilot_a2_bibliotheque",
@@ -917,7 +926,10 @@
             "Je signale mon absence.",
             "Je demande le lieu de retrait."
           ]
-        }
+        },
+        "reviewOf": [
+          "fr.a2.pilot.retrait"
+        ]
       },
       "order": 5,
       "cover": "pilot_a2_livraison",
@@ -1103,7 +1115,10 @@
             "Je précise l’heure.",
             "Je vérifie la salle."
           ]
-        }
+        },
+        "reviewOf": [
+          "fr.a2.pilot.atelier"
+        ]
       },
       "order": 6,
       "cover": "pilot_a2_cinema",
@@ -1291,7 +1306,10 @@
             "Je décris l’objet et le lieu.",
             "Je demande une heure de retrait."
           ]
-        }
+        },
+        "reviewOf": [
+          "fr.a2.pilot.bibliotheque"
+        ]
       },
       "order": 7,
       "cover": "pilot_a2_parapluie",

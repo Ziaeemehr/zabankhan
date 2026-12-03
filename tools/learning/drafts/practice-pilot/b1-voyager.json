@@ -173,7 +173,10 @@
             "J’explique mon problème et ma contrainte.",
             "Je pose deux questions utiles."
           ]
-        }
+        },
+        "reviewOf": [
+          "fr.b1.habiter.chauffage"
+        ]
       },
       "order": 1,
       "cover": "pilot_b1_correspondance",

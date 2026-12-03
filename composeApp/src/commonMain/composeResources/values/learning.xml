@@ -163,4 +163,7 @@
     <string name="learn_hide_translation">Hide translation</string>
     <string name="learn_hint_show">Show response guide</string>
     <string name="learn_hint_hide">Hide response guide</string>
+    <string name="learn_copy_feedback">Copy feedback prompt</string>
+    <string name="learn_feedback_copied">Feedback prompt copied</string>
+    <string name="learn_feedback_template">My French level is %1$s. First, check whether my text meets the task. Explain up to three important points in English and give me a hint for revising the text myself.\n\nTask: %2$s\n\nChecklist:\n%3$s\n\nMy text:</string>
 </resources>

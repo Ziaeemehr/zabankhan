@@ -28,12 +28,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.resources.pdf_translate
 import com.ziaee.zabankhan.resources.learn_dialogue_error
+import com.ziaee.zabankhan.resources.learn_copy_feedback
+import com.ziaee.zabankhan.resources.learn_feedback_copied
+import com.ziaee.zabankhan.resources.learn_feedback_template
+import com.ziaee.zabankhan.resources.learn_hide_model
 import com.ziaee.zabankhan.resources.learn_practice_load_error
 import com.ziaee.zabankhan.resources.learn_listening_voice_note
 import com.ziaee.zabankhan.resources.learn_answer_correct
@@ -120,6 +126,14 @@ internal fun LessonSkillsScreen(
     var showModel by remember(lesson.id) { mutableStateOf(false) }
     var showReading by remember(lesson.id) { mutableStateOf(false) }
     var showSupport by remember(lesson.id) { mutableStateOf(false) }
+    val clipboard = LocalClipboardManager.current
+    var feedbackCopied by remember(lesson.id) { mutableStateOf(false) }
+    val feedbackPrompt = stringResource(
+        Res.string.learn_feedback_template,
+        lesson.level,
+        study.production.promptFr,
+        study.production.checklistFr.joinToString("\n") { "• $it" },
+    )
     val listening = study.listening
     val transcript = listening.turnIds.mapNotNull { id -> lesson.turns.firstOrNull { it.id == id } }
     suspend fun playListening() {
@@ -206,6 +220,10 @@ internal fun LessonSkillsScreen(
                     TextButton(onClick = { showSupport = !showSupport }) { Text(stringResource(Res.string.pdf_translate)) }
                     if (showSupport) Text(study.production.promptFa, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(study.production.promptFa)))
                     ProductionHint(study.production.hintFa, lesson.id)
+                    TextButton(onClick = {
+                        clipboard.setText(AnnotatedString(feedbackPrompt))
+                        feedbackCopied = true
+                    }) { Text(stringResource(if (feedbackCopied) Res.string.learn_feedback_copied else Res.string.learn_copy_feedback)) }
                     if (loadError) Text(stringResource(Res.string.learn_practice_load_error), color = MaterialTheme.colorScheme.error)
                     else if (!loaded) CircularProgressIndicator()
                     else {
@@ -236,7 +254,9 @@ internal fun LessonSkillsScreen(
                                 Text(item, Modifier.weight(1f).padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium.merge(contentStyle(item)))
                             }
                         }
-                        TextButton(onClick = { showModel = !showModel }) { Text(stringResource(Res.string.learn_model_answer)) }
+                        TextButton(onClick = { showModel = !showModel }) {
+                            Text(stringResource(if (showModel) Res.string.learn_hide_model else Res.string.learn_model_answer))
+                        }
                         if (showModel) Text(study.production.sampleAnswer, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(study.production.sampleAnswer)))
                     }
                     if (study.speaking == null) {
@@ -263,13 +283,7 @@ internal suspend fun playStudyTurns(
         if (clip != null) {
             playClip(clip)
         } else {
-            try {
-                speak(turn.french, lesson.targetLanguage)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                // Continue with the next listening turn.
-            }
+            speak(turn.french, lesson.targetLanguage)
         }
     }
 }

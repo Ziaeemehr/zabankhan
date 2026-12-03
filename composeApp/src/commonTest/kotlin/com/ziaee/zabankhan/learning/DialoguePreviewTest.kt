@@ -223,7 +223,7 @@ class DialoguePreviewTest {
         assertFalse(unitReviewScoreKey("fr", unit.id) == unit.id)
     }
 
-    @Test fun studyPlaybackSkipsTtsFailuresAndPropagatesRecordingFailures() = kotlinx.coroutines.test.runTest {
+    @Test fun studyPlaybackPropagatesTtsAndRecordingFailures() = kotlinx.coroutines.test.runTest {
         val lesson = bundle().lessons.first()
         val selected = lesson.turns.take(2)
         val played = mutableListOf<String>()
@@ -236,12 +236,15 @@ class DialoguePreviewTest {
         )
         assertEquals(listOf("${selected.first().id}.mp3"), played)
         assertEquals(listOf(selected.last().french to lesson.targetLanguage), spoken)
-        spoken.clear()
-        playStudyTurns(lesson, selected.map { it.id }, { null }, {}) { text, language ->
-            if (text == selected.first().french) error("synthesis failed")
-            spoken += text to language
+        val synthesisFailed = try {
+            playStudyTurns(lesson, listOf(selected.first().id), { null }, {}) { _, _ ->
+                error("synthesis failed")
+            }
+            false
+        } catch (_: IllegalStateException) {
+            true
         }
-        assertEquals(listOf(selected.last().french to lesson.targetLanguage), spoken)
+        assertTrue(synthesisFailed)
         val failed = try {
             playStudyTurns(lesson, listOf(selected.first().id), { "clip.mp3" }, { error("playback failed") }, { _, _ -> })
             false

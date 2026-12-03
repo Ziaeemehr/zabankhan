@@ -173,7 +173,10 @@
             "Je prends en compte l’autre personne.",
             "Je vérifie si ma proposition lui convient."
           ]
-        }
+        },
+        "reviewOf": [
+          "fr.b1.pilot.arret"
+        ]
       },
       "order": 1,
       "cover": "pilot_b1_location",
