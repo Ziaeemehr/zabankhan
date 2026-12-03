@@ -101,18 +101,24 @@ def string_list(value, where, minimum=0):
     require(len(set(value)) == len(value), f"{where}: duplicate values")
 
 
+def validate_production(task, where):
+    exact_keys(task, {"promptFr", "promptFa", "sampleAnswer", "checklistFr"}, where, optional={"hintFa"})
+    require(all(nonblank(task[k]) for k in ("promptFr", "promptFa", "sampleAnswer")), f"{where}: blank text")
+    require("hintFa" not in task or nonblank(task["hintFa"]), f"{where}: blank hint")
+    string_list(task["checklistFr"], f"{where}.checklistFr", minimum=2)
+    require(len(task["checklistFr"]) <= 4, f"{where}: at most 4 checklist items")
+
+
 def validate_study(study, lesson, where):
     exact_keys(study, {"canDoFr", "goals", "production", "listening"}, where,
-               optional={"reviewOf", "readingText"})
+               optional={"reviewOf", "readingText", "speaking"})
     for key in ("canDoFr", "goals"):
         string_list(study[key], f"{where}.{key}", minimum=1)
     string_list(study.get("reviewOf", []), f"{where}.reviewOf")
     require(study.get("readingText") is None or nonblank(study["readingText"]), f"{where}.readingText: blank")
-    production = study["production"]
-    exact_keys(production, {"promptFr", "promptFa", "sampleAnswer", "checklistFr"}, f"{where}.production")
-    require(all(nonblank(production[k]) for k in ("promptFr", "promptFa", "sampleAnswer")), f"{where}.production: blank text")
-    string_list(production["checklistFr"], f"{where}.production.checklistFr", minimum=2)
-    require(len(production["checklistFr"]) <= 4, f"{where}.production: at most 4 checklist items")
+    validate_production(study["production"], f"{where}.production")
+    if "speaking" in study:
+        validate_production(study["speaking"], f"{where}.speaking")
     listening = study["listening"]
     exact_keys(listening, {"turnIds", "promptFr", "options", "correctOptionId"}, f"{where}.listening")
     string_list(listening["turnIds"], f"{where}.listening.turnIds", minimum=1)
@@ -177,7 +183,7 @@ def validate_lesson(lesson, where, drawables=None, files_root=None):
             require(files[0].stat().st_size <= MAX_IMAGE_BYTES, f"{where}.turns[{i}]: image {files[0].name} is over 60 KB")
     require(len({t["id"] for t in turns}) == len(turns), f"{where}: duplicate turn id")
     vocab = lesson["vocabulary"]
-    require(isinstance(vocab, list) and 4 <= len(vocab) <= 6, f"{where}: needs 4-6 vocabulary entries")
+    require(isinstance(vocab, list) and len(vocab) >= 4, f"{where}: needs at least 4 vocabulary entries")
     for i, pair in enumerate(vocab):
         pair_where = f"{where}.vocabulary[{i}]"
         exact_keys(pair, {"french", "persian"}, pair_where, optional={"persianI18n"})
@@ -199,7 +205,7 @@ def validate_lesson(lesson, where, drawables=None, files_root=None):
 
 
 def validate_unit(unit, where):
-    exact_keys(unit, UNIT_KEYS, where, optional={"cover", "titleI18n", "reviewQuestions", "assessmentQuestions"})
+    exact_keys(unit, UNIT_KEYS, where, optional={"cover", "titleI18n", "reviewQuestions", "assessmentQuestions", "midcourseQuestions"})
     require(unit["level"] in LEVELS, f"{where}: invalid level")
     require(all(nonblank(unit[k]) for k in ("id", "titleFr", "titleFa", "file")), f"{where}: blank field")
     check_meaning_translations(unit.get("titleI18n", {}), f"{where}.titleI18n")
@@ -233,7 +239,7 @@ def validate_bundle(bundle, drawables=None, files_root=None):
         languages = {l["targetLanguage"] for l in unit_lessons}
         require(len(languages) == 1, f"{unit['id']}: unit lessons must share a target language")
         context = {"targetLanguage": next(iter(languages)), "turns": []}
-        for key in ("reviewQuestions", "assessmentQuestions"):
+        for key in ("reviewQuestions", "assessmentQuestions", "midcourseQuestions"):
             require(isinstance(unit.get(key, []), list), f"{unit['id']}.{key}: expected a list")
             for i, question in enumerate(unit.get(key, [])):
                 where = f"{unit['id']}.{key}[{i}]"

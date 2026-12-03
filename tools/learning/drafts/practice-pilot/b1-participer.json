@@ -1,0 +1,586 @@
+{
+  "lessons": [
+    {
+      "id": "fr.b1.participer.acces",
+      "unitId": "fr.b1.participer",
+      "targetLanguage": "fr",
+      "level": "B1",
+      "titleFr": "Faire une réclamation polie",
+      "objectiveFr": "Je peux signaler une difficulté et proposer une solution réalisable.",
+      "usageNoteFa": "برای درخواست مؤدبانه می‌توانید از «Pourriez-vous… ?» و «Serait-il possible de… ?» استفاده کنید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Paul",
+          "french": "La salle annoncée était accessible par un ascenseur, mais il était en panne. J’avais vérifié le plan avant de venir, puis je suis restée à l’entrée avec une autre participante.",
+          "persian": "سالن معرفی‌شده با آسانسور قابل دسترسی بود، اما آسانسور خراب بود. پیش از آمدن نقشه را بررسی کرده بودم، بعد همراه یک شرکت‌کنندهٔ دیگر دم ورودی ماندم."
+        },
+        {
+          "id": "t2",
+          "speaker": "Lina",
+          "french": "Avez-vous pu assister à la réunion ? L’équipe n’a appris la panne qu’au moment de fermer la salle. On aurait dû afficher un numéro à l’entrée.",
+          "persian": "توانستید در جلسه شرکت کنید؟ گروه تازه هنگام بستن اتاق از خرابی خبردار شد. باید شماره‌ای دم ورودی می‌گذاشتیم."
+        },
+        {
+          "id": "t3",
+          "speaker": "Paul",
+          "french": "Non. Je vous appelle pour demander un compte rendu et savoir comment assister à la prochaine réunion. J’aurais aimé donner mon avis sur les horaires. Y aura-t-il un moyen de le transmettre après coup ?",
+          "persian": "نه. برای درخواست گزارش جلسه و پرسیدن راه شرکت در جلسهٔ بعد تماس می‌گیرم. دوست داشتم نظرم را دربارهٔ ساعت‌ها بگویم. آیا راهی هست که بعداً آن را بفرستم؟"
+        },
+        {
+          "id": "t4",
+          "speaker": "Lina",
+          "french": "Je peux vous envoyer le compte rendu demain matin. Vous pourrez répondre au courriel avec vos remarques et je les ajouterai aux documents de travail de l’équipe.",
+          "persian": "می‌توانم فردا صبح گزارش را برایتان بفرستم. می‌توانید نظرهایتان را در پاسخ به ایمیل بفرستید و من به اسناد کاری گروه اضافه‌شان می‌کنم."
+        },
+        {
+          "id": "t5",
+          "speaker": "Paul",
+          "french": "Pour la prochaine fois, serait-il possible d’envoyer un lien de participation à distance ? Si ce n’est pas possible, une salle au rez-de-chaussée me permettrait aussi d’être présente.",
+          "persian": "برای دفعهٔ بعد امکان فرستادن لینک شرکت از راه دور هست؟ اگر ممکن نباشد، اتاقی در طبقهٔ همکف هم امکان حضور را به من می‌دهد."
+        },
+        {
+          "id": "t6",
+          "speaker": "Lina",
+          "french": "Je vais le proposer à l’équipe. Je vous confirmerai la solution avant la prochaine réunion. Je noterai les deux possibilités. Pouvez-vous me confirmer l’adresse à laquelle je dois envoyer le compte rendu ?",
+          "persian": "به گروه پیشنهاد می‌دهم. قبل از جلسهٔ بعد راه‌حل را تأیید می‌کنم. هر دو امکان را یادداشت می‌کنم. می‌توانید تأیید کنید صورت‌جلسه را به چه نشانی بفرستم؟"
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "en panne",
+          "persian": "خراب"
+        },
+        {
+          "french": "un compte rendu",
+          "persian": "گزارش جلسه"
+        },
+        {
+          "french": "assister à",
+          "persian": "حضور در"
+        },
+        {
+          "french": "à distance",
+          "persian": "از راه دور"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.participer.acces.q1",
+          "exercise": {
+            "id": "fr.b1.participer.acces.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Non. Je vous appelle pour demander un compte rendu et savoir comment assister à la prochaine réunion.",
+            "evidence": "Non. Je vous appelle pour demander un compte rendu et savoir comment assister à la prochaine réunion.",
+            "prompt": {
+              "fr": "Que demande la personne pour la réunion passée ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Un compte rendu.",
+              "b": "Un changement de date.",
+              "c": "Un remboursement."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "برای جلسه‌ای که گذشته گزارش می‌خواهد."
+            },
+            "distractorFeedback": {
+              "b": "درخواست تغییر جلسهٔ گذشته را ندارد.",
+              "c": "صحبتی از بازپرداخت نیست."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.participer.acces.q2",
+          "exercise": {
+            "id": "fr.b1.participer.acces.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Je vais le proposer à l’équipe. Je vous confirmerai la solution avant la prochaine réunion.",
+            "evidence": "Je vais le proposer à l’équipe. Je vous confirmerai la solution avant la prochaine réunion.",
+            "prompt": {
+              "fr": "Quand la solution sera-t-elle confirmée ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Avant la prochaine réunion.",
+              "b": "Après la prochaine réunion.",
+              "c": "À la réunion de l’année suivante."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "پیش از جلسهٔ بعدی تأیید می‌شود."
+            },
+            "distractorFeedback": {
+              "b": "تأیید به بعد از جلسه موکول نشده است.",
+              "c": "جلسهٔ سال بعد در متن مطرح نشده است."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux signaler une difficulté et proposer une solution réalisable."
+        ],
+        "goals": [
+          "Je peux signaler une difficulté et proposer une solution réalisable."
+        ],
+        "readingText": "Bonjour, je vous écris au sujet de la réunion d’hier. L’ascenseur indiqué sur le plan ne fonctionnait pas et je n’ai pas pu rejoindre la salle. Une autre participante attendait aussi devant l’entrée. Nous n’avons pas trouvé de numéro à appeler sur place. J’avais préparé des remarques sur les horaires et j’aurais aimé les présenter pendant la discussion.\n\nPourriez-vous m’envoyer le compte rendu demain matin, comme convenu par téléphone ? Je vous transmettrai mes remarques en réponse à votre courriel. Merci de les joindre aux documents qui seront examinés lors de la prochaine réunion.\n\nPour la suite, serait-il possible d’envoyer un lien de participation à distance ? Une salle au rez-de-chaussée me permettrait aussi d’être présente. Si vous retenez l’une de ces solutions, pourriez-vous la confirmer avant la prochaine séance ? Cela me laisserait le temps de m’organiser. Je vous remercie pour votre aide et reste disponible si vous avez besoin de précisions.",
+        "listening": {
+          "turnIds": [
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
+          ],
+          "promptFr": "Comment la participante pourra-t-elle transmettre ses remarques et demander une solution pour la suite ?",
+          "options": {
+            "a": "Répondre au courriel du compte rendu et proposer un lien ou une salle accessible.",
+            "b": "Attendre la réparation de l’ascenseur avant de lire le compte rendu.",
+            "c": "Envoyer son adresse à l’équipe et relire le plan de la salle d’origine."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Écrivez à l’organisateur. Décrivez le problème d’accès, demandez un document et suggérez une solution pour la prochaine fois.",
+          "promptFa": "به برگزارکننده بنویسید. مشکل دسترسی را شرح دهید، مدرکی برای مرور جلسه بخواهید و برای دفعهٔ بعد راهکاری پیشنهاد کنید.",
+          "sampleAnswer": "Bonjour, je n’ai pas pu assister à la réunion de mardi car l’ascenseur était en panne. Pourriez-vous m’envoyer le compte rendu ? Pour la prochaine séance, une participation à distance serait-elle possible si l’accès à la salle pose encore problème ? Merci de bien vouloir me tenir au courant. Cordialement.",
+          "hintFa": "پیام را با توضیح واقعه شروع کنید، درخواست مربوط به جلسهٔ گذشته را بگویید و برای آینده یک پیشنهاد مطرح کنید.",
+          "checklistFr": [
+            "Je décris le problème sans accusation.",
+            "Je formule deux demandes précises."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Appelez l’organisateur et réagissez à sa réponse : un lien n’est pas encore prévu. Demandez une autre solution.",
+          "promptFa": "به برگزارکننده زنگ بزنید. می‌گوید هنوز لینکی پیش‌بینی نشده است. راه‌حل دیگری درخواست کنید.",
+          "sampleAnswer": "Bonjour, je n’ai pas pu monter dans la salle mardi à cause de la panne. Je comprends que le lien ne soit pas encore prévu. Est-ce qu’on pourrait alors déplacer la réunion dans une salle au rez-de-chaussée ? Pourriez-vous me dire quand vous aurez une réponse ?",
+          "hintFa": "اول مشکل را بگویید، جواب طرف مقابل را در نظر بگیرید و بعد یک گزینهٔ جایگزین و زمان خبر را بپرسید.",
+          "checklistFr": [
+            "Je réagis à la réponse de l’organisateur.",
+            "Je demande une solution de remplacement."
+          ]
+        },
+        "reviewOf": [
+          "fr.b1.voyager.hotel"
+        ]
+      },
+      "order": 1,
+      "cover": "pilot_b1_acces",
+      "grammarTips": [
+        {
+          "tipFa": "« Serait-il possible de + مصدر ? » با شرطی حال و وارونگی، درخواست را مؤدبانه و غیرمستقیم مطرح می‌کند.",
+          "examplesFr": [
+            "Pour la prochaine fois, serait-il possible d’envoyer un lien de participation à distance ?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr.b1.participer.fete",
+      "unitId": "fr.b1.participer",
+      "targetLanguage": "fr",
+      "level": "B1",
+      "titleFr": "Préparer une fête de quartier",
+      "objectiveFr": "Je peux collaborer, clarifier les responsabilités et résumer un accord.",
+      "usageNoteFa": "کار قطعی را با زمان و مسئول مشخص کنید. برای کار در انتظار تأیید، از «ce n’est pas encore confirmé» استفاده کنید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "Pour la fête de samedi, il nous manque deux personnes pour installer les tables. Le gardien peut nous ouvrir le local. Les tables les plus grandes sont au fond, derrière les chaises.",
+          "persian": "برای جشن شنبه دو نفر کم داریم که میزها را بچینند. سرایدار می‌تواند انبار را برایمان باز کند. میزهای بزرگ ته انبار، پشت صندلی‌ها هستند."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Je peux venir à neuf heures, mais je dois partir avant midi. Je suis venue l’an dernier. À deux, on devrait pouvoir préparer le matériel avant l’arrivée des familles.",
+          "persian": "می‌توانم ساعت نه بیایم، ولی باید پیش از ظهر بروم. سال گذشته آمده بودم. دو نفری باید بتوانیم پیش از رسیدن خانواده‌ها وسایل را آماده کنیم."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Ça suffit pour les tables. Il faut aussi quelqu’un pour accueillir les voisins à partir de onze heures. À l’entrée, il faudra indiquer les activités et écrire le prénom des personnes inscrites à l’atelier.",
+          "persian": "برای میزها کافی است. یک نفر دیگر هم باید از ساعت یازده به همسایه‌ها خوشامد بگوید. دم ورودی باید برنامه‌ها را نشان بدهیم و نام کوچک ثبت‌نام‌کنندگان کارگاه را بنویسیم."
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "Je vais demander à Nora si elle peut prendre l’accueil après onze heures. Si elle est disponible, je lui montrerai où sont les listes avant de partir, pour qu’elle puisse prendre le relais.",
+          "persian": "از نورا می‌پرسم که آیا می‌تواند بعد از ساعت یازده مسئول خوشامدگویی باشد. اگر وقت داشته باشد، پیش از رفتن نشانش می‌دهم فهرست‌ها کجا هستند تا بتواند کار را تحویل بگیرد."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Super. On se donne rendez-vous à neuf heures devant la salle ? Je demanderai au gardien de laisser le passage libre devant la porte, sinon on aura du mal à sortir les tables.",
+          "persian": "عالی. ساعت نه جلوی سالن همدیگر را ببینیم؟ از سرایدار می‌خواهم راه جلوی در را باز بگذارد، وگرنه بیرون آوردن میزها سخت می‌شود."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "D’accord. Je mets les informations dans le groupe ce soir. Pour éviter les malentendus, je préciserai ce qui est confirmé et ce qui dépend encore de la réponse de Nora.",
+          "persian": "موافقم. امشب اطلاعات را در گروه می‌گذارم. برای جلوگیری از سوءتفاهم، مشخص می‌کنم چه چیزهایی قطعی‌اند و چه چیزهایی هنوز به جواب نورا بستگی دارند."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "il nous manque",
+          "persian": "کم داریم"
+        },
+        {
+          "french": "installer",
+          "persian": "چیدن، برپا کردن"
+        },
+        {
+          "french": "accueillir",
+          "persian": "خوشامد گفتن، استقبال کردن"
+        },
+        {
+          "french": "se donner rendez-vous",
+          "persian": "قرار گذاشتن"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.participer.fete.q1",
+          "exercise": {
+            "id": "fr.b1.participer.fete.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Pour la fête de samedi, il nous manque deux personnes pour installer les tables.",
+            "evidence": "Pour la fête de samedi, il nous manque deux personnes pour installer les tables.",
+            "prompt": {
+              "fr": "Qu’est-ce qui manque pour installer les tables ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Deux personnes.",
+              "b": "Deux tables.",
+              "c": "Une salle."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "برای چیدن میزها دو نفر کم‌اند."
+            },
+            "distractorFeedback": {
+              "b": "کمبود مربوط به نفرات است.",
+              "c": "سالن از قبل مشخص است."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.participer.fete.q2",
+          "exercise": {
+            "id": "fr.b1.participer.fete.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Super. On se donne rendez-vous à neuf heures devant la salle ?",
+            "evidence": "Super. On se donne rendez-vous à neuf heures devant la salle ?",
+            "prompt": {
+              "fr": "Où se retrouveront les bénévoles à 9 h ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Devant la salle.",
+              "b": "À la gare.",
+              "c": "Dans la rue des Lilas."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "قرار جلوی سالن است."
+            },
+            "distractorFeedback": {
+              "b": "ایستگاه مطرح نشده است.",
+              "c": "نام چنین خیابانی برای قرار داده نشده است."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux collaborer, clarifier les responsabilités et résumer un accord."
+        ],
+        "goals": [
+          "Je peux collaborer, clarifier les responsabilités et résumer un accord."
+        ],
+        "readingText": "Bonjour tout le monde, voici le planning provisoire pour la fête de samedi. L’équipe chargée des tables se retrouve à neuf heures devant la salle. Le gardien ouvrira le local où sont rangées les chaises et les grandes tables. Gardez le passage libre devant la porte pour pouvoir sortir le matériel. L’installation devrait être terminée avant l’arrivée des familles.\n\nL’accueil commencera à onze heures. La personne à l’entrée indiquera les activités et notera le prénom des personnes inscrites à l’atelier. L’une des personnes disponibles pour les tables doit repartir avant midi. Elle va demander à Nora si elle peut prendre en charge l’accueil après onze heures. Si Nora accepte, on lui montrera où se trouvent les listes avant le départ de l’équipe du matin.\n\nMerci de répondre dans le groupe en précisant votre heure d’arrivée et de départ. Le rendez-vous de neuf heures est confirmé. Nous compléterons le planning de l’accueil dès que nous aurons la réponse de Nora.",
+        "listening": {
+          "turnIds": [
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
+          ],
+          "promptFr": "Comment l’équipe prévoit-elle de passer de l’installation à l’accueil ?",
+          "options": {
+            "a": "Elle attend Nora à neuf heures pour ouvrir la salle et lui confier les tables.",
+            "b": "Elle installe à neuf heures et demande à Nora de prendre l’accueil après onze heures.",
+            "c": "Elle remet les listes aux voisins avant de sortir les tables à midi."
+          },
+          "correctOptionId": "b"
+        },
+        "production": {
+          "promptFr": "Rédigez un message de groupe qui résume le rendez-vous, les tâches et la question encore ouverte.",
+          "promptFa": "در گروه پیامی بنویسید که قرار، وظایف و موضوع حل‌نشده را خلاصه کند.",
+          "sampleAnswer": "Bonsoir, on se retrouve samedi à neuf heures devant la salle pour installer les tables. L’accueil des voisins commence à onze heures. Je vais demander à Nora si elle peut s’en occuper, mais ce n’est pas encore confirmé. Si vous pouvez aider à l’installation ou à l’accueil, indiquez vos disponibilités dans le groupe. Merci !",
+          "hintFa": "با زمان و مکان شروع کنید، وظایف را جدا بنویسید و مشخص کنید چه چیزی هنوز تأیید نشده است.",
+          "checklistFr": [
+            "Je rappelle le rendez-vous et les tâches.",
+            "Je distingue ce qui est décidé et ce qui reste ouvert."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Vous pouvez aider le matin seulement. Proposez une tâche, précisez vos disponibilités et vérifiez qui prendra la suite.",
+          "promptFa": "فقط صبح وقت دارید. کاری را پیشنهاد کنید، زمانتان را بگویید و بپرسید بعد از شما چه کسی ادامه می‌دهد.",
+          "sampleAnswer": "Je peux aider de neuf heures à onze heures. Je propose de préparer les tables et d’installer les affiches. Je dois partir après, alors est-ce que quelqu’un peut prendre l’accueil à onze heures ? Si personne n’est disponible, je peux demander à Nora avant ce soir.",
+          "hintFa": "اول ساعت حضورتان را مشخص کنید. بعد یک وظیفه بپذیرید و دربارهٔ ادامهٔ کار یک سؤال باز بپرسید.",
+          "checklistFr": [
+            "Je propose une tâche compatible avec mon horaire.",
+            "Je vérifie qui prendra la suite."
+          ]
+        },
+        "reviewOf": [
+          "fr.b1.etudier.expose"
+        ]
+      },
+      "order": 2,
+      "cover": "pilot_b1_fete",
+      "grammarTips": [
+        {
+          "tipFa": "بعد از « demander »، بخش « si elle peut… » پرسش غیرمستقیم بله‌یاخیر است. ترتیب فاعل و فعل در آن عادی می‌ماند.",
+          "examplesFr": [
+            "Je vais demander à Nora si elle peut prendre l’accueil après onze heures."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr.b1.participer.pluie",
+      "unitId": "fr.b1.participer",
+      "level": "B1",
+      "targetLanguage": "fr",
+      "titleFr": "Déplacer un événement sans annuler",
+      "objectiveFr": "Je peux négocier un changement et transmettre un nouvel accord.",
+      "order": 3,
+      "cover": "pilot_b1_pluie",
+      "generation": "llm",
+      "status": "draft",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "On annonce de la pluie pour samedi. La fête ne pourra pas avoir lieu sur la place. L’électricité sur la place est prévue pour le beau temps. Je préfère annoncer le changement dès que tout sera certain.",
+          "persian": "برای شنبه باران پیش‌بینی شده. جشن نمی‌تواند در میدان برگزار شود. برق‌کشی میدان برای هوای صاف در نظر گرفته شده است. ترجیح می‌دهم به‌محض قطعی شدن همه‌چیز تغییر را اعلام کنیم."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "La salle municipale est libre à partir de quatorze heures, mais elle est plus petite. Il faudra revoir le plan des tables, pour que les gens puissent circuler sans bloquer la sortie.",
+          "persian": "سالن شهرداری از ساعت ۱۴ آزاد است، ولی کوچک‌تر است. باید چیدمان میزها را دوباره بررسی کنیم تا مردم بدون بستن خروجی بتوانند رفت‌وآمد کنند."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "On peut garder les activités calmes et déplacer le concert à une autre date. L’atelier dessin et le coin lecture peuvent fonctionner avec moins de tables. Je vais prévenir les bénévoles concernés.",
+          "persian": "می‌توانیم فعالیت‌های آرام را نگه داریم و کنسرت را به تاریخ دیگری منتقل کنیم. کارگاه نقاشی و گوشهٔ کتاب‌خوانی با میزهای کمتری هم برگزار می‌شوند. به داوطلبان مربوط خبر می‌دهم."
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "D’accord. Il faudrait prévenir les familles avant vendredi soir. Certaines familles ne regardent pas le groupe tous les jours. On pourra aussi mettre une affiche près de la place.",
+          "persian": "موافقم. باید قبل از جمعه شب به خانواده‌ها خبر بدهیم. بعضی از خانواده‌ها هر روز گروه را نگاه نمی‌کنند. می‌توانیم نزدیک میدان هم اطلاعیه‌ای بزنیم."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Je prépare le message. Je précise que l’entrée se fait par la cour. Je vais préciser que nous n’avons pas encore de nouvelle date pour le concert. Les familles sauront à quoi s’attendre.",
+          "persian": "من پیام را آماده می‌کنم. می‌گویم ورود از حیاط است. می‌نویسم که هنوز تاریخ جدیدی برای کنسرت نداریم. خانواده‌ها می‌دانند باید انتظار چه چیزی را داشته باشند."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Merci. Je confirmerai l’heure avec la mairie avant que tu l’envoies. Vérifions aussi si le portail de la cour sera ouvert à quatorze heures, histoire de ne faire attendre personne dehors.",
+          "persian": "ممنون. قبل از اینکه پیام را بفرستی ساعت را با شهرداری تأیید می‌کنم. بررسی کنیم درِ حیاط هم ساعت دو باز باشد تا کسی بیرون منتظر نماند."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "avoir lieu",
+          "persian": "برگزار شدن"
+        },
+        {
+          "french": "déplacer",
+          "persian": "جابه‌جا کردن"
+        },
+        {
+          "french": "prévenir",
+          "persian": "خبر دادن"
+        },
+        {
+          "french": "la cour",
+          "persian": "حیاط"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.participer.pluie.q1",
+          "exercise": {
+            "id": "fr.b1.participer.pluie.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+            },
+            "stimulus": "On peut garder les activités calmes et déplacer le concert à une autre date.",
+            "prompt": {
+              "fr": "Quelle activité est reportée ?",
+              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "b": "Toutes les activités.",
+              "c": "La réunion à la mairie.",
+              "a": "Le concert."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "On peut garder les activités calmes et déplacer le concert à une autre date.",
+            "feedback": {
+              "fa": "پاسخ درست « Le concert. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            },
+            "distractorFeedback": {
+              "b": "پاسخ درست « Le concert. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+              "c": "پاسخ درست « Le concert. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.participer.pluie.q2",
+          "exercise": {
+            "id": "fr.b1.participer.pluie.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+            },
+            "stimulus": "Merci. Je confirmerai l’heure avec la mairie avant que tu l’envoies.",
+            "prompt": {
+              "fr": "Que faut-il vérifier avant l’envoi du message ?",
+              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "L’heure auprès de la mairie.",
+              "b": "Le nombre de billets vendus.",
+              "c": "Le prix de l’entrée."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Merci. Je confirmerai l’heure avec la mairie avant que tu l’envoies.",
+            "feedback": {
+              "fa": "پاسخ درست « L’heure auprès de la mairie. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            },
+            "distractorFeedback": {
+              "b": "پاسخ درست « L’heure auprès de la mairie. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+              "c": "پاسخ درست « L’heure auprès de la mairie. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            }
+          }
+        }
+      ],
+      "usageNoteFa": "در پیام تغییر برنامه، محل و ساعت جدید را زود بگویید و فعالیت‌های برقرار را از بخش‌های عقب‌افتاده جدا کنید.",
+      "grammarTips": [
+        {
+          "tipFa": "« Avant que » با subjonctif می‌آید. اینجا دو فاعل متفاوت داریم: « je » زمان را تأیید می‌کند و « tu » پیام را می‌فرستد.",
+          "examplesFr": [
+            "Merci. Je confirmerai l’heure avec la mairie avant que tu l’envoies."
+          ]
+        }
+      ],
+      "study": {
+        "canDoFr": [
+          "Je peux négocier un changement et transmettre un nouvel accord."
+        ],
+        "goals": [
+          "Je peux négocier un changement et transmettre un nouvel accord."
+        ],
+        "reviewOf": [
+          "fr.b1.participer.fete"
+        ],
+        "readingText": "La météo annonce de la pluie samedi. La fête ne pourra donc pas avoir lieu sur la place. Nous avons réservé la salle municipale, qui sera accessible à partir de quatorze heures. Entrez par la cour. L’équipe vérifiera l’ouverture du portail avant l’arrivée du public. Une affiche près de la place indiquera le nouveau lieu aux personnes qui n’ont pas reçu ce message.\n\nLa salle est plus petite, mais l’atelier de dessin et le coin lecture seront maintenus. Les bénévoles vont revoir la disposition des tables pour laisser le passage libre vers la sortie. Le concert est reporté. Nous communiquerons la nouvelle date dès qu’elle sera fixée avec les musiciens.\n\nSi vous veniez surtout pour le concert, vous pouvez choisir de nous rejoindre une autre fois. Si vous avez inscrit un enfant à l’atelier, son inscription reste valable. Merci de prévenir les proches avec qui vous aviez prévu de venir et de leur préciser que l’entrée se fait par la cour.",
+        "listening": {
+          "turnIds": [
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
+          ],
+          "promptFr": "Que doit comprendre une famille qui prévoyait d’assister à toutes les activités ?",
+          "options": {
+            "a": "Les activités ont été avancées sur la place avant la pluie.",
+            "b": "Le concert aura lieu dans la salle et les ateliers seront reportés.",
+            "c": "Les activités calmes sont maintenues dans la salle, mais le concert est reporté."
+          },
+          "correctOptionId": "c"
+        },
+        "production": {
+          "promptFr": "Votre pique-nique est déplacé dans une salle à 15 h. Le jeu en plein air est reporté. Écrivez aux participants et indiquez l’entrée par la cour.",
+          "promptFa": "پیک‌نیک به سالنی در ساعت ۱۵ منتقل شده و بازی فضای باز عقب افتاده. به شرکت‌کننده‌ها بنویسید و بگویید ورود از حیاط است.",
+          "hintFa": "اول زمان و جای تازه را اعلام کنید. فعالیت برقرار و فعالیت عقب‌افتاده را جدا توضیح دهید.",
+          "sampleAnswer": "Bonjour, à cause de la pluie, le pique-nique aura lieu dans la salle à 15 h. L’entrée se fait par la cour. Nous nous retrouvons comme prévu pour manger ensemble, mais le jeu en plein air est reporté. Nous vous communiquerons une nouvelle date.",
+          "checklistFr": [
+            "J’indique l’heure et l’accès.",
+            "Je distingue ce qui est maintenu et ce qui est reporté."
+          ]
+        },
+        "speaking": {
+          "promptFr": "La salle est confirmée, mais une famille ne peut passer par la cour avec sa poussette. Proposez de vérifier un autre accès et reformulez ce qui reste prévu.",
+          "promptFa": "سالن تأیید شده، اما خانواده‌ای با کالسکه نمی‌تواند از حیاط عبور کند. پیشنهاد دهید ورودی دیگری را بررسی کنید و برنامهٔ قطعی را بازگو کنید.",
+          "hintFa": "نیاز خانواده را تأیید کنید. گزینهٔ جایگزین را مشروط بگویید و بخش قطعی را خلاصه کنید.",
+          "sampleAnswer": "Je comprends que la cour soit difficile avec la poussette. Je vais vérifier si la porte principale peut rester ouverte. Le pique-nique reste prévu dans la salle à 15 h. Je vous confirme l’accès dès que j’ai la réponse.",
+          "checklistFr": [
+            "Je réagis au problème d’accès.",
+            "Je distingue l’accord confirmé de la solution à vérifier."
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import com.ziaee.zabankhan.learning.LearningPracticeState
 import com.ziaee.zabankhan.learning.LearningPracticePrefs
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -32,5 +33,54 @@ class LearningPracticePrefsTest {
         restored.setCheckedItem("lesson-one", 0, false)
         restored.setCheckedItem("lesson-one", 2, false)
         assertEquals(LearningPracticeState("Je travaille à Lyon.", setOf(1)), restored.observe("lesson-one").first())
+    }
+
+    @Test fun lastWritingDraftFollowsNonemptyDraftAndPreservesCompletion() = runTest {
+        val store = Store()
+        val prefs = LearningPracticePrefs(store)
+        prefs.setCompleted("daily-writing:A1:20791", true)
+        prefs.updateWritingDraft("daily-writing:A1:20791", "Bonjour !")
+        prefs.updateWritingDraft("path-writing:fr:voyage:1", "Je vois un train.")
+        val restored = LearningPracticePrefs(store)
+        assertEquals("path-writing:fr:voyage:1", restored.observeLastWritingDraft().first())
+        restored.updateWritingDraft("daily-writing:A1:20791", "")
+        assertEquals("path-writing:fr:voyage:1", restored.observeLastWritingDraft().first())
+        assertEquals(true, restored.observe("daily-writing:A1:20791").first().completed)
+        restored.updateWritingDraft("path-writing:fr:voyage:1", "")
+        assertEquals(null, restored.observeLastWritingDraft().first())
+    }
+
+    @Test fun dailyCompletionPersistsSeparatelyForEachDateAndLevel() = runTest {
+        val store = Store()
+        val prefs = LearningPracticePrefs(store)
+        prefs.setCompleted("daily-writing:A2:20791", true)
+        val restored = LearningPracticePrefs(store)
+        assertEquals(true, restored.observe("daily-writing:A2:20791").first().completed)
+        assertEquals(false, restored.observe("daily-writing:A1:20791").first().completed)
+        assertEquals(false, restored.observe("daily-writing:A2:20792").first().completed)
+        restored.setCompleted("daily-writing:A2:20791", false)
+        assertEquals(false, prefs.observe("daily-writing:A2:20791").first().completed)
+    }
+
+    @Test fun writingHistoryReadsPriorCompletionsAndRemovesUndoneExercises() = runTest {
+        val store = Store()
+        val prefs = LearningPracticePrefs(store)
+        val day = LocalDate(2026, 12, 3)
+        val epoch = day.toEpochDays()
+        val a1 = "daily-writing:A1:$epoch"
+        val a2 = "daily-writing:A2:$epoch"
+        prefs.setCompleted(a1, true)
+        prefs.setCompleted(a1, true)
+        prefs.setCompleted(a2, true)
+        prefs.setCompleted("fr:ordinary-lesson", true)
+        prefs.setCompleted("daily-writing:B2:$epoch", true)
+        prefs.setCompleted("daily-writing:B1:invalid", true)
+
+        val restored = LearningPracticePrefs(store)
+        assertEquals(mapOf(day to 2), restored.observeDailyWriting().first())
+        restored.setCompleted(a1, false)
+        assertEquals(mapOf(day to 1), prefs.observeDailyWriting().first())
+        restored.setCompleted(a2, false)
+        assertEquals(emptyMap(), prefs.observeDailyWriting().first())
     }
 }

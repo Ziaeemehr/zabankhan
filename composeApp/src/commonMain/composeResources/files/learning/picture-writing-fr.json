@@ -1,0 +1,96 @@
+{
+  "A1": [
+    {
+      "image": "market",
+      "titleFr": "Au marché",
+      "task": {
+        "promptFr": "Décrivez le lieu et dites ce que vous voyez sur l’étal. Écrivez deux ou trois phrases.",
+        "promptFa": "مکان را توصیف کنید و بگویید روی پیشخوان چه می‌بینید. دو یا سه جمله بنویسید.",
+        "hintFa": "از «Il y a…» برای نام بردن چیزهایی که می‌بینید استفاده کنید.",
+        "sampleAnswer": "C’est un marché. Sur l’étal, il y a des fruits et des légumes. Deux personnes parlent.",
+        "checklistFr": [
+          "Je nomme le lieu.",
+          "Je décris ce qu’il y a sur l’étal."
+        ]
+      }
+    },
+    {
+      "image": "cafe",
+      "titleFr": "Au comptoir",
+      "task": {
+        "promptFr": "Écrivez deux ou trois phrases. Où sont les personnes ? Que font-elles ?",
+        "promptFa": "دو یا سه جمله بنویسید. افراد کجا هستند و چه می‌کنند؟",
+        "hintFa": "با «Dans ce café…» شروع کنید و از «parler» یا «commander» کمک بگیرید.",
+        "sampleAnswer": "Dans ce café, un homme est devant le comptoir. Il parle avec la serveuse. Il peut commander un café.",
+        "checklistFr": [
+          "Je situe la scène.",
+          "Je décris une action."
+        ]
+      }
+    }
+  ],
+  "A2": [
+    {
+      "image": "train_station",
+      "titleFr": "Un billet à la gare",
+      "task": {
+        "promptFr": "Décrivez la scène en quatre à six phrases. Situez les personnes et expliquez ce que la voyageuse semble vouloir faire.",
+        "promptFa": "صحنه را در چهار تا شش جمله توصیف کنید. بگویید افراد کجا هستند و مسافر احتمالاً چه می‌خواهد.",
+        "hintFa": "برای چیزهای قابل مشاهده از «au premier plan» و برای حدس از «peut-être» کمک بگیرید.",
+        "sampleAnswer": "La scène se passe dans une gare. Au premier plan, une femme parle à un employé derrière le guichet. Elle lui montre un document. Derrière elle, on voit un train près du quai. Elle veut peut-être vérifier son billet avant de monter.",
+        "checklistFr": [
+          "Je situe les personnes dans la scène.",
+          "Je décris ce qu’elles font.",
+          "J’indique clairement ce que je suppose."
+        ]
+      }
+    },
+    {
+      "image": "pilot_a2_bibliotheque",
+      "titleFr": "À la bibliothèque",
+      "task": {
+        "promptFr": "Décrivez qui tient le livre, ce qui se trouve à l’arrière-plan et ce qui peut se passer ensuite. Écrivez quatre à six phrases.",
+        "promptFa": "در چهار تا شش جمله بگویید کتاب دست چه کسی است، در پس‌زمینه چه می‌بینید و بعد چه اتفاقی ممکن است بیفتد.",
+        "hintFa": "از «derrière», «devant» و «ensuite» برای مرتب کردن توصیف استفاده کنید.",
+        "sampleAnswer": "Une femme tient un livre devant un homme. Derrière eux, il y a des étagères pleines de livres. Au fond, une autre personne regarde les rayons. La femme montre peut-être un livre à l’homme. Ensuite, il pourra l’emprunter s’il lui plaît.",
+        "checklistFr": [
+          "Je donne deux détails visibles.",
+          "J’utilise une expression de lieu.",
+          "Je propose une suite possible."
+        ]
+      }
+    }
+  ],
+  "B1": [
+    {
+      "image": "pilot_b1_fete",
+      "titleFr": "Préparer une fête de quartier",
+      "task": {
+        "promptFr": "Rédigez 60 à 90 mots. Décrivez la réunion, puis imaginez le projet du groupe et un problème à résoudre. Appuyez votre hypothèse sur un détail visible.",
+        "promptFa": "در ۶۰ تا ۹۰ واژه جلسه را توصیف کنید. بعد حدس بزنید گروه چه برنامه‌ای دارد و چه مشکلی باید حل شود. برای حدس خود به یک جزئیات تصویر اشاره کنید.",
+        "hintFa": "اول دیده‌ها را بگویید. بعد با «Cela laisse penser que…» به برداشتتان برسید.",
+        "sampleAnswer": "Quatre personnes discutent autour d’une table où sont posés des papiers. L’une d’elles explique quelque chose pendant que les autres l’écoutent. Les fanions et l’affiche à l’arrière-plan laissent penser qu’elles préparent une fête de quartier. Il leur reste peut-être à répartir les tâches. Si la météo change, le groupe pourrait prévoir une salle couverte et informer les voisins avant la fête.",
+        "checklistFr": [
+          "Je décris au moins deux détails visibles.",
+          "Je distingue mon hypothèse des faits visibles.",
+          "Je propose une solution liée à mon interprétation."
+        ]
+      }
+    },
+    {
+      "image": "pilot_b1_hotel",
+      "titleFr": "Arriver tard à l’hôtel",
+      "task": {
+        "promptFr": "Rédigez 60 à 90 mots. Décrivez ce que vous voyez devant l’hôtel, puis imaginez pourquoi la personne téléphone et proposez une suite plausible.",
+        "promptFa": "در ۶۰ تا ۹۰ واژه آنچه جلوی هتل می‌بینید توصیف کنید. بعد حدس بزنید فرد چرا تلفن می‌زند و برای ادامهٔ موقعیت یک اتفاق محتمل بنویسید.",
+        "hintFa": "برای ارتباط میان شواهد و حدس از «Comme…» و برای ادامه از «Elle pourrait…» استفاده کنید.",
+        "sampleAnswer": "Une voyageuse téléphone devant un hôtel. Elle a une valise et les lumières de l’entrée sont allumées. Comme il fait déjà nuit, elle appelle peut-être pour vérifier si la réception est encore ouverte. Si personne ne répond, elle pourrait consulter le message de confirmation pour retrouver les consignes d’arrivée. Elle pourrait aussi attendre près de la porte, à l’abri, le temps de recevoir une réponse.",
+        "checklistFr": [
+          "Je décris le lieu et la personne.",
+          "Je justifie une hypothèse par un détail de l’image.",
+          "Je propose une suite cohérente."
+        ]
+      }
+    }
+  ]
+}

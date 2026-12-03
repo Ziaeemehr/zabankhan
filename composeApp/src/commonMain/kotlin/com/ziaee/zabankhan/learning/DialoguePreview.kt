@@ -1,6 +1,8 @@
 package com.ziaee.zabankhan.learning
 
 import com.ziaee.zabankhan.data.TextDocument
+import com.ziaee.zabankhan.grammar.grammarIsRtlText
+import com.ziaee.zabankhan.grammar.isolateGrammarText
 import com.ziaee.zabankhan.ui.READ_MARK_FINISHED
 import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.ui.reader.BlockType
@@ -55,12 +57,12 @@ internal data class DialoguePreviewBundle(val units: List<DialoguePreviewUnit>, 
         require(lessons.map { it.unitId to it.order }.toSet().size == lessons.size)
         require(units.all { unit -> lessons.any { it.unitId == unit.id } })
         require(lessons.map { it.questions.map(DialogueQuestion::id) }.flatten().let { ids -> ids.size == ids.toSet().size })
-        val allUnitQuestions = units.flatMap { it.reviewQuestions + it.assessmentQuestions }
+        val allUnitQuestions = units.flatMap { it.reviewQuestions + it.assessmentQuestions + it.midcourseQuestions }
         val allQuestions = allUnitQuestions + lessons.flatMap { it.questions }
         require(allQuestions.map(DialogueQuestion::id).toSet().size == allQuestions.size)
         units.forEach { unit ->
             val scoped = lessons.filter { it.unitId == unit.id }
-            val questions = unit.reviewQuestions + unit.assessmentQuestions + scoped.flatMap { it.questions }
+            val questions = unit.reviewQuestions + unit.assessmentQuestions + unit.midcourseQuestions + scoped.flatMap { it.questions }
             require(scoped.map { it.targetLanguage }.toSet().size <= 1)
             require(questions.all { question ->
                 val exercise = question.exercise
@@ -106,6 +108,7 @@ internal data class LearningStudy(
     val readingText: String? = null,
     val production: LearningProductionTask,
     val listening: LearningListeningTask,
+    val speaking: LearningProductionTask? = null,
 ) {
     init {
         require(canDoFr.isNotEmpty() && canDoFr.all(String::isNotBlank))
@@ -121,9 +124,11 @@ internal data class LearningProductionTask(
     val promptFa: String,
     val sampleAnswer: String,
     val checklistFr: List<String>,
+    val hintFa: String? = null,
 ) {
     init {
         require(promptFr.isNotBlank() && promptFa.isNotBlank() && sampleAnswer.isNotBlank())
+        require(hintFa == null || hintFa.isNotBlank())
         require(checklistFr.size in 2..4 && checklistFr.all(String::isNotBlank))
     }
 }
@@ -173,7 +178,12 @@ internal suspend fun loadDialogueBundle(
 }
 
 internal suspend fun loadDialogueBundle(language: String, level: String? = null): DialoguePreviewBundle {
-    if (level != null) readInstalledLearningPack(language, level)?.let { return it }
+    val supplements = strictJson.decodeFromString<Map<String, List<VocabularyPair>>>(
+        Res.readBytes("files/learning/vocabulary-supplements.json").decodeToString()
+    )
+    if (level != null) readInstalledLearningPack(language, level)?.let {
+        return it.withVocabularySupplements(supplements)
+    }
 
     val bundled = loadDialogueBundle(
         { Res.readBytes("files/learning/$it").decodeToString() },
@@ -190,8 +200,18 @@ internal suspend fun loadDialogueBundle(language: String, level: String? = null)
     return DialoguePreviewBundle(
         bundled.units.filter { it.id in keptUnits } + replacements.values.flatMap { it.units },
         keptLessons + replacements.values.flatMap { it.lessons },
-    )
+    ).withVocabularySupplements(supplements)
 }
+
+internal fun DialoguePreviewBundle.withVocabularySupplements(
+    supplements: Map<String, List<VocabularyPair>>,
+): DialoguePreviewBundle = copy(lessons = lessons.map { lesson ->
+    val additions = supplements[lesson.id].orEmpty().filter { pair ->
+        lesson.turns.any { it.french.contains(pair.french, ignoreCase = true) }
+    }
+    if (additions.isEmpty()) lesson
+    else lesson.copy(vocabulary = (lesson.vocabulary + additions).distinctBy { it.french.lowercase() })
+})
 
 internal fun chooseDialogueBundle(installed: DialoguePreviewBundle?, bundled: DialoguePreviewBundle) = installed ?: bundled
 
@@ -207,13 +227,14 @@ internal data class DialoguePreviewUnit(
     val titleI18n: Map<String, String> = emptyMap(),
     val reviewQuestions: List<DialogueQuestion> = emptyList(),
     val assessmentQuestions: List<DialogueQuestion> = emptyList(),
+    val midcourseQuestions: List<DialogueQuestion> = emptyList(),
 ) {
     init {
         require(level in learningLevels && order > 0)
         require(id.isNotBlank() && titleFr.isNotBlank() && titleFa.isNotBlank() && file.isNotBlank())
         require(cover == null || cover.isNotBlank())
         require(validMeaningTranslations(titleI18n))
-        (reviewQuestions + assessmentQuestions).forEach { question ->
+        (reviewQuestions + assessmentQuestions + midcourseQuestions).forEach { question ->
             val exercise = requireNotNull(question.exercise) { "Unit questions must use reading exercises" }
             require(exercise.level == level)
         }
@@ -250,7 +271,7 @@ internal data class DialoguePreviewLesson(
         require(titleFr.isNotBlank() && objectiveFr.isNotBlank())
         require(turns.size in 6..10 && turns.map { it.id }.toSet().size == turns.size)
         require(turns.all { it.speaker.isNotBlank() && it.french.isNotBlank() && it.persian.isNotBlank() })
-        require(vocabulary.size in 4..6 && vocabulary.all { it.french.isNotBlank() && it.persian.isNotBlank() })
+        require(vocabulary.size >= 4 && vocabulary.all { it.french.isNotBlank() && it.persian.isNotBlank() })
         require(usageNoteFa.isNotBlank() && questions.size >= 2)
         require(validMeaningTranslations(usageNoteI18n))
         questions.forEach { question ->
@@ -295,18 +316,36 @@ internal data class DialoguePreviewLesson(
         vocabulary.forEach { appendLine(it.markdown()) }
         appendLine()
         if (grammarTips.isNotEmpty()) {
-            appendLine(LessonSection.GRAMMAR.markdownHeading())
+            appendLine(LessonSection.GRAMMAR.markdownHeading(locale))
             appendLine()
             grammarTips.forEach { tip ->
-                appendLine(isolateLtrRuns(meaningText(tip.tipFa, tip.tipI18n, locale)))
+                val explanation = meaningText(tip.tipFa, tip.tipI18n, locale)
+                // Set the paragraph direction even when a Persian tip opens with a Latin term.
+                appendLine(if (grammarIsRtlText(explanation)) "\u200F" + isolateGrammarText(explanation, rtl = true).text
+                    else explanation)
                 appendLine()
                 tip.examplesFr.forEach { appendLine("- $it") }
                 appendLine()
             }
         }
-        appendLine(LessonSection.TAKEAWAY.markdownHeading())
+        appendLine(LessonSection.TAKEAWAY.markdownHeading(locale))
         appendLine()
-        appendLine(isolateLtrRuns(meaningText(usageNoteFa, usageNoteI18n, locale)))
+        val takeaway = meaningText(usageNoteFa, usageNoteI18n, locale)
+        appendLine(if (grammarIsRtlText(takeaway)) "\u200F" + isolateGrammarText(takeaway, rtl = true).text else takeaway)
+    }
+
+    /** Add new vocabulary to a saved body without shifting its highlight offsets. */
+    fun appendMissingVocabulary(body: String): String {
+        val existing = body.lineSequence().toSet()
+        val missing = vocabulary.map { it.markdown() }.filterNot { it in existing }
+        if (missing.isEmpty()) return body
+        return buildString {
+            append(body)
+            append("\n\n")
+            appendLine(LessonSection.VOCABULARY.markdownHeading())
+            appendLine()
+            missing.forEach { appendLine(it) }
+        }
     }
 
     fun linesByBlock(locale: String = "fa"): Map<String, DialogueLine> = buildMap {

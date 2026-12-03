@@ -1,0 +1,323 @@
+{
+  "units": [
+    {
+      "id": "fr.a2.pilot",
+      "level": "A2",
+      "titleFr": "Organiser un rendez-vous",
+      "titleFa": "هماهنگی قرار و برنامه",
+      "order": 1,
+      "file": "a2.json",
+      "reviewQuestions": [
+        {
+          "id": "fr.a2.pilot.transfer.1",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.transfer.1",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "زمان و محل جدید ملاقات را پیدا کنید."
+            },
+            "stimulus": "SMS — Visite reportée à samedi, 11 h. Retrouvez-nous à l’entrée du bâtiment B.",
+            "prompt": {
+              "fr": "Quand et où faut-il venir ?",
+              "fa": "زمان و محل جدید ملاقات را پیدا کنید."
+            },
+            "options": {
+              "a": "Samedi à 11 h, à l’entrée du bâtiment B.",
+              "b": "Samedi à 11 h, au bâtiment A.",
+              "c": "Vendredi à 11 h, au bâtiment B."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "SMS — Visite reportée à samedi, 11 h. Retrouvez-nous à l’entrée du bâtiment B.",
+            "feedback": {
+              "fa": "قرار شنبه ساعت ۱۱، ورودی ساختمان B است."
+            },
+            "distractorFeedback": {
+              "b": "ساختمان B ذکر شده است.",
+              "c": "بازدید به شنبه منتقل شده است."
+            }
+          }
+        },
+        {
+          "id": "fr.a2.pilot.transfer.2",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.transfer.2",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "زمانی را انتخاب کنید که هنوز ظرفیت دارد."
+            },
+            "stimulus": "Atelier de dessin — Mercredi à 15 h : complet. Vendredi à 17 h : une place. Apportez un crayon.",
+            "prompt": {
+              "fr": "Quel créneau peut-on réserver ?",
+              "fa": "زمانی را انتخاب کنید که هنوز ظرفیت دارد."
+            },
+            "options": {
+              "a": "Vendredi à 17 h.",
+              "b": "Mercredi à 15 h.",
+              "c": "Vendredi à 15 h."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Atelier de dessin — Mercredi à 15 h : complet. Vendredi à 17 h : une place. Apportez un crayon.",
+            "feedback": {
+              "fa": "برای جمعه ساعت ۱۷ یک جا مانده است."
+            },
+            "distractorFeedback": {
+              "b": "چهارشنبه ظرفیت پر شده است.",
+              "c": "ساعت ۱۵ برای چهارشنبه است."
+            }
+          }
+        },
+        {
+          "id": "fr.a2.pilot.transfer.3",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.transfer.3",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "آخرین روز تحویل را پیدا کنید."
+            },
+            "stimulus": "Courriel — Retrait possible jusqu’à lundi inclus. Montrez ce message au comptoir.",
+            "prompt": {
+              "fr": "Quel est le dernier jour pour retirer la commande ?",
+              "fa": "آخرین روز تحویل را پیدا کنید."
+            },
+            "options": {
+              "a": "Lundi.",
+              "b": "Dimanche.",
+              "c": "Mardi."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Courriel — Retrait possible jusqu’à lundi inclus. Montrez ce message au comptoir.",
+            "feedback": {
+              "fa": "عبارت «lundi inclus» خود دوشنبه را هم شامل می‌شود."
+            },
+            "distractorFeedback": {
+              "b": "یکشنبه آخرین روز نیست، چون دوشنبه هم فرصت هست.",
+              "c": "سه‌شنبه بعد از مهلت تحویل است."
+            }
+          }
+        },
+        {
+          "id": "fr.a2.pilot.transfer.4",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.transfer.4",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "آخرین روزی را پیدا کنید که هنوز می‌توانید کتاب را بگیرید."
+            },
+            "stimulus": "Bibliothèque — Ouvrage disponible jusqu’au 12 juin inclus. Le 13 juin, la réservation expire.",
+            "prompt": {
+              "fr": "Quel jour pouvez-vous encore venir chercher le livre ?",
+              "fa": "آخرین روزی را پیدا کنید که هنوز می‌توانید کتاب را بگیرید."
+            },
+            "options": {
+              "a": "Le 11 juin au plus tard.",
+              "b": "Le 12 juin au plus tard.",
+              "c": "Le 13 juin au plus tard."
+            },
+            "acceptedOptionIds": [
+              "b"
+            ],
+            "evidence": "Bibliothèque — Ouvrage disponible jusqu’au 12 juin inclus. Le 13 juin, la réservation expire.",
+            "feedback": {
+              "fa": "خود ۱۲ ژوئن هم در مهلت حساب می‌شود."
+            },
+            "distractorFeedback": {
+              "a": "روز یازدهم امکان تحویل هست، ولی آخرین روز نیست.",
+              "c": "رزرو سیزدهم منقضی می‌شود."
+            }
+          }
+        },
+        {
+          "id": "fr.a2.pilot.transfer.5",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.transfer.5",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "مشخص کنید در مرکز تحویل چه چیزی باید نشان دهید."
+            },
+            "stimulus": "Point relais — Colis disponible à partir de mardi. Présentez le code reçu par SMS.",
+            "prompt": {
+              "fr": "Que devez-vous présenter au point relais ?",
+              "fa": "مشخص کنید در مرکز تحویل چه چیزی باید نشان دهید."
+            },
+            "options": {
+              "a": "Le code reçu par SMS.",
+              "b": "Le numéro de la rue.",
+              "c": "Le courriel de réservation."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Point relais — Colis disponible à partir de mardi. Présentez le code reçu par SMS.",
+            "feedback": {
+              "fa": "باید کد پیامک‌شده را نشان دهید."
+            },
+            "distractorFeedback": {
+              "b": "شمارهٔ خیابان مدرک تحویل نیست.",
+              "c": "در پیام کد خواسته شده، نه ایمیل."
+            }
+          }
+        },
+        {
+          "id": "fr.a2.pilot.transfer.6",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.transfer.6",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "مشخص کنید آیا هنوز می‌توانید بلیت را رایگان عوض کنید."
+            },
+            "stimulus": "Cinéma — Séance de 16 h. Échange sans frais jusqu’à 15 h. Il reste des places à 18 h. Il est 14 h 30.",
+            "prompt": {
+              "fr": "Pouvez-vous échanger le billet pour 18 h sans frais ?",
+              "fa": "مشخص کنید آیا هنوز می‌توانید بلیت را رایگان عوض کنید."
+            },
+            "options": {
+              "a": "Non, la séance de 18 h est complète.",
+              "b": "Non, il est trop tard.",
+              "c": "Oui, la séance de 18 h a des places et il est encore temps."
+            },
+            "acceptedOptionIds": [
+              "c"
+            ],
+            "evidence": "Cinéma — Séance de 16 h. Échange sans frais jusqu’à 15 h. Il reste des places à 18 h. Il est 14 h 30.",
+            "feedback": {
+              "fa": "ساعت ۱۴:۳۰ است و تا ۱۵ فرصت دارید. سانس ۱۸ هم ظرفیت دارد."
+            },
+            "distractorFeedback": {
+              "a": "سانس ساعت ۱۸ هنوز جا دارد.",
+              "b": "مهلت تا ساعت ۱۵ است."
+            }
+          }
+        },
+        {
+          "id": "fr.a2.pilot.transfer.objet",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.transfer.objet",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "محل تحویل شال را پیدا کنید."
+            },
+            "prompt": {
+              "fa": "محل تحویل شال را پیدا کنید.",
+              "fr": "Où peut-on récupérer l’écharpe ?"
+            },
+            "stimulus": "Message de l’accueil — Votre écharpe rouge a été retrouvée. Vous pouvez la récupérer demain après 14 h, au bureau des objets trouvés.",
+            "evidence": "Message de l’accueil — Votre écharpe rouge a été retrouvée. Vous pouvez la récupérer demain après 14 h, au bureau des objets trouvés.",
+            "options": {
+              "b": "À l’entrée de la piscine.",
+              "a": "Au bureau des objets trouvés.",
+              "c": "Au vestiaire."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "پیام بخش اشیای پیداشده را مشخص می‌کند."
+            },
+            "distractorFeedback": {
+              "b": "در پیام از ورودی استخر نام برده نشده است.",
+              "c": "رختکن محل تحویل تعیین‌شده نیست."
+            }
+          }
+        }
+      ],
+      "cover": "pilot_a2_visite",
+      "assessmentQuestions": [
+        {
+          "id": "fr.a2.pilot.assessment.horaire",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.assessment.horaire",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "روز و ساعت تازه را پیدا کنید."
+            },
+            "prompt": {
+              "fa": "روز و ساعت تازه را پیدا کنید.",
+              "fr": "Quel nouveau rendez-vous faut-il confirmer ?"
+            },
+            "stimulus": "SMS — L’atelier de mardi est reporté à jeudi, même salle. Début à 18 h au lieu de 17 h. Merci de confirmer avant mercredi midi.",
+            "evidence": "SMS — L’atelier de mardi est reporté à jeudi, même salle. Début à 18 h au lieu de 17 h. Merci de confirmer avant mercredi midi.",
+            "options": {
+              "b": "Mardi à 18 h.",
+              "c": "Jeudi à 17 h.",
+              "a": "Jeudi à 18 h."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "کارگاه به پنجشنبه ساعت ۱۸ منتقل شده."
+            },
+            "distractorFeedback": {
+              "b": "سه‌شنبه روز قبلی است.",
+              "c": "ساعت ۱۷ زمان قبلی است."
+            }
+          }
+        },
+        {
+          "id": "fr.a2.pilot.assessment.retrait",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.a2.pilot.assessment.retrait",
+            "revision": 1,
+            "level": "A2",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "مشخص کنید چه چیزی را باید در پذیرش نشان دهید."
+            },
+            "prompt": {
+              "fa": "مشخص کنید چه چیزی را باید در پذیرش نشان دهید.",
+              "fr": "Que faut-il présenter à l’accueil ?"
+            },
+            "stimulus": "Courriel — Le magasin est fermé samedi. Votre commande sera disponible dès lundi à l’accueil. Présentez votre numéro de commande.",
+            "evidence": "Courriel — Le magasin est fermé samedi. Votre commande sera disponible dès lundi à l’accueil. Présentez votre numéro de commande.",
+            "options": {
+              "b": "Le code de la porte.",
+              "a": "Le numéro de commande.",
+              "c": "Un billet du cinéma."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "در پذیرش شمارهٔ سفارش می‌خواهند."
+            },
+            "distractorFeedback": {
+              "b": "کد در در پیام ذکر نشده است.",
+              "c": "بلیت سینما به این پیام ربطی ندارد."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

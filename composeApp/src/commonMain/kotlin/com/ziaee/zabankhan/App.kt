@@ -267,6 +267,9 @@ private fun NavHostController.navigateToTab(route: String) {
                             back = { nav.popBackStack() },
                             openLesson = openDialogueLesson,
                             openGeneral = { nav.navigate("learn/dialogues") },
+                            openDailyWriting = if (language == com.ziaee.zabankhan.lang.Languages.FRENCH.code) {
+                                { nav.navigate("learn/daily-writing") }
+                            } else null,
                             openExams = if (LanguageDataPacks.available(language)) ({ nav.navigate("exams") }) else null,
                             openResources = { nav.navigate("learn/resources") },
                             openDownloads = { nav.navigate("learn/downloads") },
@@ -275,6 +278,9 @@ private fun NavHostController.navigateToTab(route: String) {
                             openReview = { nav.navigate("review") },
                             downloadsRevision = lessonDownloads.revision,
                         )
+                    }
+                    composable("learn/daily-writing") {
+                        com.ziaee.zabankhan.learning.DailyWritingScreen(vm, prefs.learningLang.orEmpty()) { nav.popBackStack() }
                     }
                     composable("learn/dialogues?level={level}", arguments = listOf(navArgument("level") { type = NavType.StringType; defaultValue = "" })) { navEntry ->
                         val language = prefs.learningLang.orEmpty()
@@ -295,9 +301,13 @@ private fun NavHostController.navigateToTab(route: String) {
                             openLesson = openDialogueLesson,
                             initialLevel = navEntry.arguments?.read { getString("level") },
                             openAssessment = { level -> nav.navigate("learn/assessment/$level") },
+                            openMidcourse = { level -> nav.navigate("learn/assessment/$level?midcourse=true") },
                         )
                     }
-                    composable("learn/skills/{level}/{id}") { entry ->
+                    composable(
+                        "learn/skills/{level}/{id}?writing={writing}",
+                        arguments = listOf(navArgument("writing") { type = NavType.BoolType; defaultValue = false }),
+                    ) { entry ->
                         DialogueSkillsRoute(
                             prefs.learningLang.orEmpty(),
                             requireNotNull(entry.arguments?.read { getString("level") }),
@@ -305,14 +315,19 @@ private fun NavHostController.navigateToTab(route: String) {
                             vm,
                             prefs.speechRate,
                             back = { nav.popBackStack() },
+                            writingOnly = entry.arguments?.read { getBoolean("writing") } ?: false,
                         )
                     }
-                    composable("learn/assessment/{level}") { entry ->
+                    composable(
+                        "learn/assessment/{level}?midcourse={midcourse}",
+                        arguments = listOf(navArgument("midcourse") { type = NavType.BoolType; defaultValue = false }),
+                    ) { entry ->
                         DialogueAssessmentRoute(
                             prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }),
                             LESSON_MEANING_LOCALE, vm, prefs,
                             record = { key, correct -> vm.action { container.settings.recapAnswers.record(key, correct) } },
                             back = { nav.popBackStack() },
+                            midcourse = entry.arguments?.read { getBoolean("midcourse") } ?: false,
                         )
                     }
                     composable("learn/questions/{level}/{id}") { entry ->
@@ -391,6 +406,18 @@ private fun NavHostController.navigateToTab(route: String) {
                                 loadDialogueBundle(language, level).lessons.firstOrNull { it.externalKey == key }
                             }.getOrNull()
                         }
+                        LaunchedEffect(id, lesson) {
+                            val current = lesson ?: return@LaunchedEffect
+                            vm.action {
+                                container.database.useWriterConnection { connection -> connection.immediateTransaction {
+                                    val dao = container.texts
+                                    val existing = dao.getById(id) ?: return@immediateTransaction
+                                    if (existing.externalKey != current.externalKey) return@immediateTransaction
+                                    val extendedBody = current.appendMissingVocabulary(existing.body)
+                                    if (extendedBody != existing.body) dao.update(existing.copy(body = extendedBody))
+                                } }
+                            }
+                        }
                         val savedWords by remember(prefs.learningLang) { container.vocab.observeAll(prefs.learningLang.orEmpty()) }
                             .collectAsState(emptyList())
                         ReaderScreen(
@@ -406,6 +433,10 @@ private fun NavHostController.navigateToTab(route: String) {
                                         savedLessonWords(current, savedWords.mapTo(mutableSetOf()) { it.word.lowercase() }),
                                         practice = { nav.navigate("learn/questions/${current.level}/${current.id}") },
                                         skills = if (current.study != null) ({ nav.navigate("learn/skills/${current.level}/${current.id}") }) else null,
+                                        writing = if (current.study != null) ({
+                                            nav.navigate("learn/skills/${current.level}/${current.id}?writing=true")
+                                        }) else null,
+                                        meaningLocale = prefs.meaningLang,
                                         saveWords = { saveLessonWords(current) },
                                         openGrammarNote = if (LanguageDataPacks.available(current.targetLanguage)) ({ noteId -> nav.navigate("grammar/note/$noteId") }) else null,
                                         openVideo = { id -> nav.navigate(watchRoute(videoId = id)) },

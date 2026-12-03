@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.data.*
@@ -85,6 +86,7 @@ private fun ReferenceDictionarySheet(
     EditorialBottomSheet(
         onDismissRequest = dismiss,
         sheetState = sheetState,
+        sheetMaxWidth = Dp.Unspecified,
         contentWindowInsets = { WindowInsets(0) },
     ) {
         ReferenceDictionaryPane(vm, settings, text, selection, words, highlights, dismiss, listen, listenFromHere, shadow, Modifier.fillMaxHeight().navigationBarsPadding())

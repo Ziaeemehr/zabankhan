@@ -1,0 +1,775 @@
+{
+  "lessons": [
+    {
+      "id": "fr.b1.pilot.concert",
+      "unitId": "fr.b1.pilot",
+      "targetLanguage": "fr",
+      "level": "B1",
+      "titleFr": "Avant et après le concert",
+      "objectiveFr": "Je peux comparer ce que j’espérais et mon expérience réelle.",
+      "usageNoteFa": "برای بیان چیزی که نسبت به یک لحظه در گذشته هنوز در آینده بود، از شرطی حال استفاده می‌کنیم. «J’espérais que ce serait…» یعنی «امیدوار بودم که … باشد».",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "Avant le concert, j’espérais que ce serait une expérience inoubliable. J’avais écouté son album tout l’hiver, alors j’avais réservé nos places dès leur mise en vente.",
+          "persian": "قبل از کنسرت امیدوار بودم تجربه‌ای فراموش‌نشدنی باشد. تمام زمستان به آلبومش گوش داده بودم، برای همین به‌محض شروع فروش جاهایمان را رزرو کرده بودم."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Alors, qu’est-ce que tu en as pensé ? De ma place, je voyais surtout les gens qui se penchaient pour mieux entendre.",
+          "persian": "خب، نظرت درباره‌اش چه بود؟ از جایم بیشتر کسانی را می‌دیدم که خم می‌شدند تا بهتر بشنوند."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Au début, j’ai été déçue : on entendait à peine la chanteuse. J’ai même pensé à sortir, surtout quand le public autour de nous s’est mis à parler.",
+          "persian": "اوایل ناامید شدم. صدای خواننده به‌سختی شنیده می‌شد. حتی فکر کردم بیرون بروم، به‌خصوص وقتی تماشاگرهای دوروبرمان شروع کردند به حرف زدن."
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "Le problème a duré tout le concert ? J’ai vu passer quelqu’un de l’équipe avec un casque, mais je ne savais pas pourquoi.",
+          "persian": "مشکل تمام کنسرت ادامه داشت؟ دیدم یکی از اعضای گروه با هدفون رد شد، ولی نمی‌دانستم چرا."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Non, le son s’est amélioré après la pause. La dernière chanson m’a vraiment émue. On distinguait enfin les paroles, et tout le monde s’est tu dès les premières notes.",
+          "persian": "نه، بعد از استراحت صدا بهتر شد. ترانهٔ آخر واقعاً مرا تحت تأثیر قرار داد. بالاخره کلمات ترانه را می‌شد فهمید و همه از همان نت‌های اول ساکت شدند."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Tu as donc bien fait de rester jusqu’à la fin. Si elle revient, on pourrait prendre des places plus près de la scène, juste pour comparer.",
+          "persian": "پس کار خوبی کردی که تا آخر ماندی. اگر دوباره آمد، می‌توانیم برای مقایسه جاهایی نزدیک‌تر به صحنه بگیریم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "inoubliable",
+          "persian": "فراموش‌نشدنی"
+        },
+        {
+          "french": "à peine",
+          "persian": "به‌سختی، تقریباً نه"
+        },
+        {
+          "french": "s’améliorer",
+          "persian": "بهتر شدن"
+        },
+        {
+          "french": "émouvoir",
+          "persian": "تحت تأثیر قرار دادن"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.pilot.concert.q1",
+          "exercise": {
+            "id": "fr.b1.pilot.concert.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "زمانِ انتظار را مشخص کنید."
+            },
+            "stimulus": "Avant le concert, j’espérais que ce serait une expérience inoubliable.",
+            "evidence": "Avant le concert, j’espérais que ce serait une expérience inoubliable.",
+            "prompt": {
+              "fr": "Quand Lina a-t-elle eu cet espoir ?",
+              "fa": "زمانِ انتظار را مشخص کنید."
+            },
+            "options": {
+              "a": "Avant le concert.",
+              "b": "Pendant la pause.",
+              "c": "Après la dernière chanson."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "«Avant le concert» زمان انتظار را مشخص می‌کند."
+            },
+            "distractorFeedback": {
+              "b": "استراحت بعدتر اتفاق افتاده است.",
+              "c": "ترانهٔ آخر به تجربهٔ واقعی مربوط است."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.pilot.concert.q2",
+          "exercise": {
+            "id": "fr.b1.pilot.concert.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "دلیل تغییر برداشت را مشخص کنید."
+            },
+            "stimulus": "Non, le son s’est amélioré après la pause. La dernière chanson m’a vraiment émue.",
+            "evidence": "Non, le son s’est amélioré après la pause. La dernière chanson m’a vraiment émue.",
+            "prompt": {
+              "fr": "Quel détail change l’impression de Lina ?",
+              "fa": "دلیل تغییر برداشت را مشخص کنید."
+            },
+            "options": {
+              "a": "Le son s’améliore après la pause.",
+              "b": "La chanteuse part après la pause.",
+              "c": "La dernière chanson est annulée."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "بعد از استراحت صدا بهتر شد."
+            },
+            "distractorFeedback": {
+              "b": "گفته نشده که خواننده رفت.",
+              "c": "ترانهٔ آخر اجرا شد و بر او اثر گذاشت."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux comparer ce que j’espérais et mon expérience réelle."
+        ],
+        "goals": [
+          "Je peux comparer ce que j’espérais et mon expérience réelle."
+        ],
+        "readingText": "Salut Paul, je repense à notre soirée de samedi. J’avais acheté les billets dès leur mise en vente, parce que j’écoutais cet album depuis des mois. Assise loin de la scène, je voyais bien la chanteuse, mais j’entendais à peine sa voix. Au bout de trois chansons, j’hésitais entre sortir prendre l’air et attendre la fin de la première partie.\n\nPendant la pause, une personne de l’équipe est passée dans notre rangée avec un casque. Je ne sais pas ce qu’elle a changé, mais, quand la musique a repris, j’ai enfin distingué les paroles. Tout le monde s’est tu dès les premières notes de la dernière chanson. C’est le moment que je garderai en mémoire.\n\nSi la chanteuse revient, je suis prête à réserver de nouveau. Je choisirai tout de même un siège plus près de la scène afin de voir si l’on entend mieux depuis le début. Et cette fois, je demanderai ton avis sur les places avant de payer.",
+        "listening": {
+          "turnIds": [
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
+          ],
+          "promptFr": "Pourquoi Lina hésite-t-elle moins à revenir après cette soirée ?",
+          "options": {
+            "a": "Elle entend mieux après la pause et la dernière chanson la touche.",
+            "b": "Elle obtient une meilleure place avant la pause.",
+            "c": "Elle découvre que la chanteuse fera une autre tournée."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Écrivez un court message à un ami après une sortie. En 60 à 80 mots, présentez votre attente, un problème et votre impression finale.",
+          "promptFa": "در ۶۰ تا ۸۰ واژه برای دوستی دربارهٔ یک برنامه بنویسید. انتظار اولیه، یک مشکل و برداشت نهایی‌تان را بگویید.",
+          "sampleAnswer": "Salut Inès,\nJ’espérais que la visite du musée serait tranquille, mais il y avait un groupe dans presque chaque salle. Au début, j’ai eu du mal à profiter des tableaux. Après une pause, je suis remontée au dernier étage et j’ai trouvé une petite salle presque vide. J’ai enfin pu prendre le temps de regarder les paysages. Finalement, je suis contente d’y être allée !",
+          "checklistFr": [
+            "Je situe mon attente avant la sortie.",
+            "Je décris un problème précis.",
+            "Je termine par mon impression finale."
+          ],
+          "hintFa": "ابتدا با «J’espérais que…» انتظار را بگویید. بعد با «mais» مشکل را بیاورید و با «finalement» برداشت آخر را جمع‌بندی کنید."
+        },
+        "speaking": {
+          "promptFr": "En 45 à 60 secondes, racontez une sortie qui ne s’est pas passée comme prévu. Expliquez à quel moment votre impression a changé.",
+          "promptFa": "در ۴۵ تا ۶۰ ثانیه دربارهٔ برنامه‌ای بگویید که مطابق انتظار پیش نرفت. توضیح دهید چه زمانی نظرتان عوض شد.",
+          "sampleAnswer": "Samedi, je suis allé à une projection en plein air. J’espérais qu’il ferait beau, mais il a commencé à pleuvoir juste avant le film. Au début, je pensais rentrer. Puis les organisateurs nous ont proposé de regarder le film dans une petite salle juste à côté. On était moins nombreux et on a pu discuter avec la réalisatrice après la projection. Finalement, j’ai passé une très bonne soirée.",
+          "checklistFr": [
+            "Je donne mon attente et ce qui s’est réellement passé.",
+            "J’indique le moment où mon impression change."
+          ],
+          "hintFa": "با زمان و مکان شروع کنید. یک جمله برای انتظار و یک جمله برای اتفاق واقعی بگویید. بعد لحظه‌ای را مشخص کنید که نظرتان تغییر کرد."
+        }
+      },
+      "order": 1,
+      "cover": "pilot_b1_concert",
+      "grammarTips": [
+        {
+          "tipFa": "« Ce serait » در conditionnel présent آمده تا اتفاقی را بیان کند که هنگام امید داشتن هنوز در آینده بوده است.",
+          "examplesFr": [
+            "Avant le concert, j’espérais que ce serait une expérience inoubliable."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr.b1.pilot.exposition",
+      "unitId": "fr.b1.pilot",
+      "targetLanguage": "fr",
+      "level": "B1",
+      "titleFr": "Un avis nuancé",
+      "objectiveFr": "Je peux donner un avis en expliquant une réserve et un point positif.",
+      "usageNoteFa": "«Je m’attendais à» پیش از اسم یا مصدر می‌آید، مثل «Je m’attendais à lire davantage». وقتی بعدش جمله می‌آید، می‌توان گفت «Je m’attendais à ce qu’il y ait davantage de textes».",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Paul",
+          "french": "Tu conseillerais l’exposition sur le quartier ? J’hésite à y emmener ma tante ce dimanche. Elle a grandi près de la place.",
+          "persian": "نمایشگاه دربارهٔ محله را پیشنهاد می‌کنی؟ مردد هستم یکشنبه خاله‌ام را به آنجا ببرم. او نزدیک میدان بزرگ شده است."
+        },
+        {
+          "id": "t2",
+          "speaker": "Lina",
+          "french": "Oui, surtout si tu aimes les photos anciennes de la ville. Il y a des images du marché avant les travaux. Elle reconnaîtra peut-être son ancienne rue.",
+          "persian": "بله، مخصوصاً اگر عکس‌های قدیمی شهر را دوست داری. عکس‌هایی از بازار پیش از بازسازی هست. شاید خیابان قدیمی‌اش را بشناسد."
+        },
+        {
+          "id": "t3",
+          "speaker": "Paul",
+          "french": "Tu as appris des choses sur la vie des habitants ? Elle me raconte souvent ce que faisaient les commerçants quand les magasins fermaient le soir.",
+          "persian": "دربارهٔ زندگی ساکنان چیزهایی یاد گرفتی؟ او اغلب برایم تعریف می‌کند که مغازه‌دارها شب‌ها بعد از بستن مغازه چه می‌کردند."
+        },
+        {
+          "id": "t4",
+          "speaker": "Lina",
+          "french": "Un peu. Je m’attendais à lire davantage de témoignages, mais il y en avait peu. Les dates sont bien indiquées, pourtant on sait rarement qui a prêté les photos et pourquoi.",
+          "persian": "کمی. انتظار داشتم روایت‌های بیشتری بخوانم، اما تعدادشان کم بود. تاریخ‌ها واضح نوشته شده‌اند، اما به‌ندرت معلوم است چه کسی عکس‌ها را امانت داده و چرا."
+        },
+        {
+          "id": "t5",
+          "speaker": "Paul",
+          "french": "Ça vaut quand même le déplacement ? J’aimerais qu’elle puisse retrouver des endroits familiers et me raconter ce dont elle se souvient.",
+          "persian": "با این حال ارزش رفتن دارد؟ دوست دارم جاهای آشنا را دوباره پیدا کند و خاطراتش را برایم تعریف کند."
+        },
+        {
+          "id": "t6",
+          "speaker": "Lina",
+          "french": "Oui, les photos sont bien choisies. J’y retournerais avec quelqu’un qui connaît le quartier. Ta tante pourrait t’expliquer des détails qui échappent à quelqu’un qui vient ici pour la première fois.",
+          "persian": "بله، عکس‌ها خوب انتخاب شده‌اند. با کسی که محله را می‌شناسد دوباره می‌روم. خاله‌ات می‌تواند جزئیاتی را برایت توضیح بدهد که کسی که بار اول به اینجا می‌آید متوجهشان نمی‌شود."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "conseiller",
+          "persian": "پیشنهاد کردن"
+        },
+        {
+          "french": "davantage de",
+          "persian": "بیشتر"
+        },
+        {
+          "french": "un témoignage",
+          "persian": "روایت یا گفتهٔ شاهد"
+        },
+        {
+          "french": "valoir le déplacement",
+          "persian": "ارزش رفتن داشتن"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.pilot.exposition.q1",
+          "exercise": {
+            "id": "fr.b1.pilot.exposition.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "کمبود نمایشگاه را مشخص کنید."
+            },
+            "stimulus": "Un peu. Je m’attendais à lire davantage de témoignages, mais il y en avait peu.",
+            "evidence": "Un peu. Je m’attendais à lire davantage de témoignages, mais il y en avait peu.",
+            "prompt": {
+              "fr": "Qu’est-ce qui a manqué à Lina ?",
+              "fa": "کمبود نمایشگاه را مشخص کنید."
+            },
+            "options": {
+              "a": "Des témoignages plus nombreux.",
+              "b": "Des photos plus anciennes.",
+              "c": "Un plan du quartier."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "او انتظار روایت‌های بیشتری داشت."
+            },
+            "distractorFeedback": {
+              "b": "دربارهٔ قدمت عکس‌ها ایرادی نمی‌گیرد.",
+              "c": "در این جمله از نقشه حرف نمی‌زند."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.pilot.exposition.q2",
+          "exercise": {
+            "id": "fr.b1.pilot.exposition.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "دلیل نظر مثبت را پیدا کنید."
+            },
+            "stimulus": "Oui, les photos sont bien choisies. J’y retournerais avec quelqu’un qui connaît le quartier.",
+            "evidence": "Oui, les photos sont bien choisies. J’y retournerais avec quelqu’un qui connaît le quartier.",
+            "prompt": {
+              "fr": "Pourquoi son avis reste-t-il positif ?",
+              "fa": "دلیل نظر مثبت را پیدا کنید."
+            },
+            "options": {
+              "a": "Les photos sont bien choisies.",
+              "b": "L’exposition ne montre que des témoignages.",
+              "c": "Elle a rencontré des habitants."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "او انتخاب عکس‌ها را تحسین می‌کند."
+            },
+            "distractorFeedback": {
+              "b": "در جمله از عکس‌ها تمجید می‌کند.",
+              "c": "در جمله از دیدار با اهالی حرفی نیست."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux donner un avis en expliquant une réserve et un point positif."
+        ],
+        "goals": [
+          "Je peux donner un avis en expliquant une réserve et un point positif."
+        ],
+        "readingText": "À l’entrée de l’exposition sur le quartier, une photographie montre la place du marché avant les travaux. On reconnaît la fontaine, mais la rue qui mène à l’école est presque méconnaissable. Chaque image porte une date, ce qui aide à suivre les transformations du quartier. J’ai beaucoup apprécié de voir ensemble les photos d’un même endroit prises à des époques différentes.\n\nJ’aurais toutefois aimé savoir qui avait pris certaines photos et ce que les habitants pensaient des changements. Il y a peu de témoignages. On apprend comment les rues ont changé, mais il est parfois difficile d’imaginer ce que les gens y faisaient au quotidien.\n\nJe recommande donc la visite, surtout si les photographies anciennes vous intéressent. Si vous connaissez une personne qui a vécu dans le quartier, proposez-lui de vous accompagner. Elle pourra peut-être retrouver son ancienne rue ou vous raconter une histoire qui n’apparaît sur aucun panneau. C’est ainsi que j’aimerais revoir l’exposition.",
+        "listening": {
+          "turnIds": [
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
+          ],
+          "promptFr": "Pourquoi une visite avec la tante serait-elle intéressante ?",
+          "options": {
+            "a": "La tante pourrait dater toutes les photos de l’exposition.",
+            "b": "La tante pourrait compléter les photos par ses souvenirs du quartier.",
+            "c": "L’exposition présente de nombreux entretiens avec la tante."
+          },
+          "correctOptionId": "b"
+        },
+        "production": {
+          "promptFr": "Rédigez un avis de 60 à 80 mots sur une exposition ou un lieu culturel. Donnez un point positif, une réserve et un conseil pour les visiteurs.",
+          "promptFa": "در ۶۰ تا ۸۰ واژه دربارهٔ یک نمایشگاه یا مکان فرهنگی نظر بدهید. یک نکتهٔ مثبت، یک کاستی و یک توصیه برای بازدیدکنندگان بنویسید.",
+          "sampleAnswer": "J’ai apprécié la petite exposition sur l’histoire du quartier. Les photos permettent de comparer les mêmes rues à différentes époques. En revanche, je m’attendais à lire davantage de témoignages sur la vie des habitants. Les légendes expliquent surtout quand les photos ont été prises. Je recommande quand même la visite, surtout si vous aimez la photographie. Prévoyez une heure pour bien regarder les images.",
+          "checklistFr": [
+            "Je précise ce que j’ai apprécié et ce qui m’a manqué.",
+            "J’ajoute un conseil concret pour la visite."
+          ],
+          "hintFa": "موضوع نمایشگاه را معرفی کنید. یک ویژگی خوب و یک کاستی بیاورید. در پایان توصیه‌ای مثل مدت بازدید یا ساعت مناسب بدهید."
+        },
+        "speaking": {
+          "promptFr": "Un ami vous demande s’il devrait visiter un lieu que vous connaissez. En 45 à 60 secondes, donnez un avis nuancé et dites à qui le lieu pourrait plaire.",
+          "promptFa": "دوستی دربارهٔ بازدید از جایی که می‌شناسید نظر می‌خواهد. در ۴۵ تا ۶۰ ثانیه مزیت و کاستی آن را بگویید و توضیح دهید برای چه کسی مناسب است.",
+          "sampleAnswer": "Je te conseille le musée du train si tu aimes les machines anciennes. On peut entrer dans certains wagons et voir comment les gens voyageaient autrefois. Par contre, je m’attendais à trouver plus d’explications sur le travail des conducteurs. Il y a surtout des panneaux techniques. Si tu y vas avec des enfants, je te conseille la visite guidée : les exemples sont plus faciles à suivre.",
+          "checklistFr": [
+            "Je cite un avantage et une réserve.",
+            "Je précise à quel public je recommande la visite."
+          ],
+          "hintFa": "ابتدا بگویید رفتن را پیشنهاد می‌کنید یا نه. با «par contre» یک کاستی بگویید و در آخر مشخص کنید اینجا برای چه کسی جذاب است."
+        },
+        "reviewOf": [
+          "fr.b1.pilot.concert"
+        ]
+      },
+      "order": 2,
+      "cover": "pilot_b1_exposition",
+      "grammarTips": [
+        {
+          "tipFa": "« Y » به محلِ گفته‌شده، یعنی نمایشگاه، اشاره دارد و پیش از فعل می‌آید. « Retournerais » بازگشت را در حد یک امکان یا پیشنهاد مطرح می‌کند.",
+          "examplesFr": [
+            "Oui, les photos sont bien choisies. J’y retournerais avec quelqu’un qui connaît le quartier."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr.b1.pilot.atelier",
+      "unitId": "fr.b1.pilot",
+      "targetLanguage": "fr",
+      "level": "B1",
+      "titleFr": "Raconter un imprévu",
+      "objectiveFr": "Je peux expliquer comment un imprévu a changé mon programme.",
+      "usageNoteFa": "«Finalement» نتیجهٔ واقعی را مشخص می‌کند. «Ça s’est mieux passé que prévu» یعنی کار از آنچه انتظار می‌رفت بهتر پیش رفت.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "Tu avais prévu d’aller à l’atelier photo samedi, non ? Tu m’avais montré ton appareil la veille et tu avais même préparé une liste de questions.",
+          "persian": "قرار بود شنبه به کارگاه عکاسی بروی، نه؟ شب قبل دوربینت را نشانم داده بودی و حتی فهرستی از سؤال‌ها آماده کرده بودی."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Oui, mais l’atelier a été annulé parce que l’animatrice était malade. J’ai découvert le message sur la porte. Deux autres personnes attendaient déjà devant le bâtiment.",
+          "persian": "بله، ولی کارگاه به‌خاطر بیماری مربی لغو شد. پیام را روی در دیدم. دو نفر دیگر هم جلوی ساختمان منتظر بودند."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Tu es rentré chez toi, alors ? Vous auriez pu échanger vos coordonnées et attendre qu’on vous propose une autre date.",
+          "persian": "پس برگشتی خانه؟ می‌توانستید راه تماس بگیرید و منتظر بمانید تا تاریخ دیگری پیشنهاد کنند."
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "Finalement, je suis allé à la médiathèque avec deux personnes du groupe. Il pleuvait, et je savais qu’on y trouverait une table où poser nos affaires.",
+          "persian": "در نهایت با دو نفر از گروه به کتابخانه رفتم. باران می‌بارید و می‌دانستم آنجا میزی پیدا می‌کنیم که وسایلمان را رویش بگذاریم."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Qu’est-ce que vous avez fait là-bas ? Tu as réussi à résoudre le problème de lumière dont tu m’avais parlé vendredi ?",
+          "persian": "آنجا چه کردید؟ توانستی مشکلی را که جمعه دربارهٔ نور گفته بودی حل کنی؟"
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "On a comparé nos photos et échangé des conseils. Ça s’est mieux passé que prévu. Une participante m’a montré comment régler mon appareil près d’une fenêtre. Je vais refaire l’essai chez moi.",
+          "persian": "عکس‌هایمان را مقایسه کردیم و به هم پیشنهاد دادیم. بهتر از انتظار پیش رفت. یکی از شرکت‌کننده‌ها کنار پنجره نشانم داد چطور دوربینم را تنظیم کنم. در خانه دوباره امتحان می‌کنم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "prévoir de",
+          "persian": "برنامه داشتن برای"
+        },
+        {
+          "french": "un imprévu",
+          "persian": "پیشامد غیرمنتظره"
+        },
+        {
+          "french": "échanger des conseils",
+          "persian": "به هم پیشنهاد و راهنمایی دادن"
+        },
+        {
+          "french": "mieux que prévu",
+          "persian": "بهتر از انتظار"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.pilot.atelier.q1",
+          "exercise": {
+            "id": "fr.b1.pilot.atelier.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "علت لغو را پیدا کنید."
+            },
+            "stimulus": "Oui, mais l’atelier a été annulé parce que l’animatrice était malade.",
+            "evidence": "Oui, mais l’atelier a été annulé parce que l’animatrice était malade.",
+            "prompt": {
+              "fr": "Pourquoi l’atelier a-t-il été annulé ?",
+              "fa": "علت لغو را پیدا کنید."
+            },
+            "options": {
+              "a": "L’animatrice était malade.",
+              "b": "Il faisait mauvais.",
+              "c": "Il n’y avait que deux inscrits."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "بیماری مربی علت لغو بود."
+            },
+            "distractorFeedback": {
+              "b": "در پیام آب‌وهوا علت اعلام نشده است.",
+              "c": "تعداد افراد علت لغو نیست."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.pilot.atelier.q2",
+          "exercise": {
+            "id": "fr.b1.pilot.atelier.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "برنامهٔ جایگزین را مشخص کنید."
+            },
+            "stimulus": "Finalement, je suis allé à la médiathèque avec deux personnes du groupe.",
+            "evidence": "Finalement, je suis allé à la médiathèque avec deux personnes du groupe.",
+            "prompt": {
+              "fr": "Qu’a fait Paul au lieu d’aller à l’atelier ?",
+              "fa": "برنامهٔ جایگزین را مشخص کنید."
+            },
+            "options": {
+              "a": "Il est allé à la médiathèque.",
+              "b": "Il est rentré chez lui.",
+              "c": "Il a animé l’atelier seul."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "او همراه دو نفر به کتابخانه رفت."
+            },
+            "distractorFeedback": {
+              "b": "لینا حدس می‌زند شاید به خانه رفته، ولی او به کتابخانه رفته است.",
+              "c": "کارگاه لغو شد و پل آن را برگزار نکرد."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux expliquer comment un imprévu a changé mon programme."
+        ],
+        "goals": [
+          "Je peux expliquer comment un imprévu a changé mon programme."
+        ],
+        "readingText": "Samedi, j’avais prévu de passer deux heures à un atelier photo. La veille, j’avais préparé mon appareil et noté les questions que je voulais poser, notamment sur la façon de photographier près d’une fenêtre. En arrivant, j’ai trouvé un message collé à la porte : l’animatrice était malade et la séance était annulée. Deux autres personnes attendaient devant le bâtiment.\n\nComme il pleuvait, je leur ai proposé de rejoindre la médiathèque. Nous avons trouvé une table libre et chacun a montré une photo dont il voulait discuter. Une participante m’a aidé à tester plusieurs réglages. En échange, j’ai expliqué comment j’avais choisi le cadre de ma photo du marché. Nous n’avions rien préparé, mais les conseils étaient assez précis pour que chacun puisse refaire un essai à la maison.\n\nJe m’inscrirai à la prochaine séance si une date est proposée. D’ici là, nous avons décidé de nous envoyer une nouvelle photo pour voir ce que nos essais ont changé.",
+        "listening": {
+          "turnIds": [
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
+          ],
+          "promptFr": "Qu’est-ce que Paul a trouvé à la médiathèque qu’il espérait obtenir à l’atelier ?",
+          "options": {
+            "a": "Une nouvelle date pour la séance et des coordonnées.",
+            "b": "Un appareil plus simple à utiliser quand il pleut.",
+            "c": "Un conseil pour régler son appareil quand la lumière pose problème."
+          },
+          "correctOptionId": "c"
+        },
+        "production": {
+          "promptFr": "En 60 à 80 mots, écrivez à une personne qui n’a pas pu venir. Expliquez pourquoi le programme a changé, ce que vous avez fait et proposez une nouvelle rencontre.",
+          "promptFa": "در ۶۰ تا ۸۰ واژه برای کسی که نتوانسته بیاید بنویسید. دلیل تغییر برنامه، کاری که انجام دادید و پیشنهاد دیدار بعدی را بیان کنید.",
+          "sampleAnswer": "Salut Maya,\nLa balade prévue ce matin a été annulée à cause de la pluie. Comme nous étions déjà près de la gare, nous sommes allés dans un café. Nous avons comparé nos idées d’itinéraires et choisi une promenade plus courte pour la prochaine fois. Ça s’est mieux passé que prévu ! Si tu es libre dimanche prochain, on peut essayer le nouvel itinéraire ensemble.",
+          "checklistFr": [
+            "J’explique la raison du changement et le programme de remplacement.",
+            "Je propose une nouvelle rencontre avec un moment précis."
+          ],
+          "hintFa": "اول برنامهٔ قبلی و علت تغییر را توضیح دهید. بعد بگویید در عمل چه کردید و با یک پیشنهاد مشخص پیام را تمام کنید."
+        },
+        "speaking": {
+          "promptFr": "En 45 à 60 secondes, racontez comment votre groupe a réagi à un imprévu. Terminez par une chose que vous referiez ou que vous changeriez.",
+          "promptFa": "در ۴۵ تا ۶۰ ثانیه بگویید گروهتان در یک موقعیت پیش‌بینی‌نشده چه واکنشی نشان داد. در پایان بگویید دفعهٔ بعد چه کاری را تکرار می‌کنید یا تغییر می‌دهید.",
+          "sampleAnswer": "On devait pique-niquer au parc, mais en arrivant, on a appris qu’il était fermé. Une amie connaissait un autre parc à vingt minutes à pied. Au lieu d’annuler le pique-nique, on y est allés ensemble. On a même trouvé une table à l’ombre. La prochaine fois, je vérifierai quand même les horaires avant de donner rendez-vous au groupe.",
+          "checklistFr": [
+            "Je présente le projet initial, l’imprévu et la solution du groupe.",
+            "Je dis ce que je changerais la prochaine fois."
+          ],
+          "hintFa": "ترتیب روایت را حفظ کنید: برنامه، اتفاق غیرمنتظره، واکنش گروه. در آخر یک تصمیم برای دفعهٔ بعد بگویید."
+        },
+        "reviewOf": [
+          "fr.b1.pilot.concert"
+        ]
+      },
+      "order": 3,
+      "cover": "pilot_b1_atelier",
+      "grammarTips": [
+        {
+          "tipFa": "« Avais prévu » از imparfait فعل کمکی « avoir » و اسم مفعول ساخته شده است. این plus-que-parfait برنامه‌ای را نشان می‌دهد که پیش از اتفاق‌های روایت شکل گرفته بود.",
+          "examplesFr": [
+            "Tu avais prévu d’aller à l’atelier photo samedi, non ?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr.b1.pilot.arret",
+      "unitId": "fr.b1.pilot",
+      "targetLanguage": "fr",
+      "level": "B1",
+      "titleFr": "Faut-il déplacer l’arrêt ?",
+      "objectiveFr": "Je peux présenter deux points de vue et proposer un compromis.",
+      "usageNoteFa": "ابتدا یک دلیل برای تغییر بیاورید، سپس نگرانی طرف دیگر را با «En revanche» مطرح کنید و در آخر یک راه‌حل پیشنهاد دهید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "À la réunion du quartier, on a proposé de déplacer l’arrêt devant la médiathèque. Plusieurs élèves doivent actuellement traverser deux rues pour rejoindre le bâtiment quand ils descendent du bus.",
+          "persian": "در جلسهٔ محله پیشنهاد شد ایستگاه به جلوی کتابخانه منتقل شود. الان چندین دانش‌آموز وقتی از اتوبوس پیاده می‌شوند باید از دو خیابان رد شوند تا به ساختمان برسند."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "C’est plus pratique pour les élèves, mais plus loin pour les habitants de la rue des Lilas. Ma voisine marche avec une canne. Ce qui nous paraît court peut lui prendre dix minutes.",
+          "persian": "برای دانش‌آموزان راحت‌تر است، اما برای ساکنان خیابان لیلا دورتر است. همسایه‌ام با عصا راه می‌رود. مسیری که به نظر ما کوتاه است ممکن است ده دقیقه از او وقت بگیرد."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "On pourrait faire un essai d’un mois avant de prendre une décision. Pendant cet essai, la mairie pourrait installer un panneau provisoire avec une carte et les horaires.",
+          "persian": "می‌توانیم پیش از تصمیم‌گیری یک ماه آزمایشی اجرا کنیم. در دورهٔ آزمایشی، شهرداری می‌تواند تابلویی موقت با نقشه و ساعت‌ها نصب کند."
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "D’accord, à condition d’interroger les personnes qui utilisent l’arrêt actuel. Il faudrait aussi aller les voir à l’arrêt. Tout le monde ne répondra pas sur Internet.",
+          "persian": "موافقم، به شرطی که از کسانی که از ایستگاه فعلی استفاده می‌کنند نظر بخواهیم. باید در ایستگاه هم سراغشان برویم. همه در اینترنت پاسخ نمی‌دهند."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "On peut leur demander combien de temps dure leur trajet à pied. Notons également s’ils doivent traverser une rue très fréquentée ou s’ils trouvent un banc sur le chemin.",
+          "persian": "می‌توانیم بپرسیم مسیر پیادهٔ آن‌ها چقدر طول می‌کشد. یادداشت کنیم آیا باید از خیابان شلوغی عبور کنند یا در مسیر نیمکتی پیدا می‌کنند."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Et comparer les réponses avant et après le déplacement. Si les réponses sont très différentes selon les groupes, il faudra en parler à la prochaine réunion.",
+          "persian": "و جواب‌ها را قبل و بعد از جابه‌جایی مقایسه کنیم. اگر پاسخ‌های گروه‌ها خیلی متفاوت بود، باید در جلسهٔ بعد درباره‌اش حرف بزنیم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "déplacer un arrêt",
+          "persian": "جابه‌جا کردن ایستگاه"
+        },
+        {
+          "french": "faire un essai",
+          "persian": "آزمایشی اجرا کردن"
+        },
+        {
+          "french": "à condition de",
+          "persian": "به شرط انجام کاری"
+        },
+        {
+          "french": "un trajet à pied",
+          "persian": "مسیر پیاده"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.pilot.arret.q1",
+          "exercise": {
+            "id": "fr.b1.pilot.arret.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "گروهی را مشخص کنید که از تغییر سود می‌برد."
+            },
+            "stimulus": "C’est plus pratique pour les élèves, mais plus loin pour les habitants de la rue des Lilas.",
+            "evidence": "C’est plus pratique pour les élèves, mais plus loin pour les habitants de la rue des Lilas.",
+            "prompt": {
+              "fr": "Quel groupe serait avantagé ?",
+              "fa": "گروهی را مشخص کنید که از تغییر سود می‌برد."
+            },
+            "options": {
+              "a": "Les élèves.",
+              "b": "Les habitants de la rue des Lilas.",
+              "c": "Les conducteurs."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "تغییر برای دانش‌آموزان راحت‌تر است."
+            },
+            "distractorFeedback": {
+              "b": "مسیر ساکنان آن خیابان طولانی‌تر می‌شود.",
+              "c": "اثر تغییر بر رانندگان مطرح نشده است."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.pilot.arret.q2",
+          "exercise": {
+            "id": "fr.b1.pilot.arret.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "شرط پل برای موافقت را مشخص کنید."
+            },
+            "stimulus": "D’accord, à condition d’interroger les personnes qui utilisent l’arrêt actuel.",
+            "evidence": "D’accord, à condition d’interroger les personnes qui utilisent l’arrêt actuel.",
+            "prompt": {
+              "fr": "Quelle condition Paul pose-t-il ?",
+              "fa": "شرط پل برای موافقت را مشخص کنید."
+            },
+            "options": {
+              "a": "Interroger les usagers de l’arrêt actuel.",
+              "b": "Fermer la médiathèque pendant un mois.",
+              "c": "Décider immédiatement."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "باید از استفاده‌کنندگان فعلی نظر بگیرند."
+            },
+            "distractorFeedback": {
+              "b": "پل دربارهٔ تعطیلی کتابخانه صحبت نمی‌کند.",
+              "c": "شرطش گرفتن نظر کاربران فعلی است."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux présenter deux points de vue et proposer un compromis."
+        ],
+        "goals": [
+          "Je peux présenter deux points de vue et proposer un compromis."
+        ],
+        "readingText": "Compte rendu de la réunion du quartier. La mairie propose de déplacer l’arrêt de bus devant la médiathèque. Les élèves auraient moins de rues à traverser après être descendus du bus. Plusieurs habitants de la rue des Lilas ont cependant expliqué que leur trajet serait plus long, en particulier pour ceux qui se déplacent lentement ou qui ont besoin de faire une pause en chemin.\n\nLe groupe suggère donc un essai d’un mois. Un panneau provisoire, installé à l’emplacement actuel, donnerait les horaires et le chemin vers le nouvel arrêt. Avant le déplacement, des bénévoles iraient à la rencontre des voyageurs pour leur demander combien de temps ils mettent à pied et quels passages leur posent problème. Les mêmes questions seraient posées à la fin de l’essai.\n\nLes réponses recueillies sur place et en ligne seront présentées lors de la prochaine réunion. La décision tiendra compte du temps de marche, des traversées difficiles et des besoins des différents voyageurs.",
+        "listening": {
+          "turnIds": [
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
+          ],
+          "promptFr": "Comment les habitants proposent-ils de vérifier les effets du déplacement ?",
+          "options": {
+            "a": "En comparant les trajets des voyageurs avant et après un mois d’essai.",
+            "b": "En relevant les horaires du bus après la fermeture de la médiathèque.",
+            "c": "En demandant aux élèves de proposer un nouvel itinéraire définitif."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "En 60 à 80 mots, écrivez à la mairie au sujet du déplacement de l’arrêt. Présentez un avantage, une difficulté et une proposition.",
+          "promptFa": "در ۶۰ تا ۸۰ واژه دربارهٔ جابه‌جایی ایستگاه به شهرداری بنویسید. یک مزیت، یک مشکل و یک پیشنهاد مطرح کنید.",
+          "sampleAnswer": "Bonjour,\nLe nouvel arrêt serait plus pratique pour les élèves qui vont à la médiathèque. En revanche, les habitants de la rue des Lilas devraient marcher davantage. Je propose donc un essai d’un mois. Pendant cette période, on pourrait demander aux voyageurs de noter leur temps de marche. Les réponses aideraient à décider s’il faut déplacer l’arrêt définitivement.\nCordialement,\nLina",
+          "checklistFr": [
+            "Je présente un avantage et une difficulté.",
+            "Je propose une étape avant la décision définitive."
+          ],
+          "hintFa": "اول مزیت پیشنهاد را توضیح دهید. با «En revanche» مشکل را مطرح کنید و با «Je propose…» یک راه عملی برای تصمیم‌گیری بدهید."
+        },
+        "speaking": {
+          "promptFr": "En 45 à 60 secondes, donnez votre avis à la réunion. Expliquez l’intérêt du projet, puis proposez une façon de vérifier son effet.",
+          "promptFa": "در ۴۵ تا ۶۰ ثانیه نظر خود را در جلسه بگویید. فایدهٔ طرح و روشی برای بررسی اثر آن را مطرح کنید.",
+          "sampleAnswer": "Je comprends l’intérêt du nouvel arrêt. Les élèves pourraient aller plus facilement à la médiathèque après les cours. Mais pour les habitants de la rue des Lilas, le trajet à pied serait plus long. Je proposerais de tester le changement pendant un mois. Il faudrait demander aux voyageurs combien de temps ils mettent avant et après. Comme ça, on pourrait décider avec des informations plus précises.",
+          "checklistFr": [
+            "Je donne un avantage et une difficulté.",
+            "Je propose une façon concrète de mesurer l’effet."
+          ],
+          "hintFa": "یکی از مزایا و یکی از نگرانی‌ها را بگویید. در پایان توضیح دهید چه اطلاعاتی را چطور جمع می‌کنید تا نتیجه روشن شود."
+        }
+      },
+      "order": 4,
+      "cover": "pilot_b1_arret",
+      "grammarTips": [
+        {
+          "tipFa": "« À condition de + مصدر » شرط موافقت را بیان می‌کند. در این جمله « interroger » کاری است که برای موافقت باید انجام شود.",
+          "examplesFr": [
+            "D’accord, à condition d’interroger les personnes qui utilisent l’arrêt actuel."
+          ]
+        }
+      ]
+    }
+  ]
+}

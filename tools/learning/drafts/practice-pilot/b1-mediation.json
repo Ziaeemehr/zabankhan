@@ -1,0 +1,392 @@
+{
+  "lessons": [
+    {
+      "id": "fr.b1.mediation.velo",
+      "unitId": "fr.b1.mediation",
+      "targetLanguage": "fr",
+      "level": "B1",
+      "titleFr": "Expliquer un atelier vélo",
+      "objectiveFr": "Je peux transmettre des consignes utiles à quelqu’un qui n’a pas lu l’annonce.",
+      "usageNoteFa": "برای انتقال دستورالعمل به دیگری، از «il faut» برای الزام و «si» برای شرط استفاده کنید. فقط جزئیات مؤثر بر اقدام را منتقل کنید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Paul",
+          "french": "L’atelier est ouvert aux débutants, mais il faut réserver un créneau avant de venir. Les créneaux durent une heure. Choisis-en un où tu peux rester jusqu’au bout, même si la réparation paraît simple.",
+          "persian": "کارگاه برای مبتدی‌ها باز است، اما لازم است قبل از مراجعه یک نوبت رزرو کنید. نوبت‌ها یک ساعت‌اند. زمانی را بگیر که بتوانی تا آخر بمانی، حتی اگر تعمیر ساده به نظر برسد."
+        },
+        {
+          "id": "t2",
+          "speaker": "Lina",
+          "french": "Est-ce qu’on doit apporter des outils ? Ma voisine a entendu un bruit près de la roue. Elle ne sait pas du tout quel outil utiliser.",
+          "persian": "باید ابزار بیاوریم؟ همسایه‌ام کنار چرخ صدایی شنیده است. اصلاً نمی‌داند از چه ابزاری استفاده کند."
+        },
+        {
+          "id": "t3",
+          "speaker": "Paul",
+          "french": "Non, les outils sont sur place. Il faut apporter son vélo et une pièce de rechange si on sait déjà ce qui manque. Dans son cas, il vaut mieux attendre le diagnostic avant d’acheter quoi que ce soit.",
+          "persian": "نه، ابزار در محل هست. باید دوچرخه و در صورت اطلاع از قطعهٔ موردنیاز، قطعهٔ یدکی بیاورید. در مورد او بهتر است پیش از خریدن هر چیزی منتظر تشخیص مشکل بماند."
+        },
+        {
+          "id": "t4",
+          "speaker": "Lina",
+          "french": "Quelqu’un peut aider si on ne connaît pas la panne ? Elle pourrait décrire le bruit au moment de réserver. Comme ça, l’équipe saura pourquoi elle vient.",
+          "persian": "اگر ندانیم عیب از چیست، کسی کمک می‌کند؟ موقع رزرو می‌تواند صدا را توصیف کند. این‌طوری گروه می‌داند برای چه می‌آید."
+        },
+        {
+          "id": "t5",
+          "speaker": "Paul",
+          "french": "Oui, un bénévole commence par regarder le vélo avec toi. Le but, c’est qu’elle puisse essayer elle-même pendant que quelqu’un lui montre les gestes, si nécessaire.",
+          "persian": "بله، یک داوطلب اول با خودت دوچرخه را بررسی می‌کند. هدف این است که خودش امتحان کند و اگر لازم شد کسی روش کار را نشانش بدهد."
+        },
+        {
+          "id": "t6",
+          "speaker": "Lina",
+          "french": "Je vais transmettre les informations à ma voisine avant qu’elle réserve. Je lui dirai qu’elle peut venir sans pièce, puisqu’elle n’a pas encore identifié la cause du bruit.",
+          "persian": "پیش از رزرو به همسایه‌ام اطلاعات را منتقل می‌کنم. به او می‌گویم که می‌تواند بدون قطعه بیاید، چون هنوز علت صدا را پیدا نکرده است."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "sur place",
+          "persian": "در محل"
+        },
+        {
+          "french": "une pièce de rechange",
+          "persian": "قطعهٔ یدکی"
+        },
+        {
+          "french": "une panne",
+          "persian": "خرابی"
+        },
+        {
+          "french": "un bénévole",
+          "persian": "داوطلب"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.mediation.velo.q1",
+          "exercise": {
+            "id": "fr.b1.mediation.velo.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Non, les outils sont sur place. Il faut apporter son vélo et une pièce de rechange si on sait déjà ce qui manque.",
+            "evidence": "Non, les outils sont sur place. Il faut apporter son vélo et une pièce de rechange si on sait déjà ce qui manque.",
+            "prompt": {
+              "fr": "Quels outils faut-il apporter ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Aucun outil.",
+              "b": "Tous ses outils.",
+              "c": "Seulement un tournevis."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "ابزار در محل فراهم است."
+            },
+            "distractorFeedback": {
+              "b": "نیازی نیست همهٔ ابزار را بیاورید.",
+              "c": "پیچ‌گوشتی از ابزارهای لازم برای آوردن نیست."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.mediation.velo.q2",
+          "exercise": {
+            "id": "fr.b1.mediation.velo.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Oui, un bénévole commence par regarder le vélo avec toi.",
+            "evidence": "Oui, un bénévole commence par regarder le vélo avec toi.",
+            "prompt": {
+              "fr": "Qui regarde le vélo avec le participant ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Un bénévole.",
+              "b": "Le vendeur du vélo.",
+              "c": "La voisine."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "داوطلب ابتدا دوچرخه را بررسی می‌کند."
+            },
+            "distractorFeedback": {
+              "b": "فروشنده نقشی در متن ندارد.",
+              "c": "همسایه فقط اطلاعات را دریافت می‌کند."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux transmettre des consignes utiles à quelqu’un qui n’a pas lu l’annonce."
+        ],
+        "goals": [
+          "Je peux transmettre des consignes utiles à quelqu’un qui n’a pas lu l’annonce."
+        ],
+        "readingText": "Salut, j’ai regardé les conditions de l’atelier vélo pour toi. Les débutants sont les bienvenus, à condition de réserver un créneau d’une heure avant de venir. Inscris-toi à un moment où tu pourras rester jusqu’à la fin. Tu peux expliquer dans le formulaire que tu entends un bruit près de la roue. Cela indiquera au bénévole ce que tu veux regarder en premier.\n\nApporte ton vélo. L’équipe prête les outils, donc tu n’as pas besoin d’en acheter. La fiche demande d’apporter une pièce de rechange si tu sais déjà laquelle il faut changer. Comme tu ne connais pas la cause du bruit, attends que quelqu’un examine le vélo avec toi avant d’acheter une pièce.\n\nSur place, le bénévole pourra te montrer les gestes et te laisser essayer. Si la réparation prend plus de temps que prévu, demande-lui quelles étapes tu peux faire ce jour-là. Tu pourras ensuite décider s’il faut revenir avec une pièce ou prendre un autre rendez-vous.",
+        "listening": {
+          "turnIds": [
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
+          ],
+          "promptFr": "Que faut-il dire à la voisine avant qu’elle réserve ?",
+          "options": {
+            "a": "Qu’elle doit trouver l’origine du bruit et acheter des outils avant de venir.",
+            "b": "Qu’elle peut venir avec son vélo sans acheter de pièce tant que la panne est inconnue.",
+            "c": "Qu’elle peut venir sans rendez-vous pour emprunter une roue de rechange."
+          },
+          "correctOptionId": "b"
+        },
+        "production": {
+          "promptFr": "Votre voisine n’a pas lu l’annonce. Résumez les étapes pour participer en distinguant ce qui est fourni et ce qu’elle apporte.",
+          "promptFa": "همسایه‌تان آگهی را نخوانده. مراحل شرکت را خلاصه کنید و بگویید چه چیزی در محل هست و چه چیزی را باید بیاورد.",
+          "sampleAnswer": "Bonjour, l’atelier vélo accepte les débutants. Il faut réserver un créneau avant de venir. Apporte ton vélo : les outils sont déjà sur place. Si tu sais quelle pièce doit être remplacée, apporte-la aussi. Si tu ne connais pas la panne, un bénévole regardera le vélo avec toi au début de la séance.",
+          "hintFa": "به ترتیب رزرو، وسایل لازم و کمک داوطلب را توضیح دهید. بین «sur place» و «à apporter» فرق بگذارید.",
+          "checklistFr": [
+            "Je transmets les étapes essentielles.",
+            "Je distingue les outils et les pièces."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Un ami ne sait pas s’il peut venir sans connaître la panne. Rassurez-le et expliquez deux choses à faire avant l’atelier.",
+          "promptFa": "دوستی نمی‌داند بدون شناخت خرابی می‌تواند شرکت کند یا نه. خیال او را راحت کنید و دو کار قبل از مراجعه را بگویید.",
+          "sampleAnswer": "Oui, tu peux y aller même si tu ne sais pas d’où vient la panne. Un bénévole examinera le vélo avec toi. Avant de partir, réserve un créneau, puis prépare ton vélo. Les outils sont fournis. Si tu connais la pièce à remplacer, prends-la, sinon tu peux en parler sur place.",
+          "hintFa": "اول به نگرانی پاسخ دهید، بعد دو اقدام عملی را به ترتیب بگویید.",
+          "checklistFr": [
+            "Je réponds clairement à la question.",
+            "Je donne deux indications pratiques."
+          ]
+        },
+        "reviewOf": [
+          "fr.b1.travail.accueil"
+        ]
+      },
+      "order": 1,
+      "cover": "pilot_b1_velo",
+      "grammarTips": [
+        {
+          "tipFa": "پس از « avant que » فعل جملهٔ وابسته در subjonctif می‌آید. اینجا فاعل اصلی « je » است و فاعل بخش دوم « elle ».",
+          "examplesFr": [
+            "Je vais transmettre les informations à ma voisine avant qu’elle réserve."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr.b1.mediation.couture",
+      "unitId": "fr.b1.mediation",
+      "level": "B1",
+      "targetLanguage": "fr",
+      "titleFr": "Expliquer une fiche d’inscription",
+      "objectiveFr": "Je peux reformuler des conditions de participation selon la situation d’une autre personne.",
+      "order": 2,
+      "cover": "pilot_b1_couture",
+      "generation": "llm",
+      "status": "draft",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "Je voudrais reprendre mon pantalon à l’atelier couture, mais je débute. Il me va bien à la taille, mais les jambes sont trop longues. Je voudrais apprendre à les raccourcir.",
+          "persian": "می‌خواهم شلوارم را در کارگاه خیاطی اندازه کنم، ولی مبتدی‌ام. دورش اندازه است، ولی پاچه‌ها بلندند. می‌خواهم یاد بگیرم کوتاهشان کنم."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Les débutants sont acceptés. Il suffit de s’inscrire avant mercredi. Dans le formulaire, indiquez ce que vous voulez faire. Cela nous aide à préparer le matériel avant votre arrivée.",
+          "persian": "مبتدی‌ها پذیرفته می‌شوند. کافی است تا قبل از چهارشنبه ثبت‌نام کنید. در فرم بگویید چه کاری می‌خواهید انجام دهید. این کمک می‌کند پیش از رسیدنتان وسایل را آماده کنیم."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Est-ce que je dois apporter une machine ? Je n’ai jamais utilisé de machine à coudre. D’habitude, je fais les petites réparations à la main.",
+          "persian": "باید چرخ خیاطی بیاورم؟ تا حالا با چرخ خیاطی کار نکرده‌ام. معمولاً تعمیرهای کوچک را با دست انجام می‌دهم."
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "Non, elle est fournie. Apportez le vêtement et, si possible, du fil de la bonne couleur. Une personne vous montrera comment régler la machine. Vous pourrez essayer d’abord sur un morceau de tissu.",
+          "persian": "نه، چرخ در محل هست. لباس و در صورت امکان نخ هم‌رنگ بیاورید. کسی به شما نشان می‌دهد چرخ را چطور تنظیم کنید. می‌توانید اول روی یک تکه پارچه امتحان کنید."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Et si je ne trouve pas la bonne couleur ? Je préfère essayer avec quelqu’un avant de commencer sur le pantalon. C’est celui que je porte au travail.",
+          "persian": "اگر رنگ مناسب پیدا نکنم چه؟ ترجیح می‌دهم قبل از شروع روی شلوار، با کسی تمرین کنم. همان شلواری است که سر کار می‌پوشم."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Vous pourrez demander conseil au début. Le plus important, c’est d’apporter le vêtement. Si vous voulez vérifier la longueur sur place, apportez aussi les chaussures que vous portez avec ce pantalon.",
+          "persian": "در ابتدای کار می‌توانید راهنمایی بگیرید. مهم‌ترین چیز آوردن لباس است. اگر می‌خواهید اندازهٔ پاچه را همان‌جا بررسی کنید، کفشی را هم که با این شلوار می‌پوشید بیاورید."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "un vêtement",
+          "persian": "لباس"
+        },
+        {
+          "french": "du fil",
+          "persian": "نخ"
+        },
+        {
+          "french": "débuter",
+          "persian": "مبتدی بودن"
+        },
+        {
+          "french": "demander conseil",
+          "persian": "راهنمایی خواستن"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.mediation.couture.q1",
+          "exercise": {
+            "id": "fr.b1.mediation.couture.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+            },
+            "stimulus": "Les débutants sont acceptés. Il suffit de s’inscrire avant mercredi.",
+            "prompt": {
+              "fr": "Quelle démarche est obligatoire ?",
+              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "b": "Acheter une machine.",
+              "a": "S’inscrire avant mercredi.",
+              "c": "Trouver le fil avant mercredi."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Les débutants sont acceptés. Il suffit de s’inscrire avant mercredi.",
+            "feedback": {
+              "fa": "پاسخ درست « S’inscrire avant mercredi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            },
+            "distractorFeedback": {
+              "b": "پاسخ درست « S’inscrire avant mercredi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+              "c": "پاسخ درست « S’inscrire avant mercredi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.mediation.couture.q2",
+          "exercise": {
+            "id": "fr.b1.mediation.couture.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+            },
+            "stimulus": "Vous pourrez demander conseil au début. Le plus important, c’est d’apporter le vêtement.",
+            "prompt": {
+              "fr": "Que faut-il apporter en priorité ?",
+              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+            },
+            "options": {
+              "b": "La machine.",
+              "c": "Un deuxième pantalon.",
+              "a": "Le vêtement."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Vous pourrez demander conseil au début. Le plus important, c’est d’apporter le vêtement.",
+            "feedback": {
+              "fa": "پاسخ درست « Le vêtement. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            },
+            "distractorFeedback": {
+              "b": "پاسخ درست « Le vêtement. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+              "c": "پاسخ درست « Le vêtement. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+            }
+          }
+        }
+      ],
+      "usageNoteFa": "برای خلاصه‌کردن شرایط، روشن کنید چه چیزی الزامی است، چه چیزی در محل فراهم است و چه چیزی صرفاً مفید است.",
+      "grammarTips": [
+        {
+          "tipFa": "« Il suffit de + مصدر » کاری را بیان می‌کند که برای یک هدف کافی است. در این جمله ثبت‌نام شرط ورود است.",
+          "examplesFr": [
+            "Les débutants sont acceptés. Il suffit de s’inscrire avant mercredi."
+          ]
+        }
+      ],
+      "study": {
+        "canDoFr": [
+          "Je peux reformuler des conditions de participation selon la situation d’une autre personne."
+        ],
+        "goals": [
+          "Je peux reformuler des conditions de participation selon la situation d’une autre personne."
+        ],
+        "reviewOf": [
+          "fr.b1.mediation.velo"
+        ],
+        "readingText": "Pour participer à l’atelier couture, inscrivez-vous avant mercredi, même si vous débutez. Dans le formulaire, indiquez ce que vous voulez apprendre : raccourcir un pantalon, changer une fermeture ou faire une autre petite réparation. L’équipe prépare le matériel en fonction de vos réponses. Apportez le vêtement concerné. Si vous souhaitez en vérifier la longueur, pensez aussi aux chaussures avec lesquelles vous le portez.\n\nDes machines sont disponibles sur place. Au début, une personne peut vous montrer comment en régler une et vous laisser faire quelques essais sur un morceau de tissu. Si vous avez du fil de la bonne couleur, apportez-le. Si vous êtes encore en train de choisir, demandez conseil au début de la séance plutôt que d’acheter une bobine au hasard.\n\nLe but est que vous puissiez terminer une étape simple et comprendre comment la refaire. Si la réparation est trop longue pour une séance, l’équipe vous expliquera par quelle partie commencer.",
+        "listening": {
+          "turnIds": [
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
+          ],
+          "promptFr": "Que peut préparer la personne qui débute et ne connaît pas la bonne couleur du fil ?",
+          "options": {
+            "a": "Une machine à emporter et une bobine choisie avant mercredi.",
+            "b": "Un morceau de tissu à montrer en laissant le pantalon à la maison.",
+            "c": "Son inscription et son pantalon, puis demander conseil pour le fil sur place."
+          },
+          "correctOptionId": "c"
+        },
+        "production": {
+          "promptFr": "Un ami débutant veut participer à un atelier cuisine. Inscription avant vendredi. Ustensiles fournis. Apporter un tablier. Résumez les trois informations utiles.",
+          "promptFa": "دوست مبتدی‌تان می‌خواهد در کارگاه آشپزی شرکت کند. ثبت‌نام تا پیش از جمعه است، ابزار در محل هست و باید پیش‌بند بیاورد. سه نکتهٔ کاربردی را خلاصه کنید.",
+          "hintFa": "اطلاعات را با توجه به نیاز مخاطب مرتب کنید: مهلت، وسایل حاضر، وسیله‌ای که باید بیاورد.",
+          "sampleAnswer": "Tu peux participer même si tu débutes. Inscris-toi avant vendredi. Les ustensiles sont fournis, donc tu n’as pas besoin d’en apporter. Pense seulement à prendre un tablier.",
+          "checklistFr": [
+            "Je transmets le délai.",
+            "Je distingue ce qui est fourni de ce qu’il faut apporter."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Votre ami n’a pas de tablier. Reformulez la consigne et dites comment demander si un prêt est possible.",
+          "promptFa": "دوستتان پیش‌بند ندارد. راهنما را با زبان ساده بازگو کنید و بگویید چطور دربارهٔ امکان امانت‌گرفتن بپرسد.",
+          "hintFa": "الزام را مشخص کنید ولی دربارهٔ امکان امانت فرض نکنید. یک سؤال آماده پیشنهاد دهید.",
+          "sampleAnswer": "Les outils de cuisine sont sur place, mais il faut venir avec un tablier. Tu peux demander : « Est-ce que vous prêtez un tablier si je n’en ai pas ? »",
+          "checklistFr": [
+            "Je distingue l’obligation du prêt éventuel.",
+            "Je propose une question qu’il peut utiliser."
+          ]
+        }
+      }
+    }
+  ]
+}

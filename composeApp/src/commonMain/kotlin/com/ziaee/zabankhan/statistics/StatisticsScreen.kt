@@ -35,6 +35,8 @@ import com.ziaee.zabankhan.srs.VocabStatus
 import com.ziaee.zabankhan.srs.status
 import com.ziaee.zabankhan.ui.*
 import kotlinx.coroutines.delay
+import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.ui.reader.formatReaderNumber
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import kotlinx.datetime.DateTimeUnit
@@ -47,6 +49,12 @@ import kotlinx.datetime.atStartOfDayIn
 @Composable fun StatisticsScreen(vm: AppViewModel, settings: AppSettings, back: () -> Unit, openStudyLog: () -> Unit = {}) {
     val lang = requireNotNull(settings.learningLang)
     val rows by remember(lang) { vm.container.database.activity().observe(lang) }.collectAsState(emptyList())
+    val writing = if (lang == Languages.FRENCH.code) {
+        val completed by remember(vm.container) {
+            vm.container.settings.learningPractice.observeDailyWriting()
+        }.collectAsState(emptyMap())
+        completed
+    } else emptyMap()
     val words by remember(lang) { vm.container.vocab.observeAll(lang) }.collectAsState(emptyList())
     val attempts by remember(lang) { vm.container.database.shadowAttempts().observe(lang) }.collectAsState(emptyList())
     val studyVm = rememberStudyLogViewModel(lang)
@@ -61,11 +69,11 @@ import kotlinx.datetime.atStartOfDayIn
             Spacer(Modifier.width(8.dp))
             Text(stringResource(Res.string.study_log_title) + " · " + stringResource(Res.string.study_log_add_time))
         }
-        val streak = activityStreak(rows, today, reviews, attempts, manualSessions = studyState.allSessions, lang = lang)
+        val streak = activityStreak(rows, today, reviews, attempts, manualSessions = studyState.allSessions, lang = lang, writingDays = writing.keys)
         val knownWords = wordStatusCounts(words).known
         val weekMinutes = studyPeriodMinutes(rows, studyState.allSessions, today, 7)
         val priorWeekMinutes = studyPeriodMinutes(rows, studyState.allSessions, today.minus(7, DateTimeUnit.DAY), 7)
-        val priorStreak = activityStreak(rows, today.minus(7, DateTimeUnit.DAY), reviews, attempts, manualSessions = studyState.allSessions, lang = lang)
+        val priorStreak = activityStreak(rows, today.minus(7, DateTimeUnit.DAY), reviews, attempts, manualSessions = studyState.allSessions, lang = lang, writingDays = writing.keys)
         val recentKnown = countNewlyKnown(words, today.minus(6, DateTimeUnit.DAY), today)
         val previousKnown = countNewlyKnown(words, today.minus(13, DateTimeUnit.DAY), today.minus(7, DateTimeUnit.DAY))
         EditorialCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
@@ -77,6 +85,19 @@ import kotlinx.datetime.atStartOfDayIn
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     HeroMetric(stringResource(Res.string.stats_minutes_week), weekMinutes.roundToInt(), trendDelta(weekMinutes, priorWeekMinutes), Modifier.weight(1f), MaterialTheme.colorScheme.primary)
                     HeroMetric(stringResource(Res.string.stats_words_learned), knownWords, trendDelta(recentKnown.toDouble(), previousKnown.toDouble()), Modifier.weight(1f), MaterialTheme.colorScheme.tertiary)
+                }
+            }
+        }
+        if (lang == Languages.FRENCH.code) {
+            val weekStart = today.minus(6, DateTimeUnit.DAY)
+            val recent = writing.filterKeys { it in weekStart..today }
+            EditorialCard {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(stringResource(Res.string.stats_writing_week), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(Res.string.stats_writing_week_summary, formatReaderNumber(recent.size), formatReaderNumber(recent.values.sum())),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 }
             }
         }
@@ -109,7 +130,7 @@ import kotlinx.datetime.atStartOfDayIn
                         IconButton(enabled = heatmapYear < today.year, onClick = { heatmapYear++ }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }
                     }
                 }
-                StudyYearHeatmap(combined, heatmapYear, today, firstDay, studyState.allSessions, studyState.sources)
+                StudyYearHeatmap(combined, heatmapYear, today, firstDay, studyState.allSessions, studyState.sources, writing)
             }
         }
         val skillMinutes = remember(studyState.allSessions, today) { minutesBySkill(studyState.allSessions, today.minus(6, DateTimeUnit.DAY), today) }
@@ -141,7 +162,7 @@ import kotlinx.datetime.atStartOfDayIn
     }
 }
 @Composable
-private fun StudyYearHeatmap(days: List<StudyDayActivity>, year: Int, today: LocalDate, firstDay: DayOfWeek, sessions: List<StudySession>, sources: List<StudySource>) {
+private fun StudyYearHeatmap(days: List<StudyDayActivity>, year: Int, today: LocalDate, firstDay: DayOfWeek, sessions: List<StudySession>, sources: List<StudySource>, writing: Map<LocalDate, Int>) {
     val months = monthlyTotals(days, year)
     val total = months.sum().roundToInt()
     val bestMonth = months.maxOrNull()?.roundToInt() ?: 0
@@ -170,6 +191,12 @@ private fun StudyYearHeatmap(days: List<StudyDayActivity>, year: Int, today: Loc
             val selectedTotal = months[month - 1].roundToInt()
             StudyTooltip(stringResource(studyMonthLabelResource(month)), formatStudyMinutes(selectedTotal))
             val grid = studyMonthGrid(days, LocalDate(year, month, 1), firstDay, today)
+            if (writing.keys.any { it.year == year && it.monthNumber == month && it <= today }) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.size(7.dp).background(MaterialTheme.colorScheme.tertiary, MaterialTheme.shapes.extraSmall))
+                    Text(stringResource(Res.string.stats_writing_activity), style = MaterialTheme.typography.labelSmall)
+                }
+            }
             val weekdayLabels = listOf(Res.string.ed_mon, Res.string.ed_tue, Res.string.ed_wed, Res.string.ed_thu, Res.string.ed_fri, Res.string.ed_sat, Res.string.ed_sun).map { stringResource(it).take(2) }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -179,7 +206,7 @@ private fun StudyYearHeatmap(days: List<StudyDayActivity>, year: Int, today: Loc
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         week.forEach { day ->
                             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                                HeatmapCell(day, primary, surfaceVariant, Modifier.size(36.dp)) { selectedDay = it }
+                                HeatmapCell(day, primary, surfaceVariant, Modifier.size(36.dp), wrote = day != null && writing.containsKey(day.date)) { selectedDay = it }
                             }
                         }
                     }
@@ -191,7 +218,9 @@ private fun StudyYearHeatmap(days: List<StudyDayActivity>, year: Int, today: Loc
                     val skill = stringResource(studySkillLabelResource(session.skill))
                     listOfNotNull("${session.durationMin} ${stringResource(Res.string.study_log_minutes)}", skill, sourceName, session.note?.takeIf(String::isNotBlank)).joinToString(" · ")
                 }
-                StudyTooltip(day.date.toString(), "${formatStudyMinutes(day.totalMinutes.roundToInt())} · ${stringResource(Res.string.study_log_day_detail, day.automatic.total.roundToInt(), day.manualMinutes)}", detailLines)
+                val writingCount = writing[day.date] ?: 0
+                val writingLine = if (writingCount > 0) listOf(stringResource(Res.string.stats_writing_day_count, formatReaderNumber(writingCount))) else emptyList()
+                StudyTooltip(day.date.toString(), "${formatStudyMinutes(day.totalMinutes.roundToInt())} · ${stringResource(Res.string.study_log_day_detail, day.automatic.total.roundToInt(), day.manualMinutes)}", detailLines + writingLine)
             }
         }
     }
@@ -244,10 +273,20 @@ private fun MonthlyStudyBars(values: List<Double>, year: Int, color: Color, sele
 }
 
 @Composable
-private fun HeatmapCell(day: StudyDayActivity?, active: Color, empty: Color, modifier: Modifier = Modifier, onSelect: (StudyDayActivity) -> Unit) {
+private fun HeatmapCell(day: StudyDayActivity?, active: Color, empty: Color, modifier: Modifier = Modifier, wrote: Boolean, onSelect: (StudyDayActivity) -> Unit) {
     val intensity = day?.let { studyActivityIntensity(it.totalMinutes) } ?: 0f
     val color = if (day == null) Color.Transparent else androidx.compose.ui.graphics.lerp(empty, active, .2f + intensity * .8f)
-    Surface(onClick = { day?.let(onSelect) }, modifier = modifier, shape = RoundedCornerShape(8.dp), color = color) {}
+    val writingLabel = stringResource(Res.string.stats_writing_activity)
+    Surface(
+        onClick = { day?.let(onSelect) },
+        modifier = if (wrote) modifier.semantics { contentDescription = writingLabel } else modifier,
+        shape = RoundedCornerShape(8.dp),
+        color = color,
+    ) {
+        if (wrote) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(7.dp).background(MaterialTheme.colorScheme.tertiary, MaterialTheme.shapes.extraSmall))
+        }
+    }
 }
 
 @Composable

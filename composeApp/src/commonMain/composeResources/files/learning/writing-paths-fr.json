@@ -1,0 +1,117 @@
+[
+  {
+    "id": "quartier",
+    "titleFr": "Mon quartier",
+    "image": "market",
+    "steps": [
+      {
+        "promptFr": "Présentez votre quartier en deux ou trois phrases. Nommez un lieu et dites quand vous y allez.",
+        "promptFa": "محله‌تان را در دو یا سه جمله معرفی کنید. نام یک مکان را بگویید و بنویسید چه زمانی آنجا می‌روید.",
+        "hintFa": "با «Dans mon quartier, il y a…» شروع کنید.",
+        "sampleAnswer": "Dans mon quartier, il y a un petit marché. J’y vais le samedi matin.",
+        "checklistFr": [
+          "Je nomme un lieu.",
+          "Je dis quand j’y vais."
+        ]
+      },
+      {
+        "promptFr": "Décrivez le marché en quatre à six phrases. Dites ce que font les deux personnes au premier plan et ce que vous voyez sur l’étal.",
+        "promptFa": "بازار را در چهار تا شش جمله توصیف کنید. بگویید دو نفر جلوی تصویر چه می‌کنند و چه چیزهایی روی پیشخوان می‌بینید.",
+        "hintFa": "از «au premier plan» و «sur l’étal» استفاده کنید.",
+        "sampleAnswer": "Au premier plan, un client regarde les fruits. Une vendeuse lui parle. Sur l’étal, il y a des pommes et des poires. Derrière eux, on aperçoit plusieurs stands. Le marché semble animé.",
+        "checklistFr": [
+          "Je décris les deux personnes.",
+          "Je nomme au moins deux détails visibles."
+        ]
+      },
+      {
+        "promptFr": "Votre amie Lina vient dans votre quartier samedi. Écrivez-lui un message de 60 à 120 mots pour lui proposer un rendez-vous au marché. Précisez l’heure, le lieu exact et une activité après le marché.",
+        "promptFa": "دوستتان لینا شنبه به محله‌تان می‌آید. در ۶۰ تا ۱۲۰ واژه برایش پیام بنویسید. ساعت و جای دقیق دیدار در بازار و برنامهٔ بعد از بازار را مشخص کنید.",
+        "hintFa": "اول پیشنهادتان را مطرح کنید. با «après» برنامهٔ بعدی را اضافه کنید.",
+        "sampleAnswer": "Salut Lina, ça me fait plaisir que tu viennes samedi ! Je te propose de nous retrouver à dix heures devant la fontaine, à l’entrée du marché. On pourra acheter des fruits et goûter le fromage du producteur dont je t’ai parlé. Après le marché, je te montrerai le petit parc près de chez moi. S’il pleut, on prendra un café en face de la place. Dis-moi si dix heures te convient !",
+        "checklistFr": [
+          "Je donne une heure et un lieu précis.",
+          "Je propose une activité après le marché.",
+          "J’adapte le ton à une amie."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "voyage",
+    "titleFr": "Partir en train",
+    "image": "train_station",
+    "steps": [
+      {
+        "promptFr": "Écrivez deux ou trois phrases pour dire où vous allez et à quelle heure votre train part.",
+        "promptFa": "در دو یا سه جمله بنویسید کجا می‌روید و قطارتان چه ساعتی حرکت می‌کند.",
+        "hintFa": "با «Je vais à…» و «Mon train part à…» شروع کنید.",
+        "sampleAnswer": "Demain, je vais à Nantes. Mon train part à huit heures.",
+        "checklistFr": [
+          "Je nomme la destination.",
+          "Je donne l’heure de départ."
+        ]
+      },
+      {
+        "promptFr": "Décrivez la scène à la gare en quatre à six phrases. Distinguez ce que vous voyez de ce que vous imaginez.",
+        "promptFa": "صحنهٔ ایستگاه را در چهار تا شش جمله توصیف کنید. آنچه می‌بینید را از حدس خود جدا کنید.",
+        "hintFa": "برای حدس از «peut-être» استفاده کنید.",
+        "sampleAnswer": "Une voyageuse est devant un guichet. Elle montre un document à l’employé. Derrière elle, on voit un train près du quai. Elle cherche peut-être à savoir où monter. L’employé semble lui expliquer quelque chose.",
+        "checklistFr": [
+          "Je situe la scène.",
+          "Je donne des détails visibles.",
+          "Je signale clairement mon hypothèse."
+        ]
+      },
+      {
+        "promptFr": "Votre train arrivera plus tard que prévu. Écrivez 60 à 120 mots à votre ami Sami. Expliquez le retard, proposez une nouvelle heure et un lieu de rendez-vous, puis demandez une confirmation.",
+        "promptFa": "قطارتان دیرتر می‌رسد. در ۶۰ تا ۱۲۰ واژه به سامی پیام بدهید، تأخیر را توضیح دهید، ساعت و جای تازه‌ای برای دیدار پیشنهاد کنید و از او تأیید بگیرید.",
+        "hintFa": "با «au lieu de» زمان قبلی و جدید را مقایسه کنید.",
+        "sampleAnswer": "Salut Sami, mon train a été retenu à la gare précédente à cause d’un problème technique. Il devrait arriver à dix-neuf heures au lieu de dix-huit heures trente. Pour éviter que tu attendes sur le quai, retrouvons-nous à dix-neuf heures quinze devant l’entrée principale, près de la station de taxis. Si ce nouvel horaire ne te convient pas, je peux prendre le tram et te rejoindre chez toi. Tu peux me confirmer ce qui t’arrange ?",
+        "checklistFr": [
+          "J’explique le changement d’horaire.",
+          "Je propose un rendez-vous précis.",
+          "Je demande une confirmation."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fete",
+    "titleFr": "Une fête de quartier",
+    "image": "pilot_b1_fete",
+    "steps": [
+      {
+        "promptFr": "En deux ou trois phrases, proposez une idée pour une fête de quartier. Dites quand elle pourrait avoir lieu.",
+        "promptFa": "در دو یا سه جمله یک ایده برای جشن محله بدهید و بگویید چه زمانی می‌تواند برگزار شود.",
+        "hintFa": "از «On peut organiser…» کمک بگیرید.",
+        "sampleAnswer": "On peut organiser un repas dans le parc. La fête peut avoir lieu dimanche après-midi.",
+        "checklistFr": [
+          "Je propose une activité.",
+          "Je donne un moment."
+        ]
+      },
+      {
+        "promptFr": "En quatre à six phrases, décrivez la réunion. Dites quels détails de l’image vous font penser que le groupe prépare un événement.",
+        "promptFa": "جلسه را در چهار تا شش جمله توصیف کنید. بگویید کدام جزئیات تصویر نشان می‌دهد گروه احتمالاً در حال برنامه‌ریزی رویدادی است.",
+        "hintFa": "اول آنچه می‌بینید را بگویید، بعد با «Cela me fait penser que…» برداشتتان را اضافه کنید.",
+        "sampleAnswer": "Des personnes parlent autour d’une table. Elles ont posé des papiers devant elles. Derrière le groupe, on voit des fanions et une affiche. Cela me fait penser qu’elles préparent une fête. Elles discutent peut-être du programme.",
+        "checklistFr": [
+          "Je décris le groupe.",
+          "Je relie un détail visible à mon interprétation."
+        ]
+      },
+      {
+        "promptFr": "Vous organisez une fête dans votre quartier. En 60 à 120 mots, écrivez à vos voisins pour les inviter. Indiquez la date, le lieu, ce que chacun peut apporter et le plan en cas de pluie.",
+        "promptFa": "در ۶۰ تا ۱۲۰ واژه برای همسایه‌ها دعوت‌نامهٔ جشن بنویسید. تاریخ، مکان، چیزی که هرکس می‌تواند بیاورد و برنامهٔ جایگزین در صورت باران را توضیح دهید.",
+        "hintFa": "از «En cas de pluie…» برای برنامهٔ جایگزین استفاده کنید.",
+        "sampleAnswer": "Bonjour à toutes et à tous, nous organisons une fête de quartier dimanche 14 juin à partir de quinze heures, dans le parc derrière la mairie. Il y aura des jeux pour les enfants et un goûter partagé. Si vous le souhaitez, apportez une boisson ou un dessert à partager. En cas de pluie, nous nous retrouverons à la salle municipale, à la même heure. Merci de me dire avant vendredi combien de personnes viendront. Au plaisir de vous retrouver !",
+        "checklistFr": [
+          "Je précise quand et où a lieu la fête.",
+          "Je propose quelque chose à apporter.",
+          "Je donne une solution en cas de pluie."
+        ]
+      }
+    ]
+  }
+]

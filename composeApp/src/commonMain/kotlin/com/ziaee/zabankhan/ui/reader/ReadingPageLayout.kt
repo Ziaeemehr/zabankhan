@@ -138,7 +138,7 @@ internal fun rememberReadingPages(
                         fontFamily = if (block.type == BlockType.HEADER) {
                             headingFontFamily
                         } else null,
-                        textAlign = if (block.type == BlockType.PARAGRAPH && !chunk.lessonObjective && chunk.speakerIndex == null)
+                        textAlign = if (block.type == BlockType.PARAGRAPH && !chunk.lessonObjective && !chunk.lessonNote && chunk.speakerIndex == null)
                             TextAlign.Justify else TextAlign.Start
                     )
                 }
@@ -154,7 +154,11 @@ internal fun rememberReadingPages(
                 fun measureLines(text: String, start: Int, style: TextStyle, width: Int): List<MeasuredReadingLine> {
                     val layout = textMeasurer.measure(
                         text = text,
-                        style = style.copy(hyphens = Hyphens.None, textDirection = TextDirection.Content),
+                        style = style.copy(
+                            hyphens = Hyphens.None,
+                            textDirection = if (!chunk.lessonNote) TextDirection.Content
+                                else if (com.ziaee.zabankhan.grammar.grammarIsRtlText(text)) TextDirection.Rtl else TextDirection.Ltr,
+                        ),
                         constraints = Constraints(maxWidth = width.coerceAtLeast(1)),
                         layoutDirection = if (isRtlText(text)) LayoutDirection.Rtl else LayoutDirection.Ltr
                     )

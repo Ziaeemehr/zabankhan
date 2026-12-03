@@ -4,24 +4,68 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 @Serializable
-internal data class LearningPracticeState(val draft: String = "", val checkedItems: Set<Int> = emptySet())
+internal data class LearningPracticeState(val draft: String = "", val checkedItems: Set<Int> = emptySet(), val completed: Boolean = false)
+
+internal val dailyWritingLevels = listOf("A1", "A2", "B1")
+private const val PRACTICE_PREFIX = "learning_practice:"
+private const val DAILY_WRITING_PREFIX = "daily-writing:"
+
+internal fun dailyWritingPracticeId(level: String, epochDay: Long) = "$DAILY_WRITING_PREFIX$level:$epochDay"
 
 /** Each lesson has one atomically updated record so editing one field preserves the latest value of the other. */
 internal class LearningPracticePrefs(private val store: DataStore<Preferences>) {
     fun observe(lessonId: String): Flow<LearningPracticeState> {
         require(lessonId.isNotBlank())
-        val key = stringPreferencesKey("learning_practice:$lessonId")
+        val key = stringPreferencesKey("$PRACTICE_PREFIX$lessonId")
         return store.data.map { decode(it[key]) }.distinctUntilChanged()
     }
 
+    fun observeDailyWriting(): Flow<Map<LocalDate, Int>> = store.data.map { preferences ->
+        val counts = mutableMapOf<LocalDate, Int>()
+        val prefix = PRACTICE_PREFIX + DAILY_WRITING_PREFIX
+        preferences.asMap().forEach { (key, value) ->
+            if (!key.name.startsWith(prefix) || value !is String) return@forEach
+            val parts = key.name.removePrefix(prefix).split(':')
+            if (parts.size != 2 || parts[0] !in dailyWritingLevels) return@forEach
+            val epochDay = parts[1].toIntOrNull() ?: return@forEach
+            if (parts[1] != epochDay.toString() || !decode(value).completed) return@forEach
+            val date = runCatching { LocalDate.fromEpochDays(epochDay) }.getOrNull() ?: return@forEach
+            counts[date] = (counts[date] ?: 0) + 1
+        }
+        counts.toMap()
+    }.distinctUntilChanged()
+
+    suspend fun setCompleted(lessonId: String, completed: Boolean) = update(lessonId) { it.copy(completed = completed) }
+
     suspend fun updateDraft(lessonId: String, draft: String) = update(lessonId) { it.copy(draft = draft) }
+
+    private val recentWritingDrafts = stringPreferencesKey("writing:recent-drafts")
+
+    private fun recentDraftIds(value: String?): List<String> =
+        runCatching { Json.decodeFromString<List<String>>(value.orEmpty()) }.getOrDefault(emptyList())
+
+    fun observeLastWritingDraft(): Flow<String?> =
+        store.data.map { recentDraftIds(it[recentWritingDrafts]).firstOrNull() }.distinctUntilChanged()
+
+    suspend fun updateWritingDraft(id: String, draft: String) {
+        require(id.isNotBlank())
+        val key = stringPreferencesKey("$PRACTICE_PREFIX$id")
+        store.edit { prefs ->
+            prefs[key] = Json.encodeToString(LearningPracticeState.serializer(), decode(prefs[key]).copy(draft = draft))
+            val recent = recentDraftIds(prefs[recentWritingDrafts]).filterNot { it == id }
+            val updated = if (draft.isBlank()) recent else listOf(id) + recent
+            prefs[recentWritingDrafts] = Json.encodeToString(updated.take(30))
+        }
+    }
 
     suspend fun updateCheckedItems(lessonId: String, checkedItems: Set<Int>) =
         update(lessonId) { it.copy(checkedItems = checkedItems) }
@@ -35,7 +79,7 @@ internal class LearningPracticePrefs(private val store: DataStore<Preferences>) 
 
     private suspend fun update(lessonId: String, transform: (LearningPracticeState) -> LearningPracticeState) {
         require(lessonId.isNotBlank())
-        val key = stringPreferencesKey("learning_practice:$lessonId")
+        val key = stringPreferencesKey("$PRACTICE_PREFIX$lessonId")
         store.edit { prefs -> prefs[key] = Json.encodeToString(LearningPracticeState.serializer(), transform(decode(prefs[key]))) }
     }
 

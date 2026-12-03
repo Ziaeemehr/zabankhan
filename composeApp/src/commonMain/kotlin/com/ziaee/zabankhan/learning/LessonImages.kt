@@ -36,13 +36,45 @@ internal fun isRemoteLessonImageKey(key: String?): Boolean =
 internal fun learningImageCachePath(filesDir: String, path: String): String =
     "${filesDir.trimEnd('/')}/learning/images/$path"
 
-private fun bundledLessonCover(key: String?) = when (key) {
+internal fun bundledLessonCover(key: String?) = when (key) {
     "meeting" -> Res.drawable.lesson_meeting
     "cafe" -> Res.drawable.lesson_cafe
     "directions" -> Res.drawable.lesson_directions
     "market" -> Res.drawable.lesson_market
     "train_station" -> Res.drawable.lesson_train_station
     "family" -> Res.drawable.lesson_family
+    "pilot_a2_visite" -> Res.drawable.lesson_pilot_a2_visite
+    "pilot_a2_atelier" -> Res.drawable.lesson_pilot_a2_atelier
+    "pilot_a2_retrait" -> Res.drawable.lesson_pilot_a2_retrait
+    "pilot_a2_bibliotheque" -> Res.drawable.lesson_pilot_a2_bibliotheque
+    "pilot_a2_livraison" -> Res.drawable.lesson_pilot_a2_livraison
+    "pilot_a2_cinema" -> Res.drawable.lesson_pilot_a2_cinema
+    "pilot_b1_concert" -> Res.drawable.lesson_pilot_b1_concert
+    "pilot_b1_exposition" -> Res.drawable.lesson_pilot_b1_exposition
+    "pilot_b1_atelier" -> Res.drawable.lesson_pilot_b1_atelier
+    "pilot_a1_boulangerie" -> Res.drawable.lesson_pilot_a1_boulangerie
+    "pilot_a2_parapluie" -> Res.drawable.lesson_pilot_a2_parapluie
+    "pilot_b1_arret" -> Res.drawable.lesson_pilot_b1_arret
+    "pilot_b1_location" -> Res.drawable.lesson_pilot_b1_location
+    "pilot_b1_correspondance" -> Res.drawable.lesson_pilot_b1_correspondance
+    "pilot_b1_accueil" -> Res.drawable.lesson_pilot_b1_accueil
+    "pilot_b1_expose" -> Res.drawable.lesson_pilot_b1_expose
+    "pilot_b1_article" -> Res.drawable.lesson_pilot_b1_article
+    "pilot_b1_reparation" -> Res.drawable.lesson_pilot_b1_reparation
+    "pilot_b1_velo" -> Res.drawable.lesson_pilot_b1_velo
+    "pilot_b1_acces" -> Res.drawable.lesson_pilot_b1_acces
+    "pilot_b1_fete" -> Res.drawable.lesson_pilot_b1_fete
+    "pilot_b1_trajets" -> Res.drawable.lesson_pilot_b1_trajets
+    "pilot_b1_hotel" -> Res.drawable.lesson_pilot_b1_hotel
+    "pilot_b1_chauffage" -> Res.drawable.lesson_pilot_b1_chauffage
+    "pilot_b1_support" -> Res.drawable.lesson_pilot_b1_support
+    "pilot_b1_relais" -> Res.drawable.lesson_pilot_b1_relais
+    "pilot_b1_report" -> Res.drawable.lesson_pilot_b1_report
+    "pilot_b1_retour" -> Res.drawable.lesson_pilot_b1_retour
+    "pilot_b1_sources" -> Res.drawable.lesson_pilot_b1_sources
+    "pilot_b1_rectificatif" -> Res.drawable.lesson_pilot_b1_rectificatif
+    "pilot_b1_couture" -> Res.drawable.lesson_pilot_b1_couture
+    "pilot_b1_pluie" -> Res.drawable.lesson_pilot_b1_pluie
     else -> null
 }
 

@@ -16,6 +16,7 @@ internal data class KeepCandidate(
     val group: String = id,
     val text: String = title,
     val showTelegramPdfHint: Boolean = false,
+    val lessonIds: List<String> = emptyList(),
 )
 
 private const val MAX_PER_KIND = 2
@@ -54,9 +55,11 @@ internal fun keepLearning(
     candidates: List<KeepCandidate>,
     limit: Int = 6,
 ): List<KeepCandidate> {
+    val curated = candidates.filter { lesson.id in it.lessonIds }
+    val eligible = curated.ifEmpty { candidates.filter { it.lessonIds.isEmpty() } }
     val tags = keepLearningTags(lesson)
     data class Scored(val candidate: KeepCandidate, val score: Int)
-    val scored = candidates.distinctBy { it.url }.mapNotNull { candidate ->
+    val scored = eligible.distinctBy { it.url }.mapNotNull { candidate ->
         val distance = levelDistance(lesson.level, candidate.levels)
         val levelScore = when {
             candidate.levels.isEmpty() -> UNKNOWN_LEVEL
@@ -128,6 +131,7 @@ internal data class KeepItemEntry(
     val url: String,
     val whyFa: String? = null,
     val whyEn: String? = null,
+    val lessonIds: List<String> = emptyList(),
 )
 
 @Serializable
@@ -146,5 +150,9 @@ internal fun parseKeepItems(json: String, language: String): List<KeepCandidate>
             else -> return@mapNotNull null
         }
         if (e.language != language || e.id.isBlank() || e.title.isBlank() || !e.url.startsWith("https://") || !isSpecificKeepUrl(e.url)) return@mapNotNull null
-        KeepCandidate(e.id, kind, e.title, e.whyFa, e.levels, e.url, text = e.title + " " + e.tags.joinToString(" "))
+        KeepCandidate(
+            e.id, kind, e.title, e.whyFa, e.levels, e.url,
+            text = e.title + " " + e.tags.joinToString(" "),
+            lessonIds = e.lessonIds,
+        )
     }

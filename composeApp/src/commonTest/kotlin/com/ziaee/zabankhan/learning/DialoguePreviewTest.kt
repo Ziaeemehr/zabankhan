@@ -63,6 +63,33 @@ class DialoguePreviewTest {
 
     private suspend fun firstUnitFile() = readDialoguePreviewFixture(DialoguePreviewIndex.fromJson(readDialoguePreviewFixture("index.json")).units.first().file)
 
+    @Test fun vocabularySupplementsMatchDialogueAndPreserveSavedOffsets() = kotlinx.coroutines.test.runTest {
+        val original = bundle()
+        val supplements = strictJson.decodeFromString<Map<String, List<VocabularyPair>>>(
+            readDialoguePreviewFixture("vocabulary-supplements.json")
+        )
+        val augmented = original.withVocabularySupplements(supplements)
+        assertEquals(augmented, augmented.withVocabularySupplements(supplements))
+        for ((old, updated) in original.lessons.zip(augmented.lessons)) {
+            val added = updated.vocabulary.drop(old.vocabulary.size)
+            assertTrue(added.isNotEmpty())
+            val oldBody = old.asMarkdown()
+            val extended = updated.appendMissingVocabulary(oldBody)
+            assertTrue(extended.startsWith(oldBody))
+            assertEquals(extended, updated.appendMissingVocabulary(extended))
+            assertTrue(added.all { it.french in extended.removePrefix(oldBody) })
+
+            val matcher = com.ziaee.zabankhan.ui.reader.lessonPhraseHighlighter(
+                updated.vocabulary.map { it.french },
+                com.ziaee.zabankhan.lang.Languages.FRENCH,
+            )
+            val matches = updated.turns.flatMap { turn ->
+                matcher.findMatches(turn.french).map { turn.french.substring(it.range).lowercase() }
+            }
+            assertTrue(added.all { it.french.lowercase() in matches }, matches.toString())
+        }
+    }
+
     @Test
     fun bundledPreviewHasValidDraftLessonsAndFiltersByTargetLanguage() = kotlinx.coroutines.test.runTest {
         val bundle = bundle()
@@ -220,10 +247,11 @@ class DialoguePreviewTest {
         assertEquals(authored, unitReviewQuestions(bundle, "fr", unit.copy(reviewQuestions = authored)))
         assertEquals("learning:review:v2:fr:${unit.id}", unitReviewScoreKey("fr", unit.id))
         assertEquals("learning:assessment:v1:fr:A1", levelAssessmentScoreKey("fr", "A1"))
+        assertEquals("learning:midcourse:v1:fr:B1", levelAssessmentScoreKey("fr", "b1", midcourse = true))
         assertFalse(unitReviewScoreKey("fr", unit.id) == unit.id)
     }
 
-    @Test fun studyPlaybackSkipsTtsFailuresAndPropagatesRecordingFailures() = kotlinx.coroutines.test.runTest {
+    @Test fun studyPlaybackPropagatesTtsAndRecordingFailures() = kotlinx.coroutines.test.runTest {
         val lesson = bundle().lessons.first()
         val selected = lesson.turns.take(2)
         val played = mutableListOf<String>()
@@ -236,12 +264,15 @@ class DialoguePreviewTest {
         )
         assertEquals(listOf("${selected.first().id}.mp3"), played)
         assertEquals(listOf(selected.last().french to lesson.targetLanguage), spoken)
-        spoken.clear()
-        playStudyTurns(lesson, selected.map { it.id }, { null }, {}) { text, language ->
-            if (text == selected.first().french) error("synthesis failed")
-            spoken += text to language
+        val synthesisFailed = try {
+            playStudyTurns(lesson, listOf(selected.first().id), { null }, {}) { _, _ ->
+                error("synthesis failed")
+            }
+            false
+        } catch (_: IllegalStateException) {
+            true
         }
-        assertEquals(listOf(selected.last().french to lesson.targetLanguage), spoken)
+        assertTrue(synthesisFailed)
         val failed = try {
             playStudyTurns(lesson, listOf(selected.first().id), { "clip.mp3" }, { error("playback failed") }, { _, _ -> })
             false
@@ -378,9 +409,16 @@ class DialoguePreviewTest {
     fun grammarTipsRenderBeforeUsageNoteAndAreLimited() = kotlinx.coroutines.test.runTest {
         val lesson = bundle().lessons.first()
         assertFalse(lesson.asMarkdown().contains("## Grammaire"))
-        val tip = GrammarTip(null, "نکتهٔ گرامر", listOf("Je suis ici.", "Tu es là."))
+        val tip = GrammarTip(null, "Je suis یعنی «من هستم».", listOf("Je suis ici.", "Tu es là."))
         val markdown = lesson.copy(grammarTips = listOf(tip)).asMarkdown()
-        assertTrue(markdown.indexOf("## Grammaire {#lesson-grammar}\n\nنکتهٔ گرامر\n\n- Je suis ici.\n- Tu es là.") in 0 until markdown.indexOf("## À retenir"))
+        val grammar = markdown.indexOf("## نکته‌های دستور زبان {#lesson-grammar}")
+        val takeaway = markdown.indexOf("## نکته‌ای برای یادآوری {#lesson-takeaway}")
+        assertTrue(grammar in 0 until takeaway)
+        val blocks = paragraphs(markdown, lesson.externalKey).map { it.block }
+        val explanation = blocks.first { "یعنی" in it.plainText }
+        assertTrue(explanation.plainText.startsWith("\u200F\u2066Je suis\u2069"))
+        assertTrue(blocks.any { it.lessonHeading == LessonSection.TAKEAWAY })
+        assertTrue(blocks.any { it.plainText == "Je suis ici." })
         assertEquals(MAX_GRAMMAR_TIPS, lesson.copy(grammarTips = List(MAX_GRAMMAR_TIPS) { tip }).grammarTips.size)
         assertFailsWith<IllegalArgumentException> { lesson.copy(grammarTips = List(MAX_GRAMMAR_TIPS + 1) { tip }) }
         assertFailsWith<IllegalArgumentException> { GrammarTip(null, "t", emptyList()) }

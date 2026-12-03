@@ -173,6 +173,9 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     val words by remember(text.lang) { vm.container.vocab.observeAll(text.lang) }.collectAsState(emptyList())
     val highlights by remember(textId) { vm.container.highlights.observeForText(textId) }.collectAsState(emptyList())
     val savedVocabStatuses = remember(words, lang) { words.associate { it.word to it.srsState().status() } }
+    val lessonPhraseHighlighter = remember(currentLesson, lang) {
+        currentLesson?.let { lessonPhraseHighlighter(it.vocabulary.map { pair -> pair.french }, lang) }
+    }
     val dark = when (settings.themeMode) {
         "DARK" -> true
         "LIGHT" -> false
@@ -813,7 +816,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                         val localPosition = if (active) spokenSentence?.first?.let { offset ->
                             chunk.sourceOffsets.indexOfFirst { it >= offset }.coerceAtLeast(0).toLong()
                         } ?: -1L else -1L
-                        ChunkParagraph(chunk, active, localPosition, (showTranslations || chunk.lessonVocabulary) && (!isDialogue || chunk.translation != null), savedVocabStatuses, highlights,
+                        ChunkParagraph(chunk, active, localPosition, (showTranslations || chunk.lessonVocabulary) && (!isDialogue || chunk.translation != null), savedVocabStatuses, lessonPhraseHighlighter, highlights,
                             parts[index].offset, palette, fontScale.multiplier,
                             paragraphIndex = index,
                             lessonLayout = isDialogue,
@@ -914,6 +917,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                                         showTranslation = fragment.showTranslation,
                                         lessonLayout = isDialogue,
                                         savedVocabStatuses = savedVocabStatuses,
+                                        lessonPhraseHighlighter = lessonPhraseHighlighter,
                                         highlights = highlights,
                                         documentStartOffset = parts[fragment.chunkIndex].offset,
                                         paragraphIndex = fragment.chunkIndex,
@@ -1028,6 +1032,7 @@ private fun ChunkParagraph(
     currentPositionMs: Long,
     showTranslation: Boolean,
     savedVocabStatuses: Map<String, VocabStatus>,
+    lessonPhraseHighlighter: VocabHighlighter?,
     highlights: List<HighlightEntry>,
     documentStartOffset: Int,
     palette: ReadingPalette,
@@ -1062,7 +1067,8 @@ private fun ChunkParagraph(
     // Each block takes the direction of its own text, not the surrounding UI's:
     // French stays left-to-right under a Persian UI, and Persian blocks in a
     // document lay out right-to-left (alignment and list bullet included).
-    val blockDirection = if (isRtlText(chunk.text)) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val rtl = if (chunk.lessonNote) com.ziaee.zabankhan.grammar.grammarIsRtlText(chunk.text) else isRtlText(chunk.text)
+    val blockDirection = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     val sliceEnd = textEndOffset ?: chunk.text.length
     val lastSlice = sliceEnd >= chunk.text.length
     @Composable
@@ -1086,6 +1092,7 @@ private fun ChunkParagraph(
             color = palette.ink,
             palette = palette,
             savedVocabStatuses = savedVocabStatuses,
+            lessonPhraseHighlighter = lessonPhraseHighlighter,
             highlights = highlights,
             documentStartOffset = if (start == 0) documentStartOffset else chunk.sourceOffset(start),
             findRanges = findRanges,
@@ -1209,6 +1216,12 @@ private fun ChunkParagraph(
                         ParagraphText(height = (29f * fontScale).sp)
                     }
                 }
+                chunk.lessonNote -> ParagraphText(style = TextStyle(
+                    fontSize = (19f * fontScale).sp,
+                    lineHeight = (31f * fontScale).sp,
+                    letterSpacing = BASE_LETTER_SPACING,
+                    textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr,
+                ))
                 chunk.block.type == BlockType.PARAGRAPH -> ParagraphText(justify = true)
                 chunk.block.type == BlockType.TABLE -> TableBlock(
                     chunk = chunk,
@@ -1486,6 +1499,7 @@ internal fun SentenceFlowText(
     textEndOffset: Int? = null,
     style: TextStyle? = null,
     wrapTextWidth: Boolean = false,
+    lessonPhraseHighlighter: VocabHighlighter? = null,
 ) {
     val readerLanguage = LocalReaderLanguage.current
     val vocabHighlighter = remember(savedVocabStatuses, readerLanguage) {
@@ -1517,6 +1531,13 @@ internal fun SentenceFlowText(
             val end = (start + sentence.text.length).coerceAtMost(sourceText.length)
             cursor = end
             start until end
+        }
+    }
+    val lessonPhraseRanges = remember(lessonPhraseHighlighter, sourceText, chunk.turnBodyStart) {
+        val bodyStart = chunk.turnBodyStart
+        if (bodyStart == null || lessonPhraseHighlighter == null) emptyList()
+        else lessonPhraseHighlighter.findMatches(sourceText.substring(bodyStart)).map {
+            (it.range.first + bodyStart)..(it.range.last + bodyStart)
         }
     }
     fun clipFindRange(range: IntRange): IntRange? {
@@ -1559,6 +1580,7 @@ internal fun SentenceFlowText(
         activeRange,
         palette,
         savedVocabStatuses,
+        lessonPhraseRanges,
         vocabStyles,
         highlights,
         documentStartOffset,
@@ -1583,6 +1605,14 @@ internal fun SentenceFlowText(
                     val style = vocabStyles.getValue(match.status)
                     addStyle(style, match.range.first, match.range.last + 1)
                 }
+            }
+            for (match in lessonPhraseRanges) {
+                val range = clipFindRange(match) ?: continue
+                addStyle(
+                    SpanStyle(background = palette.highlightBg, color = palette.highlightInk),
+                    range.first,
+                    range.last + 1
+                )
             }
             // Underlining keeps find matches visible where they overlap a manual highlight.
             for (match in findRanges) {
@@ -1684,7 +1714,7 @@ internal fun SentenceFlowText(
         // Android's inserted hyphen glyphs have no source-text offset. Keeping
         // hyphenation off makes selection offsets identical to document offsets.
         hyphens = Hyphens.None,
-        textDirection = TextDirection.Content
+        textDirection = style?.textDirection ?: TextDirection.Content
     )
     val textMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
     val density = androidx.compose.ui.platform.LocalDensity.current

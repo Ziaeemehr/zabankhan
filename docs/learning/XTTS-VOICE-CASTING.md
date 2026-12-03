@@ -57,3 +57,48 @@ python3 -m unittest discover -s tools/learning -p 'test_*.py'
 Also verify every published file's byte count, SHA256, MP3 decoding, voice
 continuity per lesson, and latest catalog sizes before publication. Technical
 checks do not replace a French pronunciation listening review.
+
+## Pilot listening profiles
+
+The Bash runner reuses the local XTTS server and rotates Ana Florence,
+Sofia Hellen, Daisy Studious, Damien Black, Viktor Eka, and Andrew Chipper
+by lesson order. Each character keeps their voice within a dialogue.
+It writes a level manifest after every turn is present. The output directory
+holds a checkpoint keyed by utterance, voice, language, and rate. Rerun with
+the same output directory to reuse verified recordings. Only the files listed
+in the finished manifest belong in the learning content repository.
+
+The CLI sends one rate for the batch. The Bash defaults are −5% for A1,
+−3% for A2, and the server's baseline for B1 and above. To compare rates,
+use a separate output directory and pass `--rate-percent`.
+
+| Level | Try first | What to listen for |
+| --- | --- | --- |
+| A1 | `--rate-percent -10`, then compare with `0` | Separated turns, clear word boundaries, and normal French phrasing. |
+| A2 | `--rate-percent -5` or `0` | Clear message delivery with a natural pause around changes to dates or times. |
+| B1 | `--rate-percent 0`; compare with `5` for selected dialogues | Natural turns and distinct roles, with contrast and questions audible at a conversational pace. |
+
+Generate variants in separate output directories and retain the voice choices
+when comparing speeds. Check a short sample before running all lessons. If
+the faster render loses clarity, use the baseline. For pronunciation review,
+listen once without the transcript and try to answer the listening question.
+Then compare with the text and check numbers, sentence boundaries, speech
+rhythm, clipped endings, and audio levels across speakers.
+
+B1 audition notes:
+
+- **Choisir entre deux trajets**: check that `vingt et une heures dix`,
+  `vingt et une heures vingt`, and `vingt heures cinquante` are distinct.
+  Leave a natural pause after the arrival time and before the fare.
+- **Prévenir l’hôtel d’une arrivée tardive**: keep the guest and receptionist
+  clearly distinct across turns. Check `vingt-trois heures vingt` and the
+  contrast between the SMS instruction and the fallback phone call.
+- **Confirmer une intervention**: listen for the distinction between an exact
+  appointment and the window `entre quinze et seize heures`. Preserve the
+  question intonation when Lina asks where to leave her number.
+
+The current script sends text, speaker, French language and rate to
+`/synthesize`. It does not expose a pause, emotion, or accent parameter.
+Use the existing sentence punctuation and turn boundaries to shape pauses.
+Treat different output voices as speaker variety. Confirm any accent or style
+by listening. Keep the unprocessed output and manifest for the selected run.

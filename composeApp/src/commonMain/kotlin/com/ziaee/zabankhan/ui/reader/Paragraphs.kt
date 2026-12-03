@@ -2,6 +2,7 @@ package com.ziaee.zabankhan.ui.reader
 
 import androidx.compose.ui.text.TextRange
 import com.ziaee.zabankhan.lang.*
+import com.ziaee.zabankhan.srs.VocabStatus
 
 data class Paragraph(val text: String, val offset: Int, private val lesson: Boolean = false) {
     val block: ParsedBlock by lazy { MarkdownParser.parse(text, lesson) }
@@ -133,6 +134,8 @@ internal data class ChunkState(
     fun sourceEnd(exclusive: Int): Int = if (exclusive <= 0) sourceOffset(0) else sourceOffset(exclusive - 1) + 1
     val lessonVocabulary get() = lessonSection == LessonSection.VOCABULARY && block.type == BlockType.LIST_ITEM
     val lessonObjective get() = lessonSection == LessonSection.OBJECTIVE && block.type == BlockType.PARAGRAPH
+    val lessonNote get() = block.type == BlockType.PARAGRAPH &&
+        (lessonSection == LessonSection.GRAMMAR || lessonSection == LessonSection.TAKEAWAY)
     val turnBodyStart get() = speakerIndex?.let { block.speakerEnd?.plus(LESSON_TURN_SEPARATOR.length) }
 }
 
@@ -143,6 +146,12 @@ internal val ParsedBlock.speakerEnd: Int?
     } else null
 
 internal const val LESSON_TURN_SEPARATOR = " — "
+
+internal fun lessonPhraseHighlighter(expressions: List<String>, lang: LanguageSpec): VocabHighlighter =
+    VocabHighlighter(
+        expressions.filter { tokenizeSurface(it, lang).size > 1 }.map { SavedVocab(it, VocabStatus.NEW) },
+        lang,
+    )
 
 internal sealed interface SelectionKind {
     data class Word(val word: String, val range: TextRange) : SelectionKind

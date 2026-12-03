@@ -39,6 +39,15 @@ class KeepLearningTest {
     }
 
     @Test
+    fun usesCuratedItemsOnlyForTheirOwnLesson() = kotlinx.coroutines.test.runTest {
+        val current = lesson()
+        val generic = c("generic", KeepKind.VIDEO, listOf("A1"))
+        val selected = c("selected", KeepKind.READING, listOf("A1")).copy(lessonIds = listOf(current.id))
+        assertEquals(listOf("selected"), keepLearning(current, listOf(generic, selected)).map { it.id })
+        assertEquals(listOf("generic"), keepLearning(current.copy(id = "another"), listOf(generic, selected)).map { it.id })
+    }
+
+    @Test
     fun emptyAndDuplicateUrls() = kotlinx.coroutines.test.runTest {
         assertEquals(emptyList(), keepLearning(lesson(), emptyList()))
         val out = keepLearning(lesson(), listOf(c("a", KeepKind.WEBSITE, listOf("A1"), url = "https://x/same"), c("b", KeepKind.VIDEO, listOf("A1"), url = "https://x/same")))

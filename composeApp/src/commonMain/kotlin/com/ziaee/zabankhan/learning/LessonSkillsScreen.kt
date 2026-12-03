@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.resources.pdf_translate
 import com.ziaee.zabankhan.resources.learn_dialogue_error
+import com.ziaee.zabankhan.resources.learn_hide_model
 import com.ziaee.zabankhan.resources.learn_practice_load_error
 import com.ziaee.zabankhan.resources.learn_listening_voice_note
 import com.ziaee.zabankhan.resources.learn_answer_correct
@@ -47,6 +48,7 @@ import com.ziaee.zabankhan.resources.learn_model_answer
 import com.ziaee.zabankhan.resources.learn_oral_rehearsal
 import com.ziaee.zabankhan.resources.learn_personal_draft
 import com.ziaee.zabankhan.resources.learn_production_checklist
+import com.ziaee.zabankhan.resources.learn_writing_prompt
 import com.ziaee.zabankhan.resources.learn_production_prompt
 import com.ziaee.zabankhan.resources.learn_review_of
 import com.ziaee.zabankhan.resources.learn_self_review
@@ -78,6 +80,7 @@ internal fun LessonSkillsScreen(
     vm: com.ziaee.zabankhan.app.AppViewModel,
     speechRate: Float,
     back: () -> Unit,
+    writingOnly: Boolean = false,
 ) {
     val study = lesson.study
     if (study == null) {
@@ -145,8 +148,11 @@ internal fun LessonSkillsScreen(
 
     Column(Modifier.fillMaxSize()) {
         EditorialTopAppBar(lesson.titleFr, back, titleStyle = MaterialTheme.typography.titleMedium.merge(contentStyle(lesson.titleFr)))
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item {
+        LazyColumn(
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (!writingOnly) item {
                 Text(stringResource(Res.string.learn_study_title), style = MaterialTheme.typography.headlineSmall)
                 EditorialCard { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(Res.string.learn_study_can_do), style = MaterialTheme.typography.titleMedium)
@@ -157,7 +163,7 @@ internal fun LessonSkillsScreen(
                     }
                 } }
             }
-            item {
+            if (!writingOnly) item {
                 EditorialCard { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(Res.string.learn_listening_prompt), style = MaterialTheme.typography.titleMedium)
                     Text(listening.promptFr, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(listening.promptFr)))
@@ -191,7 +197,7 @@ internal fun LessonSkillsScreen(
                     }
                 } }
             }
-            if (study.readingText != null) item {
+            if (!writingOnly && study.readingText != null) item {
                 EditorialCard { Column(Modifier.padding(16.dp)) {
                     TextButton(onClick = { showReading = !showReading }) { Text(stringResource(Res.string.learn_study_reading)) }
                     if (showReading) Text(study.readingText, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(study.readingText)))
@@ -199,10 +205,13 @@ internal fun LessonSkillsScreen(
             }
             item {
                 EditorialCard { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(Res.string.learn_production_prompt), style = MaterialTheme.typography.titleMedium)
+                    val title = if (!writingOnly && study.speaking == null) Res.string.learn_production_prompt else Res.string.learn_writing_prompt
+                    Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
                     Text(study.production.promptFr, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(study.production.promptFr)))
                     TextButton(onClick = { showSupport = !showSupport }) { Text(stringResource(Res.string.pdf_translate)) }
                     if (showSupport) Text(study.production.promptFa, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(study.production.promptFa)))
+                    ProductionHint(study.production.hintFa, lesson.id)
+                    CopyWritingFeedbackButton(lesson.level, study.production, lesson.id)
                     if (loadError) Text(stringResource(Res.string.learn_practice_load_error), color = MaterialTheme.colorScheme.error)
                     else if (!loaded) CircularProgressIndicator()
                     else {
@@ -233,12 +242,17 @@ internal fun LessonSkillsScreen(
                                 Text(item, Modifier.weight(1f).padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium.merge(contentStyle(item)))
                             }
                         }
-                        TextButton(onClick = { showModel = !showModel }) { Text(stringResource(Res.string.learn_model_answer)) }
+                        TextButton(onClick = { showModel = !showModel }) {
+                            Text(stringResource(if (showModel) Res.string.learn_hide_model else Res.string.learn_model_answer))
+                        }
                         if (showModel) Text(study.production.sampleAnswer, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(study.production.sampleAnswer)))
                     }
-                    Text(stringResource(Res.string.learn_oral_rehearsal), style = MaterialTheme.typography.bodyMedium)
+                    if (!writingOnly && study.speaking == null) {
+                        Text(stringResource(Res.string.learn_oral_rehearsal), style = MaterialTheme.typography.bodyMedium)
+                    }
                 } }
             }
+            if (!writingOnly) study.speaking?.let { task -> item { SpeakingPracticeCard(task, lesson.id) } }
         }
     }
 }
@@ -257,13 +271,7 @@ internal suspend fun playStudyTurns(
         if (clip != null) {
             playClip(clip)
         } else {
-            try {
-                speak(turn.french, lesson.targetLanguage)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                // Continue with the next listening turn.
-            }
+            speak(turn.french, lesson.targetLanguage)
         }
     }
 }

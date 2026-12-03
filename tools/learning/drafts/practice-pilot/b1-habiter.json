@@ -1,0 +1,586 @@
+{
+  "lessons": [
+    {
+      "id": "fr.b1.habiter.location",
+      "unitId": "fr.b1.habiter",
+      "targetLanguage": "fr",
+      "level": "B1",
+      "titleFr": "Visiter un logement",
+      "objectiveFr": "Je peux comparer deux logements et expliquer mon choix.",
+      "usageNoteFa": "برای مقایسه، گزینهٔ اول را معرفی کنید و با «en revanche» تفاوت گزینهٔ دوم را بگویید. با «donc» نتیجه را بیان کنید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "Le studio près de la gare est plus cher, mais les charges sont comprises. J’ai calculé le prix avec le trajet. L’écart entre les deux locations est plus petit que prévu.",
+          "persian": "استودیوی نزدیک ایستگاه گران‌تر است، ولی هزینه‌های جانبی در اجاره حساب شده‌اند. هزینهٔ رفت‌وآمد را هم حساب کردم. اختلاف هزینهٔ دو خانه کمتر از چیزی است که فکر می‌کردم."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "L’autre appartement donne sur une rue calme. En revanche, il faut prendre deux bus pour aller au travail. Avec le premier bus, tu risques d’attendre longtemps le second le dimanche matin.",
+          "persian": "آپارتمان دیگر رو به خیابانی آرام است. در عوض برای رفتن به محل کار باید دو اتوبوس سوار شد. اگر سوار اتوبوس اول شوی، ممکن است یکشنبه صبح برای اتوبوس دوم خیلی منتظر بمانی."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Qu’est-ce qui compte le plus pour toi, le trajet ou le calme ? Il faudrait aussi savoir si on entend vraiment les trains de l’intérieur, surtout quand les fenêtres sont fermées.",
+          "persian": "برای تو کدام مهم‌تر است، مسیر رفت‌وآمد یا آرامش؟ باید ببینیم صدای قطارها از داخل واقعاً شنیده می‌شود یا نه، به‌خصوص وقتی پنجره‌ها بسته‌اند."
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "Je travaille tôt, donc je préfère le studio près de la gare. Je vais demander une visite en fin de journée, quand il y a plus de circulation.",
+          "persian": "زود سر کار می‌روم، پس استودیوی نزدیک ایستگاه را ترجیح می‌دهم. درخواست می‌کنم آخر روز، وقتی رفت‌وآمد بیشتر است، خانه را ببینم."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Tu as vérifié si le chauffage est compris dans les charges ? Demande également quelles dépenses devront apparaître sur le premier avis de paiement, pour éviter une mauvaise surprise.",
+          "persian": "بررسی کردی که هزینهٔ گرمایش هم جزو هزینه‌های جانبی هست؟ بپرس کدام هزینه‌ها در اولین صورت‌حساب می‌آیند تا با هزینهٔ پیش‌بینی‌نشده روبه‌رو نشوی."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Oui, mais l’électricité reste à payer séparément. Avant de donner ma réponse, je vais comparer ce montant avec ce que je paie dans mon appartement actuel.",
+          "persian": "بله، ولی برق جداگانه پرداخت می‌شود. پیش از جواب دادن، این مبلغ را با هزینه‌ای که الان در خانه‌ام می‌پردازم مقایسه می‌کنم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "les charges",
+          "persian": "هزینه‌های جانبی"
+        },
+        {
+          "french": "donner sur",
+          "persian": "رو به جایی بودن"
+        },
+        {
+          "french": "en revanche",
+          "persian": "در عوض"
+        },
+        {
+          "french": "séparément",
+          "persian": "جداگانه"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.habiter.location.q1",
+          "exercise": {
+            "id": "fr.b1.habiter.location.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Le studio près de la gare est plus cher, mais les charges sont comprises.",
+            "evidence": "Le studio près de la gare est plus cher, mais les charges sont comprises.",
+            "prompt": {
+              "fr": "Quel avantage est annoncé pour le studio ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Les charges sont comprises.",
+              "b": "L’électricité est comprise.",
+              "c": "Il est moins cher."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "هزینه‌های جانبی در اجاره لحاظ شده‌اند."
+            },
+            "distractorFeedback": {
+              "b": "برق جدا پرداخت می‌شود.",
+              "c": "استودیو گران‌تر است."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.habiter.location.q2",
+          "exercise": {
+            "id": "fr.b1.habiter.location.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Oui, mais l’électricité reste à payer séparément.",
+            "evidence": "Oui, mais l’électricité reste à payer séparément.",
+            "prompt": {
+              "fr": "Quel frais reste à payer à part ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "L’électricité.",
+              "b": "Le chauffage.",
+              "c": "Toutes les charges."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "برق جدا پرداخت می‌شود."
+            },
+            "distractorFeedback": {
+              "b": "گرمایش در هزینه‌ها لحاظ شده است.",
+              "c": "همهٔ هزینه‌ها جدا نیستند."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux comparer deux logements et expliquer mon choix."
+        ],
+        "goals": [
+          "Je peux comparer deux logements et expliquer mon choix."
+        ],
+        "readingText": "Lina a visité deux logements. Le premier est un studio près de la gare. Le loyer est plus élevé, mais les charges comprennent le chauffage. Il faut régler l’électricité séparément. Le second logement est un deux-pièces situé dans une rue calme. Il coûte moins cher, mais il faut prendre deux bus pour rejoindre le lieu de travail. Le dimanche matin, le deuxième bus passe peu souvent.\n\nComme Lina commence tôt, elle penche pour le studio. Elle n’a toutefois visité le quartier qu’en milieu de journée. Avant de se décider, elle voudrait revenir après les heures de bureau et écouter le bruit des trains depuis l’intérieur, fenêtres fermées. Elle demandera aussi ce qui figurera sur le premier avis de paiement.\n\nPour comparer les deux options, Lina a préparé un tableau. Elle y a noté le loyer, les dépenses à prévoir et le temps de trajet. Ainsi, elle pourra expliquer pourquoi elle préfère un logement, même si ce n’est pas le moins cher à première vue.",
+        "listening": {
+          "turnIds": [
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
+          ],
+          "promptFr": "Quel compromis Lina envisage-t-elle ?",
+          "options": {
+            "a": "Payer moins cher et prendre deux bus pour travailler tôt.",
+            "b": "Payer davantage pour un trajet court et prévoir l’électricité en plus.",
+            "c": "Choisir la rue calme et payer le chauffage hors charges."
+          },
+          "correctOptionId": "b"
+        },
+        "production": {
+          "promptFr": "Vous hésitez entre un logement calme et un logement proche du travail. Écrivez à un proche pour comparer les deux et justifier votre préférence.",
+          "promptFa": "به یکی از نزدیکان پیام بدهید، دو خانه را مقایسه کنید و دلیل ترجیحتان را شرح دهید.",
+          "sampleAnswer": "Je visite deux logements cette semaine. Le premier est calme et un peu plus grand, mais le trajet prend quarante minutes. Le second est plus petit, en revanche je pourrais aller au travail à pied. Comme je commence tôt, je préfère le second. Je vais encore vérifier le montant des charges avant de répondre.",
+          "hintFa": "ابتدا هر گزینه را با یک ویژگی معرفی کنید، بعد اهمیت آن ویژگی را برای خودتان توضیح دهید.",
+          "checklistFr": [
+            "Je compare deux options.",
+            "Je donne une raison personnelle."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Votre colocataire privilégie le calme et vous le trajet. Proposez un compromis et posez-lui une question.",
+          "promptFa": "هم‌خانه‌تان آرامش و شما رفت‌وآمد را ترجیح می‌دهید. یک مصالحه پیشنهاد کنید و نظرش را بپرسید.",
+          "sampleAnswer": "Je comprends que tu veuilles un endroit calme. Pour moi, il faut aussi éviter deux changements de bus. On pourrait chercher près d’un arrêt direct, dans une rue un peu à l’écart. Est-ce qu’un trajet de vingt minutes te conviendrait ?",
+          "hintFa": "اول اولویت او را بازگو کنید، بعد معیار خودتان و یک گزینهٔ مشترک را مطرح کنید.",
+          "checklistFr": [
+            "Je prends en compte l’autre personne.",
+            "Je vérifie si ma proposition lui convient."
+          ]
+        },
+        "reviewOf": [
+          "fr.b1.pilot.arret"
+        ]
+      },
+      "order": 1,
+      "cover": "pilot_b1_location",
+      "grammarTips": [
+        {
+          "tipFa": "« Plus + صفت » برای مقایسه است و گزینهٔ دوم می‌تواند از بافت فهمیده شود. « Mais » مزیت جبرانی را معرفی می‌کند.",
+          "examplesFr": [
+            "Le studio près de la gare est plus cher, mais les charges sont comprises."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr.b1.habiter.reparation",
+      "unitId": "fr.b1.habiter",
+      "targetLanguage": "fr",
+      "level": "B1",
+      "titleFr": "Signaler un problème de logement",
+      "objectiveFr": "Je peux expliquer un problème, ses effets et demander une intervention.",
+      "usageNoteFa": "«Depuis» زمان شروع مشکلی را نشان می‌دهد که هنوز ادامه دارد. هنگام درخواست تعمیر، زمان و شرایط وقوع را مشخص کنید.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "Depuis lundi, l’eau passe sous le cadre de la fenêtre quand il pleut. J’ai déplacé la bibliothèque pour protéger les livres, mais une tache est déjà apparue sur le mur.",
+          "persian": "از دوشنبه هنگام باران آب از زیر چارچوب پنجره وارد می‌شود. قفسه را جابه‌جا کردم تا از کتاب‌ها محافظت کنم، اما روی دیوار لکه‌ای پیدا شده است."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Est-ce que cela se produit aussi lorsqu’il ne pleut pas ? Je vous pose la question pour savoir si le problème vient vraiment de la fenêtre.",
+          "persian": "وقتی باران نمی‌بارد هم این اتفاق می‌افتد؟ این را می‌پرسم تا بفهمم مشکل واقعاً از پنجره است یا نه."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Non. J’ai pris des photos mardi soir après l’averse. Sur l’une des photos, on voit exactement par où l’eau entre. Dois-je vous envoyer un message séparé ?",
+          "persian": "نه. سه‌شنبه عصر پس از رگبار عکس گرفتم. در یکی از عکس‌ها دقیقاً پیداست آب از کجا وارد می‌شود. باید پیام جداگانه‌ای بفرستم؟"
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "Envoyez-les avec votre adresse et indiquez quand vous serez disponible. Dans l’objet du courriel, écrivez le mot fenêtre et votre numéro d’appartement, pour qu’on retrouve vite le dossier.",
+          "persian": "با نشانی‌تان بفرستید و بگویید چه زمانی وقت دارید. در عنوان ایمیل کلمهٔ پنجره و شمارهٔ واحد را بنویسید تا بتوانیم پرونده را سریع پیدا کنیم."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Je peux être chez moi jeudi après seize heures ou vendredi matin. Si ces horaires ne conviennent pas, je pourrai demander à mon voisin d’être présent lundi prochain.",
+          "persian": "پنجشنبه بعد از ساعت ۱۶ یا جمعه صبح می‌توانم خانه باشم. اگر این زمان‌ها مناسب نباشند، می‌توانم از همسایه‌ام بخواهم دوشنبهٔ آینده حاضر باشد."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Je transmets votre demande. Le technicien vous appellera pour fixer un rendez-vous. Gardez votre téléphone à portée de main. Nous allons essayer de vous proposer un créneau avant le week-end.",
+          "persian": "درخواستتان را منتقل می‌کنم. تعمیرکار برای تعیین قرار با شما تماس می‌گیرد. تلفنتان را دم دست نگه دارید. سعی می‌کنیم قبل از آخر هفته زمانی به شما پیشنهاد کنیم."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "un cadre de fenêtre",
+          "persian": "چارچوب پنجره"
+        },
+        {
+          "french": "une averse",
+          "persian": "رگبار"
+        },
+        {
+          "french": "une intervention",
+          "persian": "مراجعه برای رفع مشکل"
+        },
+        {
+          "french": "fixer un rendez-vous",
+          "persian": "تعیین قرار"
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.habiter.reparation.q1",
+          "exercise": {
+            "id": "fr.b1.habiter.reparation.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Depuis lundi, l’eau passe sous le cadre de la fenêtre quand il pleut.",
+            "evidence": "Depuis lundi, l’eau passe sous le cadre de la fenêtre quand il pleut.",
+            "prompt": {
+              "fr": "Quand l’eau passe-t-elle sous la fenêtre ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Quand il pleut.",
+              "b": "Même par temps sec.",
+              "c": "Uniquement le vendredi."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "مشکل هنگام بارش رخ می‌دهد."
+            },
+            "distractorFeedback": {
+              "b": "در هوای خشک رخ نمی‌دهد.",
+              "c": "به روز جمعه محدود نیست."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.habiter.reparation.q2",
+          "exercise": {
+            "id": "fr.b1.habiter.reparation.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "stimulus": "Je transmets votre demande. Le technicien vous appellera pour fixer un rendez-vous.",
+            "evidence": "Je transmets votre demande. Le technicien vous appellera pour fixer un rendez-vous.",
+            "prompt": {
+              "fr": "Qui appellera pour fixer le rendez-vous ?",
+              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+            },
+            "options": {
+              "a": "Le technicien.",
+              "b": "Un voisin.",
+              "c": "Le propriétaire lui-même."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "تعمیرکار تماس می‌گیرد."
+            },
+            "distractorFeedback": {
+              "b": "همسایه تعیین‌کنندهٔ قرار نیست.",
+              "c": "صحبت از تماس تعمیرکار است."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "study": {
+        "canDoFr": [
+          "Je peux expliquer un problème, ses effets et demander une intervention."
+        ],
+        "goals": [
+          "Je peux expliquer un problème, ses effets et demander une intervention."
+        ],
+        "readingText": "Bonjour, je vous écris au sujet d’une infiltration dans mon appartement. Depuis lundi, quand il pleut, de l’eau passe sous le cadre de la fenêtre du salon. Le mur semblait sec avant l’averse de mardi soir. J’ai déplacé les livres et pris deux photos aussitôt après la pluie. Sur la deuxième, on peut voir le point où l’eau entre.\n\nVous m’avez proposé jeudi à quatorze heures ou vendredi à neuf heures. Je travaille jeudi jusqu’à seize heures, donc je serai disponible vendredi à neuf heures. Si ce créneau a déjà été pris, je peux aussi demander à mon voisin d’ouvrir au technicien lundi prochain. Merci de m’appeler avant de retenir cette dernière solution pour que j’aie le temps de le prévenir.\n\nJe joins les photos à ce courriel et j’ai mis le numéro de l’appartement dans l’objet. Pourriez-vous me confirmer le créneau par écrit ? Je garderai aussi mon téléphone à portée de main. Cordialement, Lina.",
+        "listening": {
+          "turnIds": [
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
+          ],
+          "promptFr": "Comment la locataire peut-elle aider à la fois au diagnostic et à l’organisation du rendez-vous ?",
+          "options": {
+            "a": "En attendant une nouvelle averse avant de fixer elle-même une heure.",
+            "b": "En demandant au voisin de prendre de nouvelles photos jeudi matin.",
+            "c": "En envoyant les photos de l’infiltration et en indiquant quand elle peut ouvrir."
+          },
+          "correctOptionId": "c"
+        },
+        "production": {
+          "promptFr": "Comparez les créneaux proposés et les disponibilités de Lina. Rédigez le message qu’elle pourrait envoyer pour décrire le problème de fenêtre puis choisir un créneau.",
+          "promptFa": "زمان‌های پیشنهادی را با برنامهٔ لینا مقایسه کنید. از طرف او پیامی بنویسید که مشکل پنجره و زمان مناسب را توضیح دهد.",
+          "hintFa": "اول زمان‌های مشترک را پیدا کنید. پیام را با شرح مشکل شروع کنید و در پایان ساعت و روز انتخابی را تأیید کنید.",
+          "sampleAnswer": "Bonjour, de l’eau passe sous le cadre de ma fenêtre quand il pleut. Je joins deux photos prises mardi après l’averse. Je travaille jeudi à 14 heures, mais je serai chez moi vendredi matin. Est-ce que je peux confirmer le créneau de vendredi à 9 heures ? Merci.",
+          "checklistFr": [
+            "Je décris le problème et je mentionne les photos.",
+            "Je choisis le créneau compatible avec les disponibilités."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Appelez la gestion pour expliquer le problème et demandez comment se passera l’intervention.",
+          "promptFa": "با مدیریت ساختمان تماس بگیرید، مشکل را توضیح دهید و دربارهٔ مراحل مراجعه بپرسید.",
+          "sampleAnswer": "Bonjour, je vous appelle au sujet de la fenêtre du salon. Depuis lundi, de l’eau entre quand il pleut. J’ai envoyé deux photos hier. Est-ce qu’un technicien peut passer cette semaine ? Dois-je rester sur place pendant toute l’intervention ?",
+          "hintFa": "با دلیل تماس شروع کنید، یک جزئیات مشخص از وضعیت بگویید و بعد دربارهٔ مراجعه سؤال کنید.",
+          "checklistFr": [
+            "Je situe et décris le problème.",
+            "Je pose une question sur l’intervention."
+          ]
+        },
+        "reviewOf": [
+          "fr.b1.habiter.location"
+        ]
+      },
+      "order": 2,
+      "cover": "pilot_b1_reparation",
+      "grammarTips": [
+        {
+          "tipFa": "« Depuis + نقطهٔ شروع » با زمان حال نشان می‌دهد وضعیت از گذشته شروع شده و هنوز برقرار است.",
+          "examplesFr": [
+            "Depuis lundi, l’eau passe sous le cadre de la fenêtre quand il pleut."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fr.b1.habiter.chauffage",
+      "unitId": "fr.b1.habiter",
+      "level": "B1",
+      "targetLanguage": "fr",
+      "titleFr": "Confirmer une intervention",
+      "objectiveFr": "Je peux comprendre de nouvelles conditions et proposer un créneau réalisable.",
+      "usageNoteFa": "هنگام تأیید قرار، روز، ساعت و شرط ورود را در یک جمله تکرار کنید تا سوءتفاهمی نماند.",
+      "order": 3,
+      "cover": "pilot_b1_chauffage",
+      "generation": "llm",
+      "status": "draft",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "Bonjour, le radiateur du salon ne chauffe plus depuis lundi. J’ai vérifié les autres pièces. Le problème semble limité au salon, même quand je règle le chauffage au maximum.",
+          "persian": "سلام، شوفاژ پذیرایی از دوشنبه دیگر گرم نمی‌شود. بقیهٔ اتاق‌ها را بررسی کردم. حتی وقتی گرمایش را روی آخرین درجه می‌گذارم، ظاهراً مشکل فقط در سالن است."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Le technicien est disponible mercredi à dix heures ou jeudi à quinze heures. Je peux réserver l’un de ces créneaux, mais j’aurai besoin d’une confirmation de votre part.",
+          "persian": "تعمیرکار چهارشنبه ساعت ۱۰ یا پنجشنبه ساعت ۱۵ وقت دارد. می‌توانم یکی از این بازه‌ها را رزرو کنم، ولی به تأیید شما نیاز دارم."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Je travaille mercredi matin. Jeudi à quinze heures, ça me convient. Est-ce un rendez-vous à l’heure exacte ? Je dois aller chercher ma fille plus tard dans l’après-midi.",
+          "persian": "چهارشنبه صبح کار می‌کنم. پنجشنبه ساعت ۱۵ برایم مناسب است. آیا قرار دقیقاً رأس ساعت است؟ باید کمی دیرتر در بعدازظهر دنبال دخترم بروم."
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "Le technicien peut passer entre quinze et seize heures. Il faut que quelqu’un soit présent pour lui ouvrir. Le technicien vous appellera s’il a du retard, pour que vous puissiez prendre vos dispositions.",
+          "persian": "تعمیرکار ممکن است بین ساعت ۱۵ و ۱۶ برسد. باید کسی باشد که در را باز کند. اگر تعمیرکار تأخیر داشته باشد تماس می‌گیرد تا بتوانید برنامه‌تان را تنظیم کنید."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Je serai à la maison pendant tout le créneau. Où puis-je laisser mon numéro ? La sonnette ne marche pas toujours, alors je préfère qu’il m’appelle en arrivant.",
+          "persian": "در تمام این بازه خانه خواهم بود. شماره‌ام را کجا بگذارم؟ زنگ همیشه کار نمی‌کند، برای همین ترجیح می‌دهم وقتی رسید تماس بگیرد."
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Indiquez-le dans votre réponse à notre courriel, s’il vous plaît. Ajoutez cette précision sur la sonnette. Je transmettrai votre message directement à la personne chargée de l’intervention.",
+          "persian": "لطفاً آن را در پاسخ به ایمیل‌مان بنویسید. این نکته را هم دربارهٔ زنگ بنویسید. پیامتان را مستقیم به کسی که مسئول تعمیر است می‌فرستم."
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.habiter.chauffage.q1",
+          "exercise": {
+            "id": "fr.b1.habiter.chauffage.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "اولین نوبت را پیدا کنید."
+            },
+            "prompt": {
+              "fr": "Quel est le premier créneau proposé ?",
+              "fa": "اولین نوبت را پیدا کنید."
+            },
+            "stimulus": "Le technicien est disponible mercredi à dix heures ou jeudi à quinze heures.",
+            "evidence": "Le technicien est disponible mercredi à dix heures ou jeudi à quinze heures.",
+            "options": {
+              "a": "Mercredi à 10 h.",
+              "b": "Jeudi à 10 h.",
+              "c": "Mercredi à 15 h."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "اولین گزینه چهارشنبه ساعت ۱۰ است."
+            },
+            "distractorFeedback": {
+              "b": "گزینهٔ پنجشنبه از ۱۵ شروع می‌شود.",
+              "c": "ساعت چهارشنبه ۱۰ است."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.habiter.chauffage.q2",
+          "exercise": {
+            "id": "fr.b1.habiter.chauffage.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "شرط مراجعهٔ پنجشنبه را مشخص کنید."
+            },
+            "prompt": {
+              "fr": "Quelle condition faut-il respecter le jeudi ?",
+              "fa": "شرط مراجعهٔ پنجشنبه را مشخص کنید."
+            },
+            "stimulus": "Le technicien peut passer entre quinze et seize heures. Il faut que quelqu’un soit présent pour lui ouvrir.",
+            "evidence": "Le technicien peut passer entre quinze et seize heures. Il faut que quelqu’un soit présent pour lui ouvrir.",
+            "options": {
+              "a": "Quelqu’un doit être présent pour ouvrir.",
+              "b": "Il faut déposer la clé dehors.",
+              "c": "Le technicien arrive forcément à 15 h pile."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "باید کسی برای باز کردن در حضور داشته باشد."
+            },
+            "distractorFeedback": {
+              "b": "صحبتی از گذاشتن کلید بیرون نشده است.",
+              "c": "تعمیرکار می‌تواند بین ۱۵ و ۱۶ برسد."
+            }
+          }
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "un radiateur",
+          "persian": "شوفاژ"
+        },
+        {
+          "french": "un créneau",
+          "persian": "بازهٔ زمانی یا نوبت"
+        },
+        {
+          "french": "être présent",
+          "persian": "حضور داشتن"
+        },
+        {
+          "french": "indiquer",
+          "persian": "ذکر کردن"
+        }
+      ],
+      "study": {
+        "canDoFr": [
+          "Je peux comprendre de nouvelles conditions et proposer un créneau réalisable."
+        ],
+        "goals": [
+          "Je peux comprendre de nouvelles conditions et proposer un créneau réalisable."
+        ],
+        "reviewOf": [
+          "fr.b1.habiter.reparation"
+        ],
+        "readingText": "Objet : confirmation de l’intervention pour le chauffage. Bonjour, merci pour votre réponse au sujet du radiateur du salon. Les radiateurs des autres pièces chauffent normalement. Je ne pourrai pas être à la maison mercredi à dix heures, car je travaille toute la matinée. En revanche, je vous confirme que je serai disponible jeudi entre quinze et seize heures.\n\nComme je dois aller chercher ma fille plus tard, merci de me prévenir si le technicien prévoit d’arriver après seize heures. La sonnette ne fonctionne pas toujours et je risque de ne pas l’entendre. Pourriez-vous lui demander de m’appeler quand il sera devant la porte ? Je pourrai ainsi descendre lui ouvrir sans perdre de temps.\n\nVous trouverez mon numéro à la fin de ce message. S’il faut préparer quelque chose avant l’intervention, faites-le-moi savoir. Je vais déjà dégager l’espace autour du radiateur, afin que le technicien puisse l’examiner dès son arrivée. Cordialement, Lina.",
+        "listening": {
+          "turnIds": [
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6"
+          ],
+          "promptFr": "Que doit confirmer Lina par courriel pour éviter que le technicien passe sans pouvoir entrer ?",
+          "options": {
+            "a": "Sa présence jeudi de quinze à seize heures et le numéro où l’appeler.",
+            "b": "L’heure à laquelle elle rentrera mercredi et le nom de sa voisine.",
+            "c": "Le changement de sonnette et une visite à quinze heures précises."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Vous devez faire réparer un interphone. La gestion propose mardi de 8 h à 10 h ou jeudi de 16 h à 18 h. Mardi, vous êtes disponible à partir de 9 h 30 seulement. Jeudi, vous êtes libre tout le créneau. Répondez à la gestion et demandez où attendre le technicien.",
+          "promptFa": "برای تعمیر آیفون باید وقت بگیرید. سه‌شنبه از ۸ تا ۱۰ یا پنجشنبه از ۱۶ تا ۱۸ پیشنهاد شده. سه‌شنبه فقط از ۹:۳۰ و پنجشنبه در کل بازه وقت دارید. پاسخ بدهید و بپرسید کجا منتظر بمانید.",
+          "hintFa": "اول بررسی کنید کدام بازه را کامل آزادید. در پیام، مشکل، بازهٔ قطعی و سؤال دربارهٔ محل انتظار را بیاورید.",
+          "sampleAnswer": "Bonjour, je vous confirme que je serai disponible jeudi de 16 h à 18 h pour la réparation de l’interphone. Je ne peux pas être présent pendant tout le créneau de mardi. Dois-je attendre le technicien devant l’immeuble ou peut-il m’appeler en arrivant ? Merci.",
+          "checklistFr": [
+            "Je confirme le créneau pour lequel je suis disponible en entier.",
+            "Je vérifie le lieu ou le mode de contact."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Vous aviez confirmé jeudi de 16 h à 18 h. Au téléphone, la gestion indique que le technicien est en retard et ne peut passer qu’à 18 h 30. Vous devez partir à 18 h. Proposez le vendredi matin et vérifiez que le changement sera confirmé par écrit.",
+          "promptFa": "پنجشنبه ۱۶ تا ۱۸ را تأیید کرده بودید. تلفنی اطلاع می‌دهند تعمیرکار فقط ساعت ۱۸:۳۰ می‌تواند بیاید. باید ساعت ۱۸ بروید. جمعه صبح را پیشنهاد کنید و بخواهید تغییر را کتبی تأیید کنند.",
+          "hintFa": "اول به ساعت تازه واکنش نشان دهید. محدودیتتان را روشن بگویید، زمان جایگزین پیشنهاد دهید و تأیید کتبی بخواهید.",
+          "sampleAnswer": "À 18 h 30, je ne serai plus à la maison. Est-ce qu’il serait possible de reporter l’intervention à vendredi matin ? Je peux être présent entre 8 heures et midi. Si ce créneau est disponible, pourriez-vous me le confirmer par courriel ?",
+          "checklistFr": [
+            "Je réponds au nouvel horaire et je donne une contrainte.",
+            "Je propose un autre créneau et je demande une confirmation."
+          ]
+        }
+      },
+      "grammarTips": [
+        {
+          "tipFa": "پس از « Il faut que » فعل جملهٔ وابسته به صورت subjonctif می‌آید. « Soit » صورت سوم‌شخص مفرد « être » است.",
+          "examplesFr": [
+            "Le technicien peut passer entre quinze et seize heures. Il faut que quelqu’un soit présent pour lui ouvrir."
+          ]
+        }
+      ]
+    }
+  ]
+}
