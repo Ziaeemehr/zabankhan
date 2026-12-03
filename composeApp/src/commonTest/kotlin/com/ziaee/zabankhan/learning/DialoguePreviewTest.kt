@@ -63,6 +63,33 @@ class DialoguePreviewTest {
 
     private suspend fun firstUnitFile() = readDialoguePreviewFixture(DialoguePreviewIndex.fromJson(readDialoguePreviewFixture("index.json")).units.first().file)
 
+    @Test fun vocabularySupplementsMatchDialogueAndPreserveSavedOffsets() = kotlinx.coroutines.test.runTest {
+        val original = bundle()
+        val supplements = strictJson.decodeFromString<Map<String, List<VocabularyPair>>>(
+            readDialoguePreviewFixture("vocabulary-supplements.json")
+        )
+        val augmented = original.withVocabularySupplements(supplements)
+        assertEquals(augmented, augmented.withVocabularySupplements(supplements))
+        for ((old, updated) in original.lessons.zip(augmented.lessons)) {
+            val added = updated.vocabulary.drop(old.vocabulary.size)
+            assertTrue(added.isNotEmpty())
+            val oldBody = old.asMarkdown()
+            val extended = updated.appendMissingVocabulary(oldBody)
+            assertTrue(extended.startsWith(oldBody))
+            assertEquals(extended, updated.appendMissingVocabulary(extended))
+            assertTrue(added.all { it.french in extended.removePrefix(oldBody) })
+
+            val matcher = com.ziaee.zabankhan.ui.reader.lessonPhraseHighlighter(
+                updated.vocabulary.map { it.french },
+                com.ziaee.zabankhan.lang.Languages.FRENCH,
+            )
+            val matches = updated.turns.flatMap { turn ->
+                matcher.findMatches(turn.french).map { turn.french.substring(it.range).lowercase() }
+            }
+            assertTrue(added.all { it.french.lowercase() in matches }, matches.toString())
+        }
+    }
+
     @Test
     fun bundledPreviewHasValidDraftLessonsAndFiltersByTargetLanguage() = kotlinx.coroutines.test.runTest {
         val bundle = bundle()

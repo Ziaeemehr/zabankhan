@@ -178,7 +178,12 @@ internal suspend fun loadDialogueBundle(
 }
 
 internal suspend fun loadDialogueBundle(language: String, level: String? = null): DialoguePreviewBundle {
-    if (level != null) readInstalledLearningPack(language, level)?.let { return it }
+    val supplements = strictJson.decodeFromString<Map<String, List<VocabularyPair>>>(
+        Res.readBytes("files/learning/vocabulary-supplements.json").decodeToString()
+    )
+    if (level != null) readInstalledLearningPack(language, level)?.let {
+        return it.withVocabularySupplements(supplements)
+    }
 
     val bundled = loadDialogueBundle(
         { Res.readBytes("files/learning/$it").decodeToString() },
@@ -195,8 +200,18 @@ internal suspend fun loadDialogueBundle(language: String, level: String? = null)
     return DialoguePreviewBundle(
         bundled.units.filter { it.id in keptUnits } + replacements.values.flatMap { it.units },
         keptLessons + replacements.values.flatMap { it.lessons },
-    )
+    ).withVocabularySupplements(supplements)
 }
+
+internal fun DialoguePreviewBundle.withVocabularySupplements(
+    supplements: Map<String, List<VocabularyPair>>,
+): DialoguePreviewBundle = copy(lessons = lessons.map { lesson ->
+    val additions = supplements[lesson.id].orEmpty().filter { pair ->
+        lesson.turns.any { it.french.contains(pair.french, ignoreCase = true) }
+    }
+    if (additions.isEmpty()) lesson
+    else lesson.copy(vocabulary = (lesson.vocabulary + additions).distinctBy { it.french.lowercase() })
+})
 
 internal fun chooseDialogueBundle(installed: DialoguePreviewBundle?, bundled: DialoguePreviewBundle) = installed ?: bundled
 
@@ -256,7 +271,7 @@ internal data class DialoguePreviewLesson(
         require(titleFr.isNotBlank() && objectiveFr.isNotBlank())
         require(turns.size in 6..10 && turns.map { it.id }.toSet().size == turns.size)
         require(turns.all { it.speaker.isNotBlank() && it.french.isNotBlank() && it.persian.isNotBlank() })
-        require(vocabulary.size in 4..6 && vocabulary.all { it.french.isNotBlank() && it.persian.isNotBlank() })
+        require(vocabulary.size >= 4 && vocabulary.all { it.french.isNotBlank() && it.persian.isNotBlank() })
         require(usageNoteFa.isNotBlank() && questions.size >= 2)
         require(validMeaningTranslations(usageNoteI18n))
         questions.forEach { question ->
@@ -317,6 +332,20 @@ internal data class DialoguePreviewLesson(
         appendLine()
         val takeaway = meaningText(usageNoteFa, usageNoteI18n, locale)
         appendLine(if (grammarIsRtlText(takeaway)) "\u200F" + isolateGrammarText(takeaway, rtl = true).text else takeaway)
+    }
+
+    /** Add new vocabulary to a saved body without shifting its highlight offsets. */
+    fun appendMissingVocabulary(body: String): String {
+        val existing = body.lineSequence().toSet()
+        val missing = vocabulary.map { it.markdown() }.filterNot { it in existing }
+        if (missing.isEmpty()) return body
+        return buildString {
+            append(body)
+            append("\n\n")
+            appendLine(LessonSection.VOCABULARY.markdownHeading())
+            appendLine()
+            missing.forEach { appendLine(it) }
+        }
     }
 
     fun linesByBlock(locale: String = "fa"): Map<String, DialogueLine> = buildMap {

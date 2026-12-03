@@ -1,0 +1,1186 @@
+{
+  "fr.a1.meeting": [
+    {
+      "french": "Et toi ?",
+      "persian": "تو چطور؟"
+    },
+    {
+      "french": "moi c’est",
+      "persian": "من ... هستم (برای معرفی خود)"
+    },
+    {
+      "french": "près du parc",
+      "persian": "نزدیک پارک"
+    }
+  ],
+  "fr.a1.family": [
+    {
+      "french": "frères et sœurs",
+      "persian": "خواهر و برادر"
+    },
+    {
+      "french": "a dix ans",
+      "persian": "ده ساله است"
+    },
+    {
+      "french": "habitez ensemble",
+      "persian": "با هم زندگی می‌کنید"
+    },
+    {
+      "french": "avec nos parents",
+      "persian": "با پدر و مادرمان"
+    }
+  ],
+  "fr.a1.cafe": [
+    {
+      "french": "vous désirez",
+      "persian": "چه میل دارید؟"
+    },
+    {
+      "french": "bonne journée",
+      "persian": "روز خوبی داشته باشید"
+    }
+  ],
+  "fr.a1.market": [
+    {
+      "french": "des pommes",
+      "persian": "سیب"
+    },
+    {
+      "french": "ça fait cinq euros",
+      "persian": "می‌شود پنج یورو"
+    }
+  ],
+  "fr.a1.directions": [
+    {
+      "french": "loin d’ici",
+      "persian": "دور از اینجا"
+    },
+    {
+      "french": "allez tout droit",
+      "persian": "مستقیم بروید"
+    }
+  ],
+  "fr.a1.train_station": [
+    {
+      "french": "de quelle voie",
+      "persian": "از کدام خط؟"
+    },
+    {
+      "french": "au bout du couloir",
+      "persian": "انتهای راهرو"
+    }
+  ],
+  "fr.a1.routine": [
+    {
+      "french": "à quelle heure",
+      "persian": "چه ساعتی؟"
+    },
+    {
+      "french": "sept heures et demie",
+      "persian": "ساعت هفت و نیم"
+    }
+  ],
+  "fr.a1.semaine": [
+    {
+      "french": "quel jour sommes-nous",
+      "persian": "امروز چه روزی است؟"
+    },
+    {
+      "french": "tu es libre",
+      "persian": "وقت داری؟"
+    }
+  ],
+  "fr.a1.meteo": [
+    {
+      "french": "quel temps fait-il",
+      "persian": "هوا چطور است؟"
+    },
+    {
+      "french": "lunettes de soleil",
+      "persian": "عینک آفتابی"
+    }
+  ],
+  "fr.a1.weekend": [
+    {
+      "french": "rester à la maison",
+      "persian": "در خانه ماندن"
+    },
+    {
+      "french": "regarder une comédie",
+      "persian": "فیلم کمدی دیدن"
+    }
+  ],
+  "fr.a1.maison": [
+    {
+      "french": "près du centre-ville",
+      "persian": "نزدیک مرکز شهر"
+    },
+    {
+      "french": "derrière la maison",
+      "persian": "پشت خانه"
+    }
+  ],
+  "fr.a1.pieces": [
+    {
+      "french": "au premier étage",
+      "persian": "در طبقهٔ اول"
+    },
+    {
+      "french": "en haut",
+      "persian": "طبقهٔ بالا"
+    }
+  ],
+  "fr.a1.meubles": [
+    {
+      "french": "sur la table",
+      "persian": "روی میز"
+    },
+    {
+      "french": "à côté de la fenêtre",
+      "persian": "کنار پنجره"
+    }
+  ],
+  "fr.a1.demenager": [
+    {
+      "french": "près de ton travail",
+      "persian": "نزدیک محل کارت"
+    },
+    {
+      "french": "au travail à pied",
+      "persian": "پیاده به محل کار"
+    }
+  ],
+  "fr.a1.loisirs.1": [
+    {
+      "french": "après les cours",
+      "persian": "بعد از کلاس‌ها"
+    },
+    {
+      "french": "faire des gâteaux",
+      "persian": "کیک درست کردن"
+    }
+  ],
+  "fr.a1.loisirs.2": [
+    {
+      "french": "tu as du temps",
+      "persian": "وقت داری؟"
+    },
+    {
+      "french": "prépare le déjeuner",
+      "persian": "ناهار آماده می‌کنم"
+    }
+  ],
+  "fr.a1.loisirs.3": [
+    {
+      "french": "vers sept heures",
+      "persian": "حدود ساعت هفت"
+    },
+    {
+      "french": "si tu veux",
+      "persian": "اگر دوست داری"
+    }
+  ],
+  "fr.a1.loisirs.4": [
+    {
+      "french": "tu fais du sport",
+      "persian": "ورزش می‌کنی؟"
+    },
+    {
+      "french": "piscine municipale",
+      "persian": "استخر شهرداری"
+    }
+  ],
+  "fr.a1.travail.1": [
+    {
+      "french": "parle avec les clients",
+      "persian": "با مشتری‌ها صحبت می‌کنم"
+    },
+    {
+      "french": "soignes les animaux",
+      "persian": "حیوانات را درمان می‌کنی"
+    }
+  ],
+  "fr.a1.travail.2": [
+    {
+      "french": "tout de suite",
+      "persian": "بلافاصله"
+    },
+    {
+      "french": "à midi",
+      "persian": "ظهر"
+    }
+  ],
+  "fr.a1.travail.3": [
+    {
+      "french": "poser une question",
+      "persian": "سؤال پرسیدن"
+    },
+    {
+      "french": "tu as cours",
+      "persian": "کلاس داری"
+    }
+  ],
+  "fr.a1.travail.4": [
+    {
+      "french": "préparer le café",
+      "persian": "قهوه آماده کردن"
+    },
+    {
+      "french": "à lundi",
+      "persian": "تا دوشنبه"
+    }
+  ],
+  "fr.a1.restaurant.1": [
+    {
+      "french": "une table pour deux",
+      "persian": "میز برای دو نفر"
+    },
+    {
+      "french": "cette table est libre",
+      "persian": "این میز خالی است"
+    }
+  ],
+  "fr.a1.restaurant.2": [
+    {
+      "french": "autre chose",
+      "persian": "چیز دیگری؟"
+    },
+    {
+      "french": "c’est tout",
+      "persian": "همین است"
+    }
+  ],
+  "fr.a1.restaurant.3": [
+    {
+      "french": "gâteau au chocolat",
+      "persian": "کیک شکلاتی"
+    },
+    {
+      "french": "il est délicieux",
+      "persian": "خیلی خوشمزه است"
+    }
+  ],
+  "fr.a1.restaurant.4": [
+    {
+      "french": "joyeux anniversaire",
+      "persian": "تولدت مبارک"
+    },
+    {
+      "french": "elle adore le chocolat",
+      "persian": "او عاشق شکلات است"
+    }
+  ],
+  "fr.a1.demarches.1": [
+    {
+      "french": "remplir la fiche d’inscription",
+      "persian": "پر کردن فرم ثبت‌نام"
+    },
+    {
+      "french": "quelle est votre adresse",
+      "persian": "نشانی‌تان چیست؟"
+    }
+  ],
+  "fr.a1.demarches.2": [
+    {
+      "french": "parler plus lentement",
+      "persian": "آهسته‌تر صحبت کردن"
+    },
+    {
+      "french": "au premier étage",
+      "persian": "در طبقهٔ اول"
+    }
+  ],
+  "fr.a1.messages.1": [
+    {
+      "french": "bibliothèque du quartier",
+      "persian": "کتابخانهٔ محله"
+    },
+    {
+      "french": "elle est fermée le lundi",
+      "persian": "دوشنبه تعطیل است"
+    }
+  ],
+  "fr.a1.messages.2": [
+    {
+      "french": "près du port",
+      "persian": "نزدیک بندر"
+    },
+    {
+      "french": "à la plage",
+      "persian": "به ساحل"
+    }
+  ],
+  "fr.a1.pilot.boulangerie": [
+    {
+      "french": "je voudrais",
+      "persian": "می‌خواهم (مؤدبانه)"
+    },
+    {
+      "french": "s’il vous plaît",
+      "persian": "لطفاً"
+    },
+    {
+      "french": "bonne journée",
+      "persian": "روز خوبی داشته باشید"
+    }
+  ],
+  "fr.a2.rendezvous.1": [
+    {
+      "french": "avec plaisir",
+      "persian": "با کمال میل"
+    },
+    {
+      "french": "si tu veux",
+      "persian": "اگر دوست داری"
+    }
+  ],
+  "fr.a2.rendezvous.2": [
+    {
+      "french": "bonne idée",
+      "persian": "فکر خوبی است"
+    },
+    {
+      "french": "je ne peux pas",
+      "persian": "نمی‌توانم"
+    }
+  ],
+  "fr.a2.rendezvous.3": [
+    {
+      "french": "je peux le rendre",
+      "persian": "می‌توانم آن را پس بدهم"
+    },
+    {
+      "french": "c’est trop loin",
+      "persian": "خیلی دور است"
+    }
+  ],
+  "fr.a2.rendezvous.4": [
+    {
+      "french": "je vous appelle pour",
+      "persian": "تماس گرفته‌ام برایِ"
+    },
+    {
+      "french": "de libre",
+      "persian": "آزاد (دربارهٔ وقت)"
+    }
+  ],
+  "fr.a2.courses.1": [
+    {
+      "french": "du pain blanc",
+      "persian": "نان سفید"
+    },
+    {
+      "french": "juste ici",
+      "persian": "درست اینجا"
+    }
+  ],
+  "fr.a2.courses.2": [
+    {
+      "french": "pour deux personnes",
+      "persian": "برای دو نفر"
+    },
+    {
+      "french": "un kilo de tomates",
+      "persian": "یک کیلو گوجه‌فرنگی"
+    }
+  ],
+  "fr.a2.courses.3": [
+    {
+      "french": "il m’en reste six",
+      "persian": "شش تا از آن برایم مانده"
+    },
+    {
+      "french": "j’en prends trois",
+      "persian": "سه تا از آن برمی‌دارم"
+    }
+  ],
+  "fr.a2.courses.4": [
+    {
+      "french": "trois euros le pot",
+      "persian": "هر شیشه سه یورو"
+    },
+    {
+      "french": "il me reste",
+      "persian": "برایم باقی مانده"
+    }
+  ],
+  "fr.a2.weekend.1": [
+    {
+      "french": "fait les courses",
+      "persian": "خرید کرده‌ام"
+    },
+    {
+      "french": "préparé le déjeuner",
+      "persian": "ناهار را آماده کرده‌ایم"
+    }
+  ],
+  "fr.a2.weekend.2": [
+    {
+      "french": "partie toute seule",
+      "persian": "تنهایی رفته‌ای"
+    },
+    {
+      "french": "retrouvé ma sœur",
+      "persian": "خواهرم را ملاقات کردم"
+    }
+  ],
+  "fr.a2.weekend.3": [
+    {
+      "french": "passé ton samedi",
+      "persian": "شنبه‌ات را گذراندی"
+    },
+    {
+      "french": "sommes restées chez elle",
+      "persian": "در خانهٔ او ماندیم"
+    }
+  ],
+  "fr.a2.weekend.4": [
+    {
+      "french": "fait un tour",
+      "persian": "گشتی زدیم"
+    },
+    {
+      "french": "allée au musée",
+      "persian": "به موزه رفتم"
+    }
+  ],
+  "fr.a2.enfance.1": [
+    {
+      "french": "quand tu étais petit",
+      "persian": "وقتی بچه بودی"
+    },
+    {
+      "french": "j’allais à la piscine",
+      "persian": "به استخر می‌رفتم"
+    }
+  ],
+  "fr.a2.enfance.2": [
+    {
+      "french": "au-dessus d’une boulangerie",
+      "persian": "بالای یک نانوایی"
+    },
+    {
+      "french": "je la partageais avec ma sœur",
+      "persian": "آن را با خواهرم شریک بودم"
+    }
+  ],
+  "fr.a2.enfance.3": [
+    {
+      "french": "toujours le même gâteau",
+      "persian": "همیشه همان کیک"
+    },
+    {
+      "french": "elle a pris deux parts",
+      "persian": "او دو برش برداشت"
+    }
+  ],
+  "fr.a2.enfance.4": [
+    {
+      "french": "je suis tombée",
+      "persian": "زمین خوردم"
+    },
+    {
+      "french": "j’avais mal au genou",
+      "persian": "زانویم درد می‌کرد"
+    }
+  ],
+  "fr.a2.sante.1": [
+    {
+      "french": "tu as l’air fatiguée",
+      "persian": "خسته به نظر می‌رسی"
+    },
+    {
+      "french": "ça ne va pas",
+      "persian": "حالت خوب نیست؟"
+    }
+  ],
+  "fr.a2.sante.2": [
+    {
+      "french": "depuis quand",
+      "persian": "از کی؟"
+    },
+    {
+      "french": "ouvrez la bouche",
+      "persian": "دهانتان را باز کنید"
+    }
+  ],
+  "fr.a2.sante.3": [
+    {
+      "french": "cabinet du docteur",
+      "persian": "مطب دکتر"
+    },
+    {
+      "french": "vous avez une place",
+      "persian": "وقت خالی دارید؟"
+    }
+  ],
+  "fr.a2.sante.4": [
+    {
+      "french": "mal à l’estomac",
+      "persian": "معده‌درد داشتن"
+    },
+    {
+      "french": "prenez ce médicament",
+      "persian": "این دارو را مصرف کنید"
+    }
+  ],
+  "fr.a2.voyage.1": [
+    {
+      "french": "pour deux nuits",
+      "persian": "برای دو شب"
+    },
+    {
+      "french": "avec vue sur le lac",
+      "persian": "با چشم‌انداز دریاچه"
+    }
+  ],
+  "fr.a2.voyage.2": [
+    {
+      "french": "pour quel jour",
+      "persian": "برای چه روزی؟"
+    },
+    {
+      "french": "est direct",
+      "persian": "مستقیم است (بدون تعویض قطار)"
+    }
+  ],
+  "fr.a2.voyage.3": [
+    {
+      "french": "plus rapide que",
+      "persian": "سریع‌تر از"
+    },
+    {
+      "french": "il fait plus chaud",
+      "persian": "هوا گرم‌تر است"
+    }
+  ],
+  "fr.a2.voyage.4": [
+    {
+      "french": "on peut y aller",
+      "persian": "می‌شود به آنجا رفت"
+    },
+    {
+      "french": "en dix minutes",
+      "persian": "در ده دقیقه"
+    }
+  ],
+  "fr.a2.travail.1": [
+    {
+      "french": "depuis deux ans",
+      "persian": "دو سال است"
+    },
+    {
+      "french": "suivi une formation",
+      "persian": "دورهٔ آموزشی گذراندم"
+    }
+  ],
+  "fr.a2.travail.2": [
+    {
+      "french": "donne des cours",
+      "persian": "تدریس می‌کنم"
+    },
+    {
+      "french": "séance d’accueil",
+      "persian": "جلسهٔ معارفه"
+    }
+  ],
+  "fr.a2.messages.1": [
+    {
+      "french": "passé un très bon moment",
+      "persian": "خیلی خوش گذشت"
+    },
+    {
+      "french": "tu as pu te reposer",
+      "persian": "توانستی استراحت کنی؟"
+    }
+  ],
+  "fr.a2.messages.2": [
+    {
+      "french": "que dois-je faire",
+      "persian": "باید چه کار کنم؟"
+    },
+    {
+      "french": "il est valable",
+      "persian": "اعتبار دارد"
+    }
+  ],
+  "fr.a2.pilot.visite": [
+    {
+      "french": "la visite est déplacée",
+      "persian": "زمان بازدید عوض شده"
+    },
+    {
+      "french": "devant l’immeuble",
+      "persian": "جلوی ساختمان"
+    },
+    {
+      "french": "le nouvel horaire me convient",
+      "persian": "زمان جدید برایم مناسب است"
+    }
+  ],
+  "fr.a2.pilot.atelier": [
+    {
+      "french": "atelier de conversation",
+      "persian": "کارگاه مکالمه"
+    },
+    {
+      "french": "donner votre nom à l’accueil",
+      "persian": "نامتان را به پذیرش بگویید"
+    },
+    {
+      "french": "garder une place",
+      "persian": "یک جا نگه داشتن"
+    }
+  ],
+  "fr.a2.pilot.retrait": [
+    {
+      "french": "elle est prête",
+      "persian": "آماده است"
+    },
+    {
+      "french": "montrer le courriel",
+      "persian": "ایمیل را نشان دادن"
+    },
+    {
+      "french": "juste à côté de l’accueil",
+      "persian": "درست کنار پذیرش"
+    }
+  ],
+  "fr.a2.pilot.bibliotheque": [
+    {
+      "french": "jusqu’à jeudi inclus",
+      "persian": "تا پایان پنجشنبه"
+    },
+    {
+      "french": "je suis en déplacement",
+      "persian": "در سفرم"
+    },
+    {
+      "french": "carte de bibliothèque",
+      "persian": "کارت کتابخانه"
+    }
+  ],
+  "fr.a2.pilot.livraison": [
+    {
+      "french": "ça me convient",
+      "persian": "برایم مناسب است"
+    },
+    {
+      "french": "un code par SMS",
+      "persian": "کدی از طریق پیامک"
+    },
+    {
+      "french": "viendrez chercher le colis",
+      "persian": "برای گرفتن بسته می‌آیید"
+    }
+  ],
+  "fr.a2.pilot.cinema": [
+    {
+      "french": "l’échange est gratuit",
+      "persian": "تعویض رایگان است"
+    },
+    {
+      "french": "la séance de vingt heures est complète",
+      "persian": "سانس ساعت هشت پر است"
+    },
+    {
+      "french": "c’est fait",
+      "persian": "انجام شد"
+    }
+  ],
+  "fr.a2.pilot.parapluie": [
+    {
+      "french": "une poignée en bois",
+      "persian": "دستهٔ چوبی"
+    },
+    {
+      "french": "j’y suis retournée",
+      "persian": "به آنجا برگشتم"
+    },
+    {
+      "french": "décrivez la poignée",
+      "persian": "دسته را توصیف کنید"
+    }
+  ],
+  "fr.b1.pilot.concert": [
+    {
+      "french": "dès leur mise en vente",
+      "persian": "به محض شروع فروششان"
+    },
+    {
+      "french": "s’est mis à parler",
+      "persian": "شروع به حرف زدن کرد"
+    },
+    {
+      "french": "s’est tu",
+      "persian": "ساکت شد"
+    },
+    {
+      "french": "tu as donc bien fait",
+      "persian": "پس کار خوبی کردی"
+    }
+  ],
+  "fr.b1.pilot.exposition": [
+    {
+      "french": "j’hésite à y emmener",
+      "persian": "مرددم که او را به آنجا ببرم"
+    },
+    {
+      "french": "je m’attendais à lire",
+      "persian": "انتظار داشتم بخوانم"
+    },
+    {
+      "french": "ça vaut quand même le déplacement",
+      "persian": "با این حال ارزش رفتن دارد؟"
+    },
+    {
+      "french": "ce dont elle se souvient",
+      "persian": "آنچه به خاطر می‌آورد"
+    }
+  ],
+  "fr.b1.pilot.atelier": [
+    {
+      "french": "la veille",
+      "persian": "روز قبل"
+    },
+    {
+      "french": "échanger vos coordonnées",
+      "persian": "اطلاعات تماس‌تان را رد و بدل کنید"
+    },
+    {
+      "french": "ça s’est mieux passé que prévu",
+      "persian": "بهتر از انتظار پیش رفت"
+    },
+    {
+      "french": "refaire l’essai",
+      "persian": "دوباره امتحان کردن"
+    }
+  ],
+  "fr.b1.pilot.arret": [
+    {
+      "french": "prendre une décision",
+      "persian": "تصمیم گرفتن"
+    },
+    {
+      "french": "un panneau provisoire",
+      "persian": "تابلوی موقت"
+    },
+    {
+      "french": "une rue très fréquentée",
+      "persian": "خیابان پرتردد"
+    },
+    {
+      "french": "en parler à la prochaine réunion",
+      "persian": "در جلسهٔ بعد درباره‌اش صحبت کردن"
+    }
+  ],
+  "fr.b1.habiter.location": [
+    {
+      "french": "les charges sont comprises",
+      "persian": "هزینه‌های جانبی لحاظ شده‌اند"
+    },
+    {
+      "french": "plus petit que prévu",
+      "persian": "کمتر از حد انتظار"
+    },
+    {
+      "french": "en fin de journée",
+      "persian": "اواخر روز"
+    },
+    {
+      "french": "éviter une mauvaise surprise",
+      "persian": "جلوگیری از غافلگیری ناخوشایند"
+    }
+  ],
+  "fr.b1.habiter.reparation": [
+    {
+      "french": "une tache est déjà apparue",
+      "persian": "یک لکه از قبل پیدا شده"
+    },
+    {
+      "french": "dans l’objet du courriel",
+      "persian": "در عنوان ایمیل"
+    },
+    {
+      "french": "je transmets votre demande",
+      "persian": "درخواست شما را منتقل می‌کنم"
+    },
+    {
+      "french": "à portée de main",
+      "persian": "دم دست"
+    }
+  ],
+  "fr.b1.habiter.chauffage": [
+    {
+      "french": "au maximum",
+      "persian": "روی بیشترین درجه"
+    },
+    {
+      "french": "confirmation de votre part",
+      "persian": "تأییدی از طرف شما"
+    },
+    {
+      "french": "prendre vos dispositions",
+      "persian": "تمهیدات لازم را در نظر بگیرید"
+    },
+    {
+      "french": "la personne chargée de l’intervention",
+      "persian": "مسئول انجام تعمیر"
+    }
+  ],
+  "fr.b1.voyager.correspondance": [
+    {
+      "french": "a pris du retard",
+      "persian": "دچار تأخیر شده"
+    },
+    {
+      "french": "changer de quai",
+      "persian": "سکو عوض کردن"
+    },
+    {
+      "french": "modifier votre réservation",
+      "persian": "رزروتان را تغییر دادن"
+    },
+    {
+      "french": "l’heure prévue",
+      "persian": "ساعت پیش‌بینی‌شده"
+    }
+  ],
+  "fr.b1.voyager.trajets": [
+    {
+      "french": "rentrer dans notre budget",
+      "persian": "در بودجه‌مان جا شدن"
+    },
+    {
+      "french": "au même arrêt",
+      "persian": "در همان ایستگاه"
+    },
+    {
+      "french": "un peu de marge",
+      "persian": "کمی وقت اضافه"
+    },
+    {
+      "french": "avant de confirmer l’achat",
+      "persian": "پیش از تأیید خرید"
+    }
+  ],
+  "fr.b1.voyager.hotel": [
+    {
+      "french": "au nom de",
+      "persian": "به نامِ"
+    },
+    {
+      "french": "perdre le réseau",
+      "persian": "آنتن را از دست دادن"
+    },
+    {
+      "french": "presque déchargé",
+      "persian": "شارژش تقریباً تمام شده"
+    },
+    {
+      "french": "au cas où",
+      "persian": "برای حالتی که"
+    },
+    {
+      "french": "gardez-la sur vous",
+      "persian": "کلید را همراه خود نگه دارید"
+    }
+  ],
+  "fr.b1.travail.accueil": [
+    {
+      "french": "dossier partagé",
+      "persian": "پوشهٔ مشترک"
+    },
+    {
+      "french": "adresse professionnelle",
+      "persian": "نشانی کاری"
+    },
+    {
+      "french": "il me manque un tableau",
+      "persian": "یک جدول کم دارم"
+    },
+    {
+      "french": "je te tiens au courant",
+      "persian": "در جریان می‌گذارمت"
+    }
+  ],
+  "fr.b1.travail.support": [
+    {
+      "french": "je n’arrive plus à ouvrir",
+      "persian": "دیگر نمی‌توانم باز کنم"
+    },
+    {
+      "french": "d’où vient l’erreur",
+      "persian": "خطا از کجا می‌آید"
+    },
+    {
+      "french": "dans ce cas",
+      "persian": "در این صورت"
+    },
+    {
+      "french": "les dernières modifications",
+      "persian": "آخرین تغییرات"
+    }
+  ],
+  "fr.b1.travail.relais": [
+    {
+      "french": "servir de modèle",
+      "persian": "به‌عنوان الگو به کار رفتن"
+    },
+    {
+      "french": "dossier partagé",
+      "persian": "پوشهٔ مشترک"
+    },
+    {
+      "french": "son justificatif",
+      "persian": "مدرک تأییدکننده‌اش"
+    },
+    {
+      "french": "le dossier en attente",
+      "persian": "پروندهٔ در انتظار رسیدگی"
+    },
+    {
+      "french": "ne correspond pas",
+      "persian": "مطابقت ندارد"
+    }
+  ],
+  "fr.b1.etudier.expose": [
+    {
+      "french": "garder un peu de temps",
+      "persian": "کمی وقت کنار گذاشتن"
+    },
+    {
+      "french": "transformer le tableau en graphique",
+      "persian": "جدول را به نمودار تبدیل کردن"
+    },
+    {
+      "french": "ce qu’il faut raccourcir",
+      "persian": "آنچه باید کوتاه شود"
+    },
+    {
+      "french": "faire un essai",
+      "persian": "یک بار آزمایشی انجام دادن"
+    },
+    {
+      "french": "relire les titres",
+      "persian": "عنوان‌ها را دوباره خواندن"
+    }
+  ],
+  "fr.b1.etudier.report": [
+    {
+      "french": "ce serait dommage de",
+      "persian": "حیف می‌شود اگر"
+    },
+    {
+      "french": "dès qu’il arrive",
+      "persian": "به محض اینکه برسد"
+    },
+    {
+      "french": "vérifier la connexion",
+      "persian": "اتصال را بررسی کردن"
+    },
+    {
+      "french": "histoire de vérifier",
+      "persian": "برای اینکه بررسی کنیم"
+    }
+  ],
+  "fr.b1.etudier.retour": [
+    {
+      "french": "passer directement aux résultats",
+      "persian": "مستقیم سراغ نتایج رفتن"
+    },
+    {
+      "french": "dès le début",
+      "persian": "از همان ابتدا"
+    },
+    {
+      "french": "recueilli les réponses",
+      "persian": "پاسخ‌ها را جمع‌آوری کردیم"
+    },
+    {
+      "french": "difficile à retenir",
+      "persian": "سخت برای به خاطر سپردن"
+    },
+    {
+      "french": "au bon moment",
+      "persian": "در زمان مناسب"
+    }
+  ],
+  "fr.b1.infos.article": [
+    {
+      "french": "bibliothèque de quartier",
+      "persian": "کتابخانهٔ محله"
+    },
+    {
+      "french": "il reste notamment à vérifier",
+      "persian": "از جمله باید بررسی کرد"
+    },
+    {
+      "french": "se tiendra à la mairie",
+      "persian": "در شهرداری برگزار می‌شود"
+    },
+    {
+      "french": "selon le journaliste",
+      "persian": "به گفتهٔ خبرنگار"
+    },
+    {
+      "french": "les faits déjà établis",
+      "persian": "واقعیت‌های تأییدشده"
+    }
+  ],
+  "fr.b1.infos.sources": [
+    {
+      "french": "d’après l’article",
+      "persian": "طبق گزارش"
+    },
+    {
+      "french": "donner leur avis",
+      "persian": "نظر خود را گفتن"
+    },
+    {
+      "french": "craint de perdre des clients",
+      "persian": "می‌ترسد مشتری از دست بدهد"
+    },
+    {
+      "french": "un résultat confirmé",
+      "persian": "نتیجهٔ تأییدشده"
+    },
+    {
+      "french": "d’où vient chaque information",
+      "persian": "هر اطلاعاتی از کجا آمده است"
+    }
+  ],
+  "fr.b1.infos.rectificatif": [
+    {
+      "french": "a failli annuler",
+      "persian": "نزدیک بود لغو کند"
+    },
+    {
+      "french": "le chemin à suivre",
+      "persian": "مسیری که باید طی کرد"
+    },
+    {
+      "french": "longer le bâtiment",
+      "persian": "از کنار ساختمان رد شدن"
+    },
+    {
+      "french": "joindre la photo de l’avis",
+      "persian": "عکس اطلاعیه را پیوست کردن"
+    },
+    {
+      "french": "les horaires habituels",
+      "persian": "ساعت‌های معمول"
+    }
+  ],
+  "fr.b1.mediation.velo": [
+    {
+      "french": "jusqu’au bout",
+      "persian": "تا آخر"
+    },
+    {
+      "french": "il vaut mieux attendre",
+      "persian": "بهتر است صبر کرد"
+    },
+    {
+      "french": "quoi que ce soit",
+      "persian": "هر چیزی"
+    },
+    {
+      "french": "au moment de réserver",
+      "persian": "موقع رزرو"
+    },
+    {
+      "french": "elle-même",
+      "persian": "خودش"
+    }
+  ],
+  "fr.b1.mediation.couture": [
+    {
+      "french": "reprendre mon pantalon",
+      "persian": "اندازهٔ شلوارم را اصلاح کردن"
+    },
+    {
+      "french": "il me va bien à la taille",
+      "persian": "دورش برایم اندازه است"
+    },
+    {
+      "french": "machine à coudre",
+      "persian": "چرخ خیاطی"
+    },
+    {
+      "french": "à la main",
+      "persian": "با دست"
+    },
+    {
+      "french": "un morceau de tissu",
+      "persian": "تکه‌ای پارچه"
+    }
+  ],
+  "fr.b1.participer.acces": [
+    {
+      "french": "donner mon avis",
+      "persian": "نظرم را گفتن"
+    },
+    {
+      "french": "après coup",
+      "persian": "بعد از ماجرا"
+    },
+    {
+      "french": "lien de participation à distance",
+      "persian": "پیوند شرکت از راه دور"
+    },
+    {
+      "french": "au rez-de-chaussée",
+      "persian": "در طبقهٔ همکف"
+    },
+    {
+      "french": "confirmer l’adresse",
+      "persian": "نشانی را تأیید کردن"
+    }
+  ],
+  "fr.b1.participer.fete": [
+    {
+      "french": "au fond",
+      "persian": "در انتها"
+    },
+    {
+      "french": "ça suffit",
+      "persian": "کافی است"
+    },
+    {
+      "french": "prendre le relais",
+      "persian": "کار را از دیگری تحویل گرفتن"
+    },
+    {
+      "french": "laisser le passage libre",
+      "persian": "راه عبور را باز گذاشتن"
+    },
+    {
+      "french": "éviter les malentendus",
+      "persian": "جلوگیری از سوءتفاهم"
+    }
+  ],
+  "fr.b1.participer.pluie": [
+    {
+      "french": "pour le beau temps",
+      "persian": "برای هوای خوب"
+    },
+    {
+      "french": "bloquer la sortie",
+      "persian": "مسیر خروج را مسدود کردن"
+    },
+    {
+      "french": "déplacer le concert à une autre date",
+      "persian": "کنسرت را به تاریخ دیگری موکول کردن"
+    },
+    {
+      "french": "à quoi s’attendre",
+      "persian": "منتظر چه چیزی بودن"
+    },
+    {
+      "french": "histoire de",
+      "persian": "برای اینکه"
+    }
+  ]
+}

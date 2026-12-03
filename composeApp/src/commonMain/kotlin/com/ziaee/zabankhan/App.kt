@@ -406,6 +406,18 @@ private fun NavHostController.navigateToTab(route: String) {
                                 loadDialogueBundle(language, level).lessons.firstOrNull { it.externalKey == key }
                             }.getOrNull()
                         }
+                        LaunchedEffect(id, lesson) {
+                            val current = lesson ?: return@LaunchedEffect
+                            vm.action {
+                                container.database.useWriterConnection { connection -> connection.immediateTransaction {
+                                    val dao = container.texts
+                                    val existing = dao.getById(id) ?: return@immediateTransaction
+                                    if (existing.externalKey != current.externalKey) return@immediateTransaction
+                                    val extendedBody = current.appendMissingVocabulary(existing.body)
+                                    if (extendedBody != existing.body) dao.update(existing.copy(body = extendedBody))
+                                } }
+                            }
+                        }
                         val savedWords by remember(prefs.learningLang) { container.vocab.observeAll(prefs.learningLang.orEmpty()) }
                             .collectAsState(emptyList())
                         ReaderScreen(

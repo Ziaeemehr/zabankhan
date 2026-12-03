@@ -183,7 +183,7 @@ def validate_lesson(lesson, where, drawables=None, files_root=None):
             require(files[0].stat().st_size <= MAX_IMAGE_BYTES, f"{where}.turns[{i}]: image {files[0].name} is over 60 KB")
     require(len({t["id"] for t in turns}) == len(turns), f"{where}: duplicate turn id")
     vocab = lesson["vocabulary"]
-    require(isinstance(vocab, list) and 4 <= len(vocab) <= 6, f"{where}: needs 4-6 vocabulary entries")
+    require(isinstance(vocab, list) and len(vocab) >= 4, f"{where}: needs at least 4 vocabulary entries")
     for i, pair in enumerate(vocab):
         pair_where = f"{where}.vocabulary[{i}]"
         exact_keys(pair, {"french", "persian"}, pair_where, optional={"persianI18n"})

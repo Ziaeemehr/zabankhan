@@ -2,6 +2,7 @@ package com.ziaee.zabankhan.ui.reader
 
 import androidx.compose.ui.text.TextRange
 import com.ziaee.zabankhan.lang.*
+import com.ziaee.zabankhan.srs.VocabStatus
 
 data class Paragraph(val text: String, val offset: Int, private val lesson: Boolean = false) {
     val block: ParsedBlock by lazy { MarkdownParser.parse(text, lesson) }
@@ -145,6 +146,12 @@ internal val ParsedBlock.speakerEnd: Int?
     } else null
 
 internal const val LESSON_TURN_SEPARATOR = " — "
+
+internal fun lessonPhraseHighlighter(expressions: List<String>, lang: LanguageSpec): VocabHighlighter =
+    VocabHighlighter(
+        expressions.filter { tokenizeSurface(it, lang).size > 1 }.map { SavedVocab(it, VocabStatus.NEW) },
+        lang,
+    )
 
 internal sealed interface SelectionKind {
     data class Word(val word: String, val range: TextRange) : SelectionKind
