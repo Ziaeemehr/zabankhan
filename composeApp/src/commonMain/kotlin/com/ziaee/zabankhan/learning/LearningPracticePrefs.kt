@@ -48,6 +48,16 @@ internal class LearningPracticePrefs(private val store: DataStore<Preferences>) 
 
     suspend fun updateDraft(lessonId: String, draft: String) = update(lessonId) { it.copy(draft = draft) }
 
+    private val feedbackLanguage = stringPreferencesKey("writing:feedback-language")
+
+    fun observeFeedbackLanguage(): Flow<WritingFeedbackLanguage?> = store.data.map { preferences ->
+        WritingFeedbackLanguage.entries.firstOrNull { it.name == preferences[feedbackLanguage] }
+    }.distinctUntilChanged()
+
+    suspend fun setFeedbackLanguage(language: WritingFeedbackLanguage) {
+        store.edit { it[feedbackLanguage] = language.name }
+    }
+
     private val recentWritingDrafts = stringPreferencesKey("writing:recent-drafts")
 
     private fun recentDraftIds(value: String?): List<String> =

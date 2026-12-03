@@ -17,7 +17,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Surface
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
@@ -47,10 +51,11 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.exams.ExamQuestionSet
@@ -67,19 +72,11 @@ import com.ziaee.zabankhan.ui.reader.formatReaderNumber
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-
-private const val WEEK_DAYS = 7
-
-@Serializable
-internal data class DailyWritingEntry(val titleFr: String, val task: LearningProductionTask) {
-    init { require(titleFr.isNotBlank()) }
-}
 
 private enum class WritingMode(val label: StringResource) {
     DAILY(Res.string.learn_write_daily_tab),
@@ -95,10 +92,10 @@ internal fun DailyWritingScreen(vm: AppViewModel, language: String, back: () -> 
     var mode by rememberSaveable { mutableStateOf(WritingMode.DAILY) }
     var level by rememberSaveable { mutableStateOf(dailyWritingLevels.first()) }
     val today = localToday()
-    val todayIndex = today.dayOfWeek.ordinal
-    val currentWeek = today.toEpochDays().toLong() - todayIndex
-    var weekStart by rememberSaveable(currentWeek) { mutableStateOf(currentWeek) }
-    var day by rememberSaveable(currentWeek) { mutableIntStateOf(todayIndex) }
+    val todayIndex = dailyWritingDayIndex(today)
+    val currentCycle = today.toEpochDays().toLong() - todayIndex
+    var cycleStart by rememberSaveable(currentCycle) { mutableStateOf(currentCycle) }
+    var day by rememberSaveable(currentCycle) { mutableIntStateOf(todayIndex) }
     var pictureIndex by rememberSaveable { mutableIntStateOf(0) }
     var resumeId by rememberSaveable { mutableStateOf<String?>(null) }
     var resumeRevision by rememberSaveable { mutableIntStateOf(0) }
@@ -111,8 +108,8 @@ internal fun DailyWritingScreen(vm: AppViewModel, language: String, back: () -> 
                 val draftLevel = parts.getOrNull(1)?.takeIf { it in dailyWritingLevels } ?: return
                 val date = parts.getOrNull(2)?.toIntOrNull()?.let { LocalDate.fromEpochDays(it) } ?: return
                 level = draftLevel
-                day = date.dayOfWeek.ordinal
-                weekStart = date.toEpochDays().toLong() - day
+                day = dailyWritingDayIndex(date)
+                cycleStart = date.toEpochDays().toLong() - day
                 mode = WritingMode.DAILY
             }
             "picture-writing" -> {
@@ -165,7 +162,7 @@ internal fun DailyWritingScreen(vm: AppViewModel, language: String, back: () -> 
                         value = loadWritingContent {
                             val text = Res.readBytes("files/learning/daily-writing-$language.json").decodeToString()
                             strictJson.decodeFromString<Map<String, List<DailyWritingEntry>>>(text).also { entries ->
-                                require(entries.keys == dailyWritingLevels.toSet() && entries.values.all { it.size == WEEK_DAYS })
+                                require(entries.keys == dailyWritingLevels.toSet() && entries.values.all { it.size == DAILY_WRITING_DAYS })
                             }
                         }
                     }
@@ -174,17 +171,23 @@ internal fun DailyWritingScreen(vm: AppViewModel, language: String, back: () -> 
                         WritingLevelPicker(level, { level = it }, stringResource(Res.string.learn_write_daily_intro))
                         WritingLoadStatus(result == null, entry != null)
                         if (entry != null) {
-                            val id = dailyWritingPracticeId(level, weekStart + day)
+                            val id = dailyWritingPracticeId(level, cycleStart + day)
+                            val daysInCycle = if (cycleStart < dailyWritingStart.toEpochDays().toLong()) 7 else DAILY_WRITING_DAYS
                             WritingPager(
                                 stringResource(
-                                    if (weekStart == currentWeek && day == todayIndex) Res.string.learn_daily_today else Res.string.learn_daily_day,
-                                    formatReaderNumber(day + 1),
+                                    if (cycleStart == currentCycle && day == todayIndex) Res.string.learn_write_today_position else Res.string.learn_write_day_position,
+                                    formatReaderNumber(day + 1), formatReaderNumber(daysInCycle),
                                 ),
-                                day, WEEK_DAYS,
+                                day, daysInCycle,
                                 onPrevious = { day-- }, onNext = { day++ },
+                                onSelect = { day = it },
                             )
-                            if (weekStart != currentWeek) {
-                                TextButton(onClick = { weekStart = currentWeek; day = todayIndex; resumeId = null }) {
+                            if (cycleStart != currentCycle || day != todayIndex) {
+                                TextButton(onClick = {
+                                    cycleStart = currentCycle
+                                    day = todayIndex
+                                    resumeId = null
+                                }) {
                                     Text(stringResource(Res.string.learn_write_back_today))
                                 }
                             }
@@ -282,12 +285,30 @@ private fun writingPosition(index: Int, size: Int) = stringResource(
 )
 
 @Composable
-private fun WritingPager(label: String, index: Int, size: Int, onPrevious: () -> Unit, onNext: () -> Unit) {
+private fun WritingPager(
+    label: String, index: Int, size: Int, onPrevious: () -> Unit, onNext: () -> Unit,
+    onSelect: ((Int) -> Unit)? = null,
+) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         FilledTonalIconButton(onClick = onPrevious, enabled = index > 0) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(Res.string.pack_previous))
         }
-        Text(label, Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge)
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            if (onSelect == null) {
+                Text(label, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge)
+            } else {
+                var expanded by remember { mutableStateOf(false) }
+                TextButton(onClick = { expanded = true }) { Text(label, textAlign = TextAlign.Center) }
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    repeat(size) { day ->
+                        DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.learn_daily_day, formatReaderNumber(day + 1))) },
+                            onClick = { expanded = false; onSelect(day) },
+                        )
+                    }
+                }
+            }
+        }
         FilledTonalIconButton(onClick = onNext, enabled = index < size - 1) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(Res.string.pack_next))
         }
@@ -313,16 +334,7 @@ private fun GuidedWritingTask(
     }
     val lengthLabel = target ?: stringResource(length)
     EditorialCard {
-        if (image != null) {
-            val painter = painterResource(image)
-            // Vector painters have no intrinsic size; NaN would crash aspectRatio.
-            val ratio = (painter.intrinsicSize.width / painter.intrinsicSize.height).takeIf { it.isFinite() } ?: 1.4f
-            Image(
-                painter, contentDescription = title,
-                modifier = Modifier.fillMaxWidth().aspectRatio(ratio.coerceAtLeast(1.4f)),
-                contentScale = ContentScale.Fit,
-            )
-        }
+        if (image != null) WritingPromptImage(image, title)
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             MetadataBadge(lengthLabel)
             WritingText(title, MaterialTheme.typography.titleLarge)
@@ -331,21 +343,38 @@ private fun GuidedWritingTask(
             ProductionHint(task.hintFa, id)
         }
     }
-    WritingDraft(vm, practice, id, state, lengthLabel)
-    WritingReview(task.checklistFr, task.sampleAnswer) { CopyWritingFeedbackButton(level, task, id) }
+    val feedback: @Composable (String) -> Unit = { draft ->
+        WritingDraftFeedback(vm, practice, "CEFR $level", task.promptFr, task.checklistFr, draft)
+    }
+    val draft = WritingDraft(vm, practice, id, state, lengthLabel, title, listOf(task.promptFr), image, feedback)
+    WritingReview(task.checklistFr, task.sampleAnswer) { feedback(draft) }
     WritingCompletion(practice, id, state)
 }
 
 @Composable
-private fun WritingReview(criteria: List<String>, answer: String, feedback: @Composable () -> Unit = {}) {
+private fun WritingPromptImage(image: DrawableResource, title: String) {
+    val painter = painterResource(image)
+    val ratio = (painter.intrinsicSize.width / painter.intrinsicSize.height).takeIf { it.isFinite() } ?: 1.4f
+    Image(
+        painter,
+        contentDescription = title,
+        modifier = Modifier.fillMaxWidth().aspectRatio(ratio.coerceAtLeast(1.4f)),
+        contentScale = ContentScale.Fit,
+    )
+}
+
+@Composable
+private fun WritingReview(criteria: List<String>, answer: String?, feedback: @Composable () -> Unit) {
     var showAnswer by rememberSaveable { mutableStateOf(false) }
     EditorialCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             WritingChecklist(criteria)
-            FilledTonalButton(onClick = { showAnswer = !showAnswer }) {
-                Text(stringResource(if (showAnswer) Res.string.learn_hide_model else Res.string.learn_model_answer))
+            if (answer != null) {
+                FilledTonalButton(onClick = { showAnswer = !showAnswer }) {
+                    Text(stringResource(if (showAnswer) Res.string.learn_hide_model else Res.string.learn_model_answer))
+                }
+                if (showAnswer) WritingText(answer, MaterialTheme.typography.bodyMedium)
             }
-            if (showAnswer) WritingText(answer, MaterialTheme.typography.bodyMedium)
             feedback()
         }
     }
@@ -507,8 +536,15 @@ private fun TcfWritingPractice(vm: AppViewModel, practice: LearningPracticePrefs
                         WritingTranslation(question.texts.map { it.fa })
                     }
                 }
-                WritingDraft(vm, practice, id, state, target)
-                models[question.id]?.let { WritingReview(it.checklist, it.answer) }
+                val instructions = question.texts.map { it.fr }
+                val model = models[question.id]
+                val criteria = model?.checklist ?: tcfWritingFeedbackCriteria(task.task)
+                val context = "${exam.variant} · ${task.titleFr} · ${range.first}–${range.last} mots"
+                val feedback: @Composable (String) -> Unit = { draft ->
+                    WritingDraftFeedback(vm, practice, context, instructions.joinToString("\n\n"), criteria, draft)
+                }
+                val draft = WritingDraft(vm, practice, id, state, target, task.titleFr, instructions, feedback = feedback)
+                WritingReview(criteria, model?.answer) { feedback(draft) }
                 WritingCompletion(practice, id, state)
                 Text(
                     stringResource(Res.string.learn_write_topic_source, exam.source.title),
@@ -522,33 +558,139 @@ private fun TcfWritingPractice(vm: AppViewModel, practice: LearningPracticePrefs
 
 @Composable
 private fun WritingDraft(
-    vm: AppViewModel, practice: LearningPracticePrefs, id: String, state: LearningPracticeState?, target: String,
-) {
+    vm: AppViewModel,
+    practice: LearningPracticePrefs,
+    id: String,
+    state: LearningPracticeState?,
+    target: String,
+    title: String,
+    instructions: List<String>,
+    image: DrawableResource? = null,
+    feedback: @Composable (String) -> Unit,
+): String {
     var edited by rememberSaveable(id) { mutableStateOf<String?>(null) }
     val draft = edited ?: state?.draft.orEmpty()
     EditorialCard {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(Res.string.learn_personal_draft), style = MaterialTheme.typography.titleMedium)
-            OutlinedTextField(
-                value = draft,
-                onValueChange = { value ->
-                    edited = value
-                    vm.action { practice.updateWritingDraft(id, value) }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = state != null,
-                placeholder = { Text(stringResource(Res.string.learn_write_placeholder)) },
-                minLines = 4,
-                maxLines = 12,
-                shape = MaterialTheme.shapes.medium,
-                textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(draft)),
-            )
+        Column(Modifier.padding(16.dp)) {
+            WritingDraftLauncher(title, instructions, draft, state != null, target, image, feedback) { value ->
+                edited = value
+                vm.action { practice.updateWritingDraft(id, value) }
+            }
+        }
+    }
+    return draft
+}
+
+@Composable
+internal fun WritingDraftLauncher(
+    title: String,
+    instructions: List<String>,
+    draft: String,
+    enabled: Boolean,
+    target: String? = null,
+    image: DrawableResource? = null,
+    feedback: @Composable (String) -> Unit,
+    onValueChange: (String) -> Unit,
+) {
+    var editorOpen by rememberSaveable { mutableStateOf(false) }
+    val count = formatReaderNumber(writingWordCount(draft))
+    val wordCount = if (target == null) {
+        stringResource(Res.string.learn_write_word_count_only, count)
+    } else {
+        stringResource(Res.string.learn_write_word_count, count, target)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.learn_personal_draft), style = MaterialTheme.typography.titleMedium)
+        if (draft.isNotBlank()) {
             Text(
-                stringResource(Res.string.learn_write_word_count, formatReaderNumber(writingWordCount(draft)), target),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                draft,
+                modifier = Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.bodyMedium.merge(contentStyle(draft)),
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+        Text(wordCount, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FilledTonalButton(onClick = { editorOpen = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(Res.string.learn_write_open_editor))
+        }
+    }
+    if (editorOpen) {
+        WritingEditor(
+            title = title,
+            instructions = instructions,
+            image = image,
+            draft = draft,
+            wordCount = wordCount,
+            enabled = enabled,
+            onValueChange = onValueChange,
+            back = { editorOpen = false },
+            feedback = feedback,
+        )
+    }
+}
+
+@Composable
+private fun WritingEditor(
+    title: String,
+    instructions: List<String>,
+    image: DrawableResource?,
+    draft: String,
+    wordCount: String,
+    enabled: Boolean,
+    onValueChange: (String) -> Unit,
+    back: () -> Unit,
+    feedback: @Composable (String) -> Unit,
+) {
+    var showInstructions by rememberSaveable { mutableStateOf(false) }
+    Dialog(onDismissRequest = back, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().imePadding()) {
+                EditorialTopAppBar(stringResource(Res.string.learn_personal_draft), back, subtitle = title)
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        wordCount,
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TextButton(onClick = { showInstructions = true }) {
+                        Text(stringResource(Res.string.learn_write_show_task))
+                    }
+                }
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = onValueChange,
+                    modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp),
+                    enabled = enabled,
+                    placeholder = { Text(stringResource(Res.string.learn_write_placeholder)) },
+                    shape = MaterialTheme.shapes.medium,
+                    textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(draft)),
+                )
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+                    feedback(draft)
+                }
+            }
+        }
+    }
+    if (showInstructions) {
+        AlertDialog(
+            onDismissRequest = { showInstructions = false },
+            title = { WritingText(title, MaterialTheme.typography.titleLarge) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (image != null) WritingPromptImage(image, title)
+                    instructions.forEach { WritingText(it, MaterialTheme.typography.bodyMedium) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showInstructions = false }) { Text(stringResource(Res.string.back)) }
+            },
+        )
     }
 }
 
@@ -612,22 +754,4 @@ private fun WritingCompletion(practice: LearningPracticePrefs, id: String, state
         },
     )
     if (saveError) Text(stringResource(Res.string.learn_daily_save_error), color = MaterialTheme.colorScheme.error)
-}
-
-@Composable
-internal fun CopyWritingFeedbackButton(level: String, task: LearningProductionTask, key: String) {
-    val clipboard = LocalClipboardManager.current
-    var copied by remember(key) { mutableStateOf(false) }
-    val prompt = stringResource(
-        Res.string.learn_feedback_template,
-        level,
-        task.promptFr,
-        task.checklistFr.joinToString("\n") { "• $it" },
-    )
-    TextButton(onClick = {
-        clipboard.setText(AnnotatedString(prompt))
-        copied = true
-    }) {
-        Text(stringResource(if (copied) Res.string.learn_feedback_copied else Res.string.learn_copy_feedback))
-    }
 }

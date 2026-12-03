@@ -165,9 +165,7 @@
     <string name="learn_hint_hide">Hide response guide</string>
     <string name="learn_copy_feedback">Copy feedback prompt</string>
     <string name="learn_feedback_copied">Feedback prompt copied</string>
-    <string name="learn_feedback_template">My French level is %1$s. First, check whether my text meets the task. Explain up to three important points in English and give me a hint for revising the text myself.\n\nTask: %2$s\n\nChecklist:\n%3$s\n\nMy text:</string>
     <string name="learn_daily_writing">Writing practice</string>
-    <string name="learn_daily_today">Today · Day %1$s</string>
     <string name="learn_daily_day">Day %1$s</string>
     <string name="learn_daily_done">Practice completed</string>
     <string name="learn_daily_undo">Undo completion</string>
@@ -185,7 +183,7 @@
     <string name="learn_write_daily_tab">Daily</string>
     <string name="learn_write_picture_tab">Pictures</string>
     <string name="learn_write_tcf_tab">TCF Canada</string>
-    <string name="learn_write_daily_intro">Start with a short message, then add detail and explain your choices.</string>
+    <string name="learn_write_daily_intro">Write a little French each day. Choose a level and work through 30 exercises.</string>
     <string name="learn_write_picture_intro">Look closely at the scene, then describe it in your own words.</string>
     <string name="learn_write_tcf_intro">Practise the three writing tasks using topics from the exam-preparation bank.</string>
     <string name="learn_write_position">%1$s of %2$s</string>
@@ -213,4 +211,10 @@
     <string name="learn_write_back_today">Back to today’s practice</string>
     <string name="learn_write_search_topics">Find a topic</string>
     <string name="learn_write_no_topics">No topics match your search.</string>
+    <string name="learn_write_day_position">Day %1$s of %2$s</string>
+    <string name="learn_write_today_position">Today · Day %1$s of %2$s</string>
+    <string name="learn_write_open_editor">Open writing editor</string>
+    <string name="learn_write_show_task">View task</string>
+    <string name="learn_feedback_language">Feedback in %1$s</string>
+    <string name="learn_write_word_count_only">Words written: %1$s</string>
 </resources>

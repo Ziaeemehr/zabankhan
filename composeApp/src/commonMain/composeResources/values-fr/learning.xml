@@ -165,9 +165,7 @@
     <string name="learn_hint_hide">Masquer le plan de réponse</string>
     <string name="learn_copy_feedback">Copier la consigne de correction</string>
     <string name="learn_feedback_copied">Consigne copiée</string>
-    <string name="learn_feedback_template">Mon niveau de français est %1$s. Vérifie si mon texte répond à la consigne, explique jusqu’à trois points importants en français et donne-moi un indice pour améliorer mon texte moi-même.\n\nConsigne : %2$s\n\nCritères :\n%3$s\n\nMon texte :</string>
     <string name="learn_daily_writing">Atelier d’écriture</string>
-    <string name="learn_daily_today">Aujourd’hui · Jour %1$s</string>
     <string name="learn_daily_day">Jour %1$s</string>
     <string name="learn_daily_done">Exercice terminé</string>
     <string name="learn_daily_undo">Annuler la validation</string>
@@ -185,7 +183,7 @@
     <string name="learn_write_daily_tab">Au quotidien</string>
     <string name="learn_write_picture_tab">Images</string>
     <string name="learn_write_tcf_tab">TCF Canada</string>
-    <string name="learn_write_daily_intro">Commencez par un message court, puis ajoutez des détails et expliquez vos choix.</string>
+    <string name="learn_write_daily_intro">Écrivez un peu en français chaque jour. Choisissez un niveau et parcourez les 30 exercices.</string>
     <string name="learn_write_picture_intro">Observez la scène, puis décrivez-la avec vos propres mots.</string>
     <string name="learn_write_tcf_intro">Entraînez-vous aux trois tâches écrites avec les sujets de la banque de préparation.</string>
     <string name="learn_write_position">%1$s sur %2$s</string>
@@ -213,4 +211,10 @@
     <string name="learn_write_back_today">Revenir à l’exercice du jour</string>
     <string name="learn_write_search_topics">Rechercher un sujet</string>
     <string name="learn_write_no_topics">Aucun sujet ne correspond à la recherche.</string>
+    <string name="learn_write_day_position">Jour %1$s sur %2$s</string>
+    <string name="learn_write_today_position">Aujourd’hui · Jour %1$s sur %2$s</string>
+    <string name="learn_write_open_editor">Ouvrir l’éditeur</string>
+    <string name="learn_write_show_task">Voir la consigne</string>
+    <string name="learn_feedback_language">Retour en %1$s</string>
+    <string name="learn_write_word_count_only">Mots écrits : %1$s</string>
 </resources>

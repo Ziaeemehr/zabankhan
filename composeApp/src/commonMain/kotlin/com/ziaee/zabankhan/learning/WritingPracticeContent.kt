@@ -2,7 +2,22 @@ package com.ziaee.zabankhan.learning
 
 import com.ziaee.zabankhan.exams.ExamQuestionSet
 import com.ziaee.zabankhan.exams.ExamQuestionItem
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
+
+internal const val DAILY_WRITING_DAYS = 30
+internal val dailyWritingStart = LocalDate(2026, 11, 30)
+
+internal fun dailyWritingDayIndex(date: LocalDate): Int {
+    val elapsed = date.toEpochDays() - dailyWritingStart.toEpochDays()
+    // Dates before the expanded plan still use the original Monday–Sunday prompts.
+    return if (elapsed < 0) date.dayOfWeek.ordinal else (elapsed % DAILY_WRITING_DAYS).toInt()
+}
+
+@Serializable
+internal data class DailyWritingEntry(val titleFr: String, val task: LearningProductionTask) {
+    init { require(titleFr.isNotBlank()) }
+}
 
 @Serializable
 internal data class PictureWritingEntry(
@@ -27,6 +42,12 @@ internal fun tcfWritingWordRange(task: Int): IntRange = when (task) {
     else -> error("Unknown TCF writing task: $task")
 }
 
+internal fun tcfWritingFeedbackCriteria(task: Int): List<String> = when (task) {
+    1 -> listOf("Je réponds à toutes les demandes de la consigne.", "J’adapte mon message à son destinataire.")
+    2 -> listOf("Je développe mon expérience ou mon opinion avec des détails.", "J’organise mon texte pour le support demandé.")
+    3 -> listOf("Je reformule et je compare les points de vue des deux documents.", "Je défends mon avis avec des raisons ou des exemples.")
+    else -> error("Unknown TCF writing task: $task")
+}
 
 @Serializable
 internal data class WritingPath(
