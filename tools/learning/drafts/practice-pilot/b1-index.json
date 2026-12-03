@@ -88,6 +88,42 @@
             }
           }
         }
+      ],
+      "assessmentQuestions": [
+        {
+          "id": "fr.b1.habiter.assessment.schedule",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.habiter.assessment.schedule",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "بازه‌ای را انتخاب کنید که در تمام مدت آن می‌توانید خانه باشید."
+            },
+            "prompt": {
+              "fa": "بازه‌ای را انتخاب کنید که در تمام مدت آن می‌توانید خانه باشید.",
+              "fr": "Quel créneau pouvez-vous confirmer ?"
+            },
+            "stimulus": "Pour remplacer le détecteur, le technicien propose lundi de 8 h à 10 h ou mercredi de 14 h à 16 h. Vous pouvez être chez vous de 9 h à midi lundi, et toute la journée mercredi. Il faut être présent tout le créneau.",
+            "evidence": "Pour remplacer le détecteur, le technicien propose lundi de 8 h à 10 h ou mercredi de 14 h à 16 h. Vous pouvez être chez vous de 9 h à midi lundi, et toute la journée mercredi. Il faut être présent tout le créneau.",
+            "options": {
+              "a": "Lundi de 8 h à 10 h.",
+              "b": "Lundi de 9 h à midi.",
+              "c": "Mercredi de 14 h à 16 h."
+            },
+            "acceptedOptionIds": [
+              "c"
+            ],
+            "feedback": {
+              "fa": "چهارشنبه در تمام بازهٔ ۱۴ تا ۱۶ خانه هستید."
+            },
+            "distractorFeedback": {
+              "a": "دوشنبه از ساعت ۹ خانه هستید و ابتدای بازه را از دست می‌دهید.",
+              "b": "این بازه بخشی از زمان آزادی شماست ولی نوبت پیشنهادی تعمیرکار نیست."
+            }
+          }
+        }
       ]
     },
     {
@@ -130,6 +166,42 @@
             "distractorFeedback": {
               "b": "مسیر ساعت ۱۸:۲۵ برای رسیدن پیش از ساعت ۲۰:۳۰ پیشنهاد شده است.",
               "c": "مسیر ساعت ۱۸:۲۵ برای رسیدن پیش از ساعت ۲۰:۳۰ پیشنهاد شده است."
+            }
+          }
+        }
+      ],
+      "assessmentQuestions": [
+        {
+          "id": "fr.b1.voyager.assessment.schedule",
+          "skill": "comprehension",
+          "exercise": {
+            "id": "fr.b1.voyager.assessment.schedule",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "با درنظرگرفتن زمان پیاده‌روی، مسیر قابل انجام را انتخاب کنید."
+            },
+            "prompt": {
+              "fa": "با درنظرگرفتن زمان پیاده‌روی، مسیر قابل انجام را انتخاب کنید.",
+              "fr": "Quel trajet permet de rejoindre l’auberge en tenant compte du temps de marche ?"
+            },
+            "stimulus": "Le vol arrive à 22 h 40. Le dernier tram part à 22 h 50 et il faut vingt minutes pour atteindre le quai. Un bus part du terminal à 23 h 15 et s’arrête devant votre auberge.",
+            "evidence": "Le vol arrive à 22 h 40. Le dernier tram part à 22 h 50 et il faut vingt minutes pour atteindre le quai. Un bus part du terminal à 23 h 15 et s’arrête devant votre auberge.",
+            "options": {
+              "a": "Le tram de 22 h 50.",
+              "b": "Le bus de 23 h 15.",
+              "c": "Les deux trajets."
+            },
+            "acceptedOptionIds": [
+              "b"
+            ],
+            "feedback": {
+              "fa": "ساعت ۲۳ به سکوی ترام می‌رسید و آن را از دست می‌دهید. اتوبوس ساعت ۲۳:۱۵ از ترمینال می‌رود."
+            },
+            "distractorFeedback": {
+              "a": "از زمان رسیدن هواپیما تا حرکت ترام فقط ده دقیقه فاصله است.",
+              "c": "با ۲۰ دقیقه پیاده‌روی به ترام نمی‌رسید."
             }
           }
         }

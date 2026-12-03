@@ -64,6 +64,9 @@ private fun bundledLessonCover(key: String?) = when (key) {
     "pilot_b1_velo" -> Res.drawable.lesson_pilot_b1_velo
     "pilot_b1_acces" -> Res.drawable.lesson_pilot_b1_acces
     "pilot_b1_fete" -> Res.drawable.lesson_pilot_b1_fete
+    "pilot_b1_trajets" -> Res.drawable.lesson_pilot_b1_trajets
+    "pilot_b1_hotel" -> Res.drawable.lesson_pilot_b1_hotel
+    "pilot_b1_chauffage" -> Res.drawable.lesson_pilot_b1_chauffage
     else -> null
 }
 

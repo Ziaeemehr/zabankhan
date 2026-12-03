@@ -319,7 +319,7 @@
         "goals": [
           "Je peux expliquer un problème, ses effets et demander une intervention."
         ],
-        "readingText": "Message de gestion — Pour transmettre une demande de réparation, précisez le problème, l’adresse et vos disponibilités. Ajoutez les photos si vous en avez. Le technicien vous appellera pour convenir d’un rendez-vous.",
+        "readingText": "Message de gestion — Précisez le problème, l’adresse et vos disponibilités. Joignez vos photos.\nCréneaux d’intervention proposés : jeudi à 14 h ou vendredi à 9 h.\nNote de Lina : travail jeudi jusqu’à 16 h. Vendredi matin, présence à la maison.",
         "listening": {
           "turnIds": [
             "t5"
@@ -333,28 +333,213 @@
           "correctOptionId": "a"
         },
         "production": {
-          "promptFr": "Rédigez un message pour signaler un problème qui se répète, joindre une preuve et proposer deux créneaux.",
-          "promptFa": "پیامی بنویسید، یک مشکل تکرارشونده را گزارش کنید، مدرک ذکر کنید و دو زمان پیشنهاد دهید.",
-          "sampleAnswer": "Bonjour, depuis lundi, de l’eau entre par le bas de la fenêtre du salon quand il pleut. Le sol est mouillé après chaque averse. Je joins deux photos prises mardi. Je suis disponible jeudi après 16 heures ou vendredi matin pour une intervention. Pourriez-vous me confirmer un rendez-vous ? Merci.",
-          "hintFa": "اول زمان شروع و شرایط وقوع را بگویید، بعد اثر، مدرک و دو زمان ممکن را اضافه کنید.",
+          "promptFr": "Comparez les créneaux proposés et les disponibilités de Lina. Rédigez le message qu’elle pourrait envoyer pour décrire le problème de fenêtre puis choisir un créneau.",
+          "promptFa": "زمان‌های پیشنهادی را با برنامهٔ لینا مقایسه کنید. از طرف او پیامی بنویسید که مشکل پنجره و زمان مناسب را توضیح دهد.",
+          "hintFa": "اول زمان‌های مشترک را پیدا کنید. پیام را با شرح مشکل شروع کنید و در پایان ساعت و روز انتخابی را تأیید کنید.",
+          "sampleAnswer": "Bonjour, de l’eau passe sous le cadre de ma fenêtre quand il pleut. Je joins deux photos prises mardi après l’averse. Je travaille jeudi à 14 heures, mais je serai chez moi vendredi matin. Est-ce que je peux confirmer le créneau de vendredi à 9 heures ? Merci.",
           "checklistFr": [
-            "Je décris le problème et son effet.",
-            "Je propose deux disponibilités."
+            "Je décris le problème et je mentionne les photos.",
+            "Je choisis le créneau compatible avec les disponibilités."
           ]
         },
         "speaking": {
           "promptFr": "Appelez la gestion pour expliquer le problème et demandez comment se passera l’intervention.",
           "promptFa": "با مدیریت ساختمان تماس بگیرید، مشکل را توضیح دهید و دربارهٔ مراحل مراجعه بپرسید.",
           "sampleAnswer": "Bonjour, je vous appelle au sujet de la fenêtre du salon. Depuis lundi, de l’eau entre quand il pleut. J’ai envoyé deux photos hier. Est-ce qu’un technicien peut passer cette semaine ? Dois-je rester sur place pendant toute l’intervention ?",
-          "hintFa": "با دلیل تماس شروع کنید، دربارهٔ وضعیت یک جزئیات بدهید و بعد سؤال مشخص دربارهٔ مراجعه بپرسید.",
+          "hintFa": "با دلیل تماس شروع کنید، یک جزئیات مشخص از وضعیت بگویید و بعد دربارهٔ مراجعه سؤال کنید.",
           "checklistFr": [
             "Je situe et décris le problème.",
             "Je pose une question sur l’intervention."
           ]
-        }
+        },
+        "reviewOf": [
+          "fr.b1.habiter.location"
+        ]
       },
       "order": 2,
       "cover": "pilot_b1_reparation"
+    },
+    {
+      "id": "fr.b1.habiter.chauffage",
+      "unitId": "fr.b1.habiter",
+      "level": "B1",
+      "targetLanguage": "fr",
+      "titleFr": "Confirmer une intervention",
+      "objectiveFr": "Je peux comprendre de nouvelles conditions et proposer un créneau réalisable.",
+      "usageNoteFa": "هنگام تأیید قرار، روز، ساعت و شرط ورود را در یک جمله تکرار کنید تا سوءتفاهمی نماند.",
+      "order": 3,
+      "cover": "pilot_b1_chauffage",
+      "generation": "llm",
+      "status": "draft",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Lina",
+          "french": "Bonjour, le radiateur du salon ne chauffe plus depuis lundi.",
+          "persian": "سلام، شوفاژ پذیرایی از دوشنبه دیگر گرم نمی‌شود."
+        },
+        {
+          "id": "t2",
+          "speaker": "Paul",
+          "french": "Le technicien est disponible mercredi à dix heures ou jeudi à quinze heures.",
+          "persian": "تعمیرکار چهارشنبه ساعت ۱۰ یا پنجشنبه ساعت ۱۵ وقت دارد."
+        },
+        {
+          "id": "t3",
+          "speaker": "Lina",
+          "french": "Je travaille mercredi matin. Jeudi à quinze heures, ça me convient.",
+          "persian": "چهارشنبه صبح کار می‌کنم. پنجشنبه ساعت ۱۵ برایم مناسب است."
+        },
+        {
+          "id": "t4",
+          "speaker": "Paul",
+          "french": "Le technicien peut passer entre quinze et seize heures. Il faut que quelqu’un soit présent pour lui ouvrir.",
+          "persian": "تعمیرکار ممکن است بین ساعت ۱۵ و ۱۶ برسد. باید کسی باشد که در را باز کند."
+        },
+        {
+          "id": "t5",
+          "speaker": "Lina",
+          "french": "Je serai à la maison pendant tout le créneau. Où puis-je laisser mon numéro ?",
+          "persian": "در تمام این بازه خانه خواهم بود. شماره‌ام را کجا بگذارم؟"
+        },
+        {
+          "id": "t6",
+          "speaker": "Paul",
+          "french": "Indiquez-le dans votre réponse à notre courriel, s’il vous plaît.",
+          "persian": "لطفاً آن را در پاسخ به ایمیل‌مان بنویسید."
+        }
+      ],
+      "questions": [
+        {
+          "id": "fr.b1.habiter.chauffage.q1",
+          "exercise": {
+            "id": "fr.b1.habiter.chauffage.q1",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "اولین نوبت را پیدا کنید."
+            },
+            "prompt": {
+              "fr": "Quel est le premier créneau proposé ?",
+              "fa": "اولین نوبت را پیدا کنید."
+            },
+            "stimulus": "Le technicien est disponible mercredi à dix heures ou jeudi à quinze heures.",
+            "evidence": "Le technicien est disponible mercredi à dix heures ou jeudi à quinze heures.",
+            "options": {
+              "a": "Mercredi à 10 h.",
+              "b": "Jeudi à 10 h.",
+              "c": "Mercredi à 15 h."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "اولین گزینه چهارشنبه ساعت ۱۰ است."
+            },
+            "distractorFeedback": {
+              "b": "گزینهٔ پنجشنبه از ۱۵ شروع می‌شود.",
+              "c": "ساعت چهارشنبه ۱۰ است."
+            }
+          }
+        },
+        {
+          "id": "fr.b1.habiter.chauffage.q2",
+          "exercise": {
+            "id": "fr.b1.habiter.chauffage.q2",
+            "revision": 1,
+            "level": "B1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "شرط مراجعهٔ پنجشنبه را مشخص کنید."
+            },
+            "prompt": {
+              "fr": "Quelle condition faut-il respecter le jeudi ?",
+              "fa": "شرط مراجعهٔ پنجشنبه را مشخص کنید."
+            },
+            "stimulus": "Le technicien peut passer entre quinze et seize heures. Il faut que quelqu’un soit présent pour lui ouvrir.",
+            "evidence": "Le technicien peut passer entre quinze et seize heures. Il faut que quelqu’un soit présent pour lui ouvrir.",
+            "options": {
+              "a": "Quelqu’un doit être présent pour ouvrir.",
+              "b": "Il faut déposer la clé dehors.",
+              "c": "Le technicien arrive forcément à 15 h pile."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "feedback": {
+              "fa": "باید کسی برای باز کردن در حضور داشته باشد."
+            },
+            "distractorFeedback": {
+              "b": "صحبتی از گذاشتن کلید بیرون نشده است.",
+              "c": "تعمیرکار می‌تواند بین ۱۵ و ۱۶ برسد."
+            }
+          }
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "un radiateur",
+          "persian": "شوفاژ"
+        },
+        {
+          "french": "un créneau",
+          "persian": "بازهٔ زمانی یا نوبت"
+        },
+        {
+          "french": "être présent",
+          "persian": "حضور داشتن"
+        },
+        {
+          "french": "indiquer",
+          "persian": "ذکر کردن"
+        }
+      ],
+      "study": {
+        "canDoFr": [
+          "Je peux comprendre de nouvelles conditions et proposer un créneau réalisable."
+        ],
+        "goals": [
+          "Je peux comprendre de nouvelles conditions et proposer un créneau réalisable."
+        ],
+        "reviewOf": [
+          "fr.b1.habiter.reparation"
+        ],
+        "readingText": "Courriel de la gestion — Intervention chauffage : mercredi à 10 h ou jeudi entre 15 h et 16 h. Merci de confirmer par écrit, avec un numéro de téléphone. Une personne doit pouvoir ouvrir au technicien.",
+        "listening": {
+          "turnIds": [
+            "t5",
+            "t6"
+          ],
+          "promptFr": "Où Lina doit-elle indiquer son numéro ?",
+          "options": {
+            "b": "Sur la porte de l’immeuble.",
+            "a": "Dans sa réponse au courriel.",
+            "c": "Dans une note pour le voisin."
+          },
+          "correctOptionId": "a"
+        },
+        "production": {
+          "promptFr": "Vous devez faire réparer un interphone. La gestion propose mardi de 8 h à 10 h ou jeudi de 16 h à 18 h. Mardi, vous êtes disponible à partir de 9 h 30 seulement. Jeudi, vous êtes libre tout le créneau. Répondez à la gestion et demandez où attendre le technicien.",
+          "promptFa": "برای تعمیر آیفون باید وقت بگیرید. سه‌شنبه از ۸ تا ۱۰ یا پنجشنبه از ۱۶ تا ۱۸ پیشنهاد شده. سه‌شنبه فقط از ۹:۳۰ و پنجشنبه در کل بازه وقت دارید. پاسخ بدهید و بپرسید کجا منتظر بمانید.",
+          "hintFa": "اول بررسی کنید کدام بازه را کامل آزادید. در پیام، مشکل، بازهٔ قطعی و سؤال دربارهٔ محل انتظار را بیاورید.",
+          "sampleAnswer": "Bonjour, je vous confirme que je serai disponible jeudi de 16 h à 18 h pour la réparation de l’interphone. Je ne peux pas être présent pendant tout le créneau de mardi. Dois-je attendre le technicien devant l’immeuble ou peut-il m’appeler en arrivant ? Merci.",
+          "checklistFr": [
+            "Je confirme le créneau pour lequel je suis disponible en entier.",
+            "Je vérifie le lieu ou le mode de contact."
+          ]
+        },
+        "speaking": {
+          "promptFr": "Vous aviez confirmé jeudi de 16 h à 18 h. Au téléphone, la gestion indique que le technicien est en retard et ne peut passer qu’à 18 h 30. Vous devez partir à 18 h. Proposez le vendredi matin et vérifiez que le changement sera confirmé par écrit.",
+          "promptFa": "پنجشنبه ۱۶ تا ۱۸ را تأیید کرده بودید. تلفنی اطلاع می‌دهند تعمیرکار فقط ساعت ۱۸:۳۰ می‌تواند بیاید. باید ساعت ۱۸ بروید. جمعه صبح را پیشنهاد کنید و بخواهید تغییر را کتبی تأیید کنند.",
+          "hintFa": "اول به ساعت تازه واکنش نشان دهید. محدودیتتان را روشن بگویید، زمان جایگزین پیشنهاد دهید و تأیید کتبی بخواهید.",
+          "sampleAnswer": "À 18 h 30, je ne serai plus à la maison. Est-ce qu’il serait possible de reporter l’intervention à vendredi matin ? Je peux être présent entre 8 heures et midi. Si ce créneau est disponible, pourriez-vous me le confirmer par courriel ?",
+          "checklistFr": [
+            "Je réponds au nouvel horaire et je donne une contrainte.",
+            "Je propose un autre créneau et je demande une confirmation."
+          ]
+        }
+      }
     }
   ]
 }
