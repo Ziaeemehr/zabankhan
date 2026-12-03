@@ -1,6 +1,8 @@
 package com.ziaee.zabankhan.learning
 
 import com.ziaee.zabankhan.data.TextDocument
+import com.ziaee.zabankhan.grammar.grammarIsRtlText
+import com.ziaee.zabankhan.grammar.isolateGrammarText
 import com.ziaee.zabankhan.ui.READ_MARK_FINISHED
 import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.ui.reader.BlockType
@@ -302,7 +304,10 @@ internal data class DialoguePreviewLesson(
             appendLine(LessonSection.GRAMMAR.markdownHeading())
             appendLine()
             grammarTips.forEach { tip ->
-                appendLine(isolateLtrRuns(meaningText(tip.tipFa, tip.tipI18n, locale)))
+                val explanation = meaningText(tip.tipFa, tip.tipI18n, locale)
+                // Set the paragraph direction even when a Persian tip opens with a Latin term.
+                appendLine(if (grammarIsRtlText(explanation)) "\u200F" + isolateGrammarText(explanation, rtl = true).text
+                    else explanation)
                 appendLine()
                 tip.examplesFr.forEach { appendLine("- $it") }
                 appendLine()
