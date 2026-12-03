@@ -41,7 +41,6 @@ import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.stringResource
 
-private val writingLevels = listOf("A1", "A2", "B1")
 private const val WEEK_DAYS = 7
 
 @Serializable
@@ -56,7 +55,7 @@ internal fun DailyWritingScreen(practice: LearningPracticePrefs, back: () -> Uni
         value = try {
             val text = Res.readBytes("files/learning/daily-writing-fr.json").decodeToString()
             val entries = strictJson.decodeFromString<Map<String, List<DailyWritingEntry>>>(text)
-            require(entries.keys == writingLevels.toSet() && entries.values.all { it.size == WEEK_DAYS })
+            require(entries.keys == dailyWritingLevels.toSet() && entries.values.all { it.size == WEEK_DAYS })
             Result.success(entries)
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -67,7 +66,7 @@ internal fun DailyWritingScreen(practice: LearningPracticePrefs, back: () -> Uni
     val today = localToday()
     val todayIndex = today.dayOfWeek.ordinal
     val weekStart = today.toEpochDays().toLong() - todayIndex
-    var level by rememberSaveable { mutableStateOf(writingLevels.first()) }
+    var level by rememberSaveable { mutableStateOf(dailyWritingLevels.first()) }
     var day by rememberSaveable(weekStart) { mutableStateOf(todayIndex) }
     val entry = result?.getOrNull()?.get(level)?.getOrNull(day)
     Column(Modifier.fillMaxSize()) {
@@ -76,7 +75,7 @@ internal fun DailyWritingScreen(practice: LearningPracticePrefs, back: () -> Uni
             item {
                 Text(stringResource(Res.string.learn_daily_intro), style = MaterialTheme.typography.bodyMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    writingLevels.forEach { option ->
+                    dailyWritingLevels.forEach { option ->
                         FilterChip(selected = level == option, onClick = { level = option }, label = { Text(option) })
                     }
                 }
@@ -86,7 +85,7 @@ internal fun DailyWritingScreen(practice: LearningPracticePrefs, back: () -> Uni
                 else if (entry == null) Text(stringResource(Res.string.learn_practice_load_error), color = MaterialTheme.colorScheme.error)
             }
             if (entry != null) {
-                val practiceId = "daily-writing:$level:${weekStart + day}"
+                val practiceId = dailyWritingPracticeId(level, weekStart + day)
                 item {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { day-- }, enabled = day > 0) { Text(stringResource(Res.string.learn_daily_previous)) }

@@ -72,4 +72,14 @@ class ActivityTest {
         val logs = listOf(true, false, true).map { ReviewLogEntry(entryId = 1, lang = "en", timestampMs = time, knew = it, boxBefore = 1, boxAfter = 2) }
         assertEquals(DailyReviews(today, 3, 67), dailyReviews(logs, today, 1, TimeZone.UTC).single())
     }
+
+    @Test fun writingCompletionCountsAsAnActiveDayWithoutAddingMinutes() {
+        val today = LocalDate(2026, 12, 3)
+        val yesterday = LocalDate(2026, 12, 2)
+        val tomorrow = LocalDate(2026, 12, 4)
+        val rows = listOf(ActivityLogEntry(yesterday.toString(), "fr", readingMs = 60_000))
+        assertEquals(2, activityStreak(rows, today, lang = "fr", writingDays = setOf(today, tomorrow)))
+        assertEquals(1, activityStreak(rows, today, lang = "fr", writingDays = setOf(tomorrow)))
+        assertEquals(1.0, activityMinutes(rows, today, 7).total)
+    }
 }

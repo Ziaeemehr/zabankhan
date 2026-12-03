@@ -37,4 +37,8 @@
     <string name="stats_time_by_skill_empty">No study time yet</string>
     <string name="stats_duration_min">%1$d min</string>
     <string name="stats_duration_h_min">%1$dh %2$dm</string>
+    <string name="stats_writing_week">Writing · Last 7 days</string>
+    <string name="stats_writing_week_summary">Days you wrote: %1$s · Completed exercises: %2$s</string>
+    <string name="stats_writing_day_count">Writing exercises: %1$s</string>
+    <string name="stats_writing_activity">Writing practice completed</string>
 </resources>

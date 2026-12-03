@@ -37,4 +37,8 @@
     <string name="stats_time_by_skill_empty">هنوز زمانی ثبت نشده</string>
     <string name="stats_duration_min">%1$d دقیقه</string>
     <string name="stats_duration_h_min">%1$d ساعت و %2$d دقیقه</string>
+    <string name="stats_writing_week">نوشتن در ۷ روز گذشته</string>
+    <string name="stats_writing_week_summary">روزهای نوشتن: %1$s · تمرین‌های انجام‌شده: %2$s</string>
+    <string name="stats_writing_day_count">تمرین‌های نوشتاری: %1$s</string>
+    <string name="stats_writing_activity">تمرین نوشتاری انجام شد</string>
 </resources>
