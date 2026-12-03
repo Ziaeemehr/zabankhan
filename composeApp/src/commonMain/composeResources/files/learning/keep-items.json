@@ -837,6 +837,136 @@
       "lessonIds": [
         "fr.b1.mediation.velo"
       ]
+    },
+    {
+      "id": "fr.keep.pilot.youtube.bakery",
+      "language": "fr",
+      "kind": "video",
+      "title": "Une matinée à la boulangerie",
+      "levels": [
+        "A2"
+      ],
+      "url": "https://www.youtube.com/watch?v=1Kjwd53zYUY",
+      "whyFa": "تمرین تکمیلی A2. بعد از شنیدن، با متن فرانسوی نام نان‌ها و عبارت سفارش را پیدا کنید.",
+      "lessonIds": [
+        "fr.a1.pilot.boulangerie"
+      ]
+    },
+    {
+      "id": "fr.keep.pilot.youtube.apartment",
+      "language": "fr",
+      "kind": "video",
+      "title": "Renting an apartment in French · Apartment viewing",
+      "levels": [
+        "A2"
+      ],
+      "url": "https://www.youtube.com/watch?v=-qJOCA0dQQI",
+      "whyFa": "گفت‌وگوی بازدید خانه با زیرنویس فرانسوی. یک سؤال دربارهٔ اجاره یا هزینه‌ها را یادداشت کنید.",
+      "lessonIds": [
+        "fr.a2.pilot.visite",
+        "fr.b1.habiter.location"
+      ]
+    },
+    {
+      "id": "fr.keep.pilot.youtube.hotel",
+      "language": "fr",
+      "kind": "video",
+      "title": "Apprendre le Français avec Tarik · Poser des questions à l’hôtel",
+      "levels": [
+        "A2"
+      ],
+      "url": "https://www.youtube.com/watch?v=C6lpM_mL5Xw",
+      "whyFa": "گفت‌وگوهای هتل با زیرنویس فرانسوی؛ دو سؤال را برای موقعیت خودتان تغییر دهید.",
+      "lessonIds": [
+        "fr.b1.voyager.hotel"
+      ]
+    },
+    {
+      "id": "fr.keep.pilot.youtube.station",
+      "language": "fr",
+      "kind": "video",
+      "title": "French Train Station Dialogues · 8 conversations",
+      "levels": [
+        "A2"
+      ],
+      "url": "https://www.youtube.com/watch?v=KWYZwmO9EGg",
+      "whyFa": "از مجموعهٔ گفت‌وگوهای زیرنویس‌دار فقط یک موقعیت را انتخاب کنید و سؤال دربارهٔ بلیت، سکو یا ساعت را پیدا کنید.",
+      "lessonIds": [
+        "fr.b1.voyager.correspondance",
+        "fr.b1.voyager.trajets"
+      ]
+    },
+    {
+      "id": "fr.keep.pilot.youtube.parcel",
+      "language": "fr",
+      "kind": "video",
+      "title": "Marcel reçoit un colis",
+      "levels": [
+        "A2"
+      ],
+      "url": "https://www.youtube.com/watch?v=cgk6V4fwSgQ",
+      "whyFa": "داستان کوتاه و آهسته دربارهٔ دریافت بسته. بار دوم با متن فرانسوی گوش دهید و واژه‌های مربوط به بسته را مرور کنید.",
+      "lessonIds": [
+        "fr.a2.pilot.livraison",
+        "fr.a2.pilot.retrait"
+      ]
+    },
+    {
+      "id": "fr.keep.pilot.youtube.books",
+      "language": "fr",
+      "kind": "video",
+      "title": "Easy French · Do French People Still Read Books?",
+      "levels": [
+        "B1"
+      ],
+      "url": "https://www.youtube.com/watch?v=n-cBnQDVUmo",
+      "whyFa": "تمرین تکمیلی B1؛ یک پاسخ کوتاه از مصاحبه را انتخاب کنید و بگویید گوینده چه نوع کتابی می‌خواند.",
+      "lessonIds": [
+        "fr.a2.pilot.bibliotheque"
+      ]
+    },
+    {
+      "id": "fr.keep.pilot.youtube.music",
+      "language": "fr",
+      "kind": "video",
+      "title": "Easy French · What French People Listen To",
+      "levels": [
+        "B2"
+      ],
+      "url": "https://www.youtube.com/watch?v=Nib5ZZaA4Ps",
+      "whyFa": "تمرین تکمیلی با گفتار طبیعی. یک پاسخ کوتاه را دنبال کنید و سلیقهٔ موسیقی گوینده را خلاصه کنید.",
+      "lessonIds": [
+        "fr.b1.pilot.concert"
+      ]
+    },
+    {
+      "id": "fr.keep.pilot.youtube.work",
+      "language": "fr",
+      "kind": "video",
+      "title": "Easy French · Job Interview at Easy Coffee",
+      "levels": [
+        "A2"
+      ],
+      "url": "https://www.youtube.com/watch?v=PjcbR7TxxF8",
+      "whyFa": "در نقش‌آفرینی محیط کار به لحن مؤدبانه توجه کنید و یکی از پرسش‌ها را یادداشت کنید.",
+      "lessonIds": [
+        "fr.b1.travail.accueil"
+      ]
+    },
+    {
+      "id": "fr.keep.pilot.youtube.appointment",
+      "language": "fr",
+      "kind": "video",
+      "title": "Comment prendre rendez-vous chez le médecin ?",
+      "levels": [
+        "A2"
+      ],
+      "url": "https://www.youtube.com/watch?v=9KKGTY_S5E8",
+      "whyFa": "عبارت‌های پیشنهاد ساعت و تأیید قرار را از گفت‌وگوی زیرنویس‌دار پیدا کنید و برای تعمیر خانه به کار ببرید.",
+      "lessonIds": [
+        "fr.b1.habiter.reparation",
+        "fr.b1.habiter.chauffage"
+      ]
     }
  ]
 }
