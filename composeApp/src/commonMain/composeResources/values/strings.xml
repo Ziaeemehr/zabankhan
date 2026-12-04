@@ -417,4 +417,18 @@
     <string name="offline_french_switched_notice">Switched to the offline voice because you are offline.</string>
     <string name="open_source_licenses">Open-source licenses</string>
     <string name="experimental_debug_only">experimental · debug only</string>
+    <string name="flashcard_image_description">Flashcard image</string>
+    <string name="flashcard_image_add">Add image</string>
+    <string name="flashcard_image_replace">Replace image</string>
+    <string name="flashcard_image_remove">Remove image</string>
+    <string name="flashcard_image_error">Select a JPG, PNG or WebP image up to 16 MB.</string>
+    <string name="vocab_lessons_title">Choose lessons</string>
+    <string name="vocab_lessons_all">All lessons</string>
+    <string name="vocab_lessons_selected">Lessons %1$s</string>
+    <string name="vocab_lesson_number">Lesson %1$d</string>
+    <string name="vocab_lessons_apply">Apply</string>
+    <string name="vocab_lesson_suspend">Suspend lessons</string>
+    <string name="vocab_lesson_suspend_count">Suspend lessons (%1$d paused)</string>
+    <string name="vocab_lesson_suspend_help">Select the lessons to pause. Clear a checkbox to resume reviewing that lesson.</string>
+    <string name="vocab_lesson_suspend_failed">Could not save your lesson choices.</string>
 </resources>

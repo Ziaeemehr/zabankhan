@@ -128,6 +128,7 @@ data class VocabEntry(
     val lastReviewedAtMs: Long? = null,
     @ColumnInfo(defaultValue = "''") val syncId: String = newSyncId(),
     @ColumnInfo(defaultValue = "0") val syncRevision: Long = 0,
+    val imageBase64: String? = null,
 )
 
 @Entity(tableName = "vocab_lists", indices = [Index("lang"), Index("syncId")])

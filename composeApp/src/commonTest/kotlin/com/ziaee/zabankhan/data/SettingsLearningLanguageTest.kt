@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.srs.excludeSuspendedLessons
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.*
@@ -23,6 +24,33 @@ class SettingsLearningLanguageTest {
             )), secrets = FakeSecretStore())
             assertEquals(expected, repository.current().meaningLang)
         }
+    }
+
+    @Test fun suspensionPersistsPerDeckAndResumingReturnsTheOriginalScheduledCard() = runTest {
+        val store = MemoryStore()
+        val repo = SettingsRepository(store, secrets = FakeSecretStore())
+        val language = Languages.FRENCH
+        val deck = VocabList(id = 7, lang = language.code, name = "Communication", syncId = "communication")
+        val otherDeck = deck.copy(id = 8, name = "Other deck", syncId = "other")
+        val first = VocabEntry(
+            id = 1, lang = language.code, word = "bonjour", meaning = "سلام — Leçon 12", listId = deck.id,
+            leitnerBox = 3, nextReviewAtMs = 100L, lastReviewedAtMs = 80L, syncRevision = 5L,
+        )
+        val next = first.copy(id = 2, meaning = "عصر بخیر — Leçon 13")
+        val other = first.copy(id = 3, listId = otherDeck.id)
+        val entries = listOf(first, next, other)
+        val decks = listOf(deck, otherDeck)
+        val restored = SettingsRepository(store, secrets = FakeSecretStore())
+
+        assertEquals(entries, excludeSuspendedLessons(entries, decks, language, repo.current().suspendedReviewLessons))
+        repo.setSuspendedReviewLessons(deck.syncId, toSuspend = (1..12).toSet(), toResume = emptySet())
+        repo.setSuspendedReviewLessons(otherDeck.syncId, toSuspend = setOf(22), toResume = emptySet())
+        assertEquals(listOf(next, other), excludeSuspendedLessons(entries, decks, language, restored.current().suspendedReviewLessons))
+
+        repo.setSuspendedReviewLessons(deck.syncId, toSuspend = emptySet(), toResume = (1..12).toSet())
+        val remaining = restored.current().suspendedReviewLessons
+        assertEquals(mapOf(otherDeck.syncId to setOf(22)), remaining)
+        assertEquals(entries, excludeSuspendedLessons(entries, decks, language, remaining))
     }
 
     private class MemoryStore(initial: Preferences = emptyPreferences()) : DataStore<Preferences> {

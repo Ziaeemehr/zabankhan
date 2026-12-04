@@ -27,6 +27,24 @@ class BatchAMigrationTest {
     private fun rows(db: SQLiteConnection, sql: String, dropFirst: Boolean = false): Set<List<String?>> = db.prepare(sql).use { s ->
         buildSet { while (s.step()) add(((if (dropFirst) 1 else 0) until s.getColumnCount()).map { if (s.isNull(it)) null else s.getText(it).takeUnless { value -> value == "NULL" } }) }
     }
+    @Test fun migratesExistingFlashcardsWithAnOptionalImage() {
+        BundledSQLiteDriver().open(":memory:").use { db ->
+            create(db, 11)
+            db.execSQL("INSERT INTO vocab (id,lang,word,sentence,meaningLang,learned,createdAtMs,leitnerBox,nextReviewAtMs) VALUES (8,'en','book','A book','fa',0,1,3,12)")
+            db.execSQL("UPDATE vocab SET lastReviewedAtMs=10 WHERE id=8")
+            db.execSQL("INSERT INTO review_log (id,entryId,lang,timestampMs,knew,boxBefore,boxAfter,syncId) VALUES (9,8,'en',10,1,2,3,'old-review')")
+            AppDatabase_AutoMigration_11_12_Impl().migrate(db)
+            val cardFields = "SELECT word,leitnerBox,nextReviewAtMs,lastReviewedAtMs,imageBase64 FROM vocab WHERE id=8"
+            assertEquals(setOf(listOf("book", "3", "12", "10", null)), rows(db, cardFields))
+            assertEquals(
+                setOf(listOf("8", "10", "1", "2", "3", "old-review")),
+                rows(db, "SELECT entryId,timestampMs,knew,boxBefore,boxAfter,syncId FROM review_log WHERE id=9"),
+            )
+            db.execSQL("UPDATE vocab SET imageBase64='YWJj' WHERE id=8")
+            assertEquals(setOf(listOf("book", "3", "12", "10", "YWJj")), rows(db, cardFields))
+        }
+    }
+
     @Test fun migratesFourToFivePreservingEnglishDataAndMatchingExportedSchema() {
         BundledSQLiteDriver().open(":memory:").use { actual ->
             BundledSQLiteDriver().open(":memory:").use { expected ->

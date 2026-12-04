@@ -417,4 +417,18 @@
     <string name="offline_french_switched_notice">به‌دلیل نبود اینترنت، صدا به حالت آفلاین تغییر کرد.</string>
     <string name="open_source_licenses">مجوزهای متن‌باز</string>
     <string name="experimental_debug_only">آزمایشی · فقط نسخهٔ توسعه</string>
+    <string name="flashcard_image_description">عکس فلش‌کارت</string>
+    <string name="flashcard_image_add">افزودن عکس</string>
+    <string name="flashcard_image_replace">تعویض عکس</string>
+    <string name="flashcard_image_remove">حذف عکس</string>
+    <string name="flashcard_image_error">یک عکس JPG، PNG یا WebP تا حجم ۱۶ مگابایت انتخاب کنید.</string>
+    <string name="vocab_lessons_title">انتخاب درس‌ها</string>
+    <string name="vocab_lessons_all">همهٔ درس‌ها</string>
+    <string name="vocab_lessons_selected">درس‌های %1$s</string>
+    <string name="vocab_lesson_number">درس %1$d</string>
+    <string name="vocab_lessons_apply">اعمال</string>
+    <string name="vocab_lesson_suspend">توقف مرور درس‌ها</string>
+    <string name="vocab_lesson_suspend_count">توقف مرور درس‌ها (%1$d متوقف)</string>
+    <string name="vocab_lesson_suspend_help">درس‌هایی را که فعلاً نمی‌خواهید مرور کنید تیک بزنید. برای ازسرگیری مرور یک درس، تیک آن را بردارید.</string>
+    <string name="vocab_lesson_suspend_failed">ذخیرهٔ انتخاب درس‌ها انجام نشد.</string>
 </resources>

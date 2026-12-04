@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
@@ -21,6 +22,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontStyle
@@ -30,6 +32,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.content.*
 import com.ziaee.zabankhan.data.*
@@ -68,8 +71,8 @@ class VocabListViewModel(
             entry.copy(learned = false, leitnerBox = 4, nextReviewAtMs = nowMs())
             else entry.copy(learned = learned))
     }
-    fun edit(entry: VocabEntry, word: String, meaning: String?, sentence: String) = app.action {
-        db.vocab().update(entry.copy(word = word, meaning = meaning, sentence = sentence))
+    fun edit(entry: VocabEntry) = app.action {
+        db.vocab().editCard(entry)
     }
     fun delete(entry: VocabEntry) = app.action { db.vocab().delete(entry) }
     fun delete(ids: List<Long>) = app.action { ids.chunked(900).forEach { db.vocab().deleteIds(it) } }
@@ -109,10 +112,18 @@ fun VocabListScreen(
     var dictionaryEntry by remember { mutableStateOf<VocabEntry?>(null) }
     var dictionaryTappedWord by remember { mutableStateOf<String?>(null) }
     var editingText by remember { mutableStateOf<VocabEntry?>(null) }
-    var selectedScope by remember { mutableStateOf(VOCAB_SCOPE_ALL) }
+    var scopeMenuExpanded by remember { mutableStateOf(false) }
+    var selectedScope by rememberSaveable { mutableStateOf(VOCAB_SCOPE_ALL) }
+    var selectedLessonNumbers by rememberSaveable { mutableStateOf(intArrayOf()) }
+    var showLessons by remember { mutableStateOf(false) }
+    var showLessonSuspensions by remember { mutableStateOf(false) }
+    fun selectScope(scope: Long) {
+        if (scope != selectedScope) selectedLessonNumbers = intArrayOf()
+        selectedScope = scope
+        scopeMenuExpanded = false
+    }
     var selectedStatus by remember { mutableStateOf<VocabStatus?>(null) }
     var showNewListDialog by remember { mutableStateOf(false) }
-    var scopeMenuExpanded by remember { mutableStateOf(false) }
     var pendingDeleteList by remember { mutableStateOf<VocabList?>(null) }
     var renamingList by remember { mutableStateOf<VocabList?>(null) }
     var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
@@ -153,8 +164,36 @@ fun VocabListScreen(
         }
     }
     val spec = requireNotNull(Languages.byCode(requireNotNull(settings.learningLang)))
-    val filtered = remember(scoped, query, selectedStatus, spec) {
-        filterVocabulary(scoped, -1L, query, selectedStatus, spec)
+    val lessonsByCard = remember(scoped, spec) { scoped.associate { it.id to vocabularyLessonNumbers(it, spec) } }
+    val availableLessons = remember(lessonsByCard) { lessonsByCard.values.flatten().distinct().sorted() }
+    val selectedDeck = lists.firstOrNull { it.id == selectedScope }
+    val suspendedInDeck = selectedDeck?.let { settings.suspendedReviewLessons[it.syncId] }.orEmpty()
+    val selectedLessons = remember(selectedLessonNumbers) { selectedLessonNumbers.toSet() }
+    val lessonScoped = remember(scoped, lessonsByCard, selectedLessons) {
+        if (selectedLessons.isEmpty()) scoped
+        else scoped.filter { card -> lessonsByCard.getValue(card.id).any { it in selectedLessons } }
+    }
+    val filtered = remember(lessonScoped, query, selectedStatus, spec) {
+        filterVocabulary(lessonScoped, VOCAB_SCOPE_ALL, query, selectedStatus, spec)
+    }
+    if (showLessons) {
+        VocabLessonFilterDialog(availableLessons, selectedLessons, onDismiss = { showLessons = false }) {
+            selectedLessonNumbers = it.sorted().toIntArray()
+            showLessons = false
+        }
+    }
+    if (showLessonSuspensions && selectedDeck != null) {
+        VocabLessonSuspensionDialog(
+            lessons = (availableLessons + suspendedInDeck).distinct().sorted(),
+            suspended = suspendedInDeck,
+            onDismiss = { showLessonSuspensions = false },
+            onSave = { draft ->
+                appVm.container.settings.setSuspendedReviewLessons(
+                    selectedDeck.syncId, draft - suspendedInDeck, suspendedInDeck - draft,
+                )
+                showLessonSuspensions = false
+            },
+        )
     }
     val lemmaWords by produceState<Set<String>>(emptySet(), settings.learningLang) {
         value = settings.learningLang?.let { LanguageDataPacks.load(it) }?.lemmas?.wordForms.orEmpty()
@@ -164,10 +203,14 @@ fun VocabListScreen(
         else withContext(Dispatchers.Default) { vocabularyCompletions(entries, query, spec, lemmaWords) }
     }
     val logs by vm.logs.collectAsState()
-    val dueCount = remember(filtered, logs, settings.dailyNewCards) {
+    val activeForReview = remember(filtered, lists, spec, settings.suspendedReviewLessons) {
+        excludeSuspendedLessons(filtered, lists, spec, settings.suspendedReviewLessons)
+    }
+    val reviewIds = remember(activeForReview) { activeForReview.mapTo(mutableSetOf()) { it.id } }
+    val dueCount = remember(activeForReview, logs, settings.dailyNewCards) {
         val now = nowMs()
         val remainingNew = remainingNewCards(logs, settings.dailyNewCards, VocabSrs.startOfDayMs(now))
-        reviewableCount(filtered.map { it.reviewCard() }, now, remainingNew)
+        reviewableCount(activeForReview.map { it.reviewCard() }, now, remainingNew)
     }
     val visibleIds = remember(filtered) { filtered.mapTo(mutableSetOf()) { it.id } }
     val isSelecting = selectedIds.isNotEmpty()
@@ -374,18 +417,18 @@ fun VocabListScreen(
                     DropdownMenuItem(
                         text = { Text(stringResource(Res.string.b_words_vocab_list_all)) },
                         leadingIcon = { if (selectedScope == VOCAB_SCOPE_ALL) Icon(Icons.Default.Check, null) },
-                        onClick = { selectedScope = VOCAB_SCOPE_ALL; scopeMenuExpanded = false }
+                        onClick = { selectScope(VOCAB_SCOPE_ALL) }
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(Res.string.b_words_vocab_list_uncategorized)) },
                         leadingIcon = { if (selectedScope == VOCAB_SCOPE_UNFILED) Icon(Icons.Default.Check, null) },
-                        onClick = { selectedScope = VOCAB_SCOPE_UNFILED; scopeMenuExpanded = false }
+                        onClick = { selectScope(VOCAB_SCOPE_UNFILED) }
                     )
                     lists.forEach { list ->
                         DropdownMenuItem(
                             text = { Text(list.name, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(list.name))) },
                             leadingIcon = { if (selectedScope == list.id) Icon(Icons.Default.Check, null) },
-                            onClick = { selectedScope = list.id; scopeMenuExpanded = false },
+                            onClick = { selectScope(list.id) },
                             trailingIcon = {
                                 Row {
                                 IconButton(onClick = { scopeMenuExpanded = false; renamingList = list }) {
@@ -411,6 +454,32 @@ fun VocabListScreen(
             }
 
             LazyColumn(modifier = Modifier.fillMaxSize()) {
+                if (availableLessons.isNotEmpty() || selectedLessons.isNotEmpty()) item {
+                    OutlinedButton(
+                        onClick = { showLessons = true },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            if (selectedLessons.isEmpty()) stringResource(Res.string.vocab_lessons_all)
+                            else stringResource(Res.string.vocab_lessons_selected, selectedLessonNumbers.joinToString(", ")),
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                    }
+                }
+                if (selectedDeck != null && (availableLessons.isNotEmpty() || suspendedInDeck.isNotEmpty())) item {
+                    TextButton(
+                        onClick = { showLessonSuspensions = true },
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    ) {
+                        Text(
+                            if (suspendedInDeck.isEmpty()) stringResource(Res.string.vocab_lesson_suspend)
+                            else stringResource(Res.string.vocab_lesson_suspend_count, suspendedInDeck.size)
+                        )
+                    }
+                }
                 item {
                     EditorialCard(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
@@ -429,7 +498,7 @@ fun VocabListScreen(
                                 }
                             }
                             Button(
-                                onClick = { onOpenReview(selectedScope, visibleIds) },
+                                onClick = { onOpenReview(selectedScope, reviewIds) },
                                 enabled = dueCount > 0
                             ) {
                                 Text(stringResource(Res.string.b_words_vocab_review_start))
@@ -444,17 +513,17 @@ fun VocabListScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         val statuses = VocabStatus.values()
-                        val counts = statuses.associateWith { status -> scoped.count { it.srsState().status() == status } }
+                        val counts = statuses.associateWith { status -> lessonScoped.count { it.srsState().status() == status } }
                         val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             statuses.take(2).forEach { StatusChip(it, counts.getValue(it), selectedStatus) { selectedStatus = if (selectedStatus == it) null else it } }
                         }
                         Box(Modifier.padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-                            if (scoped.isNotEmpty()) {
+                            if (lessonScoped.isNotEmpty()) {
                                 Canvas(Modifier.size(96.dp)) {
                                     var startAngle = -90f
                                     statuses.forEach { status ->
-                                        val sweepAngle = 360f * counts.getValue(status) / scoped.size
+                                        val sweepAngle = 360f * counts.getValue(status) / lessonScoped.size
                                         if (sweepAngle > 0f) drawArc(status.pieColor(dark), startAngle, sweepAngle, useCenter = true)
                                         startAngle += sweepAngle
                                     }
@@ -512,21 +581,25 @@ fun VocabListScreen(
     }
 
     editingText?.let { entry ->
-        VocabEditDialog(entry, onDismiss = { editingText = null }) { w, m, s ->
-            vm.edit(entry, w, m, s); editingText = null
+        VocabEditDialog(entry, onDismiss = { editingText = null }) { updated ->
+            vm.edit(updated)
+            editingText = null
         }
     }
 
     val previewEntry = previewEntryId?.let { id -> entries.firstOrNull { it.id == id } }
     previewEntry?.let { entry ->
-        Dialog(onDismissRequest = { previewEntryId = null }) {
+        Dialog(
+            onDismissRequest = { previewEntryId = null },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
             Surface(
-                modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp),
+                modifier = Modifier.padding(horizontal = 12.dp).widthIn(max = 560.dp).fillMaxWidth(),
                 shape = RoundedCornerShape(28.dp),
                 tonalElevation = 6.dp
             ) {
                 Column(
-                    Modifier.padding(20.dp).verticalScroll(rememberScrollState()),
+                    Modifier.padding(12.dp).verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     VocabPreviewFlashcard(entry, appVm, settings) { word ->
@@ -588,7 +661,7 @@ fun VocabListScreen(
                             vm.moveToList(ids, newId)
                             selectedIds = emptySet()
                         } else {
-                            selectedScope = newId
+                            selectScope(newId)
                         }
                         createListForSelection = false
                     }
@@ -628,7 +701,7 @@ fun VocabListScreen(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    if (selectedScope == list.id) selectedScope = VOCAB_SCOPE_ALL
+                    if (selectedScope == list.id) selectScope(VOCAB_SCOPE_ALL)
                     vm.deleteList(list, deleteCards)
                     pendingDeleteList = null
                 }) { Text(stringResource(Res.string.b_words_action_delete)) }
@@ -707,6 +780,117 @@ fun VocabListScreen(
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun VocabLessonFilterDialog(
+    availableLessons: List<Int>,
+    selectedLessons: Set<Int>,
+    onDismiss: () -> Unit,
+    onApply: (Set<Int>) -> Unit,
+) {
+    var draft by remember(selectedLessons) { mutableStateOf(selectedLessons) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.vocab_lessons_title)) },
+        text = {
+            LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                item {
+                    val all = draft.isEmpty()
+                    Row(
+                        Modifier.fillMaxWidth().clickable { draft = emptySet() }.heightIn(min = 48.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = all, onClick = null)
+                        Spacer(Modifier.width(12.dp))
+                        Text(stringResource(Res.string.vocab_lessons_all))
+                    }
+                }
+                items(availableLessons, key = { it }) { lesson ->
+                    val checked = lesson in draft
+                    VocabLessonCheckbox(lesson, checked) {
+                        draft = if (checked) draft - lesson else draft + lesson
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onApply(draft) }) { Text(stringResource(Res.string.vocab_lessons_apply)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.b_words_action_cancel)) }
+        },
+    )
+}
+
+@Composable
+private fun VocabLessonSuspensionDialog(
+    lessons: List<Int>,
+    suspended: Set<Int>,
+    onDismiss: () -> Unit,
+    onSave: suspend (Set<Int>) -> Unit,
+) {
+    var draft by remember(suspended) { mutableStateOf(suspended) }
+    var saving by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    AlertDialog(
+        onDismissRequest = { if (!saving) onDismiss() },
+        title = { Text(stringResource(Res.string.vocab_lesson_suspend)) },
+        text = {
+            Column {
+                Text(stringResource(Res.string.vocab_lesson_suspend_help))
+                Spacer(Modifier.height(8.dp))
+                LazyColumn(Modifier.heightIn(max = 320.dp).weight(1f, fill = false)) {
+                    items(lessons, key = { it }) { lesson ->
+                        val checked = lesson in draft
+                        VocabLessonCheckbox(lesson, checked, enabled = !saving) {
+                            draft = if (checked) draft - lesson else draft + lesson
+                        }
+                    }
+                }
+                if (failed) {
+                    Text(stringResource(Res.string.vocab_lesson_suspend_failed), color = MaterialTheme.colorScheme.error)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !saving && draft != suspended,
+                onClick = {
+                    saving = true
+                    failed = false
+                    scope.launch {
+                        try {
+                            onSave(draft)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            failed = true
+                        } finally {
+                            saving = false
+                        }
+                    }
+                },
+            ) { Text(stringResource(Res.string.b_words_action_save)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !saving) { Text(stringResource(Res.string.b_words_action_cancel)) }
+        },
+    )
+}
+
+@Composable
+private fun VocabLessonCheckbox(lesson: Int, checked: Boolean, enabled: Boolean = true, onToggle: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(checked, enabled = enabled, role = Role.Checkbox) { onToggle() }
+            .heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
+        Spacer(Modifier.width(12.dp))
+        Text(stringResource(Res.string.vocab_lesson_number, lesson))
     }
 }
 

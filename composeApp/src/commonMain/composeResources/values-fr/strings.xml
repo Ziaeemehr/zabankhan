@@ -413,4 +413,18 @@
     <string name="offline_french_switched_notice">Voix hors ligne activée faute de connexion.</string>
     <string name="open_source_licenses">Licences open source</string>
     <string name="experimental_debug_only">expérimental · debug uniquement</string>
+    <string name="flashcard_image_description">Image de la carte</string>
+    <string name="flashcard_image_add">Ajouter une image</string>
+    <string name="flashcard_image_replace">Remplacer l’image</string>
+    <string name="flashcard_image_remove">Supprimer l’image</string>
+    <string name="flashcard_image_error">Choisissez une image JPG, PNG ou WebP de 16 Mo maximum.</string>
+    <string name="vocab_lessons_title">Choisir les leçons</string>
+    <string name="vocab_lessons_all">Toutes les leçons</string>
+    <string name="vocab_lessons_selected">Leçons %1$s</string>
+    <string name="vocab_lesson_number">Leçon %1$d</string>
+    <string name="vocab_lessons_apply">Appliquer</string>
+    <string name="vocab_lesson_suspend">Suspendre des leçons</string>
+    <string name="vocab_lesson_suspend_count">Suspendre des leçons (%1$d en pause)</string>
+    <string name="vocab_lesson_suspend_help">Cochez les leçons à suspendre. Décochez une leçon pour reprendre sa révision.</string>
+    <string name="vocab_lesson_suspend_failed">Impossible d’enregistrer votre sélection.</string>
 </resources>

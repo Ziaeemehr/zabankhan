@@ -161,11 +161,12 @@ interface VocabDao {
         ))
     }
 
-    private suspend fun cardPayload(entry: VocabEntry): String {
+    private suspend fun cardPayload(entry: VocabEntry, includeImage: Boolean = true): String {
         val listSyncId = entry.listId?.let { getListById(it)?.syncId }
         return Json.encodeToString(buildJsonObject {
         put("syncId", entry.syncId); put("revision", entry.syncRevision); put("lang", entry.lang)
         put("word", entry.word); put("sentence", entry.sentence); entry.meaning?.let { put("meaning", it) }
+        if (includeImage) put("imageBase64", entry.imageBase64)
         entry.dictionaryUrl?.let { put("dictionaryUrl", it) }; put("meaningLang", entry.meaningLang)
         put("listSyncId", listSyncId)
         put("learned", entry.learned); put("createdAtMs", entry.createdAtMs)
@@ -193,6 +194,12 @@ interface VocabDao {
         val updated = if (old == null) entry else entry.copy(syncId = old.syncId, syncRevision = old.syncRevision + 1)
         updateRaw(updated)
         appendLocalOperation("card", updated.syncId, old?.syncRevision, "upsert", cardPayload(updated))
+    }
+
+    @Transaction
+    suspend fun editCard(entry: VocabEntry) {
+        val current = getById(entry.id) ?: return
+        update(current.copy(word = entry.word, meaning = entry.meaning, sentence = entry.sentence, imageBase64 = entry.imageBase64))
     }
 
     @Transaction
@@ -305,10 +312,12 @@ interface VocabDao {
     @Transaction
     suspend fun recordReview(entry: VocabEntry, log: ReviewLogEntry): Long {
         val old = getById(entry.id)
-        val updated = if (old == null) entry else entry.copy(syncId = old.syncId, syncRevision = old.syncRevision + 1)
+        val updated = if (old == null) entry else entry.copy(
+            syncId = old.syncId, syncRevision = old.syncRevision + 1, imageBase64 = old.imageBase64,
+        )
         updateRaw(updated)
-        val logId = insertReviewLogRaw(log.copy(scheduleSnapshot = cardPayload(updated)))
-        appendLocalOperation("card", updated.syncId, old?.syncRevision, "review_state", cardPayload(updated))
+        val logId = insertReviewLogRaw(log.copy(scheduleSnapshot = cardPayload(updated, includeImage = false)))
+        appendLocalOperation("card", updated.syncId, old?.syncRevision, "review_state", cardPayload(updated, includeImage = false))
         val review = getReviewById(logId) ?: log.copy(id = logId)
         val reviewPayload = reviewPayload(review, updated)
         appendLocalOperation("review", review.syncId, null, "upsert", reviewPayload)
@@ -327,12 +336,14 @@ interface VocabDao {
     @Transaction
     suspend fun undoReview(entry: VocabEntry, logId: Long) {
         val old = getById(entry.id)
-        val updated = if (old == null) entry else entry.copy(syncId = old.syncId, syncRevision = old.syncRevision + 1)
+        val updated = if (old == null) entry else entry.copy(
+            syncId = old.syncId, syncRevision = old.syncRevision + 1, imageBase64 = old.imageBase64,
+        )
         updateRaw(updated)
         val removedLog = getReviewById(logId)
         deleteReviewLogRaw(logId)
-        appendLocalOperation("card", updated.syncId, old?.syncRevision, "review_state", cardPayload(updated))
-        removedLog?.let { appendLocalOperation("review", it.syncId, null, "delete", cardPayload(updated)) }
+        appendLocalOperation("card", updated.syncId, old?.syncRevision, "review_state", cardPayload(updated, includeImage = false))
+        removedLog?.let { appendLocalOperation("review", it.syncId, null, "delete", cardPayload(updated, includeImage = false)) }
     }
 
     @Query("SELECT * FROM review_log WHERE id = :id")

@@ -173,6 +173,7 @@ class DriveSyncEngine(
             word = payload.string("word") ?: return true,
             sentence = payload.string("sentence").orEmpty(),
             textId = existing?.textId,
+            imageBase64 = payload.cardImage(existing?.imageBase64),
             meaning = payload.string("meaning"),
             dictionaryUrl = payload.string("dictionaryUrl"),
             meaningLang = payload.string("meaningLang") ?: "fa",
@@ -337,9 +338,9 @@ class DriveSyncEngine(
             when (conflict.entityType) {
                 "card" -> {
                     val current = vocab.getBySyncId(conflict.entitySyncId)
-                    val local = localPayload?.let { cardFromPayload(it, conflict.entitySyncId, current?.id ?: 0L, vocab) }
+                    val local = localPayload?.let { cardFromPayload(it, conflict.entitySyncId, current, vocab) }
                     val remote = if (conflict.remoteOperationType.endsWith("delete")) null else
-                        remotePayload?.let { cardFromPayload(it, conflict.entitySyncId, current?.id ?: 0L, vocab) }
+                        remotePayload?.let { cardFromPayload(it, conflict.entitySyncId, current, vocab) }
                     when (choice) {
                         ConflictChoice.KEEP_LOCAL -> vocab.resolveCard(conflict.entitySyncId, local, conflict.baseRevision)
                         ConflictChoice.KEEP_DRIVE -> vocab.resolveCard(conflict.entitySyncId, remote, conflict.baseRevision)
@@ -364,18 +365,19 @@ class DriveSyncEngine(
         } }
     }
 
-    private suspend fun cardFromPayload(payload: JsonObject, syncId: String, id: Long, vocab: VocabDao): VocabEntry? {
+    private suspend fun cardFromPayload(payload: JsonObject, syncId: String, current: VocabEntry?, vocab: VocabDao): VocabEntry? {
         val listSyncId = payload.string("listSyncId")
         val list = listSyncId?.let { vocab.getListBySyncId(it) }
         if (listSyncId != null && list == null) return null
         return VocabEntry(
-            id = id, lang = payload.string("lang") ?: return null, word = payload.string("word") ?: return null,
+            id = current?.id ?: 0L, lang = payload.string("lang") ?: return null, word = payload.string("word") ?: return null,
             sentence = payload.string("sentence").orEmpty(), meaning = payload.string("meaning"),
             dictionaryUrl = payload.string("dictionaryUrl"), meaningLang = payload.string("meaningLang") ?: "fa",
             listId = list?.id, learned = payload.boolean("learned") ?: false,
             createdAtMs = payload.long("createdAtMs") ?: 0L, leitnerBox = payload.long("leitnerBox")?.toInt() ?: 1,
             nextReviewAtMs = payload.long("nextReviewAtMs") ?: 0L, lastReviewedAtMs = payload.long("lastReviewedAtMs"),
             syncId = syncId, syncRevision = payload.long("revision") ?: 0L,
+            imageBase64 = payload.cardImage(current?.imageBase64),
         )
     }
 
@@ -396,6 +398,7 @@ class DriveSyncEngine(
         return Json.encodeToString(buildJsonObject {
             put("syncId", card.syncId); put("revision", card.syncRevision); put("lang", card.lang)
             put("word", card.word); put("sentence", card.sentence); card.meaning?.let { put("meaning", it) }
+            put("imageBase64", card.imageBase64)
             card.dictionaryUrl?.let { put("dictionaryUrl", it) }; put("meaningLang", card.meaningLang)
             put("listSyncId", listSyncId); put("learned", card.learned); put("createdAtMs", card.createdAtMs)
             put("leitnerBox", card.leitnerBox); put("nextReviewAtMs", card.nextReviewAtMs)
@@ -413,6 +416,9 @@ class DriveSyncEngine(
     private fun parsePayload(payload: String?): JsonObject =
         payload?.let { runCatching { json.parseToJsonElement(it).jsonObject }.getOrNull() } ?: JsonObject(emptyMap())
 
+    private fun JsonObject.cardImage(previous: String?): String? =
+        if ("imageBase64" in this) string("imageBase64") else previous
+
     private fun JsonObject.string(key: String): String? = this[key]?.jsonPrimitive?.contentOrNull
     private fun JsonObject.long(key: String): Long? = this[key]?.jsonPrimitive?.longOrNull
     private fun JsonObject.boolean(key: String): Boolean? = this[key]?.jsonPrimitive?.booleanOrNull
@@ -421,7 +427,8 @@ class DriveSyncEngine(
 
 internal fun sameCardContent(a: VocabEntry, b: VocabEntry): Boolean =
     a.lang == b.lang && a.word == b.word && a.sentence == b.sentence && a.meaning == b.meaning &&
-        a.dictionaryUrl == b.dictionaryUrl && a.meaningLang == b.meaningLang && a.syncRevision == b.syncRevision
+        a.dictionaryUrl == b.dictionaryUrl && a.meaningLang == b.meaningLang &&
+        a.imageBase64 == b.imageBase64 && a.syncRevision == b.syncRevision
 
 internal fun opsToSkipAfterRestore(
     remote: List<SyncOperation>,

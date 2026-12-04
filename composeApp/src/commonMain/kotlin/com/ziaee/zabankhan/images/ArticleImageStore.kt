@@ -90,14 +90,14 @@ class ArticleImageStore(private val http: HttpClient) : ArticleImageStorage {
 internal fun isOwnedArticleImagePath(path: String): Boolean = path.startsWith("$IMAGES_DIR_NAME/") &&
     path.split('/').none { it == ".." || it == "." || it.isEmpty() } && '\\' !in path
 
-internal expect fun encodeArticleJpeg(bytes: ByteArray, maxWidth: Int, quality: Int): ByteArray?
+internal expect fun encodeArticleJpeg(bytes: ByteArray, maxWidth: Int, quality: Int, maxHeight: Int = Int.MAX_VALUE): ByteArray?
 
 /** Pure scaling math, split out so it's testable on the plain JVM without
  * Robolectric/instrumentation (unlike the bitmap decode/download above). */
-internal fun scaledDimensions(width: Int, height: Int, maxWidth: Int): Pair<Int, Int> {
-    if (width <= maxWidth || width <= 0) return width to height
-    val scaledHeight = ((height.toLong() * maxWidth) / width).toInt()
-    return maxWidth to scaledHeight
+internal fun scaledDimensions(width: Int, height: Int, maxWidth: Int, maxHeight: Int = Int.MAX_VALUE): Pair<Int, Int> {
+    if (width <= 0 || height <= 0) return width to height
+    val scale = minOf(1.0, maxWidth.toDouble() / width, maxHeight.toDouble() / height)
+    return (width * scale).toInt().coerceAtLeast(1) to (height * scale).toInt().coerceAtLeast(1)
 }
 
 internal fun sampleSizeFor(sourceWidth: Int, targetWidth: Int): Int {
