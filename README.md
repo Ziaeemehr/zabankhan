@@ -22,9 +22,14 @@
 
 - **مطالعه با ترجمه و دیکشنری:** لمس واژه برای دیدن معنی، ترجمهٔ جمله و شنیدن تلفظ.
 - **کتاب‌ها و فایل‌های خودت:** پشتیبانی از متن، Markdown، EPUB و PDF، همراه با هایلایت و تشخیص متن تصویر (OCR).
-- **یادگیری واژه در متن:** ذخیرهٔ واژه‌ها همراه با جمله و مرور فاصله‌دار با جعبهٔ لایتنر.
-- **یادگیری با ویدیو و صدا:** یوتیوب و ویدیوی محلی با زیرنویس قابل‌لمس، همراه با تمرین شنیدن و تلفظ.
+- **درس‌های سطح‌بندی‌شده:** مسیر یادگیری A1 تا B1 هم‌سو با CEFR، با گفت‌وگوهای صوتی، واژگان، نکته‌های دستوری، تمرین مهارت‌ها و آزمون پایان واحد؛ هر سطح یک‌جا دانلود می‌شود.
+- **نوشتن روزانه:** ۳۰ تمرین نوشتن برای هر سطح، همراه با بازخورد.
+- **یادگیری واژه در متن:** ذخیرهٔ واژه‌ها همراه با جمله، کارت‌های تصویردار و مرور فاصله‌دار با جعبهٔ لایتنر.
+- **دک‌های سلسله‌مراتبی:** دک و سابدک مثل Anki؛ دک‌های آمادهٔ مجموعه‌داده با تفکیک درس و صدای آماده دانلود می‌شوند.
+- **یادگیری با ویدیو و صدا:** یوتیوب و ویدیوی محلی با زیرنویس قابل‌لمس، همراه با تمرین شنیدن، سایه‌گویی و تلفظ.
+- **موتور صدای آفلاین (آزمایشی):** خواندن متن فرانسوی بدون اینترنت با مدل صدای Piper روی خود گوشی.
 - **کتابخانهٔ شخصی:** سازمان‌دهی مطالب، واردکردن واژه‌های Anki و CSV و پشتیبان‌گیری از داده‌ها.
+- **ارسال بازخورد:** گزارش مشکل و پیشنهاد از داخل برنامه (اندروید).
 
 ### مهاجرت از فرانسه‌خوان به زبان‌خوان
 
@@ -50,9 +55,14 @@ Zabankhan helps you learn French and English through reading. Bring your own tex
 
 - **Read with translation and dictionaries:** tap a word for its meaning, translate sentences, and listen to pronunciation.
 - **Bring your own books and files:** read text, Markdown, EPUB, and PDF with highlights and image text recognition (OCR).
-- **Learn words in context:** save vocabulary with example sentences and review it with Leitner spaced repetition.
-- **Learn with video and audio:** watch YouTube or local videos with tappable subtitles and practice listening and pronunciation.
+- **Levelled lessons:** a CEFR-aligned A1–B1 course with audio dialogues, vocabulary, grammar notes, skill practice and unit tests; each level downloads in one go.
+- **Daily writing:** 30 writing exercises per level, with feedback.
+- **Learn words in context:** save vocabulary with example sentences, add images to cards, and review with Leitner spaced repetition.
+- **Hierarchical decks:** Anki-style decks and sub-decks; ready-made dataset decks download split into lessons, with audio.
+- **Learn with video and audio:** watch YouTube or local videos with tappable subtitles and practice listening, shadowing and pronunciation.
+- **Offline voice (experimental):** read French text aloud without internet using an on-device Piper voice.
 - **Keep a personal library:** organize reading material, import Anki and CSV vocabulary, and back up your data.
+- **Send feedback:** report problems and ideas from inside the app (Android).
 
 ### Moving from French Reader to Zabankhan
 
