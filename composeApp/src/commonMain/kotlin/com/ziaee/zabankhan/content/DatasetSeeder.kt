@@ -17,6 +17,7 @@ object DatasetSeeder {
         val pendingKey = "dataset:$language:seed_pending"
         val pending = cache.get(pendingKey) == "true"
         val manifest = repository.loadManifest()
+        repository.organizeInstalledDecks(manifest)
         if (cache.get(versionKey)?.toIntOrNull() == manifest.version && !pending) return@withLock
         if (manifest.version == 0) return@withLock
         val fresh = db.texts().observeAll(language).first().isEmpty() && db.vocab().observeLists(language).first().isEmpty()

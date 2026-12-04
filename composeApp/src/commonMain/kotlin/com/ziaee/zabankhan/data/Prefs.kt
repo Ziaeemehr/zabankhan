@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.Json
 import okio.Path.Companion.toPath
 
 const val PREFS_FILE = "zabankhan.preferences_pb"
@@ -87,6 +88,8 @@ data class AppSettings(
     val pdfEraserSize: Float = PDF_ERASER_DEFAULT_SIZE,
     val pdfPenColor: String = "primary",
     val pdfHighlighterColor: String = "primary",
+    /** Suspended lesson numbers per deck sync ID. A local review preference. */
+    val suspendedReviewLessons: Map<String, Set<Int>> = emptyMap(),
 )
 
 class SettingsRepository(private val store: DataStore<Preferences>, private val scope: CoroutineScope? = null, private val secrets: SecretStore = createSecretStore()) {
@@ -120,6 +123,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val ui = stringPreferencesKey("ui_lang")
         val theme = stringPreferencesKey("theme_mode")
         val newCards = intPreferencesKey("daily_new_cards")
+        val suspendedReviewLessons = stringPreferencesKey("suspended_review_lessons")
         val intervals = stringPreferencesKey("review_intervals")
         val dailyGoal = intPreferencesKey("daily_goal_minutes")
         val font = intPreferencesKey("reader_font_size")
@@ -188,6 +192,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             uiLang = p[K.ui] ?: "system",
             themeMode = p[K.theme] ?: "SYSTEM",
             dailyNewCards = p[K.newCards] ?: 10,
+            suspendedReviewLessons = readSuspendedReviewLessons(p),
             reviewIntervalDays = restoreReviewIntervals(p[K.intervals]),
             dailyGoalMinutes = (p[K.dailyGoal] ?: 10).coerceIn(1, 120),
             weeklyPointsGoal = com.ziaee.zabankhan.progress.ProgressPreferences.readGoal(p),
@@ -252,6 +257,24 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     }
 
     suspend fun current(): AppSettings = settings.first()
+
+    private fun readSuspendedReviewLessons(prefs: Preferences): Map<String, Set<Int>> {
+        val raw = prefs[K.suspendedReviewLessons] ?: return emptyMap()
+        return runCatching { Json.decodeFromString<Map<String, Set<Int>>>(raw) }.getOrDefault(emptyMap())
+    }
+
+    internal suspend fun suspendedReviewLessons(): Map<String, Set<Int>> =
+        readSuspendedReviewLessons(store.data.first())
+
+    internal suspend fun setSuspendedReviewLessons(deckSyncId: String, toSuspend: Set<Int>, toResume: Set<Int>) {
+        store.edit { prefs ->
+            val saved = readSuspendedReviewLessons(prefs)
+            val lessons = (saved[deckSyncId].orEmpty() + toSuspend) - toResume
+            val updated = if (lessons.isEmpty()) saved - deckSyncId else saved + (deckSyncId to lessons)
+            if (updated.isEmpty()) prefs.remove(K.suspendedReviewLessons)
+            else prefs[K.suspendedReviewLessons] = Json.encodeToString(updated)
+        }
+    }
 
     suspend fun addLearningLang(code: String) = store.edit { p ->
         require(Languages.enabledLearning.any { it.code == code }) { "Unsupported learning language" }

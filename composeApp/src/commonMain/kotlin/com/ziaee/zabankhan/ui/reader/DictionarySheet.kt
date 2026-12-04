@@ -482,7 +482,7 @@ private fun ReferenceDictionaryPane(
                         Icon(Icons.Default.Folder, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            lists.find { it.id == selectedListId }?.name ?: stringResource(Res.string.vocab_list_uncategorized),
+                            lists.find { it.id == selectedListId }?.let { vocabDeckPath(it, lists) } ?: stringResource(Res.string.vocab_list_uncategorized),
                             style = MaterialTheme.typography.labelLarge
                         )
                         Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -495,7 +495,7 @@ private fun ReferenceDictionaryPane(
                         )
                         lists.forEach { l ->
                             DropdownMenuItem(
-                                text = { Text(l.name) },
+                                text = { Text(vocabDeckPath(l, lists)) },
                                 trailingIcon = { if (selectedListId == l.id) Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary) },
                                 onClick = { selectedListId = l.id; saved = false; listMenuExpanded = false }
                             )

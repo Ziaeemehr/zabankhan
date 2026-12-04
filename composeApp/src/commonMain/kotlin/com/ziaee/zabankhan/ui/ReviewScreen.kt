@@ -93,10 +93,21 @@ class CardSlot(entry: VocabEntry) { var entry by mutableStateOf(entry) }
 class ReviewViewModel(
     private val container: AppContainer,
     private val settings: AppSettings,
-    private val listScope: Long = VOCAB_SCOPE_ALL,
+    listScope: Long = VOCAB_SCOPE_ALL,
     private val reviewEntryIds: Set<Long>? = null
 ) : ViewModel() {
     private val lang = requireNotNull(settings.learningLang)
+    var selectedDeckId by mutableLongStateOf(listScope); private set
+    var decks by mutableStateOf<List<VocabList>>(emptyList()); private set
+    var suspendedDecks by mutableStateOf<Set<Long>>(emptySet()); private set
+    val canChooseDeck get() = reviewEntryIds == null
+    val deckName get() = decks.firstOrNull { it.id == selectedDeckId }?.let { vocabDeckPath(it, decks) }
+
+    fun selectDeck(id: Long) {
+        if (busy || !canChooseDeck || selectedDeckId == id) return
+        selectedDeckId = id
+        load()
+    }
     var meaningTarget by mutableStateOf(meaningTarget(lang, settings)); private set
     var meaningOptions by mutableStateOf<List<MeaningOption>>(emptyList()); private set
     private var meaningOptionsJob: Job? = null
@@ -177,7 +188,17 @@ class ReviewViewModel(
     val current get() = session?.current
     val canUndo get() = stage == ReviewStage.REVIEW && session?.answers?.isNotEmpty() == true && !busy
 
-    private suspend fun scopedEntries() = scopeReviewEntries(container.vocab.getAll(lang), listScope, reviewEntryIds)
+    private suspend fun scopedEntries() = scopeReviewEntries(
+        container.vocab.getAll(lang), selectedDeckId, reviewEntryIds,
+        if (selectedDeckId > 0) container.vocab.observeLists(lang).first() else emptyList(),
+    )
+
+    private suspend fun activeEntries(entries: List<VocabEntry>): List<VocabEntry> {
+        val suspended = container.settings.suspendedReviewLessons()
+        if (suspended.isEmpty()) return entries
+        val language = requireNotNull(Languages.byCode(lang))
+        return excludeSuspendedLessons(entries, container.vocab.observeLists(lang).first(), language, suspended)
+    }
     init { load() }
 
     private fun run(block: suspend () -> Unit) {
@@ -190,11 +211,14 @@ class ReviewViewModel(
 
     fun load() = run {
         val now = nowMs()
-        val entries = scopedEntries()
-        hasCards = entries.isNotEmpty()
+        val scoped = scopedEntries()
+        val entries = activeEntries(scoped)
+        hasCards = scoped.isNotEmpty()
         val logs = container.vocab.reviewLogSince(lang, 0)
         overview = reviewOverview(entries, logs, settings.dailyNewCards, now, intervals = intervals)
-        listNames = container.vocab.observeLists(lang).first().associate { it.id to it.name }
+        decks = container.vocab.observeLists(lang).first()
+        suspendedDecks = suspendedDeckIds(decks, container.settings.suspendedReviewLessons())
+        listNames = decks.associate { it.id to vocabDeckPath(it, decks) }
         streak = activityStreak(container.database.activity().observe(lang).first(), localToday(), logs,
             container.database.shadowAttempts().observe(lang).first())
     }
@@ -210,7 +234,7 @@ class ReviewViewModel(
     fun startReview(box: Int? = null) = run {
         val now = nowMs()
         val dayStart = VocabSrs.startOfDayMs(now)
-        val entries = scopedEntries()
+        val entries = activeEntries(scopedEntries())
         val remaining = remainingNewCards(container.vocab.reviewLogSince(lang, 0), settings.dailyNewCards, dayStart)
         val ids = buildReviewQueue(entries.map { it.reviewCard() }, now, dayStart, remaining, box).map { it.id }
         begin(ids.mapNotNull { id -> entries.firstOrNull { it.id == id } }, learned = false)
@@ -218,7 +242,7 @@ class ReviewViewModel(
 
     fun startLearnedReview() = run {
         learnedReviewed = 0
-        begin(scopedEntries().filter { it.learned }.sortedBy { it.id }, learned = true)
+        begin(activeEntries(scopedEntries()).filter { it.learned }.sortedBy { it.id }, learned = true)
     }
 
     private fun show() {
@@ -259,11 +283,14 @@ class ReviewViewModel(
         show()
     }
 
-    /** Text-only edit of the card on screen; its schedule and the session order stay as they are. */
+    /** Updates the visible card and the snapshots used by undo. */
     fun edit(updated: VocabEntry) = run {
-        fun VocabEntry.patched() = if (id == updated.id) copy(word = updated.word, meaning = updated.meaning, sentence = updated.sentence, listId = updated.listId) else this
-        val now = current?.patched() ?: return@run
-        container.vocab.update(now)
+        val active = current?.takeIf { it.id == updated.id } ?: return@run
+        fun VocabEntry.patched() = if (id == updated.id) copy(
+            word = updated.word, meaning = updated.meaning, sentence = updated.sentence, imageBase64 = updated.imageBase64,
+        ) else this
+        val now = active.patched()
+        container.vocab.editCard(now)
         session = session?.let { s -> s.copy(cards = s.cards.map { it.patched() },
             answers = s.answers.map { it.copy(before = it.before.patched(), after = it.after.patched()) }) }
         val changedText = slot?.entry?.let { it.word != now.word || it.sentence != now.sentence } == true
@@ -374,8 +401,10 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
     LaunchedEffect(vm.slot) { vm.slot?.let { lastSlot = it } }
     LaunchedEffect(vm.stage) { if (vm.stage != ReviewStage.REVIEW) lastSlot = null }
     editing?.let { e ->
-        val decks = listOf(0L to stringResource(Res.string.unfiled)) + vm.listNames.toList()
-        EditWordDialog(e, decks, { editing = null }) { vm.edit(it) }
+        VocabEditDialog(e, onDismiss = { editing = null }) {
+            vm.edit(it)
+            editing = null
+        }
     }
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -397,7 +426,7 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
             )
         }
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp)) {
+        Box(Modifier.fillMaxSize().padding(padding).padding(horizontal = if (vm.stage == ReviewStage.REVIEW) 12.dp else 20.dp)) {
             when {
                 vm.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 vm.stage == ReviewStage.OVERVIEW -> vm.overview?.let { ReviewOverviewPane(vm, it, onOpenDatasets) }
@@ -441,8 +470,32 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
 @Composable
 private fun ReviewOverviewPane(vm: ReviewViewModel, o: ReviewOverview, onOpenDatasets: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(stringResource(Res.string.review_today_title), style = MaterialTheme.typography.headlineSmall)
-        Spacer(Modifier.height(12.dp))
+        val scopeName = vm.deckName ?: stringResource(
+            if (vm.selectedDeckId == VOCAB_SCOPE_UNFILED) Res.string.b_words_vocab_list_uncategorized
+            else Res.string.b_words_vocab_list_all,
+        )
+        var chooseDeck by remember { mutableStateOf(false) }
+        val expandedDecks = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(longArrayOf()) }
+        if (vm.canChooseDeck && vm.decks.isNotEmpty()) {
+            OutlinedButton(onClick = { chooseDeck = true }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
+                Text(scopeName, modifier = Modifier.weight(1f), maxLines = 2)
+                Icon(Icons.Default.ArrowDropDown, stringResource(Res.string.vocab_deck_tree_title))
+            }
+        } else {
+            Text(scopeName, style = MaterialTheme.typography.titleMedium)
+        }
+        if (chooseDeck) {
+            VocabDeckTreeDialog(
+                decks = vm.decks,
+                selected = vm.selectedDeckId,
+                suspended = vm.suspendedDecks,
+                expandedState = expandedDecks,
+                onSelect = { chooseDeck = false; vm.selectDeck(it) },
+                onDismiss = { chooseDeck = false },
+                onUnfiled = { chooseDeck = false; vm.selectDeck(VOCAB_SCOPE_UNFILED) },
+            )
+        }
+        Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             GoalRing(o.reviewedToday.coerceAtMost(REVIEW_DAILY_GOAL), REVIEW_DAILY_GOAL, Modifier.size(72.dp))
             Spacer(Modifier.width(16.dp))
@@ -600,12 +653,17 @@ private fun ReviewCard(
                 Text(cornerLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
             }
-            BoxDots(if (vm.isLearnedReview) 5 else entry.leitnerBox)
-            Spacer(Modifier.height(8.dp))
             val position = session?.progressPosition ?: 0
             val total = session?.totalCards ?: 0
-            Text(stringResource(Res.string.review_progress, position, total), style = MaterialTheme.typography.labelLarge)
-            LinearProgressIndicator(progress = { if (total == 0) 0f else position.toFloat() / total }, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BoxDots(if (vm.isLearnedReview) 5 else entry.leitnerBox)
+                Text(stringResource(Res.string.review_progress, position, total), style = MaterialTheme.typography.labelLarge)
+            }
+            LinearProgressIndicator(progress = { if (total == 0) 0f else position.toFloat() / total }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
         },
         card = { cardModifier ->
             EntryFlashcard(
@@ -680,7 +738,7 @@ private fun FlipCard(revealed: Boolean, onFlip: () -> Unit, interactive: Boolean
 @Composable
 private fun CardFace(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) = BoxWithConstraints(modifier.fillMaxSize()) {
     // heightIn(min = viewport) keeps short cards centred; long ones scroll inside the card.
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(26.dp),
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally, content = content)
 }
 
@@ -720,12 +778,15 @@ internal fun EntryFlashcard(
             Text(stringResource(Res.string.review_tap_to_reveal), style = MaterialTheme.typography.labelSmall)
         },
         back = {
-            SelectableCardText(entry.word, wordStyle, cardLanguage, lookup)
-            WordAudioButton(interactive, onPlayWord)
-            Spacer(Modifier.height(14.dp)); HorizontalDivider(); Spacer(Modifier.height(12.dp))
-            IconButton(onClick = onEdit, enabled = interactive) {
-                Icon(Icons.Default.Edit, stringResource(Res.string.action_edit))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                WordAudioButton(interactive, onPlayWord)
+                SelectableCardText(entry.word, wordStyle, cardLanguage, lookup, modifier = Modifier.weight(1f))
+                IconButton(onClick = onEdit, enabled = interactive) {
+                    Icon(Icons.Default.Edit, stringResource(Res.string.action_edit))
+                }
             }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            FlashcardImage(entry.imageBase64, Modifier.padding(bottom = 12.dp))
             val (meaning, alternatives) = splitMeaning(entry.meaning)
             meaning?.let {
                 SelectableCardText(it, centeredContent(MaterialTheme.typography.titleMedium), meaningLanguage, lookup)

@@ -18,6 +18,17 @@ import platform.darwin.NSObject
 internal fun copyPickedFile(source: Path, types: List<FileKind>): PickedFile {
     val extension = source.name.substringAfterLast('.', "").lowercase()
     val kind = requireNotNull(types.firstOrNull { extension in it.extensions })
+    if (kind == FileKind.CARD_IMAGE) {
+        val fs = FileSystem.SYSTEM
+        val temp = NSTemporaryDirectory().toPath() / ("card-image-" + NSUUID().UUIDString + ".$extension")
+        try {
+            fs.source(source).buffer().use { input -> fs.sink(temp).buffer().use { input.copyCardImageTo(it) } }
+            return PickedFile(temp.toString(), source.name)
+        } catch (e: Exception) {
+            fs.delete(temp, mustExist = false)
+            throw e
+        }
+    }
     val directory = (AppFiles.filesDir + "/" + when(kind) {
         FileKind.PDF -> "pdfs"; FileKind.VIDEO, FileKind.SUBTITLE -> "videos"; else -> "imports"
     }).toPath()
@@ -45,7 +56,7 @@ private class FilePickerDelegate(val types: List<FileKind>, val scope: Coroutine
                 copyPickedFile(requireNotNull(url.path).toPath(), types)
             } } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
             finally { if (scoped) url.stopAccessingSecurityScopedResource() }
-            picked(result)
+            picked(result ?: failedCardImagePick.takeIf { FileKind.CARD_IMAGE in types })
         }
     }
 }

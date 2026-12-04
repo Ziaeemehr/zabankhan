@@ -6,11 +6,13 @@ import com.ziaee.zabankhan.data.AppSettings
 import com.ziaee.zabankhan.data.nowMs
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.srs.VocabSrs
+import com.ziaee.zabankhan.srs.excludeSuspendedLessons
 import com.ziaee.zabankhan.srs.reviewableCount
 import com.ziaee.zabankhan.ui.remainingNewCards
 import com.ziaee.zabankhan.ui.reviewCard
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.*
 import kotlin.time.Instant
 
@@ -25,9 +27,13 @@ fun nextReviewReminderAt(now: Instant, hour: Int, minute: Int, zone: TimeZone = 
 
 suspend fun dueReminderCount(container: AppContainer, settings: AppSettings, atMs: Long = nowMs()): Int {
     val lang = settings.learningLang ?: return 0
-    if (Languages.learnable.none { it.code == lang }) return 0
+    val language = Languages.learnable.firstOrNull { it.code == lang } ?: return 0
     val remaining = remainingNewCards(container.vocab.reviewLogSince(lang, 0), settings.dailyNewCards, VocabSrs.startOfDayMs(atMs))
-    return reviewableCount(container.vocab.getAll(lang).map { it.reviewCard() }, atMs, remaining)
+    val entries = container.vocab.getAll(lang)
+    val suspended = settings.suspendedReviewLessons
+    val active = if (suspended.isEmpty()) entries else
+        excludeSuspendedLessons(entries, container.vocab.observeLists(lang).first(), language, suspended)
+    return reviewableCount(active.map { it.reviewCard() }, atMs, remaining)
 }
 
 /** Called while the app is mounted; native foreground/background events refresh due counts. */

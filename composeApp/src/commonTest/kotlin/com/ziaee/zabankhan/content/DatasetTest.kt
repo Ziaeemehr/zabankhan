@@ -45,6 +45,19 @@ class DatasetTest {
         assertEquals(mapOf(2L to 4L), plan.moveToList)
     }
 
+    @Test fun cleanupKeepsProgressAndImagesOnLooseDatasetCards() {
+        val row = DatasetDeckRow("hello", "سلام", "Hello!", "13")
+        val reviewed = VocabEntry(id = 1, lang = "en", word = "hello", meaning = "سلام — Lesson 13",
+            lastReviewedAtMs = 42, leitnerBox = 2)
+        val pictured = reviewed.copy(id = 2, lastReviewedAtMs = null, leitnerBox = 1, imageBase64 = "YWJj")
+        val installed = reviewed.copy(id = 3, listId = 13)
+        val removedDeck = planDatasetCardCleanup(listOf(listOf(row) to null), listOf(reviewed, pictured))
+        assertEquals(emptySet(), removedDeck.deleteIds)
+        val installedDeck = planDatasetCardCleanup(listOf(listOf(row) to 13L), listOf(reviewed, pictured, installed))
+        assertEquals(emptySet(), installedDeck.deleteIds)
+        assertEquals(emptyMap(), installedDeck.moveToList)
+    }
+
     @Test fun languagePackOwnsLessonAndStarterMetadata() {
         val manifest = parseDatasetManifest("""{"version":1,"decks":[],"stories":[],"meaningLanguage":"en","lessonLabel":"Unit","gradedStoriesFolder":"Stories","starterDeckIds":["english-a1"]}""")
         assertEquals("en", manifest.meaningLanguage)
