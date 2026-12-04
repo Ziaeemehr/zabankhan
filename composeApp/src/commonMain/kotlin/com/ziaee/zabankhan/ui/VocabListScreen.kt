@@ -77,8 +77,17 @@ class VocabListViewModel(
     fun delete(entry: VocabEntry) = app.action { db.vocab().delete(entry) }
     fun delete(ids: List<Long>) = app.action { ids.chunked(900).forEach { db.vocab().deleteIds(it) } }
     fun moveToList(ids: List<Long>, listId: Long?) = app.action { ids.chunked(900).forEach { db.vocab().moveToList(it, listId) } }
-    fun createList(name: String, onCreated: (Long) -> Unit) = app.action {
-        if (name.isNotBlank()) onCreated(db.vocab().insertList(VocabList(lang = lang, name = name.trim())))
+    fun createList(name: String, parentSyncId: String? = null, onCreated: (Long) -> Unit) = app.action {
+        if (name.isNotBlank()) onCreated(db.vocab().insertList(VocabList(lang = lang, name = name.trim(), parentSyncId = parentSyncId)))
+    }
+    fun moveDeck(deck: VocabList, parentId: Long?) = app.action { db.vocab().moveDeck(deck.id, parentId) }
+
+    fun toggleDeckSuspension(deck: VocabList, paused: Boolean) = app.action {
+        val (key, number) = deck.suspensionPreference()
+        app.container.settings.setSuspendedReviewLessons(
+            key, toSuspend = if (paused) setOf(number) else emptySet(),
+            toResume = if (paused) emptySet() else setOf(number),
+        )
     }
     fun renameList(list: VocabList, name: String) = app.action {
         if (name.isNotBlank()) db.vocab().renameList(list.id, name.trim())
@@ -113,6 +122,7 @@ fun VocabListScreen(
     var dictionaryTappedWord by remember { mutableStateOf<String?>(null) }
     var editingText by remember { mutableStateOf<VocabEntry?>(null) }
     var scopeMenuExpanded by remember { mutableStateOf(false) }
+    val expandedDecks = rememberSaveable { mutableStateOf(longArrayOf()) }
     var selectedScope by rememberSaveable { mutableStateOf(VOCAB_SCOPE_ALL) }
     var selectedLessonNumbers by rememberSaveable { mutableStateOf(intArrayOf()) }
     var showLessons by remember { mutableStateOf(false) }
@@ -124,6 +134,8 @@ fun VocabListScreen(
     }
     var selectedStatus by remember { mutableStateOf<VocabStatus?>(null) }
     var showNewListDialog by remember { mutableStateOf(false) }
+    var newListParent by remember { mutableStateOf<VocabList?>(null) }
+    var movingDeck by remember { mutableStateOf<VocabList?>(null) }
     var pendingDeleteList by remember { mutableStateOf<VocabList?>(null) }
     var renamingList by remember { mutableStateOf<VocabList?>(null) }
     var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
@@ -156,33 +168,47 @@ fun VocabListScreen(
         }
     }
 
-    val scoped = remember(entries, selectedScope) {
+    val scoped = remember(entries, selectedScope, lists) {
         when (selectedScope) {
             VOCAB_SCOPE_ALL -> entries
             VOCAB_SCOPE_UNFILED -> entries.filter { it.listId == null }
-            else -> entries.filter { it.listId == selectedScope }
+            else -> {
+                val deckIds = deckSubtreeIds(selectedScope, lists)
+                entries.filter { it.listId?.let(deckIds::contains) == true }
+            }
         }
     }
     val spec = requireNotNull(Languages.byCode(requireNotNull(settings.learningLang)))
-    val lessonsByCard = remember(scoped, spec) { scoped.associate { it.id to vocabularyLessonNumbers(it, spec) } }
-    val availableLessons = remember(lessonsByCard) { lessonsByCard.values.flatten().distinct().sorted() }
     val selectedDeck = lists.firstOrNull { it.id == selectedScope }
-    val suspendedInDeck = selectedDeck?.let { settings.suspendedReviewLessons[it.syncId] }.orEmpty()
+    val suspendedInDeck = selectedDeck?.let { settings.suspendedReviewLessons[it.syncId] }.orEmpty().filter { it > 0 }.toSet()
+    val structuredDeck = selectedDeck?.let { deck ->
+        deck.datasetLesson != null || lists.any { it.parentSyncId == deck.syncId && it.datasetLesson != null }
+    } == true
+    val lessonsByCard = remember(scoped, spec, structuredDeck, selectedDeck?.id) {
+        scoped.asSequence().filter { !structuredDeck || it.listId == selectedDeck?.id }
+            .associate { it.id to vocabularyLessonNumbers(it, spec) }
+    }
+    val availableLessons = remember(lessonsByCard) { lessonsByCard.values.flatten().distinct().sorted() }
+    val showLegacyLessons = selectedDeck != null && selectedDeck.datasetLesson == null &&
+        (!structuredDeck || availableLessons.isNotEmpty())
+    val suspendedDecks = remember(lists, settings.suspendedReviewLessons) {
+        suspendedDeckIds(lists, settings.suspendedReviewLessons)
+    }
     val selectedLessons = remember(selectedLessonNumbers) { selectedLessonNumbers.toSet() }
-    val lessonScoped = remember(scoped, lessonsByCard, selectedLessons) {
-        if (selectedLessons.isEmpty()) scoped
-        else scoped.filter { card -> lessonsByCard.getValue(card.id).any { it in selectedLessons } }
+    val lessonScoped = remember(scoped, lessonsByCard, selectedLessons, showLegacyLessons) {
+        if (!showLegacyLessons || selectedLessons.isEmpty()) scoped
+        else scoped.filter { card -> lessonsByCard[card.id].orEmpty().any { it in selectedLessons } }
     }
     val filtered = remember(lessonScoped, query, selectedStatus, spec) {
         filterVocabulary(lessonScoped, VOCAB_SCOPE_ALL, query, selectedStatus, spec)
     }
-    if (showLessons) {
+    if (showLessons && showLegacyLessons) {
         VocabLessonFilterDialog(availableLessons, selectedLessons, onDismiss = { showLessons = false }) {
             selectedLessonNumbers = it.sorted().toIntArray()
             showLessons = false
         }
     }
-    if (showLessonSuspensions && selectedDeck != null) {
+    if (showLessonSuspensions && showLegacyLessons && selectedDeck != null) {
         VocabLessonSuspensionDialog(
             lessons = (availableLessons + suspendedInDeck).distinct().sorted(),
             suspended = suspendedInDeck,
@@ -401,7 +427,7 @@ fun VocabListScreen(
                         when (selectedScope) {
                             VOCAB_SCOPE_ALL -> stringResource(Res.string.b_words_vocab_list_all)
                             VOCAB_SCOPE_UNFILED -> stringResource(Res.string.b_words_vocab_list_uncategorized)
-                            else -> lists.firstOrNull { it.id == selectedScope }?.name
+                            else -> selectedDeck?.let { vocabDeckPath(it, lists) }
                                 ?: stringResource(Res.string.b_words_vocab_list_all)
                         },
                         modifier = Modifier.weight(1f),
@@ -410,51 +436,67 @@ fun VocabListScreen(
                     )
                     Icon(Icons.Default.ArrowDropDown, contentDescription = null)
                 }
-                EditorialActionMenu(
-                    expanded = scopeMenuExpanded,
-                    onDismissRequest = { scopeMenuExpanded = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.b_words_vocab_list_all)) },
-                        leadingIcon = { if (selectedScope == VOCAB_SCOPE_ALL) Icon(Icons.Default.Check, null) },
-                        onClick = { selectScope(VOCAB_SCOPE_ALL) }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.b_words_vocab_list_uncategorized)) },
-                        leadingIcon = { if (selectedScope == VOCAB_SCOPE_UNFILED) Icon(Icons.Default.Check, null) },
-                        onClick = { selectScope(VOCAB_SCOPE_UNFILED) }
-                    )
-                    lists.forEach { list ->
-                        DropdownMenuItem(
-                            text = { Text(list.name, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(list.name))) },
-                            leadingIcon = { if (selectedScope == list.id) Icon(Icons.Default.Check, null) },
-                            onClick = { selectScope(list.id) },
-                            trailingIcon = {
-                                Row {
-                                IconButton(onClick = { scopeMenuExpanded = false; renamingList = list }) {
-                                    Icon(Icons.Default.Edit, contentDescription = stringResource(Res.string.b_words_vocab_rename_list))
+                if (scopeMenuExpanded) {
+                    VocabDeckTreeDialog(
+                        decks = lists,
+                        selected = selectedScope,
+                        suspended = suspendedDecks,
+                        expandedState = expandedDecks,
+                        onSelect = ::selectScope,
+                        onDismiss = { scopeMenuExpanded = false },
+                        onUnfiled = { selectScope(VOCAB_SCOPE_UNFILED) },
+                        onNew = {
+                            scopeMenuExpanded = false
+                            newListParent = null
+                            showNewListDialog = true
+                        },
+                        actions = { deck ->
+                            var menu by remember(deck.id) { mutableStateOf(false) }
+                            Box {
+                                IconButton(onClick = { menu = true }) {
+                                    Icon(Icons.Default.MoreVert, stringResource(Res.string.vocab_deck_actions))
                                 }
-                                IconButton(onClick = {
-                                    scopeMenuExpanded = false
-                                    pendingDeleteList = list
-                                }) {
-                                    Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.b_words_accessibility_delete_list, list.name))
-                                }
+                                EditorialActionMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(Res.string.vocab_deck_add_child)) },
+                                        onClick = {
+                                            menu = false
+                                            scopeMenuExpanded = false
+                                            newListParent = deck
+                                            showNewListDialog = true
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(Res.string.b_words_vocab_rename_list)) },
+                                        onClick = { menu = false; scopeMenuExpanded = false; renamingList = deck },
+                                    )
+                                    if (deck.datasetLesson == null) {
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(Res.string.vocab_deck_move)) },
+                                            onClick = { menu = false; scopeMenuExpanded = false; movingDeck = deck },
+                                        )
+                                    }
+                                    val (key, number) = deck.suspensionPreference()
+                                    val directlyPaused = number in settings.suspendedReviewLessons[key].orEmpty()
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(stringResource(if (directlyPaused) Res.string.vocab_deck_resume else Res.string.vocab_deck_pause))
+                                        },
+                                        onClick = { menu = false; vm.toggleDeckSuspension(deck, !directlyPaused) },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(Res.string.b_words_accessibility_delete_list, deck.name)) },
+                                        onClick = { menu = false; scopeMenuExpanded = false; pendingDeleteList = deck },
+                                    )
                                 }
                             }
-                        )
-                    }
-                    ActionMenuDivider()
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.b_words_vocab_list_new)) },
-                        onClick = { showNewListDialog = true; scopeMenuExpanded = false },
-                        leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) }
+                        },
                     )
                 }
             }
 
             LazyColumn(modifier = Modifier.fillMaxSize()) {
-                if (availableLessons.isNotEmpty() || selectedLessons.isNotEmpty()) item {
+                if (showLegacyLessons && (availableLessons.isNotEmpty() || selectedLessons.isNotEmpty())) item {
                     OutlinedButton(
                         onClick = { showLessons = true },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
@@ -469,7 +511,7 @@ fun VocabListScreen(
                         Icon(Icons.Default.ArrowDropDown, contentDescription = null)
                     }
                 }
-                if (selectedDeck != null && (availableLessons.isNotEmpty() || suspendedInDeck.isNotEmpty())) item {
+                if (showLegacyLessons && (availableLessons.isNotEmpty() || suspendedInDeck.isNotEmpty())) item {
                     TextButton(
                         onClick = { showLessonSuspensions = true },
                         modifier = Modifier.padding(horizontal = 12.dp),
@@ -643,7 +685,10 @@ fun VocabListScreen(
                 showNewListDialog = false
                 createListForSelection = false
             },
-            title = { Text(stringResource(Res.string.b_words_vocab_list_new)) },
+            title = {
+                Text(newListParent?.let { stringResource(Res.string.vocab_deck_new_child, it.name) }
+                    ?: stringResource(Res.string.b_words_vocab_list_new))
+            },
             text = {
                 OutlinedTextField(
                     value = newListName,
@@ -656,7 +701,7 @@ fun VocabListScreen(
             confirmButton = {
                 TextButton(onClick = {
                     val ids = selectedIds.toList()
-                    vm.createList(newListName) { newId ->
+                    vm.createList(newListName, newListParent?.syncId) { newId ->
                         if (createListForSelection) {
                             vm.moveToList(ids, newId)
                             selectedIds = emptySet()
@@ -684,6 +729,10 @@ fun VocabListScreen(
             title = { Text(stringResource(Res.string.b_words_vocab_delete_list_title)) },
             text = {
                 Column {
+                    if (lists.any { it.parentSyncId == list.syncId }) {
+                        Text(stringResource(Res.string.vocab_deck_delete_children_kept))
+                        Spacer(Modifier.height(8.dp))
+                    }
                     Text(
                         stringResource(
                             if (deleteCards) Res.string.b_words_vocab_delete_list_with_cards_message else Res.string.b_words_vocab_delete_list_message,
@@ -712,73 +761,45 @@ fun VocabListScreen(
         )
     }
 
-    if (showMoveToListDialog) {
-        AlertDialog(
-            onDismissRequest = { showMoveToListDialog = false },
-            title = { Text(stringResource(Res.string.b_words_vocab_move_to_list_title)) },
-            text = {
-                LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
-                    item {
-                        TextButton(
-                            onClick = {
-                                vm.moveToList(selectedIds.toList(), null)
-                                selectedIds = emptySet()
-                                showMoveToListDialog = false
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text(stringResource(Res.string.b_words_vocab_list_uncategorized)) }
-                    }
-                    items(lists, key = { it.id }) { list ->
-                        TextButton(
-                            onClick = {
-                                vm.moveToList(selectedIds.toList(), list.id)
-                                selectedIds = emptySet()
-                                showMoveToListDialog = false
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text(list.name, style = MaterialTheme.typography.labelLarge.merge(contentStyle(list.name))) }
-                    }
-                    item {
-                        ActionMenuDivider()
-                        TextButton(
-                            onClick = {
-                                createListForSelection = true
-                                showMoveToListDialog = false
-                                showNewListDialog = true
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text(stringResource(Res.string.b_words_vocab_list_new_ellipsis)) }
-                    }
-                }
+    movingDeck?.let { deck ->
+        val subtree = remember(deck.id, lists) { deckSubtreeIds(deck.id, lists) }
+        VocabDeckTreeDialog(
+            decks = lists.filterNot { it.id in subtree },
+            selected = lists.firstOrNull { it.syncId == deck.parentSyncId }?.id ?: VOCAB_SCOPE_ALL,
+            suspended = suspendedDecks,
+            onSelect = { parent ->
+                vm.moveDeck(deck, parent.takeIf { it > 0 })
+                movingDeck = null
             },
-            confirmButton = {},
-            dismissButton = {
-                TextButton(onClick = { showMoveToListDialog = false }) {
-                    Text(stringResource(Res.string.b_words_action_cancel))
-                }
-            }
+            onDismiss = { movingDeck = null },
+            allLabel = stringResource(Res.string.vocab_deck_top_level),
+            title = stringResource(Res.string.vocab_deck_move),
         )
     }
 
-    if (pendingBulkDelete) {
-        AlertDialog(
-            onDismissRequest = { pendingBulkDelete = false },
-            title = {
-                Text(pluralStringResource(Res.plurals.b_words_vocab_bulk_delete_title, selectedIds.size, selectedIds.size))
+    if (showMoveToListDialog) {
+        VocabDeckTreeDialog(
+            decks = lists,
+            selected = VOCAB_SCOPE_UNFILED,
+            suspended = suspendedDecks,
+            onSelect = { destination ->
+                vm.moveToList(selectedIds.toList(), destination)
+                selectedIds = emptySet()
+                showMoveToListDialog = false
             },
-            text = { Text(stringResource(Res.string.b_words_vocab_bulk_delete_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    vm.delete(selectedIds.toList())
-                    selectedIds = emptySet()
-                    pendingBulkDelete = false
-                }) { Text(stringResource(Res.string.b_words_action_delete)) }
+            onDismiss = { showMoveToListDialog = false },
+            onUnfiled = {
+                vm.moveToList(selectedIds.toList(), null)
+                selectedIds = emptySet()
+                showMoveToListDialog = false
             },
-            dismissButton = {
-                TextButton(onClick = { pendingBulkDelete = false }) {
-                    Text(stringResource(Res.string.b_words_action_cancel))
-                }
-            }
+            onNew = {
+                createListForSelection = true
+                newListParent = null
+                showMoveToListDialog = false
+                showNewListDialog = true
+            },
+            showAll = false,
         )
     }
 }
@@ -1086,8 +1107,8 @@ internal fun CsvImportDialog(
     var menuOpen by remember { mutableStateOf(false) }
     val target: CsvImportTarget? = when (choice) {
         CsvTargetChoice.COLUMN -> CsvImportTarget.DeckColumn(fallbackDeck = fileName)
-        CsvTargetChoice.EXISTING -> existing?.let { CsvImportTarget.Deck(it.name) }
-        CsvTargetChoice.NEW -> newName.trim().takeIf { it.isNotEmpty() }?.let(CsvImportTarget::Deck)
+        CsvTargetChoice.EXISTING -> existing?.let { CsvImportTarget.Deck(it.name, it.id) }
+        CsvTargetChoice.NEW -> newName.trim().takeIf { it.isNotEmpty() }?.let { CsvImportTarget.Deck(it) }
     }
 
     @Composable
@@ -1133,7 +1154,7 @@ internal fun CsvImportDialog(
                             ExposedDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                                 lists.forEach { list ->
                                     DropdownMenuItem(
-                                        text = { Text(list.name) },
+                                        text = { Text(vocabDeckPath(list, lists)) },
                                         leadingIcon = { if (existing?.id == list.id) Icon(Icons.Default.Check, null) },
                                         onClick = { existing = list; menuOpen = false }
                                     )

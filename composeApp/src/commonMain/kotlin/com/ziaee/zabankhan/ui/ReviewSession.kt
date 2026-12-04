@@ -11,10 +11,14 @@ fun VocabEntry.withState(state: SrsState) = copy(leitnerBox = state.leitnerBox, 
 internal fun scopeReviewEntries(
     entries: List<VocabEntry>,
     listScope: Long,
-    entryIds: Set<Long>?
-): List<VocabEntry> = entries.filter { entry ->
-    (listScope == VOCAB_SCOPE_ALL || (entry.listId ?: VOCAB_SCOPE_UNFILED) == listScope) &&
-        (entryIds == null || entry.id in entryIds)
+    entryIds: Set<Long>?,
+    decks: List<VocabList> = emptyList(),
+): List<VocabEntry> {
+    val scopeIds = if (listScope > 0) deckSubtreeIds(listScope, decks) else setOf(listScope)
+    return entries.filter { entry ->
+        (listScope == VOCAB_SCOPE_ALL || (entry.listId ?: VOCAB_SCOPE_UNFILED) in scopeIds) &&
+            (entryIds == null || entry.id in entryIds)
+    }
 }
 
 /** The first recorded review consumes the daily allowance, regardless of subsequent answers. */

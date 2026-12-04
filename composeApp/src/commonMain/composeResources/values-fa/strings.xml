@@ -431,4 +431,16 @@
     <string name="vocab_lesson_suspend_count">توقف مرور درس‌ها (%1$d متوقف)</string>
     <string name="vocab_lesson_suspend_help">درس‌هایی را که فعلاً نمی‌خواهید مرور کنید تیک بزنید. برای ازسرگیری مرور یک درس، تیک آن را بردارید.</string>
     <string name="vocab_lesson_suspend_failed">ذخیرهٔ انتخاب درس‌ها انجام نشد.</string>
+    <string name="vocab_deck_tree_title">دک‌ها</string>
+    <string name="vocab_deck_collapse">جمع کردن سابدک‌ها</string>
+    <string name="vocab_deck_expand">باز کردن سابدک‌ها</string>
+    <string name="vocab_deck_paused">مرور متوقف شده</string>
+    <string name="vocab_deck_actions">عملیات دک</string>
+    <string name="vocab_deck_add_child">ساخت سابدک</string>
+    <string name="vocab_deck_new_child">سابدک جدید در %1$s</string>
+    <string name="vocab_deck_pause">توقف مرور دک</string>
+    <string name="vocab_deck_resume">ازسرگیری مرور دک</string>
+    <string name="vocab_deck_delete_children_kept">سابدک‌ها و کارت‌های آن‌ها حفظ می‌شوند.</string>
+    <string name="vocab_deck_move">جابه‌جایی دک</string>
+    <string name="vocab_deck_top_level">سطح اصلی</string>
 </resources>

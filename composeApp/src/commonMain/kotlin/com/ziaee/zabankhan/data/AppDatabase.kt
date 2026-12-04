@@ -5,6 +5,8 @@ import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
+import androidx.room.migration.Migration
+import androidx.sqlite.execSQL
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteStatement
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -21,8 +23,8 @@ import kotlinx.coroutines.IO
         LibrarySyncShadow::class, VideoChannelEntity::class, SavedVideoEntity::class, VideoPlaylistEntity::class, VideoPlaylistMembershipEntity::class,
         // Sync reads all library-owned records through LibrarySyncDao.
     ],
-    version = 12,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9), AutoMigration(from = 9, to = 10), AutoMigration(from = 10, to = 11), AutoMigration(from = 11, to = 12)],
+    version = 13,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9), AutoMigration(from = 9, to = 10), AutoMigration(from = 10, to = 11), AutoMigration(from = 11, to = 13)],
     exportSchema = true,
 )
 @androidx.room.TypeConverters(StudyLogConverters::class)
@@ -57,8 +59,16 @@ expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
 
 const val DB_NAME = "zabankhan.db"
 
+internal val deckHierarchyMigration = object : Migration(12, 13) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE vocab_lists ADD COLUMN parentSyncId TEXT")
+        connection.execSQL("ALTER TABLE vocab_lists ADD COLUMN datasetLesson TEXT")
+        connection.execSQL("ALTER TABLE vocab_lists ADD COLUMN datasetPackKey TEXT")
+    }
+}
+
 fun buildDatabase(builder: RoomDatabase.Builder<AppDatabase>): AppDatabase =
-    builder.setDriver(BundledSQLiteDriver()).setQueryCoroutineContext(Dispatchers.IO).addCallback(TextSearchCallback()).build()
+    builder.addMigrations(deckHierarchyMigration).setDriver(BundledSQLiteDriver()).setQueryCoroutineContext(Dispatchers.IO).addCallback(TextSearchCallback()).build()
 
 /** The external-content FTS table uses Room's generated synchronization triggers. */
 private class TextSearchCallback : RoomDatabase.Callback() {

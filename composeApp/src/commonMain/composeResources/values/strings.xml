@@ -431,4 +431,16 @@
     <string name="vocab_lesson_suspend_count">Suspend lessons (%1$d paused)</string>
     <string name="vocab_lesson_suspend_help">Select the lessons to pause. Clear a checkbox to resume reviewing that lesson.</string>
     <string name="vocab_lesson_suspend_failed">Could not save your lesson choices.</string>
+    <string name="vocab_deck_tree_title">Decks</string>
+    <string name="vocab_deck_collapse">Collapse subdecks</string>
+    <string name="vocab_deck_expand">Expand subdecks</string>
+    <string name="vocab_deck_paused">Paused</string>
+    <string name="vocab_deck_actions">Deck actions</string>
+    <string name="vocab_deck_add_child">Create subdeck</string>
+    <string name="vocab_deck_new_child">New subdeck in %1$s</string>
+    <string name="vocab_deck_pause">Pause deck</string>
+    <string name="vocab_deck_resume">Resume deck</string>
+    <string name="vocab_deck_delete_children_kept">Subdecks and their cards will be kept.</string>
+    <string name="vocab_deck_move">Move deck</string>
+    <string name="vocab_deck_top_level">Top level</string>
 </resources>

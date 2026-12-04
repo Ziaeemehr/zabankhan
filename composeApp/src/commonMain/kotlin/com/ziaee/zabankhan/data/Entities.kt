@@ -139,6 +139,9 @@ data class VocabList(
     val createdAtMs: Long = nowMs(),
     @ColumnInfo(defaultValue = "''") val syncId: String = newSyncId(),
     @ColumnInfo(defaultValue = "0") val syncRevision: Long = 0,
+    val parentSyncId: String? = null,
+    val datasetLesson: String? = null,
+    val datasetPackKey: String? = null,
 )
 
 /** One row per review answer; never updated. */

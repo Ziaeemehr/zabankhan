@@ -427,4 +427,16 @@
     <string name="vocab_lesson_suspend_count">Suspendre des leçons (%1$d en pause)</string>
     <string name="vocab_lesson_suspend_help">Cochez les leçons à suspendre. Décochez une leçon pour reprendre sa révision.</string>
     <string name="vocab_lesson_suspend_failed">Impossible d’enregistrer votre sélection.</string>
+    <string name="vocab_deck_tree_title">Paquets</string>
+    <string name="vocab_deck_collapse">Replier les sous-paquets</string>
+    <string name="vocab_deck_expand">Déplier les sous-paquets</string>
+    <string name="vocab_deck_paused">En pause</string>
+    <string name="vocab_deck_actions">Actions du paquet</string>
+    <string name="vocab_deck_add_child">Créer un sous-paquet</string>
+    <string name="vocab_deck_new_child">Nouveau sous-paquet de %1$s</string>
+    <string name="vocab_deck_pause">Suspendre le paquet</string>
+    <string name="vocab_deck_resume">Reprendre le paquet</string>
+    <string name="vocab_deck_delete_children_kept">Les sous-paquets et leurs cartes seront conservés.</string>
+    <string name="vocab_deck_move">Déplacer le paquet</string>
+    <string name="vocab_deck_top_level">Niveau principal</string>
 </resources>

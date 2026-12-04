@@ -151,6 +151,28 @@ internal fun datasetMeaning(meaning: String, lesson: String?, lessonLabel: Strin
         if (meaning.isBlank()) label else "$meaning — $label"
     } ?: meaning
 
+/** The existing lesson suffix is authoritative when a card occurs in several lessons. */
+internal fun datasetLessonAssignments(
+    entries: List<VocabEntry>,
+    rows: List<DatasetDeckRow>,
+    label: String,
+): Map<Long, String> {
+    val sourceLessons = rows.filter { it.lesson != null }
+        .groupBy { it.word.lowercase() to it.sentence }
+        .mapValues { (_, matches) -> matches.mapNotNull { it.lesson }.distinct().singleOrNull() }
+    val suffix = Regex("(?:^|—\\s*)${Regex.escape(label)}\\s+(.+?)\\s*$")
+    return buildMap {
+        for (entry in entries) {
+            if (entry.textId != null && entry.textId != 0L) continue
+            val lesson = entry.meaning.orEmpty().lineSequence().mapNotNull { line ->
+                suffix.find(line)?.groupValues?.get(1)
+            }.distinct().toList().singleOrNull()
+                ?: sourceLessons[entry.word.lowercase() to entry.sentence]
+            if (lesson != null) put(entry.id, lesson)
+        }
+    }
+}
+
 /** Uncategorized dataset cards to delete, and ones to move back into their (re-added) deck. */
 internal data class DatasetCardCleanup(val deleteIds: Set<Long>, val moveToList: Map<Long, Long>) {
     val removed get() = deleteIds.size
@@ -191,15 +213,15 @@ internal fun planDatasetCardCleanup(
             val isLegacy = key in legacy
             when {
                 !isLegacy && key !in current -> Unit
-                listId == null || inDeck == null -> deleteIds += entry.id
-                isLegacy && key.first !in inDeck -> deleteIds += entry.id
+                listId == null || inDeck == null -> if (!entry.hasProgress()) deleteIds += entry.id
+                isLegacy && key.first !in inDeck -> if (!entry.hasProgress()) deleteIds += entry.id
                 else -> {
                     val occupant = inDeck[key.first]
                     if (occupant == null || (entry.hasProgress() && !occupant.hasProgress())) {
                         occupant?.let { deleteIds += it.id }
                         moves[entry.id] = listId
                         inDeck[key.first] = entry
-                    } else {
+                    } else if (!entry.hasProgress()) {
                         deleteIds += entry.id
                     }
                 }
@@ -209,7 +231,7 @@ internal fun planDatasetCardCleanup(
     return DatasetCardCleanup(deleteIds, moves)
 }
 
-private fun VocabEntry.hasProgress() = lastReviewedAtMs != null || leitnerBox > 1
+private fun VocabEntry.hasProgress() = lastReviewedAtMs != null || leitnerBox > 1 || learned || imageBase64 != null
 
 internal val datasetDeckNames = mapOf(
     "Grammaire en dialogues A1 · Mots" to "Grammaire en dialogues A1 · Fr->Fa",

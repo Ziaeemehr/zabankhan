@@ -11,7 +11,7 @@ data class CsvWordFile(val words: List<CsvWord>, val hasDeckColumn: Boolean, val
  * or a single deck by name (existing or new). */
 sealed interface CsvImportTarget {
     data class DeckColumn(val fallbackDeck: String) : CsvImportTarget
-    data class Deck(val name: String) : CsvImportTarget
+    data class Deck(val name: String, val existingId: Long? = null) : CsvImportTarget
 }
 
 data class PlannedCsvWord(val deck: String, val word: CsvWord)

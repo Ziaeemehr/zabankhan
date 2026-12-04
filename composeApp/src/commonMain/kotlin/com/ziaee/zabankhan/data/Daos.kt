@@ -161,7 +161,12 @@ interface VocabDao {
         ))
     }
 
-    private suspend fun cardPayload(entry: VocabEntry, includeImage: Boolean = true): String {
+    private suspend fun cardPayload(
+        entry: VocabEntry,
+        includeImage: Boolean = true,
+        movedFrom: VocabEntry? = null,
+    ): String {
+        val fromListSyncId = movedFrom?.listId?.let { getListById(it)?.syncId }
         val listSyncId = entry.listId?.let { getListById(it)?.syncId }
         return Json.encodeToString(buildJsonObject {
         put("syncId", entry.syncId); put("revision", entry.syncRevision); put("lang", entry.lang)
@@ -169,6 +174,10 @@ interface VocabDao {
         if (includeImage) put("imageBase64", entry.imageBase64)
         entry.dictionaryUrl?.let { put("dictionaryUrl", it) }; put("meaningLang", entry.meaningLang)
         put("listSyncId", listSyncId)
+        if (movedFrom != null) {
+            put("deckOnly", true)
+            put("fromListSyncId", fromListSyncId)
+        }
         put("learned", entry.learned); put("createdAtMs", entry.createdAtMs)
         put("leitnerBox", entry.leitnerBox); put("nextReviewAtMs", entry.nextReviewAtMs)
         entry.lastReviewedAtMs?.let { put("lastReviewedAtMs", it) }
@@ -178,6 +187,8 @@ interface VocabDao {
     private fun listPayload(list: VocabList, revision: Long = list.syncRevision): String = Json.encodeToString(buildJsonObject {
         put("syncId", list.syncId); put("revision", revision); put("lang", list.lang)
         put("name", list.name); put("createdAtMs", list.createdAtMs)
+        put("parentSyncId", list.parentSyncId); put("datasetLesson", list.datasetLesson)
+        put("datasetPackKey", list.datasetPackKey)
     })
 
     @Transaction
@@ -255,7 +266,11 @@ interface VocabDao {
     suspend fun moveToList(ids: List<Long>, listId: Long?) {
         if (ids.isEmpty()) return
         val rows = getByIds(ids)
-        rows.forEach { row -> update(row.copy(listId = listId, syncRevision = row.syncRevision + 1)) }
+        rows.filter { it.listId != listId }.forEach { row ->
+            val moved = row.copy(listId = listId, syncRevision = row.syncRevision + 1)
+            updateRaw(moved)
+            appendLocalOperation("card", moved.syncId, row.syncRevision, "upsert", cardPayload(moved, movedFrom = row))
+        }
     }
 
     @Query("SELECT * FROM vocab_lists WHERE lang = :lang ORDER BY name COLLATE NOCASE")
@@ -266,6 +281,8 @@ interface VocabDao {
 
     @Transaction
     suspend fun insertList(list: VocabList): Long {
+        val parent = list.parentSyncId?.let { getListBySyncId(it) }
+        require(list.parentSyncId == null || parent?.lang == list.lang)
         val id = insertListRaw(list)
         val saved = getListById(id) ?: list.copy(id = id)
         appendLocalOperation("list", saved.syncId, null, "upsert", listPayload(saved))
@@ -273,11 +290,26 @@ interface VocabDao {
     }
 
     @Transaction
-    suspend fun renameList(id: Long, name: String) {
-        val old = getListById(id) ?: return
-        val updated = old.copy(name = name, syncRevision = old.syncRevision + 1)
+    suspend fun updateDeck(deck: VocabList) {
+        val old = getListById(deck.id) ?: return
+        val updated = deck.copy(syncRevision = old.syncRevision + 1)
         updateListRaw(updated)
         appendLocalOperation("list", updated.syncId, old.syncRevision, "upsert", listPayload(updated))
+    }
+
+    @Transaction
+    suspend fun moveDeck(id: Long, parentId: Long?) {
+        val deck = getListById(id) ?: return
+        require(deck.datasetLesson == null)
+        val parent = parentId?.let { getListById(it) }
+        require(parentId == null || (parent?.lang == deck.lang && parentId !in deckSubtreeIds(id, allLists())))
+        if (deck.parentSyncId != parent?.syncId) updateDeck(deck.copy(parentSyncId = parent?.syncId))
+    }
+
+    @Transaction
+    suspend fun renameList(id: Long, name: String) {
+        val old = getListById(id) ?: return
+        updateDeck(old.copy(name = name))
     }
 
     @Transaction
@@ -305,6 +337,12 @@ interface VocabDao {
     @Transaction
     suspend fun deleteList(id: Long) {
         val list = getListById(id) ?: return
+        val children = allLists().filter { it.lang == list.lang && it.parentSyncId == list.syncId }
+        for (child in children) {
+            val promoted = child.copy(parentSyncId = list.parentSyncId, datasetLesson = null, syncRevision = child.syncRevision + 1)
+            updateListRaw(promoted)
+            appendLocalOperation("list", child.syncId, child.syncRevision, "upsert", listPayload(promoted))
+        }
         deleteListRaw(list)
         appendLocalOperation("list", list.syncId, list.syncRevision, "delete", null)
     }

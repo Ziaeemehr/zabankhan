@@ -29,9 +29,12 @@ class ImportRepository(private val db: AppDatabase, private val spec: LanguageSp
     /** French Reader's CSV target chooser: deck column, existing deck, or a new deck name. */
     suspend fun csv(file: CsvWordFile, target: CsvImportTarget): WordImportResult = db.useWriterConnection { connection -> connection.immediateTransaction {
         val lists = db.vocab().observeLists(spec.code).first()
-        val nameById = lists.associate { it.id to it.name.lowercase() }
+        val explicitId = (target as? CsvImportTarget.Deck)?.existingId
+        val destinations = if (explicitId == null) lists.filter { it.parentSyncId == null }
+            else listOf(requireNotNull(lists.firstOrNull { it.id == explicitId }))
+        val nameById = destinations.associate { it.id to it.name.lowercase() }
         val keys = db.vocab().getAll(spec.code).mapNotNull { e -> nameById[e.listId]?.let { it to e.word.lowercase() } }.toSet()
-        val ids = lists.associate { it.name.lowercase() to it.id }.toMutableMap()
+        val ids = destinations.associate { it.name.lowercase() to it.id }.toMutableMap()
         val plan = planCsvImport(file, target, keys)
         val now = nowMs()
         for ((index, item) in plan.words.withIndex()) {
@@ -41,11 +44,11 @@ class ImportRepository(private val db: AppDatabase, private val spec: LanguageSp
                 meaning = item.word.meaning, sentence = item.word.sentence, listId = deckId,
                 createdAtMs = now + index, nextReviewAtMs = now))
         }
-        WordImportResult(plan.words.size, plan.skipped + file.malformedRows, plan.deckNames.count { name -> lists.none { it.name.equals(name, ignoreCase = true) } })
+        WordImportResult(plan.words.size, plan.skipped + file.malformedRows, plan.deckNames.count { name -> destinations.none { it.name.equals(name, ignoreCase = true) } })
     } }
     suspend fun anki(raw: String, keepProgress: Boolean): WordImportResult = words(raw, true, "", keepProgress)
     private suspend fun words(raw: String, anki: Boolean, fallback: String, keep: Boolean): WordImportResult = db.useWriterConnection { connection -> connection.immediateTransaction {
-        val lists = db.vocab().observeLists(spec.code).first()
+        val lists = db.vocab().observeLists(spec.code).first().filter { it.parentSyncId == null }
         val nameById = lists.associate { it.id to it.name.lowercase() }
         val keys = db.vocab().getAll(spec.code).mapNotNull { e -> nameById[e.listId]?.let { it to e.word.lowercase() } }.toSet()
         val ids = lists.associate { it.name.lowercase() to it.id }.toMutableMap()
