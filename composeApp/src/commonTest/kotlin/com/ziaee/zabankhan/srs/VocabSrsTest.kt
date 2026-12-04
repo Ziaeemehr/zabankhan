@@ -96,12 +96,13 @@ class VocabSrsTest {
     }
 
     @Test
-    fun `good caps at box five and graduates it`() {
+    fun `good reaches box five and graduates only after passing its review`() {
         val promoted = VocabSrs.apply(entry(box = 4), VocabAnswer.KNEW, now, zoneId = utc)
         val capped = VocabSrs.apply(entry(box = 5), VocabAnswer.KNEW, now, zoneId = utc)
 
         assertEquals(5, promoted.leitnerBox)
-        assertTrue(promoted.learned)
+        assertEquals(16L * VocabSrs.DAY_MS, promoted.nextReviewAtMs)
+        assertFalse(promoted.learned)
         assertEquals(5, capped.leitnerBox)
         assertEquals(16L * VocabSrs.DAY_MS, capped.nextReviewAtMs)
         assertTrue(capped.learned)
@@ -164,7 +165,7 @@ class VocabSrsTest {
         assertEquals(VocabStatus.NEW, entry(box = 1).status())
         assertEquals(VocabStatus.LEARNING, entry(box = 2, reviewedAt = 1L).status())
         assertEquals(VocabStatus.REVIEWING, entry(box = 4, reviewedAt = 1L).status())
-        assertEquals(VocabStatus.LEARNED, entry(box = 5, reviewedAt = 1L).status())
+        assertEquals(VocabStatus.REVIEWING, entry(box = 5, reviewedAt = 1L).status())
         assertEquals(VocabStatus.LEARNED, entry(box = 1, reviewedAt = 1L, learned = true).status())
     }
 

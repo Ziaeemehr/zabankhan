@@ -190,7 +190,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
                 it == Languages.PERSIAN.code || (it == Languages.ENGLISH.code && it != active)
             } ?: Languages.PERSIAN.code,
             dictionaryMeaningLang = p[K.dictionaryMeaning]?.takeIf { it.isBlank() || Languages.byCode(it) != null }.orEmpty(),
-            uiLang = p[K.ui] ?: "system",
+            uiLang = parseUiLang(p[K.ui]),
             themeMode = p[K.theme] ?: "SYSTEM",
             dailyNewCards = p[K.newCards] ?: 10,
             suspendedReviewLessons = readSuspendedReviewLessons(p),
@@ -316,7 +316,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     suspend fun setNewsOnlyMatching(enabled: Boolean) = store.edit { it[K.newsOnlyMatching] = enabled }
     suspend fun setMeaningLang(code: String) = store.edit { it[K.meaning] = code }
     suspend fun setDictionaryMeaningLang(code: String) = store.edit { it[K.dictionaryMeaning] = code.takeIf { it.isBlank() || Languages.byCode(it) != null }.orEmpty() }
-    suspend fun setUiLang(code: String) = store.edit { it[K.ui] = code }
+    suspend fun setUiLang(code: String) = store.edit { it[K.ui] = parseUiLang(code) }
     suspend fun setThemeMode(mode: String) = store.edit { it[K.theme] = mode }
     suspend fun setWeeklyPointsGoal(points: Int) = progressPrefs.setGoal(points)
     suspend fun claimProgress(summary: com.ziaee.zabankhan.progress.ProgressSummary) = progressPrefs.claim(summary)

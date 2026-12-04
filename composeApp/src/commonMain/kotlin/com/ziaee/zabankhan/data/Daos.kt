@@ -189,6 +189,7 @@ interface VocabDao {
         put("name", list.name); put("createdAtMs", list.createdAtMs)
         put("parentSyncId", list.parentSyncId); put("datasetLesson", list.datasetLesson)
         put("datasetPackKey", list.datasetPackKey)
+        put("archived", list.archived)
     })
 
     @Transaction
@@ -298,6 +299,18 @@ interface VocabDao {
     }
 
     @Transaction
+    suspend fun setDecksArchived(rootId: Long, archived: Boolean) {
+        val lists = allLists()
+        val subtree = deckSubtreeIds(rootId, lists)
+        for (deck in lists) {
+            if (deck.id !in subtree || deck.archived == archived) continue
+            val updated = deck.copy(archived = archived, syncRevision = deck.syncRevision + 1)
+            updateListRaw(updated)
+            appendLocalOperation("list", deck.syncId, deck.syncRevision, "upsert", listPayload(updated))
+        }
+    }
+
+    @Transaction
     suspend fun moveDeck(id: Long, parentId: Long?) {
         val deck = getListById(id) ?: return
         require(deck.datasetLesson == null)
@@ -329,9 +342,20 @@ interface VocabDao {
     }
 
     @Transaction
-    suspend fun deleteListAndCards(listId: Long, deleteCards: Boolean) {
-        if (deleteCards) deleteCardsInList(listId) else clearList(listId)
-        deleteList(listId)
+    suspend fun deleteListAndCards(listId: Long, deleteCards: Boolean, includeSubDecks: Boolean = false) {
+        if (!includeSubDecks) {
+            if (deleteCards) deleteCardsInList(listId) else clearList(listId)
+            deleteList(listId)
+            return
+        }
+        val all = allLists()
+        // BFS order reversed: descendants before ancestors.
+        for (id in deckSubtreeIds(listId, all).toList().asReversed()) {
+            val list = all.firstOrNull { it.id == id } ?: continue
+            if (deleteCards) deleteCardsInList(id) else clearList(id)
+            deleteListRaw(list)
+            appendLocalOperation("list", list.syncId, list.syncRevision, "delete", null)
+        }
     }
 
     @Transaction

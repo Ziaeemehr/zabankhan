@@ -2,15 +2,19 @@ package com.ziaee.zabankhan.ui
 
 import androidx.compose.runtime.Composable
 import com.ziaee.zabankhan.app.AppViewModel
-import com.ziaee.zabankhan.data.*
+import com.ziaee.zabankhan.data.AppSettings
 
 @Composable
-fun WordsScreen(vm: AppViewModel, settings: AppSettings, review: () -> Unit = {},
-    onOpenDataset: () -> Unit = {}, reviewScope: ((Long, Set<Long>) -> Unit)? = null) =
-    androidx.compose.runtime.key(settings.learningLang) {
-        VocabListScreen(vm, settings, onBack = {}, onOpenReview = { scope, ids -> reviewScope?.invoke(scope, ids) ?: review() },
-            onOpenDataset = onOpenDataset, asTab = true)
-    }
+fun WordsScreen(
+    vm: AppViewModel,
+    settings: AppSettings,
+    onOpenDataset: () -> Unit,
+    onBrowseCards: () -> Unit,
+    onOpenReview: (Long) -> Unit,
+) = androidx.compose.runtime.key(settings.learningLang) {
+    VocabListScreen(vm, settings, onBack = {}, onOpenReview = onOpenReview,
+        onOpenDataset = onOpenDataset, onBrowseCards = onBrowseCards, asTab = true)
+}
 
 sealed interface WordsDueBucket {
     data object Learned : WordsDueBucket

@@ -3,6 +3,7 @@ package com.ziaee.zabankhan.reminder
 import androidx.compose.runtime.Composable
 import com.ziaee.zabankhan.app.AppContainer
 import com.ziaee.zabankhan.data.AppSettings
+import com.ziaee.zabankhan.data.excludeArchivedCards
 import com.ziaee.zabankhan.data.nowMs
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.srs.VocabSrs
@@ -29,10 +30,9 @@ suspend fun dueReminderCount(container: AppContainer, settings: AppSettings, atM
     val lang = settings.learningLang ?: return 0
     val language = Languages.learnable.firstOrNull { it.code == lang } ?: return 0
     val remaining = remainingNewCards(container.vocab.reviewLogSince(lang, 0), settings.dailyNewCards, VocabSrs.startOfDayMs(atMs))
-    val entries = container.vocab.getAll(lang)
-    val suspended = settings.suspendedReviewLessons
-    val active = if (suspended.isEmpty()) entries else
-        excludeSuspendedLessons(entries, container.vocab.observeLists(lang).first(), language, suspended)
+    val decks = container.vocab.observeLists(lang).first()
+    val entries = excludeArchivedCards(container.vocab.getAll(lang), decks)
+    val active = excludeSuspendedLessons(entries, decks, language, settings.suspendedReviewLessons)
     return reviewableCount(active.map { it.reviewCard() }, atMs, remaining)
 }
 

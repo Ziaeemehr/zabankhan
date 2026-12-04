@@ -427,10 +427,21 @@
     <string name="vocab_lesson_suspend_count">Suspendre des leçons (%1$d en pause)</string>
     <string name="vocab_lesson_suspend_help">Cochez les leçons à suspendre. Décochez une leçon pour reprendre sa révision.</string>
     <string name="vocab_lesson_suspend_failed">Impossible d’enregistrer votre sélection.</string>
+    <string name="vocab_browse_cards">Parcourir les cartes</string>
+    <string name="vocab_deck_counts">%1$d à réviser · %2$d nouvelles · %3$d au total</string>
+    <string name="vocab_deck_all">Tous les paquets</string>
+    <string name="vocab_deck_due">À revoir</string>
+    <string name="vocab_deck_new">Nouv.</string>
+    <string name="vocab_deck_total">Total</string>
+    <string name="vocab_deck_empty_title">Aucun paquet personnalisé</string>
+    <string name="vocab_deck_empty_body">Créez un paquet pour organiser vos cartes.</string>
+    <string name="vocab_deck_selector_expand">Afficher les paquets</string>
+    <string name="vocab_deck_selector_collapse">Masquer les paquets</string>
     <string name="vocab_deck_tree_title">Paquets</string>
     <string name="vocab_deck_collapse">Replier les sous-paquets</string>
     <string name="vocab_deck_expand">Déplier les sous-paquets</string>
     <string name="vocab_deck_paused">En pause</string>
+    <string name="vocab_deck_default">Par défaut</string>
     <string name="vocab_deck_actions">Actions du paquet</string>
     <string name="vocab_deck_add_child">Créer un sous-paquet</string>
     <string name="vocab_deck_new_child">Nouveau sous-paquet de %1$s</string>
@@ -439,4 +450,10 @@
     <string name="vocab_deck_delete_children_kept">Les sous-paquets et leurs cartes seront conservés.</string>
     <string name="vocab_deck_move">Déplacer le paquet</string>
     <string name="vocab_deck_top_level">Niveau principal</string>
+    <string name="own_search_recent">Recherches récentes</string>
+    <string name="vocab_deck_delete_subdecks">Supprimer aussi les %1$d sous-paquets</string>
+    <string name="deck_archive">Archiver</string>
+    <string name="deck_unarchive">Désarchiver</string>
+    <string name="deck_archived_section">Archivés (%1$d)</string>
+    <string name="app_language">Langue de l'interface</string>
 </resources>

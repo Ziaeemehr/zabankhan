@@ -1,8 +1,12 @@
 package com.ziaee.zabankhan
 
 import android.app.Application
+import android.app.LocaleManager
 import android.content.Intent
+import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
+import android.os.LocaleList
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.ziaee.zabankhan.files.*
@@ -60,16 +65,58 @@ class ZabankhanApp : Application() {
 class MainActivity : ComponentActivity() {
     private var request by mutableStateOf<AppOpenRequest?>(null)
     private var incomingFileJob: Job? = null
+    private var localeSyncJob: Job? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         readIntent(intent)
-        setContent { App((application as ZabankhanApp).container, request) { request = null } }
+        setContent {
+            App((application as ZabankhanApp).container, request, onAppLocaleSelected = ::applyAppLocale) {
+                request = null
+            }
+        }
     }
     override fun onResume() {
         super.onResume()
+        syncAppLocale()
         DriveSyncLifecycle.onAppActive((application as ZabankhanApp).container)
     }
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        syncAppLocale()
+    }
+
+    private fun applyAppLocale(code: String) {
+        if (Build.VERSION.SDK_INT < 33) return
+        val manager = getSystemService(LocaleManager::class.java) ?: return
+        val locales = LocaleList.forLanguageTags(code.takeUnless { it == "system" }.orEmpty())
+        if (manager.applicationLocales != locales) manager.applicationLocales = locales
+        getPreferences(MODE_PRIVATE).edit().putBoolean("platform_locale_initialized", true).apply()
+    }
+
+    private fun syncAppLocale() {
+        if (Build.VERSION.SDK_INT < 33) return
+        val manager = getSystemService(LocaleManager::class.java) ?: return
+        val repository = (application as ZabankhanApp).container.settings
+        localeSyncJob?.cancel()
+        localeSyncJob = lifecycleScope.launch {
+            val saved = repository.settings.first().uiLang
+            val locales = manager.applicationLocales
+            val prefs = getPreferences(MODE_PRIVATE)
+            // Import a saved selection once when moving from Android 12 or earlier.
+            if (locales.isEmpty && saved != "system" && !prefs.getBoolean("platform_locale_initialized", false)) {
+                applyAppLocale(saved)
+            } else {
+                val code = parseUiLang(locales[0]?.language)
+                if (code != saved) repository.setUiLang(code)
+                if (!prefs.getBoolean("platform_locale_initialized", false)) {
+                    prefs.edit().putBoolean("platform_locale_initialized", true).apply()
+                }
+            }
+        }
+    }
+
     override fun onStop() {
         super.onStop()
         if (!isChangingConfigurations) {

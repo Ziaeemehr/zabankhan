@@ -7,8 +7,6 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.savedstate.read
 import androidx.navigation.NavHostController
@@ -24,6 +22,7 @@ import com.ziaee.zabankhan.watch.*
 import com.ziaee.zabankhan.ui.theme.*
 import org.jetbrains.compose.resources.stringResource
 import com.ziaee.zabankhan.content.ImportRepository
+import com.ziaee.zabankhan.data.AppSettings
 import com.ziaee.zabankhan.data.TextDocument
 import com.ziaee.zabankhan.feedback.FeedbackScreen
 import androidx.room.immediateTransaction
@@ -56,8 +55,19 @@ import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.Path.Companion.toPath
 
-@Composable fun App(container: AppContainer, request: AppOpenRequest? = null, onRequestHandled: () -> Unit = {}) {
-    key(container) { AppContent(container, request, onRequestHandled) }
+@Composable fun App(
+    container: AppContainer,
+    request: AppOpenRequest? = null,
+    onAppLocaleSelected: (String) -> Unit = {},
+    onRequestHandled: () -> Unit = {},
+) {
+    key(container) {
+        val vm = viewModel(key = "app-${container.hashCode()}") { AppViewModel(container) }
+        val settings by vm.settings.collectAsState()
+        ProvideAppLocale(settings?.uiLang ?: "system") {
+            AppContent(vm, settings, request, onAppLocaleSelected, onRequestHandled)
+        }
+    }
 }
 
 data class AppOpenRequest(
@@ -90,9 +100,14 @@ private fun NavHostController.navigateToTab(route: String) {
     }
 }
 
-@Composable private fun AppContent(container: AppContainer, request: AppOpenRequest?, onRequestHandled: () -> Unit) {
-    val vm = viewModel(key = "app-${container.hashCode()}") { AppViewModel(container) }
-    val settings by vm.settings.collectAsState()
+@Composable private fun AppContent(
+    vm: AppViewModel,
+    settings: AppSettings?,
+    request: AppOpenRequest?,
+    onAppLocaleSelected: (String) -> Unit,
+    onRequestHandled: () -> Unit,
+) {
+    val container = vm.container
     CompositionLocalProvider(LocalAppContainer provides container) {
         ZabankhanTheme(ThemeMode.entries.firstOrNull { it.name == settings?.themeMode } ?: ThemeMode.SYSTEM) {
             val prefs = settings
@@ -223,30 +238,28 @@ private fun NavHostController.navigateToTab(route: String) {
                 if (route in routes && !(route == "review" && reviewingCards)) {
                     Column {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                                routes.forEachIndexed { index, target ->
-                                    NavigationBarItem(
-                                        selected = route == target,
-                                        onClick = { nav.navigateToTab(target) },
-                                        icon = { Icon(icons[index], null) },
-                                        label = { EditorialNavigationLabel(stringResource(labels[index])) },
-                                        colors = NavigationBarItemDefaults.colors(
-                                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                        ),
-                                    )
-                                }
+                        NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                            routes.forEachIndexed { index, target ->
+                                NavigationBarItem(
+                                    selected = route == target,
+                                    onClick = { nav.navigateToTab(target) },
+                                    icon = { Icon(icons[index], null) },
+                                    label = { EditorialNavigationLabel(stringResource(labels[index])) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    ),
+                                )
                             }
                         }
                     }
                 }
             }) { padding ->
                 NavHost(nav, "home", Modifier.padding(padding).consumeWindowInsets(padding)) {
-                    composable("home") { HomeScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("review") }, { nav.navigate("videos") }, { nav.navigate("statistics") }, { nav.navigate("discover") }, { nav.navigate("grammar") }, { nav.navigate("exams") }, { nav.navigate("settings") }, { nav.navigate("words") { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }, { nav.navigate("news") }, datasets = { nav.navigate("datasets") }, achievements = { nav.navigate("achievements") }, watchVideo = { video, path, subs -> nav.navigate(watchRoute(video, path, subs)) }, shadow = { nav.navigate("shadow") }, feedback = openFeedback) }
+                    composable("home") { HomeScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("review") }, { nav.navigate("videos") }, { nav.navigate("statistics") }, { nav.navigate("discover") }, { nav.navigate("grammar") }, { nav.navigate("exams") }, { nav.navigate("settings") }, { nav.navigate("words") { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }, { nav.navigate("news") }, datasets = { nav.navigate("datasets") }, achievements = { nav.navigate("achievements") }, watchVideo = { video, path, subs -> nav.navigate(watchRoute(video, path, subs)) }, shadow = { nav.navigate("shadow") }, feedback = openFeedback, openDictionary = { nav.navigate("dictionary") }) }
                     composable("library") { LibraryScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("videos") }, { nav.navigate("discover") }, openAt = { id, query ->
                         nav.navigate(readerRoute(id, query))
                     }, openDatasets = { nav.navigate("datasets") }) }
@@ -374,31 +387,44 @@ private fun NavHostController.navigateToTab(route: String) {
                             openPdf = { nav.navigate("pdf/$it") },
                         )
                     }
+                    composable("dictionary") { DictionarySearchScreen(vm, prefs, { nav.popBackStack() }) }
                     composable("discover") { com.ziaee.zabankhan.discover.DiscoverScreen(vm, prefs, { nav.popBackStack() }, { nav.navigate("reader/$it") }) }
                     composable("grammar") { com.ziaee.zabankhan.grammar.GrammarScreen(prefs) { nav.popBackStack() } }
                     composable("grammar/note/{noteId}") { entry ->
                         com.ziaee.zabankhan.grammar.GrammarScreen(prefs, entry.arguments?.read { getString("noteId") }) { nav.popBackStack() }
                     }
                     composable("exams") { com.ziaee.zabankhan.datapack.TcfPracticeScreen(prefs.learningLang.orEmpty()) { nav.popBackStack() } }
-                    composable("words") { WordsScreen(vm, prefs, review = { nav.navigate("review") },
-                        onOpenDataset = { nav.navigate("datasets") }, reviewScope = { listId, ids ->
-                            scopedReviewIds = ids.toLongArray()
-                            nav.navigate("review-scope/$listId")
-                        }) }
-                    composable("review-scope/{listId}", arguments = listOf(navArgument("listId") { type = NavType.LongType })) {
+                    composable("words") {
+                        WordsScreen(vm, prefs,
+                            onOpenDataset = { nav.navigate("datasets") },
+                            onBrowseCards = { nav.navigate("browse-cards") },
+                            onOpenReview = { nav.navigate("review-scope/$it") })
+                    }
+                    composable("browse-cards") {
+                        key(prefs.learningLang) {
+                            BrowseCardsScreen(vm, prefs, onBack = { nav.popBackStack() })
+                        }
+                    }
+                    composable("review-scope/{listId}?filtered={filtered}", arguments = listOf(
+                        navArgument("listId") { type = NavType.LongType },
+                        navArgument("filtered") { type = NavType.BoolType; defaultValue = false },
+                    )) {
                         SideEffect { reviewingCards = false }
+                        val filtered = it.arguments?.read { getBoolean("filtered") } ?: false
                         ReviewScreen(container, prefs,
-                            onBack = { scopedReviewIds = null; nav.popBackStack() },
+                            onBack = { if (filtered) scopedReviewIds = null; nav.popBackStack() },
                             onOpenSettings = { nav.navigateToTab("settings") },
                             listScope = requireNotNull(it.arguments?.read { getLong("listId") }),
-                            reviewEntryIds = remember(scopedReviewIds) { scopedReviewIds?.toSet().orEmpty() },
+                            reviewEntryIds = if (filtered) remember(scopedReviewIds) { scopedReviewIds?.toSet().orEmpty() } else null,
+                            onOpenDatasets = { nav.navigate("datasets") },
                             onReviewingCardsChanged = { reviewingCards = it })
                     }
                     composable("datasets") { DatasetScreen(vm, prefs) { nav.popBackStack() } }
                     composable("review") { ReviewScreen(container, prefs, { nav.popBackStack() }, { nav.navigateToTab("settings") }, onOpenDatasets = { nav.navigate("datasets") }, onReviewingCardsChanged = { reviewingCards = it }) }
                     composable("settings") {
                         SettingsScreen(vm, prefs, { nav.navigate("statistics") }, { nav.navigate("grammar") },
-                            { nav.navigate("exams") }, { nav.navigate("licenses") }, feedback = openFeedback)
+                            { nav.navigate("exams") }, { nav.navigate("licenses") }, feedback = openFeedback,
+                            onAppLocaleSelected = onAppLocaleSelected)
                     }
                     container.feedback?.let { client ->
                         composable("feedback") { FeedbackScreen(client) { nav.popBackStack() } }

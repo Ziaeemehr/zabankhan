@@ -142,6 +142,7 @@ data class VocabList(
     val parentSyncId: String? = null,
     val datasetLesson: String? = null,
     val datasetPackKey: String? = null,
+    @ColumnInfo(defaultValue = "0") val archived: Boolean = false,
 )
 
 /** One row per review answer; never updated. */

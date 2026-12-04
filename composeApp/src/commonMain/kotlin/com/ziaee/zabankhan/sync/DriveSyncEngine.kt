@@ -245,6 +245,7 @@ class DriveSyncEngine(
             parentSyncId = payload.listField("parentSyncId", existing?.parentSyncId),
             datasetLesson = payload.listField("datasetLesson", existing?.datasetLesson),
             datasetPackKey = payload.listField("datasetPackKey", existing?.datasetPackKey),
+            archived = payload.boolean("archived") ?: existing?.archived ?: false,
         )
         if (resolving) {
             if (existing == null) vocab.insertListRaw(incoming) else vocab.updateListRaw(incoming)
@@ -257,7 +258,9 @@ class DriveSyncEngine(
         if (operation.deviceId == deviceId && existing != null && existing.syncRevision >= revision) return true
         if (operation.baseRevision == null && existing != null) {
             if (existing.name != incoming.name || existing.parentSyncId != incoming.parentSyncId ||
-                existing.datasetLesson != incoming.datasetLesson || existing.datasetPackKey != incoming.datasetPackKey) saveConflict(operation, "list", existing.syncId, listJson(existing), sync)
+                existing.datasetLesson != incoming.datasetLesson || existing.datasetPackKey != incoming.datasetPackKey ||
+                existing.archived != incoming.archived
+            ) saveConflict(operation, "list", existing.syncId, listJson(existing), sync)
             return true
         }
         if (existing != null && operation.baseRevision != existing.syncRevision) {
@@ -407,6 +410,7 @@ class DriveSyncEngine(
             parentSyncId = payload.listField("parentSyncId", current?.parentSyncId),
             datasetLesson = payload.listField("datasetLesson", current?.datasetLesson),
             datasetPackKey = payload.listField("datasetPackKey", current?.datasetPackKey),
+            archived = payload.boolean("archived") ?: current?.archived ?: false,
         )
     }
 
@@ -431,6 +435,7 @@ class DriveSyncEngine(
         put("name", list.name); put("createdAtMs", list.createdAtMs)
         put("parentSyncId", list.parentSyncId); put("datasetLesson", list.datasetLesson)
         put("datasetPackKey", list.datasetPackKey)
+        put("archived", list.archived)
     })
 
     private fun sameCard(a: VocabEntry, b: VocabEntry): Boolean = sameCardContent(a, b)

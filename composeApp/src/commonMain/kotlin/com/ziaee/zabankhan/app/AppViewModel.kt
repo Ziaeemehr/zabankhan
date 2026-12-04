@@ -4,6 +4,7 @@ import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ziaee.zabankhan.data.*
+import com.ziaee.zabankhan.dictionary.DictionaryHeadword
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -13,6 +14,7 @@ class AppViewModel(val container: AppContainer) : ViewModel() {
         .catch { error -> if (error is CancellationException) throw error else failed = true }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val settings = container.settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    internal var recentDictionaryHeadwords by mutableStateOf(emptyList<Pair<String, DictionaryHeadword>>())
     var failed by mutableStateOf(false); private set
     /** Port of ReadingViewModel.saveEdit: body edits restart reading; renames keep position. */
     suspend fun updateText(document: TextDocument, title: String, body: String) {
@@ -25,6 +27,9 @@ class AppViewModel(val container: AppContainer) : ViewModel() {
         }
         container.texts.update(updated)
     }
+    fun archiveDeck(deck: VocabList) = action { container.vocab.setDecksArchived(deck.id, true) }
+    fun unarchiveDeck(deck: VocabList) = action { container.vocab.setDecksArchived(deck.id, false) }
+
     fun clearError() { failed = false }
     fun action(block: suspend () -> Unit) { viewModelScope.launch {
         try { block() } catch (e: CancellationException) { throw e } catch (_: Exception) { failed = true }

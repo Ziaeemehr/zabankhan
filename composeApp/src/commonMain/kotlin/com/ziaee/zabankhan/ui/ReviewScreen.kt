@@ -36,6 +36,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -100,7 +101,8 @@ class ReviewViewModel(
     var selectedDeckId by mutableLongStateOf(listScope); private set
     var decks by mutableStateOf<List<VocabList>>(emptyList()); private set
     var suspendedDecks by mutableStateOf<Set<Long>>(emptySet()); private set
-    val canChooseDeck get() = reviewEntryIds == null
+    internal var deckCounts by mutableStateOf<Map<Long, DeckCardCounts>>(emptyMap()); private set
+    val canChooseDeck = listScope == VOCAB_SCOPE_ALL && reviewEntryIds == null
     val deckName get() = decks.firstOrNull { it.id == selectedDeckId }?.let { vocabDeckPath(it, decks) }
 
     fun selectDeck(id: Long) {
@@ -188,16 +190,13 @@ class ReviewViewModel(
     val current get() = session?.current
     val canUndo get() = stage == ReviewStage.REVIEW && session?.answers?.isNotEmpty() == true && !busy
 
-    private suspend fun scopedEntries() = scopeReviewEntries(
-        container.vocab.getAll(lang), selectedDeckId, reviewEntryIds,
-        if (selectedDeckId > 0) container.vocab.observeLists(lang).first() else emptyList(),
-    )
-
-    private suspend fun activeEntries(entries: List<VocabEntry>): List<VocabEntry> {
-        val suspended = container.settings.suspendedReviewLessons()
-        if (suspended.isEmpty()) return entries
+    private suspend fun activeScopedEntries(): List<VocabEntry> {
+        val entries = container.vocab.getAll(lang)
+        val decks = container.vocab.observeLists(lang).first()
         val language = requireNotNull(Languages.byCode(lang))
-        return excludeSuspendedLessons(entries, container.vocab.observeLists(lang).first(), language, suspended)
+        val suspended = container.settings.suspendedReviewLessons()
+        val active = excludeSuspendedLessons(excludeArchivedCards(entries, decks), decks, language, suspended)
+        return scopeReviewEntries(active, selectedDeckId, reviewEntryIds, decks)
     }
     init { load() }
 
@@ -211,13 +210,18 @@ class ReviewViewModel(
 
     fun load() = run {
         val now = nowMs()
-        val scoped = scopedEntries()
-        val entries = activeEntries(scoped)
-        hasCards = scoped.isNotEmpty()
+        val deckLists = container.vocab.observeLists(lang).first()
+        val all = excludeArchivedCards(container.vocab.getAll(lang), deckLists)
+        val suspended = container.settings.suspendedReviewLessons()
+        val language = requireNotNull(Languages.byCode(lang))
+        val active = excludeSuspendedLessons(all, deckLists, language, suspended)
+        hasCards = scopeReviewEntries(all, selectedDeckId, reviewEntryIds, deckLists).isNotEmpty()
+        val entries = scopeReviewEntries(active, selectedDeckId, reviewEntryIds, deckLists)
         val logs = container.vocab.reviewLogSince(lang, 0)
         overview = reviewOverview(entries, logs, settings.dailyNewCards, now, intervals = intervals)
-        decks = container.vocab.observeLists(lang).first()
-        suspendedDecks = suspendedDeckIds(decks, container.settings.suspendedReviewLessons())
+        decks = deckLists
+        suspendedDecks = suspendedDeckIds(deckLists, suspended)
+        if (canChooseDeck) deckCounts = countVocabDeckCards(all, active, now) + countVocabScopes(all, active, now)
         listNames = decks.associate { it.id to vocabDeckPath(it, decks) }
         streak = activityStreak(container.database.activity().observe(lang).first(), localToday(), logs,
             container.database.shadowAttempts().observe(lang).first())
@@ -234,7 +238,7 @@ class ReviewViewModel(
     fun startReview(box: Int? = null) = run {
         val now = nowMs()
         val dayStart = VocabSrs.startOfDayMs(now)
-        val entries = activeEntries(scopedEntries())
+        val entries = activeScopedEntries()
         val remaining = remainingNewCards(container.vocab.reviewLogSince(lang, 0), settings.dailyNewCards, dayStart)
         val ids = buildReviewQueue(entries.map { it.reviewCard() }, now, dayStart, remaining, box).map { it.id }
         begin(ids.mapNotNull { id -> entries.firstOrNull { it.id == id } }, learned = false)
@@ -242,7 +246,7 @@ class ReviewViewModel(
 
     fun startLearnedReview() = run {
         learnedReviewed = 0
-        begin(activeEntries(scopedEntries()).filter { it.learned }.sortedBy { it.id }, learned = true)
+        begin(activeScopedEntries().filter { it.learned }.sortedBy { it.id }, learned = true)
     }
 
     private fun show() {
@@ -305,7 +309,7 @@ class ReviewViewModel(
         studyTimeMs = timer.pause(now).values.sum()
         viewModelScope.launch {
             try {
-                val entries = scopedEntries()
+                val entries = activeScopedEntries()
                 nextScheduledAtMs = entries.filter { !it.learned && it.nextReviewAtMs > now }.minOfOrNull { it.nextReviewAtMs }
                 dayTotals = reviewDayTotals(container.vocab.reviewLogSince(lang, VocabSrs.startOfDayMs(now)), VocabSrs.startOfDayMs(now))
             } catch (e: CancellationException) { throw e } catch (_: Exception) { failed = true }
@@ -474,26 +478,35 @@ private fun ReviewOverviewPane(vm: ReviewViewModel, o: ReviewOverview, onOpenDat
             if (vm.selectedDeckId == VOCAB_SCOPE_UNFILED) Res.string.b_words_vocab_list_uncategorized
             else Res.string.b_words_vocab_list_all,
         )
-        var chooseDeck by remember { mutableStateOf(false) }
-        val expandedDecks = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(longArrayOf()) }
+        var chooseDeck by rememberSaveable { mutableStateOf(false) }
+        var expandedIds by rememberSaveable { mutableStateOf(longArrayOf()) }
         if (vm.canChooseDeck && vm.decks.isNotEmpty()) {
-            OutlinedButton(onClick = { chooseDeck = true }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
-                Text(scopeName, modifier = Modifier.weight(1f), maxLines = 2)
-                Icon(Icons.Default.ArrowDropDown, stringResource(Res.string.vocab_deck_tree_title))
+            TextButton(onClick = { chooseDeck = !chooseDeck }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
+                Text(scopeName, modifier = Modifier.weight(1f), maxLines = 2, style = contentStyle(scopeName))
+                Icon(
+                    if (chooseDeck) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    stringResource(if (chooseDeck) Res.string.vocab_deck_selector_collapse else Res.string.vocab_deck_selector_expand),
+                )
+            }
+            if (chooseDeck) {
+                fun selectDeck(id: Long) {
+                    if (vm.busy) return
+                    chooseDeck = false
+                    vm.selectDeck(id)
+                }
+                DeckTree(
+                    decks = vm.decks.filterNot { it.archived },
+                    expandedIds = remember(expandedIds) { expandedIds.toSet() },
+                    onToggle = { expandedIds = expandedIds.toggleExpandedDeck(it) },
+                    onSelect = ::selectDeck,
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
+                    selectedId = vm.selectedDeckId,
+                    suspendedIds = vm.suspendedDecks,
+                    counts = vm.deckCounts,
+                )
             }
         } else {
-            Text(scopeName, style = MaterialTheme.typography.titleMedium)
-        }
-        if (chooseDeck) {
-            VocabDeckTreeDialog(
-                decks = vm.decks,
-                selected = vm.selectedDeckId,
-                suspended = vm.suspendedDecks,
-                expandedState = expandedDecks,
-                onSelect = { chooseDeck = false; vm.selectDeck(it) },
-                onDismiss = { chooseDeck = false },
-                onUnfiled = { chooseDeck = false; vm.selectDeck(VOCAB_SCOPE_UNFILED) },
-            )
+            Text(scopeName, style = MaterialTheme.typography.titleMedium.merge(contentStyle(scopeName)))
         }
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

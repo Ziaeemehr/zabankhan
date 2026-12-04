@@ -26,8 +26,7 @@ fun SrsState.status(): VocabStatus = when {
     learned -> VocabStatus.LEARNED
     lastReviewedAtMs == null -> VocabStatus.NEW
     leitnerBox in 1..2 -> VocabStatus.LEARNING
-    leitnerBox in 3..4 -> VocabStatus.REVIEWING
-    leitnerBox >= 5 -> VocabStatus.LEARNED
+    leitnerBox >= 3 -> VocabStatus.REVIEWING
     else -> VocabStatus.LEARNING
 }
 
@@ -69,7 +68,8 @@ object VocabSrs {
             leitnerBox = newBox,
             nextReviewAtMs = dueAtMs(newBox, nowMs, intervalDays, zoneId),
             lastReviewedAtMs = nowMs,
-            learned = newBox == 5
+            // Reaching box 5 schedules a 16-day review; only passing that review marks the card learned.
+            learned = entry.leitnerBox == 5 && answer == VocabAnswer.KNEW
         )
     }
 

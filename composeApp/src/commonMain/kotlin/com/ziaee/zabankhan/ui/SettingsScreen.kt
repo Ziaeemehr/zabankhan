@@ -37,6 +37,7 @@ import com.ziaee.zabankhan.ui.theme.*
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.data.AppSettings
+import com.ziaee.zabankhan.data.appLanguages
 import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.speech.*
 import com.ziaee.zabankhan.speech.offline.OfflineFrenchSettings
@@ -187,6 +188,7 @@ fun SettingsScreen(
     exams: () -> Unit = {},
     licenses: () -> Unit = {},
     feedback: (() -> Unit)? = null,
+    onAppLocaleSelected: (String) -> Unit = {},
 ) {
     val repository = vm.container.settings
     val speechSettingsScope = rememberCoroutineScope()
@@ -297,6 +299,17 @@ fun SettingsScreen(
                             1 -> {
 
                                 SettingsGroup {
+                                    SettingsChoice(
+                                        stringResource(Res.string.app_language),
+                                        settings.uiLang,
+                                        listOf("system" to stringResource(Res.string.system)) +
+                                            appLanguages.map { it.code to it.nativeName },
+                                    ) { code ->
+                                        vm.action {
+                                            onAppLocaleSelected(code)
+                                            repository.setUiLang(code)
+                                        }
+                                    }
                                     SettingsChoice(stringResource(Res.string.theme), settings.themeMode,
                                         listOf("SYSTEM" to stringResource(Res.string.system), "LIGHT" to stringResource(Res.string.light), "DARK" to stringResource(Res.string.dark))) {
                                         vm.action { repository.setThemeMode(it) }

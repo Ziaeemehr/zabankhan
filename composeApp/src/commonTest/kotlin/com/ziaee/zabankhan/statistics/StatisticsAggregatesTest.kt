@@ -8,12 +8,12 @@ import kotlin.test.assertEquals
 
 class StatisticsAggregatesTest {
     @Test
-    fun learnedCountKeepsBoxFourInLearningAndIncludesManualMarks() {
+    fun learnedCountKeepsUnpassedBoxFiveInLearningAndIncludesManualMarks() {
         val boxFour = VocabEntry(lang = Languages.FRENCH.code, word = "bonjour", leitnerBox = 4, lastReviewedAtMs = 1)
         val boxFive = boxFour.copy(word = "merci", leitnerBox = 5)
         val manuallyLearned = boxFour.copy(word = "salut", leitnerBox = 1, learned = true)
 
-        assertEquals(WordStatusCounts(new = 0, learning = 1, known = 2),
+        assertEquals(WordStatusCounts(new = 0, learning = 2, known = 1),
             wordStatusCounts(listOf(boxFour, boxFive, manuallyLearned)))
     }
 

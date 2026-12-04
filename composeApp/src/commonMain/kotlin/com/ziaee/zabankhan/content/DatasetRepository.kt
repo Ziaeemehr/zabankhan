@@ -357,7 +357,7 @@ class DatasetRepository(
     } catch (_: Exception) { null }
 
     suspend fun download(pack: DatasetDeckPack, progress: (Long, Long?) -> Unit = { _, _ -> }) {
-        downloadFile(pack.source, pack.file, pack.key, progress)
+        downloadFile(pack.source, pack.file, pack.key, progress, pack.sizeBytes)
     }
 
     // Audio is optional: any failure leaves the deck installed and playback falls back to TTS.
@@ -386,16 +386,19 @@ class DatasetRepository(
     }
 
     suspend fun download(pack: DatasetStoryPack, progress: (Long, Long?) -> Unit = { _, _ -> }) {
-        val bytes = downloadFile(pack.sourceRef, pack.file, pack.key, progress)
+        val bytes = downloadFile(pack.sourceRef, pack.file, pack.key, progress, pack.sizeBytes)
         val stories = parseDatasetStories(bytes.decodeToString())
         stories.mapNotNull { it.image }.distinct().forEach { image -> downloadFile(pack.sourceRef, image, pack.key, progress) }
     }
 
-    private suspend fun downloadFile(source: DatasetSource, file: String, key: String, progress: (Long, Long?) -> Unit): ByteArray {
+    private suspend fun downloadFile(source: DatasetSource, file: String, key: String, progress: (Long, Long?) -> Unit, expectedSize: Long? = null): ByteArray {
         validateDatasetFile(file)
         if (source is DatasetSource.Bundled) return assetBytes(source, file)
         val path = datasetRoot(source) / file
-        if (FileSystem.SYSTEM.exists(path)) return FileSystem.SYSTEM.read(path) { readByteArray() }
+        // A size that differs from the manifest means the pack was republished; fetch it again.
+        if (FileSystem.SYSTEM.exists(path) && (expectedSize == null || FileSystem.SYSTEM.metadata(path).size == expectedSize)) {
+            return FileSystem.SYSTEM.read(path) { readByteArray() }
+        }
         val response = http.get(fileUrl(source, file))
         check(response.status.value in 200..299) { "Dataset download failed (${response.status.value})" }
         val total = response.headers["Content-Length"]?.toLongOrNull()
@@ -412,8 +415,13 @@ class DatasetRepository(
             progress(received, total)
         }
         val bytes = sink.readByteArray()
+        check(total == null || bytes.size.toLong() == total) { "Dataset download truncated ($file)" }
+        check(expectedSize == null || bytes.size.toLong() == expectedSize) { "Dataset size mismatch ($file)" }
         FileSystem.SYSTEM.createDirectories(requireNotNull(path.parent))
-        FileSystem.SYSTEM.write(path) { write(bytes) }
+        // Write to a temp file and rename, so a crash never leaves a partial pack that looks installed.
+        val temp = path.parent!! / "${path.name}.part"
+        FileSystem.SYSTEM.write(temp) { write(bytes) }
+        FileSystem.SYSTEM.atomicMove(temp, path)
         downloadedSizes[key] = (downloadedSizes[key] ?: 0L) + bytes.size
         return bytes
     }

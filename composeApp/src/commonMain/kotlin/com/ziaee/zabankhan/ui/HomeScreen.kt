@@ -48,6 +48,7 @@ import com.ziaee.zabankhan.watch.WatchHistory
     datasets: () -> Unit = {},
     shadow: () -> Unit = {},
     feedback: (() -> Unit)? = null,
+    openDictionary: () -> Unit = {},
 ) {
     val motivation by vm.progress.collectAsState()
     val lang = requireNotNull(settings.learningLang)
@@ -74,7 +75,8 @@ import com.ziaee.zabankhan.watch.WatchHistory
     val remaining = remainingNewCards(reviews, settings.dailyNewCards, VocabSrs.startOfDayMs(now))
     val decks by remember(vm, lang) { vm.container.vocab.observeLists(lang) }.collectAsState(emptyList())
     val activeCards = remember(allWords, decks, spec, settings.suspendedReviewLessons) {
-        excludeSuspendedLessons(allWords, decks, spec, settings.suspendedReviewLessons).map { it.reviewCard() }
+        excludeSuspendedLessons(excludeArchivedCards(allWords, decks), decks, spec, settings.suspendedReviewLessons)
+            .map { it.reviewCard() }
     }
     val due = reviewableCount(activeCards, now, remaining)
     val languageLabel = languageName(spec)
@@ -105,7 +107,7 @@ import com.ziaee.zabankhan.watch.WatchHistory
                     }
                 }
             }
-            IconButton(onClick = discover) { Icon(Icons.Default.Search, stringResource(Res.string.h2_find_content)) }
+            IconButton(onClick = openDictionary) { Icon(Icons.Default.Search, stringResource(Res.string.own_search)) }
             // French Reader adds texts from its bottom bar; zabankhan's bottom bar has no add slot.
             ImportAddMenu(vm, settings, add, open, watch, discover, openDatasets = datasets, trigger = { onImport, busy ->
                 FilledIconButton(onClick = onImport, enabled = !busy, modifier = Modifier.size(48.dp)) {
