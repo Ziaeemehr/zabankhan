@@ -6,10 +6,10 @@ import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.Rect
 
-internal actual fun encodeArticleJpeg(bytes: ByteArray, maxWidth: Int, quality: Int): ByteArray? {
+internal actual fun encodeArticleJpeg(bytes: ByteArray, maxWidth: Int, quality: Int, maxHeight: Int): ByteArray? {
     val decoded = Image.makeFromEncoded(bytes)
     try {
-        val (width, height) = scaledDimensions(decoded.width, decoded.height, maxWidth)
+        val (width, height) = scaledDimensions(decoded.width, decoded.height, maxWidth, maxHeight)
         if (width <= 0 || height <= 0) return null
         val bitmap = Bitmap().apply { allocN32Pixels(width, height) }
         try {

@@ -173,6 +173,7 @@ class DriveSyncEngine(
             word = payload.string("word") ?: return true,
             sentence = payload.string("sentence").orEmpty(),
             textId = existing?.textId,
+            imageBase64 = payload.cardImage(existing?.imageBase64),
             meaning = payload.string("meaning"),
             dictionaryUrl = payload.string("dictionaryUrl"),
             meaningLang = payload.string("meaningLang") ?: "fa",
@@ -195,6 +196,18 @@ class DriveSyncEngine(
         }
         if (operation.baseRevision == null && existing != null) {
             if (!sameCard(existing, incoming)) saveConflict(operation, "card", existing.syncId, cardJson(existing, vocab), sync)
+            return true
+        }
+        if (existing != null && payload.boolean("deckOnly") == true && "fromListSyncId" in payload) {
+            val currentListSyncId = existing.listId?.let { vocab.getListById(it)?.syncId }
+            if (existing.listId == incoming.listId || currentListSyncId == payload.string("fromListSyncId")) {
+                vocab.updateRaw(existing.copy(
+                    listId = incoming.listId,
+                    syncRevision = maxOf(existing.syncRevision, incoming.syncRevision),
+                ))
+            } else {
+                saveConflict(operation, "card", existing.syncId, cardJson(existing, vocab), sync)
+            }
             return true
         }
         if (existing != null && operation.baseRevision != existing.syncRevision) {
@@ -229,6 +242,9 @@ class DriveSyncEngine(
             createdAtMs = payload.long("createdAtMs") ?: 0L,
             syncId = operation.entitySyncId,
             syncRevision = revision,
+            parentSyncId = payload.listField("parentSyncId", existing?.parentSyncId),
+            datasetLesson = payload.listField("datasetLesson", existing?.datasetLesson),
+            datasetPackKey = payload.listField("datasetPackKey", existing?.datasetPackKey),
         )
         if (resolving) {
             if (existing == null) vocab.insertListRaw(incoming) else vocab.updateListRaw(incoming)
@@ -240,7 +256,8 @@ class DriveSyncEngine(
         }
         if (operation.deviceId == deviceId && existing != null && existing.syncRevision >= revision) return true
         if (operation.baseRevision == null && existing != null) {
-            if (existing.name != incoming.name) saveConflict(operation, "list", existing.syncId, listJson(existing), sync)
+            if (existing.name != incoming.name || existing.parentSyncId != incoming.parentSyncId ||
+                existing.datasetLesson != incoming.datasetLesson || existing.datasetPackKey != incoming.datasetPackKey) saveConflict(operation, "list", existing.syncId, listJson(existing), sync)
             return true
         }
         if (existing != null && operation.baseRevision != existing.syncRevision) {
@@ -337,9 +354,9 @@ class DriveSyncEngine(
             when (conflict.entityType) {
                 "card" -> {
                     val current = vocab.getBySyncId(conflict.entitySyncId)
-                    val local = localPayload?.let { cardFromPayload(it, conflict.entitySyncId, current?.id ?: 0L, vocab) }
+                    val local = localPayload?.let { cardFromPayload(it, conflict.entitySyncId, current, vocab) }
                     val remote = if (conflict.remoteOperationType.endsWith("delete")) null else
-                        remotePayload?.let { cardFromPayload(it, conflict.entitySyncId, current?.id ?: 0L, vocab) }
+                        remotePayload?.let { cardFromPayload(it, conflict.entitySyncId, current, vocab) }
                     when (choice) {
                         ConflictChoice.KEEP_LOCAL -> vocab.resolveCard(conflict.entitySyncId, local, conflict.baseRevision)
                         ConflictChoice.KEEP_DRIVE -> vocab.resolveCard(conflict.entitySyncId, remote, conflict.baseRevision)
@@ -353,9 +370,9 @@ class DriveSyncEngine(
                 }
                 "list" -> {
                     val current = vocab.getListBySyncId(conflict.entitySyncId)
-                    val local = localPayload?.let { listFromPayload(it, conflict.entitySyncId, current?.id ?: 0L) }
+                    val local = localPayload?.let { listFromPayload(it, conflict.entitySyncId, current) }
                     val remote = if (conflict.remoteOperationType.endsWith("delete")) null else
-                        remotePayload?.let { listFromPayload(it, conflict.entitySyncId, current?.id ?: 0L) }
+                        remotePayload?.let { listFromPayload(it, conflict.entitySyncId, current) }
                     val chosen = if (choice == ConflictChoice.KEEP_DRIVE) remote else local
                     vocab.resolveList(conflict.entitySyncId, chosen, conflict.baseRevision)
                 }
@@ -364,27 +381,32 @@ class DriveSyncEngine(
         } }
     }
 
-    private suspend fun cardFromPayload(payload: JsonObject, syncId: String, id: Long, vocab: VocabDao): VocabEntry? {
+    private suspend fun cardFromPayload(payload: JsonObject, syncId: String, current: VocabEntry?, vocab: VocabDao): VocabEntry? {
         val listSyncId = payload.string("listSyncId")
         val list = listSyncId?.let { vocab.getListBySyncId(it) }
         if (listSyncId != null && list == null) return null
+        if (current != null && payload.boolean("deckOnly") == true) return current.copy(listId = list?.id)
         return VocabEntry(
-            id = id, lang = payload.string("lang") ?: return null, word = payload.string("word") ?: return null,
+            id = current?.id ?: 0L, lang = payload.string("lang") ?: return null, word = payload.string("word") ?: return null,
             sentence = payload.string("sentence").orEmpty(), meaning = payload.string("meaning"),
             dictionaryUrl = payload.string("dictionaryUrl"), meaningLang = payload.string("meaningLang") ?: "fa",
             listId = list?.id, learned = payload.boolean("learned") ?: false,
             createdAtMs = payload.long("createdAtMs") ?: 0L, leitnerBox = payload.long("leitnerBox")?.toInt() ?: 1,
             nextReviewAtMs = payload.long("nextReviewAtMs") ?: 0L, lastReviewedAtMs = payload.long("lastReviewedAtMs"),
             syncId = syncId, syncRevision = payload.long("revision") ?: 0L,
+            imageBase64 = payload.cardImage(current?.imageBase64),
         )
     }
 
-    private fun listFromPayload(payload: JsonObject, syncId: String, id: Long): VocabList? {
+    private fun listFromPayload(payload: JsonObject, syncId: String, current: VocabList?): VocabList? {
         val lang = payload.string("lang") ?: return null
         val name = payload.string("name") ?: return null
         return VocabList(
-            id = id, lang = lang, name = name, createdAtMs = payload.long("createdAtMs") ?: 0L,
+            id = current?.id ?: 0L, lang = lang, name = name, createdAtMs = payload.long("createdAtMs") ?: 0L,
             syncId = syncId, syncRevision = payload.long("revision") ?: 0L,
+            parentSyncId = payload.listField("parentSyncId", current?.parentSyncId),
+            datasetLesson = payload.listField("datasetLesson", current?.datasetLesson),
+            datasetPackKey = payload.listField("datasetPackKey", current?.datasetPackKey),
         )
     }
 
@@ -396,6 +418,7 @@ class DriveSyncEngine(
         return Json.encodeToString(buildJsonObject {
             put("syncId", card.syncId); put("revision", card.syncRevision); put("lang", card.lang)
             put("word", card.word); put("sentence", card.sentence); card.meaning?.let { put("meaning", it) }
+            put("imageBase64", card.imageBase64)
             card.dictionaryUrl?.let { put("dictionaryUrl", it) }; put("meaningLang", card.meaningLang)
             put("listSyncId", listSyncId); put("learned", card.learned); put("createdAtMs", card.createdAtMs)
             put("leitnerBox", card.leitnerBox); put("nextReviewAtMs", card.nextReviewAtMs)
@@ -406,12 +429,20 @@ class DriveSyncEngine(
     private fun listJson(list: VocabList): String = Json.encodeToString(buildJsonObject {
         put("syncId", list.syncId); put("revision", list.syncRevision); put("lang", list.lang)
         put("name", list.name); put("createdAtMs", list.createdAtMs)
+        put("parentSyncId", list.parentSyncId); put("datasetLesson", list.datasetLesson)
+        put("datasetPackKey", list.datasetPackKey)
     })
 
     private fun sameCard(a: VocabEntry, b: VocabEntry): Boolean = sameCardContent(a, b)
 
     private fun parsePayload(payload: String?): JsonObject =
         payload?.let { runCatching { json.parseToJsonElement(it).jsonObject }.getOrNull() } ?: JsonObject(emptyMap())
+
+    private fun JsonObject.listField(key: String, previous: String?): String? =
+        if (key in this) string(key) else previous
+
+    private fun JsonObject.cardImage(previous: String?): String? =
+        if ("imageBase64" in this) string("imageBase64") else previous
 
     private fun JsonObject.string(key: String): String? = this[key]?.jsonPrimitive?.contentOrNull
     private fun JsonObject.long(key: String): Long? = this[key]?.jsonPrimitive?.longOrNull
@@ -421,7 +452,8 @@ class DriveSyncEngine(
 
 internal fun sameCardContent(a: VocabEntry, b: VocabEntry): Boolean =
     a.lang == b.lang && a.word == b.word && a.sentence == b.sentence && a.meaning == b.meaning &&
-        a.dictionaryUrl == b.dictionaryUrl && a.meaningLang == b.meaningLang && a.syncRevision == b.syncRevision
+        a.dictionaryUrl == b.dictionaryUrl && a.meaningLang == b.meaningLang &&
+        a.imageBase64 == b.imageBase64 && a.syncRevision == b.syncRevision
 
 internal fun opsToSkipAfterRestore(
     remote: List<SyncOperation>,

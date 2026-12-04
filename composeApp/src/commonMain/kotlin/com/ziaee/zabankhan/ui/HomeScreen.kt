@@ -72,7 +72,11 @@ import com.ziaee.zabankhan.watch.WatchHistory
     val today = localToday()
     val statsReady = wordsState != null && activityState != null && attemptsState != null && reviewState != null
     val remaining = remainingNewCards(reviews, settings.dailyNewCards, VocabSrs.startOfDayMs(now))
-    val due = reviewableCount(allWords.map { it.reviewCard() }, now, remaining)
+    val decks by remember(vm, lang) { vm.container.vocab.observeLists(lang) }.collectAsState(emptyList())
+    val activeCards = remember(allWords, decks, spec, settings.suspendedReviewLessons) {
+        excludeSuspendedLessons(allWords, decks, spec, settings.suspendedReviewLessons).map { it.reviewCard() }
+    }
+    val due = reviewableCount(activeCards, now, remaining)
     val languageLabel = languageName(spec)
     val spacing = ZabankhanDesign.spacing
     Column(Modifier.fillMaxSize()) {

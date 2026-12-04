@@ -16,6 +16,7 @@ import kotlinx.serialization.json.*
 import okio.Path
 import okio.Buffer
 import okio.ByteString.Companion.toByteString
+import okio.ByteString.Companion.encodeUtf8
 import io.ktor.utils.io.*
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.CancellationException
@@ -98,17 +99,23 @@ class DatasetRepository(
         db.useWriterConnection { connection -> connection.immediateTransaction {
             db.vocab().withJournalSuppressed {
             val lists = db.vocab().observeLists(language.code).first()
-            val listId = lists.firstOrNull { it.matches(pack) }?.id
-                ?: db.vocab().insertList(VocabList(lang = language.code, name = pack.displayName))
-            val existing = db.vocab().getAll(language.code)
-                .filter { it.listId == listId }
-                .associateBy { it.word.lowercase() }
-                .toMutableMap()
+            val dao = db.vocab()
+            val root = lists.findDatasetDeck(pack) ?: run {
+                val id = dao.insertList(VocabList(lang = language.code, name = pack.displayName, datasetPackKey = pack.id))
+                requireNotNull(dao.getListById(id))
+            }
+            if (root.datasetPackKey == null) dao.updateDeck(root.copy(datasetPackKey = pack.id))
+            organizeDatasetLessons(root, rows, metadata.lessonLabel)
+            val children = datasetLessonIds(root, rows.mapNotNull { it.lesson }, metadata.lessonLabel)
+            val existing = (listOf(root.id) + children.values).flatMap { dao.getByListId(it) }
+                .associateBy { it.listId to it.word.lowercase() }.toMutableMap()
             var added = 0
             var updated = 0
             rows.forEach { row ->
                 val meaning = datasetMeaning(row.meaning, row.lesson, metadata.lessonLabel)
-                val current = existing[row.word.lowercase()]
+                val listId = row.lesson?.let { children[it] } ?: root.id
+                val key = listId to row.word.lowercase()
+                val current = existing[key]
                 if (current != null) {
                     // Refresh text only; review progress fields stay untouched.
                     if (current.sentence != row.sentence || current.meaning != meaning) {
@@ -131,13 +138,64 @@ class DatasetRepository(
                         lastReviewedAtMs = null
                     )
                     db.vocab().insert(entry)
-                    existing[row.word.lowercase()] = entry
+                    existing[key] = entry
                     added++
                 }
             }
             DatasetInstallResult(added, rows.size - added - updated, updated)
             }
         } }
+    }
+
+    /** Moves installed cards in place. The cache is optional for cards carrying a lesson label. */
+    internal suspend fun organizeInstalledDecks(manifest: DatasetManifest) = withContext(Dispatchers.IO) {
+        val dao = db.vocab()
+        val roots = dao.observeLists(language.code).first()
+        for (pack in manifest.decks) {
+            val root = roots.findDatasetDeck(pack) ?: continue
+            val hasFlatCards = dao.getByListId(root.id).any { it.textId == null || it.textId == 0L }
+            if (!hasFlatCards && root.datasetPackKey != null) continue
+            val rows = try {
+                if (pack.source is DatasetSource.Remote && !FileSystem.SYSTEM.exists(datasetRoot(pack.source) / pack.file)) {
+                    emptyList()
+                } else parseDatasetDeck(asset(pack.source, pack.file))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                emptyList()
+            }
+            db.useWriterConnection { connection -> connection.immediateTransaction {
+                val current = dao.getListById(root.id) ?: return@immediateTransaction
+                if (current.datasetPackKey == null) dao.updateDeck(current.copy(datasetPackKey = pack.id))
+                if (hasFlatCards) organizeDatasetLessons(current, rows, manifest.lessonLabel)
+            } }
+        }
+    }
+
+    private suspend fun organizeDatasetLessons(root: VocabList, rows: List<DatasetDeckRow>, label: String) {
+        val dao = db.vocab()
+        val assigned = datasetLessonAssignments(dao.getByListId(root.id), rows, label)
+        val children = datasetLessonIds(root, assigned.values, label)
+        for ((lesson, group) in assigned.entries.groupBy { it.value }) {
+            val destination = children.getValue(lesson)
+            group.map { it.key }.chunked(500).forEach { dao.moveToList(it, destination) }
+        }
+    }
+
+    private suspend fun datasetLessonIds(root: VocabList, lessons: Collection<String>, label: String): Map<String, Long> {
+        val dao = db.vocab()
+        val children = dao.observeLists(language.code).first()
+            .filter { it.parentSyncId == root.syncId && it.datasetLesson != null }
+            .associateBy { it.datasetLesson }
+        return lessons.distinct().associateWith { lesson ->
+            children[lesson]?.id ?: dao.insertList(VocabList(
+                lang = root.lang,
+                name = "$label $lesson",
+                syncId = "dataset-lesson:${root.syncId}:$lesson".encodeUtf8().sha256().hex(),
+                parentSyncId = root.syncId,
+                datasetLesson = lesson,
+            ))
+        }
     }
 
     // Older installs dropped the lesson suffix when the source card had no translation.
@@ -183,13 +241,21 @@ class DatasetRepository(
         db.useWriterConnection { connection -> connection.immediateTransaction {
             db.vocab().withJournalSuppressed {
             val lists = db.vocab().observeLists(language.code).first()
-            val packs = rowsByPack.map { (pack, rows) ->
-                rows to lists.firstOrNull { it.matches(pack) }?.id
+            val packs = rowsByPack.flatMap { (pack, rows) ->
+                val root = lists.findDatasetDeck(pack)
+                val lessonIds = if (root == null) emptyMap() else
+                    datasetLessonIds(root, rows.mapNotNull { it.lesson }, manifest.lessonLabel)
+                rows.groupBy { it.lesson }.map { (lesson, lessonRows) ->
+                    lessonRows to (lesson?.let { lessonIds[it] } ?: root?.id)
+                }
             }
             val plan = planDatasetCardCleanup(packs, db.vocab().getAll(language.code), manifest.lessonLabel)
             plan.deleteIds.chunked(500).forEach { db.vocab().deleteIds(it) }
             plan.moveToList.entries.groupBy({ it.value }, { it.key }).forEach { (listId, ids) ->
                 ids.chunked(500).forEach { db.vocab().moveToList(it, listId) }
+            }
+            rowsByPack.forEach { (pack, rows) ->
+                lists.findDatasetDeck(pack)?.let { organizeDatasetLessons(it, rows, manifest.lessonLabel) }
             }
             plan.removed
             }
@@ -250,8 +316,12 @@ class DatasetRepository(
         val storyKeys = db.texts().observeAll(language.code).first().mapNotNull { it.externalKey }.toSet()
         DatasetStatus(
             decks = manifest.decks.associate { pack ->
-                val installed = lists.firstOrNull { it.matches(pack) }
-                    ?.let { list -> entries.count { it.listId == list.id } }
+                val installed = lists.findDatasetDeck(pack)
+                    ?.let { list ->
+                        val ids = lists.filter { it.parentSyncId == list.syncId && it.datasetLesson != null }
+                            .mapTo(mutableSetOf(list.id)) { it.id }
+                        entries.count { it.listId?.let(ids::contains) == true }
+                    }
                     ?: 0
                 pack.key to DatasetPackStatus(installed, pack.count)
             },
@@ -412,5 +482,8 @@ internal object DatasetSources {
     fun bundled(language: String): DatasetSource.Bundled? = language.takeIf { it in bundledLanguages }?.let { DatasetSource.Bundled(it) }
 }
 
-private fun VocabList.matches(pack: DatasetDeckPack): Boolean =
-    name.equals(pack.displayName, ignoreCase = true) || name.equals(pack.name, ignoreCase = true)
+private fun List<VocabList>.findDatasetDeck(pack: DatasetDeckPack): VocabList? =
+    firstOrNull { it.datasetPackKey == pack.id } ?: firstOrNull { deck ->
+        deck.datasetPackKey == null && deck.datasetLesson == null && deck.parentSyncId == null &&
+            (deck.name.equals(pack.displayName, ignoreCase = true) || deck.name.equals(pack.name, ignoreCase = true))
+    }

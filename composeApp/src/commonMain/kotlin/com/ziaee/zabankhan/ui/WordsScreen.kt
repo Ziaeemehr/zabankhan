@@ -12,13 +12,6 @@ fun WordsScreen(vm: AppViewModel, settings: AppSettings, review: () -> Unit = {}
             onOpenDataset = onOpenDataset, asTab = true)
     }
 
-@Composable
-internal fun EditWordDialog(entry: VocabEntry, decks: List<Pair<Long, String>>, dismiss: () -> Unit, save: (VocabEntry) -> Unit) {
-    VocabEditDialog(entry, dismiss) { word, meaning, sentence ->
-        save(entry.copy(word = word, meaning = meaning, sentence = sentence)); dismiss()
-    }
-}
-
 sealed interface WordsDueBucket {
     data object Learned : WordsDueBucket
     data object Today : WordsDueBucket

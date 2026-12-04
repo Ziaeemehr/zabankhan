@@ -152,7 +152,7 @@ private fun NavHostController.navigateToTab(route: String) {
                 route == "learn" || route?.startsWith("learn/dialogues") == true || route == "learn/downloads",
             )
             var reviewingCards by remember { mutableStateOf(false) }
-            var reviewEntryIds by remember { mutableStateOf<Set<Long>?>(null) }
+            var scopedReviewIds by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<LongArray?>(null) }
             val labels = listOf(Res.string.nav_home, Res.string.nav_library, Res.string.learn_title, Res.string.nav_words, Res.string.nav_review)
             val routes = listOf("home", "library", "learn", "words", "review")
             val icons = listOf(Icons.Default.Home, Icons.AutoMirrored.Filled.LibraryBooks, Icons.Default.School, Icons.Default.Translate, Icons.Default.Style)
@@ -382,16 +382,16 @@ private fun NavHostController.navigateToTab(route: String) {
                     composable("exams") { com.ziaee.zabankhan.datapack.TcfPracticeScreen(prefs.learningLang.orEmpty()) { nav.popBackStack() } }
                     composable("words") { WordsScreen(vm, prefs, review = { nav.navigate("review") },
                         onOpenDataset = { nav.navigate("datasets") }, reviewScope = { listId, ids ->
-                            reviewEntryIds = ids
+                            scopedReviewIds = ids.toLongArray()
                             nav.navigate("review-scope/$listId")
                         }) }
                     composable("review-scope/{listId}", arguments = listOf(navArgument("listId") { type = NavType.LongType })) {
                         SideEffect { reviewingCards = false }
                         ReviewScreen(container, prefs,
-                            onBack = { reviewEntryIds = null; nav.popBackStack() },
+                            onBack = { scopedReviewIds = null; nav.popBackStack() },
                             onOpenSettings = { nav.navigateToTab("settings") },
                             listScope = requireNotNull(it.arguments?.read { getLong("listId") }),
-                            reviewEntryIds = reviewEntryIds,
+                            reviewEntryIds = remember(scopedReviewIds) { scopedReviewIds?.toSet().orEmpty() },
                             onReviewingCardsChanged = { reviewingCards = it })
                     }
                     composable("datasets") { DatasetScreen(vm, prefs) { nav.popBackStack() } }

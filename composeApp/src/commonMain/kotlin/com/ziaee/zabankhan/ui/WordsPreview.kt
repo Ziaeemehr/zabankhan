@@ -121,7 +121,7 @@ internal fun EntryFlashcard(
             interactive = interactive,
             flipBackEnabled = flipBackEnabled,
             front = {
-                Column(Modifier.fillMaxWidth().padding(26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(entry.word, style = MaterialTheme.typography.headlineMedium.copy(textDirection = TextDirection.Content), textAlign = TextAlign.Center)
                     WordAudioButton(entry, wordAudioLoading, wordAudioError, interactive, onPlayWord)
                     Spacer(Modifier.height(12.dp))
@@ -129,7 +129,7 @@ internal fun EntryFlashcard(
                 }
             },
             back = {
-                Column(Modifier.fillMaxWidth().padding(26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     TappableLearningText(entry.word, language, wordTap, selectable = true, style = MaterialTheme.typography.headlineMedium.merge(contentStyle(entry.word)), textAlign = TextAlign.Center)
                     WordAudioButton(entry, wordAudioLoading, wordAudioError, interactive, onPlayWord)
                     Spacer(Modifier.height(14.dp)); HorizontalDivider(); Spacer(Modifier.height(12.dp))
@@ -149,6 +149,7 @@ internal fun EntryFlashcard(
                             }
                         }
                     }
+                    FlashcardImage(entry.imageBase64, Modifier.padding(bottom = 12.dp))
                     entry.meaning?.takeIf { it.isNotBlank() }?.let {
                         Text(it, style = MaterialTheme.typography.titleMedium.merge(contentStyle(it)))
                         Spacer(Modifier.height(8.dp))
