@@ -64,6 +64,8 @@ import com.ziaee.zabankhan.data.AppDatabase
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class DatasetViewModel(
     private val repository: DatasetRepository,
@@ -77,6 +79,9 @@ class DatasetViewModel(
         private set
     var busy by mutableStateOf<String?>(null)
         private set
+    var queued by mutableStateOf<Set<String>>(emptySet())
+        private set
+    private val jobLock = Mutex()
     var result by mutableStateOf<DatasetInstallResult?>(null)
         private set
     var removedCards by mutableStateOf<Int?>(null)
@@ -129,38 +134,33 @@ class DatasetViewModel(
         repository.installAll(requireNotNull(manifest))
     }
 
-    fun removeOrphanedCards() {
-        if (busy != null) return
-        busy = CLEANUP_ID
-        viewModelScope.launch {
-            try {
-                removedCards = repository.removeOrphanedDatasetCards()
-                status = repository.status(requireNotNull(manifest))
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                failed = true
-            } finally {
-                progress = null
-                busy = null
-            }
-        }
+    fun removeOrphanedCards() = enqueue(CLEANUP_ID) {
+        removedCards = repository.removeOrphanedDatasetCards()
     }
 
-    private fun run(id: String, block: suspend () -> DatasetInstallResult) {
-        if (busy != null) return
-        busy = id
+    private fun run(id: String, block: suspend () -> DatasetInstallResult) = enqueue(id) { result = block() }
+
+    fun isPending(id: String) = busy == id || id in queued
+
+    // Jobs run one at a time (parallel installs could create the same parent deck twice); later taps wait in a queue.
+    private fun enqueue(id: String, block: suspend () -> Unit) {
+        if (isPending(id)) return
+        queued = queued + id
         viewModelScope.launch {
-            try {
-                result = block()
-                status = repository.status(requireNotNull(manifest))
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                failed = true
-            } finally {
-                progress = null
-                busy = null
+            jobLock.withLock {
+                queued = queued - id
+                busy = id
+                try {
+                    block()
+                    status = repository.status(requireNotNull(manifest))
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    failed = true
+                } finally {
+                    progress = null
+                    busy = null
+                }
             }
         }
     }
@@ -171,7 +171,7 @@ class DatasetViewModel(
         failed = false
     }
 
-    private companion object {
+    companion object {
         const val ALL_PACKS_ID = "all"
         const val CLEANUP_ID = "cleanup"
     }
@@ -215,7 +215,7 @@ fun DatasetScreen(vm: AppViewModel, settings: AppSettings, onBack: () -> Unit) {
                 actions = {
                     TextButton(
                         onClick = viewModel::addAll,
-                        enabled = viewModel.busy == null
+                        enabled = !viewModel.isPending(DatasetViewModel.ALL_PACKS_ID)
                     ) {
                         Text(stringResource(Res.string.dataset_add_all))
                     }
@@ -247,7 +247,7 @@ fun DatasetScreen(vm: AppViewModel, settings: AppSettings, onBack: () -> Unit) {
                 item {
                     TextButton(
                         onClick = { confirmCleanup = true },
-                        enabled = viewModel.busy == null
+                        enabled = !viewModel.isPending(DatasetViewModel.CLEANUP_ID)
                     ) {
                         Text(stringResource(Res.string.dataset_remove_deleted_deck_cards))
                     }
@@ -269,8 +269,8 @@ fun DatasetScreen(vm: AppViewModel, settings: AppSettings, onBack: () -> Unit) {
                         level = pack.level,
                         count = stringResource(Res.string.dataset_cards_count, pack.count),
                         status = viewModel.status?.decks?.get(pack.key),
-                        busy = viewModel.busy == pack.key,
-                        enabled = viewModel.busy == null,
+                        busy = viewModel.isPending(pack.key),
+                        enabled = true,
                         remote = pack.source is DatasetSource.Remote,
                         downloadSize = viewModel.sizes[pack.key] ?: pack.sizeBytes,
                         progress = if (viewModel.busy == pack.key) viewModel.progress else null,
@@ -290,8 +290,8 @@ fun DatasetScreen(vm: AppViewModel, settings: AppSettings, onBack: () -> Unit) {
                         level = pack.level,
                         count = stringResource(Res.string.dataset_stories_count, pack.count),
                         status = viewModel.status?.stories?.get(pack.key),
-                        busy = viewModel.busy == pack.key,
-                        enabled = viewModel.busy == null,
+                        busy = viewModel.isPending(pack.key),
+                        enabled = true,
                         remote = pack.sourceRef is DatasetSource.Remote,
                         downloadSize = viewModel.sizes[pack.key] ?: pack.sizeBytes,
                         progress = if (viewModel.busy == pack.key) viewModel.progress else null,
