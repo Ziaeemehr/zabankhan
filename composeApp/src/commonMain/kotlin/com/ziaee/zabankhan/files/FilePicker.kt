@@ -23,12 +23,16 @@ internal fun BufferedSource.copyCardImageTo(sink: BufferedSink) {
     require(size > 0) { "Empty image file" }
 }
 
-private class LimitedCardImageSink(sink: BufferedSink) : okio.ForwardingSink(sink) {
+private class LimitedCardImageSink(private val sink: BufferedSink) : okio.Sink {
     private var bytesWritten = 0L
 
     override fun write(source: okio.Buffer, byteCount: Long) {
         bytesWritten += byteCount
         require(bytesWritten <= MAX_CARD_IMAGE_FILE_BYTES) { "Image file is too large" }
-        super.write(source, byteCount)
+        sink.write(source, byteCount)
     }
+
+    override fun flush() = sink.flush()
+    override fun timeout() = sink.timeout()
+    override fun close() = sink.close()
 }
