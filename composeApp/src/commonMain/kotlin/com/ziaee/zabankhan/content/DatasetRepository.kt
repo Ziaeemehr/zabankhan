@@ -156,9 +156,15 @@ class DatasetRepository(
             val hasFlatCards = dao.getByListId(root.id).any { it.textId == null || it.textId == 0L }
             if (!hasFlatCards && root.datasetPackKey != null) continue
             val rows = try {
-                if (pack.source is DatasetSource.Remote && !FileSystem.SYSTEM.exists(datasetRoot(pack.source) / pack.file)) {
+                val local = datasetRoot(pack.source) / pack.file
+                if (pack.source is DatasetSource.Remote && !FileSystem.SYSTEM.exists(local)) {
                     emptyList()
-                } else parseDatasetDeck(asset(pack.source, pack.file))
+                } else {
+                    // A republished pack (e.g. lessons added) has a new size; refetch so flat cards can move into lesson sub-decks.
+                    if (pack.source is DatasetSource.Remote && hasFlatCards && pack.sizeBytes != null &&
+                        FileSystem.SYSTEM.metadata(local).size != pack.sizeBytes) download(pack)
+                    parseDatasetDeck(asset(pack.source, pack.file))
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
