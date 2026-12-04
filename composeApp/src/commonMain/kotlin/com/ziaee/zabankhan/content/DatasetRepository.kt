@@ -157,14 +157,12 @@ class DatasetRepository(
             if (!hasFlatCards && root.datasetPackKey != null) continue
             val rows = try {
                 val local = datasetRoot(pack.source) / pack.file
-                if (pack.source is DatasetSource.Remote && !FileSystem.SYSTEM.exists(local)) {
-                    emptyList()
-                } else {
-                    // A republished pack (e.g. lessons added) has a new size; refetch so flat cards can move into lesson sub-decks.
-                    if (pack.source is DatasetSource.Remote && hasFlatCards && pack.sizeBytes != null &&
-                        FileSystem.SYSTEM.metadata(local).size != pack.sizeBytes) download(pack)
-                    parseDatasetDeck(asset(pack.source, pack.file))
-                }
+                // Refetch a missing pack (synced/restored decks) or a republished one (new size) so flat cards can move into lesson sub-decks.
+                if (pack.source is DatasetSource.Remote && hasFlatCards &&
+                    (!FileSystem.SYSTEM.exists(local) || (pack.sizeBytes != null && FileSystem.SYSTEM.metadata(local).size != pack.sizeBytes))
+                ) download(pack)
+                if (pack.source is DatasetSource.Remote && !FileSystem.SYSTEM.exists(local)) emptyList()
+                else parseDatasetDeck(asset(pack.source, pack.file))
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -415,7 +413,9 @@ class DatasetRepository(
             progress(received, total)
         }
         val bytes = sink.readByteArray()
-        check(total == null || bytes.size.toLong() == total) { "Dataset download truncated ($file)" }
+        // Content-Length is the compressed size when the server gzips, so only trust it for identity responses.
+        val encoded = response.headers["Content-Encoding"]?.let { !it.equals("identity", ignoreCase = true) } == true
+        check(encoded || total == null || bytes.size.toLong() == total) { "Dataset download truncated ($file)" }
         check(expectedSize == null || bytes.size.toLong() == expectedSize) { "Dataset size mismatch ($file)" }
         FileSystem.SYSTEM.createDirectories(requireNotNull(path.parent))
         // Write to a temp file and rename, so a crash never leaves a partial pack that looks installed.
