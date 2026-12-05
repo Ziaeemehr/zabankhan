@@ -283,6 +283,17 @@ fun SettingsScreen(
                                         listOf(Languages.PERSIAN, Languages.ENGLISH).filter { it.code != settings.learningLang }.map { it.code to languageName(it) }) {
                                         vm.action { repository.setMeaningLang(it) }
                                     }
+                                    SettingsChoice(
+                                        stringResource(Res.string.app_language),
+                                        settings.uiLang,
+                                        listOf("system" to stringResource(Res.string.system)) +
+                                            appLanguages.map { it.code to it.nativeName },
+                                    ) { code ->
+                                        vm.action {
+                                            onAppLocaleSelected(code)
+                                            repository.setUiLang(code)
+                                        }
+                                    }
                                 }
                                 SettingsGroup {
                                     StepperSetting(stringResource(Res.string.h2_daily_goal), settings.dailyGoalMinutes, 1, 120) {
@@ -299,17 +310,6 @@ fun SettingsScreen(
                             1 -> {
 
                                 SettingsGroup {
-                                    SettingsChoice(
-                                        stringResource(Res.string.app_language),
-                                        settings.uiLang,
-                                        listOf("system" to stringResource(Res.string.system)) +
-                                            appLanguages.map { it.code to it.nativeName },
-                                    ) { code ->
-                                        vm.action {
-                                            onAppLocaleSelected(code)
-                                            repository.setUiLang(code)
-                                        }
-                                    }
                                     SettingsChoice(stringResource(Res.string.theme), settings.themeMode,
                                         listOf("SYSTEM" to stringResource(Res.string.system), "LIGHT" to stringResource(Res.string.light), "DARK" to stringResource(Res.string.dark))) {
                                         vm.action { repository.setThemeMode(it) }

@@ -92,6 +92,16 @@ class DatasetViewModel(
         private set
     var sizes by mutableStateOf<Map<String, Long>>(emptyMap())
         private set
+    /** Remote decks whose published files differ from the ones last installed. */
+    var updatable by mutableStateOf<Set<String>>(emptySet())
+        private set
+
+    private fun installedKey(pack: DatasetDeckPack) = "dataset:installed:${pack.key}"
+    private fun signature(pack: DatasetDeckPack) = "${pack.sizeBytes}:${pack.audioSha256}"
+    private suspend fun refreshUpdatable(current: DatasetManifest) {
+        updatable = current.decks.filter { it.source is DatasetSource.Remote && cache.get(installedKey(it)) != signature(it) }
+            .mapTo(mutableSetOf()) { it.key }
+    }
 
     init {
         refresh()
@@ -113,6 +123,7 @@ class DatasetViewModel(
             catch (_: Exception) { /* Retry on next open. */ }
             status = repository.status(manifest)
             val current = requireNotNull(manifest)
+            refreshUpdatable(current)
             sizes = coroutineScope {
                 val deckSizes = current.decks.map { pack -> async { pack.key to (repository.downloadSize(pack) ?: 0L) } }.map { it.await() }
                 val storySizes = current.stories.map { pack -> async { pack.key to (repository.downloadSize(pack) ?: 0L) } }.map { it.await() }
@@ -123,7 +134,10 @@ class DatasetViewModel(
     }
 
     fun addDeck(pack: DatasetDeckPack) = run(pack.key) {
-        repository.installDeck(pack) { done, total -> progress = done to total }
+        repository.installDeck(pack) { done, total -> progress = done to total }.also {
+            cache.put(installedKey(pack), signature(pack))
+            updatable = updatable - pack.key
+        }
     }
 
     fun addStories(pack: DatasetStoryPack) = run(pack.key) {
@@ -272,6 +286,7 @@ fun DatasetScreen(vm: AppViewModel, settings: AppSettings, onBack: () -> Unit) {
                         busy = viewModel.isPending(pack.key),
                         enabled = true,
                         remote = pack.source is DatasetSource.Remote,
+                        updatable = pack.key in viewModel.updatable,
                         downloadSize = viewModel.sizes[pack.key] ?: pack.sizeBytes,
                         progress = if (viewModel.busy == pack.key) viewModel.progress else null,
                         onAdd = { viewModel.addDeck(pack) }
@@ -377,6 +392,7 @@ private fun DatasetItem(
     busy: Boolean,
     enabled: Boolean,
     remote: Boolean,
+    updatable: Boolean = false,
     downloadSize: Long?,
     progress: Pair<Long, Long?>?,
     onAdd: () -> Unit
@@ -396,10 +412,10 @@ private fun DatasetItem(
                     }
                     CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                 } else {
-                    // Installed remote decks stay tappable: reinstalling refetches text, translations and audio, keeping review progress.
-                    Button(onClick = onAdd, enabled = enabled && (status?.complete != true || remote)) {
+                    // A republished remote deck stays tappable: reinstalling refetches text, translations and audio, keeping review progress.
+                    Button(onClick = onAdd, enabled = enabled && (status?.complete != true || updatable)) {
                         val label = when {
-                            status?.complete == true && remote -> Res.string.dataset_update
+                            status?.complete == true && updatable -> Res.string.dataset_update
                             status?.complete == true -> Res.string.dataset_added
                             (status?.installed ?: 0) > 0 -> Res.string.dataset_add_missing
                             remote -> Res.string.dataset_download_install

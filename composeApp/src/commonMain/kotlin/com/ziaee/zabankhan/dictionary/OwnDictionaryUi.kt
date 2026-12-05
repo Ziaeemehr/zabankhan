@@ -122,7 +122,7 @@ private fun OwnDictionaryBlockContent(lookup: DictionaryLookup, lang: LanguageSp
             translations, loading = false, failed = false)
         return
     }
-    var expandedFamilies by rememberSaveable(lookup.query, lang.code) { mutableStateOf(listOf<Long>()) }
+    var collapsedFamilies by rememberSaveable(lookup.query, lang.code) { mutableStateOf(listOf<Long>()) }
     val familyEntries = entries.distinctBy { it.id }.take(8).filter { it.wordFamily.isNotEmpty() }
     val dictionary = vm.container.ownDictionary
     val families by key(familyEntries, lang, dictionary) {
@@ -141,9 +141,9 @@ private fun OwnDictionaryBlockContent(lookup: DictionaryLookup, lang: LanguageSp
     }
     val familySection: @Composable (Entry) -> Unit = { entry ->
         WordFamilySection(entry, families[entry.id].orEmpty(), lang, effectiveTarget, onFamilyLookup,
-            expanded = entry.id in expandedFamilies, onExpandChange = { expanded ->
-                expandedFamilies = if (expanded) expandedFamilies + entry.id
-                    else expandedFamilies - entry.id
+            expanded = entry.id !in collapsedFamilies, onExpandChange = { expanded ->
+                collapsedFamilies = if (expanded) collapsedFamilies - entry.id
+                    else collapsedFamilies + entry.id
             })
     }
     if (lookup.via.isNotEmpty()) {
@@ -168,7 +168,7 @@ private fun OwnDictionaryBlockContent(lookup: DictionaryLookup, lang: LanguageSp
                     }
                     Text(listOf(pos, gender.takeIf(String::isNotBlank)).filterNotNull().joinToString(" · "),
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    var expanded by remember(entry.id) { mutableStateOf(false) }
+                    var expanded by remember(entry.id) { mutableStateOf(true) }
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                         if (learner != null) {
                             learner.senses.forEachIndexed { index, sense ->
@@ -384,8 +384,8 @@ private fun LearnerTags(label: String, values: List<String>, onLookup: (String) 
 @Composable
 internal fun OwnDictionaryEntryCard(entry: Entry, meanings: List<SenseMeaning>, target: String,
     speak: (String) -> Unit, onLookup: (String) -> Unit) {
-    var expressionExpanded by remember(entry.id) { mutableStateOf(false) }
-    var sensesExpanded by remember(entry.id) { mutableStateOf(false) }
+    var expressionExpanded by remember(entry.id) { mutableStateOf(true) }
+    var sensesExpanded by remember(entry.id) { mutableStateOf(true) }
     var tense by remember(entry.id) { mutableStateOf("pres") }
     var tenseMenu by remember(entry.id) { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth().padding(vertical = ZabankhanDesign.spacing.xSmall), shape = MaterialTheme.shapes.large, elevation = CardDefaults.cardElevation(defaultElevation = ZabankhanDesign.elevations.card)) {

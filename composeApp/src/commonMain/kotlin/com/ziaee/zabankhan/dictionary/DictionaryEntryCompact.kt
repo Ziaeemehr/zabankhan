@@ -69,7 +69,7 @@ internal fun CompactEntryCard(
     initiallyExpanded: Boolean = true,
     wordFamily: @Composable () -> Unit,
 ) {
-    var open by rememberSaveable(entry.id) { mutableStateOf(initiallyExpanded) }
+    var open by rememberSaveable(entry.id) { mutableStateOf(true) }
     Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!initiallyExpanded) {
