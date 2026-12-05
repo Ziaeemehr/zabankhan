@@ -261,7 +261,7 @@ private fun NavHostController.navigateToTab(route: String) {
                 }
             }) { padding ->
                 NavHost(nav, "home", Modifier.padding(padding).consumeWindowInsets(padding)) {
-                    composable("home") { HomeScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("review") }, { nav.navigate("videos") }, { nav.navigate("statistics") }, { nav.navigate("discover") }, { nav.navigate("grammar") }, { nav.navigate("exams") }, { nav.navigate("settings") }, { nav.navigate("words") { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }, { nav.navigate("news") }, datasets = { nav.navigate("datasets") }, achievements = { nav.navigate("achievements") }, watchVideo = { video, path, subs -> nav.navigate(watchRoute(video, path, subs)) }, shadow = { nav.navigate("shadow") }, feedback = openFeedback, openDictionary = { nav.navigate("dictionary") }) }
+                    composable("home") { HomeScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("review") }, { nav.navigate("videos") }, { nav.navigate("statistics") }, { nav.navigate("discover") }, { nav.navigate("grammar") }, { nav.navigate("exams") }, { nav.navigate("settings") }, { nav.navigate("words") { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }, { nav.navigate("news") }, datasets = { nav.navigate("datasets") }, achievements = { nav.navigate("achievements") }, watchVideo = { video, path, subs -> nav.navigate(watchRoute(video, path, subs)) }, shadow = { nav.navigate("shadow") }, feedback = openFeedback, openDictionary = { nav.navigate("dictionary") }, releaseAnnouncements = { nav.navigate("release-announcements") }) }
                     composable("library") { LibraryScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("videos") }, { nav.navigate("discover") }, openAt = { id, query ->
                         nav.navigate(readerRoute(id, query))
                     }, openDatasets = { nav.navigate("datasets") }) }
@@ -426,8 +426,9 @@ private fun NavHostController.navigateToTab(route: String) {
                     composable("settings") {
                         SettingsScreen(vm, prefs, { nav.navigate("statistics") }, { nav.navigate("grammar") },
                             { nav.navigate("exams") }, { nav.navigate("licenses") }, feedback = openFeedback,
-                            onAppLocaleSelected = onAppLocaleSelected, onBack = { nav.popBackStack() })
+                            onAppLocaleSelected = onAppLocaleSelected, onBack = { nav.popBackStack() }, releaseAnnouncements = { nav.navigate("release-announcements") })
                     }
+                    composable("release-announcements") { com.ziaee.zabankhan.announcements.ReleaseAnnouncementsScreen(vm) { nav.popBackStack() } }
                     container.feedback?.let { client ->
                         composable("feedback") { FeedbackScreen(client) { nav.popBackStack() } }
                     }

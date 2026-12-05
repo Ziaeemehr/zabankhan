@@ -49,6 +49,7 @@ import com.ziaee.zabankhan.watch.WatchHistory
     shadow: () -> Unit = {},
     feedback: (() -> Unit)? = null,
     openDictionary: () -> Unit = {},
+    releaseAnnouncements: () -> Unit = {},
 ) {
     val motivation by vm.progress.collectAsState()
     val lang = requireNotNull(settings.learningLang)
@@ -121,6 +122,7 @@ import com.ziaee.zabankhan.watch.WatchHistory
             contentPadding = PaddingValues(horizontal = spacing.small, vertical = spacing.small),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item(key = "release-announcement") { com.ziaee.zabankhan.announcements.HomeReleaseAnnouncement(vm, releaseAnnouncements) }
             if (feedback != null) item(key = "feedback") {
                 HomeFeedbackEntry(vm.container.settings.feedbackPrompt, today, onOpen = feedback)
             }

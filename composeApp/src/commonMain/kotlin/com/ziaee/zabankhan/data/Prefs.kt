@@ -97,6 +97,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         scope?.coroutineContext?.get(Job)?.cancelAndJoin()
     }
     internal val feedbackPrompt = com.ziaee.zabankhan.feedback.FeedbackPromptPrefs(store)
+    internal val releaseAnnouncements = com.ziaee.zabankhan.announcements.ReleaseAnnouncementPrefs(store)
     private val progressPrefs = com.ziaee.zabankhan.progress.ProgressPreferences(store)
     val backupPrefs = com.ziaee.zabankhan.backup.BackupPrefs(store)
     val lessonAnswers = com.ziaee.zabankhan.learning.LessonAnswerPrefs(store)

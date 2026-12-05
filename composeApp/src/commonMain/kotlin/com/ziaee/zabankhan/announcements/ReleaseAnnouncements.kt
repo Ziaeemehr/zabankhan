@@ -1,0 +1,31 @@
+package com.ziaee.zabankhan.announcements
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.ziaee.zabankhan.resources.Res
+import com.ziaee.zabankhan.resources.release_announcement_first_body
+import com.ziaee.zabankhan.resources.release_announcement_first_title
+import org.jetbrains.compose.resources.StringResource
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+
+internal data class ReleaseAnnouncement(val id: String, val release: String, val title: StringResource, val body: StringResource)
+
+internal val releaseAnnouncements = listOf(
+    ReleaseAnnouncement("announcements-section-2026-12", "1.5.0", Res.string.release_announcement_first_title, Res.string.release_announcement_first_body),
+)
+
+internal class ReleaseAnnouncementPrefs(private val store: DataStore<Preferences>) {
+    val readIds: Flow<Set<String>> = store.data.map { it[readIdsKey].orEmpty() }.distinctUntilChanged()
+    fun unreadIds(catalogIds: List<String>, read: Set<String>): Set<String> = catalogIds.toSet() - read
+
+    suspend fun markRead(ids: Set<String>) {
+        if (ids.isEmpty()) return
+        store.edit { prefs -> prefs[readIdsKey] = prefs[readIdsKey].orEmpty() + ids }
+    }
+
+    companion object { private val readIdsKey = stringSetPreferencesKey("release_announcement_read_ids") }
+}

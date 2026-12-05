@@ -461,4 +461,9 @@
     <string name="app_language">Langue de l'interface</string>
     <string name="signing_expires_in">La signature de l’app expire dans %1$d jours et %2$d heures. Réinstallez avant.</string>
     <string name="signing_expired">La signature de l’app a expiré. Réinstallez l’app.</string>
+    <string name="release_announcements_title">Annonces des versions</string>
+    <string name="release_announcements_open">Lire les annonces</string>
+    <string name="release_announcement_dismiss">Masquer l’annonce</string>
+    <string name="release_announcement_first_title">Annonces des versions</string>
+    <string name="release_announcement_first_body">Les nouveautés et les conseils pour les utiliser seront présentés ici à chaque version. Pour les relire, ouvrez Annonces des versions dans les paramètres. Toutes les annonces sont disponibles hors ligne.</string>
 </resources>

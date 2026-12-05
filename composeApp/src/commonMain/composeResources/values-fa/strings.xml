@@ -465,4 +465,9 @@
     <string name="app_language">زبان محیط برنامه</string>
     <string name="signing_expires_in">امضای برنامه تا %1$d روز و %2$d ساعت دیگر معتبر است. قبل از آن دوباره نصب کنید.</string>
     <string name="signing_expired">امضای برنامه منقضی شده است. برنامه را دوباره نصب کنید.</string>
+    <string name="release_announcements_title">اطلاعیه‌های نسخه‌ها</string>
+    <string name="release_announcements_open">خواندن اطلاعیه‌ها</string>
+    <string name="release_announcement_dismiss">رد کردن اطلاعیه</string>
+    <string name="release_announcement_first_title">اطلاعیه‌های نسخه‌ها</string>
+    <string name="release_announcement_first_body">از این پس خبر قابلیت‌های جدید و راهنمای استفاده از آن‌ها همراه هر نسخه در این بخش قرار می‌گیرد. برای خواندن دوباره، از تنظیمات وارد «اطلاعیه‌های نسخه‌ها» شوید. همهٔ اطلاعیه‌ها بدون اینترنت هم قابل خواندن هستند.</string>
 </resources>

@@ -189,6 +189,7 @@ fun SettingsScreen(
     feedback: (() -> Unit)? = null,
     onAppLocaleSelected: (String) -> Unit = {},
     onBack: (() -> Unit)? = null,
+    releaseAnnouncements: (() -> Unit)? = null,
 ) {
     val repository = vm.container.settings
     val speechSettingsScope = rememberCoroutineScope()
@@ -214,7 +215,7 @@ fun SettingsScreen(
         Res.string.ed_settings_backup,
         Res.string.about,
         Res.string.help_guides_title,
-    ) + listOfNotNull(Res.string.feedback_title.takeIf { feedback != null })
+    ) + listOfNotNull(Res.string.feedback_title.takeIf { feedback != null }, Res.string.release_announcements_title.takeIf { releaseAnnouncements != null })
     var selectedTab by rememberSaveable { mutableIntStateOf(-1) }
     BackHandler(enabled = selectedTab >= 0 || guideScreen != null) {
         when (guideScreen) {
@@ -245,9 +246,10 @@ fun SettingsScreen(
         Column(Modifier.fillMaxWidth().padding(padding)) {
             if (selectedTab < 0) {
                 SettingsMenu(tabTitles) { index ->
-                    when (index) {
-                        7 -> guideScreen = "help"
-                        8 -> feedback?.invoke()
+                    when (tabTitles[index]) {
+                        Res.string.help_guides_title -> guideScreen = "help"
+                        Res.string.feedback_title -> feedback?.invoke()
+                        Res.string.release_announcements_title -> releaseAnnouncements?.invoke()
                         else -> selectedTab = index
                     }
                 }
@@ -499,7 +501,8 @@ private fun SettingsMenu(tabTitles: List<StringResource>, onSelect: (Int) -> Uni
                         Modifier.size(40.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(icons[index], null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Icon(if (title == Res.string.release_announcements_title) Icons.Default.Campaign else icons[index],
+                            null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
                     }
                     Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(18.dp),

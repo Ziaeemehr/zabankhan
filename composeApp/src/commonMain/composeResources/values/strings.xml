@@ -465,4 +465,9 @@
     <string name="app_language">App language</string>
     <string name="signing_expires_in">App signature expires in %1$d days %2$d hours. Reinstall before then.</string>
     <string name="signing_expired">App signature expired. Reinstall the app.</string>
+    <string name="release_announcements_title">Release announcements</string>
+    <string name="release_announcements_open">Read announcements</string>
+    <string name="release_announcement_dismiss">Dismiss announcement</string>
+    <string name="release_announcement_first_title">Release announcements</string>
+    <string name="release_announcement_first_body">New features and tips for using them will be shared here with each release. To read them again, open Release announcements in Settings. All announcements are available offline.</string>
 </resources>
