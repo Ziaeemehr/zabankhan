@@ -1,9 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="settings_section_tts_cache">Cache audio</string>
+    <string name="tts_cache_description">Conserve les fichiers audio générés pour les réutiliser.</string>
     <string name="tts_cache_current_size">Taille actuelle du cache : %1$s Mo</string>
     <string name="tts_cache_max_size">Taille maximale du cache (Mo)</string>
-    <string name="tts_cache_max_age">Conservation des fichiers (jours)</string>
+    <string name="tts_cache_max_age">Durée de conservation du cache (jours)</string>
     <string name="tts_cache_clear">Vider le cache audio</string>
     <string name="tts_cache_clear_confirm_title">Vider le cache audio ?</string>
     <string name="tts_cache_clear_confirm_message">Les fichiers audio non épinglés seront supprimés.</string>
@@ -21,9 +22,10 @@
     <string name="shadowing_model_downloading">Téléchargement du modèle vocal… %1$d%</string>
     <string name="shadowing_model_failed">Échec du téléchargement. Vérifiez votre connexion.</string>
     <string name="shadowing_engine_title">Reconnaissance vocale</string>
+    <string name="speech_recognition_description">Choisissez le mode de reconnaissance vocale utilisé pendant les exercices de prononciation.</string>
     <string name="shadowing_engine_vosk">Hors ligne (Vosk)</string>
     <string name="shadowing_engine_android">Android</string>
-    <string name="shadowing_model_title">Modèle vocal %1$s</string>
+    <string name="shadowing_model_title">Modèle de reconnaissance hors ligne</string>
     <string name="shadowing_model_installed">Installé · %1$d Mo</string>
     <string name="shadowing_model_delete">Supprimer</string>
     <string name="shadowing_mic_denied">La répétition orale nécessite le microphone pour vous entendre répéter chaque phrase.</string>

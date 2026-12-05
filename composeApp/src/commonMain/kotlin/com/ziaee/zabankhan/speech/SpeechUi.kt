@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -35,6 +36,60 @@ internal fun voiceEngineOptions(): List<Pair<String, String>> = buildList {
     if (SpeechEngine.offlineFrenchAvailable) add("offline" to stringResource(Res.string.offline_french_engine))
     add("device" to stringResource(Res.string.edge_device))
     if (localTtsSupported) add("local" to stringResource(Res.string.local_tts_engine))
+}
+
+@Composable
+internal fun VoiceSettingsRow(
+    language: LanguageSpec,
+    showLanguage: Boolean,
+    voices: List<TtsVoice>,
+    selectedId: String?,
+    useSystemDefault: Boolean,
+    onSelect: (String?) -> Unit,
+    onPreview: () -> Unit,
+) {
+    val languageLabel = languageName(language)
+    val label = when {
+        voices.isEmpty() -> languageLabel
+        showLanguage -> stringResource(Res.string.speech_voice_for_language, languageLabel)
+        else -> stringResource(Res.string.speech_voice)
+    }
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(label, Modifier.weight(1f), style = contentStyle(label).merge(MaterialTheme.typography.bodyMedium))
+        if (voices.isNotEmpty()) {
+            var expanded by remember { mutableStateOf(false) }
+            val default = stringResource(if (useSystemDefault) Res.string.speech_default else Res.string.speech_voice_default)
+            val value = voices.firstOrNull { it.id == selectedId }?.name ?: default
+            Box(Modifier.weight(2f)) {
+                OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        value,
+                        Modifier.weight(1f),
+                        style = contentStyle(value),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                }
+                DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
+                    DropdownMenuItem(text = { Text(default) }, onClick = { expanded = false; onSelect(null) })
+                    voices.forEach { voice ->
+                        DropdownMenuItem(
+                            text = { Text(voice.name, style = contentStyle(voice.name)) },
+                            onClick = { expanded = false; onSelect(voice.id) },
+                        )
+                    }
+                }
+            }
+        }
+        IconButton(onClick = onPreview) {
+            Icon(Icons.Default.PlayArrow, stringResource(Res.string.speech_preview_language, languageLabel))
+        }
+    }
 }
 
 @Composable

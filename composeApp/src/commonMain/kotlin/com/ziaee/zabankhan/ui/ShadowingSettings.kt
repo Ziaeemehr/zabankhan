@@ -4,6 +4,7 @@ package com.ziaee.zabankhan.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.AppContainer
@@ -39,6 +40,11 @@ internal fun ShadowingSettings(container: AppContainer, settings: AppSettings, l
         if ((support.downloadableModels && language.offlineSpeechModel != null) || (!support.downloadableModels && support.onDeviceAvailable)) add("offline")
         if (androidAvailable) add("system")
     }
+    Text(
+        stringResource(Res.string.speech_recognition_description),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
     CompactChoiceRow(
         engines,
         engine,
@@ -57,37 +63,45 @@ internal fun ShadowingSettings(container: AppContainer, settings: AppSettings, l
 
     if (!support.downloadableModels) {
         Text(stringResource(if (support.onDeviceAvailable) Res.string.g_on_device_available else Res.string.g_on_device_unavailable),
-            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 8.dp))
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
     if (language.offlineSpeechModel == null) return
     HorizontalDivider()
-    Text(stringResource(Res.string.shadowing_model_title, languageName(language)), style = MaterialTheme.typography.bodyMedium)
+    Text(stringResource(Res.string.shadowing_model_title), style = MaterialTheme.typography.titleSmall)
     val p = progress
     when {
         p != null -> {
             Text(
                 stringResource(Res.string.shadowing_model_downloading, (p * 100).toInt()),
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
         }
         installed -> {
-            Text(
-                stringResource(Res.string.shadowing_model_installed, manager.sizeBytes() / (1024 * 1024)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = {
-                scope.launch {
-                    manager.deleteAndUnload()
-                    installed = false
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    stringResource(Res.string.shadowing_model_installed, manager.sizeBytes() / (1024 * 1024)),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(onClick = {
+                    scope.launch {
+                        manager.deleteAndUnload()
+                        installed = false
+                    }
+                }) {
+                    Text(stringResource(Res.string.shadowing_model_delete))
                 }
-            }) {
-                Text(stringResource(Res.string.shadowing_model_delete))
             }
         }
-        else -> OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = {
+        else -> OutlinedButton(onClick = {
             progress = 0f
             scope.launch {
                 val ok = try {
@@ -106,7 +120,7 @@ internal fun ShadowingSettings(container: AppContainer, settings: AppSettings, l
             Text(stringResource(Res.string.shadowing_model_download))
         }
     }
-    if (progress == null) OutlinedButton(onClick = picker, modifier = Modifier.fillMaxWidth()) {
+    if (progress == null) TextButton(onClick = picker) {
         Text(stringResource(Res.string.g_model_install_zip))
     }
 }
@@ -119,7 +133,7 @@ internal fun TtsCacheSettings(
     snackbarHostState: SnackbarHostState
 ) {
     val repository = container.ttsCache
-    var cacheSizeBytes by remember { mutableLongStateOf(0L) }
+    var cacheSizeBytes by remember(repository) { mutableStateOf<Long?>(null) }
     val maxSizeMb = settings.ttsCacheMaxSizeMb
     val maxAgeDays = settings.ttsCacheMaxAgeDays
     var showClearConfirm by remember { mutableStateOf(false) }
@@ -129,9 +143,13 @@ internal fun TtsCacheSettings(
     }
 
     Text(
-        stringResource(Res.string.tts_cache_current_size, cacheMegabytes(cacheSizeBytes)),
-        style = MaterialTheme.typography.bodyMedium,
+        stringResource(Res.string.tts_cache_description),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    cacheSizeBytes?.let { size ->
+        Text(stringResource(Res.string.tts_cache_current_size, cacheMegabytes(size)), style = MaterialTheme.typography.bodyMedium)
+    }
     StepperSetting(stringResource(Res.string.tts_cache_max_size), maxSizeMb, 50, 5000) {
         scope.launch { container.settings.setTtsCacheMaxSizeMb(it) }
     }
@@ -143,7 +161,7 @@ internal fun TtsCacheSettings(
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    OutlinedButton(onClick = { showClearConfirm = true }, modifier = Modifier.fillMaxWidth()) {
+    OutlinedButton(onClick = { showClearConfirm = true }) {
         Text(stringResource(Res.string.tts_cache_clear))
     }
 
@@ -165,8 +183,8 @@ internal fun TtsCacheSettings(
                 }) { Text(stringResource(Res.string.tts_cache_clear)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { showClearConfirm = false }) {
-                    Text(stringResource(Res.string.accessibility_back))
+                TextButton(onClick = { showClearConfirm = false }) {
+                    Text(stringResource(Res.string.cancel))
                 }
             }
         )

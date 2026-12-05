@@ -6,14 +6,15 @@
     <string name="edge_device_description">موتور گفتار داخلی خود گوشی. همیشه در دسترس است ولی صدایش رباتی است.</string>
     <string name="local_tts_engine">صدای رایانهٔ محلی (وای‌فای)</string>
     <string name="local_tts_engine_description">سرور صدا روی رایانه‌ای در همان وای‌فای. اگر در دسترس نباشد، برنامه خودکار به صدای دیگری می‌رود.</string>
-    <string name="edge_preview">پیش‌شنوی</string>
+    <string name="local_tts_title">رایانهٔ محلی</string>
+    <string name="local_tts_manual_setup">تنظیم دستی</string>
     <string name="edge_fallback">صدای آنلاین در دسترس نیست؛ از صدای دستگاه استفاده می‌شود</string>
     <string name="edge_privacy">برای صدای آنلاین، متن به مایکروسافت فرستاده می‌شود.</string>
 
     <string name="local_tts_find">پیدا کردن رایانه‌ها در وای‌فای</string>
     <string name="local_tts_searching">در حال جست‌وجو در شبکهٔ محلی…</string>
     <string name="local_tts_not_found">رایانهٔ سازگاری پیدا نشد</string>
-    <string name="local_tts_pair">جفت‌سازی</string>
+    <string name="local_tts_pair_computer">جفت کردن با %1$s</string>
     <string name="local_tts_forget">فراموش کردن</string>
     <string name="local_tts_paired">جفت‌شده: %1$s</string>
     <string name="local_tts_use_paired">استفاده از رایانهٔ جفت‌شده</string>
@@ -22,6 +23,7 @@
     <string name="local_tts_speaker">گوینده</string>
     <string name="local_tts_choose_speaker">انتخاب گوینده</string>
     <string name="local_tts_refresh_speakers">به‌روزرسانی گویندگان</string>
+    <string name="local_tts_speakers_count">گوینده‌های در دسترس: %1$d</string>
     <string name="local_tts_failed">اتصال به سرور XTTS محلی ممکن نشد</string>
     <string name="local_tts_preview_play">شنیدن نمونهٔ %1$s</string>
     <string name="local_tts_preview_stop">توقف نمونهٔ %1$s</string>

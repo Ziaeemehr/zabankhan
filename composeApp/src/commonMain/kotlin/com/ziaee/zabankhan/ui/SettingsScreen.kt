@@ -41,6 +41,7 @@ import com.ziaee.zabankhan.data.appLanguages
 import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.speech.*
 import com.ziaee.zabankhan.speech.offline.OfflineFrenchSettings
+import com.ziaee.zabankhan.speech.offline.OfflineVoicePolicy
 import com.ziaee.zabankhan.resources.*
 import org.jetbrains.compose.resources.stringResource
 import com.ziaee.zabankhan.backup.rememberDriveAuth
@@ -193,7 +194,7 @@ fun SettingsScreen(
     val speechSettingsSnackbar = remember { SnackbarHostState() }
     val tts = remember { createTts() }
     val speaking by tts.isSpeaking.collectAsState()
-    var voices by remember { mutableStateOf(emptyMap<String, List<TtsVoice>>()) }
+    var voices by remember(settings.voiceEngine) { mutableStateOf(emptyMap<String, List<TtsVoice>>()) }
     LaunchedEffect(tts, speaking, settings.voiceEngine) {
         repeat(10) {
             voices = Languages.learnable.associate { it.code to tts.voices(it.code) }
@@ -366,30 +367,38 @@ fun SettingsScreen(
                                     if (engine == "local") LocalTtsSettings(learningLanguage)
                                     activeLanguages.forEach { lang ->
                                         key(lang.code) {
-                                            HorizontalDivider()
-                                            Choice(
-                                                languageName(lang),
-                                                settings.ttsVoices[lang.code].orEmpty(),
-                                                listOf("" to stringResource(Res.string.speech_default)) +
-                                                    voices[lang.code].orEmpty().map { it.id to it.name },
-                                                modifier = Modifier.fillMaxWidth(),
-                                            ) { id -> vm.action { repository.setTtsVoice(lang.code, id.ifBlank { null }) } }
-                                            OutlinedButton(
-                                                onClick = {
+                                            val canSelectVoice = engine != "offline" || !OfflineVoicePolicy.supportsLanguage(lang.code)
+                                            VoiceSettingsRow(
+                                                language = lang,
+                                                showLanguage = activeLanguages.size > 1,
+                                                voices = if (canSelectVoice) voices[lang.code].orEmpty() else emptyList(),
+                                                selectedId = settings.ttsVoices[lang.code],
+                                                useSystemDefault = engine == "device",
+                                                onSelect = { id -> vm.action { repository.setTtsVoice(lang.code, id) } },
+                                                onPreview = {
                                                     if (tts is SelectedTts) {
                                                         tts.preview(lang.voicePreview, lang.code, settings.speechRate, engine, settings.ttsVoices[lang.code])
                                                     } else {
                                                         tts.pronounce(lang.voicePreview, lang.code, settings)
                                                     }
                                                 },
-                                                modifier = Modifier.fillMaxWidth(),
-                                            ) { Text(stringResource(Res.string.edge_preview)) }
+                                            )
                                         }
                                     }
                                 }
                                 SettingsGroup(title = stringResource(Res.string.speech_section_playback)) {
-                                    SettingsChoice(stringResource(Res.string.speech_rate), settings.speechRate, listOf(.75f, 1f, 1.25f).map { it to "${it}×" }) { vm.action { repository.setSpeechRate(it) } }
-                                    SettingsChoice(stringResource(Res.string.speech_repeat), settings.speechRepeat, (1..3).map { it to "${it}×" }) { vm.action { repository.setSpeechRepeat(it) } }
+                                    Text(
+                                        stringResource(Res.string.speech_playback_description),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    SettingsChoice(stringResource(Res.string.speech_rate), settings.speechRate,
+                                        listOf(.75f to "0.75×", 1f to "1×", 1.25f to "1.25×")) {
+                                        vm.action { repository.setSpeechRate(it) }
+                                    }
+                                    SettingsChoice(stringResource(Res.string.speech_repeat), settings.speechRepeat, (1..3).map { it to it.toString() }) {
+                                        vm.action { repository.setSpeechRepeat(it) }
+                                    }
                                 }
                                 activeLanguages.forEach { lang ->
                                     key(lang.code) {
