@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.ui
 
+import kotlinx.coroutines.flow.map
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -28,7 +29,8 @@ fun LibraryScreen(vm: AppViewModel, settings: AppSettings, open: (Long) -> Unit,
     val spec = requireNotNull(Languages.byCode(lang))
     val dao = vm.container.texts
     val organizer = vm.container.database.libraryOrganizer()
-    val texts by remember(lang) { dao.observeAll(lang) }.collectAsState(emptyList())
+    // Lesson documents exist only so the reader can open them; they belong to the Learn tab, not the library.
+    val texts by remember(lang) { dao.observeAll(lang).map { all -> all.filterNot { it.externalKey?.startsWith("learning:") == true } } }.collectAsState(emptyList())
     val folders by remember(lang) { organizer.observeFolders(lang) }.collectAsState(emptyList())
     val tags by remember(lang) { organizer.observeTags(lang) }.collectAsState(emptyList())
     val refs by remember(lang) { organizer.observeAllTagRefs(lang) }.collectAsState(emptyList())

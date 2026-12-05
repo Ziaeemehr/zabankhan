@@ -146,7 +146,7 @@ fun LibraryContent(
     val selectedFolderId = (state.folderFilter as? FolderFilter.Folder)?.id
     val breadcrumb = selectedFolderId?.let { pathTo(state.folders, it) }.orEmpty()
     val folderRows = visibleFolderTree(state.folders, expandedFolderIds.toSet())
-    var unfiledExpanded by rememberSaveable { mutableStateOf(true) }
+    var unfiledExpanded by rememberSaveable { mutableStateOf(false) }
     val treeFolders = remember(state.folders, state.folderFilter) {
         when (val filter = state.folderFilter) {
             FolderFilter.All -> state.folders
