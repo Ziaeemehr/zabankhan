@@ -459,4 +459,6 @@
     <string name="deck_unarchive">Désarchiver</string>
     <string name="deck_archived_section">Archivés (%1$d)</string>
     <string name="app_language">Langue de l'interface</string>
+    <string name="signing_expires_in">La signature de l’app expire dans %1$d jours et %2$d heures. Réinstallez avant.</string>
+    <string name="signing_expired">La signature de l’app a expiré. Réinstallez l’app.</string>
 </resources>

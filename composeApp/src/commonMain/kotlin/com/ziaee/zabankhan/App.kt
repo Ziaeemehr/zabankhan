@@ -426,7 +426,7 @@ private fun NavHostController.navigateToTab(route: String) {
                     composable("settings") {
                         SettingsScreen(vm, prefs, { nav.navigate("statistics") }, { nav.navigate("grammar") },
                             { nav.navigate("exams") }, { nav.navigate("licenses") }, feedback = openFeedback,
-                            onAppLocaleSelected = onAppLocaleSelected)
+                            onAppLocaleSelected = onAppLocaleSelected, onBack = { nav.popBackStack() })
                     }
                     container.feedback?.let { client ->
                         composable("feedback") { FeedbackScreen(client) { nav.popBackStack() } }

@@ -463,4 +463,6 @@
     <string name="deck_unarchive">Unarchive</string>
     <string name="deck_archived_section">Archived (%1$d)</string>
     <string name="app_language">App language</string>
+    <string name="signing_expires_in">App signature expires in %1$d days %2$d hours. Reinstall before then.</string>
+    <string name="signing_expired">App signature expired. Reinstall the app.</string>
 </resources>

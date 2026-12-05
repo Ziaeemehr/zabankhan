@@ -188,6 +188,7 @@ fun SettingsScreen(
     licenses: () -> Unit = {},
     feedback: (() -> Unit)? = null,
     onAppLocaleSelected: (String) -> Unit = {},
+    onBack: (() -> Unit)? = null,
 ) {
     val repository = vm.container.settings
     val speechSettingsScope = rememberCoroutineScope()
@@ -235,7 +236,7 @@ fun SettingsScreen(
         topBar = {
             EditorialTopAppBar(
                 title = stringResource(if (selectedTab < 0) Res.string.nav_settings else tabTitles[selectedTab]),
-                back = if (selectedTab >= 0) ({ selectedTab = -1 }) else null,
+                back = if (selectedTab >= 0) ({ selectedTab = -1 }) else onBack,
                 backLabel = stringResource(Res.string.accessibility_back),
                 windowInsets = TopAppBarDefaults.windowInsets,
             )
@@ -249,6 +250,14 @@ fun SettingsScreen(
                         8 -> feedback?.invoke()
                         else -> selectedTab = index
                     }
+                }
+                com.ziaee.zabankhan.update.signingExpiry()?.let { expiry ->
+                    val left = expiry - kotlin.time.Clock.System.now()
+                    val text = if (left.isNegative()) stringResource(Res.string.signing_expired)
+                        else stringResource(Res.string.signing_expires_in, left.inWholeDays.toInt(), (left.inWholeHours % 24).toInt())
+                    Text(text, Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 8.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (left.inWholeDays < 1) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = licenses).padding(horizontal = 32.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Gavel, null, Modifier.padding(end = 14.dp)); Text(stringResource(Res.string.open_source_licenses), style = MaterialTheme.typography.titleSmall)

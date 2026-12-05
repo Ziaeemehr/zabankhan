@@ -463,4 +463,6 @@
     <string name="deck_unarchive">خروج از آرشیو</string>
     <string name="deck_archived_section">آرشیوشده (%1$d)</string>
     <string name="app_language">زبان محیط برنامه</string>
+    <string name="signing_expires_in">امضای برنامه تا %1$d روز و %2$d ساعت دیگر معتبر است. قبل از آن دوباره نصب کنید.</string>
+    <string name="signing_expired">امضای برنامه منقضی شده است. برنامه را دوباره نصب کنید.</string>
 </resources>
