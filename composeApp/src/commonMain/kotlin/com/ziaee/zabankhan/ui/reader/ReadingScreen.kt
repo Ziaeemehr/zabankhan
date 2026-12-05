@@ -107,6 +107,10 @@ import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.srs.*
 import com.ziaee.zabankhan.data.*
 import com.ziaee.zabankhan.speech.*
+import com.ziaee.zabankhan.speech.offline.OfflineVoicePolicy
+import com.ziaee.zabankhan.speech.offline.offlineFrenchInternetAvailable
+import com.ziaee.zabankhan.speech.offline.offlineFrenchModelPresent
+import com.ziaee.zabankhan.speech.offline.shouldOfferOfflineDownload
 import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.ui.contentStyle
 import kotlinx.coroutines.delay
@@ -192,13 +196,13 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     LaunchedEffect(speechRouter) { speechRouter?.offlineSwitchedNotice?.collect { offlineNotice = true; delay(2200); offlineNotice = false } }
     val showOfflinePrompt = remember { mutableStateOf(false) }
     val startOfflineDownload = remember { mutableStateOf(false) }
-    val offlineModelPresent = com.ziaee.zabankhan.speech.offline.offlineFrenchModelPresent()
-    val offlineInternet = com.ziaee.zabankhan.speech.offline.offlineFrenchInternetAvailable()
     val shouldPromptOffline = settings.voiceEngine == "online" &&
-        com.ziaee.zabankhan.speech.offline.OfflineVoicePolicy.supportsLanguage(lang.code) &&
-        com.ziaee.zabankhan.speech.offline.shouldOfferOfflineDownload(
-            settings.offlineFrenchExperimental, !offlineInternet, offlineModelPresent,
-            settings.offlineFrenchPromptLaterCount, com.ziaee.zabankhan.speech.offline.isDebugBuild)
+        OfflineVoicePolicy.supportsLanguage(lang.code) &&
+        shouldOfferOfflineDownload(
+            SpeechEngine.offlineFrenchAvailable,
+            !offlineFrenchInternetAvailable(),
+            offlineFrenchModelPresent(),
+            settings.offlineFrenchPromptLaterCount)
     fun startReaderPlayback(start: () -> Unit) { if (shouldPromptOffline) showOfflinePrompt.value = true else start() }
     val playback = remember(textId, speechParts, lang, settings.voiceEngine) {
         ReaderPlayback(tts, speechParts, lang, textId, skipFailedItems = isDialogue)
@@ -675,7 +679,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                                 onClick = { moreMenuExpanded = false; showSourceInfoSheet = true })
                         }
                         EditorialActionMenu(voiceEngineMenuExpanded, onDismissRequest = { voiceEngineMenuExpanded = false }) {
-                            voiceEngineOptions(settings).forEach { (engine, label) ->
+                            voiceEngineOptions().forEach { (engine, label) ->
                                 DropdownMenuItem(
                                     text = { Text(label) },
                                     leadingIcon = { if (settings.voiceEngine == engine) Icon(Icons.Default.Check, null) },

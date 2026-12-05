@@ -66,16 +66,18 @@ object OfflineVoicePolicy {
     fun supportsLanguage(langCode: String): Boolean =
         langCode.substringBefore('-').substringBefore('_').equals(Languages.FRENCH.code, ignoreCase = true)
 
-    fun chooseDecision(userEngine: String, internetAvailable: Boolean, flagOn: Boolean, modelPresent: Boolean, langCode: String): VoiceChoice {
-        val eligible = flagOn && modelPresent && supportsLanguage(langCode)
+    fun chooseDecision(userEngine: String, internetAvailable: Boolean, platformSupported: Boolean, modelPresent: Boolean, langCode: String): VoiceChoice {
+        val eligible = platformSupported && modelPresent && supportsLanguage(langCode)
         return when (userEngine.lowercase()) {
             "online" -> if (internetAvailable) VoiceChoice(VoiceEngine.ONLINE, false)
                 else if (eligible) VoiceChoice(VoiceEngine.OFFLINE_FRENCH, true) else VoiceChoice(VoiceEngine.DEVICE, true)
-            "offline" -> VoiceChoice(if (eligible) VoiceEngine.OFFLINE_FRENCH else VoiceEngine.DEVICE, false)
+            "offline" -> VoiceChoice(when {
+                eligible -> VoiceEngine.OFFLINE_FRENCH
+                internetAvailable -> VoiceEngine.ONLINE
+                else -> VoiceEngine.DEVICE
+            }, false)
             "local" -> VoiceChoice(VoiceEngine.LOCAL, false)
             else -> VoiceChoice(VoiceEngine.DEVICE, false)
         }
     }
 }
-
-expect val isDebugBuild: Boolean

@@ -29,7 +29,6 @@ class OfflineModelStore private constructor(private val context: Context) {
         @Volatile private var instance: OfflineModelStore? = null
         fun get(context: Context): OfflineModelStore = instance ?: synchronized(this) { instance ?: OfflineModelStore(context.applicationContext).also { instance = it } }
     }
-    init { OfflineDebugHolder.context = context.applicationContext }
     val modelDir = File(context.filesDir, "offline_tts")
     private val statusFlow = MutableStateFlow<OfflineModelStatus>(if (OfflineVoiceModel.isComplete(modelDir.absolutePath.toPath())) OfflineModelStatus.READY else OfflineModelStatus.MISSING)
     val status = statusFlow.asStateFlow()

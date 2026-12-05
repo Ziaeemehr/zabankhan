@@ -185,6 +185,8 @@ private fun NavHostController.navigateToTab(route: String) {
             val unavailable by com.ziaee.zabankhan.speech.SpeechEngine.onlineUnavailable.collectAsState()
             val fallbackMessage = stringResource(Res.string.edge_fallback)
             LaunchedEffect(unavailable) { if (unavailable) snackbar.showSnackbar(fallbackMessage) }
+            val localFallbackMessage = stringResource(Res.string.local_tts_fallback)
+            LaunchedEffect(Unit) { com.ziaee.zabankhan.speech.SpeechEngine.localUnavailableNotice.collect { snackbar.showSnackbar(localFallbackMessage) } }
             val celebrationTemplate = stringResource(Res.string.progress_celebration)
             LaunchedEffect(vm, celebrationTemplate) {
                 vm.progress.collect { summary ->

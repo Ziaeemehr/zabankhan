@@ -86,6 +86,28 @@ class EdgePlaybackTest {
             assertEquals(1, requests)
         } finally { http.close(); FileSystem.SYSTEM.deleteRecursively(dir, mustExist = false) }
     }
+    @Test fun failedOnlinePlaybackUsesDownloadedFrenchVoiceBeforeDevice() = runTest {
+        val dir = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "edge-piper-${Random.nextLong()}"
+        val http = HttpClient(MockEngine { error("Not used") })
+        try {
+            val client = object : EdgeTtsClient(http) {
+                override suspend fun synthesize(text: String, voice: String, locale: String, ratePercent: Int): EdgeSpeech =
+                    error("Network failed after the connectivity check")
+            }
+            val device = Device()
+            val piper = Device()
+            val selected = SelectedTts(
+                EdgeTts(client, TtsCache(dir.toString()), Player(), this), device, this,
+                offline = piper, modelPresent = { true },
+            )
+            val done = CompletableDeferred<Boolean>()
+            selected.speak("Bonjour.", Languages.FRENCH.code, 1f,
+                onError = { done.complete(false) }, onDone = { done.complete(true) })
+            assertTrue(done.await())
+            assertEquals("Bonjour.", piper.spoken)
+            assertNull(device.spoken)
+        } finally { http.close(); FileSystem.SYSTEM.deleteRecursively(dir, mustExist = false) }
+    }
     @Test fun previewUsesRequestedEngineAndVoiceEvenIfNetworkIsReportedOffline() = runTest {
         val dir = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "edge-preview-${Random.nextLong()}"
         val http = HttpClient(MockEngine { error("Not used") })
@@ -104,7 +126,7 @@ class EdgePlaybackTest {
                 EdgeTts(client, TtsCache(dir.toString()), player, this), device, this,
                 offline = piper, internetAvailable = { false }, modelPresent = { true },
             )
-            selected.configure(AppSettings(voiceEngine = "offline", offlineFrenchExperimental = true))
+            selected.configure(AppSettings(voiceEngine = "offline"))
             val lang = Languages.FRENCH
             val voice = lang.onlineVoices.last()
             selected.preview("Bonjour.", lang.code, 1f, "online", voice)

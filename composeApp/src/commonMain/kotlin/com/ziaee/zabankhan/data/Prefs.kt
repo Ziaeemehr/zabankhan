@@ -62,7 +62,6 @@ data class AppSettings(
     // How many times reader playback speaks each sentence before moving on.
     val speechRepeat: Int = 1,
     val voiceEngine: String = "online",
-    val offlineFrenchExperimental: Boolean = false,
     val offlineFrenchPromptLaterCount: Int = 0,
     val reviewAudioAutoplay: AudioAutoplay = AudioAutoplay.OFF,
     val speechRecognitionEngine: String = "offline",
@@ -154,6 +153,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val cacheSize = intPreferencesKey("tts_cache_max_size_mb")
         val cacheAge = intPreferencesKey("tts_cache_max_age_days")
         val engine = stringPreferencesKey("voice_engine")
+        // Legacy key retained for storage compatibility.
         val offlineFrenchExperimental = androidx.datastore.preferences.core.booleanPreferencesKey("offline_french_experimental")
         val legacyOfflineFrenchAlwaysUse = androidx.datastore.preferences.core.booleanPreferencesKey("offline_french_always_use")
         val offlineFrenchPromptLaterCount = intPreferencesKey("offline_french_prompt_later_count")
@@ -218,7 +218,6 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             speechRate = p[K.speechRate] ?: 1f,
             speechRepeat = (p[K.speechRepeat] ?: 1).coerceIn(1, 3),
             voiceEngine = p[K.engine]?.takeIf { it in voiceEngines } ?: "online",
-            offlineFrenchExperimental = p[K.offlineFrenchExperimental] ?: false,
             offlineFrenchPromptLaterCount = (p[K.offlineFrenchPromptLaterCount] ?: 0).coerceAtLeast(0),
             reviewAudioAutoplay = AudioAutoplay.restored(p[K.autoplay], p[K.autoCards] ?: false),
             speechRecognitionEngine = p[K.recognitionEngine]?.takeIf { it in listOf("offline", "system") } ?: "offline",
@@ -387,7 +386,6 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         it[K.engine] = engine
         it.remove(K.legacyOfflineFrenchAlwaysUse)
     }
-    suspend fun setOfflineFrenchExperimental(enabled: Boolean) = store.edit { it[K.offlineFrenchExperimental] = enabled }
     suspend fun incrementOfflineFrenchPromptLaterCount() = store.edit { it[K.offlineFrenchPromptLaterCount] = ((it[K.offlineFrenchPromptLaterCount] ?: 0) + 1).coerceAtMost(2) }
     suspend fun setOfflineFrenchPromptLaterCount(count: Int) = store.edit { it[K.offlineFrenchPromptLaterCount] = count.coerceIn(0, 2) }
     suspend fun setTtsVoice(lang: String, id: String?) = store.edit {

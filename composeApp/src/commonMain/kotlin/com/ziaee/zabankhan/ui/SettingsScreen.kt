@@ -41,8 +41,6 @@ import com.ziaee.zabankhan.data.appLanguages
 import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.speech.*
 import com.ziaee.zabankhan.speech.offline.OfflineFrenchSettings
-import com.ziaee.zabankhan.speech.offline.isDebugBuild
-import com.ziaee.zabankhan.speech.offline.offlineFrenchAvailable
 import com.ziaee.zabankhan.resources.*
 import org.jetbrains.compose.resources.stringResource
 import com.ziaee.zabankhan.backup.rememberDriveAuth
@@ -196,7 +194,7 @@ fun SettingsScreen(
     val tts = remember { createTts() }
     val speaking by tts.isSpeaking.collectAsState()
     var voices by remember { mutableStateOf(emptyMap<String, List<TtsVoice>>()) }
-    LaunchedEffect(tts, speaking, settings.voiceEngine, settings.offlineFrenchAvailable) {
+    LaunchedEffect(tts, speaking, settings.voiceEngine) {
         repeat(10) {
             voices = Languages.learnable.associate { it.code to tts.voices(it.code) }
             if (voices.values.any { it.isNotEmpty() }) return@LaunchedEffect
@@ -344,21 +342,27 @@ fun SettingsScreen(
                             }
                             2 -> {
                                 val activeLanguages = Languages.learnable.filter { it.code in settings.learningLangs }
-                                val offlineSelected = settings.voiceEngine == "offline" && settings.offlineFrenchAvailable
-                                val engine = if (settings.voiceEngine == "offline" && !offlineSelected) "device" else settings.voiceEngine
+                                val offlineAvailable = SpeechEngine.offlineFrenchAvailable
+                                val engine = when {
+                                    settings.voiceEngine == "offline" && !offlineAvailable -> "online"
+                                    settings.voiceEngine == "local" && !localTtsSupported -> "device"
+                                    else -> settings.voiceEngine
+                                }
                                 SettingsGroup(title = stringResource(Res.string.speech_section_voice)) {
-                                    if (isDebugBuild && Languages.FRENCH in Languages.learnable) {
-                                        SettingsSwitchRow(
-                                            stringResource(Res.string.offline_french_experimental),
-                                            stringResource(Res.string.offline_french_experimental_description),
-                                            settings.offlineFrenchExperimental,
-                                            onCheckedChange = { vm.action { repository.setOfflineFrenchExperimental(it) } },
-                                        )
-                                    }
-                                    SettingsChoice(stringResource(Res.string.edge_engine), engine, voiceEngineOptions(settings)) {
+                                    SettingsChoice(stringResource(Res.string.edge_engine), engine, voiceEngineOptions()) {
                                         vm.action { repository.setVoiceEngine(it) }
                                     }
-                                    if (offlineSelected) OfflineFrenchSettings(speechSettingsScope)
+                                    Text(
+                                        stringResource(when (engine) {
+                                            "online" -> Res.string.edge_online_description
+                                            "offline" -> Res.string.offline_french_engine_description
+                                            "local" -> Res.string.local_tts_engine_description
+                                            else -> Res.string.edge_device_description
+                                        }),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    if (offlineAvailable) OfflineFrenchSettings(speechSettingsScope)
                                     if (engine == "local") LocalTtsSettings(learningLanguage)
                                     activeLanguages.forEach { lang ->
                                         key(lang.code) {

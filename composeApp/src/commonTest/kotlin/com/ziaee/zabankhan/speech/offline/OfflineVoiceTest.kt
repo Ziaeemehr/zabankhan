@@ -1,11 +1,11 @@
 package com.ziaee.zabankhan.speech.offline
 
+import com.ziaee.zabankhan.lang.Languages
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import okio.FileSystem
-import okio.Path.Companion.toPath
 
 class OfflineVoiceTest {
     @Test fun modelPathsAndCompleteness() {
@@ -37,17 +37,23 @@ class OfflineVoiceTest {
     }
 
     @Test fun onlineFallsBackToPiperOnlyWhenDisconnectedAndEligible() {
-        assertEquals(VoiceChoice(VoiceEngine.OFFLINE_FRENCH, true), OfflineVoicePolicy.chooseDecision("online", false, true, true, "fr-FR"))
-        assertEquals(VoiceChoice(VoiceEngine.DEVICE, true), OfflineVoicePolicy.chooseDecision("online", false, true, false, "fr"))
-        assertEquals(VoiceChoice(VoiceEngine.ONLINE, false), OfflineVoicePolicy.chooseDecision("online", true, true, true, "fr"))
-        assertEquals(VoiceChoice(VoiceEngine.LOCAL, false), OfflineVoicePolicy.chooseDecision("local", false, true, true, "fr"))
-        assertEquals(VoiceChoice(VoiceEngine.DEVICE, false), OfflineVoicePolicy.chooseDecision("device", false, true, true, "fr"))
+        val french = Languages.FRENCH.code
+        assertEquals(VoiceChoice(VoiceEngine.OFFLINE_FRENCH, true), OfflineVoicePolicy.chooseDecision("online", false, true, true, Languages.FRENCH.ttsLocale))
+        assertEquals(VoiceChoice(VoiceEngine.DEVICE, true), OfflineVoicePolicy.chooseDecision("online", false, true, false, french))
+        assertEquals(VoiceChoice(VoiceEngine.DEVICE, true), OfflineVoicePolicy.chooseDecision("online", false, false, true, french))
+        assertEquals(VoiceChoice(VoiceEngine.DEVICE, true), OfflineVoicePolicy.chooseDecision("online", false, true, true, Languages.ENGLISH.code))
+        assertEquals(VoiceChoice(VoiceEngine.ONLINE, false), OfflineVoicePolicy.chooseDecision("online", true, true, true, french))
+        assertEquals(VoiceChoice(VoiceEngine.LOCAL, false), OfflineVoicePolicy.chooseDecision("local", false, true, true, french))
+        assertEquals(VoiceChoice(VoiceEngine.DEVICE, false), OfflineVoicePolicy.chooseDecision("device", false, true, true, french))
     }
 
-    @Test fun explicitPiperChoiceRequiresFrenchFlagAndModel() {
-        assertEquals(VoiceChoice(VoiceEngine.OFFLINE_FRENCH, false), OfflineVoicePolicy.chooseDecision("offline", true, true, true, "fr"))
-        assertEquals(VoiceChoice(VoiceEngine.DEVICE, false), OfflineVoicePolicy.chooseDecision("offline", true, true, true, "en"))
-        assertEquals(VoiceChoice(VoiceEngine.DEVICE, false), OfflineVoicePolicy.chooseDecision("offline", true, true, false, "fr"))
-        assertEquals(VoiceChoice(VoiceEngine.DEVICE, false), OfflineVoicePolicy.chooseDecision("offline", true, false, true, "fr"))
+    @Test fun explicitPiperChoiceFallsBackToOnlineThenDevice() {
+        val french = Languages.FRENCH.code
+        assertEquals(VoiceChoice(VoiceEngine.OFFLINE_FRENCH, false), OfflineVoicePolicy.chooseDecision("offline", true, true, true, french))
+        assertEquals(VoiceChoice(VoiceEngine.ONLINE, false), OfflineVoicePolicy.chooseDecision("offline", true, true, true, Languages.ENGLISH.code))
+        assertEquals(VoiceChoice(VoiceEngine.ONLINE, false), OfflineVoicePolicy.chooseDecision("offline", true, true, false, french))
+        assertEquals(VoiceChoice(VoiceEngine.ONLINE, false), OfflineVoicePolicy.chooseDecision("offline", true, false, true, french))
+        assertEquals(VoiceChoice(VoiceEngine.OFFLINE_FRENCH, false), OfflineVoicePolicy.chooseDecision("offline", false, true, true, french))
+        assertEquals(VoiceChoice(VoiceEngine.DEVICE, false), OfflineVoicePolicy.chooseDecision("offline", false, true, false, french))
     }
 }

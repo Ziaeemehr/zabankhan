@@ -1,8 +1,11 @@
 <resources>
     <string name="edge_engine">Voice engine</string>
-    <string name="edge_online">Online natural voice (Microsoft Edge, needs internet)</string>
-    <string name="edge_device">Device voice (offline)</string>
+    <string name="edge_online">Online natural voice</string>
+    <string name="edge_online_description">Natural Microsoft voice. Needs internet; without it the app switches to the offline voice.</string>
+    <string name="edge_device">Phone system voice</string>
+    <string name="edge_device_description">The phone’s built-in text-to-speech. Always available, but sounds robotic.</string>
     <string name="local_tts_engine">Local computer voice (Wi-Fi)</string>
+    <string name="local_tts_engine_description">A voice server on a computer in your Wi-Fi. If it is unreachable, the app switches to another voice.</string>
     <string name="edge_preview">Preview</string>
     <string name="edge_fallback">Online voice unavailable, using device voice</string>
     <string name="edge_privacy">For online voice, text is sent to Microsoft.</string>
@@ -22,4 +25,5 @@
     <string name="local_tts_failed">Could not connect to local XTTS server</string>
     <string name="local_tts_preview_play">Preview %1$s</string>
     <string name="local_tts_preview_stop">Stop preview of %1$s</string>
+    <string name="local_tts_fallback">Local computer voice is not reachable. Switched to another voice.</string>
 </resources>

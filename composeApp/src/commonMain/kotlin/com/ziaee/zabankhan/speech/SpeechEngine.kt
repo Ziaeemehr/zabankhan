@@ -4,7 +4,6 @@ import com.ziaee.zabankhan.data.AppSettings
 import com.ziaee.zabankhan.speech.edge.EdgeTts
 import com.ziaee.zabankhan.speech.offline.OfflineVoicePolicy
 import com.ziaee.zabankhan.speech.offline.VoiceEngine
-import com.ziaee.zabankhan.speech.offline.offlineFrenchAvailable
 import com.ziaee.zabankhan.content.deckClipName
 import com.ziaee.zabankhan.pdf.AppFiles
 import kotlinx.coroutines.*
@@ -15,13 +14,16 @@ import kotlin.coroutines.resume
 
 object SpeechEngine {
     internal var current: SelectedTts? = null
+    internal val offlineFrenchAvailable: Boolean get() = current?.offlineFrenchAvailable == true
     val onlineUnavailable = MutableStateFlow(false)
+    val localUnavailableNotice = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     fun configure(settings: AppSettings) { RecognitionSettings.engine = settings.speechRecognitionEngine; current?.configure(settings) }
 }
 
 /** A single router is used by every speech caller, including dictionary and shadowing. */
 class SelectedTts(private val online: EdgeTts, private val device: Tts, private val scope: CoroutineScope, private val local: Tts? = null,
     private val offline: Tts? = null, private val internetAvailable: () -> Boolean = { true }, private val modelPresent: () -> Boolean = { false }) : Tts {
+    internal val offlineFrenchAvailable: Boolean get() = offline != null
     private val range = MutableStateFlow<IntRange?>(null)
     private val speaking = MutableStateFlow(false)
     override val speakingRange = range.asStateFlow()
@@ -34,6 +36,7 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
     private var generation = 0
     val offlineSwitchedNotice = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private var activeEngine: Tts? = null
+    private var localDownUntil = 0L
     private val selected get() = when (settings.voiceEngine) {
         "online" -> online
         "local" -> local ?: device
@@ -57,10 +60,10 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
         if (value.voiceEngine != settings.voiceEngine) { stop(); voice = null }
         settings = value
     }
-    override fun voices(langCode: String) =
-        if (settings.voiceEngine == "offline" && settings.offlineFrenchAvailable && OfflineVoicePolicy.supportsLanguage(langCode))
-            (offline ?: device).voices(langCode)
-        else selected.voices(langCode)
+    override fun voices(langCode: String) = if (settings.voiceEngine == "offline") {
+        if (offline != null && OfflineVoicePolicy.supportsLanguage(langCode)) offline.voices(langCode)
+        else online.voices(langCode)
+    } else selected.voices(langCode)
     override fun setVoice(id: String?) { voice = id }
     override fun prefetch(text: String, langCode: String, rate: Float) {
         if (settings.voiceEngine == "online") { online.setVoice(voice); online.prefetch(text, langCode, rate) }
@@ -90,60 +93,87 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
             ensureActive()
             var completed = false
             var resumeAt = 0
+            suspend fun play(engine: Tts, start: Int, voiceId: String?): Boolean {
+                activeEngine = engine
+                val tracking = launch {
+                    engine.speakingRange.collect { localRange ->
+                        range.value = localRange?.let { (it.first + start)..(it.last + start) }
+                    }
+                }
+                try {
+                    // Voice identifiers belong to the catalog of the engine that supplied them.
+                    engine.setVoice(voiceId?.takeIf { id -> engine.voices(langCode).any { it.id == id } })
+                    return suspendCancellableCoroutine { continuation ->
+                        engine.speak(text.substring(start), langCode, rate,
+                            onError = { if (continuation.isActive) continuation.resume(false) },
+                            onDone = { if (continuation.isActive) continuation.resume(true) })
+                    }
+                } finally {
+                    tracking.cancelAndJoin()
+                    range.value = null
+                    activeEngine = null
+                }
+            }
             try {
-                // Online samples stay with Edge even when connectivity is reported unavailable.
-                val choice = OfflineVoicePolicy.chooseDecision(
-                    requestedEngine, preview || internetAvailable(), settings.offlineFrenchAvailable,
-                    offline != null && modelPresent(), langCode,
+                // Online previews still try Edge when connectivity is reported unavailable.
+                val onlinePreview = preview && requestedEngine == "online"
+                var choice = OfflineVoicePolicy.chooseDecision(
+                    requestedEngine, onlinePreview || internetAvailable(), offlineFrenchAvailable,
+                    offlineFrenchAvailable && modelPresent(), langCode,
                 )
-                if (choice.engine == VoiceEngine.OFFLINE_FRENCH && offline != null) {
-                    if (choice.switchedBecauseOffline) offlineSwitchedNotice.tryEmit(Unit)
-                    activeEngine = offline
-                    val tracking = launch { offline.speakingRange.collect { range.value = it } }
-                    try {
-                        completed = suspendCancellableCoroutine { continuation ->
-                            offline.speak(text, langCode, rate,
-                                onError = { if (continuation.isActive) continuation.resume(false) },
-                                onDone = { if (continuation.isActive) continuation.resume(true) })
+                if (choice.engine == VoiceEngine.LOCAL) {
+                    // After a failure, skip the server for a minute so each sentence doesn't wait on a timeout again.
+                    val serverDown = com.ziaee.zabankhan.data.nowMs() < localDownUntil
+                    if (!serverDown) completed = try { play(local ?: device, 0, requestedVoice) }
+                        catch (error: CancellationException) { throw error } catch (_: Exception) { false }
+                    if (!completed) {
+                        // The Wi-Fi voice server is unreachable: say so once and continue with the online/offline chain.
+                        if (!serverDown) {
+                            localDownUntil = com.ziaee.zabankhan.data.nowMs() + 60_000
+                            SpeechEngine.localUnavailableNotice.tryEmit(Unit)
                         }
-                    } finally { tracking.cancelAndJoin(); range.value = null; activeEngine = null }
-                } else if (choice.engine == VoiceEngine.LOCAL) {
-                    val active = local ?: device
-                    activeEngine = active
-                    val tracking = launch { active.speakingRange.collect { range.value = it } }
-                    try {
-                        suspendCancellableCoroutine<Boolean> { continuation ->
-                            active.setVoice(requestedVoice?.takeIf { id -> active.voices(langCode).any { it.id == id } })
-                            active.speak(text, langCode, rate,
-                                onError = { if (continuation.isActive) continuation.resume(false) },
-                                onDone = { if (continuation.isActive) continuation.resume(true) })
-                        }.also { completed = it }
-                    } finally { tracking.cancelAndJoin(); activeEngine = null }
-                } else if (requestedEngine == "online") {
-                    // Edge can still play cached audio when there is no connection.
+                        choice = OfflineVoicePolicy.chooseDecision(
+                            "online", internetAvailable(), offlineFrenchAvailable, offlineFrenchAvailable && modelPresent(), langCode,
+                        )
+                    }
+                }
+                val triedOnline = !completed && choice.engine == VoiceEngine.ONLINE
+                if (triedOnline) {
                     activeEngine = online
                     online.setVoice(requestedVoice)
                     val tracking = launch { online.speakingRange.collect { range.value = it } }
                     try {
                         online.playText(text, langCode, rate) { resumeAt = it }
                         completed = true
-                    } catch (e: CancellationException) { throw e }
-                    catch (_: Exception) { if (!preview) SpeechEngine.onlineUnavailable.value = true }
-                    finally { tracking.cancelAndJoin(); range.value = null; activeEngine = null }
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (_: Exception) {
+                        choice = OfflineVoicePolicy.chooseDecision(
+                            "online", false, offlineFrenchAvailable, offlineFrenchAvailable && modelPresent(), langCode,
+                        )
+                    } finally {
+                        tracking.cancelAndJoin()
+                        range.value = null
+                        activeEngine = null
+                    }
                 }
-                if (!completed && requestedEngine != "local" && (!preview || requestedEngine != "online")) {
-                    val remaining = text.substring(resumeAt)
-                    // Device and online identifiers have different formats; validate against its catalog.
-                    val active = device
-                    active.setVoice(requestedVoice?.takeIf { id -> active.voices(langCode).any { it.id == id } })
-                    val tracking = launch { active.speakingRange.collect { localRange -> range.value = localRange?.let { (it.first + resumeAt)..(it.last + resumeAt) } } }
-                    try {
-                        suspendCancellableCoroutine<Boolean> { continuation ->
-                            active.speak(remaining, langCode, rate,
-                                onError = { if (continuation.isActive) continuation.resume(false) },
-                                onDone = { if (continuation.isActive) continuation.resume(true) })
-                        }.also { completed = it }
-                    } finally { tracking.cancelAndJoin() }
+                if (!completed && !onlinePreview) {
+                    run {
+                        if (choice.engine == VoiceEngine.OFFLINE_FRENCH && offline != null) {
+                            if (choice.switchedBecauseOffline && !triedOnline) offlineSwitchedNotice.tryEmit(Unit)
+                            completed = try {
+                                play(offline, resumeAt, requestedVoice.takeIf { requestedEngine == "offline" })
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (_: Exception) {
+                                false
+                            }
+                        }
+                        if (!completed) {
+                            if (triedOnline && !preview) SpeechEngine.onlineUnavailable.value = true
+                            completed = play(device, resumeAt, requestedVoice)
+                        }
+                    }
                 }
             } catch (error: CancellationException) {
                 throw error
