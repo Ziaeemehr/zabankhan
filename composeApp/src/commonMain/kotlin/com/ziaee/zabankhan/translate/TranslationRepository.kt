@@ -17,7 +17,7 @@ class TranslationRepository(private val http: HttpClient, private val cache: Key
     private val overrides = TranslationOverrides(cache)
     private val translations = TranslationCache(cache)
     private val modelCache = LlmCache(cache)
-    private val bundledSentences = mutableMapOf<String, com.ziaee.zabankhan.content.BundledSentenceTranslations>()
+    private val bundledSentences = mutableMapOf<String, Pair<Int, com.ziaee.zabankhan.content.BundledSentenceTranslations>>()
     private val engines = listOf("google-gtx", "google-clients5", "mymemory")
 
     suspend fun translateText(text: String, source: String, target: String, sentenceContext: String? = null): Result<String> =
@@ -53,8 +53,9 @@ class TranslationRepository(private val http: HttpClient, private val cache: Key
     suspend fun translateTextWithSource(text: String, source: String, target: String, sentenceContext: String? = null): Result<ExampleTranslation> = result {
         overrides.getOverride(text, source, target)?.let { return@result ExampleTranslation(it, ExampleSource.EDITED) }
         Languages.byCode(TranslationService.baseLanguage(source))?.let { spec ->
-            val bundled = bundledSentences[spec.code] ?: com.ziaee.zabankhan.content.BundledSentenceTranslations.forLanguage(spec)
-                .also { bundledSentences[spec.code] = it }
+            val version = com.ziaee.zabankhan.content.BundledSentenceTranslations.downloadsVersion
+            val bundled = bundledSentences[spec.code]?.takeIf { it.first == version }?.second
+                ?: com.ziaee.zabankhan.content.BundledSentenceTranslations.forLanguage(spec).also { bundledSentences[spec.code] = version to it }
             bundled.get(text, target)?.let { return@result ExampleTranslation(it, ExampleSource.BUNDLED) }
         }
         if (TranslationService.baseLanguage(source) == TranslationService.baseLanguage(target)) return@result ExampleTranslation(text, ExampleSource.EDITED)

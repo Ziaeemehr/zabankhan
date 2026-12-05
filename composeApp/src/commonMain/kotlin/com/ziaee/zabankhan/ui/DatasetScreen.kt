@@ -396,8 +396,10 @@ private fun DatasetItem(
                     }
                     CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                 } else {
-                    Button(onClick = onAdd, enabled = enabled && status?.complete != true) {
+                    // Installed remote decks stay tappable: reinstalling refetches text, translations and audio, keeping review progress.
+                    Button(onClick = onAdd, enabled = enabled && (status?.complete != true || remote)) {
                         val label = when {
+                            status?.complete == true && remote -> Res.string.dataset_update
                             status?.complete == true -> Res.string.dataset_added
                             (status?.installed ?: 0) > 0 -> Res.string.dataset_add_missing
                             remote -> Res.string.dataset_download_install

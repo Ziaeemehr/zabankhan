@@ -11,6 +11,7 @@
   <string name="dataset_stories_count">%1$d داستان</string>
   <string name="dataset_add">افزودن</string>
   <string name="dataset_added">افزوده شد</string>
+  <string name="dataset_update">به‌روزرسانی</string>
   <string name="dataset_add_missing">افزودن موارد باقی‌مانده</string>
   <string name="dataset_add_all">افزودن همه</string>
   <string name="dataset_added_result">%1$d مورد افزوده و %2$d مورد رد شد</string>

@@ -7,6 +7,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
+import okio.FileSystem
+import okio.Path.Companion.toPath
 
 private fun sentenceKey(text: String, language: String, source: LanguageSpec) =
     normalizeForMatch(text, source).replace(Regex("\\s+"), " ").trim() to
@@ -37,8 +39,28 @@ class BundledSentenceTranslations internal constructor(private val source: Langu
             } catch (_: Exception) {
                 // Bundled translations are optional; unavailable resources must not block providers.
                 emptyList()
-            }
+            } + downloadedRows(source)
             BundledSentenceTranslations(source) { rows }
+        }
+
+        /** Bumped after a deck download so cached indexes pick up the new pack's translations. */
+        var downloadsVersion = 0
+
+        // Downloaded packs carry translations too; they must work offline like the bundled ones.
+        private fun downloadedRows(source: LanguageSpec): List<DatasetDeckRow> {
+            return try {
+                val root = "${com.ziaee.zabankhan.pdf.AppFiles.filesDir}/dataset_packs/${source.code}".toPath()
+                val manifest = parseDatasetManifest(FileSystem.SYSTEM.read(root / "manifest.json") { readUtf8() })
+                manifest.decks.flatMap { deck ->
+                    val path = root / deck.file
+                    if (FileSystem.SYSTEM.exists(path)) parseDatasetDeck(FileSystem.SYSTEM.read(path) { readUtf8() }) else emptyList()
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Bundled translations are optional; unavailable resources must not block providers.
+                emptyList()
+            }
         }
     }
 }

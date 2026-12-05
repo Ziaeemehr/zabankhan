@@ -11,6 +11,7 @@
   <string name="dataset_stories_count">%1$d histoires</string>
   <string name="dataset_add">Ajouter</string>
   <string name="dataset_added">Ajouté</string>
+  <string name="dataset_update">Mettre à jour</string>
   <string name="dataset_add_missing">Ajouter les éléments manquants</string>
   <string name="dataset_add_all">Tout ajouter</string>
   <string name="dataset_added_result">%1$d ajoutés ; %2$d ignorés</string>

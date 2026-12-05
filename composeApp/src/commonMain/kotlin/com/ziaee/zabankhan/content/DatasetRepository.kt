@@ -93,7 +93,10 @@ class DatasetRepository(
     suspend fun installDeck(pack: DatasetDeckPack, progress: (Long, Long?) -> Unit = { _, _ -> }): DatasetInstallResult = withContext(Dispatchers.IO) {
         download(pack, progress)
         val rows = parseDatasetDeck(asset(pack.source, pack.file))
-        if (pack.source is DatasetSource.Remote) downloadDeckAudio(pack, progress)
+        if (pack.source is DatasetSource.Remote) {
+            downloadDeckAudio(pack, progress)
+            BundledSentenceTranslations.downloadsVersion++
+        }
         val metadata = loadManifest()
         val now = nowMs()
         db.useWriterConnection { connection -> connection.immediateTransaction {
