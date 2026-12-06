@@ -52,6 +52,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
@@ -193,30 +194,12 @@ internal fun DialoguePreviewScreen(
                                     stringResource(Res.string.learn_units_completed, formatReaderNumber(progress.units.completed), formatReaderNumber(progress.units.total)),
                                     style = MaterialTheme.typography.labelMedium,
                                 )
-                                if (units.any { it.midcourseQuestions.isNotEmpty() }) {
-                                    OutlinedButton({ openMidcourse(level) }, Modifier.fillMaxWidth()) {
-                                        Text(stringResource(Res.string.learn_midcourse_assessment))
-                                    }
-                                    bestRecap[levelAssessmentScoreKey(language, level, midcourse = true)]?.let { best ->
-                                        val count = units.sumOf { it.midcourseQuestions.size }
-                                        Text(
-                                            stringResource(Res.string.learn_assessment_result, formatReaderNumber(best), formatReaderNumber(count)),
-                                            style = MaterialTheme.typography.labelMedium,
-                                        )
-                                    }
-                                }
-                                if (units.any { it.assessmentQuestions.isNotEmpty() }) {
-                                    OutlinedButton({ openAssessment(level) }, Modifier.fillMaxWidth()) {
-                                        Text(stringResource(Res.string.learn_level_assessment))
-                                    }
-                                    bestRecap[levelAssessmentScoreKey(language, level)]?.let { best ->
-                                        Text(stringResource(Res.string.learn_assessment_result, formatReaderNumber(best), formatReaderNumber(levelAssessmentQuestions(requireNotNull(bundle), language, level).size)), style = MaterialTheme.typography.labelMedium)
-                                    }
-                                }
                             }
                         }
                     }
-                    items(units, key = { it.id }) { unit ->
+                    // Midcourse sits after the middle unit, the level assessment after the last one.
+                    val midpoint = (units.size + 1) / 2
+                    units.forEachIndexed { unitIndex, unit -> item(key = unit.id) {
                         val unitLessons = lessons.filter { it.unitId == unit.id }
                         val unitProgress = groupProgress(unitLessons.map(::stateOf))
                         val title = isolateLtrRuns(meaningText(unit.titleFa, unit.titleI18n, meaningLocale))
@@ -249,6 +232,23 @@ internal fun DialoguePreviewScreen(
                                 }
                             }
                         }
+                    }
+                    if (unitIndex == midpoint - 1 && units.any { it.midcourseQuestions.isNotEmpty() }) item(key = "midcourse") {
+                        AssessmentCard(
+                            Res.string.learn_midcourse_assessment,
+                            { openMidcourse(level) },
+                            bestRecap[levelAssessmentScoreKey(language, level, midcourse = true)],
+                            units.sumOf { it.midcourseQuestions.size },
+                        )
+                    }
+                    }
+                    if (units.any { it.assessmentQuestions.isNotEmpty() }) item(key = "assessment") {
+                        AssessmentCard(
+                            Res.string.learn_level_assessment,
+                            { openAssessment(level) },
+                            bestRecap[levelAssessmentScoreKey(language, level)],
+                            levelAssessmentQuestions(requireNotNull(bundle), language, level).size,
+                        )
                     }
                 }
                 else -> {
@@ -344,5 +344,20 @@ private fun LessonAudioControls(
     if (playbackFailed) {
         val message = stringResource(Res.string.learn_audio_play_error)
         Text(message, style = contentStyle(message), color = MaterialTheme.colorScheme.error)
+    }
+}
+
+@Composable
+private fun AssessmentCard(label: StringResource, open: () -> Unit, best: Int?, count: Int) {
+    EditorialCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(open, Modifier.fillMaxWidth()) { Text(stringResource(label)) }
+            best?.let {
+                Text(
+                    stringResource(Res.string.learn_assessment_result, formatReaderNumber(it), formatReaderNumber(count)),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
     }
 }
