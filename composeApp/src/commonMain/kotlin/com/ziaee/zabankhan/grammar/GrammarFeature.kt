@@ -57,7 +57,9 @@ fun GrammarScreen(settings: AppSettings, initialNoteId: String? = null, back: ()
         } else savedPages.SaveableStateProvider(pages.joinToString("/").ifEmpty { ":list" }) {
           when (val page = pages.lastOrNull()) {
             null -> GrammarListScreen(if (loaded) pack?.grammar.orEmpty() else null, language, showPersian,
-                preferences, ::pop, { pages = pages + it }, { pages = pages + POSTERS_PAGE })
+                preferences, ::pop, { pages = pages + it }, { pages = pages + POSTERS_PAGE },
+                pack?.grammarIndex.orEmpty(), { pages = pages + INDEX_PAGE })
+            INDEX_PAGE -> GrammarIndexScreen(pack?.grammarIndex.orEmpty(), pack?.grammar.orEmpty(), showPersian, ::pop, { pages = pages + it })
             POSTERS_PAGE -> GrammarPostersScreen(pack?.posters.orEmpty(), showPersian, ::pop)
             else -> GrammarNoteScreen(page, pack?.grammar, showPersian, preferences, ::pop, { pages = pages + it })
           }
@@ -69,3 +71,5 @@ fun GrammarScreen(settings: AppSettings, initialNoteId: String? = null, back: ()
 internal val LocalGrammarContentLabels = staticCompositionLocalOf<Map<String, String>> { emptyMap() }
 
 private const val POSTERS_PAGE = ":posters"
+
+private const val INDEX_PAGE = ":index"

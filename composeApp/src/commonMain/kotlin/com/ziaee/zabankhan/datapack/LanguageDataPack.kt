@@ -15,7 +15,7 @@ import kotlinx.coroutines.withContext
 /** Shortcut: move to downloadable packs per language when a second language gets data. */
 private val bundledPacks = mapOf(Languages.FRENCH.code to "files/fr")
 data class LanguageDataPack(val lemmas: LemmaLexicon, val idioms: InMemoryIdiomLexicon,
-    val grammar: List<GrammarNote>, val questions: ExamQuestionSet, val posters: List<GrammarPoster> = emptyList(), val grammarLabels: Map<String, String> = emptyMap())
+    val grammar: List<GrammarNote>, val questions: ExamQuestionSet, val posters: List<GrammarPoster> = emptyList(), val grammarLabels: Map<String, String> = emptyMap(), val grammarIndex: List<GrammarIndexSection> = emptyList())
 object LanguageDataPacks {
     private val mutex = Mutex()
     private val loaded = mutableMapOf<String, LanguageDataPack>()
@@ -26,9 +26,11 @@ object LanguageDataPacks {
         val spec = requireNotNull(Languages.byCode(lang))
         withContext(Dispatchers.IO) {
             suspend fun read(file: String) = Res.readBytes("$root/$file").decodeToString()
+            val grammar = parseGrammarNotes(read("grammar/notes.json"), spec)
             LanguageDataPack(loadLemmaLexicon(read("lexicon/lemmas.tsv"), read("lexicon/common_lemmas.txt"), spec),
-                loadIdiomLexicon(read("lexicon/idioms.tsv"), spec), parseGrammarNotes(read("grammar/notes.json"), spec),
+                loadIdiomLexicon(read("lexicon/idioms.tsv"), spec), grammar,
                 parseExamQuestions(read("exams/tcf-questions.json")), parseGrammarPosters(read("grammar/posters.json"), spec),
+                grammarIndex = parseGrammarIndex(read("grammar/index.json"), spec, grammar),
                 grammarLabels = Json.parseToJsonElement(read("grammar/labels.json")).jsonObject.mapValues { it.value.jsonPrimitive.content }).also { loaded[lang] = it }
         }
     }

@@ -11,6 +11,32 @@ class GrammarDataTest {
         listOf(GrammarBlock.Prose("summary", listOf(GrammarParagraph("p", prose))))
     )
 
+    private val indexJson = """{"version":1,"sections":[{"id":"moods","titleEn":"Moods","titleFa":"وجه‌ها","children":[{"id":"subjunctive","titleEn":"Subjunctive","titleFa":"التزامی","aliases":["subjonctif","sibjunctif","التزامی"],"notes":["start","next"]}]}]}"""
+
+    @Test fun indexPreservesBranchesAndReviewOrder() {
+        val notes = listOf(note("next", "Next"), note("start", "Start"))
+        val sections = parseGrammarIndex(indexJson, Languages.ENGLISH, notes)
+        assertEquals("Moods", sections.single().titleLearning)
+        assertEquals("Subjunctive", sections.single().children.single().titleLearning)
+        assertEquals(listOf("start", "next"), sections.single().noteIds())
+        for (query in listOf("subjonctif", " SIBJUNCTIF ", "التزامی")) {
+            assertEquals(listOf("start", "next"), grammarReviewPath(sections, notes, query, Languages.ENGLISH).map { it.id })
+        }
+        for (query in listOf("", " ", "present", "subjonctif passé")) {
+            assertTrue(grammarReviewPath(sections, notes, query, Languages.ENGLISH).isEmpty())
+        }
+        assertTrue(grammarReviewPath(emptyList(), notes, "subjonctif", Languages.ENGLISH).isEmpty())
+    }
+
+    @Test fun invalidIndexDoesNotProduceBrokenOrMissingLinks() {
+        val notes = listOf(note("start", "Start"), note("next", "Next"))
+        for (json in listOf("", "bad", indexJson.replace("next", "missing"),
+            indexJson.replace("next", "start"), indexJson.replace(",\"next\"", ""),
+            indexJson.replace("subjunctive", "moods"))) {
+            assertTrue(parseGrammarIndex(json, Languages.ENGLISH, notes).isEmpty(), json)
+        }
+    }
+
     @Test fun aliasTitleMatchRanksBeforeBodyMatchAndPersianCompoundsMatch() {
         val index = GrammarSearchIndex(listOf(
             note("body", "Other", prose = "صفت ملکی"),

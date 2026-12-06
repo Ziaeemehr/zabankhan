@@ -470,4 +470,10 @@
     <string name="release_announcement_dismiss">رد کردن اطلاعیه</string>
     <string name="release_announcement_first_title">اطلاعیه‌های نسخه‌ها</string>
     <string name="release_announcement_first_body">از این پس خبر قابلیت‌های جدید و راهنمای استفاده از آن‌ها همراه هر نسخه در این بخش قرار می‌گیرد. برای خواندن دوباره، از تنظیمات وارد «اطلاعیه‌های نسخه‌ها» شوید. همهٔ اطلاعیه‌ها بدون اینترنت هم قابل خواندن هستند.</string>
+    <string name="grammar_review_path">مسیر پیشنهادی مرور</string>
+    <string name="grammar_review_start">از اینجا شروع کن</string>
+    <string name="grammar_study_index">نقشهٔ راه گرامر</string>
+    <string name="grammar_study_index_hint">شاخه‌ها را به ترتیب دنبال کن؛ برای مطالعه روی هر درس بزن.</string>
+    <string name="grammar_index_expanded">باز</string>
+    <string name="grammar_index_collapsed">بسته</string>
 </resources>

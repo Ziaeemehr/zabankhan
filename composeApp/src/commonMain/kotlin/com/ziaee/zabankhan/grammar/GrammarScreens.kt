@@ -119,7 +119,8 @@ private const val VIEW_RECENT = "recent"
 @Composable
 fun GrammarListScreen(
     notes: List<GrammarNote>?, language: LanguageSpec, showPersian: Boolean, preferences: GrammarPrefs,
-    onBack: () -> Unit, onOpenNote: (String) -> Unit, onOpenPosters: () -> Unit = {}
+    onBack: () -> Unit, onOpenNote: (String) -> Unit, onOpenPosters: () -> Unit = {},
+    studyIndex: List<GrammarIndexSection> = emptyList(), onOpenIndex: () -> Unit = {}
 ) {
     val prefs by preferences.state.collectAsState()
     val title = stringResource(Res.string.grammar_title)
@@ -143,6 +144,9 @@ fun GrammarListScreen(
         selectedLabelColor = MaterialTheme.colorScheme.onSurface,
         selectedLeadingIconColor = LocalGrammarColors.current.accent
     )
+    val reviewPath = remember(studyIndex, notes, query, language, levels, view) {
+        if (levels.isEmpty() && view == VIEW_ALL) grammarReviewPath(studyIndex, notes.orEmpty(), query, language) else emptyList()
+    }
     val results by remember(index) { derivedStateOf { index.search(query).filter { shown(it.note) } } }
     GrammarPage(topBar = {
         GrammarBackRow(onBack, title) {
@@ -216,6 +220,14 @@ fun GrammarListScreen(
                         }
                     }
                 }
+                if (studyIndex.isNotEmpty()) item(key = "study-index") {
+                    Card(onClick = onOpenIndex, modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(ZabankhanDesign.spacing.small)) {
+                            Text(stringResource(Res.string.grammar_study_index), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(Res.string.grammar_study_index_hint), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
                 if (query.isBlank()) {
                     val visible = notes!!.filter(::shown)
                     if (visible.isEmpty()) item(key = "empty") {
@@ -246,6 +258,22 @@ fun GrammarListScreen(
                         }
                     }
                 } else {
+                    if (reviewPath.isNotEmpty()) item(key = "review-path") {
+                        Card(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(stringResource(Res.string.grammar_review_path), style = MaterialTheme.typography.titleMedium)
+                                TextButton(onClick = { onOpenNote(reviewPath.first().id) }) {
+                                    Text(stringResource(Res.string.grammar_review_start))
+                                }
+                                reviewPath.forEachIndexed { index, note ->
+                                    TextButton(onClick = { onOpenNote(note.id) }, modifier = Modifier.fillMaxWidth()) {
+                                        val title = "${index + 1}. ${if (showPersian) note.titleFa else note.titleLearning}"
+                                        GrammarText(GrammarCell(title), rtl = grammarIsRtlText(title), modifier = Modifier.fillMaxWidth())
+                                    }
+                                }
+                            }
+                        }
+                    }
                     item(key = "result-count") {
                         Text(
                             pluralStringResource(Res.plurals.grammar_search_results, results.size, results.size),
@@ -253,7 +281,7 @@ fun GrammarListScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    if (results.isEmpty()) item(key = "no-results") {
+                    if (results.isEmpty() && reviewPath.isEmpty()) item(key = "no-results") {
                         Column {
                             Text(stringResource(Res.string.grammar_search_no_results))
                             TextButton(onClick = { query = "" }) { Text(stringResource(Res.string.grammar_search_clear)) }
@@ -433,7 +461,7 @@ fun GrammarNoteScreen(
 }
 
 @Composable
-private fun GrammarPage(
+internal fun GrammarPage(
     snackbar: SnackbarHostState? = null,
     topBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
@@ -443,7 +471,7 @@ private fun GrammarPage(
 
 /** A compact fixed header matching the app's other screen top bars. */
 @Composable
-private fun GrammarBackRow(onBack: () -> Unit, title: String? = null, actions: @Composable () -> Unit = {}) {
+internal fun GrammarBackRow(onBack: () -> Unit, title: String? = null, actions: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))

@@ -470,4 +470,10 @@
     <string name="release_announcement_dismiss">Dismiss announcement</string>
     <string name="release_announcement_first_title">Release announcements</string>
     <string name="release_announcement_first_body">New features and tips for using them will be shared here with each release. To read them again, open Release announcements in Settings. All announcements are available offline.</string>
+    <string name="grammar_review_path">Suggested review path</string>
+    <string name="grammar_review_start">Start here</string>
+    <string name="grammar_study_index">Grammar roadmap</string>
+    <string name="grammar_study_index_hint">Follow the branches in order; tap a lesson to read it.</string>
+    <string name="grammar_index_expanded">Expanded</string>
+    <string name="grammar_index_collapsed">Collapsed</string>
 </resources>

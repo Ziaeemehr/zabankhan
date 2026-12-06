@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "sections": [
+    {
+      "id": "foundations",
+      "titleFr": "1. Les bases de la phrase",
+      "titleFa": "۱. پایه‌های جمله",
+      "titleEn": "1. Sentence foundations",
+      "children": [
+        {
+          "id": "nouns",
+          "titleFr": "Noms et déterminants",
+          "titleFa": "اسم و تعیین‌کننده‌ها",
+          "titleEn": "Nouns and determiners",
+          "notes": [
+            "genre-et-nombre",
+            "articles",
+            "adjectifs-possessifs",
+            "demonstratifs"
+          ]
+        },
+        {
+          "id": "basic-sentence",
+          "titleFr": "Premières phrases",
+          "titleFa": "جمله‌های اولیه",
+          "titleEn": "First sentences",
+          "notes": [
+            "tu-vs-vous",
+            "pronom-on",
+            "present",
+            "c-est-vs-il-est",
+            "negation",
+            "interrogation"
+          ]
+        },
+        {
+          "id": "description",
+          "titleFr": "Décrire et situer",
+          "titleFa": "توصیف و بیان مکان و زمان",
+          "titleEn": "Description, place and time",
+          "notes": [
+            "accord-adjectif",
+            "nombres",
+            "date-et-heure",
+            "prepositions-de-lieu",
+            "quantite"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expansion",
+      "titleFr": "2. Enrichir la phrase",
+      "titleFa": "۲. گسترش جمله",
+      "titleEn": "2. Expanding sentences",
+      "children": [
+        {
+          "id": "modifiers",
+          "titleFr": "Adjectifs, adverbes et quantité",
+          "titleFa": "صفت، قید و مقدار",
+          "titleEn": "Adjectives, adverbs and quantity",
+          "notes": [
+            "adverbes",
+            "comparatif-superlatif",
+            "bon-vs-bien",
+            "indefinis",
+            "tout"
+          ]
+        },
+        {
+          "id": "verb-patterns",
+          "titleFr": "Constructions verbales",
+          "titleFa": "ساخت‌های فعلی",
+          "titleEn": "Verb patterns",
+          "notes": [
+            "verbes-modaux",
+            "savoir-vs-connaitre",
+            "verbes-pronominaux",
+            "imperatif"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "time",
+      "titleFr": "3. Situer les actions dans le temps",
+      "titleFa": "۳. بیان زمان رویدادها",
+      "titleEn": "3. Time and tense",
+      "children": [
+        {
+          "id": "present-future",
+          "titleFr": "Présent et avenir",
+          "titleFa": "حال و آینده",
+          "titleEn": "Present and future",
+          "notes": [
+            "passe-recent",
+            "futur"
+          ]
+        },
+        {
+          "id": "past",
+          "titleFr": "Raconter au passé",
+          "titleFa": "روایت گذشته",
+          "titleEn": "Narrating the past",
+          "notes": [
+            "passe-compose",
+            "imparfait",
+            "passe-compose-vs-imparfait",
+            "plus-que-parfait",
+            "accord-participe-passe"
+          ]
+        },
+        {
+          "id": "time-expressions",
+          "titleFr": "Expressions de temps",
+          "titleFa": "عبارت‌های زمانی",
+          "titleEn": "Time expressions",
+          "notes": [
+            "depuis-pendant-il-y-a",
+            "en-vs-dans",
+            "an-vs-annee",
+            "deja-encore-toujours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pronouns",
+      "titleFr": "4. Remplacer et relier les noms",
+      "titleFa": "۴. ضمیرها و پیوند اسم‌ها",
+      "titleEn": "4. Pronouns and relative clauses",
+      "children": [
+        {
+          "id": "objects",
+          "titleFr": "Pronoms personnels",
+          "titleFa": "ضمیرهای شخصی و مفعولی",
+          "titleEn": "Personal and object pronouns",
+          "notes": [
+            "pronoms-toniques",
+            "pronoms-cod-coi",
+            "pronom-y",
+            "pronom-en",
+            "pronoms-possessifs"
+          ]
+        },
+        {
+          "id": "relatives",
+          "titleFr": "Pronoms relatifs",
+          "titleFa": "ضمیرهای موصولی",
+          "titleEn": "Relative pronouns",
+          "notes": [
+            "qui-vs-que",
+            "dont-et-ou",
+            "ce-qui-ce-que",
+            "relatifs-composes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "complex",
+      "titleFr": "5. Construire des phrases complexes",
+      "titleFa": "۵. ساخت جمله‌های پیچیده",
+      "titleEn": "5. Complex sentences",
+      "children": [
+        {
+          "id": "verb-complements",
+          "titleFr": "Verbes et compléments",
+          "titleFa": "فعل و متمم",
+          "titleEn": "Verbs and complements",
+          "notes": [
+            "verbes-a-de-infinitif",
+            "verbes-deux-prepositions",
+            "amener-apporter",
+            "verbes-impersonnels"
+          ]
+        },
+        {
+          "id": "transformations",
+          "titleFr": "Transformer la phrase",
+          "titleFa": "تغییر ساخت جمله",
+          "titleEn": "Sentence transformations",
+          "notes": [
+            "interrogation-avancee",
+            "discours-indirect",
+            "voix-passive",
+            "gerondif"
+          ]
+        },
+        {
+          "id": "connections",
+          "titleFr": "Relier les idées",
+          "titleFa": "پیوند ایده‌ها",
+          "titleEn": "Connecting ideas",
+          "notes": [
+            "cause-consequence",
+            "intensite-consequence",
+            "opposition-concession",
+            "conjonctions-de-temps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moods",
+      "titleFr": "6. Condition et subjonctif",
+      "titleFa": "۶. شرط و وجه التزامی",
+      "titleEn": "6. Conditionals and subjunctive",
+      "children": [
+        {
+          "id": "conditional",
+          "titleFr": "Exprimer une condition",
+          "titleFa": "بیان شرط",
+          "titleEn": "Expressing conditions",
+          "notes": [
+            "conditionnel-present",
+            "phrases-avec-si",
+            "conditionnel-passe"
+          ]
+        },
+        {
+          "id": "subjunctive",
+          "titleFr": "Le subjonctif",
+          "titleFa": "وجه التزامی (Subjonctif)",
+          "titleEn": "The subjunctive",
+          "notes": [
+            "subjonctif-emplois",
+            "pour-que",
+            "bien-que",
+            "avant-que",
+            "subjonctif-vs-indicatif",
+            "subjonctif-passe"
+          ],
+          "aliases": [
+            "subjonctif",
+            "sibjunctif",
+            "التزامی",
+            "وجه التزامی"
+          ]
+        },
+        {
+          "id": "advanced-condition",
+          "titleFr": "Conditions avancées",
+          "titleFa": "شرط پیشرفته",
+          "titleEn": "Advanced conditions",
+          "notes": [
+            "condition-sans-si",
+            "ne-expletif"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "titleFr": "7. Approfondir et écrire",
+      "titleFa": "۷. مباحث پیشرفته و نوشتار",
+      "titleEn": "7. Advanced grammar and writing",
+      "children": [
+        {
+          "id": "agreement",
+          "titleFr": "Accords et place des mots",
+          "titleFa": "هماهنگی و جای واژه‌ها",
+          "titleEn": "Agreement and word order",
+          "notes": [
+            "absence-article",
+            "place-et-sens-adjectif",
+            "accord-du-verbe",
+            "pronoms-doubles"
+          ]
+        },
+        {
+          "id": "advanced-sentence",
+          "titleFr": "Constructions avancées",
+          "titleFa": "ساخت‌های پیشرفته",
+          "titleEn": "Advanced constructions",
+          "notes": [
+            "negation-avancee",
+            "mise-en-relief",
+            "faire-causatif",
+            "comparaison-progressive"
+          ]
+        },
+        {
+          "id": "writing",
+          "titleFr": "Grammaire du texte écrit",
+          "titleFa": "گرامر متن نوشتاری",
+          "titleEn": "Written grammar",
+          "notes": [
+            "participe-present",
+            "nominalisation",
+            "connecteurs-logiques",
+            "futur-anterieur",
+            "passe-simple"
+          ]
+        }
+      ]
+    }
+  ]
+}
