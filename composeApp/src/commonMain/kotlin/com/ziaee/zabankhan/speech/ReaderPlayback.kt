@@ -106,6 +106,7 @@ class ReaderPlayback(
     private var spoken = ""
     private var rate = 1f
     private var voiceId: String? = null
+    private var hardPaused = false
     private var pausedOffset: Int? = null
     private var latestSpokenOffset: Int? = null
     private val sentences = parts.flatMap { part ->
@@ -199,7 +200,10 @@ class ReaderPlayback(
     fun nextSentence(paragraph: Int = 0, rate: Float = this.rate, voiceId: String? = this.voiceId, repeats: Int = this.repeats) =
         navigate(1, paragraph, rate, voiceId, repeats)
     private fun navigate(delta: Int, paragraph: Int, rate: Float, voiceId: String?, repeats: Int) {
-        if (sentences.isEmpty()) return
+        if (sentences.isEmpty()) {
+            if (hardPaused) stop()
+            return
+        }
         val fallback = parts.getOrNull(paragraph)?.let { part ->
             if (part.audioPath != null) part.offset
             else splitSentences(part.text, lang).firstOrNull()?.let { part.sourceOffset(it.first) }
@@ -263,12 +267,22 @@ class ReaderPlayback(
             finish(false)
         }
     }
-    /** TTS has no portable pause; resume restarts the interrupted sentence. */
+    /** Pause active audio when supported, otherwise save a text offset for resume. */
     fun pause() {
+        if (hardPaused) return
+        if (tts.pause()) {
+            hardPaused = true
+            return
+        }
         pausedOffset = latestSpokenOffset ?: current.value?.first
         generation++; index = -1; spoken = ""; tts.stop()
     }
     fun resume(paragraph: Int, rate: Float, voiceId: String?, repeats: Int = 1) {
+        if (hardPaused) {
+            hardPaused = false
+            if (tts.resume()) return
+            pausedOffset = latestSpokenOffset ?: current.value?.first
+        }
         val offset = pausedOffset
         if (offset == null) start(paragraph, rate, voiceId, repeats) else startAt(offset, rate, voiceId, repeats, resumeFromCurrent = true)
     }
@@ -278,5 +292,5 @@ class ReaderPlayback(
         stop()
         documentOwner?.let { tts.releaseAudioDocument(it) }
     }
-    fun stop() { generation++; index = -1; paragraph.value = null; spoken = ""; pausedOffset = null; latestSpokenOffset = null; current.value = null; completion.value = false; tts.stop() }
+    fun stop() { hardPaused = false; generation++; index = -1; paragraph.value = null; spoken = ""; pausedOffset = null; latestSpokenOffset = null; current.value = null; completion.value = false; tts.stop() }
 }

@@ -36,6 +36,16 @@ private class IosTts : Tts {
         current = utterance; done = onDone; error = onError; speaking.value = true
         engine.speakUtterance(utterance)
     }
+    override fun pause(): Boolean {
+        if (!speaking.value || !engine.pauseSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate)) return false
+        speaking.value = false
+        return true
+    }
+    override fun resume(): Boolean {
+        if (current == null || !engine.continueSpeaking()) return false
+        speaking.value = true
+        return true
+    }
     override fun stop() { current = null; done = null; error = null; engine.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate); range.value = null; speaking.value = false }
     override fun voices(langCode: String): List<TtsVoice> {
         val code = learningSpeechLanguage(langCode).code

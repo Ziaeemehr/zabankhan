@@ -58,6 +58,16 @@ class OfflineFrenchTts(private val context: Context, private val store: OfflineM
             finally { if (token == generation.get()) { speaking.value = false; range.value = null; progress.value = null; cacheDir.listFiles()?.filter { it.name.startsWith("$token-") }?.forEach(File::delete) } }
         }
     }
+    override fun pause(): Boolean {
+        if (!speaking.value || !player.pause()) return false
+        speaking.value = false
+        return true
+    }
+    override fun resume(): Boolean {
+        if (!player.resume()) return false
+        speaking.value = true
+        return true
+    }
     override fun stop() { generation.incrementAndGet(); job?.cancel(); job = null; player.stop(); speaking.value = false; range.value = null; progress.value = null; cacheDir.listFiles()?.forEach(File::delete) }
     fun release() { stop(); engine?.release(); engine = null }
 

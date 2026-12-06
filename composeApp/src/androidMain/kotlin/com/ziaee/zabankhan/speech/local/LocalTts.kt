@@ -78,6 +78,16 @@ internal class LocalTts(private val context: android.content.Context, private va
             finally { if (token == generation) { speaking.value = false; range.value = null; progress.value = null } }
         }
     }
+    override fun pause(): Boolean {
+        if (!speaking.value || !player.pause()) return false
+        speaking.value = false
+        return true
+    }
+    override fun resume(): Boolean {
+        if (!player.resume()) return false
+        speaking.value = true
+        return true
+    }
     override fun stop() { generation++; job?.cancel(); job = null; player.stop(); speaking.value = false; range.value = null; progress.value = null }
 
     private fun synthesize(text: String, langCode: String, rate: Float, requestedSpeaker: String? = selectedSpeaker): File {

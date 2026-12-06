@@ -9,6 +9,19 @@ private class FakeTts : Tts {
     override val speakingRange = MutableStateFlow<IntRange?>(null)
     override val isSpeaking = MutableStateFlow(false)
     var text = ""
+    var speakCalls = 0
+    var canPause = false
+    var resumeCalls = 0
+    override fun pause(): Boolean {
+        if (!canPause || !isSpeaking.value) return false
+        isSpeaking.value = false
+        return true
+    }
+    override fun resume(): Boolean {
+        resumeCalls++
+        isSpeaking.value = true
+        return true
+    }
     var done: () -> Unit = {}
     var error: () -> Unit = {}
     var rate = 0f
@@ -16,6 +29,7 @@ private class FakeTts : Tts {
     var throwForText: String? = null
     override fun speak(text: String, langCode: String, rate: Float, onError: () -> Unit, onDone: () -> Unit) {
         check(text != throwForText)
+        speakCalls++
         this.text = text; this.rate = rate; done = onDone; error = onError; isSpeaking.value = true
     }
     override fun playRecording(path: String, langCode: String, rate: Float, onError: () -> Unit, onDone: () -> Unit): Boolean {
@@ -139,6 +153,24 @@ class ReaderPlaybackTest {
         tts.done(); assertEquals("Goodbye.", tts.text)
         tts.done(); assertNull(playback.sentence.value)
     }
+    @Test fun realPauseResumesTheSameUtterance() {
+        val tts = FakeTts().apply { canPause = true }
+        val playback = ReaderPlayback(tts, listOf(SpokenParagraph("One.", 0), SpokenParagraph("Two.", 5)), Languages.ENGLISH)
+        playback.start(0, 1f, null)
+        val done = tts.done
+
+        playback.pause()
+        assertFalse(tts.isSpeaking.value)
+        assertEquals(0..3, playback.sentence.value)
+        playback.resume(0, 1f, null)
+        assertTrue(tts.isSpeaking.value)
+        assertEquals(1, tts.resumeCalls)
+        assertEquals(1, tts.speakCalls)
+
+        done()
+        assertEquals("Two.", tts.text)
+    }
+
     @Test fun pauseResumeContinuesAtLatestReportedSpeechOffset() {
         val tts = FakeTts()
         val playback = ReaderPlayback(tts, listOf(SpokenParagraph("Hello. Goodbye.", 0)), Languages.ENGLISH)

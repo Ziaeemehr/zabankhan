@@ -28,7 +28,7 @@ class EdgeTts(
     private val documentAudio = mutableMapOf<String, CachedSpeech>()
     override fun voices(langCode: String) = learningSpeechLanguage(langCode).onlineVoices.map { TtsVoice(it, it) }
     override fun setVoice(id: String?) { voice = id }
-    override fun seekBy(deltaMs: Long): Boolean = seekRequests?.trySend(deltaMs)?.isSuccess == true
+    override fun seekBy(deltaMs: Long): Boolean = speaking.value && seekRequests?.trySend(deltaMs)?.isSuccess == true
     override fun setAudioDocument(owner: String?) {
         val nextOwner = owner ?: "speech"
         if (documentOwner == nextOwner) return
@@ -187,6 +187,16 @@ class EdgeTts(
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { /* Foreground playback retries and reports its own failure. */ }
         }
+    }
+    override fun pause(): Boolean {
+        if (!speaking.value || !player.pause()) return false
+        speaking.value = false
+        return true
+    }
+    override fun resume(): Boolean {
+        if (!player.resume()) return false
+        speaking.value = true
+        return true
     }
     override fun stop() { job?.cancel(); job = null; player.stop(); range.value = null; speaking.value = false; status.value = SpeechAudioStatus.IDLE }
 }

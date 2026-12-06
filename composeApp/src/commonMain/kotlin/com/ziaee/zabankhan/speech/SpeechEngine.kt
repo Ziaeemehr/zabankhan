@@ -212,6 +212,17 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
         }
         return true
     }
+    override fun pause(): Boolean {
+        if (!speaking.value) return false
+        val paused = if (playingRecording) recordingPlayer.pause() else activeEngine?.pause() == true
+        if (paused) speaking.value = false
+        return paused
+    }
+    override fun resume(): Boolean {
+        val resumed = if (playingRecording) recordingPlayer.resume() else activeEngine?.resume() == true
+        if (resumed) speaking.value = true
+        return resumed
+    }
     override fun stop() {
         generation++; job?.cancel(); job = null
         if (playingRecording) recordingPlayer.stop()

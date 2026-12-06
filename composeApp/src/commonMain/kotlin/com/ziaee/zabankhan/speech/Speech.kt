@@ -16,6 +16,9 @@ interface Tts {
     val synthesisProgress: StateFlow<Float?> get() = idleSynthesisProgress
     /** Device speech APIs do not expose a seekable audio timeline. */
     fun seekBy(deltaMs: Long): Boolean = false
+    /** Returns true when active audio was paused and can be resumed. */
+    fun pause(): Boolean = false
+    fun resume(): Boolean = false
     suspend fun prepare(text: String, langCode: String, rate: Float): Result<Unit> = Result.success(Unit)
     fun setAudioDocument(owner: String?) {}
     fun releaseAudioDocument(owner: String) { setAudioDocument(null) }
