@@ -472,4 +472,6 @@
     <string name="grammar_study_index_hint">Suivez les branches dans l’ordre ; touchez une leçon pour la lire.</string>
     <string name="grammar_index_expanded">Développé</string>
     <string name="grammar_index_collapsed">Réduit</string>
+    <string name="grammar_previous_lesson">Leçon précédente</string>
+    <string name="grammar_next_lesson">Leçon suivante</string>
 </resources>

@@ -476,4 +476,6 @@
     <string name="grammar_study_index_hint">شاخه‌ها را به ترتیب دنبال کن؛ برای مطالعه روی هر درس بزن.</string>
     <string name="grammar_index_expanded">باز</string>
     <string name="grammar_index_collapsed">بسته</string>
+    <string name="grammar_previous_lesson">درس قبلی</string>
+    <string name="grammar_next_lesson">درس بعدی</string>
 </resources>

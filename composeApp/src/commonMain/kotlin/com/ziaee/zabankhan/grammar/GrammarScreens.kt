@@ -44,6 +44,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -348,8 +349,10 @@ private fun groupTitle(group: String): StringResource = when (group) {
 @Composable
 fun GrammarNoteScreen(
     id: String, notes: List<GrammarNote>?, showPersian: Boolean, preferences: GrammarPrefs,
-    onBack: () -> Unit, onOpenNote: (String) -> Unit
+    onBack: () -> Unit, onOpenNote: (String) -> Unit,
+    studyIndex: List<GrammarIndexSection> = emptyList(), onOpenAdjacent: (String) -> Unit = onOpenNote
 ) {
+    val neighbors = remember(studyIndex, notes, id) { grammarNoteNeighbors(studyIndex, notes.orEmpty(), id) }
     val note = notes?.firstOrNull { it.id == id }
     val prefs by preferences.state.collectAsState()
     val snackbar = remember { SnackbarHostState() }
@@ -455,7 +458,29 @@ fun GrammarNoteScreen(
                         }
                     }
                 }
+                if (neighbors.first != null || neighbors.second != null) item(key = "lesson-navigation") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        neighbors.first?.let { previous ->
+                            GrammarAdjacentButton(previous, Res.string.grammar_previous_lesson, showPersian) { onOpenAdjacent(previous.id) }
+                        }
+                        neighbors.second?.let { next ->
+                            GrammarAdjacentButton(next, Res.string.grammar_next_lesson, showPersian) { onOpenAdjacent(next.id) }
+                        }
+                    }
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun GrammarAdjacentButton(note: GrammarNote, label: StringResource, showPersian: Boolean, onClick: () -> Unit) {
+    OutlinedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(label), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            GrammarText(GrammarCell(note.titleLearning), rtl = grammarIsRtlText(note.titleLearning))
+            if (showPersian) GrammarText(GrammarCell(note.titleFa), rtl = grammarIsRtlText(note.titleFa),
+                secondary = true, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

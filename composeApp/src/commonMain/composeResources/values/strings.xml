@@ -476,4 +476,6 @@
     <string name="grammar_study_index_hint">Follow the branches in order; tap a lesson to read it.</string>
     <string name="grammar_index_expanded">Expanded</string>
     <string name="grammar_index_collapsed">Collapsed</string>
+    <string name="grammar_previous_lesson">Previous lesson</string>
+    <string name="grammar_next_lesson">Next lesson</string>
 </resources>

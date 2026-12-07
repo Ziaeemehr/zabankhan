@@ -45,3 +45,36 @@ fun grammarReviewPath(sections: List<GrammarIndexSection>, notes: List<GrammarNo
     val byId = notes.associateBy { it.id }
     return ids.map { byId[it] ?: return emptyList() }
 }
+
+internal sealed interface GrammarTreeRow {
+    val key: String
+    val depth: Int
+    data class Branch(val section: GrammarIndexSection, override val depth: Int) : GrammarTreeRow {
+        override val key: String get() = "section:${section.id}"
+    }
+    data class Lesson(val id: String, val number: Int, override val depth: Int) : GrammarTreeRow {
+        override val key: String get() = "note:$id"
+    }
+}
+
+/** Each node has its own scroll anchor, including when a neighbouring branch changes height. */
+internal fun grammarTreeRows(sections: List<GrammarIndexSection>, expanded: Set<String>): List<GrammarTreeRow> = buildList {
+    fun append(branches: List<GrammarIndexSection>, depth: Int) {
+        for (section in branches) {
+            add(GrammarTreeRow.Branch(section, depth))
+            if (section.id in expanded) {
+                section.notes.forEachIndexed { index, id -> add(GrammarTreeRow.Lesson(id, index + 1, depth + 1)) }
+                append(section.children, depth + 1)
+            }
+        }
+    }
+    append(sections, 0)
+}
+
+internal fun grammarNoteNeighbors(sections: List<GrammarIndexSection>, notes: List<GrammarNote>, id: String): Pair<GrammarNote?, GrammarNote?> {
+    val ids = sections.flatMap { it.noteIds() }
+    val index = ids.indexOf(id)
+    if (index < 0) return null to null
+    val byId = notes.associateBy { it.id }
+    return ids.getOrNull(index - 1)?.let(byId::get) to ids.getOrNull(index + 1)?.let(byId::get)
+}

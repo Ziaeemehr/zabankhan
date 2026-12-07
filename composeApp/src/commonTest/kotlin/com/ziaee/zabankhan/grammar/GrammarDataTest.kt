@@ -28,6 +28,32 @@ class GrammarDataTest {
         assertTrue(grammarReviewPath(emptyList(), notes, "subjonctif", Languages.ENGLISH).isEmpty())
     }
 
+    @Test fun treeRowsKeepStableKeysAndOnlyShowExpandedDescendants() {
+        val notes = listOf(note("start", "Start"), note("next", "Next"))
+        val sections = parseGrammarIndex(indexJson, Languages.ENGLISH, notes)
+        val closed = grammarTreeRows(sections, emptySet())
+        assertEquals(listOf("section:moods"), closed.map { it.key })
+        val branch = grammarTreeRows(sections, setOf("moods"))
+        assertEquals(listOf("section:moods", "section:subjunctive"), branch.map { it.key })
+        val expanded = grammarTreeRows(sections, setOf("moods", "subjunctive"))
+        assertEquals(listOf("section:moods", "section:subjunctive", "note:start", "note:next"), expanded.map { it.key })
+        assertEquals(listOf(0, 1, 2, 2), expanded.map { it.depth })
+        assertEquals(branch.map { it.key }, expanded.take(2).map { it.key })
+        assertEquals(closed, grammarTreeRows(sections, setOf("subjunctive")))
+    }
+
+    @Test fun previousAndNextFollowTheRoadmapAcrossBranchesWithoutWrapping() {
+        val notes = listOf(note("last", "Last"), note("next", "Next"), note("start", "Start"))
+        val json = indexJson.replace("}]}]}", "},{\"id\":\"last-section\",\"titleEn\":\"Last\",\"titleFa\":\"آخر\",\"notes\":[\"last\"]}]}]}")
+        val sections = parseGrammarIndex(json, Languages.ENGLISH, notes)
+        assertEquals(listOf("start", "next", "last"), sections.flatMap { it.noteIds() })
+        assertEquals(null to "next", grammarNoteNeighbors(sections, notes, "start").let { it.first?.id to it.second?.id })
+        assertEquals("start" to "last", grammarNoteNeighbors(sections, notes, "next").let { it.first?.id to it.second?.id })
+        assertEquals("next" to null, grammarNoteNeighbors(sections, notes, "last").let { it.first?.id to it.second?.id })
+        assertEquals(null to null, grammarNoteNeighbors(sections, notes, "missing"))
+        assertEquals(null to null, grammarNoteNeighbors(emptyList(), notes, "start"))
+    }
+
     @Test fun invalidIndexDoesNotProduceBrokenOrMissingLinks() {
         val notes = listOf(note("start", "Start"), note("next", "Next"))
         for (json in listOf("", "bad", indexJson.replace("next", "missing"),
