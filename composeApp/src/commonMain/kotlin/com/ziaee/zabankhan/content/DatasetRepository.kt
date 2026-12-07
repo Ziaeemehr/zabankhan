@@ -9,6 +9,7 @@ import com.ziaee.zabankhan.pdf.AppFiles
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.head
+import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.HttpStatusCode
 import io.ktor.client.statement.*
@@ -23,8 +24,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okio.FileSystem
 import okio.Path.Companion.toPath
+
+private val deckInstallLock = Mutex()
 
 data class DatasetPackStatus(val installed: Int, val total: Int) {
     val complete get() = installed >= total && total > 0
@@ -90,16 +95,22 @@ class DatasetRepository(
         } }
     }
 
-    suspend fun installDeck(pack: DatasetDeckPack, progress: (Long, Long?) -> Unit = { _, _ -> }): DatasetInstallResult = withContext(Dispatchers.IO) {
+    suspend fun installDeck(pack: DatasetDeckPack, progress: (Long, Long?) -> Unit = { _, _ -> }): DatasetInstallResult =
+        withContext(Dispatchers.IO) {
+            deckInstallLock.withLock { installDeckFiles(pack, progress) }
+        }
+
+    private suspend fun installDeckFiles(pack: DatasetDeckPack, progress: (Long, Long?) -> Unit): DatasetInstallResult {
+        val needsUpdate = deckNeedsUpdate(pack)
         download(pack, progress)
         val rows = parseDatasetDeck(asset(pack.source, pack.file))
         if (pack.source is DatasetSource.Remote) {
-            downloadDeckAudio(pack, progress)
+            if (needsUpdate) downloadDeckAudio(pack, progress)
             BundledSentenceTranslations.downloadsVersion++
         }
         val metadata = loadManifest()
         val now = nowMs()
-        db.useWriterConnection { connection -> connection.immediateTransaction {
+        val result = db.useWriterConnection { connection -> connection.immediateTransaction {
             db.vocab().withJournalSuppressed {
             val lists = db.vocab().observeLists(language.code).first()
             val dao = db.vocab()
@@ -148,6 +159,15 @@ class DatasetRepository(
             DatasetInstallResult(added, rows.size - added - updated, updated)
             }
         } }
+        if (needsUpdate) {
+            val receipt = deckInstallReceipt(pack)
+            val parent = requireNotNull(receipt.parent)
+            FileSystem.SYSTEM.createDirectories(parent)
+            val temp = parent / "${receipt.name}.part"
+            FileSystem.SYSTEM.write(temp) { writeUtf8(deckSignature(pack)) }
+            FileSystem.SYSTEM.atomicMove(temp, receipt)
+        }
+        return result
     }
 
     /** Moves installed cards in place. The cache is optional for cards carrying a lesson label. */
@@ -361,14 +381,28 @@ class DatasetRepository(
         downloadFile(pack.source, pack.file, pack.key, progress, pack.sizeBytes)
     }
 
-    // Audio is optional: any failure leaves the deck installed and playback falls back to TTS.
+    private fun deckSignature(pack: DatasetDeckPack): String =
+        listOf(pack.file, pack.count, pack.sizeBytes, pack.audioFile, pack.audioBytes, pack.audioSha256).joinToString("\n")
+
+    private fun deckInstallReceipt(pack: DatasetDeckPack): Path =
+        datasetRoot(pack.source) / "installed" / pack.key.encodeUtf8().sha256().hex()
+
+    internal suspend fun deckNeedsUpdate(pack: DatasetDeckPack): Boolean = withContext(Dispatchers.IO) {
+        if (pack.source !is DatasetSource.Remote) return@withContext false
+        val installed = try {
+            FileSystem.SYSTEM.read(deckInstallReceipt(pack)) { readUtf8() }
+        } catch (_: okio.IOException) {
+            null
+        }
+        installed != deckSignature(pack)
+    }
+
     private suspend fun downloadDeckAudio(pack: DatasetDeckPack, progress: (Long, Long?) -> Unit) {
         val file = pack.audioFile ?: return
-        try {
-            validateDatasetFile(file)
-            val response = http.get(fileUrl(pack.source, file))
+        validateDatasetFile(file)
+        val bytes = http.prepareGet(fileUrl(pack.source, file)).execute { response ->
             check(response.status.value in 200..299) { "Deck audio download failed (${response.status.value})" }
-            val total = response.headers["Content-Length"]?.toLongOrNull() ?: pack.audioBytes
+            val total = pack.audioBytes ?: response.headers["Content-Length"]?.toLongOrNull()
             val sink = Buffer()
             val chunk = ByteArray(16 * 1024)
             val channel = response.bodyAsChannel()
@@ -379,11 +413,11 @@ class DatasetRepository(
                 sink.write(chunk, 0, count)
                 progress(sink.size, total)
             }
-            val bytes = sink.readByteArray()
-            pack.audioBytes?.let { require(bytes.size.toLong() == it) { "Deck audio size mismatch" } }
-            pack.audioSha256?.let { require(bytes.toByteString().sha256().hex() == it) { "Deck audio hash mismatch" } }
-            extractDeckAudio(bytes, deckAudioDir(pack.source.language))
-        } catch (e: CancellationException) { throw e } catch (_: Exception) { }
+            sink.readByteArray()
+        }
+        pack.audioBytes?.let { require(bytes.size.toLong() == it) { "Deck audio size mismatch" } }
+        pack.audioSha256?.let { require(bytes.toByteString().sha256().hex() == it) { "Deck audio hash mismatch" } }
+        check(extractDeckAudio(bytes, deckAudioDir(pack.source.language)) > 0) { "Deck audio archive contains no clips" }
     }
 
     suspend fun download(pack: DatasetStoryPack, progress: (Long, Long?) -> Unit = { _, _ -> }) {

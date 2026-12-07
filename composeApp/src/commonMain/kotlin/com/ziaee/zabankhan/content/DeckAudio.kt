@@ -1,11 +1,13 @@
 package com.ziaee.zabankhan.content
 
+import com.ziaee.zabankhan.pdf.AppFiles
 import okio.ByteString.Companion.encodeUtf8
 import okio.FileSystem
 import okio.Path
+import okio.Path.Companion.toPath
 
 private val deckClipFile = Regex("^[0-9a-f]{20}\\.mp3$")
-private val whitespaceRun = Regex("\\s+")
+private val whitespaceRun = Regex("[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+")
 
 /** Must match the zabankhan-learn generator: sha1("Ana Florence\n" + normalized text), first 20 hex chars. */
 internal fun deckClipName(text: String): String {
@@ -59,4 +61,9 @@ internal fun extractDeckAudio(zip: ByteArray, dir: Path, fs: FileSystem = FileSy
     return entries.size
 }
 
-internal fun deckAudioDir(language: String): Path = okio.Path.Companion.run { "${com.ziaee.zabankhan.pdf.AppFiles.filesDir}/dataset_packs/$language/audio".toPath() }
+internal fun deckAudioDir(language: String): Path = AppFiles.filesDir.toPath() / "dataset_packs" / language / "audio"
+
+internal fun installedDeckClip(language: String, text: String): Path? {
+    val directory = runCatching { deckAudioDir(language) }.getOrNull() ?: return null
+    return (directory / deckClipName(text)).takeIf(FileSystem.SYSTEM::exists)
+}

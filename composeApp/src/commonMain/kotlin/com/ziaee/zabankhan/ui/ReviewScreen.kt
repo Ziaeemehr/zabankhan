@@ -684,7 +684,7 @@ private fun ReviewCard(
                 revealed = revealed,
                 interactive = interactive,
                 onFlip = onReveal,
-                onPlayWord = { onPlay(entry.word) },
+                onPlayWord = { flashcardWordAudioText(entry)?.let(onPlay) },
                 onPlaySentence = { onPlay(entry.sentence) },
                 sentenceTranslation = if (entry.id == vm.current?.id) vm.sentenceTranslation else null,
                 sentenceTranslationLoading = vm.sentenceTranslationLoading,

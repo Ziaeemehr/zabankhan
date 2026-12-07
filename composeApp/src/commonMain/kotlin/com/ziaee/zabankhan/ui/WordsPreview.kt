@@ -25,13 +25,21 @@ import com.ziaee.zabankhan.resources.*
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.ui.text.style.TextDirection
+import com.ziaee.zabankhan.content.installedDeckClip
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.translate.MeaningOption
 import com.ziaee.zabankhan.ui.reader.MeaningOptionPills
 import com.ziaee.zabankhan.srs.looksLikeScript
 
-internal fun flashcardWordAudioText(entry: VocabEntry): String? =
-    entry.word.takeIf { word -> Languages.byCode(entry.lang)?.let { looksLikeScript(word, it.script) } == true }
+internal fun flashcardWordAudioText(entry: VocabEntry): String? {
+    val script = Languages.byCode(entry.lang)?.script ?: return null
+    if (looksLikeScript(entry.word, script)) return entry.word
+    // The deck generator reads only the text before an inline Persian note.
+    val note = entry.word.indexOfFirst { it in '\u0600'..'\u06ff' }
+    if (note <= 0) return null
+    val prefix = entry.word.substring(0, note).trim()
+    return prefix.takeIf { looksLikeScript(it, script) && installedDeckClip(entry.lang, it) != null }
+}
 
 internal fun flashcardSentenceAudioText(entry: VocabEntry): String? = entry.sentence.takeIf { it.isNotBlank() }
 
@@ -223,7 +231,7 @@ internal fun EntryFlashcard(
     }
     EntryFlashcard(entry = entry, revealed = revealed, interactive = true,
         onFlip = { revealed = !revealed },
-        onPlayWord = { tts.pronounce(entry.word, entry.lang, settings) },
+        onPlayWord = { flashcardWordAudioText(entry)?.let { tts.pronounce(it, entry.lang, settings) } },
         onPlaySentence = { tts.pronounce(entry.sentence, entry.lang, settings) },
         wordAudioLoading = false, wordAudioError = false,
         sentenceAudioLoading = false, sentenceAudioError = false,

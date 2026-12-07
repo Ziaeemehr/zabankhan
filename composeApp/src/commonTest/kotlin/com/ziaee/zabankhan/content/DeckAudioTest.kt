@@ -9,6 +9,7 @@ import kotlin.test.assertEquals
 class DeckAudioTest {
     @Test fun clipNamesMatchGenerator() {
         assertEquals("2c6886824abffc2eed2a.mp3", deckClipName("Ça te dit ?"))
+        assertEquals("2c6886824abffc2eed2a.mp3", deckClipName("Ça\u00a0te dit\u202f?"))
         assertEquals("b1cdb591fd24d0989209.mp3", deckClipName("On va à la campagne ce week-end, ça te dit ?"))
     }
 

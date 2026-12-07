@@ -96,10 +96,8 @@ class DatasetViewModel(
     var updatable by mutableStateOf<Set<String>>(emptySet())
         private set
 
-    private fun installedKey(pack: DatasetDeckPack) = "dataset:installed:${pack.key}"
-    private fun signature(pack: DatasetDeckPack) = "${pack.sizeBytes}:${pack.audioSha256}"
     private suspend fun refreshUpdatable(current: DatasetManifest) {
-        updatable = current.decks.filter { it.source is DatasetSource.Remote && cache.get(installedKey(it)) != signature(it) }
+        updatable = current.decks.filter { repository.deckNeedsUpdate(it) }
             .mapTo(mutableSetOf()) { it.key }
     }
 
@@ -134,10 +132,7 @@ class DatasetViewModel(
     }
 
     fun addDeck(pack: DatasetDeckPack) = run(pack.key) {
-        repository.installDeck(pack) { done, total -> progress = done to total }.also {
-            cache.put(installedKey(pack), signature(pack))
-            updatable = updatable - pack.key
-        }
+        repository.installDeck(pack) { done, total -> progress = done to total }
     }
 
     fun addStories(pack: DatasetStoryPack) = run(pack.key) {
@@ -166,7 +161,9 @@ class DatasetViewModel(
                 busy = id
                 try {
                     block()
-                    status = repository.status(requireNotNull(manifest))
+                    val current = requireNotNull(manifest)
+                    status = repository.status(current)
+                    refreshUpdatable(current)
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
