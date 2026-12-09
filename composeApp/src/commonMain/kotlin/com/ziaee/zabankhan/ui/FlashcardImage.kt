@@ -1,6 +1,8 @@
 package com.ziaee.zabankhan.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,7 +44,7 @@ internal suspend fun importFlashcardImage(path: String): String? = withContext(D
 }
 
 @Composable
-internal fun FlashcardImage(encoded: String?, modifier: Modifier = Modifier, lang: String? = null, word: String? = null) {
+internal fun FlashcardImage(encoded: String?, modifier: Modifier = Modifier, lang: String? = null, word: String? = null, large: Boolean = false) {
     if (encoded == null && (lang == null || word == null)) return
     val bitmap by produceState<ImageBitmap?>(null, encoded, lang, word) {
         value = null
@@ -54,12 +56,14 @@ internal fun FlashcardImage(encoded: String?, modifier: Modifier = Modifier, lan
         }
     }
     bitmap?.let {
-        val width = (152f * it.width / it.height).dp
+        val ratio = it.width.toFloat() / it.height
+        val size = if (large) Modifier.fillMaxWidth().widthIn(max = 420.dp).aspectRatio(ratio)
+        else Modifier.widthIn(max = (152f * ratio).dp).height(152.dp)
         Image(
             bitmap = it,
             contentDescription = stringResource(Res.string.flashcard_image_description),
             contentScale = ContentScale.Fit,
-            modifier = modifier.widthIn(max = width).height(152.dp).clip(RoundedCornerShape(12.dp)),
+            modifier = modifier.then(size).clip(RoundedCornerShape(12.dp)),
         )
     }
 }

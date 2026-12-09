@@ -744,15 +744,18 @@ private fun FlipCard(revealed: Boolean, onFlip: () -> Unit, interactive: Boolean
             .clickable(enabled = interactive && !revealed, role = Role.Button, onClick = onFlip)
     ) {
         if (rotation <= 90f) CardFace(Modifier, front)
-        else CardFace(Modifier.graphicsLayer { rotationY = 180f }, back)
+        else CardFace(Modifier.graphicsLayer { rotationY = 180f }, back, Arrangement.Top)
     }
 }
 
 @Composable
-private fun CardFace(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) = BoxWithConstraints(modifier.fillMaxSize()) {
+private fun CardFace(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) = CardFace(modifier, content, Arrangement.Center)
+
+@Composable
+private fun CardFace(modifier: Modifier, content: @Composable ColumnScope.() -> Unit, arrangement: Arrangement.Vertical) = BoxWithConstraints(modifier.fillMaxSize()) {
     // heightIn(min = viewport) keeps short cards centred; long ones scroll inside the card.
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally, content = content)
+        verticalArrangement = arrangement, horizontalAlignment = Alignment.CenterHorizontally, content = content)
 }
 
 @Composable
@@ -799,7 +802,7 @@ internal fun EntryFlashcard(
                 }
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            FlashcardImage(entry.imageBase64, Modifier.padding(bottom = 12.dp), entry.lang, entry.word)
+            FlashcardImage(entry.imageBase64, Modifier.padding(bottom = 12.dp), entry.lang, entry.word, large = true)
             val (meaning, alternatives) = splitMeaning(entry.meaning)
             meaning?.let {
                 SelectableCardText(it, centeredContent(MaterialTheme.typography.titleMedium), meaningLanguage, lookup)
