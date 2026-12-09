@@ -95,6 +95,7 @@ class DatasetRepository(
         val rows = parseDatasetDeck(asset(pack.source, pack.file))
         if (pack.source is DatasetSource.Remote) {
             downloadDeckAudio(pack, progress)
+            downloadDeckImages(pack, progress)
             BundledSentenceTranslations.downloadsVersion++
         }
         val metadata = loadManifest()
@@ -345,7 +346,7 @@ class DatasetRepository(
     }
 
     suspend fun downloadSize(pack: DatasetDeckPack): Long? =
-        (pack.sizeBytes ?: downloadedSizes[pack.key] ?: remoteFileSize(pack.source, pack.file))?.plus(pack.audioBytes ?: 0L)
+        (pack.sizeBytes ?: downloadedSizes[pack.key] ?: remoteFileSize(pack.source, pack.file))?.plus(pack.audioBytes ?: 0L)?.plus(pack.imageBytes ?: 0L)
     suspend fun downloadSize(pack: DatasetStoryPack): Long? = pack.sizeBytes ?: downloadedSizes[pack.key] ?: remoteFileSize(pack.sourceRef, pack.file)
 
     private suspend fun remoteFileSize(source: DatasetSource, file: String): Long? = try {
@@ -383,6 +384,31 @@ class DatasetRepository(
             pack.audioBytes?.let { require(bytes.size.toLong() == it) { "Deck audio size mismatch" } }
             pack.audioSha256?.let { require(bytes.toByteString().sha256().hex() == it) { "Deck audio hash mismatch" } }
             extractDeckAudio(bytes, deckAudioDir(pack.source.language))
+        } catch (e: CancellationException) { throw e } catch (_: Exception) { }
+    }
+
+    // Images are optional: any failure leaves the deck installed without pictures.
+    private suspend fun downloadDeckImages(pack: DatasetDeckPack, progress: (Long, Long?) -> Unit) {
+        val file = pack.imageFile ?: return
+        try {
+            validateDatasetFile(file)
+            val response = http.get(fileUrl(pack.source, file))
+            check(response.status.value in 200..299) { "Deck image download failed (${response.status.value})" }
+            val total = response.headers["Content-Length"]?.toLongOrNull() ?: pack.imageBytes
+            val sink = Buffer()
+            val chunk = ByteArray(16 * 1024)
+            val channel = response.bodyAsChannel()
+            while (true) {
+                val count = channel.readAvailable(chunk, 0, chunk.size)
+                if (count < 0) break
+                if (count == 0) continue
+                sink.write(chunk, 0, count)
+                progress(sink.size, total)
+            }
+            val bytes = sink.readByteArray()
+            pack.imageBytes?.let { require(bytes.size.toLong() == it) { "Deck image size mismatch" } }
+            pack.imageSha256?.let { require(bytes.toByteString().sha256().hex() == it) { "Deck image hash mismatch" } }
+            extractDeckImages(bytes, deckImagesDir(pack.source.language))
         } catch (e: CancellationException) { throw e } catch (_: Exception) { }
     }
 

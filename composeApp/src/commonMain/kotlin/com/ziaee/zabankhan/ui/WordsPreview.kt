@@ -149,7 +149,7 @@ internal fun EntryFlashcard(
                             }
                         }
                     }
-                    FlashcardImage(entry.imageBase64, Modifier.padding(bottom = 12.dp))
+                    FlashcardImage(entry.imageBase64, Modifier.padding(bottom = 12.dp), entry.lang, entry.word)
                     entry.meaning?.takeIf { it.isNotBlank() }?.let {
                         Text(it, style = MaterialTheme.typography.titleMedium.merge(contentStyle(it)))
                         Spacer(Modifier.height(8.dp))

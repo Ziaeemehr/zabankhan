@@ -97,7 +97,7 @@ class DatasetViewModel(
         private set
 
     private fun installedKey(pack: DatasetDeckPack) = "dataset:installed:${pack.key}"
-    private fun signature(pack: DatasetDeckPack) = "${pack.sizeBytes}:${pack.audioSha256}"
+    private fun signature(pack: DatasetDeckPack) = "${pack.sizeBytes}:${pack.audioSha256}:${pack.imageSha256}"
     private suspend fun refreshUpdatable(current: DatasetManifest) {
         updatable = current.decks.filter { it.source is DatasetSource.Remote && cache.get(installedKey(it)) != signature(it) }
             .mapTo(mutableSetOf()) { it.key }

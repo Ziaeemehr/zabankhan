@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import com.ziaee.zabankhan.content.DeckImages
 import com.ziaee.zabankhan.images.encodeArticleJpeg
 import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.resources.flashcard_image_description
@@ -41,12 +42,15 @@ internal suspend fun importFlashcardImage(path: String): String? = withContext(D
 }
 
 @Composable
-internal fun FlashcardImage(encoded: String?, modifier: Modifier = Modifier) {
-    if (encoded == null) return
-    val bitmap by produceState<ImageBitmap?>(null, encoded) {
+internal fun FlashcardImage(encoded: String?, modifier: Modifier = Modifier, lang: String? = null, word: String? = null) {
+    if (encoded == null && (lang == null || word == null)) return
+    val bitmap by produceState<ImageBitmap?>(null, encoded, lang, word) {
         value = null
-        value = withContext(Dispatchers.Default) {
-            runCatching { encoded.decodeBase64()?.toByteArray()?.decodeToImageBitmap() }.getOrNull()
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                val bytes = encoded?.decodeBase64()?.toByteArray() ?: DeckImages.load(lang!!, word!!)
+                bytes?.decodeToImageBitmap()
+            }.getOrNull()
         }
     }
     bitmap?.let {

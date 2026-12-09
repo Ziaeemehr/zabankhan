@@ -799,7 +799,7 @@ internal fun EntryFlashcard(
                 }
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            FlashcardImage(entry.imageBase64, Modifier.padding(bottom = 12.dp))
+            FlashcardImage(entry.imageBase64, Modifier.padding(bottom = 12.dp), entry.lang, entry.word)
             val (meaning, alternatives) = splitMeaning(entry.meaning)
             meaning?.let {
                 SelectableCardText(it, centeredContent(MaterialTheme.typography.titleMedium), meaningLanguage, lookup)

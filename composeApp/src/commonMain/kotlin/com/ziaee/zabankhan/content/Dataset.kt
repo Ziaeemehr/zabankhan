@@ -18,7 +18,10 @@ data class DatasetDeckPack(
     val sizeBytes: Long? = null,
     val audioFile: String? = null,
     val audioBytes: Long? = null,
-    val audioSha256: String? = null
+    val audioSha256: String? = null,
+    val imageFile: String? = null,
+    val imageBytes: Long? = null,
+    val imageSha256: String? = null
 ) { val key: String get() = "${source.key}:$id" }
 
 data class DatasetStoryPack(
@@ -88,7 +91,9 @@ internal fun parseDatasetManifest(json: String, source: DatasetSource): DatasetM
             (deck["starter"] as? JsonPrimitive)?.booleanOrNull ?: false, source,
             (deck["sizeBytes"] as? JsonPrimitive)?.longOrNull,
             (deck["audioFile"] as? JsonPrimitive)?.contentOrNull, (deck["audioBytes"] as? JsonPrimitive)?.longOrNull,
-            (deck["audioSha256"] as? JsonPrimitive)?.contentOrNull)
+            (deck["audioSha256"] as? JsonPrimitive)?.contentOrNull,
+            (deck["imageFile"] as? JsonPrimitive)?.contentOrNull, (deck["imageBytes"] as? JsonPrimitive)?.longOrNull,
+            (deck["imageSha256"] as? JsonPrimitive)?.contentOrNull)
     }
     val stories = root.getValue("stories").jsonArray.map { value ->
         val story = value.jsonObject
