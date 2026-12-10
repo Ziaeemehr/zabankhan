@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +36,8 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.data.TextDocument
 import com.ziaee.zabankhan.resources.*
@@ -226,27 +229,26 @@ internal fun DialoguePreviewScreen(
                             val unitProgress = groupProgress(unitLessons.map(::stateOf))
                             val title = isolateLtrRuns(meaningText(unit.titleFa, unit.titleI18n, meaningLocale))
                             LessonPathSection {
-                                EditorialCard {
-                                    Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        if (unit.cover != null) {
-                                            LessonCoverImage(
-                                                unit.cover,
-                                                Modifier.size(width = 108.dp, height = 64.dp).clip(MaterialTheme.shapes.medium),
-                                            )
-                                        }
-                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                            Text(unit.titleFr, style = MaterialTheme.typography.titleMedium.merge(contentStyle(unit.titleFr)))
-                                            Text(
-                                                title,
-                                                style = MaterialTheme.typography.bodyMedium.merge(contentStyle(title)),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                            EditorialProgressIndicator(
-                                                unitProgress.fraction,
-                                                stringResource(Res.string.learn_unit_lessons_count, formatReaderNumber(unitProgress.completed), formatReaderNumber(unitProgress.total)),
-                                            )
-                                        }
-                                    }
+                                Column(
+                                    Modifier.padding(top = 12.dp, bottom = 8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    Text(
+                                        unit.titleFr,
+                                        modifier = Modifier.padding(top = 4.dp).semantics { heading() },
+                                        style = MaterialTheme.typography.titleLarge.merge(contentStyle(unit.titleFr)),
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                    Text(
+                                        title,
+                                        style = MaterialTheme.typography.bodyMedium.merge(contentStyle(title)),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    EditorialProgressIndicator(
+                                        unitProgress.fraction,
+                                        stringResource(Res.string.learn_unit_lessons_count, formatReaderNumber(unitProgress.completed), formatReaderNumber(unitProgress.total)),
+                                    )
                                 }
                             }
                         }
