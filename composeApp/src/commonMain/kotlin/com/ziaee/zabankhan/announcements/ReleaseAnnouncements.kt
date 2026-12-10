@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.ziaee.zabankhan.resources.Res
+import com.ziaee.zabankhan.resources.release_announcement_160_body
+import com.ziaee.zabankhan.resources.release_announcement_160_title
 import com.ziaee.zabankhan.resources.release_announcement_first_body
 import com.ziaee.zabankhan.resources.release_announcement_first_title
 import org.jetbrains.compose.resources.StringResource
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.map
 internal data class ReleaseAnnouncement(val id: String, val release: String, val title: StringResource, val body: StringResource)
 
 internal val releaseAnnouncements = listOf(
+    ReleaseAnnouncement("release-1.6.0-card-images", "1.6.0", Res.string.release_announcement_160_title, Res.string.release_announcement_160_body),
     ReleaseAnnouncement("announcements-section-2026-12", "1.5.0", Res.string.release_announcement_first_title, Res.string.release_announcement_first_body),
 )
 
