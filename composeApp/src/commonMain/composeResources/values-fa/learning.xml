@@ -217,4 +217,18 @@
     <string name="learn_write_show_task">دیدن صورت تمرین</string>
     <string name="learn_feedback_language">زبان بازخورد: %1$s</string>
     <string name="learn_write_word_count_only">واژه‌های نوشته‌شده، %1$s</string>
+    <string name="learn_question_step">سؤال %1$s از %2$s</string>
+    <string name="learn_next_question">سؤال بعد</string>
+    <string name="learn_previous_question">سؤال قبل</string>
+    <string name="learn_submit_questions">پایان و نمایش نتیجه</string>
+    <string name="learn_review_answers">مرور پاسخ‌ها</string>
+    <string name="learn_review_result">بازگشت به نتیجه</string>
+    <string name="learn_feedback_settings">تنظیمات بازخورد</string>
+    <string name="learn_feedback_motion">حرکت</string>
+    <string name="learn_feedback_sound">صدا</string>
+    <string name="learn_stop_feedback">توقف جلوه‌ها</string>
+    <string name="learn_path_current">درس پیشنهادی</string>
+    <string name="learn_path_started">شروع شده</string>
+    <string name="learn_path_upcoming">در ادامهٔ مسیر</string>
+    <string name="learn_path_continue">ادامهٔ یادگیری</string>
 </resources>

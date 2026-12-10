@@ -1,6 +1,5 @@
 package com.ziaee.zabankhan.learning
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
@@ -11,21 +10,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -72,8 +69,10 @@ internal fun DialoguePreviewScreen(
     initialLevel: String? = null,
     openAssessment: (String) -> Unit = {},
     openMidcourse: (String) -> Unit = {},
+    feedbackPrefs: LessonFeedbackPrefs,
 ) {
     var level by rememberSaveable(language, initialLevel) { mutableStateOf(initialLevel?.takeIf { it in learningLevels } ?: learningLevels.first()) }
+    val feedback by feedbackPrefs.options.collectAsState(LessonFeedbackOptions())
     val catalog = downloads.catalogResult?.getOrNull()
     val catalogEntry = catalog?.newestFor(language, level)
     val working = (language to level) in downloads.operations
@@ -129,6 +128,7 @@ internal fun DialoguePreviewScreen(
         val correct = bestCorrect[lesson.id] ?: 0
         return LessonState(lessonScore(reading, correct, lesson.questions.size), lessonComplete(reading, correct, lesson.questions.size))
     }
+    val nextAtLevel = bundle?.orderedLessons(language, level)?.let { resumeLesson(it, ::percent, ::stateOf) }
     BackHandler(enabled = selectedUnit != null) { selectedUnitId = null }
     Column(Modifier.fillMaxSize()) {
         EditorialTopAppBar(
@@ -144,9 +144,13 @@ internal fun DialoguePreviewScreen(
                     Icons.AutoMirrored.Filled.LibraryBooks,
                     stringResource(Res.string.learn_level_resources, level),
                 )
+                LessonFeedbackMenu(feedbackPrefs, feedback)
             },
         )
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(if (selectedUnit == null) 8.dp else 0.dp),
+        ) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box {
@@ -185,7 +189,6 @@ internal fun DialoguePreviewScreen(
                         EditorialCard {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(stringResource(Res.string.learn_lesson_map), style = MaterialTheme.typography.titleLarge)
-                                Text(stringResource(Res.string.learn_dialogue_experimental), style = MaterialTheme.typography.bodyMedium)
                                 EditorialProgressIndicator(
                                     progress.lessons.fraction,
                                     stringResource(Res.string.learn_lessons_completed, formatReaderNumber(progress.lessons.completed), formatReaderNumber(progress.lessons.total)),
@@ -194,6 +197,9 @@ internal fun DialoguePreviewScreen(
                                     stringResource(Res.string.learn_units_completed, formatReaderNumber(progress.units.completed), formatReaderNumber(progress.units.total)),
                                     style = MaterialTheme.typography.labelMedium,
                                 )
+                                nextAtLevel?.let { lesson ->
+                                    Button({ openLesson(lesson) }) { Text(stringResource(Res.string.learn_path_continue)) }
+                                }
                             }
                         }
                     }
@@ -253,64 +259,76 @@ internal fun DialoguePreviewScreen(
                 }
                 else -> {
                     val unitLessons = lessons.filter { it.unitId == selectedUnit.id }.sortedBy { it.order }
+                    val states = unitLessons.map(::stateOf)
+                    val suggested = resumeLesson(unitLessons, ::percent, ::stateOf)
+                    val completed = states.count { it.complete }
+                    item {
+                        Text(
+                            stringResource(Res.string.learn_lessons_completed, formatReaderNumber(completed), formatReaderNumber(unitLessons.size)),
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                    }
                     itemsIndexed(unitLessons, key = { _, lesson -> lesson.id }) { index, lesson ->
-                        val progress = percent(lesson)
-                        val state = stateOf(lesson)
-                        Column(
-                            Modifier.fillMaxWidth().clickable { openLesson(lesson) }.padding(horizontal = 8.dp, vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        val state = states[index]
+                        val current = suggested?.id == lesson.id
+                        LessonPathStop(
+                            number = formatReaderNumber(index + 1),
+                            alternate = index % 2 != 0,
+                            state = state,
+                            current = current,
+                            hasPrevious = index > 0,
+                            hasFollowing = index < unitLessons.lastIndex,
+                            previousComplete = states.getOrNull(index - 1)?.complete == true,
+                            motionEnabled = feedback.motion,
                         ) {
-                            Text(
-                                stringResource(Res.string.learn_dialogue_number, formatReaderNumber(index + 1)),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                val coverModifier = Modifier.size(width = 108.dp, height = 64.dp).clip(MaterialTheme.shapes.medium)
-                                LessonCoverImage(lesson.cover, coverModifier) {
-                                    Text(formatReaderNumber(index + 1), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(
-                                            lesson.titleFr,
-                                            Modifier.weight(1f),
-                                            style = MaterialTheme.typography.titleMedium.merge(contentStyle(lesson.titleFr)),
-                                        )
-                                        if (state.complete) {
-                                            Icon(Icons.Default.CheckCircle, stringResource(Res.string.learn_lesson_complete), tint = MaterialTheme.colorScheme.primary)
+                            EditorialCard(
+                                onClick = { openLesson(lesson) },
+                                containerColor = if (current) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                            ) {
+                                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        if (lesson.cover != null) {
+                                            LessonCoverImage(lesson.cover, Modifier.size(46.dp).clip(MaterialTheme.shapes.small))
+                                        }
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Text(
+                                                lesson.titleFr,
+                                                style = MaterialTheme.typography.titleMedium.merge(contentStyle(lesson.titleFr)),
+                                            )
+                                            Text(
+                                                lesson.objectiveFr,
+                                                style = MaterialTheme.typography.bodySmall.merge(contentStyle(lesson.objectiveFr)),
+                                            )
                                         }
                                     }
-                                    Text(
-                                        lesson.objectiveFr,
-                                        style = MaterialTheme.typography.bodyMedium.merge(contentStyle(lesson.objectiveFr)),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    EditorialProgressIndicator(
+                                        state.score / 100f,
+                                        stringResource(Res.string.learn_lesson_score, formatReaderNumber(state.score)) + " · " +
+                                            stringResource(Res.string.learn_dialogue_progress, formatReaderNumber(percent(lesson))),
                                     )
                                 }
                             }
-                            EditorialProgressIndicator(
-                                state.score / 100f,
-                                stringResource(Res.string.learn_lesson_score, formatReaderNumber(state.score)) + " · " +
-                                    stringResource(Res.string.learn_dialogue_progress, formatReaderNumber(progress)),
+                            LessonAudioControls(
+                                lesson,
+                                playing = currentLesson?.id == lesson.id,
+                                playbackFailed = playbackError == lesson.id,
+                                enabled = !working,
+                                revision = revision,
+                                togglePlayback = {
+                                    playbackError = null
+                                    playingLesson = if (currentLesson?.id == lesson.id) null else lesson
+                                },
                             )
                         }
-                        LessonAudioControls(
-                            lesson,
-                            playing = currentLesson?.id == lesson.id,
-                            playbackFailed = playbackError == lesson.id,
-                            enabled = !working,
-                            revision = revision,
-                            togglePlayback = {
-                                playbackError = null
-                                playingLesson = if (currentLesson?.id == lesson.id) null else lesson
-                            },
-                        )
-                        if (index != unitLessons.lastIndex) HorizontalDivider()
                     }
                     item {
                         val recapTotal = unitReviewQuestions(requireNotNull(bundle), language, selectedUnit).size
                         val best = bestRecap[unitReviewScoreKey(language, selectedUnit.id)]
-                        OutlinedButton({ openRecap(selectedUnit) }, Modifier.fillMaxWidth()) {
+                        OutlinedButton({ openRecap(selectedUnit) }, Modifier.fillMaxWidth().padding(top = 8.dp)) {
                             Text(
                                 stringResource(Res.string.learn_unit_recap) +
                                     (best?.let { " · " + stringResource(Res.string.learn_recap_result, formatReaderNumber(it), formatReaderNumber(recapTotal)) }.orEmpty()),

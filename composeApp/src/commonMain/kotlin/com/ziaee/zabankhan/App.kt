@@ -324,6 +324,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             initialLevel = navEntry.arguments?.read { getString("level") },
                             openAssessment = { level -> nav.navigate("learn/assessment/$level") },
                             openMidcourse = { level -> nav.navigate("learn/assessment/$level?midcourse=true") },
+                            feedbackPrefs = container.settings.lessonFeedback,
                         )
                     }
                     composable(

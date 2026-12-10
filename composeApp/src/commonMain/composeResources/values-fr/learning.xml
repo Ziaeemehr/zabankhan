@@ -217,4 +217,18 @@
     <string name="learn_write_show_task">Voir la consigne</string>
     <string name="learn_feedback_language">Retour en %1$s</string>
     <string name="learn_write_word_count_only">Mots écrits : %1$s</string>
+    <string name="learn_question_step">Question %1$s sur %2$s</string>
+    <string name="learn_next_question">Question suivante</string>
+    <string name="learn_previous_question">Question précédente</string>
+    <string name="learn_submit_questions">Terminer et voir les résultats</string>
+    <string name="learn_review_answers">Revoir les réponses</string>
+    <string name="learn_review_result">Retour aux résultats</string>
+    <string name="learn_feedback_settings">Réglages du retour de réponse</string>
+    <string name="learn_feedback_motion">Animations</string>
+    <string name="learn_feedback_sound">Son</string>
+    <string name="learn_stop_feedback">Arrêter les effets</string>
+    <string name="learn_path_current">À suivre</string>
+    <string name="learn_path_started">Commencée</string>
+    <string name="learn_path_upcoming">Plus loin dans le parcours</string>
+    <string name="learn_path_continue">Continuer</string>
 </resources>

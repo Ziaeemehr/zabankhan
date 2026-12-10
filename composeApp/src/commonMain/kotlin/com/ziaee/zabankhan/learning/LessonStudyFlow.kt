@@ -392,6 +392,8 @@ internal fun DialogueQuestionsRoute(
             lesson.id, lesson.titleFr, lesson.questions, { record(lesson.id, it) }, back, meaningLocale, language, vm, settings,
             next = { if (following != null) openLesson(following) else openRecap(unit) },
             nextLabel = if (following != null) Res.string.learn_next_lesson else Res.string.learn_unit_recap,
+            practice = true,
+            cover = lesson.cover,
         )
     } else {
         val following = nextLessonAfter(bundle.orderedLessons(language, level), inUnit.last().id)
