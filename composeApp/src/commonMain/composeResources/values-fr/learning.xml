@@ -232,4 +232,5 @@
     <string name="learn_path_upcoming">Plus loin dans le parcours</string>
     <string name="learn_path_continue">Continuer</string>
     <string name="learn_resume_questions">Reprendre l’exercice</string>
+    <string name="learn_translate_option">Traduire l’option sélectionnée</string>
 </resources>

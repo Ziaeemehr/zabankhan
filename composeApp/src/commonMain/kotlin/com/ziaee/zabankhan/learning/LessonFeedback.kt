@@ -1,11 +1,13 @@
 package com.ziaee.zabankhan.learning
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -13,13 +15,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,8 +35,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
@@ -42,7 +52,6 @@ import androidx.datastore.preferences.core.edit
 import com.ziaee.zabankhan.pdf.AppFiles
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.speech.createAudioPlayer
-import com.ziaee.zabankhan.ui.EditorialCard
 import com.ziaee.zabankhan.ui.EditorialIconButton
 import com.ziaee.zabankhan.ui.contentStyle
 import kotlinx.coroutines.CancellationException
@@ -61,13 +70,13 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-internal data class LessonFeedbackOptions(val motion: Boolean = true, val sound: Boolean = false)
+internal data class LessonFeedbackOptions(val motion: Boolean = true, val sound: Boolean = true)
 
 internal class LessonFeedbackPrefs(private val store: DataStore<Preferences>) {
     private val motion = booleanPreferencesKey("learning_feedback_motion")
     private val sound = booleanPreferencesKey("learning_feedback_sound")
     val options = store.data.map { preferences ->
-        LessonFeedbackOptions(motion = preferences[motion] ?: true, sound = preferences[sound] ?: false)
+        LessonFeedbackOptions(motion = preferences[motion] ?: true, sound = preferences[sound] ?: true)
     }.distinctUntilChanged()
 
     suspend fun setMotion(enabled: Boolean) { store.edit { it[motion] = enabled } }
@@ -110,16 +119,17 @@ internal fun LessonFeedbackMenu(
 
 private val soundFileLock = Mutex()
 
-internal suspend fun playLessonSuccessSound() {
+private suspend fun playLessonResponseSound(correct: Boolean) {
+    val clip = if (correct) "lesson-success" else "lesson-retry"
     try {
         val path = withContext(Dispatchers.IO) {
             soundFileLock.withLock {
                 val files = FileSystem.SYSTEM
                 val directory = AppFiles.cacheDir.toPath()
-                val target = directory / "lesson-success-v1.wav"
+                val target = directory / "$clip-v1.wav"
                 if (!files.exists(target)) {
-                    val bytes = Res.readBytes("files/learning/lesson-success.wav")
-                    val temporary = directory / "lesson-success-v1.tmp"
+                    val bytes = Res.readBytes("files/learning/$clip.wav")
+                    val temporary = directory / "$clip-v1.tmp"
                     files.createDirectories(directory)
                     files.write(temporary) { write(bytes) }
                     files.atomicMove(temporary, target)
@@ -137,60 +147,149 @@ internal suspend fun playLessonSuccessSound() {
 
 internal fun feedbackLift(progress: Float): Float = sin(PI * progress.toDouble()).toFloat().coerceAtLeast(0f)
 
+internal class LessonResponseEffects {
+    val animation = Animatable(1f)
+    var moving by mutableStateOf(false)
+        private set
+    var tone by mutableStateOf<Boolean?>(null)
+        private set
+    val progress: Float get() = if (moving) animation.value else 1f
+    val active: Boolean get() = moving || tone != null
+
+    fun start(correct: Boolean, options: LessonFeedbackOptions) {
+        moving = options.motion
+        tone = if (options.sound) correct else null
+    }
+
+    fun stopMotion() { moving = false }
+    fun stopSound() { tone = null }
+    fun stop() {
+        stopMotion()
+        stopSound()
+    }
+}
+
 @Composable
-internal fun LessonAnswerFeedback(
-    correct: Boolean,
-    explanation: String,
-    motion: Animatable<Float, AnimationVector1D>,
+internal fun rememberLessonResponseEffects(options: LessonFeedbackOptions, key: String): LessonResponseEffects {
+    val effects = remember(key) { LessonResponseEffects() }
+    LaunchedEffect(options.motion, effects) { if (!options.motion) effects.stopMotion() }
+    LaunchedEffect(options.sound, effects) { if (!options.sound) effects.stopSound() }
+    LaunchedEffect(effects.moving, effects) {
+        if (effects.moving) {
+            effects.animation.snapTo(0f)
+            effects.animation.animateTo(1f, tween(1250))
+            effects.stopMotion()
+        }
+    }
+    LaunchedEffect(effects.tone, effects) {
+        effects.tone?.let {
+            playLessonResponseSound(it)
+            effects.stopSound()
+        }
+    }
+    return effects
+}
+
+private data class LessonAnswerColors(val foreground: Color, val container: Color)
+
+@Composable
+private fun lessonAnswerColors(correct: Boolean): LessonAnswerColors {
+    val dark = MaterialTheme.colorScheme.surface.luminance() < .35f
+    return when {
+        correct && dark -> LessonAnswerColors(Color(0xFFA9EBC0), Color(0xFF163928))
+        correct -> LessonAnswerColors(Color(0xFF175A39), Color(0xFFE0F4E7))
+        dark -> LessonAnswerColors(Color(0xFFFFB8B8), Color(0xFF4F2429))
+        else -> LessonAnswerColors(Color(0xFF8F292C), Color(0xFFFFE6E5))
+    }
+}
+
+@Composable
+internal fun LessonChoiceOption(
+    label: String,
+    selected: Boolean,
+    revealResult: Boolean?,
+    enabled: Boolean,
+    onSelect: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val accent = if (correct) colors.primary else colors.error
-    val headline = stringResource(if (correct) Res.string.learn_answer_correct else Res.string.learn_answer_incorrect)
-    EditorialCard(
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        containerColor = if (correct) colors.primaryContainer else colors.errorContainer,
+    val result = revealResult?.let { lessonAnswerColors(it) }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = result?.container ?: if (selected) colors.secondaryContainer else colors.surfaceVariant.copy(alpha = .46f),
+        contentColor = result?.foreground ?: if (selected) colors.onSecondaryContainer else colors.onSurface,
     ) {
         Row(
-            Modifier.padding(12.dp),
+            Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
+                .selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
-                if (correct) {
-                    val tones = listOf(colors.primary, colors.tertiary, colors.secondary, colors.inversePrimary)
-                    Canvas(Modifier.matchParentSize()) {
-                        val progress = motion.value
-                        val opacity = feedbackLift(progress)
+            if (revealResult != null) {
+                Icon(if (revealResult) Icons.Default.CheckCircle else Icons.Default.Close, contentDescription = null)
+            } else {
+                RadioButton(selected = selected, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = colors.primary))
+            }
+            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge.merge(contentStyle(label)))
+        }
+    }
+}
+
+@Composable
+internal fun LessonAnswerFeedback(
+    correct: Boolean,
+    effects: LessonResponseEffects,
+    modifier: Modifier = Modifier,
+) {
+    val colors = lessonAnswerColors(correct)
+    val headline = stringResource(if (correct) Res.string.learn_answer_correct else Res.string.learn_answer_incorrect)
+    Surface(
+        modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        color = colors.container,
+        contentColor = colors.foreground,
+        shape = MaterialTheme.shapes.large,
+    ) {
+        Row(
+            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(54.dp), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.matchParentSize()) {
+                    val progress = effects.progress
+                    val opacity = feedbackLift(progress)
+                    val radius = size.minDimension * (.25f + progress * .23f)
+                    if (correct) {
                         repeat(8) { index ->
                             val angle = index * PI / 4
-                            val radius = size.minDimension * (.25f + progress * .23f)
-                            drawCircle(
-                                color = tones[index % tones.size],
-                                radius = 2.dp.toPx(),
-                                center = center + Offset((cos(angle) * radius).toFloat(), (sin(angle) * radius).toFloat()),
-                                alpha = opacity,
-                            )
+                            val offset = Offset((cos(angle) * radius).toFloat(), (sin(angle) * radius).toFloat())
+                            drawCircle(colors.foreground, 2.4.dp.toPx(), center + offset, opacity)
                         }
+                    } else {
+                        drawCircle(colors.foreground, radius, alpha = opacity * .55f,
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
                     }
                 }
                 Icon(
                     if (correct) Icons.Default.CheckCircle else Icons.Default.Close,
                     contentDescription = null,
-                    modifier = Modifier.size(24.dp).graphicsLayer {
-                        val lift = if (correct) feedbackLift(motion.value) else 0f
-                        scaleX = 1f + .37f * lift
-                        scaleY = scaleX
-                        rotationZ = -13f * lift
+                    modifier = Modifier.size(28.dp).graphicsLayer {
+                        val progress = effects.progress
+                        val lift = feedbackLift(progress)
+                        if (correct) {
+                            scaleX = 1f + .5f * lift
+                            scaleY = scaleX
+                            rotationZ = -16f * lift
+                        } else {
+                            translationX = 7.dp.toPx() * lift * sin(6 * PI * progress).toFloat()
+                        }
                     },
-                    tint = accent,
                 )
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(headline, style = MaterialTheme.typography.titleSmall.merge(contentStyle(headline)))
-                if (explanation.isNotBlank()) {
-                    val text = isolateLtrRuns(explanation)
-                    Text(text, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(text)))
-                }
+            Text(headline, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.merge(contentStyle(headline)))
+            if (effects.active) {
+                EditorialIconButton(effects::stop, Icons.Default.Stop, stringResource(Res.string.learn_stop_feedback))
             }
         }
     }

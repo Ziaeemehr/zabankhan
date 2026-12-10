@@ -4,17 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Surface
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.key
 import androidx.compose.ui.draw.clip
@@ -22,12 +17,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import com.ziaee.zabankhan.ui.EditorialProgressIndicator
 import com.ziaee.zabankhan.ui.reader.formatReaderNumber
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.text.BasicTextField
@@ -40,10 +35,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.EditorialCard
@@ -146,33 +138,27 @@ internal fun DialogueQuestionsContent(
     var submitted by rememberSaveable(key) { mutableStateOf(false) }
     var submitting by remember(key) { mutableStateOf(false) }
     var reviewing by rememberSaveable(key) { mutableStateOf(false) }
-    var showMotion by remember(key) { mutableStateOf(false) }
-    var playSound by remember(key) { mutableStateOf(false) }
     val feedback by feedbackPrefs.options.collectAsState(LessonFeedbackOptions())
     val question = ordered.getOrNull(page)
     val answer = question?.let { selected[it.id] }
     val correctAnswer = question?.isCorrect(answer) == true
     val correct = scoreAnswers(ordered, selected)
     val reveal = reviewing || (practice != null && checked)
-    val motion = remember(key, question?.id) { Animatable(1f) }
-    fun stopFeedback() {
-        showMotion = false
-        playSound = false
-    }
+    val effects = rememberLessonResponseEffects(feedback, key)
     fun persistPractice() {
         if (savePractice == null || submitted || submitting) return
         val draft = LessonQuestionDraft(ordered.getOrNull(page)?.id, selected.toMap(), checked)
         runAction { savePractice(draft) }
     }
     fun goTo(index: Int, revealPrevious: Boolean = false) {
-        stopFeedback()
+        effects.stop()
         page = index
         checked = revealPrevious && ordered[index].answered(selected[ordered[index].id])
         persistPractice()
     }
     fun submit() {
         if (submitted || submitting) return
-        stopFeedback()
+        effects.stop()
         submitting = true
         val score = scoreAnswers(ordered, selected)
         runAction {
@@ -184,22 +170,6 @@ internal fun DialogueQuestionsContent(
             }
         }
     }
-    LaunchedEffect(feedback.motion) { if (!feedback.motion) showMotion = false }
-    LaunchedEffect(feedback.sound) { if (!feedback.sound) playSound = false }
-    LaunchedEffect(showMotion, motion) {
-        if (showMotion) {
-            motion.snapTo(0f)
-            motion.animateTo(1f, tween(900))
-            showMotion = false
-        } else motion.snapTo(1f)
-    }
-    LaunchedEffect(playSound) {
-        if (playSound) {
-            playLessonSuccessSound()
-            playSound = false
-        }
-    }
-
     Column(Modifier.fillMaxSize()) {
         EditorialTopAppBar(
             title, back,
@@ -208,8 +178,8 @@ internal fun DialogueQuestionsContent(
                 if (practice != null) {
                     LessonFeedbackMenu(
                         feedbackPrefs, feedback,
-                        onMotionDisabled = { showMotion = false },
-                        onSoundDisabled = { playSound = false },
+                        onMotionDisabled = effects::stopMotion,
+                        onSoundDisabled = effects::stopSound,
                     )
                 }
             },
@@ -253,7 +223,7 @@ internal fun DialogueQuestionsContent(
                         if (practice != null && cover != null) {
                             LessonCoverImage(cover,
                                 Modifier.fillMaxWidth().height(132.dp).clip(MaterialTheme.shapes.large).graphicsLayer {
-                                    val lift = feedbackLift(motion.value)
+                                    val lift = if (correctAnswer) feedbackLift(effects.progress) else 0f
                                     scaleX = 1f + .065f * lift
                                     scaleY = scaleX
                                 },
@@ -272,12 +242,15 @@ internal fun DialogueQuestionsContent(
                         if (reorder != null) {
                             ReorderCard(reorder, answer.orEmpty(), reveal, meaningLocale, language, lookup, change)
                         } else {
-                            ChoiceCard(question.choice, answer, reveal, meaningLocale, language, lookup, change)
+                            ChoiceCard(question.choice, answer, reveal, correctAnswer, meaningLocale, language, lookup, change)
                         }
                         if (reveal) {
                             val explanation = question.exercise?.evaluate(answer.orEmpty(), meaningLocale)?.feedback
                                 ?: reorder?.sentence.orEmpty()
-                            LessonAnswerFeedback(correctAnswer, explanation, motion)
+                            if (explanation.isNotBlank()) {
+                                val text = isolateLtrRuns(explanation)
+                                Text(text, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(text)))
+                            }
                         }
                         val last = page == ordered.lastIndex
                         when {
@@ -291,10 +264,7 @@ internal fun DialogueQuestionsContent(
                                 Button({
                                     checked = true
                                     persistPractice()
-                                    if (question.isCorrect(selected[question.id])) {
-                                        showMotion = feedback.motion
-                                        playSound = feedback.sound
-                                    }
+                                    effects.start(question.isCorrect(selected[question.id]), feedback)
                                 }, Modifier.fillMaxWidth(), enabled = question.answered(answer)) {
                                     Text(stringResource(Res.string.learn_dialogue_check))
                                 }
@@ -307,7 +277,7 @@ internal fun DialogueQuestionsContent(
                                 ) { Text(stringResource(if (last) Res.string.learn_submit_questions else Res.string.learn_next_question)) }
                                 if (practice != null && !correctAnswer) {
                                     OutlinedButton({
-                                        stopFeedback()
+                                        effects.stop()
                                         selected.remove(question.id)
                                         checked = false
                                         persistPractice()
@@ -321,12 +291,12 @@ internal fun DialogueQuestionsContent(
                                 enabled = !submitting,
                             ) { Text(stringResource(Res.string.learn_previous_question)) }
                         }
-                        if (showMotion || playSound) {
-                            TextButton(::stopFeedback) { Text(stringResource(Res.string.learn_stop_feedback)) }
-                        }
                     }
                 }
             }
+        }
+        if (question != null && reveal && (!submitted || reviewing)) {
+            LessonAnswerFeedback(correctAnswer, effects, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         }
     }
 }
@@ -336,12 +306,15 @@ private fun ChoiceCard(
     exercise: LearningReadingExercise,
     answer: String?,
     reveal: Boolean,
+    correct: Boolean,
     meaningLocale: String,
     language: String,
     lookup: (String, String) -> Unit,
     change: (String) -> Unit,
 ) {
     val prompt = questionPrompt(language, exercise.prompt, meaningLocale)
+    val pickedText = exercise.options[answer]
+    var translating by remember(answer) { mutableStateOf(false) }
     EditorialCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (exercise.stimulus.isNotBlank()) {
@@ -351,22 +324,30 @@ private fun ChoiceCard(
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 exercise.options.forEach { (optionId, text) ->
                     val picked = answer == optionId
-                    Surface(
-                        shape = MaterialTheme.shapes.medium,
-                        color = if (picked) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .46f),
-                    ) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(
-                                picked, { change(optionId) },
-                                modifier = Modifier.semantics { contentDescription = text },
-                                enabled = !reveal,
-                            )
-                            QuestionText(text, MaterialTheme.typography.bodyLarge, lookup, Modifier.weight(1f).padding(end = 10.dp))
-                        }
+                    LessonChoiceOption(text, picked, if (picked && reveal) correct else null, enabled = !reveal) {
+                        change(optionId)
                     }
                 }
             }
+            if (pickedText != null) {
+                TextButton({ translating = true }) { Text(stringResource(Res.string.learn_translate_option)) }
+            }
         }
+    }
+    if (translating && pickedText != null) {
+        AlertDialog(
+            onDismissRequest = { translating = false },
+            title = { Text(stringResource(Res.string.learn_translate_option)) },
+            text = {
+                QuestionText(pickedText, MaterialTheme.typography.bodyLarge, { word, context ->
+                    translating = false
+                    lookup(word, context)
+                })
+            },
+            confirmButton = {
+                TextButton({ translating = false }) { Text(stringResource(Res.string.close)) }
+            },
+        )
     }
 }
 
