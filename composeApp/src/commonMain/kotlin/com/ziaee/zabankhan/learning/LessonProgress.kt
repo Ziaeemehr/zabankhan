@@ -9,7 +9,11 @@ import com.ziaee.zabankhan.data.VocabDao
 import com.ziaee.zabankhan.data.VocabEntry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -108,18 +112,89 @@ internal suspend fun saveLessonVocabulary(vocab: VocabDao, lang: String, lesson:
 internal fun mergeBest(a: Map<String, Int>, b: Map<String, Int>): Map<String, Int> =
     (a.keys + b.keys).associateWith { maxOf(a[it] ?: 0, b[it] ?: 0) }
 
+@Serializable
+internal data class LessonQuestionDraft(
+    val questionId: String? = null,
+    val answers: Map<String, String> = emptyMap(),
+    val checked: Boolean = false,
+) {
+    /** Use question ids to restore the page, and tolerate changes to a downloaded lesson. */
+    fun restoredFor(questions: List<DialogueQuestion>): LessonQuestionDraft {
+        val validAnswers = questions.mapNotNull { question ->
+            val answer = answers[question.id] ?: return@mapNotNull null
+            val reorder = question.reorder
+            val valid = if (reorder == null) {
+                answer in question.choice.options
+            } else {
+                val tokens = reorder.chosen(answer)
+                tokens.isNotEmpty() && tokens.distinct() == tokens && tokens.joinToString(",") == answer
+            }
+            if (valid) question.id to answer else null
+        }.toMap()
+        val requested = questions.indexOfFirst { it.id == questionId }
+        val incomplete = questions.indexOfFirst { !it.answered(validAnswers[it.id]) }
+        val position = when {
+            requested < 0 -> if (incomplete >= 0) incomplete else questions.lastIndex
+            incomplete in 0 until requested -> incomplete
+            else -> requested
+        }
+        val current = questions.getOrNull(position)
+        return LessonQuestionDraft(
+            questionId = current?.id,
+            answers = validAnswers,
+            checked = checked && current != null && current.id == questionId && current.answered(validAnswers[current.id]),
+        )
+    }
+}
+
 /** Best number of correct answers per id (lesson id, or unit id for recaps), kept in the app preferences DataStore. */
 class LessonAnswerPrefs(private val store: DataStore<Preferences>, keyName: String = "learning_lesson_best_correct") {
     private val key = stringPreferencesKey(keyName)
     private val serializer = MapSerializer(String.serializer(), Int.serializer())
+    private val drafts = Mutex()
 
     val best: Flow<Map<String, Int>> = store.data.map { read(it) }.distinctUntilChanged()
 
     suspend fun record(lessonId: String, correct: Int) {
-        store.edit { prefs ->
-            val current = read(prefs)
-            if (correct > (current[lessonId] ?: 0)) prefs[key] = Json.encodeToString(serializer, current + (lessonId to correct))
+        store.edit { updateBest(it, lessonId, correct) }
+    }
+
+    internal fun hasDraft(language: String, level: String, lessonId: String): Flow<Boolean> {
+        val key = draftKey(language, level, lessonId)
+        return store.data.map { it[key] != null }.distinctUntilChanged()
+    }
+
+    internal suspend fun readDraft(language: String, level: String, lessonId: String): LessonQuestionDraft =
+        drafts.withLock {
+            val raw = store.data.first()[draftKey(language, level, lessonId)] ?: return@withLock LessonQuestionDraft()
+            runCatching { Json.decodeFromString<LessonQuestionDraft>(raw) }.getOrDefault(LessonQuestionDraft())
         }
+
+    internal suspend fun saveDraft(language: String, level: String, lessonId: String, draft: LessonQuestionDraft) {
+        drafts.withLock {
+            store.edit { prefs ->
+                val key = draftKey(language, level, lessonId)
+                if (draft.answers.isEmpty()) prefs.remove(key)
+                else prefs[key] = Json.encodeToString(LessonQuestionDraft.serializer(), draft)
+            }
+        }
+    }
+
+    internal suspend fun finishPractice(language: String, level: String, lessonId: String, correct: Int) {
+        drafts.withLock {
+            store.edit { prefs ->
+                updateBest(prefs, lessonId, correct)
+                prefs.remove(draftKey(language, level, lessonId))
+            }
+        }
+    }
+
+    private fun draftKey(language: String, level: String, lessonId: String) =
+        stringPreferencesKey("${key.name}:draft:$language:$level:$lessonId")
+
+    private fun updateBest(prefs: MutablePreferences, lessonId: String, correct: Int) {
+        val current = read(prefs)
+        if (correct > (current[lessonId] ?: 0)) prefs[key] = Json.encodeToString(serializer, current + (lessonId to correct))
     }
 
     /** Backup restore: keeps the larger score per id between the restored [prefs] and the [current] device scores. */

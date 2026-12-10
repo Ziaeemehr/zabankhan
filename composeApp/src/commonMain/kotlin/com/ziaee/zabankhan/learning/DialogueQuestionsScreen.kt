@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -81,7 +80,7 @@ internal fun DialogueQuestionsScreen(
     key: String,
     title: String,
     questions: List<DialogueQuestion>,
-    record: (Int) -> Unit,
+    record: suspend (Int) -> Unit,
     back: () -> Unit,
     meaningLocale: String,
     language: String,
@@ -89,46 +88,102 @@ internal fun DialogueQuestionsScreen(
     settings: AppSettings,
     next: (() -> Unit)? = null,
     nextLabel: StringResource = Res.string.learn_next_lesson,
-    practice: Boolean = false,
+    practice: LessonQuestionDraft? = null,
+    savePractice: (suspend (LessonQuestionDraft) -> Unit)? = null,
     cover: String? = null,
 ) {
-    val selected = rememberSaveable(key, saver = mapSaver) { mutableStateMapOf<String, String>() }
-    val ordered = remember(questions) { questions.sortedBy { it.isGrammar } }
-    var page by rememberSaveable(key) { mutableStateOf(0) }
-    var checked by rememberSaveable(key) { mutableStateOf(false) }
-    var submitted by rememberSaveable(key) { mutableStateOf(false) }
-    var reviewing by rememberSaveable(key) { mutableStateOf(false) }
-    var showMotion by remember(key) { mutableStateOf(false) }
-    var playSound by remember(key) { mutableStateOf(false) }
     var dictionarySelection by remember(key) { mutableStateOf<ReaderSelection?>(null) }
-    val feedbackPrefs = vm.container.settings.lessonFeedback
-    val feedback by feedbackPrefs.options.collectAsState(LessonFeedbackOptions())
-    val question = ordered.getOrNull(page)
-    val answer = question?.let { selected[it.id] }
-    val correctAnswer = question?.isCorrect(answer) == true
-    val correct = scoreAnswers(ordered, selected)
-    val reveal = reviewing || (practice && checked)
-    val motion = remember(key, question?.id) { Animatable(1f) }
-    fun stopFeedback() {
-        showMotion = false
-        playSound = false
-    }
-    fun goTo(index: Int) {
-        stopFeedback()
-        page = index
-        checked = false
-    }
-    fun submit() {
-        if (submitted) return
-        stopFeedback()
-        submitted = true
-        record(scoreAnswers(ordered, selected))
-    }
     fun lookup(word: String, context: String) {
         val start = context.indexOf(word).coerceAtLeast(0)
         dictionarySelection = ReaderSelection(word, context, start until (start + word.length), true)
     }
 
+    DialogueQuestionsContent(
+        key, title, questions, record, back, meaningLocale, language,
+        feedbackPrefs = vm.container.settings.lessonFeedback,
+        runAction = vm::action,
+        lookup = ::lookup,
+        next = next,
+        nextLabel = nextLabel,
+        practice = practice,
+        savePractice = savePractice,
+        cover = cover,
+    )
+    dictionarySelection?.let { selection ->
+        val context = selection.sentence
+        val doc = remember(language, context) { TextDocument(lang = language, title = "", body = context, translationLang = settings.meaningLang) }
+        DictionarySheet(vm, settings, doc, selection, emptyList<VocabEntry>(), emptyList<HighlightEntry>(), { dictionarySelection = null })
+    }
+}
+
+@Composable
+internal fun DialogueQuestionsContent(
+    key: String,
+    title: String,
+    questions: List<DialogueQuestion>,
+    record: suspend (Int) -> Unit,
+    back: () -> Unit,
+    meaningLocale: String,
+    language: String,
+    feedbackPrefs: LessonFeedbackPrefs,
+    runAction: (suspend () -> Unit) -> Unit,
+    lookup: (String, String) -> Unit,
+    next: (() -> Unit)? = null,
+    nextLabel: StringResource = Res.string.learn_next_lesson,
+    practice: LessonQuestionDraft? = null,
+    savePractice: (suspend (LessonQuestionDraft) -> Unit)? = null,
+    cover: String? = null,
+) {
+    val ordered = remember(questions) { questions.sortedBy { it.isGrammar } }
+    val restored = remember(ordered, practice) { practice?.restoredFor(ordered) }
+    val selected = rememberSaveable(key, saver = mapSaver) {
+        mutableStateMapOf<String, String>().apply { putAll(restored?.answers.orEmpty()) }
+    }
+    var page by rememberSaveable(key) {
+        mutableStateOf(ordered.indexOfFirst { it.id == restored?.questionId }.coerceAtLeast(0))
+    }
+    var checked by rememberSaveable(key) { mutableStateOf(restored?.checked == true) }
+    var submitted by rememberSaveable(key) { mutableStateOf(false) }
+    var submitting by remember(key) { mutableStateOf(false) }
+    var reviewing by rememberSaveable(key) { mutableStateOf(false) }
+    var showMotion by remember(key) { mutableStateOf(false) }
+    var playSound by remember(key) { mutableStateOf(false) }
+    val feedback by feedbackPrefs.options.collectAsState(LessonFeedbackOptions())
+    val question = ordered.getOrNull(page)
+    val answer = question?.let { selected[it.id] }
+    val correctAnswer = question?.isCorrect(answer) == true
+    val correct = scoreAnswers(ordered, selected)
+    val reveal = reviewing || (practice != null && checked)
+    val motion = remember(key, question?.id) { Animatable(1f) }
+    fun stopFeedback() {
+        showMotion = false
+        playSound = false
+    }
+    fun persistPractice() {
+        if (savePractice == null || submitted || submitting) return
+        val draft = LessonQuestionDraft(ordered.getOrNull(page)?.id, selected.toMap(), checked)
+        runAction { savePractice(draft) }
+    }
+    fun goTo(index: Int, revealPrevious: Boolean = false) {
+        stopFeedback()
+        page = index
+        checked = revealPrevious && ordered[index].answered(selected[ordered[index].id])
+        persistPractice()
+    }
+    fun submit() {
+        if (submitted || submitting) return
+        stopFeedback()
+        submitting = true
+        val score = scoreAnswers(ordered, selected)
+        runAction {
+            try {
+                record(score)
+                submitted = true
+            } finally {
+                submitting = false
+            }
+        }
+    }
     LaunchedEffect(feedback.motion) { if (!feedback.motion) showMotion = false }
     LaunchedEffect(feedback.sound) { if (!feedback.sound) playSound = false }
     LaunchedEffect(showMotion, motion) {
@@ -150,7 +205,7 @@ internal fun DialogueQuestionsScreen(
             title, back,
             titleStyle = MaterialTheme.typography.titleMedium.merge(contentStyle(title)),
             actions = {
-                if (practice) {
+                if (practice != null) {
                     LessonFeedbackMenu(
                         feedbackPrefs, feedback,
                         onMotionDisabled = { showMotion = false },
@@ -161,7 +216,7 @@ internal fun DialogueQuestionsScreen(
         )
         key(question?.id, submitted, reviewing) {
             Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+                Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 when {
@@ -182,8 +237,8 @@ internal fun DialogueQuestionsScreen(
                                 if (correct != ordered.size || next == null) {
                                     OutlinedButton({
                                         selected.clear()
-                                        goTo(0)
                                         submitted = false
+                                        goTo(0)
                                     }, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_dialogue_retry)) }
                                 }
                                 next?.let { Button(it, Modifier.fillMaxWidth()) { Text(stringResource(nextLabel)) } }
@@ -195,7 +250,7 @@ internal fun DialogueQuestionsScreen(
                             (page + 1).toFloat() / ordered.size,
                             stringResource(Res.string.learn_question_step, formatReaderNumber(page + 1), formatReaderNumber(ordered.size)),
                         )
-                        if (practice && cover != null) {
+                        if (practice != null && cover != null) {
                             LessonCoverImage(cover,
                                 Modifier.fillMaxWidth().height(132.dp).clip(MaterialTheme.shapes.large).graphicsLayer {
                                     val lift = feedbackLift(motion.value)
@@ -207,12 +262,17 @@ internal fun DialogueQuestionsScreen(
                         if (question.isGrammar) {
                             Text(stringResource(Res.string.learn_grammar_practice), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                         }
-                        val change: (String) -> Unit = { selected[question.id] = it }
+                        val change: (String) -> Unit = {
+                            if (!submitting && !submitted) {
+                                selected[question.id] = it
+                                persistPractice()
+                            }
+                        }
                         val reorder = question.reorder
                         if (reorder != null) {
-                            ReorderCard(reorder, answer.orEmpty(), reveal, meaningLocale, language, ::lookup, change)
+                            ReorderCard(reorder, answer.orEmpty(), reveal, meaningLocale, language, lookup, change)
                         } else {
-                            ChoiceCard(question.choice, answer, reveal, meaningLocale, language, ::lookup, change)
+                            ChoiceCard(question.choice, answer, reveal, meaningLocale, language, lookup, change)
                         }
                         if (reveal) {
                             val explanation = question.exercise?.evaluate(answer.orEmpty(), meaningLocale)?.feedback
@@ -227,9 +287,10 @@ internal fun DialogueQuestionsScreen(
                                     Modifier.fillMaxWidth(),
                                 ) { Text(stringResource(if (last) Res.string.learn_review_result else Res.string.learn_next_question)) }
                             }
-                            practice && !checked -> {
+                            practice != null && !checked -> {
                                 Button({
                                     checked = true
+                                    persistPractice()
                                     if (question.isCorrect(selected[question.id])) {
                                         showMotion = feedback.motion
                                         playSound = feedback.sound
@@ -242,22 +303,23 @@ internal fun DialogueQuestionsScreen(
                                 Button(
                                     { if (last) submit() else goTo(page + 1) },
                                     Modifier.fillMaxWidth(),
-                                    enabled = if (last) ordered.all { it.answered(selected[it.id]) } else question.answered(answer),
+                                    enabled = !submitting && if (last) ordered.all { it.answered(selected[it.id]) } else question.answered(answer),
                                 ) { Text(stringResource(if (last) Res.string.learn_submit_questions else Res.string.learn_next_question)) }
-                                if (practice && !correctAnswer) {
+                                if (practice != null && !correctAnswer) {
                                     OutlinedButton({
                                         stopFeedback()
                                         selected.remove(question.id)
                                         checked = false
-                                    }, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_dialogue_retry)) }
+                                        persistPractice()
+                                    }, Modifier.fillMaxWidth(), enabled = !submitting) { Text(stringResource(Res.string.learn_dialogue_retry)) }
                                 }
                             }
                         }
                         if (page > 0) {
-                            TextButton({
-                                goTo(page - 1)
-                                checked = practice && ordered[page].answered(selected[ordered[page].id])
-                            }) { Text(stringResource(Res.string.learn_previous_question)) }
+                            TextButton(
+                                { goTo(page - 1, revealPrevious = practice != null) },
+                                enabled = !submitting,
+                            ) { Text(stringResource(Res.string.learn_previous_question)) }
                         }
                         if (showMotion || playSound) {
                             TextButton(::stopFeedback) { Text(stringResource(Res.string.learn_stop_feedback)) }
@@ -266,11 +328,6 @@ internal fun DialogueQuestionsScreen(
                 }
             }
         }
-    }
-    dictionarySelection?.let { selection ->
-        val context = selection.sentence
-        val doc = remember(language, context) { TextDocument(lang = language, title = "", body = context, translationLang = settings.meaningLang) }
-        DictionarySheet(vm, settings, doc, selection, emptyList<VocabEntry>(), emptyList<HighlightEntry>(), { dictionarySelection = null })
     }
 }
 

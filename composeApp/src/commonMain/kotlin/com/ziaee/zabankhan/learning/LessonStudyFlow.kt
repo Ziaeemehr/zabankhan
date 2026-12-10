@@ -75,12 +75,15 @@ internal fun LessonEndPanel(
     skills: (() -> Unit)? = null,
     writing: (() -> Unit)? = null,
     meaningLocale: String = "fa",
+    resumePractice: Boolean = false,
 ) {
     val total = lesson.vocabulary.size
     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HorizontalDivider(Modifier.padding(bottom = 8.dp))
         LessonProductionCard(lesson.study, meaningLocale, writing)
-        Button(practice, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_practice_questions)) }
+        Button(practice, Modifier.fillMaxWidth()) {
+            Text(stringResource(if (resumePractice) Res.string.learn_resume_questions else Res.string.learn_practice_questions))
+        }
         if (lesson.study != null && skills != null) {
             OutlinedButton(skills, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_lesson_skills)) }
         }
@@ -361,7 +364,6 @@ internal fun DialogueQuestionsRoute(
     meaningLocale: String,
     vm: com.ziaee.zabankhan.app.AppViewModel,
     settings: com.ziaee.zabankhan.data.AppSettings,
-    record: (String, Int) -> Unit,
     back: () -> Unit,
     openLesson: (DialoguePreviewLesson) -> Unit,
     openRecap: (DialoguePreviewUnit) -> Unit,
@@ -387,12 +389,33 @@ internal fun DialogueQuestionsRoute(
         return
     }
     if (lesson != null) {
+        val lessonAnswers = vm.container.settings.lessonAnswers
+        val draftResult by produceState<Result<LessonQuestionDraft>?>(null, language, level, lesson.id, lessonAnswers) {
+            value = try {
+                Result.success(lessonAnswers.readDraft(language, level, lesson.id))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
+        }
+        val draft = draftResult?.getOrNull()
+        if (draft == null) {
+            Column(Modifier.fillMaxSize()) {
+                EditorialTopAppBar(lesson.titleFr, back)
+                if (draftResult == null) CircularProgressIndicator() else Text(stringResource(Res.string.learn_dialogue_error))
+            }
+            return
+        }
         val following = inUnit.getOrNull(inUnit.indexOfFirst { it.id == lesson.id } + 1)
         DialogueQuestionsScreen(
-            lesson.id, lesson.titleFr, lesson.questions, { record(lesson.id, it) }, back, meaningLocale, language, vm, settings,
+            lesson.id, lesson.titleFr, lesson.questions,
+            { lessonAnswers.finishPractice(language, level, lesson.id, it) },
+            back, meaningLocale, language, vm, settings,
             next = { if (following != null) openLesson(following) else openRecap(unit) },
             nextLabel = if (following != null) Res.string.learn_next_lesson else Res.string.learn_unit_recap,
-            practice = true,
+            practice = draft,
+            savePractice = { lessonAnswers.saveDraft(language, level, lesson.id, it) },
             cover = lesson.cover,
         )
     } else {
@@ -400,7 +423,8 @@ internal fun DialogueQuestionsRoute(
         val questions = unitReviewQuestions(bundle, language, unit)
         val scoreKey = unitReviewScoreKey(language, unit.id)
         DialogueQuestionsScreen(
-            scoreKey, unit.titleFr, questions, { record(scoreKey, it) }, back, meaningLocale, language, vm, settings,
+            scoreKey, unit.titleFr, questions, { vm.container.settings.recapAnswers.record(scoreKey, it) },
+            back, meaningLocale, language, vm, settings,
             next = following?.let { target -> { openLesson(target) } },
         )
     }
@@ -413,7 +437,7 @@ internal fun DialogueAssessmentRoute(
     meaningLocale: String,
     vm: com.ziaee.zabankhan.app.AppViewModel,
     settings: com.ziaee.zabankhan.data.AppSettings,
-    record: (String, Int) -> Unit,
+    record: suspend (String, Int) -> Unit,
     back: () -> Unit,
     midcourse: Boolean = false,
 ) {

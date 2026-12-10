@@ -348,7 +348,7 @@ private fun NavHostController.navigateToTab(route: String) {
                         DialogueAssessmentRoute(
                             prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }),
                             LESSON_MEANING_LOCALE, vm, prefs,
-                            record = { key, correct -> vm.action { container.settings.recapAnswers.record(key, correct) } },
+                            record = { key, correct -> container.settings.recapAnswers.record(key, correct) },
                             back = { nav.popBackStack() },
                             midcourse = entry.arguments?.read { getBoolean("midcourse") } ?: false,
                         )
@@ -359,7 +359,6 @@ private fun NavHostController.navigateToTab(route: String) {
                             prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }), id, recap = false,
                             meaningLocale = LESSON_MEANING_LOCALE,
                             vm = vm, settings = prefs,
-                            record = { key, correct -> vm.action { container.settings.lessonAnswers.record(key, correct) } },
                             back = { nav.popBackStack() },
                             openLesson = { openLessonDocument(it, true) },
                             openRecap = { unit -> popStudyScreens(); nav.navigate("learn/recap/${unit.level}/${unit.id}") },
@@ -371,7 +370,6 @@ private fun NavHostController.navigateToTab(route: String) {
                             prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }), id, recap = true,
                             meaningLocale = LESSON_MEANING_LOCALE,
                             vm = vm, settings = prefs,
-                            record = { key, correct -> vm.action { container.settings.recapAnswers.record(key, correct) } },
                             back = { nav.popBackStack() },
                             openLesson = { openLessonDocument(it, true) },
                             openRecap = {},
@@ -471,10 +469,14 @@ private fun NavHostController.navigateToTab(route: String) {
                             lesson = lesson,
                             footer = lesson?.let { current ->
                                 {
+                                    val resumePractice by remember(current.targetLanguage, current.level, current.id, container.settings) {
+                                        container.settings.lessonAnswers.hasDraft(current.targetLanguage, current.level, current.id)
+                                    }.collectAsState(false)
                                     LessonEndPanel(
                                         current,
                                         savedLessonWords(current, savedWords.mapTo(mutableSetOf()) { it.word.lowercase() }),
                                         practice = { nav.navigate("learn/questions/${current.level}/${current.id}") },
+                                        resumePractice = resumePractice,
                                         skills = if (current.study != null) ({ nav.navigate("learn/skills/${current.level}/${current.id}") }) else null,
                                         writing = if (current.study != null) ({
                                             nav.navigate("learn/skills/${current.level}/${current.id}?writing=true")
