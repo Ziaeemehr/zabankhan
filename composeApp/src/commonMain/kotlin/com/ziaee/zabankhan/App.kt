@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.savedstate.read
 import androidx.navigation.NavHostController
@@ -207,6 +208,8 @@ private fun NavHostController.navigateToTab(route: String) {
                 nav.popBackStack()
                 if (nav.currentDestination?.route?.startsWith("reader/") == true) nav.popBackStack()
             }
+            val lessonPathRoute = "learn/dialogues?level={level}"
+            val lessonPathReturnKey = "lessonPathReturn"
             val openLessonDocument: (DialoguePreviewLesson, Boolean) -> Unit = { lesson, replace ->
                 vm.action {
                     val externalKey = lesson.externalKey
@@ -226,6 +229,8 @@ private fun NavHostController.navigateToTab(route: String) {
                         ))
                     } }
                     if (replace) popStudyScreens()
+                    nav.currentBackStackEntry?.takeIf { it.destination.route == lessonPathRoute }
+                        ?.savedStateHandle?.set(lessonPathReturnKey, lesson.id)
                     nav.navigate(readerRoute(id)) { launchSingleTop = true }
                 }
             }
@@ -304,11 +309,14 @@ private fun NavHostController.navigateToTab(route: String) {
                     composable("learn/daily-writing") {
                         com.ziaee.zabankhan.learning.DailyWritingScreen(vm, prefs.learningLang.orEmpty()) { nav.popBackStack() }
                     }
-                    composable("learn/dialogues?level={level}", arguments = listOf(navArgument("level") { type = NavType.StringType; defaultValue = "" })) { navEntry ->
+                    composable(lessonPathRoute, arguments = listOf(navArgument("level") { type = NavType.StringType; defaultValue = "" })) { navEntry ->
                         val language = prefs.learningLang.orEmpty()
                         val documents by remember(language) { container.texts.observeAll(language) }.collectAsState(emptyList())
                         val bestCorrect by container.settings.lessonAnswers.best.collectAsState(emptyMap())
                         val bestRecap by container.settings.recapAnswers.best.collectAsState(emptyMap())
+                        val returnLessonId by navEntry.savedStateHandle
+                            .getStateFlow<String?>(lessonPathReturnKey, null).collectAsState()
+                        val pathLifecycle by navEntry.lifecycle.currentStateFlow.collectAsState()
                         DialoguePreviewScreen(
                             language,
                             prefs.meaningLang,
@@ -324,6 +332,8 @@ private fun NavHostController.navigateToTab(route: String) {
                             initialLevel = navEntry.arguments?.read { getString("level") },
                             openAssessment = { level -> nav.navigate("learn/assessment/$level") },
                             openMidcourse = { level -> nav.navigate("learn/assessment/$level?midcourse=true") },
+                            returnLessonId = returnLessonId.takeIf { pathLifecycle == Lifecycle.State.RESUMED },
+                            onReturnLessonShown = { navEntry.savedStateHandle.set<String?>(lessonPathReturnKey, null) },
                             feedbackPrefs = container.settings.lessonFeedback,
                         )
                     }

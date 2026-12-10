@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -31,6 +32,22 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.resources.*
 import org.jetbrains.compose.resources.stringResource
+
+private val pathGutterWidth = 70.dp
+
+@Composable
+internal fun LessonPathSection(content: @Composable () -> Unit) {
+    val track = MaterialTheme.colorScheme.outlineVariant
+    Box(
+        Modifier.fillMaxWidth().drawBehind {
+            val center = pathGutterWidth.toPx() / 2
+            val x = if (layoutDirection == LayoutDirection.Rtl) size.width - center else center
+            drawLine(track, Offset(x, 0f), Offset(x, size.height), strokeWidth = 3.dp.toPx())
+        }.padding(start = pathGutterWidth + 4.dp, top = 5.dp, bottom = 5.dp),
+    ) {
+        content()
+    }
+}
 
 @Composable
 internal fun LessonPathStop(
@@ -63,7 +80,7 @@ internal fun LessonPathStop(
     }
     Row(
         Modifier.fillMaxWidth().drawBehind {
-            val width = 70.dp.toPx()
+            val width = pathGutterWidth.toPx()
             val rtl = layoutDirection == LayoutDirection.Rtl
             val gutterStart = if (rtl) size.width - width else 0f
             val centerX = gutterStart + width / 2
@@ -88,7 +105,7 @@ internal fun LessonPathStop(
         },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(70.dp)) {
+        Box(Modifier.width(pathGutterWidth)) {
             Surface(
                 modifier = Modifier.align(if (alternate) Alignment.CenterEnd else Alignment.CenterStart)
                     .size(40.dp).graphicsLayer {
