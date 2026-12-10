@@ -291,6 +291,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             language = language,
                             documents = documents,
                             bestCorrect = bestCorrect,
+                            feedbackPrefs = container.settings.lessonFeedback,
                             back = { nav.popBackStack() },
                             openLesson = openDialogueLesson,
                             openGeneral = { nav.navigate("learn/dialogues") },

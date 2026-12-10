@@ -42,6 +42,8 @@ const save = (name, value) => {
   try { localStorage.setItem('zabankhan-demo-' + name, JSON.stringify(value)); } catch {}
 };
 const number = value => new Intl.NumberFormat('fa-IR').format(value);
+// Start the sample with the café lesson so the companion is visible on first launch.
+[lessons[0], lessons[1]] = [lessons[1], lessons[0]];
 const companionScenes = {
   arrival: ['ورود به کافه', 'Bonjour ! Qu’est-ce que vous prenez ?', 'سلام! چه میل دارید؟'],
   'hint-1': ['سرنخ', 'Écoutez le mot après « un ».', 'به واژهٔ بعد از «un» دقت کن.'],
@@ -53,7 +55,8 @@ let sound = load('sound', true);
 let motion = load('motion', true);
 const canAnimate = () => motion && !reduce.matches;
 let companion = load('companion', true);
-let lesson = 1, unlocked = 1, finished = new Set([0]), step = 0, selected = null, result = null, summary = false, newStop = -1;
+let unlockAll = load('unlock-all', false);
+let lesson = 0, unlocked = 0, finished = new Set(), step = 0, selected = null, result = null, summary = false, newStop = -1;
 const answerAudio = { correct: new Audio('lesson-success.wav'), incorrect: new Audio('lesson-retry.wav') };
 const speechAudio = new Audio();
 for (const audio of Object.values(answerAudio)) audio.preload = 'auto';
@@ -78,7 +81,7 @@ function stopSpeech() {
 speechAudio.onended = stopSpeech;
 function drawCompanion() {
   const panel = $('companion');
-  const nextScene = lesson !== 1 ? null : summary ? 'farewell' : result === false ? 'hint-' + (step + 1) : step === 0 && result === null ? 'arrival' : null;
+  const nextScene = lesson !== 0 ? null : summary ? 'farewell' : result === false ? 'hint-' + (step + 1) : step === 0 && result === null ? 'arrival' : null;
   panel.hidden = !companion || nextScene === null;
   if (nextScene === sceneKey) return;
   stopSpeech();
@@ -127,6 +130,7 @@ function updateSettings() {
   const animate = canAnimate();
   document.documentElement.dataset.motion = animate ? 'on' : 'off';
   if (!animate) {
+    document.querySelector('.naser-celebration')?.remove();
     document.querySelectorAll('.celebrate,.enter,.new-stop,.miss,.arrive').forEach(node => node.classList.remove('celebrate','enter','new-stop','miss','arrive'));
   }
 }
@@ -162,7 +166,7 @@ function drawMap() {
   $('stops').innerHTML = lessons.map((item, index) => {
     const active = lesson === index;
     const complete = finished.has(index);
-    const locked = index > unlocked;
+    const locked = !unlockAll && index > unlocked;
     const state = complete ? 'کامل شده' : locked ? 'درس بعدی' : active ? 'در حال یادگیری' : 'آمادهٔ شروع';
     return '<button type="button" class="stop ' + (active ? 'active ' : '') + (complete ? 'done ' : '') + (newStop === index && canAnimate() ? 'new-stop' : '') + '" data-lesson="' + index + '"' + (active ? ' aria-current="step"' : '') + (locked ? ' disabled' : '') + '><span class="node">' + icon(complete ? 'check' : locked ? 'lock' : 'play') + '</span><span><b>' + item.title + '</b><small>' + state + '</small></span></button>';
   }).join('');
@@ -171,7 +175,14 @@ $('stops').onclick = event => {
   const button = event.target.closest('button');
   if (button && !button.disabled) openLesson(Number(button.dataset.lesson), true);
 };
-$('reset').onclick = () => { unlocked = 1; finished = new Set([0]); openLesson(1, true); };
+$('reset').onclick = () => { unlocked = 0; finished = new Set(); openLesson(0, true); };
+$('unlock-lessons').checked = unlockAll;
+$('unlock-lessons').onchange = event => {
+  unlockAll = event.target.checked;
+  save('unlock-all', unlockAll);
+  if (!unlockAll && lesson > unlocked) openLesson(unlocked, true);
+  else drawMap();
+};
 function particles() {
   return '<span class="confetti" aria-hidden="true">' + [
     [-34,-30,'#8e60bf'], [38,-18,'#518e67'], [-23,31,'#e1a344'], [24,26,'#8861bd'], [9,-37,'#d59639'], [-47,6,'#518e67']
@@ -191,6 +202,14 @@ function draw(enter = false) {
   if (summary) {
     $('practice').innerHTML = '<div class="summary '+(animate ? 'celebrate' : '')+'"><div class="big-check">' + icon('check') + '</div><h3 tabindex="-1">درس کامل شد!</h3><p>' + (lesson < lessons.length - 1 ? 'می‌توانی درس بعدی را از مسیر شروع کنی.' : 'همهٔ تمرین‌های این نمونه در دسترس‌اند.') + '</p></div>';
     $('action-area').innerHTML = '<div class="controls-row"><button class="main-button" id="advance" type="button">' + (lesson < lessons.length - 1 ? 'شروع درس بعد' : 'شروع دوبارهٔ نمونه') + icon('arrow') + '</button></div>';
+    if (animate) {
+      const celebration = document.createElement('img');
+      celebration.className = 'naser-celebration';
+      celebration.src = 'agha-naser.webp';
+      celebration.alt = '';
+      $('practice').querySelector('.summary').prepend(celebration);
+      celebration.addEventListener('animationend', () => celebration.remove(), { once: true });
+    }
     $('advance').onclick = () => { if (lesson < lessons.length - 1) openLesson(lesson + 1, true); else $('reset').click(); };
     return;
   }
@@ -236,7 +255,7 @@ function draw(enter = false) {
         document.querySelector('.prompt h3').focus();
       } else {
         finished.add(lesson);
-        if (lesson === unlocked && unlocked < lessons.length - 1) newStop = ++unlocked;
+        while (unlocked < lessons.length - 1 && finished.has(unlocked)) newStop = ++unlocked;
         summary = true;
         draw();
         document.querySelector('.summary h3').focus();

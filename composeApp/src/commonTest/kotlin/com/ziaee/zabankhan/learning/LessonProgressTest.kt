@@ -23,6 +23,22 @@ class LessonProgressTest {
     }
 
     @Test
+    fun learningPathRequiresAPerfectScoreBeforeTheNextLesson() = kotlinx.coroutines.test.runTest {
+        val bundle = loadDialogueBundle({ readDialoguePreviewFixture(it) })
+        val lessons = bundle.orderedLessons("fr", "A1")
+        val first = lessons.first()
+        val second = lessons[1]
+        assertTrue(second.id !in bundle.pathAccess("fr", "A1", emptyMap(), emptyMap()).lessons)
+        val scores = mapOf(first.id to first.questions.size)
+        val unit = bundle.unitsFor("fr", "A1").first()
+        val recaps = if (first.unitId == second.unitId) emptyMap() else mapOf(
+            unitReviewScoreKey("fr", unit.id) to unitReviewQuestions(bundle, "fr", unit).size,
+            levelAssessmentScoreKey("fr", "A1", midcourse = true) to levelAssessmentQuestions(bundle, "fr", "A1", midcourse = true).size,
+        )
+        assertTrue(second.id in bundle.pathAccess("fr", "A1", scores, recaps).lessons)
+    }
+
+    @Test
     fun nextLessonFollowsOrderAndEndsAtLast() = kotlinx.coroutines.test.runTest {
         val lessons = ordered()
         assertEquals(lessons[1].id, nextLessonAfter(lessons, lessons[0].id)?.id)

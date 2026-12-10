@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
@@ -59,6 +60,7 @@ internal fun LessonPathStop(
     hasFollowing: Boolean,
     previousComplete: Boolean,
     motionEnabled: Boolean,
+    locked: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val progress = remember { Animatable(1f) }
@@ -73,6 +75,7 @@ internal fun LessonPathStop(
     val accent = colors.primary
     val track = colors.outlineVariant
     val status = when {
+        locked -> Res.string.learn_locked
         state.complete -> Res.string.learn_lesson_complete
         current -> Res.string.learn_path_current
         state.score > 0 -> Res.string.learn_path_started
@@ -119,6 +122,7 @@ internal fun LessonPathStop(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     when {
+                        locked -> Icon(Icons.Default.Lock, null, Modifier.size(19.dp))
                         state.complete -> Icon(Icons.Default.Check, null, Modifier.size(19.dp))
                         current -> Icon(Icons.Default.PlayArrow, null, Modifier.size(20.dp))
                         else -> Text(number, style = MaterialTheme.typography.labelLarge)

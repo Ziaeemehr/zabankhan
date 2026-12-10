@@ -1,5 +1,11 @@
 package com.ziaee.zabankhan.learning
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.LaunchedEffect
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -35,6 +41,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.resources.*
@@ -83,6 +90,7 @@ internal fun DialogueQuestionsScreen(
     practice: LessonQuestionDraft? = null,
     savePractice: (suspend (LessonQuestionDraft) -> Unit)? = null,
     cover: String? = null,
+    requirePass: Boolean = false,
 ) {
     var dictionarySelection by remember(key) { mutableStateOf<ReaderSelection?>(null) }
     fun lookup(word: String, context: String) {
@@ -100,6 +108,7 @@ internal fun DialogueQuestionsScreen(
         practice = practice,
         savePractice = savePractice,
         cover = cover,
+        requirePass = requirePass,
     )
     dictionarySelection?.let { selection ->
         val context = selection.sentence
@@ -125,6 +134,7 @@ internal fun DialogueQuestionsContent(
     practice: LessonQuestionDraft? = null,
     savePractice: (suspend (LessonQuestionDraft) -> Unit)? = null,
     cover: String? = null,
+    requirePass: Boolean = false,
 ) {
     val ordered = remember(questions) { questions.sortedBy { it.isGrammar } }
     val restored = remember(ordered, practice) { practice?.restoredFor(ordered) }
@@ -136,6 +146,7 @@ internal fun DialogueQuestionsContent(
     }
     var checked by rememberSaveable(key) { mutableStateOf(restored?.checked == true) }
     var submitted by rememberSaveable(key) { mutableStateOf(false) }
+    var celebrate by remember(key) { mutableStateOf(false) }
     var submitting by remember(key) { mutableStateOf(false) }
     var reviewing by rememberSaveable(key) { mutableStateOf(false) }
     val feedback by feedbackPrefs.options.collectAsState(LessonFeedbackOptions())
@@ -164,6 +175,7 @@ internal fun DialogueQuestionsContent(
         runAction {
             try {
                 record(score)
+                celebrate = practice != null && score == ordered.size && feedback.motion
                 submitted = true
             } finally {
                 submitting = false
@@ -201,17 +213,42 @@ internal fun DialogueQuestionsContent(
                                     stringResource(Res.string.learn_questions_result, formatReaderNumber(correct), formatReaderNumber(ordered.size)),
                                     style = MaterialTheme.typography.titleLarge,
                                 )
-                                OutlinedButton({ goTo(0); reviewing = true }, Modifier.fillMaxWidth()) {
+                                OutlinedButton({ celebrate = false; goTo(0); reviewing = true }, Modifier.fillMaxWidth()) {
                                     Text(stringResource(Res.string.learn_review_answers))
                                 }
                                 if (correct != ordered.size || next == null) {
                                     OutlinedButton({
+                                        celebrate = false
                                         selected.clear()
                                         submitted = false
                                         goTo(0)
                                     }, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_dialogue_retry)) }
                                 }
-                                next?.let { Button(it, Modifier.fillMaxWidth()) { Text(stringResource(nextLabel)) } }
+                                if (celebrate && feedback.motion) {
+                                    val progress = remember { Animatable(0f) }
+                                    LaunchedEffect(Unit) {
+                                        progress.animateTo(1f, tween(2400))
+                                        celebrate = false
+                                    }
+                                    Image(
+                                        painterResource(Res.drawable.agha_naser),
+                                        contentDescription = stringResource(Res.string.learn_naser_complete),
+                                        modifier = Modifier.align(Alignment.CenterHorizontally).size(112.dp)
+                                            .clip(MaterialTheme.shapes.large).graphicsLayer {
+                                                val phase = progress.value
+                                                val lift = feedbackLift(phase)
+                                                alpha = minOf(phase * 9f, (1f - phase) * 8f, 1f)
+                                                scaleX = .87f + lift * .21f
+                                                scaleY = scaleX
+                                                rotationZ = 8f * kotlin.math.sin(phase * 4f * kotlin.math.PI).toFloat() * lift
+                                            },
+                                    )
+                                }
+                                if (!requirePass || feedback.unlockLessons || correct == ordered.size) {
+                                    next?.let { Button(it, Modifier.fillMaxWidth()) { Text(stringResource(nextLabel)) } }
+                                } else {
+                                    Text(stringResource(Res.string.learn_pass_to_unlock))
+                                }
                             }
                         }
                     }

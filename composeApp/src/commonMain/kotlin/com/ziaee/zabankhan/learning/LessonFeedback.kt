@@ -70,15 +70,17 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-internal data class LessonFeedbackOptions(val motion: Boolean = true, val sound: Boolean = true)
+internal data class LessonFeedbackOptions(val motion: Boolean = true, val sound: Boolean = true, val unlockLessons: Boolean = false)
 
 internal class LessonFeedbackPrefs(private val store: DataStore<Preferences>) {
     private val motion = booleanPreferencesKey("learning_feedback_motion")
     private val sound = booleanPreferencesKey("learning_feedback_sound")
+    private val unlockLessons = booleanPreferencesKey("learning_unlock_all_lessons")
     val options = store.data.map { preferences ->
-        LessonFeedbackOptions(motion = preferences[motion] ?: true, sound = preferences[sound] ?: true)
+        LessonFeedbackOptions(motion = preferences[motion] ?: true, sound = preferences[sound] ?: true, unlockLessons = preferences[unlockLessons] ?: false)
     }.distinctUntilChanged()
 
+    suspend fun setUnlockLessons(enabled: Boolean) { store.edit { it[unlockLessons] = enabled } }
     suspend fun setMotion(enabled: Boolean) { store.edit { it[motion] = enabled } }
     suspend fun setSound(enabled: Boolean) { store.edit { it[sound] = enabled } }
 }
@@ -89,12 +91,19 @@ internal fun LessonFeedbackMenu(
     options: LessonFeedbackOptions,
     onMotionDisabled: () -> Unit = {},
     onSoundDisabled: () -> Unit = {},
+    learningSettings: Boolean = false,
 ) {
     var open by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Box {
-        EditorialIconButton({ open = true }, Icons.Default.MoreVert, stringResource(Res.string.learn_feedback_settings))
+        EditorialIconButton({ open = true }, Icons.Default.MoreVert, stringResource(if (learningSettings) Res.string.learn_settings else Res.string.learn_feedback_settings))
         DropdownMenu(open, { open = false }) {
+            if (learningSettings) DropdownMenuItem(
+                text = { Text(stringResource(Res.string.learn_unlock_all)) },
+                modifier = Modifier.semantics { toggleableState = ToggleableState(options.unlockLessons) },
+                trailingIcon = { Switch(options.unlockLessons, onCheckedChange = null) },
+                onClick = { scope.launch { prefs.setUnlockLessons(!options.unlockLessons) } },
+            )
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.learn_feedback_motion)) },
                 modifier = Modifier.semantics { toggleableState = ToggleableState(options.motion) },

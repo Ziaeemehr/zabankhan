@@ -130,7 +130,8 @@ internal fun DialoguePreviewScreen(
         return LessonState(lessonScore(reading, correct, lesson.questions.size), lessonComplete(reading, correct, lesson.questions.size))
     }
     val states = lessons.map(::stateOf)
-    val nextAtLevel = resumeLesson(lessons, ::percent, ::stateOf)
+    val access = bundle?.pathAccess(language, level, bestCorrect, bestRecap)
+    val nextAtLevel = resumeLesson(lessons.filter { feedback.unlockLessons || it.id in access?.lessons.orEmpty() }, ::percent, ::stateOf)
     val lessonIndices = lessons.mapIndexed { index, lesson -> lesson.id to index }.toMap()
     val listState = rememberLazyListState()
     val showEmptyCatalog = catalog != null && catalog.packs.none { it.language == language }
@@ -163,7 +164,7 @@ internal fun DialoguePreviewScreen(
                     Icons.AutoMirrored.Filled.LibraryBooks,
                     stringResource(Res.string.learn_level_resources, level),
                 )
-                LessonFeedbackMenu(feedbackPrefs, feedback)
+                LessonFeedbackMenu(feedbackPrefs, feedback, learningSettings = true)
             },
         )
         LazyColumn(
@@ -208,6 +209,9 @@ internal fun DialoguePreviewScreen(
                         EditorialCard {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(stringResource(Res.string.learn_lesson_map), style = MaterialTheme.typography.titleLarge)
+                                if (!feedback.unlockLessons) {
+                                    Text(stringResource(Res.string.learn_pass_to_unlock), style = MaterialTheme.typography.bodyMedium)
+                                }
                                 EditorialProgressIndicator(
                                     progress.lessons.fraction,
                                     stringResource(Res.string.learn_lessons_completed, formatReaderNumber(progress.lessons.completed), formatReaderNumber(progress.lessons.total)),
@@ -255,6 +259,7 @@ internal fun DialoguePreviewScreen(
                         items(unitLessons, key = { lesson -> "lesson:${lesson.id}" }) { lesson ->
                             val index = lessonIndices.getValue(lesson.id)
                             val state = states[index]
+                            val unlocked = feedback.unlockLessons || lesson.id in access?.lessons.orEmpty()
                             val current = nextAtLevel?.id == lesson.id
                             LessonPathStop(
                                 number = formatReaderNumber(index + 1),
@@ -265,9 +270,11 @@ internal fun DialoguePreviewScreen(
                                 hasFollowing = true,
                                 previousComplete = states.getOrNull(index - 1)?.complete == true,
                                 motionEnabled = feedback.motion,
+                                locked = !unlocked,
                             ) {
                                 EditorialCard(
-                                    onClick = { openLesson(lesson) },
+                                    onClick = { if (unlocked) openLesson(lesson) },
+                                    enabled = unlocked,
                                     containerColor = if (current) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                                 ) {
                                     Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -300,7 +307,7 @@ internal fun DialoguePreviewScreen(
                                     lesson,
                                     playing = currentLesson?.id == lesson.id,
                                     playbackFailed = playbackError == lesson.id,
-                                    enabled = !working,
+                                    enabled = !working && unlocked,
                                     revision = revision,
                                     togglePlayback = {
                                         playbackError = null
@@ -313,7 +320,7 @@ internal fun DialoguePreviewScreen(
                             LessonPathSection {
                                 val recapTotal = unitReviewQuestions(requireNotNull(bundle), language, unit).size
                                 val best = bestRecap[unitReviewScoreKey(language, unit.id)]
-                                OutlinedButton({ openRecap(unit) }, Modifier.fillMaxWidth()) {
+                                OutlinedButton({ openRecap(unit) }, Modifier.fillMaxWidth(), enabled = feedback.unlockLessons || unit.id in access?.recaps.orEmpty()) {
                                     Text(
                                         stringResource(Res.string.learn_unit_recap) +
                                             (best?.let { " · " + stringResource(Res.string.learn_recap_result, formatReaderNumber(it), formatReaderNumber(recapTotal)) }.orEmpty()),
@@ -328,6 +335,7 @@ internal fun DialoguePreviewScreen(
                                     { openMidcourse(level) },
                                     bestRecap[levelAssessmentScoreKey(language, level, midcourse = true)],
                                     units.sumOf { it.midcourseQuestions.size },
+                                    enabled = feedback.unlockLessons || access?.midcourse == true,
                                 )
                             }
                         }
@@ -339,6 +347,7 @@ internal fun DialoguePreviewScreen(
                                 { openAssessment(level) },
                                 bestRecap[levelAssessmentScoreKey(language, level)],
                                 levelAssessmentQuestions(requireNotNull(bundle), language, level).size,
+                                enabled = feedback.unlockLessons || access?.finalAssessment == true,
                             )
                         }
                     }
@@ -373,10 +382,10 @@ private fun LessonAudioControls(
 }
 
 @Composable
-private fun AssessmentCard(label: StringResource, open: () -> Unit, best: Int?, count: Int) {
+private fun AssessmentCard(label: StringResource, open: () -> Unit, best: Int?, count: Int, enabled: Boolean) {
     EditorialCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(open, Modifier.fillMaxWidth()) { Text(stringResource(label)) }
+            OutlinedButton(open, Modifier.fillMaxWidth(), enabled = enabled) { Text(stringResource(label)) }
             best?.let {
                 Text(
                     stringResource(Res.string.learn_assessment_result, formatReaderNumber(it), formatReaderNumber(count)),

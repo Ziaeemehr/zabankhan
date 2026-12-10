@@ -233,4 +233,9 @@
     <string name="learn_path_continue">Continue learning</string>
     <string name="learn_resume_questions">Resume practice</string>
     <string name="learn_translate_option">Translate selected option</string>
+    <string name="learn_settings">Learning settings</string>
+    <string name="learn_unlock_all">Unlock all lessons</string>
+    <string name="learn_locked">Locked</string>
+    <string name="learn_naser_complete">Agha Naser celebrates completing the lesson</string>
+    <string name="learn_pass_to_unlock">Answer every question correctly to unlock the next step.</string>
 </resources>

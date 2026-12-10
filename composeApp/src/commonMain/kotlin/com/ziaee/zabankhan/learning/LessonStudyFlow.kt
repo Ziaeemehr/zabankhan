@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
@@ -388,6 +389,11 @@ internal fun DialogueQuestionsRoute(
         }
         return
     }
+    val access = learningAccess(vm, bundle, language, level)
+    if (access != null && if (lesson != null) lesson.id !in access.lessons else unit.id !in access.recaps) {
+        LockedLearningScreen(lesson?.titleFr ?: unit.titleFr, back)
+        return
+    }
     if (lesson != null) {
         val lessonAnswers = vm.container.settings.lessonAnswers
         val draftResult by produceState<Result<LessonQuestionDraft>?>(null, language, level, lesson.id, lessonAnswers) {
@@ -417,15 +423,23 @@ internal fun DialogueQuestionsRoute(
             practice = draft,
             savePractice = { lessonAnswers.saveDraft(language, level, lesson.id, it) },
             cover = lesson.cover,
+            requirePass = true,
         )
     } else {
         val following = nextLessonAfter(bundle.orderedLessons(language, level), inUnit.last().id)
+        val units = bundle.unitsFor(language, level)
+        val middleCount = levelAssessmentQuestions(bundle, language, level, midcourse = true).size
+        val middleScore by vm.container.settings.recapAnswers.best.collectAsState(emptyMap())
+        val options by vm.container.settings.lessonFeedback.options.collectAsState(LessonFeedbackOptions())
+        val canContinue = options.unlockLessons || units.getOrNull((units.size + 1) / 2 - 1)?.id != unit.id ||
+            (middleScore[levelAssessmentScoreKey(language, level, midcourse = true)] ?: 0) >= middleCount
         val questions = unitReviewQuestions(bundle, language, unit)
         val scoreKey = unitReviewScoreKey(language, unit.id)
         DialogueQuestionsScreen(
             scoreKey, unit.titleFr, questions, { vm.container.settings.recapAnswers.record(scoreKey, it) },
             back, meaningLocale, language, vm, settings,
-            next = following?.let { target -> { openLesson(target) } },
+            next = following?.takeIf { canContinue }?.let { target -> { openLesson(target) } },
+            requirePass = true,
         )
     }
 }
@@ -448,12 +462,14 @@ internal fun DialogueAssessmentRoute(
     }
     val bundle = result?.getOrNull()
     val questions = bundle?.let { levelAssessmentQuestions(it, language, level, midcourse) }.orEmpty()
+    val access = learningAccess(vm, bundle, language, level)
     when {
         result == null -> Column(Modifier.fillMaxSize()) { EditorialTopAppBar(level, back); CircularProgressIndicator() }
         bundle == null || questions.isEmpty() -> Column(Modifier.fillMaxSize()) {
             EditorialTopAppBar(level, back)
             Text(stringResource(Res.string.learn_assessment_unavailable))
         }
+        access != null && !(if (midcourse) access.midcourse else access.finalAssessment) -> LockedLearningScreen(level, back)
         else -> {
             val key = levelAssessmentScoreKey(language, level, midcourse)
             DialogueQuestionsScreen(
@@ -492,5 +508,28 @@ internal fun DialogueSkillsRoute(
             back,
             writingOnly = writingOnly,
         )
+    }
+}
+
+
+@Composable
+private fun learningAccess(
+    vm: com.ziaee.zabankhan.app.AppViewModel,
+    bundle: DialoguePreviewBundle?,
+    language: String,
+    level: String,
+): LearningPathAccess? {
+    val settings = vm.container.settings
+    val options by settings.lessonFeedback.options.collectAsState(LessonFeedbackOptions())
+    val lessons by settings.lessonAnswers.best.collectAsState(emptyMap())
+    val exams by settings.recapAnswers.best.collectAsState(emptyMap())
+    return if (options.unlockLessons) null else bundle?.pathAccess(language, level, lessons, exams)
+}
+
+@Composable
+private fun LockedLearningScreen(title: String, back: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        EditorialTopAppBar(title, back)
+        Text(stringResource(Res.string.learn_pass_to_unlock), Modifier.padding(16.dp))
     }
 }

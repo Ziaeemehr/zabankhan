@@ -215,3 +215,43 @@ internal fun learnLevelRows(withLessons: Collection<String>, inCatalog: Collecti
             else -> null
         }
     }
+
+internal data class LearningPathAccess(
+    val lessons: Set<String>,
+    val recaps: Set<String>,
+    val midcourse: Boolean,
+    val finalAssessment: Boolean,
+)
+
+internal fun DialoguePreviewBundle.pathAccess(
+    language: String,
+    level: String,
+    lessonScores: Map<String, Int>,
+    assessmentScores: Map<String, Int>,
+): LearningPathAccess {
+    val units = unitsFor(language, level)
+    val lessons = mutableSetOf<String>()
+    val recaps = mutableSetOf<String>()
+    val midpoint = (units.size + 1) / 2
+    val middleCount = levelAssessmentQuestions(this, language, level, midcourse = true).size
+    var nextOpen = true
+    var middleOpen = false
+    units.forEachIndexed { index, unit ->
+        lessonsIn(language, unit.id).forEach { lesson ->
+            if (nextOpen) {
+                lessons += lesson.id
+                nextOpen = (lessonScores[lesson.id] ?: 0) >= lesson.questions.size
+            }
+        }
+        if (nextOpen) {
+            recaps += unit.id
+            nextOpen = (assessmentScores[unitReviewScoreKey(language, unit.id)] ?: 0) >=
+                unitReviewQuestions(this, language, unit).size
+        }
+        if (index + 1 == midpoint) {
+            middleOpen = nextOpen
+            nextOpen = nextOpen && (assessmentScores[levelAssessmentScoreKey(language, level, midcourse = true)] ?: 0) >= middleCount
+        }
+    }
+    return LearningPathAccess(lessons, recaps, middleOpen, nextOpen)
+}

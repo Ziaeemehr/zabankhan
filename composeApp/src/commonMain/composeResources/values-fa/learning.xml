@@ -233,4 +233,9 @@
     <string name="learn_path_continue">ادامهٔ یادگیری</string>
     <string name="learn_resume_questions">ادامهٔ تمرین</string>
     <string name="learn_translate_option">ترجمهٔ گزینهٔ انتخاب‌شده</string>
+    <string name="learn_settings">تنظیمات یادگیری</string>
+    <string name="learn_unlock_all">بازکردن همهٔ درس‌ها</string>
+    <string name="learn_locked">قفل است</string>
+    <string name="learn_naser_complete">آقا ناصر پایان موفق درس را جشن می‌گیرد</string>
+    <string name="learn_pass_to_unlock">برای بازشدن مرحلهٔ بعد، به همهٔ سؤال‌های مرحلهٔ قبلی درست پاسخ بده.</string>
 </resources>

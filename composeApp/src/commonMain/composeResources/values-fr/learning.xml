@@ -233,4 +233,9 @@
     <string name="learn_path_continue">Continuer</string>
     <string name="learn_resume_questions">Reprendre l’exercice</string>
     <string name="learn_translate_option">Traduire l’option sélectionnée</string>
+    <string name="learn_settings">Paramètres d’apprentissage</string>
+    <string name="learn_unlock_all">Déverrouiller toutes les leçons</string>
+    <string name="learn_locked">Verrouillé</string>
+    <string name="learn_naser_complete">Agha Naser fête la réussite de la leçon</string>
+    <string name="learn_pass_to_unlock">Répondez correctement à toutes les questions de l’étape précédente pour déverrouiller la suite.</string>
 </resources>
