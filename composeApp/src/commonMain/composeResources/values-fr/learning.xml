@@ -151,6 +151,7 @@
     <string name="learn_practice_load_error">Votre travail enregistré n’a pas pu être chargé. Rouvrez la leçon pour réessayer.</string>
     <string name="learn_listening_voice_note">Sans enregistrement disponible, la voix choisie lit le texte.</string>
     <string name="learn_guide_title">Comment étudier une leçon</string>
+    <string name="learn_naser_intro">Voici Agha Naser, votre compagnon d’apprentissage. Il réagit à vos résultats à la fin de chaque exercice.</string>
     <string name="learn_guide_hide">Masquer le guide</string>
     <string name="learn_guide_listen">Écoutez une fois sans lire. Repérez la situation et un détail important.</string>
     <string name="learn_guide_read">Lisez le dialogue et consultez la traduction si besoin. Enregistrez deux expressions utiles dans Leitner.</string>
@@ -236,6 +237,5 @@
     <string name="learn_settings">Paramètres d’apprentissage</string>
     <string name="learn_unlock_all">Déverrouiller toutes les leçons</string>
     <string name="learn_locked">Verrouillé</string>
-    <string name="learn_naser_complete">Agha Naser fête la réussite de la leçon</string>
     <string name="learn_pass_to_unlock">Répondez correctement à toutes les questions de l’étape précédente pour déverrouiller la suite.</string>
 </resources>

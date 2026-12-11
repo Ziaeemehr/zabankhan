@@ -1,11 +1,5 @@
 package com.ziaee.zabankhan.learning
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.LaunchedEffect
-import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -41,7 +35,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.resources.*
@@ -146,7 +139,6 @@ internal fun DialogueQuestionsContent(
     }
     var checked by rememberSaveable(key) { mutableStateOf(restored?.checked == true) }
     var submitted by rememberSaveable(key) { mutableStateOf(false) }
-    var celebrate by remember(key) { mutableStateOf(false) }
     var submitting by remember(key) { mutableStateOf(false) }
     var reviewing by rememberSaveable(key) { mutableStateOf(false) }
     val feedback by feedbackPrefs.options.collectAsState(LessonFeedbackOptions())
@@ -175,7 +167,6 @@ internal fun DialogueQuestionsContent(
         runAction {
             try {
                 record(score)
-                celebrate = practice != null && score == ordered.size && feedback.motion
                 submitted = true
             } finally {
                 submitting = false
@@ -213,36 +204,16 @@ internal fun DialogueQuestionsContent(
                                     stringResource(Res.string.learn_questions_result, formatReaderNumber(correct), formatReaderNumber(ordered.size)),
                                     style = MaterialTheme.typography.titleLarge,
                                 )
-                                OutlinedButton({ celebrate = false; goTo(0); reviewing = true }, Modifier.fillMaxWidth()) {
+                                LessonResultReaction(correct, ordered.size, feedback.motion, Modifier.fillMaxWidth())
+                                OutlinedButton({ goTo(0); reviewing = true }, Modifier.fillMaxWidth()) {
                                     Text(stringResource(Res.string.learn_review_answers))
                                 }
                                 if (correct != ordered.size || next == null) {
                                     OutlinedButton({
-                                        celebrate = false
                                         selected.clear()
                                         submitted = false
                                         goTo(0)
                                     }, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_dialogue_retry)) }
-                                }
-                                if (celebrate && feedback.motion) {
-                                    val progress = remember { Animatable(0f) }
-                                    LaunchedEffect(Unit) {
-                                        progress.animateTo(1f, tween(2400))
-                                        celebrate = false
-                                    }
-                                    Image(
-                                        painterResource(Res.drawable.agha_naser),
-                                        contentDescription = stringResource(Res.string.learn_naser_complete),
-                                        modifier = Modifier.align(Alignment.CenterHorizontally).size(112.dp)
-                                            .clip(MaterialTheme.shapes.large).graphicsLayer {
-                                                val phase = progress.value
-                                                val lift = feedbackLift(phase)
-                                                alpha = minOf(phase * 9f, (1f - phase) * 8f, 1f)
-                                                scaleX = .87f + lift * .21f
-                                                scaleY = scaleX
-                                                rotationZ = 8f * kotlin.math.sin(phase * 4f * kotlin.math.PI).toFloat() * lift
-                                            },
-                                    )
                                 }
                                 if (!requirePass || feedback.unlockLessons || correct == ordered.size) {
                                     next?.let { Button(it, Modifier.fillMaxWidth()) { Text(stringResource(nextLabel)) } }

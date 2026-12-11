@@ -151,6 +151,7 @@
     <string name="learn_practice_load_error">Your saved practice could not be loaded. Reopen the lesson to try again.</string>
     <string name="learn_listening_voice_note">When a recording is unavailable, the selected voice reads the audio.</string>
     <string name="learn_guide_title">How to study a lesson</string>
+    <string name="learn_naser_intro">Meet Agha Naser, your study companion. He reacts to your results at the end of each exercise.</string>
     <string name="learn_guide_hide">Hide study guide</string>
     <string name="learn_guide_listen">Listen once without the text. Pick out the situation and one key detail.</string>
     <string name="learn_guide_read">Read the dialogue and use the translation if needed. Save two useful expressions to Leitner.</string>
@@ -236,6 +237,5 @@
     <string name="learn_settings">Learning settings</string>
     <string name="learn_unlock_all">Unlock all lessons</string>
     <string name="learn_locked">Locked</string>
-    <string name="learn_naser_complete">Agha Naser celebrates completing the lesson</string>
     <string name="learn_pass_to_unlock">Answer every question correctly to unlock the next step.</string>
 </resources>

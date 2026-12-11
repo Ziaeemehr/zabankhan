@@ -69,17 +69,21 @@ internal fun CompactEntryCard(
     initiallyExpanded: Boolean = true,
     wordFamily: @Composable () -> Unit,
 ) {
-    var open by rememberSaveable(entry.id) { mutableStateOf(true) }
+    var open by rememberSaveable(entry.id) { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!initiallyExpanded) {
-                Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     val pos = partOfSpeechResource(entry.pos)?.let { stringResource(it) } ?: entry.pos
                     val summary = listOf(entry.word, pos).filter(String::isNotBlank).joinToString(" · ")
                     Text(summary, Modifier.weight(1f), maxLines = 2, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(summary)))
-                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = null)
+                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, modifier = Modifier.rotate(if (open) 180f else 0f))
                 }
-                AnimatedVisibility(open, enter = fadeIn(), exit = fadeOut()) { CompactEntryContents(entry, meanings, lang, target, vm, textId, sentence, speak, onLookup, vocabEntries, lists, wordFamily) }
+                AnimatedVisibility(open, enter = fadeIn(), exit = fadeOut()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CompactEntryContents(entry, meanings, lang, target, vm, textId, sentence, speak, onLookup, vocabEntries, lists, wordFamily)
+                    }
+                }
             } else CompactEntryContents(entry, meanings, lang, target, vm, textId, sentence, speak, onLookup, vocabEntries, lists, wordFamily)
         }
     }

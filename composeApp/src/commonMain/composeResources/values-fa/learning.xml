@@ -151,6 +151,7 @@
     <string name="learn_practice_load_error">تمرین ذخیره‌شده بارگذاری نشد. برای تلاش دوباره درس را باز کنید.</string>
     <string name="learn_listening_voice_note">اگر فایل صوتی موجود نباشد، متن با صدای انتخاب‌شده خوانده می‌شود.</string>
     <string name="learn_guide_title">چطور یک درس را بخوانم؟</string>
+    <string name="learn_naser_intro">آقا ناصر همراه یادگیری شماست و در پایان تمرین به نتیجه واکنش نشان می‌دهد.</string>
     <string name="learn_guide_hide">بستن راهنمای مطالعه</string>
     <string name="learn_guide_listen">یک بار بدون نگاه به متن گوش بدهید. موقعیت و یک نکتهٔ مهم را پیدا کنید.</string>
     <string name="learn_guide_read">گفت‌وگو را بخوانید و در صورت نیاز ترجمه را ببینید. دو عبارت کاربردی را در لایتنر ذخیره کنید.</string>
@@ -236,6 +237,5 @@
     <string name="learn_settings">تنظیمات یادگیری</string>
     <string name="learn_unlock_all">بازکردن همهٔ درس‌ها</string>
     <string name="learn_locked">قفل است</string>
-    <string name="learn_naser_complete">آقا ناصر پایان موفق درس را جشن می‌گیرد</string>
     <string name="learn_pass_to_unlock">برای بازشدن مرحلهٔ بعد، به همهٔ سؤال‌های مرحلهٔ قبلی درست پاسخ بده.</string>
 </resources>

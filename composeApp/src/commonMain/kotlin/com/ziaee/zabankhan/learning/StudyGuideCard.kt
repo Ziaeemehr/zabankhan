@@ -36,6 +36,7 @@ internal fun StudyGuideCard() {
                     Res.string.learn_guide_review,
                 )
                 Column(Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(stringResource(Res.string.learn_naser_intro), style = MaterialTheme.typography.bodyMedium)
                     steps.forEachIndexed { index, step ->
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(
