@@ -1,22 +1,17 @@
 package com.ziaee.zabankhan.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
-import androidx.compose.foundation.gestures.snapping.SnapPosition
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Article
-import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.AppViewModel
@@ -29,7 +24,6 @@ import com.ziaee.zabankhan.srs.*
 import com.ziaee.zabankhan.statistics.*
 import com.ziaee.zabankhan.ui.theme.*
 import kotlinx.datetime.toLocalDateTime
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -82,91 +76,80 @@ import com.ziaee.zabankhan.watch.WatchHistory
     val due = reviewableCount(activeCards, now, remaining)
     val languageLabel = languageName(spec)
     val spacing = ZabankhanDesign.spacing
-    Column(Modifier.fillMaxSize()) {
-        val title = stringResource(Res.string.app_name)
-        EditorialTopAppBar(title, titleStyle = editorialStyle(title, EditorialRole.SectionTitle).copy(fontSize = 20.sp, lineHeight = 24.sp), actions = {
-            // zabankhan keeps several learning languages; a compact dropdown switches between them.
-            var languageMenu by remember { mutableStateOf(false) }
-            Box {
-                TextButton(onClick = { languageMenu = true }) {
-                    Text(languageLabel, maxLines = 1)
-                    Icon(
-                        Icons.Default.KeyboardArrowDown,
-                        stringResource(Res.string.learning_languages),
-                        Modifier.size(18.dp),
+    MaterialTheme(colorScheme = homeLibraryColors(MaterialTheme.colorScheme)) {
+        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            Surface(color = MaterialTheme.colorScheme.surface) {
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        val title = stringResource(Res.string.app_name)
+                        Text(title, style = editorialStyle(title, EditorialRole.SectionTitle).copy(fontSize = 21.sp, lineHeight = 26.sp),
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        var languageMenu by remember { mutableStateOf(false) }
+                        Box {
+                            val menuLabel = stringResource(Res.string.learning_languages)
+                            Row(Modifier.heightIn(min = 44.dp).clickable(role = Role.Button, onClickLabel = menuLabel) {
+                                languageMenu = true
+                            }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                if (spec == Languages.FRENCH) FrenchFlag()
+                                Text(languageLabel, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Icon(Icons.Default.KeyboardArrowDown, null, Modifier.size(16.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            DropdownMenu(languageMenu, { languageMenu = false }) {
+                                settings.learningLangs.mapNotNull { Languages.byCode(it) }.forEach { option ->
+                                    DropdownMenuItem(text = { Text(languageName(option)) }, onClick = {
+                                        languageMenu = false
+                                        vm.action {
+                                            vm.container.settings.setLearningLang(option.code)
+                                            if (settings.meaningLang == option.code) vm.container.settings.setMeaningLang(if (option.code == Languages.PERSIAN.code) Languages.ENGLISH.code else Languages.PERSIAN.code)
+                                        }
+                                    })
+                                }
+                            }
+                        }
+                    }
+                    IconButton(onClick = openDictionary) { Icon(Icons.Default.Search, stringResource(Res.string.own_search)) }
+                    ImportAddMenu(vm, settings, add, open, watch, discover, openDatasets = datasets, trigger = { onImport, busy ->
+                        FilledIconButton(onClick = onImport, enabled = !busy, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.Default.Add, stringResource(Res.string.add_text))
+                        }
+                    })
+                    IconButton(onClick = openSettings) { Icon(Icons.Default.Settings, stringResource(Res.string.nav_settings)) }
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = spacing.small, vertical = spacing.small),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item(key = "release-announcement") { com.ziaee.zabankhan.announcements.HomeReleaseAnnouncement(vm, releaseAnnouncements) }
+                if (feedback != null) item(key = "feedback") {
+                    HomeFeedbackEntry(vm.container.settings.feedbackPrompt, today, onOpen = feedback)
+                }
+                if (statsReady) item {
+                    ProgressCard(
+                        HomeProgress(activityStreak(activity, today, reviews, attemptsState.orEmpty()), allWords.count { it.createdAtMs >= com.ziaee.zabankhan.data.nowMs() - 7 * 86_400_000L },
+                            allWords.count { it.srsState().status() == VocabStatus.LEARNED }, activityMinutes(activity, today, 1).total.roundToInt(), settings.dailyGoalMinutes),
+                        onOpen = progress, onSavedWords = words, motivation = motivation, onAchievements = achievements,
                     )
                 }
-                DropdownMenu(languageMenu, { languageMenu = false }) {
-                    settings.learningLangs.mapNotNull { Languages.byCode(it) }.forEach { option ->
-                        DropdownMenuItem(text = { Text(languageName(option)) }, onClick = {
-                            languageMenu = false
-                            vm.action {
-                                vm.container.settings.setLearningLang(option.code)
-                                if (settings.meaningLang == option.code) vm.container.settings.setMeaningLang(if (option.code == Languages.PERSIAN.code) Languages.ENGLISH.code else Languages.PERSIAN.code)
-                            }
-                        })
-                    }
-                }
-            }
-            IconButton(onClick = openDictionary) { Icon(Icons.Default.Search, stringResource(Res.string.own_search)) }
-            // French Reader adds texts from its bottom bar; zabankhan's bottom bar has no add slot.
-            ImportAddMenu(vm, settings, add, open, watch, discover, openDatasets = datasets, trigger = { onImport, busy ->
-                FilledIconButton(onClick = onImport, enabled = !busy, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Add, stringResource(Res.string.add_text), modifier = Modifier.size(24.dp))
-                }
-            })
-            IconButton(onClick = openSettings) { Icon(Icons.Default.Settings, stringResource(Res.string.nav_settings)) }
-        })
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = spacing.small, vertical = spacing.small),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            item(key = "release-announcement") { com.ziaee.zabankhan.announcements.HomeReleaseAnnouncement(vm, releaseAnnouncements) }
-            if (feedback != null) item(key = "feedback") {
-                HomeFeedbackEntry(vm.container.settings.feedbackPrompt, today, onOpen = feedback)
-            }
-            if (statsReady) item {
-                ProgressCard(
-                    HomeProgress(activityStreak(activity, today, reviews, attemptsState.orEmpty()), allWords.count { it.createdAtMs >= com.ziaee.zabankhan.data.nowMs() - 7 * 86_400_000L },
-                        allWords.count { it.srsState().status() == VocabStatus.LEARNED }, activityMinutes(activity, today, 1).total.roundToInt(), settings.dailyGoalMinutes),
-                    onOpen = progress, onSavedWords = words, motivation = motivation, onAchievements = achievements,
-                )
-            }
-            recentState?.firstOrNull()?.let { doc ->
-                item(key = doc.id) {
-                    val pdfPageCount by produceState(0, doc.id, doc.pdfPath, doc.lastAccessedAtMs) {
-                        value = if (doc.pdfPath != null) {
+                val recent = recentState?.firstOrNull()
+                val video = continueWatching
+                if (recent != null || video != null) item(key = "resume") {
+                    HomeResumeCard(recent, video, vm.container.videoThumbnails,
+                        openText = { doc -> open(doc.id) },
+                        openVideo = { next -> watchVideo(next.videoId, next.path.orEmpty(), next.subs.orEmpty()) },
+                        pdfPageCount = { doc ->
                             vm.container.cache.get("pdf:page-count:${doc.id}")?.toIntOrNull() ?: 0
-                        } else 0
-                    }
-                    ContinueReadingCard(doc, onClick = { open(doc.id) }, pdfPageCount = pdfPageCount)
+                        },
+                    )
                 }
-            }
-            continueWatching?.let { video ->
-                item {
-                    ContinueWatchingCard(video, vm.container.videoThumbnails, onClick = { watchVideo(video.videoId, video.path.orEmpty(), video.subs.orEmpty()) })
-                }
-            }
-            if (statsReady) item { DailyReviewCard(due, review) }
-            item {
-                EditorialCard {
-                    WatchVideosRow(languageLabel, watch)
-                    HomeEntryDivider()
-                    ShadowingRow(shadow)
-                }
-            }
-            item {
-                EditorialCard {
-                    TodayNewsRow(headlineCount, languageLabel, news)
-                    HomeEntryDivider()
-                    GrammarRow(languageLabel, grammar)
-                    HomeEntryDivider()
-                    DatasetEntryRow(lang, datasets)
-                    if (com.ziaee.zabankhan.datapack.LanguageDataPacks.available(lang)) {
-                        HomeEntryDivider()
-                        ExamsRow(exams)
-                    }
+                if (statsReady) item(key = "daily-review") { DailyReviewCard(due, review) }
+                item(key = "shortcuts") {
+                    HomeShortcuts(spec, headlineCount, watch, shadow, news, grammar, datasets, exams)
                 }
             }
         }

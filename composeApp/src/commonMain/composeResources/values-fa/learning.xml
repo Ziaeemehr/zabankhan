@@ -129,7 +129,7 @@
     <string name="learn_keep_why_website">سایتی با تمرین‌هایی در سطح شما.</string>
     <string name="learn_keep_why_reading">متنی برای خواندن در سطح شما.</string>
     <string name="learn_keep_why_podcast">صوتی برای تمرین شنیدن.</string>
-    <string name="learn_lesson_skills">تمرین شنیدن و نوشتن</string>
+    <string name="learn_practice_listening">تمرین شنیدن</string>
     <string name="learn_study_title">چه چیزهایی تمرین می‌کنید</string>
     <string name="learn_study_can_do">می‌توانم</string>
     <string name="learn_study_goals">هدف‌های درس</string>
@@ -179,7 +179,7 @@
     <string name="learn_daily_save_error">پیشرفت ذخیره نشد. دوباره تلاش کنید.</string>
     <string name="learn_midcourse_assessment">ارزیابی میان‌دوره</string>
     <string name="learn_lesson_writing">نوشتن بر اساس این درس</string>
-    <string name="learn_open_lesson_writing">شروع تمرین نوشتن</string>
+    <string name="learn_open_lesson_writing">تمرین نوشتن</string>
     <string name="learn_retell_title">به زبان خودت تعریف کن</string>
     <string name="learn_retell_dialogue">گفت‌وگو را کنار بگذار و آن را به زبان درس، با صدای بلند تعریف کن.</string>
     <string name="learn_retell_reading">گفت‌وگو یا متن خواندنی را انتخاب کن. متن را کنار بگذار و آن را به زبان درس، با صدای بلند تعریف کن.</string>

@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Feedback
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -23,18 +25,27 @@ internal fun HomeFeedbackEntry(prefs: FeedbackPromptPrefs, today: LocalDate, onO
     var hidden by remember { mutableStateOf(false) }
     LaunchedEffect(prefs, today) { prefs.recordHomeVisit(today) }
 
-    if (invitation && !hidden) {
-        EditorialCard(containerColor = MaterialTheme.colorScheme.secondaryContainer) {
-            Row(
-                Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(Res.string.feedback_invitation), style = MaterialTheme.typography.bodyMedium)
-                    TextButton(onClick = onOpen, contentPadding = PaddingValues(horizontal = 4.dp)) {
-                        Text(stringResource(Res.string.feedback_title))
-                    }
+    val showInvitation = invitation && !hidden
+    val label = stringResource(Res.string.feedback_title)
+    EditorialCard(onClick = onOpen) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 10.dp, end = 2.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                Icon(Icons.Default.Feedback, null, Modifier.padding(8.dp).size(18.dp),
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.titleSmall)
+                if (showInvitation) {
+                    Text(stringResource(Res.string.feedback_invitation), style = MaterialTheme.typography.bodySmall)
                 }
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.padding(horizontal = 10.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (showInvitation) {
                 IconButton(onClick = {
                     hidden = true
                     scope.launch { prefs.dismiss() }
@@ -42,12 +53,6 @@ internal fun HomeFeedbackEntry(prefs: FeedbackPromptPrefs, today: LocalDate, onO
                     Icon(Icons.Default.Close, stringResource(Res.string.feedback_dismiss_invitation))
                 }
             }
-        }
-    } else {
-        TextButton(onClick = onOpen) {
-            Icon(Icons.Default.Feedback, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(Res.string.feedback_title))
         }
     }
 }

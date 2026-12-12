@@ -257,6 +257,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     var voiceMenuExpanded by remember { mutableStateOf(false) }
     var voiceEngineMenuExpanded by remember { mutableStateOf(false) }
     var showSourceInfoSheet by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
     var showContentsSheet by remember { mutableStateOf(false) }
     var showGestureGuide by remember { mutableStateOf(false) }
     var showTranslations by remember(textId) { mutableStateOf(false) }
@@ -683,6 +684,9 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                                 onClick = { moreMenuExpanded = false; scope.launch { playback.prepareAll(rate, settings.ttsVoices[lang.code]) } })
                             DropdownMenuItem(text = { Text(stringResource(Res.string.accessibility_source_info)) }, leadingIcon = { Icon(Icons.Default.Info, null) },
                                 onClick = { moreMenuExpanded = false; showSourceInfoSheet = true })
+                            DropdownMenuItem(text = { Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error) },
+                                leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
+                                onClick = { moreMenuExpanded = false; confirmDelete = true })
                         }
                         EditorialActionMenu(voiceEngineMenuExpanded, onDismissRequest = { voiceEngineMenuExpanded = false }) {
                             voiceEngineOptions().forEach { (engine, label) ->
@@ -1029,6 +1033,17 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     dictionaryTarget?.let { target -> DictionarySheet(vm, settings, text, target, words, highlights, { dictionaryTarget = null }) }
     if (showContentsSheet) ContentsSheet(headings, currentParagraph ?: listState.firstVisibleItemIndex, chunks.size, palette,
         { index -> scope.launch { positionSaver.reset() }; if (pageNavigation == PageNavigation.SCROLL) scope.launch { listState.scrollToItem(index) } else requestedPageAnchor = ReadingAnchor(index); showContentsSheet = false }, { showContentsSheet = false })
+    if (confirmDelete) AlertDialog(
+        onDismissRequest = { confirmDelete = false },
+        title = { Text(stringResource(Res.string.library_delete_confirm_title)) },
+        text = { Text(stringResource(Res.string.library_delete_confirm_message)) },
+        confirmButton = { TextButton(onClick = {
+            confirmDelete = false
+            vm.action { vm.container.database.libraryOrganizer().deleteRefsForText(text.id); vm.container.texts.delete(text) }
+            onBack()
+        }) { Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(Res.string.action_cancel)) } },
+    )
     if (showSourceInfoSheet) SourceInfoSheet(text, chunks, currentParagraph ?: if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex, palette) { showSourceInfoSheet = false }
 
 }

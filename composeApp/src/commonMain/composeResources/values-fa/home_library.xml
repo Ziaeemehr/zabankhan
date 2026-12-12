@@ -7,6 +7,7 @@
     <string name="home_new_words_week">واژهٔ تازه این هفته</string>
     <string name="review_learned_words">واژه‌های آموخته‌شده</string>
     <string name="activity_goal_done">هدف امروز تکمیل شد ✓</string>
+    <string name="home_today_minutes_short">دقیقه امروز</string>
     <string name="home_goal_caption">امروز %1$s از %2$s دقیقه</string>
     <string name="home_section_daily_review">مرور امروز</string>
     <string name="home_review_due">%1$d واژه آمادهٔ مرور است</string>
@@ -115,4 +116,16 @@
     <string name="watch_shadow_no_captions">تمرین سایه به زیرنویس نیاز دارد. ویدیوی دیگری انتخاب کنید یا فایل زیرنویس باز کنید.</string>
     <string name="home_watch_videos">تماشای ویدیو</string>
     <string name="shadow_home_support">یک جمله را بشنوید، تکرار کنید و صدایتان را مقایسه کنید</string>
+    <string name="home_progress_details">پیشرفت</string>
+    <string name="home_recent_words_short">جدیدِ هفته</string>
+    <string name="home_learned_short">آموخته</string>
+    <string name="home_review_cards_short">%1$s کارت</string>
+    <string name="home_shortcut_videos">ویدیوها</string>
+    <string name="home_shortcut_shadow">تکرار گفتار</string>
+    <string name="home_shortcut_news">خبرها</string>
+    <string name="home_shortcut_grammar">دستور زبان</string>
+    <string name="home_shortcut_datasets">مجموعه‌ها</string>
+    <string name="home_resume_reading_short">مطالعه</string>
+    <string name="home_resume_watching_short">تماشا</string>
+    <string name="home_resume_percent">%1$s٪</string>
 </resources>

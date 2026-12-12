@@ -1,0 +1,1526 @@
+{
+  "questions": {
+    "fr.a1.loisirs.1.q1": {
+      "id": "fr.a1.loisirs.1.q1",
+      "exercise": {
+        "id": "fr.a1.loisirs.1.q1",
+        "revision": 3,
+        "level": "A1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک گفت‌وگو"
+        },
+        "stimulus": "J’aime dessiner dans mon carnet.",
+        "prompt": {
+          "fa": "الی دوست دارد در دفترش چه کار کند؟",
+          "fr": "Qu’est-ce qu’Éli aime faire dans son carnet ?"
+        },
+        "options": {
+          "o1": "Dessiner",
+          "o2": "Écrire des histoires"
+        },
+        "acceptedOptionIds": [
+          "o1"
+        ],
+        "evidence": "dessiner dans mon carnet",
+        "feedback": {
+          "fa": "در گفت‌وگو، الی می‌گوید که دوست دارد در دفترش نقاشی بکشد."
+        },
+        "distractorFeedback": {
+          "o2": "او در دفترش نقاشی می‌کند؛ «dessiner» یعنی نقاشی‌کشیدن."
+        }
+      }
+    },
+    "fr.a1.restaurant.2.q1": {
+      "id": "fr.a1.restaurant.2.q1",
+      "exercise": {
+        "id": "fr.a1.restaurant.2.q1",
+        "revision": 3,
+        "level": "A1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک اطلاعات گفت‌وگو"
+        },
+        "stimulus": "Je prends une soupe et un jus d’orange.",
+        "prompt": {
+          "fa": "اینس پیش از انتخاب غذای اصلی چه سفارش می‌دهد؟",
+          "fr": "Que commande Inès avant de choisir son plat principal ?"
+        },
+        "options": {
+          "o1": "Une soupe et un jus d’orange",
+          "o2": "Une salade et un jus d’orange",
+          "o3": "Une soupe et un verre d’eau"
+        },
+        "acceptedOptionIds": [
+          "o1"
+        ],
+        "evidence": "une soupe et un jus d’orange",
+        "feedback": {
+          "fa": "اینس سوپ و آب پرتقال سفارش می‌دهد. بعد برای غذای اصلی ساندویچ می‌گیرد."
+        },
+        "distractorFeedback": {
+          "o2": "اینس سوپ سفارش می‌دهد؛ نوشیدنی آب پرتقال است.",
+          "o3": "اینس همراه سوپ آب پرتقال می‌گیرد."
+        }
+      }
+    },
+    "fr.a1.restaurant.3.q2": {
+      "id": "fr.a1.restaurant.3.q2",
+      "exercise": {
+        "id": "fr.a1.restaurant.3.q2",
+        "revision": 3,
+        "level": "A1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک اطلاعات گفت‌وگو"
+        },
+        "stimulus": "Oui, un café et un peu de gâteau.",
+        "prompt": {
+          "fa": "لینا چه چیزی سفارش می‌دهد؟",
+          "fr": "Que commande Lina ?"
+        },
+        "options": {
+          "o3": "Du thé et du pain",
+          "o2": "Du jus de fruits",
+          "o1": "Un café et un peu de gâteau"
+        },
+        "acceptedOptionIds": [
+          "o1"
+        ],
+        "evidence": "un café et un peu de gâteau",
+        "feedback": {
+          "fa": "لینا قهوه و کمی کیک سفارش می‌دهد. «Un peu de gâteau» یعنی «کمی کیک»."
+        },
+        "distractorFeedback": {
+          "o3": "لینا قهوه و کمی کیک می‌گیرد؛ نان را نمی‌گوید.",
+          "o2": "در پاسخ لینا قهوه و کیک آمده، نه آبمیوه."
+        }
+      }
+    },
+    "fr.a1.restaurant.4.q2": {
+      "id": "fr.a1.restaurant.4.q2",
+      "exercise": {
+        "id": "fr.a1.restaurant.4.q2",
+        "revision": 3,
+        "level": "A1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک اطلاعات گفت‌وگو"
+        },
+        "stimulus": "Oui, elle arrive avec mon frère.",
+        "prompt": {
+          "fa": "خواهر زویی با چه کسی می‌آید؟",
+          "fr": "Avec qui la sœur de Zoé arrive-t-elle ?"
+        },
+        "options": {
+          "o1": "Avec le frère de Zoé",
+          "o2": "Avec le père de Zoé",
+          "o3": "Avec un ami de Zoé"
+        },
+        "acceptedOptionIds": [
+          "o1"
+        ],
+        "evidence": "elle arrive avec mon frère",
+        "feedback": {
+          "fa": "زویی می‌گوید «mon frère»، یعنی برادر خودِ زویی."
+        },
+        "distractorFeedback": {
+          "o2": "زویی می‌گوید «frère»، یعنی برادر.",
+          "o3": "«Mon frère» یعنی «برادرم»."
+        }
+      }
+    },
+    "fr.a1.messages.1.q3": {
+      "id": "fr.a1.messages.1.q3",
+      "skill": "grammar",
+      "exercise": {
+        "id": "fr.a1.messages.1.q3",
+        "revision": 2,
+        "level": "A1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "تشخیص کاربرد حرف تعریف با روز هفته در برنامهٔ هفتگی"
+        },
+        "stimulus": "La bibliothèque est ouverte ___ jeudi ?",
+        "prompt": {
+          "fa": "برای اشاره به پنجشنبه‌های هر هفته، حرف تعریف درست را انتخاب کنید.",
+          "fr": "Complétez avec l’article qui indique une habitude."
+        },
+        "options": {
+          "le": "le",
+          "au": "au"
+        },
+        "acceptedOptionIds": [
+          "le"
+        ],
+        "evidence": "___",
+        "feedback": {
+          "fa": "«Le jeudi» در این برنامه یعنی «پنجشنبه‌ها»."
+        },
+        "distractorFeedback": {
+          "au": "در برنامهٔ هفتگی از «le» پیش از نام روز استفاده می‌کنیم: «le jeudi»."
+        }
+      }
+    },
+    "fr.a1.u8.review.application": {
+      "id": "fr.a1.u8.review.application",
+      "exercise": {
+        "id": "fr.a1.u8.review.application",
+        "revision": 2,
+        "level": "A1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "به‌کارگیری آموخته‌ها در موقعیتی تازه"
+        },
+        "stimulus": "Menu du jour\nEntrée : soupe de légumes\nPlat : sandwich au fromage\nDessert : gâteau au chocolat\nBoissons : eau, jus d’orange",
+        "prompt": {
+          "fr": "Vous voulez le plat principal du menu et une boisson. Quelle commande choisissez-vous ?",
+          "fa": "غذای اصلیِ منو و یک نوشیدنی می‌خواهید. کدام سفارش مناسب است؟"
+        },
+        "options": {
+          "a": "Une soupe et un gâteau au chocolat, s’il vous plaît.",
+          "b": "Un gâteau au chocolat et de l’eau, s’il vous plaît.",
+          "c": "Un sandwich au fromage et un jus d’orange, s’il vous plaît."
+        },
+        "acceptedOptionIds": [
+          "c"
+        ],
+        "evidence": "Menu du jour\nEntrée : soupe de légumes\nPlat : sandwich au fromage\nDessert : gâteau au chocolat\nBoissons : eau, jus d’orange",
+        "feedback": {
+          "fa": "در منو ساندویچ پنیر غذای اصلی است و آب پرتقال در بخش نوشیدنی‌هاست."
+        },
+        "distractorFeedback": {
+          "a": "سوپ پیش‌غذا و کیک دسر است؛ این سفارش نوشیدنی ندارد.",
+          "b": "آب نوشیدنی است و کیک در بخش دسر قرار دارد."
+        }
+      },
+      "skill": "comprehension"
+    },
+    "fr.a2.weekend.1.q2": {
+      "id": "fr.a2.weekend.1.q2",
+      "exercise": {
+        "id": "fr.a2.weekend.1.q2",
+        "revision": 3,
+        "level": "A2",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک گفت‌وگو"
+        },
+        "stimulus": "Nous avons préparé le déjeuner chez moi.",
+        "prompt": {
+          "fa": "مینا و خواهرش ناهار را کجا آماده کردند؟",
+          "fr": "Où Mina et sa sœur ont-elles préparé le déjeuner ?"
+        },
+        "options": {
+          "o1": "Chez la sœur de Mina",
+          "o2": "Chez Paul",
+          "o3": "Chez Mina"
+        },
+        "acceptedOptionIds": [
+          "o3"
+        ],
+        "evidence": "chez moi",
+        "feedback": {
+          "fa": "مینا می‌گوید «chez moi»، یعنی خانهٔ خودش."
+        },
+        "distractorFeedback": {
+          "o1": "مینا دربارهٔ خانهٔ خودش حرف می‌زند.",
+          "o2": "این جمله را مینا می‌گوید و منظورش خانهٔ خودش است."
+        }
+      }
+    },
+    "fr.a2.weekend.4.q2": {
+      "id": "fr.a2.weekend.4.q2",
+      "exercise": {
+        "id": "fr.a2.weekend.4.q2",
+        "revision": 3,
+        "level": "A2",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک گفت‌وگو"
+        },
+        "stimulus": "Non, nous avons mangé au parc. Puis, nous avons fait un tour au bord de l’eau.",
+        "prompt": {
+          "fa": "نورا و خواهرش کجا غذا خوردند؟",
+          "fr": "Où Nora et sa sœur ont-elles mangé ?"
+        },
+        "options": {
+          "o1": "Au parc",
+          "o2": "Au musée",
+          "o3": "À la boulangerie"
+        },
+        "acceptedOptionIds": [
+          "o1"
+        ],
+        "evidence": "nous avons mangé au parc",
+        "feedback": {
+          "fa": "آن‌ها در پارک غذا خوردند و بعد کنار آب قدم زدند."
+        },
+        "distractorFeedback": {
+          "o2": "آن‌ها از موزه دیدن کردند و ناهار را در پارک خوردند.",
+          "o3": "نان از نانوایی خریدند و غذا را در پارک خوردند."
+        }
+      }
+    },
+    "fr.a2.pilot.atelier.q1": {
+      "id": "fr.a2.pilot.atelier.q1",
+      "exercise": {
+        "id": "fr.a2.pilot.atelier.q1",
+        "revision": 2,
+        "level": "A2",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "روز دارای ظرفیت را پیدا کنید."
+        },
+        "stimulus": "Le groupe du mardi est complet. Il reste deux places le jeudi.",
+        "evidence": "Le groupe du mardi est complet. Il reste deux places le jeudi.",
+        "prompt": {
+          "fr": "Dans quel groupe reste-t-il des places ?",
+          "fa": "در گروه کدام روز هنوز جا هست؟"
+        },
+        "options": {
+          "a": "Le jeudi.",
+          "b": "Le mardi.",
+          "c": "Le mardi et le jeudi."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "feedback": {
+          "fa": "برای پنجشنبه هنوز جا هست."
+        },
+        "distractorFeedback": {
+          "b": "سه‌شنبه ظرفیت ندارد.",
+          "c": "فقط برای پنجشنبه جا مانده است."
+        }
+      }
+    },
+    "fr.a2.voyage.4.q1": {
+      "id": "fr.a2.voyage.4.q1",
+      "exercise": {
+        "id": "fr.a2.voyage.4.q1",
+        "revision": 3,
+        "level": "A2",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک گفت‌وگو"
+        },
+        "stimulus": "Un repas coûte quinze euros. C’est moins cher qu’au centre-ville.",
+        "prompt": {
+          "fa": "غذا در آن پیتزافروشی نسبت به مرکز شهر چگونه است؟",
+          "fr": "Comment le prix d’un repas dans cette pizzeria se compare-t-il aux prix du centre-ville ?"
+        },
+        "options": {
+          "o1": "Moins cher",
+          "o2": "Plus cher",
+          "o3": "Au même prix"
+        },
+        "acceptedOptionIds": [
+          "o1"
+        ],
+        "evidence": "moins cher qu’au centre-ville",
+        "feedback": {
+          "fa": "غذا آنجا ۱۵ یورو و ارزان‌تر از مرکز شهر است."
+        },
+        "distractorFeedback": {
+          "o2": "«Moins cher» یعنی ارزان‌تر، نه گران‌تر.",
+          "o3": "«Moins cher qu’» یعنی قیمت‌ها برابر نیست."
+        }
+      }
+    },
+    "fr.b1.pilot.concert.q1": {
+      "id": "fr.b1.pilot.concert.q1",
+      "exercise": {
+        "id": "fr.b1.pilot.concert.q1",
+        "revision": 3,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+        },
+        "stimulus": "Avant le concert, j’espérais que ce serait une expérience inoubliable.",
+        "evidence": "Avant le concert, j’espérais que ce serait une expérience inoubliable.",
+        "prompt": {
+          "fr": "Qu’espérait Lina avant le concert ?",
+          "fa": "لینا پیش از کنسرت چه امیدی داشت؟"
+        },
+        "options": {
+          "c": "Elle s’attendait à être déçue par la dernière chanson.",
+          "a": "Elle espérait vivre un moment inoubliable.",
+          "b": "Elle craignait de ne pas entendre la chanteuse."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "feedback": {
+          "fa": "لینا پیش از اجرا امیدوار بود تجربه‌ای فراموش‌نشدنی داشته باشد."
+        },
+        "distractorFeedback": {
+          "b": "مشکل شنیدن در طول اجرا پیش آمد و انتظار اولیهٔ او نبود.",
+          "c": "ترانهٔ آخر او را تحت تأثیر قرار داد و این بعد از شروع کنسرت بود."
+        }
+      }
+    },
+    "fr.b1.pilot.concert.q2": {
+      "id": "fr.b1.pilot.concert.q2",
+      "exercise": {
+        "id": "fr.b1.pilot.concert.q2",
+        "revision": 3,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+        },
+        "stimulus": "Non, le son s’est amélioré après la pause. La dernière chanson m’a vraiment émue. On distinguait enfin les paroles, et tout le monde s’est tu dès les premières notes.",
+        "evidence": "Non, le son s’est amélioré après la pause. La dernière chanson m’a vraiment émue. On distinguait enfin les paroles, et tout le monde s’est tu dès les premières notes.",
+        "prompt": {
+          "fr": "Qu’est-ce qui a changé pour le public après la pause ?",
+          "fa": "بعد از وقفه چه چیزی برای تماشاگران تغییر کرد؟"
+        },
+        "options": {
+          "a": "Le public entend mieux la chanteuse.",
+          "c": "La chanteuse reprend la chanson interrompue.",
+          "b": "L’équipe trouve de meilleures places pour le public."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "feedback": {
+          "fa": "بعد از استراحت صدا بهتر شد و شنوندگان توانستند کلمات را تشخیص دهند."
+        },
+        "distractorFeedback": {
+          "b": "صحبت از بهتر شدن صداست؛ محل نشستن تغییر نمی‌کند.",
+          "c": "گفت‌وگو از بهتر شدن صدا خبر می‌دهد و اشاره‌ای به قطع و شروع دوبارهٔ ترانه ندارد."
+        }
+      }
+    },
+    "fr.b1.pilot.exposition.q1": {
+      "id": "fr.b1.pilot.exposition.q1",
+      "exercise": {
+        "id": "fr.b1.pilot.exposition.q1",
+        "revision": 3,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "کمبود نمایشگاه را مشخص کنید."
+        },
+        "stimulus": "Un peu. Je m’attendais à lire davantage de témoignages, mais il y en avait peu.",
+        "evidence": "Un peu. Je m’attendais à lire davantage de témoignages, mais il y en avait peu.",
+        "prompt": {
+          "fr": "Sur quel point l’exposition a-t-elle déçu Lina ?",
+          "fa": "نمایشگاه از چه نظر لینا را ناامید کرد؟"
+        },
+        "options": {
+          "a": "Il y avait moins de témoignages qu’elle ne l’espérait.",
+          "c": "Il manquait un plan du quartier.",
+          "b": "Les photos n’étaient pas assez anciennes."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "feedback": {
+          "fa": "او انتظار روایت‌های بیشتری داشت."
+        },
+        "distractorFeedback": {
+          "b": "دربارهٔ قدمت عکس‌ها ایرادی نمی‌گیرد.",
+          "c": "در این جمله از نقشه حرف نمی‌زند."
+        }
+      }
+    },
+    "fr.b1.travail.accueil.q1": {
+      "id": "fr.b1.travail.accueil.q1",
+      "exercise": {
+        "id": "fr.b1.travail.accueil.q1",
+        "revision": 3,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+        },
+        "stimulus": "Pour accéder au dossier partagé, il faut d’abord demander un accès à l’équipe informatique.",
+        "evidence": "Pour accéder au dossier partagé, il faut d’abord demander un accès à l’équipe informatique.",
+        "prompt": {
+          "fr": "Quel service faut-il solliciter en premier pour obtenir l’accès ?",
+          "fa": "برای گرفتن دسترسی اول باید به کدام بخش مراجعه کرد؟"
+        },
+        "options": {
+          "a": "L’équipe informatique.",
+          "b": "La responsable.",
+          "c": "Un client."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "feedback": {
+          "fa": "باید از تیم فناوری اطلاعات درخواست کرد."
+        },
+        "distractorFeedback": {
+          "b": "اطلاع به مسئول فقط در شرایط مشخصی لازم است.",
+          "c": "درخواست به مشتری مربوط نیست."
+        }
+      }
+    },
+    "fr.b1.infos.article.q1": {
+      "id": "fr.b1.infos.article.q1",
+      "exercise": {
+        "id": "fr.b1.infos.article.q1",
+        "revision": 3,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+        },
+        "stimulus": "La salle a été visitée par les élus, et une réunion publique aura lieu jeudi.",
+        "evidence": "La salle a été visitée par les élus, et une réunion publique aura lieu jeudi.",
+        "prompt": {
+          "fr": "Quelle étape a déjà eu lieu ?",
+          "fa": "کدام مرحله پیش از این انجام شده است؟"
+        },
+        "options": {
+          "b": "L’ouverture de la bibliothèque.",
+          "a": "La visite de la salle.",
+          "c": "La réunion publique de jeudi."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "feedback": {
+          "fa": "بازدید از سالن انجام شده است."
+        },
+        "distractorFeedback": {
+          "b": "افتتاح هنوز تصویب نشده است.",
+          "c": "جلسه هنوز برگزار نشده است."
+        }
+      }
+    },
+    "fr.b1.habiter.midcourse.application": {
+      "id": "fr.b1.habiter.midcourse.application",
+      "skill": "comprehension",
+      "exercise": {
+        "id": "fr.b1.habiter.midcourse.application",
+        "revision": 2,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "نوبتی را پیدا کنید که با زمان حضور ساکن هماهنگ است."
+        },
+        "stimulus": "Le plombier peut passer mardi entre 9 h et 11 h ou vendredi à 14 h. Le locataire ne sera chez lui mardi qu’à partir de 10 h 30. Vendredi, il est libre toute la journée. Il faut être présent pendant tout le créneau choisi.",
+        "evidence": "Le plombier peut passer mardi entre 9 h et 11 h ou vendredi à 14 h. Le locataire ne sera chez lui mardi qu’à partir de 10 h 30. Vendredi, il est libre toute la journée. Il faut être présent pendant tout le créneau choisi.",
+        "prompt": {
+          "fr": "Quel créneau le locataire peut-il confirmer sans risquer de manquer le plombier ?",
+          "fa": "ساکن کدام نوبت را می‌تواند برای حضور در تمام بازه تأیید کند؟"
+        },
+        "options": {
+          "b": "Mardi entre 9 h et 11 h.",
+          "a": "Vendredi à 14 h.",
+          "c": "Mardi avant 9 h."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "feedback": {
+          "fa": "جمعه ساعت ۱۴ وقت دارد. برای نوبت سه‌شنبه باید از ساعت ۹ در خانه باشد."
+        },
+        "distractorFeedback": {
+          "b": "ساکن در تمام بازهٔ سه‌شنبه حاضر نیست.",
+          "c": "پیش از ۹ نوبتی پیشنهاد نشده است."
+        }
+      }
+    },
+    "fr.a1.meubles.q2": {
+      "id": "fr.a1.meubles.q2",
+      "exercise": {
+        "id": "fr.a1.meubles.q2",
+        "revision": 3,
+        "level": "A1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک جزئیات گفت‌وگو"
+        },
+        "stimulus": "Il y a un lit et une armoire.",
+        "prompt": {
+          "fa": "چه وسایلی در اتاق خواب هست؟",
+          "fr": "Quels meubles y a-t-il dans la chambre ?"
+        },
+        "options": {
+          "table": "Un lit et une armoire",
+          "lit": "Un lit et un bureau"
+        },
+        "acceptedOptionIds": [
+          "table"
+        ],
+        "evidence": "Il y a un lit et une armoire.",
+        "feedback": {
+          "fa": "یانیس از یک تخت و یک کمد نام می‌برد. «Armoire» یعنی کمد."
+        },
+        "distractorFeedback": {
+          "lit": "یانیس تخت را نام می‌برد و بعد می‌گوید «une armoire»، یعنی یک کمد."
+        }
+      }
+    },
+    "fr.a1.demarches.1.q1": {
+      "id": "fr.a1.demarches.1.q1",
+      "exercise": {
+        "id": "fr.a1.demarches.1.q1",
+        "revision": 2,
+        "level": "A1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "شماره تلفن سارا چیست؟"
+        },
+        "stimulus": "C’est le 06 24 18 53 70.",
+        "prompt": {
+          "fa": "شماره تلفن سارا چیست؟",
+          "fr": "Quel est le numéro de téléphone de Sara ?"
+        },
+        "options": {
+          "tel": "06 24 18 53 70",
+          "address": "06 24 18 53 60"
+        },
+        "acceptedOptionIds": [
+          "tel"
+        ],
+        "evidence": "06 24 18 53 70",
+        "feedback": {
+          "fa": "درست است؛ سارا شماره تلفنش را می‌گوید."
+        },
+        "distractorFeedback": {
+          "address": "دو رقم آخر شماره «۷۰» است."
+        }
+      }
+    },
+    "fr.a1.restaurant.1.q2": {
+      "id": "fr.a1.restaurant.1.q2",
+      "exercise": {
+        "id": "fr.a1.restaurant.1.q2",
+        "revision": 3,
+        "level": "A1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک اطلاعات گفت‌وگو"
+        },
+        "stimulus": "On peut s’asseoir près de la fenêtre ?",
+        "prompt": {
+          "fa": "کامیِل کجا می‌خواهد بنشیند؟",
+          "fr": "Où Camille veut-elle s’asseoir ?"
+        },
+        "options": {
+          "o3": "Près de la porte",
+          "o1": "Près de la fenêtre",
+          "o2": "Dans le jardin"
+        },
+        "acceptedOptionIds": [
+          "o1"
+        ],
+        "evidence": "près de la fenêtre",
+        "feedback": {
+          "fa": "کَمیل می‌گوید «près de la fenêtre»، یعنی نزدیک پنجره."
+        },
+        "distractorFeedback": {
+          "o3": "کامیِل کنار پنجره را می‌پرسد، نه کنار در را.",
+          "o2": "در این جمله نشانی از باغ نیست؛ صحبت از پنجره است."
+        }
+      }
+    },
+    "fr.a1.restaurant.3.q1": {
+      "id": "fr.a1.restaurant.3.q1",
+      "exercise": {
+        "id": "fr.a1.restaurant.3.q1",
+        "revision": 3,
+        "level": "A1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک اطلاعات گفت‌وگو"
+        },
+        "stimulus": "Vous voulez un peu de café ?",
+        "prompt": {
+          "fa": "هیوگو چه پیشنهادی می‌دهد؟",
+          "fr": "Qu’est-ce que Hugo propose ?"
+        },
+        "options": {
+          "o2": "Du thé",
+          "o1": "Un peu de café",
+          "o3": "Du jus de fruits"
+        },
+        "acceptedOptionIds": [
+          "o1"
+        ],
+        "evidence": "Vous voulez un peu de café ?",
+        "feedback": {
+          "fa": "هیوگو می‌پرسد «Vous voulez un peu de café ?»، یعنی «کمی قهوه میل دارید؟»."
+        },
+        "distractorFeedback": {
+          "o2": "هیوگو قهوه پیشنهاد می‌دهد؛ چای در جمله نیست.",
+          "o3": "پیشنهاد او کمی قهوه است، نه آبمیوه."
+        }
+      }
+    },
+    "fr.a1.restaurant.4.q1": {
+      "id": "fr.a1.restaurant.4.q1",
+      "exercise": {
+        "id": "fr.a1.restaurant.4.q1",
+        "revision": 3,
+        "level": "A1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک اطلاعات گفت‌وگو"
+        },
+        "stimulus": "On est au restaurant pour l’anniversaire de ma sœur.",
+        "prompt": {
+          "fa": "تولد چه کسی را در رستوران جشن می‌گیرند؟",
+          "fr": "De qui fête-t-on l’anniversaire au restaurant ?"
+        },
+        "options": {
+          "o2": "Le frère de Zoé",
+          "o1": "La sœur de Zoé",
+          "o3": "L’ami de Zoé"
+        },
+        "acceptedOptionIds": [
+          "o1"
+        ],
+        "evidence": "ma sœur",
+        "feedback": {
+          "fa": "زویی می‌گوید «l’anniversaire de ma sœur»، یعنی تولد خواهرم."
+        },
+        "distractorFeedback": {
+          "o2": "جمله تولد خواهر زویی را می‌گوید، نه برادرش را.",
+          "o3": "در متن، صاحب تولد خواهر زویی است؛ دوستی ذکر نشده."
+        }
+      }
+    },
+    "fr.a1.u4.assessment.application": {
+      "id": "fr.a1.u4.assessment.application",
+      "exercise": {
+        "id": "fr.a1.u4.assessment.application",
+        "revision": 2,
+        "level": "A1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "به‌کارگیری آموخته‌ها در موقعیتی تازه"
+        },
+        "stimulus": "Prévisions : samedi, soleil ; dimanche, pluie.\nAmir : « Samedi, je vais au parc. Dimanche, je vais rester chez moi. »",
+        "prompt": {
+          "fr": "Que fait Amir le samedi et le dimanche ?",
+          "fa": "امیر شنبه و یکشنبه چه برنامه‌ای دارد؟"
+        },
+        "options": {
+          "a": "Samedi, il va au parc. Dimanche, il retourne au parc.",
+          "b": "Samedi, il reste chez lui. Dimanche, il va au parc.",
+          "c": "Samedi, il va au parc. Dimanche, il reste chez lui."
+        },
+        "acceptedOptionIds": [
+          "c"
+        ],
+        "evidence": "Prévisions : samedi, soleil ; dimanche, pluie.\nAmir : « Samedi, je vais au parc. Dimanche, je vais rester chez moi. »",
+        "feedback": {
+          "fa": "در پیام، شنبه روز رفتن به پارک است و یکشنبه امیر در خانه می‌ماند."
+        },
+        "distractorFeedback": {
+          "a": "امیر می‌گوید یکشنبه در خانه می‌ماند.",
+          "b": "این گزینه برنامهٔ شنبه و یکشنبه را جابه‌جا کرده است."
+        }
+      },
+      "skill": "comprehension"
+    },
+    "fr.a2.rendezvous.1.q3": {
+      "id": "fr.a2.rendezvous.1.q3",
+      "exercise": {
+        "id": "fr.a2.rendezvous.1.q3",
+        "revision": 3,
+        "level": "A2",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "تکمیل جمله"
+        },
+        "stimulus": "On se retrouve à ___ heure ?",
+        "prompt": {
+          "fa": "برای پرسیدن ساعت دقیق قرار، جای خالی را کامل کنید.",
+          "fr": "Complétez la question pour demander l’heure du rendez-vous."
+        },
+        "options": {
+          "o1": "quel",
+          "o2": "quelle",
+          "o3": "quelles"
+        },
+        "acceptedOptionIds": [
+          "o2"
+        ],
+        "evidence": "à ___ heure",
+        "feedback": {
+          "fa": "«Heure» مؤنث و مفرد است؛ برای پرسیدن ساعت می‌گوییم «à quelle heure»."
+        },
+        "distractorFeedback": {
+          "o1": "صورت «quel» برای اسم مذکرِ مفرد است.",
+          "o3": "صورت «quelles» برای اسم مؤنثِ جمع است."
+        }
+      },
+      "skill": "grammar"
+    },
+    "fr.a2.messages.1.q2": {
+      "id": "fr.a2.messages.1.q2",
+      "exercise": {
+        "id": "fr.a2.messages.1.q2",
+        "revision": 2,
+        "level": "A2",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک قرار"
+        },
+        "stimulus": "Oui, jeudi ça me va. Et merci pour le dîner, il était délicieux !",
+        "prompt": {
+          "fa": "لینا چه زمانی برای گرفتن کتاب می‌رود؟",
+          "fr": "Quand Lina va-t-elle passer prendre son livre ?"
+        },
+        "options": {
+          "o1": "Jeudi vers 18 heures.",
+          "o2": "Mercredi après le travail.",
+          "o3": "Samedi matin."
+        },
+        "acceptedOptionIds": [
+          "o1"
+        ],
+        "evidence": "jeudi ça me va",
+        "feedback": {
+          "fa": "نورا پنجشنبه حدود ساعت ۱۸ را پیشنهاد می‌دهد و لینا با «jeudi ça me va» این زمان را می‌پذیرد."
+        },
+        "distractorFeedback": {
+          "o2": "چهارشنبه پیشنهاد اول لیناست؛ نورا آن روز خانه نیست.",
+          "o3": "نورا پنجشنبه حدود ساعت ۱۸ را پیشنهاد می‌دهد."
+        }
+      }
+    },
+    "fr.a2.pilot.transfer.2": {
+      "id": "fr.a2.pilot.transfer.2",
+      "skill": "comprehension",
+      "exercise": {
+        "id": "fr.a2.pilot.transfer.2",
+        "revision": 2,
+        "level": "A2",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "زمانی را انتخاب کنید که هنوز ظرفیت دارد."
+        },
+        "stimulus": "Atelier de dessin — Mercredi à 15 h : complet. Vendredi à 17 h : une place. Apportez un crayon.",
+        "prompt": {
+          "fr": "Quel créneau peut-on réserver ?",
+          "fa": "زمانی را انتخاب کنید که هنوز ظرفیت دارد."
+        },
+        "options": {
+          "a": "Vendredi à 17 h.",
+          "b": "Mercredi à 15 h.",
+          "c": "Vendredi à 15 h."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "evidence": "Atelier de dessin — Mercredi à 15 h : complet. Vendredi à 17 h : une place. Apportez un crayon.",
+        "feedback": {
+          "fa": "برای جمعه ساعت ۱۷ یک جا مانده است."
+        },
+        "distractorFeedback": {
+          "b": "کنار چهارشنبه ساعت ۱۵ نوشته شده «complet»، یعنی ظرفیت تکمیل است.",
+          "c": "گروه جمعه ساعت ۱۷ تشکیل می‌شود."
+        }
+      }
+    },
+    "fr.b1.voyager.trajets.q1": {
+      "id": "fr.b1.voyager.trajets.q1",
+      "exercise": {
+        "id": "fr.b1.voyager.trajets.q1",
+        "revision": 3,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "ترکیب محدودیت بودجه و زمان برای انتخاب مسیر"
+        },
+        "prompt": {
+          "fr": "Pourquoi le car reste-t-il préférable malgré son prix plus élevé ?",
+          "fa": "با اینکه اتوبوس گران‌تر است، چرا مسیر اتوبوس را ترجیح می‌دهند؟"
+        },
+        "stimulus": "Lina : Le dernier métro pour notre quartier passe à vingt et une heures dix.\nLina : Il est moins cher, mais on manquerait le métro. Quel est l’autre trajet ? S’il coûte moins de vingt-cinq euros, il devrait encore rentrer dans notre budget de retour.\nPaul : On peut prendre le car et changer à Blois. On arrivera à vingt heures cinquante pour vingt-quatre euros.",
+        "evidence": "On arrivera à vingt heures cinquante pour vingt-quatre euros.",
+        "options": {
+          "b": "Il arrive plus tard que le métro, mais coûte moins de 25 €.",
+          "a": "Il coûte moins de 25 € et arrive assez tôt pour le dernier métro.",
+          "c": "Il permet de prendre le métro même si le billet dépasse 25 €."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "feedback": {
+          "fa": "اتوبوس ۲۴ یورو است و ساعت ۲۰:۵۰ می‌رسد. تا آخرین مترو در ساعت ۲۱:۱۰، بیست دقیقه وقت هست."
+        },
+        "distractorFeedback": {
+          "b": "اتوبوس ساعت ۲۰:۵۰ می‌رسد؛ آخرین مترو ساعت ۲۱:۱۰ حرکت می‌کند.",
+          "c": "بلیت اتوبوس ۲۴ یورو است و در محدودهٔ بودجه جا می‌گیرد."
+        }
+      }
+    },
+    "fr.b1.pilot.transfer": {
+      "id": "fr.b1.pilot.transfer",
+      "skill": "comprehension",
+      "exercise": {
+        "id": "fr.b1.pilot.transfer",
+        "revision": 2,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "به‌کارگیری آموخته‌ها در موقعیتی تازه"
+        },
+        "stimulus": "Le départ a été retardé par l’orage. Une fois sur place, les randonneurs ont découvert que le sentier avait rouvert. Ana a finalement apprécié la sortie.",
+        "prompt": {
+          "fr": "Quel résumé rend compte à la fois du problème et de l’issue de la sortie ?",
+          "fa": "کدام خلاصه هم مشکل پیش‌آمده و هم نتیجهٔ گردش را درست بیان می‌کند؟"
+        },
+        "options": {
+          "b": "L’orage a retardé le départ et le sentier est resté fermé.",
+          "a": "Le départ a été retardé, mais Ana a apprécié la sortie une fois le sentier rouvert.",
+          "c": "Le groupe est parti à l’heure, mais Ana a regretté d’être venue."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "evidence": "Une fois sur place, les randonneurs ont découvert que le sentier avait rouvert. Ana a finalement apprécié la sortie.",
+        "feedback": {
+          "fa": "توفان حرکت را به تأخیر انداخت، مسیر دوباره باز شده بود و آنا در پایان از گردش لذت برد."
+        },
+        "distractorFeedback": {
+          "b": "وقتی گروه رسید، مسیر دوباره باز شده بود.",
+          "c": "حرکت با تأخیر انجام شد و آنا در پایان از گردش راضی بود."
+        }
+      }
+    },
+    "fr.b1.travail.support.q2": {
+      "id": "fr.b1.travail.support.q2",
+      "exercise": {
+        "id": "fr.b1.travail.support.q2",
+        "revision": 3,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+        },
+        "stimulus": "Je regarde tout de suite. En attendant, vous pouvez demander une copie à votre collègue.",
+        "prompt": {
+          "fr": "Comment continuer à préparer la réunion pendant le dépannage ?",
+          "fa": "تا مشکل برطرف شود، چگونه می‌توان آماده‌سازی جلسه را ادامه داد؟"
+        },
+        "options": {
+          "b": "Supprimer le planning.",
+          "c": "Annuler la réunion.",
+          "a": "Demander une copie à un collègue."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "evidence": "Je regarde tout de suite. En attendant, vous pouvez demander une copie à votre collègue.",
+        "feedback": {
+          "fa": "«En attendant» یعنی «تا آن موقع». پیشنهاد این است که در زمان رفع مشکل، یک نسخه از همکار بگیرند."
+        },
+        "distractorFeedback": {
+          "b": "پاسخ درست « Demander une copie à un collègue. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+          "c": "پاسخ درست « Demander une copie à un collègue. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+        }
+      }
+    },
+    "fr.b1.etudier.report.q1": {
+      "id": "fr.b1.etudier.report.q1",
+      "exercise": {
+        "id": "fr.b1.etudier.report.q1",
+        "revision": 3,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+        },
+        "stimulus": "Lundi, je travaille jusqu’à treize heures. Mercredi, je suis libre, mais Malik a un cours.",
+        "prompt": {
+          "fr": "Pourquoi Paul écarte-t-il le premier créneau ?",
+          "fa": "پل چرا زمان اول را کنار می‌گذارد؟"
+        },
+        "options": {
+          "c": "La salle est fermée lundi.",
+          "a": "Il travaille jusqu’à 13 h.",
+          "b": "Il a cours mercredi."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "evidence": "Lundi, je travaille jusqu’à treize heures. Mercredi, je suis libre, mais Malik a un cours.",
+        "feedback": {
+          "fa": "پل دوشنبه تا ساعت ۱۳ کار می‌کند و برای نوبت اول در دسترس نیست."
+        },
+        "distractorFeedback": {
+          "b": "پاسخ درست « Il travaille jusqu’à 13 h. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+          "c": "پاسخ درست « Il travaille jusqu’à 13 h. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+        }
+      }
+    },
+    "fr.b1.etudier.report.q2": {
+      "id": "fr.b1.etudier.report.q2",
+      "exercise": {
+        "id": "fr.b1.etudier.report.q2",
+        "revision": 3,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+        },
+        "stimulus": "Oui, à condition de réserver la salle aujourd’hui.",
+        "prompt": {
+          "fr": "Quelle démarche rend possible la répétition de mercredi à l’heure convenue ?",
+          "fa": "چه کاری لازم است تا تمرین چهارشنبه در ساعت توافق‌شده برگزار شود؟"
+        },
+        "options": {
+          "b": "Attendre mercredi pour réserver.",
+          "c": "Changer le sujet.",
+          "a": "Réserver la salle aujourd’hui."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "evidence": "Oui, à condition de réserver la salle aujourd’hui.",
+        "feedback": {
+          "fa": "«À condition de réserver la salle aujourd’hui» یعنی اجرای برنامه به رزرو اتاق در همان روز وابسته است."
+        },
+        "distractorFeedback": {
+          "b": "پاسخ درست « Réserver la salle aujourd’hui. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+          "c": "پاسخ درست « Réserver la salle aujourd’hui. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+        }
+      }
+    },
+    "fr.b1.etudier.retour.q1": {
+      "id": "fr.b1.etudier.retour.q1",
+      "exercise": {
+        "id": "fr.b1.etudier.retour.q1",
+        "revision": 3,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+        },
+        "stimulus": "J’ai relu votre introduction. On comprend le sujet, mais le plan n’est pas encore clair.",
+        "prompt": {
+          "fr": "Quel aspect de l’introduction doit être retravaillé ?",
+          "fa": "کدام بخش از مقدمه نیاز به اصلاح دارد؟"
+        },
+        "options": {
+          "a": "Le plan.",
+          "b": "Le sujet général.",
+          "c": "La date de l’exposé."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "evidence": "J’ai relu votre introduction. On comprend le sujet, mais le plan n’est pas encore clair.",
+        "feedback": {
+          "fa": "موضوع روشن است، اما مخاطب از مقدمه متوجه ترتیب بخش‌های ارائه نمی‌شود. ساختار ارائه باید روشن‌تر شود."
+        },
+        "distractorFeedback": {
+          "b": "پاسخ درست « Le plan. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+          "c": "پاسخ درست « Le plan. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+        }
+      }
+    },
+    "fr.b1.infos.sources.q2": {
+      "id": "fr.b1.infos.sources.q2",
+      "exercise": {
+        "id": "fr.b1.infos.sources.q2",
+        "revision": 3,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+        },
+        "stimulus": "C’est un témoignage, pas un résultat confirmé.",
+        "prompt": {
+          "fr": "Comment présenter la crainte de la commerçante sans en faire un fait établi ?",
+          "fa": "چطور می‌شود نگرانی فروشنده را بیان کرد بی‌آنکه به‌عنوان واقعیتی قطعی مطرح شود؟"
+        },
+        "options": {
+          "b": "Comme un résultat vérifié.",
+          "a": "Comme un témoignage.",
+          "c": "Comme une décision de la mairie."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "evidence": "C’est un témoignage, pas un résultat confirmé.",
+        "feedback": {
+          "fa": "نگرانی فروشنده را به خود او نسبت می‌دهیم. متن آن را به‌عنوان تجربه یا نظر او نقل می‌کند."
+        },
+        "distractorFeedback": {
+          "b": "پاسخ درست « Comme un témoignage. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+          "c": "پاسخ درست « Comme un témoignage. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+        }
+      }
+    },
+    "fr.b1.infos.rectificatif.q1": {
+      "id": "fr.b1.infos.rectificatif.q1",
+      "exercise": {
+        "id": "fr.b1.infos.rectificatif.q1",
+        "revision": 3,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+        },
+        "stimulus": "L’affiche dit seulement que l’entrée principale sera fermée mercredi matin.",
+        "prompt": {
+          "fr": "Quelle partie de la bibliothèque est touchée par la fermeture du mercredi matin ?",
+          "fa": "تعطیلی صبح چهارشنبه کدام بخش کتابخانه را در بر می‌گیرد؟"
+        },
+        "options": {
+          "b": "Toute la bibliothèque.",
+          "c": "La cour.",
+          "a": "L’entrée principale."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "evidence": "L’affiche dit seulement que l’entrée principale sera fermée mercredi matin.",
+        "feedback": {
+          "fa": "واژهٔ «seulement» دامنهٔ تعطیلی را محدود می‌کند: فقط ورودی اصلی بسته است."
+        },
+        "distractorFeedback": {
+          "b": "پاسخ درست « L’entrée principale. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+          "c": "پاسخ درست « L’entrée principale. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+        }
+      }
+    },
+    "fr.b1.infos.rectificatif.q2": {
+      "id": "fr.b1.infos.rectificatif.q2",
+      "exercise": {
+        "id": "fr.b1.infos.rectificatif.q2",
+        "revision": 3,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+        },
+        "stimulus": "Bonne idée. Ajoute que les horaires habituels reprennent l’après-midi.",
+        "prompt": {
+          "fr": "Quand les visiteurs pourront-ils de nouveau suivre les horaires habituels ?",
+          "fa": "مراجعه‌کنندگان چه زمانی دوباره می‌توانند طبق ساعات معمول مراجعه کنند؟"
+        },
+        "options": {
+          "a": "L’après-midi.",
+          "b": "Vendredi.",
+          "c": "La semaine suivante."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "evidence": "Bonne idée. Ajoute que les horaires habituels reprennent l’après-midi.",
+        "feedback": {
+          "fa": "«Reprennent l’après-midi» می‌گوید برنامهٔ معمول همان روز از بعدازظهر دوباره برقرار می‌شود."
+        },
+        "distractorFeedback": {
+          "b": "پاسخ درست « L’après-midi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+          "c": "پاسخ درست « L’après-midi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+        }
+      }
+    },
+    "fr.b1.mediation.couture.q1": {
+      "id": "fr.b1.mediation.couture.q1",
+      "exercise": {
+        "id": "fr.b1.mediation.couture.q1",
+        "revision": 3,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+        },
+        "stimulus": "Les débutants sont acceptés. Il suffit de s’inscrire avant mercredi.",
+        "prompt": {
+          "fr": "Comment une personne débutante peut-elle s’assurer de participer ?",
+          "fa": "یک فرد مبتدی برای شرکت در کارگاه چه کار باید بکند؟"
+        },
+        "options": {
+          "b": "Acheter une machine.",
+          "c": "Trouver le fil avant mercredi.",
+          "a": "S’inscrire avant mercredi."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "evidence": "Les débutants sont acceptés. Il suffit de s’inscrire avant mercredi.",
+        "feedback": {
+          "fa": "«Il suffit de s’inscrire avant mercredi» شرط شرکت را روشن می‌کند: تا پیش از چهارشنبه ثبت‌نام کنید."
+        },
+        "distractorFeedback": {
+          "b": "پاسخ درست « S’inscrire avant mercredi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+          "c": "پاسخ درست « S’inscrire avant mercredi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+        }
+      }
+    },
+    "fr.b1.participer.pluie.q1": {
+      "id": "fr.b1.participer.pluie.q1",
+      "exercise": {
+        "id": "fr.b1.participer.pluie.q1",
+        "revision": 3,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+        },
+        "stimulus": "On peut garder les activités calmes et déplacer le concert à une autre date.",
+        "prompt": {
+          "fr": "Quelle partie du programme ne pourra pas avoir lieu comme prévu ?",
+          "fa": "کدام بخش برنامه طبق زمان‌بندی قبلی برگزار نمی‌شود؟"
+        },
+        "options": {
+          "a": "Le concert.",
+          "b": "Toutes les activités.",
+          "c": "La réunion à la mairie."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "evidence": "On peut garder les activités calmes et déplacer le concert à une autre date.",
+        "feedback": {
+          "fa": "فعالیت‌های آرام برقرارند. «Déplacer le concert à une autre date» یعنی کنسرت به روز دیگری موکول می‌شود."
+        },
+        "distractorFeedback": {
+          "b": "پاسخ درست « Le concert. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
+          "c": "پاسخ درست « Le concert. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+        }
+      }
+    },
+    "fr.a1.u3.review.application": {
+      "id": "fr.a1.u3.review.application",
+      "exercise": {
+        "id": "fr.a1.u3.review.application",
+        "revision": 2,
+        "level": "A1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "به‌کارگیری آموخته‌ها در موقعیتی تازه"
+        },
+        "stimulus": "Départs\nNantes : 10 h 15, voie 4\nLille : 10 h 30, voie 2\nLa gare est à côté de la poste.",
+        "prompt": {
+          "fr": "De quelle voie part le train pour Nantes et avant quelle heure faut-il être sur le quai ?",
+          "fa": "قطار نانت از کدام خط می‌رود و پیش از چه ساعتی باید روی سکو باشید؟"
+        },
+        "options": {
+          "a": "Voie 2, avant 10 h 30.",
+          "b": "Voie 4, avant 10 h 30.",
+          "c": "Voie 4, avant 10 h 15."
+        },
+        "acceptedOptionIds": [
+          "c"
+        ],
+        "evidence": "Départs\nNantes : 10 h 15, voie 4\nLille : 10 h 30, voie 2\nLa gare est à côté de la poste.",
+        "feedback": {
+          "fa": "در جدول، خط ۴ و ساعت ۱۰:۱۵ در ردیف نانت آمده‌اند."
+        },
+        "distractorFeedback": {
+          "a": "خط ۲ و ساعت ۱۰:۳۰ مربوط به لیل است.",
+          "b": "خط ۴ درست است. ساعت ۱۰:۳۰ برای قطار لیل است."
+        }
+      },
+      "skill": "comprehension"
+    },
+    "fr.a1.messages.2.q3": {
+      "id": "fr.a1.messages.2.q3",
+      "skill": "grammar",
+      "exercise": {
+        "id": "fr.a1.messages.2.q3",
+        "revision": 2,
+        "level": "A1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "کدام عبارت برای آغاز پیامی دوستانه مناسب است؟"
+        },
+        "stimulus": "___ Lila ! Je suis à Nice avec ma sœur.",
+        "prompt": {
+          "fa": "برای شروع این کارت دوستانه کدام واژه مناسب است؟",
+          "fr": "Quel mot peut ouvrir cette carte adressée à une amie ?"
+        },
+        "options": {
+          "salut": "Salut",
+          "bonjour_monsieur": "Bonjour Monsieur"
+        },
+        "acceptedOptionIds": [
+          "salut"
+        ],
+        "evidence": "___",
+        "feedback": {
+          "fa": "برای کارت دوستانه به لیلا، «Salut Lila !» مناسب است."
+        },
+        "distractorFeedback": {
+          "bonjour_monsieur": "« Bonjour Monsieur » برای خطاب رسمی به یک آقاست، نه دوست لیلا."
+        }
+      }
+    },
+    "fr.a2.courses.4.q1": {
+      "id": "fr.a2.courses.4.q1",
+      "exercise": {
+        "id": "fr.a2.courses.4.q1",
+        "revision": 3,
+        "level": "A2",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک گفت‌وگو"
+        },
+        "stimulus": "Oui, celle à l’abricot coûte trois euros le pot.",
+        "prompt": {
+          "fa": "فروشنده کدام مربا را به قیمت سه یورو برای هر شیشه پیشنهاد می‌کند؟",
+          "fr": "Quelle confiture le vendeur propose-t-il à trois euros le pot ?"
+        },
+        "options": {
+          "o1": "La confiture d’abricots",
+          "o2": "La confiture de pêches",
+          "o3": "La confiture de fraises"
+        },
+        "acceptedOptionIds": [
+          "o1"
+        ],
+        "evidence": "celle à l’abricot",
+        "feedback": {
+          "fa": "«celle à l’abricot» یعنی مربای زردآلو. قیمت آن شیشه‌ای سه یوروست."
+        },
+        "distractorFeedback": {
+          "o2": "«abricot» یعنی زردآلو. هلو در فرانسوی «pêche» است.",
+          "o3": "مربای توت‌فرنگی چهار یورو و پنجاه سنت است."
+        }
+      }
+    },
+    "fr.a2.sante.1.q3": {
+      "id": "fr.a2.sante.1.q3",
+      "exercise": {
+        "id": "fr.a2.sante.1.q3",
+        "revision": 3,
+        "level": "A2",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "تکمیل جمله"
+        },
+        "stimulus": "Tu as mal ___ ventre aussi ?",
+        "prompt": {
+          "fa": "ترکیب درست «à» و حرف تعریف «ventre» را انتخاب کنید.",
+          "fr": "Complétez l’expression « avoir mal à » devant « ventre »."
+        },
+        "options": {
+          "o1": "au",
+          "o2": "à la",
+          "o3": "aux"
+        },
+        "acceptedOptionIds": [
+          "o1"
+        ],
+        "evidence": "mal ___ ventre",
+        "feedback": {
+          "fa": "«Ventre» مذکر و مفرد است، پس «à + le» می‌شود «au»."
+        },
+        "distractorFeedback": {
+          "o2": "«À la» برای اسم مؤنث مفرد است و «ventre» مؤنث نیست.",
+          "o3": "«Aux» برای اسم جمع است و «ventre» مفرد است."
+        }
+      },
+      "skill": "grammar"
+    },
+    "fr.b1.participer.pluie.q2": {
+      "id": "fr.b1.participer.pluie.q2",
+      "exercise": {
+        "id": "fr.b1.participer.pluie.q2",
+        "revision": 3,
+        "level": "B1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک نکتهٔ کلیدی گفت‌وگو"
+        },
+        "stimulus": "Merci. Je confirmerai l’heure avec la mairie avant que tu l’envoies. Vérifions aussi si le portail de la cour sera ouvert à quatorze heures, histoire de ne faire attendre personne dehors.",
+        "prompt": {
+          "fr": "Quelle information Paul dit-il qu’il confirmera avant l’envoi du message ?",
+          "fa": "پل می‌گوید پیش از ارسال پیام کدام اطلاعات را تأیید می‌کند؟"
+        },
+        "options": {
+          "b": "Le nombre de participants à prévenir.",
+          "a": "L’heure à annoncer pour les activités maintenues.",
+          "c": "La date du concert reporté à annoncer dans le même message."
+        },
+        "acceptedOptionIds": [
+          "a"
+        ],
+        "evidence": "Merci. Je confirmerai l’heure avec la mairie avant que tu l’envoies. Vérifions aussi si le portail de la cour sera ouvert à quatorze heures, histoire de ne faire attendre personne dehors.",
+        "feedback": {
+          "fa": "پیش از ارسال پیام باید ساعت برنامهٔ فعلی با شهرداری تأیید شود."
+        },
+        "distractorFeedback": {
+          "b": "تعداد مخاطبان برای تأیید به شهرداری ارجاع داده نشده است.",
+          "c": "کنسرت به تاریخ دیگری موکول شده و برای پیام فعلی ساعت برنامه بررسی می‌شود."
+        }
+      }
+    },
+    "fr.a1.cafe.q1": {
+      "id": "fr.a1.cafe.q1",
+      "exercise": {
+        "id": "fr.a1.cafe.q1",
+        "revision": 3,
+        "level": "A1",
+        "targetLanguage": "fr",
+        "objective": {
+          "fa": "درک سفارش امیر"
+        },
+        "stimulus": "Un café, s’il vous plaît.",
+        "prompt": {
+          "fa": "امیر اول چه نوشیدنی‌ای سفارش می‌دهد؟",
+          "fr": "Quelle boisson Amir commande-t-il en premier ?"
+        },
+        "options": {
+          "coffee": "Un café",
+          "tea": "Un thé"
+        },
+        "acceptedOptionIds": [
+          "coffee"
+        ],
+        "evidence": "Un café",
+        "feedback": {
+          "fa": "درست است؛ امیر یک قهوه سفارش می‌دهد."
+        },
+        "distractorFeedback": {
+          "tea": "امیر چای نمی‌خواهد؛ او یک قهوه سفارش می‌دهد."
+        }
+      }
+    }
+  },
+  "listening": {
+    "fr.a1.meubles": {
+      "before": "Où Yanis pose-t-il la lampe ?",
+      "after": {
+        "turnIds": [
+          "meubles1",
+          "meubles2",
+          "meubles3",
+          "meubles4"
+        ],
+        "promptFr": "Où se trouve la lampe ?",
+        "options": {
+          "a": "Sur la table",
+          "b": "À côté de la fenêtre",
+          "c": "Dans l’armoire"
+        },
+        "correctOptionId": "a"
+      }
+    },
+    "fr.a1.messages.1": {
+      "before": "Quel jour la bibliothèque est-elle fermée ?",
+      "after": {
+        "turnIds": [
+          "hor1",
+          "hor2",
+          "hor3",
+          "hor4",
+          "hor5",
+          "hor6",
+          "hor7",
+          "hor8"
+        ],
+        "promptFr": "Quels jours la bibliothèque est-elle fermée ?",
+        "options": {
+          "a": "Le samedi et le dimanche",
+          "b": "Le lundi et le mardi",
+          "c": "Le lundi et le dimanche"
+        },
+        "correctOptionId": "c"
+      }
+    },
+    "fr.a2.enfance.3": {
+      "before": "Qu’a préparé la famille habituellement le dimanche ?",
+      "after": {
+        "turnIds": [
+          "enfance3_2",
+          "enfance3_4",
+          "enfance3_6",
+          "enfance3_8"
+        ],
+        "promptFr": "Quel gâteau préparaient-elles d’habitude le dimanche ?",
+        "options": {
+          "a": "Un gâteau au yaourt.",
+          "b": "Un gâteau au chocolat.",
+          "c": "Une tarte aux pommes."
+        },
+        "correctOptionId": "a"
+      }
+    },
+    "fr.a2.messages.1": {
+      "before": "Pourquoi Lina écrit-elle à Nora, et quand propose-t-elle de passer ?",
+      "after": {
+        "turnIds": [
+          "messages1_1",
+          "messages1_3",
+          "messages1_4",
+          "messages1_5",
+          "messages1_6",
+          "messages1_7"
+        ],
+        "promptFr": "Pourquoi Lina veut-elle passer chez Nora et quel rendez-vous accepte-t-elle ?",
+        "options": {
+          "a": "Elle a oublié son livre et accepte de passer jeudi vers 18 h.",
+          "b": "Elle a oublié son sac et propose mercredi matin.",
+          "c": "Elle veut rendre un livre et propose samedi soir."
+        },
+        "correctOptionId": "a"
+      }
+    },
+    "fr.b1.habiter.location": {
+      "before": "Quel compromis Lina envisage-t-elle ?",
+      "after": {
+        "turnIds": [
+          "t1",
+          "t2",
+          "t3",
+          "t4",
+          "t5",
+          "t6"
+        ],
+        "promptFr": "Quel compromis Paul envisage-t-il pour se loger ?",
+        "options": {
+          "a": "Payer moins cher et prendre deux bus pour travailler tôt.",
+          "b": "Payer davantage pour se rapprocher de la gare et prévoir le coût de l’électricité.",
+          "c": "Choisir la rue calme et payer le chauffage hors charges."
+        },
+        "correctOptionId": "b"
+      }
+    },
+    "fr.a2.weekend.2": {
+      "before": "Comment la personne qui raconte est-elle rentrée ?",
+      "after": {
+        "turnIds": [
+          "weekend2_1",
+          "weekend2_2",
+          "weekend2_4",
+          "weekend2_6",
+          "weekend2_7"
+        ],
+        "promptFr": "Comment Hugo est-il rentré chez lui ?",
+        "options": {
+          "a": "En train.",
+          "b": "En bus.",
+          "c": "En voiture."
+        },
+        "correctOptionId": "b"
+      }
+    },
+    "fr.a2.sante.2": {
+      "before": "Combien de jours Sara a-t-elle été malade avant la consultation ?",
+      "after": {
+        "turnIds": [
+          "sante2_3",
+          "sante2_4",
+          "sante2_6",
+          "sante2_8",
+          "sante2_10"
+        ],
+        "promptFr": "Depuis combien de jours Sara a-t-elle ces symptômes au moment de la consultation ?",
+        "options": {
+          "a": "Trois jours.",
+          "b": "Un jour.",
+          "c": "Une semaine."
+        },
+        "correctOptionId": "a"
+      }
+    }
+  }
+}

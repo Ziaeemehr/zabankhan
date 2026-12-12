@@ -7,6 +7,7 @@
     <string name="home_new_words_week">nouveaux mots cette semaine</string>
     <string name="review_learned_words">Mots appris</string>
     <string name="activity_goal_done">Objectif du jour atteint ✓</string>
+    <string name="home_today_minutes_short">min aujourd’hui</string>
     <string name="home_goal_caption">Aujourd’hui %1$s/%2$s min</string>
     <string name="home_section_daily_review">Révision du jour</string>
     <string name="home_review_due">%1$d mots sont prêts</string>
@@ -115,4 +116,16 @@
     <string name="watch_shadow_no_captions">Le shadowing nécessite des sous-titres. Choisissez une autre vidéo ou ouvrez un fichier de sous-titres.</string>
     <string name="home_watch_videos">Regarder des vidéos</string>
     <string name="shadow_home_support">Écoutez une phrase, répétez-la, comparez votre voix</string>
+    <string name="home_progress_details">Progression</string>
+    <string name="home_recent_words_short">Nouveaux</string>
+    <string name="home_learned_short">Appris</string>
+    <string name="home_review_cards_short">%1$s cartes</string>
+    <string name="home_shortcut_videos">Vidéos</string>
+    <string name="home_shortcut_shadow">Répétition</string>
+    <string name="home_shortcut_news">Actualités</string>
+    <string name="home_shortcut_grammar">Grammaire</string>
+    <string name="home_shortcut_datasets">Collections</string>
+    <string name="home_resume_reading_short">Lecture</string>
+    <string name="home_resume_watching_short">Vidéo</string>
+    <string name="home_resume_percent">%1$s %</string>
 </resources>

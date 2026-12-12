@@ -467,6 +467,8 @@
     <string name="signing_expired">امضای برنامه منقضی شده است. برنامه را دوباره نصب کنید.</string>
     <string name="release_announcements_title">اطلاعیه‌های نسخه‌ها</string>
     <string name="release_announcements_open">خواندن اطلاعیه‌ها</string>
+    <string name="release_announcement_delete">حذف خبر</string>
+    <string name="release_announcements_empty">خبری نیست.</string>
     <string name="release_announcement_dismiss">رد کردن اطلاعیه</string>
     <string name="release_announcement_160_title">عکس روی فلش‌کارت‌ها</string>
     <string name="release_announcement_160_body">حالا هر کارت در دسته‌های واژه یک عکس دارد. برای دریافت عکس‌ها، صفحهٔ «مجموعه‌داده» را باز کنید و روی هر دستهٔ نصب‌شده «به‌روزرسانی» را بزنید؛ سابقهٔ مرور شما حفظ می‌شود. عکس هم‌عرض کارت است و متن بلند کارت اسکرول می‌شود. همچنین: نقشهٔ راه دستور زبان با دکمه‌های درس قبلی و بعدی، و توقف و ادامهٔ خواندن متن از وسط جمله.</string>

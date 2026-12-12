@@ -249,9 +249,11 @@ private fun NavHostController.navigateToTab(route: String) {
             }
             Scaffold(snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
                 if (route in routes && !(route == "review" && reviewingCards)) {
+                    val baseColors = MaterialTheme.colorScheme
+                    val colors = if (route == "home") homeLibraryColors(baseColors) else baseColors
                     Column {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                        HorizontalDivider(color = colors.outlineVariant)
+                        NavigationBar(containerColor = colors.surface) {
                             routes.forEachIndexed { index, target ->
                                 NavigationBarItem(
                                     selected = route == target,
@@ -259,11 +261,11 @@ private fun NavHostController.navigateToTab(route: String) {
                                     icon = { Icon(icons[index], null) },
                                     label = { EditorialNavigationLabel(stringResource(labels[index])) },
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                        selectedIconColor = colors.onPrimaryContainer,
+                                        selectedTextColor = colors.primary,
+                                        unselectedIconColor = colors.onSurfaceVariant,
+                                        unselectedTextColor = colors.onSurfaceVariant,
+                                        indicatorColor = colors.primaryContainer,
                                     ),
                                 )
                             }
@@ -423,7 +425,7 @@ private fun NavHostController.navigateToTab(route: String) {
                     composable("grammar/note/{noteId}") { entry ->
                         com.ziaee.zabankhan.grammar.GrammarScreen(prefs, entry.arguments?.read { getString("noteId") }) { nav.popBackStack() }
                     }
-                    composable("exams") { com.ziaee.zabankhan.datapack.TcfPracticeScreen(prefs.learningLang.orEmpty()) { nav.popBackStack() } }
+                    composable("exams") { com.ziaee.zabankhan.datapack.TcfPracticeScreen(prefs.learningLang.orEmpty(), container.database.examAttempts()) { nav.popBackStack() } }
                     composable("words") {
                         WordsScreen(vm, prefs,
                             onBack = { nav.popBackStack() },
@@ -527,7 +529,7 @@ private fun NavHostController.navigateToTab(route: String) {
                                         },
                                         practice = { nav.navigate("learn/questions/${current.level}/${current.id}") },
                                         resumePractice = resumePractice,
-                                        skills = if (current.study != null) ({ nav.navigate("learn/skills/${current.level}/${current.id}") }) else null,
+                                        listening = if (current.study != null) ({ nav.navigate("learn/skills/${current.level}/${current.id}") }) else null,
                                         writing = if (current.study != null) ({
                                             nav.navigate("learn/skills/${current.level}/${current.id}?writing=true")
                                         }) else null,

@@ -7,6 +7,23 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material3.*
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import io.ktor.client.request.get
+import io.ktor.client.statement.readRawBytes
+import io.ktor.http.HttpHeaders
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.decodeToImageBitmap
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -105,12 +122,14 @@ fun NewsScreen(vm: AppViewModel, settings: AppSettings, onBack: () -> Unit, onOp
         }
         val visible = personalizeNews(load.headlines.filter { category == "all" || category in it.source.categories }, keywords, settings.newsOnlyMatching)
         PullToRefreshBox(isRefreshing = isRefreshing, onRefresh = { refresh++ }, modifier = Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
-                item {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                item { Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
                     val categories = (listOf("all") + sources.flatMap { it.categories }).distinct()
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box {
-                            TextButton(onClick = { categoryMenu = true }) { Text(category) }
+                            AssistChip(onClick = { categoryMenu = true }, label = { Text(category) },
+                                leadingIcon = { Icon(Icons.Default.Newspaper, null, Modifier.size(18.dp)) })
                             EditorialActionMenu(expanded = categoryMenu, onDismissRequest = { categoryMenu = false }) {
                                 categories.forEach { value -> DropdownMenuItem(text = { Text(value) },
                                     leadingIcon = { if (category == value) Icon(Icons.Default.Check, null) }, onClick = {
@@ -126,10 +145,10 @@ fun NewsScreen(vm: AppViewModel, settings: AppSettings, onBack: () -> Unit, onOp
                         Checkbox(settings.newsOnlyMatching, { value -> scope.launch { vm.container.settings.setNewsOnlyMatching(value) } })
                         Text(stringResource(Res.string.batch_e_news_only_matching))
                     }
-                }
+                } } }
                 item { NewsStatus(load.failed > 0 && load.headlines.isNotEmpty(), !isRefreshing && load.headlines.isEmpty(), { refresh++ }) }
                 items(visible, key = { it.source.id + it.item.guid }) { headline ->
-                    NewsHeadlineRow(headline, onClick = { previewError = false; selected = headline })
+                    NewsHeadlineCard(headline, http, onClick = { previewError = false; selected = headline })
                 }
             }
         }
@@ -163,5 +182,51 @@ fun NewsScreen(vm: AppViewModel, settings: AppSettings, onBack: () -> Unit, onOp
             },
             onDismiss = { if (!importing) selected = null },
         )
+    }
+}
+
+private val newsTints = listOf(Color(0xFF2E5A88), Color(0xFFB5562F), Color(0xFF3F7D5C), Color(0xFF7A4E9C), Color(0xFFA8325E))
+
+/** Card with the feed thumbnail; a colored source tile stands in when the feed has no image or it fails to load. */
+@Composable
+private fun NewsHeadlineCard(headline: Headline, http: io.ktor.client.HttpClient, onClick: () -> Unit) {
+    val tint = newsTints[(headline.source.id.hashCode() and Int.MAX_VALUE) % newsTints.size]
+    val image by produceState<ImageBitmap?>(null, headline.item.imageUrl) {
+        val url = headline.item.imageUrl ?: return@produceState
+        value = withContext(Dispatchers.IO) {
+            try {
+                val response = http.get(url)
+                val length = response.headers[HttpHeaders.ContentLength]?.toLongOrNull() ?: 0L
+                if (response.status.value !in 200..299 || length > 3_000_000) null
+                else response.readRawBytes().takeIf { it.size <= 3_000_000 }?.decodeToImageBitmap()
+            } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+        }
+    }
+    ElevatedCard(onClick = onClick, shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+            Box(Modifier.width(5.dp).fillMaxHeight().background(tint))
+            Row(Modifier.weight(1f).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(84.dp).clip(RoundedCornerShape(14.dp))
+                    .background(Brush.linearGradient(listOf(tint, tint.copy(alpha = 0.55f)))), contentAlignment = Alignment.Center) {
+                    val bitmap = image
+                    if (bitmap != null) Image(bitmap, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    else Icon(Icons.Default.Newspaper, null, Modifier.size(34.dp), tint = Color.White)
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Surface(shape = RoundedCornerShape(50), color = tint.copy(alpha = 0.14f)) {
+                        Text(headline.source.name, Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                            style = MaterialTheme.typography.labelSmall, color = tint, fontWeight = FontWeight.Bold)
+                    }
+                    Text(headline.item.title, Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.titleSmall.merge(contentStyle(headline.item.title)),
+                        fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    if (headline.item.snippet.isNotBlank()) Text(headline.item.snippet, Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.bodySmall.merge(contentStyle(headline.item.snippet)),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
     }
 }

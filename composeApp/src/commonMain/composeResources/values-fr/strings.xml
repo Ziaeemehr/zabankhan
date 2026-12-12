@@ -463,6 +463,8 @@
     <string name="signing_expired">La signature de l’app a expiré. Réinstallez l’app.</string>
     <string name="release_announcements_title">Annonces des versions</string>
     <string name="release_announcements_open">Lire les annonces</string>
+    <string name="release_announcement_delete">Supprimer</string>
+    <string name="release_announcements_empty">Aucune annonce.</string>
     <string name="release_announcement_dismiss">Masquer l’annonce</string>
     <string name="release_announcement_160_title">Des images sur les cartes</string>
     <string name="release_announcement_160_body">Chaque carte des paquets de mots a maintenant une image. Ouvrez Données et touchez Mettre à jour sur chaque paquet installé pour les télécharger ; votre historique de révision est conservé. L’image occupe la largeur de la carte et un texte long défile. Aussi : une feuille de route de grammaire avec leçon précédente et suivante, et la lecture vocale qui reprend au milieu de la phrase.</string>

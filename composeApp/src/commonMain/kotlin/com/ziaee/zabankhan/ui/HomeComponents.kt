@@ -1,13 +1,14 @@
 package com.ziaee.zabankhan.ui
 
 import kotlinx.coroutines.IO
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import kotlin.math.roundToInt
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
@@ -16,22 +17,71 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.ziaee.zabankhan.data.TextDocument
 import com.ziaee.zabankhan.resources.*
-import com.ziaee.zabankhan.ui.theme.LocalGrammarColors
+import com.ziaee.zabankhan.lang.LanguageSpec
+import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.ui.theme.ZabankhanDesign
+import com.ziaee.zabankhan.ui.theme.editorialStyle
+import com.ziaee.zabankhan.ui.reader.formatReaderNumber
 import com.ziaee.zabankhan.watch.RecentVideo
 import com.ziaee.zabankhan.watch.VideoThumbnail
 import com.ziaee.zabankhan.watch.VideoThumbnailLoader
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 // Ported from French Reader's ui/home/HomeComponents.kt.
+
+internal fun homeLibraryColors(base: ColorScheme): ColorScheme {
+    val light = base.surface.luminance() > 0.5f
+    fun ink(day: Long, night: Long) = Color(if (light) day else night)
+    return base.copy(
+        background = ink(0xFFF7F1E6, 0xFF242421),
+        onBackground = ink(0xFF21344A, 0xFFF8F2E7),
+        surface = ink(0xFFFFFAF0, 0xFF2C2D2B),
+        onSurface = ink(0xFF21344A, 0xFFF8F2E7),
+        surfaceVariant = ink(0xFFEDE5D7, 0xFF403B35),
+        onSurfaceVariant = ink(0xFF655849, 0xFFC5BBAC),
+        outlineVariant = ink(0xFFE2D7C6, 0xFF574F45),
+        primary = ink(0xFF29466C, 0xFFBED4F1),
+        onPrimary = ink(0xFFFFFFFF, 0xFF18324E),
+        primaryContainer = ink(0xFFE8EDF5, 0xFF344A65),
+        onPrimaryContainer = ink(0xFF213C5D, 0xFFEBF2FC),
+        secondaryContainer = ink(0xFFF1E5CF, 0xFF42382B),
+        onSecondaryContainer = ink(0xFF4F3A25, 0xFFF2DFC2),
+    )
+}
+
+@Composable
+internal fun FrenchFlag() {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(Modifier.size(width = 17.dp, height = 12.dp).clip(RoundedCornerShape(2.dp))) {
+            for (color in listOf(Color(0xFF365B8C), Color(0xFFFFFBEF), Color(0xFFA64C4F))) {
+                Box(Modifier.weight(1f).fillMaxHeight().background(color))
+            }
+        }
+    }
+}
 
 data class HomeProgress(val streakDays: Int, val weekNewWords: Int, val learnedWords: Int, val todayMinutes: Int, val goalMinutes: Int)
 
@@ -41,41 +91,51 @@ fun ProgressCard(state: HomeProgress, onOpen: () -> Unit, onSavedWords: () -> Un
     val progress = (state.todayMinutes.toFloat() / state.goalMinutes.coerceAtLeast(1)).coerceIn(0f, 1f)
     val goalReached = progress >= 1f
     val colors = MaterialTheme.colorScheme
-    EditorialCard(modifier, onClick = onOpen, containerColor = colors.primaryContainer) {
-        Column(Modifier.padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 6.dp)) {
+    EditorialCard(modifier, onClick = onOpen, containerColor = colors.secondaryContainer) {
+        Column(Modifier.drawBehind {
+            val edge = Offset(if (layoutDirection == LayoutDirection.Rtl) 0f else size.width, 0f)
+            for (radius in listOf(68.dp, 86.dp, 104.dp)) {
+                drawCircle(colors.onSecondaryContainer.copy(alpha = .045f), radius.toPx(), edge, style = Stroke(12.dp.toPx()))
+            }
+        }.padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 6.dp)) {
             motivation?.let { summary ->
                 Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    AssistChip(onClick = onAchievements, label = { Text(stringResource(Res.string.progress_level, summary.level.toString())) },
+                    AssistChip(onClick = onAchievements, label = { Text(stringResource(Res.string.progress_level, formatReaderNumber(summary.level))) },
                         leadingIcon = { Icon(Icons.Default.EmojiEvents, null, Modifier.size(16.dp)) })
                     LinearProgressIndicator(progress = { summary.levelFraction }, modifier = Modifier.weight(1f).height(3.dp),
                         drawStopIndicator = {})
+                    IconButton(onClick = onOpen) {
+                        Icon(Icons.Default.BarChart, stringResource(Res.string.home_progress_details))
+                    }
                 }
             }
             Row(Modifier.fillMaxWidth().padding(end = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                ProgressStat(Icons.Default.LocalFireDepartment, Color(0xFFF2994A), state.streakDays.toString(),
+                ProgressStat(Icons.Default.LocalFireDepartment, Color(0xFFF2994A), formatReaderNumber(state.streakDays),
                     pluralStringResource(Res.plurals.home_streak_days, state.streakDays), Modifier.weight(1f))
-                // New words saved this week: a number the reader can act on; time spent is the goal bar below.
-                ProgressStat(Icons.Default.BookmarkAdded, colors.primary, state.weekNewWords.toString(),
-                    stringResource(Res.string.home_new_words_week), Modifier.weight(1f))
+                ProgressStat(Icons.Default.Timer, colors.primary, formatReaderNumber(state.todayMinutes),
+                    stringResource(Res.string.home_today_minutes_short), Modifier.weight(1f))
                 // Learned words only: saving is one tap, learning is the progress that matters.
-                ProgressStat(Icons.Default.School, colors.tertiary, state.learnedWords.toString(),
-                    stringResource(Res.string.review_learned_words),
+                ProgressStat(Icons.Default.School, colors.tertiary, formatReaderNumber(state.learnedWords),
+                    stringResource(Res.string.home_learned_short),
                     Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable(onClick = onSavedWords))
             }
-            Row(Modifier.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
-                LinearProgressIndicator(
-                    progress = { progress },
-                    color = if (goalReached) colors.tertiary else colors.primary,
-                    trackColor = colors.onSurface.copy(alpha = 0.10f),
-                    modifier = Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(3.dp)),
-                    drawStopIndicator = {},
-                )
-                if (goalReached) Icon(Icons.Default.CheckCircle, stringResource(Res.string.activity_goal_done),
-                    tint = colors.tertiary, modifier = Modifier.padding(horizontal = 8.dp).size(16.dp))
-                else Text(stringResource(Res.string.home_goal_caption, state.todayMinutes.toString(), state.goalMinutes.toString()),
-                    style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant,
-                    maxLines = 1, modifier = Modifier.padding(horizontal = 8.dp))
+            val fill = if (goalReached) listOf(colors.tertiary, Color(0xFF3F9D6B)) else listOf(colors.primary, Color(0xFFF2994A))
+            Column(Modifier.fillMaxWidth().padding(end = 8.dp, top = 6.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Icon(if (goalReached) Icons.Default.CheckCircle else Icons.Default.Timer, null, Modifier.size(16.dp),
+                        tint = if (goalReached) colors.tertiary else colors.primary)
+                    Text(if (goalReached) stringResource(Res.string.activity_goal_done).replace("✓", "").trim()
+                        else stringResource(Res.string.home_goal_caption, formatReaderNumber(state.todayMinutes), formatReaderNumber(state.goalMinutes)),
+                        Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = colors.onSecondaryContainer, maxLines = 1)
+                    Text(formatReaderNumber((progress * 100).roundToInt()) + "%",
+                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
+                        color = if (goalReached) colors.tertiary else colors.primary)
+                }
+                Box(Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(50)).background(colors.onSurface.copy(alpha = 0.08f))) {
+                    if (progress > 0f) Box(Modifier.fillMaxWidth(progress.coerceAtLeast(0.04f)).fillMaxHeight()
+                        .clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(fill)))
+                }
             }
         }
     }
@@ -84,7 +144,8 @@ fun ProgressCard(state: HomeProgress, onOpen: () -> Unit, onSavedWords: () -> Un
 /** A softly tinted icon badge, a bold value, and a caption that can wrap. */
 @Composable
 private fun ProgressStat(icon: ImageVector, accent: Color, value: String, label: String, modifier: Modifier = Modifier) {
-    Column(modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(28.dp).clip(CircleShape).background(accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(16.dp))
@@ -93,55 +154,38 @@ private fun ProgressStat(icon: ImageVector, accent: Color, value: String, label:
             Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
 fun DailyReviewCard(dueCount: Int, onStart: () -> Unit, modifier: Modifier = Modifier) {
     val due = dueCount > 0
-    val accent = if (due) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.tertiary
-    EditorialCard(modifier, onClick = onStart, enabled = due) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            // Flashcards, not a book: the book icon belongs to "continue reading".
-            Box(Modifier.size(48.dp).clip(CircleShape).background(accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-                Icon(if (due) Icons.Default.Style else Icons.Default.CheckCircle, contentDescription = null,
-                    tint = accent, modifier = Modifier.size(26.dp))
+    val colors = MaterialTheme.colorScheme
+    EditorialCard(modifier, onClick = onStart.takeIf { due }) {
+        val backdrop = if (due) Modifier.background(Brush.horizontalGradient(
+            listOf(Color(0xFF203950), Color(0xFF345981)),
+        )) else Modifier
+        val ink = if (due) Color(0xFFF8F2E7) else colors.onSurface
+        Row(Modifier.fillMaxWidth().then(backdrop).padding(12.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(11.dp)).background(ink.copy(alpha = .12f)),
+                contentAlignment = Alignment.Center) {
+                Icon(if (due) Icons.Default.Bookmark else Icons.Default.CheckCircle, null, tint = ink)
             }
-            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(Res.string.home_section_daily_review), style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(if (due) stringResource(Res.string.home_review_due, dueCount) else stringResource(Res.string.home_review_complete),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    fontWeight = FontWeight.SemiBold, color = ink)
+                Text(if (due) stringResource(Res.string.home_review_cards_short, formatReaderNumber(dueCount)) else stringResource(Res.string.home_review_complete),
+                    style = MaterialTheme.typography.bodySmall, color = ink.copy(alpha = .90f))
             }
             if (due) {
-                Spacer(Modifier.width(ZabankhanDesign.spacing.xSmall))
-                FilledTonalIconButton(onClick = onStart, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(Res.string.home_review_start), Modifier.size(24.dp))
+                FilledIconButton(onClick = onStart, modifier = Modifier.size(48.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color(0xFFFDF4E6), contentColor = Color(0xFF264566))) {
+                    Icon(Icons.Default.PlayArrow, stringResource(Res.string.home_review_start))
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun HomeEntryRow(icon: ImageVector, accent: Color, title: String, subtitle: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(accent.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -150,51 +194,70 @@ internal fun HomeEntryDivider() {
     HorizontalDivider(Modifier.padding(start = 68.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
 }
 
-/** Entry point to the built-in grammar reference; [language] is the learning language's name. */
-@Composable
-internal fun GrammarRow(language: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    HomeEntryRow(Icons.Default.Spellcheck, LocalGrammarColors.current.accent, stringResource(Res.string.grammar_title),
-        stringResource(Res.string.grammar_entry_description, language), onOpen, modifier)
-}
+private data class HomeShortcut(
+    val icon: ImageVector,
+    val label: String,
+    val tint: Color,
+    val details: String,
+    val onClick: () -> Unit,
+)
 
 @Composable
-internal fun ExamsRow(onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    HomeEntryRow(Icons.Default.School, MaterialTheme.colorScheme.primary, stringResource(Res.string.exams_title),
-        stringResource(Res.string.exams_entry_description), onOpen, modifier)
-}
-
-@Composable
-internal fun DatasetEntryRow(language: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    val packCount by produceState(0, language) {
-        val spec = com.ziaee.zabankhan.lang.Languages.byCode(language)
-        value = if (spec == null) 0 else com.ziaee.zabankhan.content.bundledDatasetPackCount(spec)
+internal fun HomeShortcuts(
+    language: LanguageSpec, headlineCount: Int, watch: () -> Unit, shadow: () -> Unit,
+    news: () -> Unit, grammar: () -> Unit, datasets: () -> Unit, exams: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val dark = colors.surface.luminance() < .5f
+    fun tone(day: Long, night: Long) = Color(if (dark) night else day)
+    val packs by produceState(0, language) {
+        value = com.ziaee.zabankhan.content.bundledDatasetPackCount(language)
     }
-    HomeEntryRow(Icons.Default.CollectionsBookmark, MaterialTheme.colorScheme.primary,
-        stringResource(Res.string.dataset_home_title), stringResource(Res.string.dataset_home_count, packCount), onOpen, modifier)
-}
-
-@Composable
-internal fun TodayNewsRow(headlineCount: Int, language: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    HomeEntryRow(Icons.Default.Newspaper, MaterialTheme.colorScheme.secondary, stringResource(Res.string.home_section_today_news),
-        if (headlineCount > 0) pluralStringResource(Res.plurals.home_news_headlines, headlineCount, headlineCount.toString())
-        else stringResource(Res.string.home_news_description, language), onOpen, modifier)
-}
-
-@Composable
-internal fun WatchVideosRow(language: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    HomeEntryRow(Icons.Default.PlayCircle, MaterialTheme.colorScheme.secondary, stringResource(Res.string.home_watch_videos),
-        stringResource(Res.string.videos_home_support), onOpen, modifier)
-}
-
-@Composable
-internal fun ShadowingRow(onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    HomeEntryRow(Icons.Default.Mic, MaterialTheme.colorScheme.tertiary, stringResource(Res.string.shadow_entry_title),
-        stringResource(Res.string.shadow_home_support), onOpen, modifier)
+    val languageLabel = languageName(language)
+    val shortcuts = buildList {
+        add(HomeShortcut(Icons.Default.PlayCircle, stringResource(Res.string.home_shortcut_videos),
+            tone(0xFF365D9D, 0xFFBDD3FF), stringResource(Res.string.videos_home_support), watch))
+        add(HomeShortcut(Icons.Default.Mic, stringResource(Res.string.home_shortcut_shadow),
+            tone(0xFF7248A5, 0xFFDEC4FF), stringResource(Res.string.shadow_home_support), shadow))
+        add(HomeShortcut(Icons.Default.Newspaper, stringResource(Res.string.home_shortcut_news),
+            tone(0xFF914D19, 0xFFFFD093),
+            if (headlineCount > 0) pluralStringResource(Res.plurals.home_news_headlines, headlineCount, headlineCount.toString())
+            else stringResource(Res.string.home_news_description, languageLabel), news))
+        add(HomeShortcut(Icons.Default.Spellcheck, stringResource(Res.string.home_shortcut_grammar),
+            colors.primary, stringResource(Res.string.grammar_entry_description, languageLabel), grammar))
+        add(HomeShortcut(Icons.Default.CollectionsBookmark, stringResource(Res.string.home_shortcut_datasets),
+            tone(0xFF80552D, 0xFFEDC698), stringResource(Res.string.dataset_home_count, packs), datasets))
+        if (com.ziaee.zabankhan.datapack.LanguageDataPacks.available(language.code)) {
+            add(HomeShortcut(Icons.Default.School, stringResource(Res.string.exams_title),
+                tone(0xFF963F60, 0xFFFFC0D9), stringResource(Res.string.exams_entry_description), exams))
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        shortcuts.chunked(3).forEach { row ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                row.forEach { entry ->
+                    EditorialCard(Modifier.weight(1f).fillMaxHeight(), onClick = entry.onClick) {
+                        Column(Modifier.fillMaxWidth().heightIn(min = 70.dp).semantics {
+                            contentDescription = entry.details
+                        }.padding(horizontal = 4.dp, vertical = 7.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
+                            Box(Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(entry.tint.copy(alpha = .13f)),
+                                contentAlignment = Alignment.Center) {
+                                Icon(entry.icon, null, Modifier.size(19.dp), tint = entry.tint)
+                            }
+                            Text(entry.label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 /** Copied from French Reader's ui/home/HomeComponents.kt; local images decode on both platforms. */
 @Composable
-internal fun DocumentThumbnail(doc: TextDocument, modifier: Modifier = Modifier) {
+internal fun DocumentThumbnail(doc: TextDocument, modifier: Modifier = Modifier, fallback: DrawableResource? = null) {
     val image by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, doc.imagePath) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             doc.imagePath?.let { saved ->
@@ -214,6 +277,8 @@ internal fun DocumentThumbnail(doc: TextDocument, modifier: Modifier = Modifier)
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
+        } else if (fallback != null && doc.pdfPath == null) {
+            Image(painterResource(fallback), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         } else {
             Box(
                 modifier = Modifier.fillMaxSize().background(
@@ -263,40 +328,45 @@ fun TextLevelBadge(level: String?, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun ContinueReadingCard(doc: TextDocument, onClick: () -> Unit, modifier: Modifier = Modifier, pdfPageCount: Int = 0) {
+internal fun HomeResumeCard(
+    doc: TextDocument?, video: RecentVideo?, thumbnails: VideoThumbnailLoader,
+    openText: (TextDocument) -> Unit, openVideo: (RecentVideo) -> Unit,
+    pdfPageCount: suspend (TextDocument) -> Int,
+) {
+    val colors = MaterialTheme.colorScheme
+    EditorialCard {
+        Row(Modifier.height(IntrinsicSize.Min)) {
+            Box(Modifier.width(4.dp).fillMaxHeight().background(
+                if (colors.surface.luminance() > .5f) Color(0xFFA64C4F) else Color(0xFFCA8886),
+            ))
+            Column(Modifier.weight(1f)) {
+                if (doc != null) {
+                    val pages by produceState(0, doc.id, doc.pdfPath, doc.lastAccessedAtMs) {
+                        value = if (doc.pdfPath == null) 0 else pdfPageCount(doc)
+                    }
+                    ContinueReadingRow(doc, pages) { openText(doc) }
+                }
+                if (doc != null && video != null) HorizontalDivider(color = colors.outlineVariant)
+                if (video != null) ContinueWatchingRow(video, thumbnails) { openVideo(video) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ContinueReadingRow(doc: TextDocument, pdfPageCount: Int, onClick: () -> Unit) {
     val metrics = remember(doc.id, doc.body, doc.pdfPath, doc.lastOffset, pdfPageCount) {
         homeReadingMetrics(doc, pdfPageCount = pdfPageCount)
     }
-    EditorialCard(modifier, onClick = onClick) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            DocumentThumbnail(doc, Modifier.size(ZabankhanDesign.sizes.thumbnailMedium))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                ContinueKindLabel(Icons.Default.MenuBook, stringResource(Res.string.home_continue_reading))
-                // Direction follows the title, not the interface.
-                Text(doc.title, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleSmall.merge(contentStyle(doc.title)),
-                    maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    doc.sourceName?.let {
-                        Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                        Spacer(Modifier.width(ZabankhanDesign.spacing.half))
-                    }
-                    doc.level?.let { TextLevelBadge(it) }
-                }
-                Spacer(Modifier.height(ZabankhanDesign.spacing.half))
-                EditorialProgressIndicator(metrics.progressFraction, stringResource(Res.string.home_progress_percent, metrics.progressPercent))
-                if (metrics.estimatedRemainingMinutes > 0 || metrics.progressPercent == 100) {
-                    Text(
-                        if (metrics.progressPercent == 100) stringResource(Res.string.home_reading_complete)
-                        else stringResource(Res.string.home_remaining_minutes, metrics.estimatedRemainingMinutes),
-                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            Spacer(Modifier.width(ZabankhanDesign.spacing.xSmall))
-            ContinueButton(Icons.Default.MenuBook, stringResource(Res.string.home_continue_reading), onClick)
-        }
+    HomeResumeRow(stringResource(Res.string.home_continue_reading), onClick, thumbnail = {
+        DocumentThumbnail(doc, Modifier.size(width = 59.dp, height = 48.dp),
+            fallback = Res.drawable.lesson_pilot_a2_bibliotheque.takeIf { doc.lang == Languages.FRENCH.code })
+    }) {
+        HomeResumeTitle(
+            stringResource(Res.string.home_resume_reading_short),
+            doc.title,
+            stringResource(Res.string.home_resume_percent, formatReaderNumber(metrics.progressPercent)),
+        )
     }
 }
 
@@ -306,43 +376,43 @@ internal fun videoResumeTime(positionMs: Long): String {
 }
 
 @Composable
-internal fun ContinueWatchingCard(video: RecentVideo, thumbnails: VideoThumbnailLoader, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    EditorialCard(modifier, onClick = onClick) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            VideoThumbnail(Modifier.width(ZabankhanDesign.sizes.thumbnailMedium), thumbnails, video.videoId)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                ContinueKindLabel(Icons.Default.PlayArrow, stringResource(Res.string.home_continue_watching))
-                val title = video.title.ifBlank { video.videoId }
-                Text(title, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleSmall.merge(contentStyle(title)),
-                    maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(stringResource(Res.string.videos_progress, videoResumeTime(video.positionMs)) +
-                    video.channel.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
-                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Spacer(Modifier.width(ZabankhanDesign.spacing.xSmall))
-            ContinueButton(Icons.Default.PlayArrow, stringResource(Res.string.home_continue_watching), onClick)
-        }
+private fun ContinueWatchingRow(video: RecentVideo, thumbnails: VideoThumbnailLoader, onClick: () -> Unit) {
+    HomeResumeRow(stringResource(Res.string.home_continue_watching), onClick, thumbnail = {
+        VideoThumbnail(Modifier.width(59.dp), thumbnails, video.videoId)
+    }) {
+        HomeResumeTitle(
+            stringResource(Res.string.home_resume_watching_short),
+            video.title.ifBlank { video.videoId },
+            videoResumeTime(video.positionMs),
+        )
     }
 }
 
-/** Says at a glance whether a continue card resumes a text or a video. */
 @Composable
-private fun ContinueKindLabel(icon: ImageVector, label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 2.dp)) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
-        Spacer(Modifier.width(4.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
-            maxLines = 1, overflow = TextOverflow.Ellipsis)
+private fun HomeResumeRow(
+    label: String, onClick: () -> Unit, thumbnail: @Composable () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
+        .padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        thumbnail()
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp), content = content)
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.primary)
     }
 }
 
-/** A round resume button whose icon matches the content kind; narrower than a text pill so titles keep their width. */
 @Composable
-private fun ContinueButton(icon: ImageVector, label: String, onClick: () -> Unit) {
-    FilledTonalIconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
-        Icon(icon, contentDescription = label, modifier = Modifier.size(24.dp))
+private fun HomeResumeTitle(label: String, title: String, status: String) {
+    val caption = MaterialTheme.typography.labelSmall
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(label, Modifier.weight(1f), style = caption, color = muted)
+        Text(status, style = caption.merge(contentStyle(status)), color = muted, maxLines = 1)
     }
+    Text(title, Modifier.fillMaxWidth(), style = editorialStyle(title).copy(fontSize = 15.sp, lineHeight = 20.sp),
+        maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 @Composable

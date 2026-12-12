@@ -128,6 +128,7 @@ internal fun LessonSkillsScreen(
     val feedback by feedbackPrefs.options.collectAsState(LessonFeedbackOptions())
     val effects = rememberLessonResponseEffects(feedback, lesson.id)
     val listening = study.listening
+    val listeningOptions = remember(lesson.id, listening) { listening.options.lessonChoiceOrder(lesson.id) }
     val correct = selected == listening.correctOptionId
     val transcript = listening.turnIds.mapNotNull { id -> lesson.turns.firstOrNull { it.id == id } }
     suspend fun playListening() {
@@ -199,7 +200,7 @@ internal fun LessonSkillsScreen(
                     if (!recordedAudio) Text(stringResource(Res.string.learn_listening_voice_note), style = MaterialTheme.typography.bodySmall)
                     if (audioError) Text(stringResource(Res.string.learn_listening_error), color = MaterialTheme.colorScheme.error)
                     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        listening.options.forEach { (id, label) ->
+                        listeningOptions.forEach { (id, label) ->
                             val picked = selected == id
                             LessonChoiceOption(label, picked, if (picked && checked) correct else null, enabled = !checked) {
                                 selected = id

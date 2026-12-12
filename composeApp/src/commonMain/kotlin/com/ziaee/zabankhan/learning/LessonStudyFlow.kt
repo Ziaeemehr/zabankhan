@@ -74,7 +74,7 @@ internal fun LessonEndPanel(
     saveWords: () -> Unit,
     openGrammarNote: ((String) -> Unit)?,
     openVideo: (String) -> Unit = {},
-    skills: (() -> Unit)? = null,
+    listening: (() -> Unit)? = null,
     writing: (() -> Unit)? = null,
     meaningLocale: String = "fa",
     resumePractice: Boolean = false,
@@ -85,10 +85,12 @@ internal fun LessonEndPanel(
         Button(practice, Modifier.fillMaxWidth()) {
             Text(stringResource(if (resumePractice) Res.string.learn_resume_questions else Res.string.learn_practice_questions))
         }
-        LessonProductionCard(lesson.study, meaningLocale, writing)
-        if (lesson.study != null && skills != null) {
-            OutlinedButton(skills, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_lesson_skills)) }
+        if (lesson.study != null && listening != null) {
+            OutlinedButton(listening, Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.learn_practice_listening))
+            }
         }
+        LessonProductionCard(lesson.study, meaningLocale, writing)
         OutlinedButton(saveWords, Modifier.fillMaxWidth(), enabled = savedWords < total || canFillExamples) {
             Text(stringResource(when {
                 savedWords < total -> Res.string.learn_add_lesson_words

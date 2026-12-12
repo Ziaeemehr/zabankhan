@@ -467,6 +467,8 @@
     <string name="signing_expired">App signature expired. Reinstall the app.</string>
     <string name="release_announcements_title">Release announcements</string>
     <string name="release_announcements_open">Read announcements</string>
+    <string name="release_announcement_delete">Delete</string>
+    <string name="release_announcements_empty">No announcements.</string>
     <string name="release_announcement_dismiss">Dismiss announcement</string>
     <string name="release_announcement_160_title">Pictures on flashcards</string>
     <string name="release_announcement_160_body">Word decks now have a picture on every card. Open Dataset and tap Update on each installed deck to download them; your review history stays. The picture fills the card, and long card text scrolls. Also new: a grammar roadmap with previous and next lesson buttons, and reader speech that pauses and resumes mid-sentence.</string>

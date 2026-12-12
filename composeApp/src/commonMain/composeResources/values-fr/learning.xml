@@ -128,7 +128,7 @@
     <string name="learn_keep_why_website">Un site d\'exercices à votre niveau.</string>
     <string name="learn_keep_why_reading">Un texte à lire à votre niveau.</string>
     <string name="learn_keep_why_podcast">Un audio pour s\'entraîner à écouter.</string>
-    <string name="learn_lesson_skills">Pratiquer l’écoute et l’écriture</string>
+    <string name="learn_practice_listening">Pratiquer l’écoute</string>
     <string name="learn_study_title">Ce que vous allez pratiquer</string>
     <string name="learn_study_can_do">Je peux</string>
     <string name="learn_study_goals">Objectifs de la leçon</string>
@@ -178,7 +178,7 @@
     <string name="learn_daily_save_error">La progression n’a pas été enregistrée. Réessayez.</string>
     <string name="learn_midcourse_assessment">Bilan de mi-parcours</string>
     <string name="learn_lesson_writing">Écrire à partir de la leçon</string>
-    <string name="learn_open_lesson_writing">Commencer à écrire</string>
+    <string name="learn_open_lesson_writing">Pratiquer l’écriture</string>
     <string name="learn_retell_title">Reformule avec tes propres mots</string>
     <string name="learn_retell_dialogue">Laisse le dialogue de côté et raconte-le à voix haute dans la langue que tu apprends.</string>
     <string name="learn_retell_reading">Choisis le dialogue ou le texte. Laisse-le de côté et raconte-le à voix haute dans la langue que tu apprends.</string>

@@ -129,7 +129,7 @@
     <string name="learn_keep_why_website">A site with exercises at your level.</string>
     <string name="learn_keep_why_reading">A text to read at your level.</string>
     <string name="learn_keep_why_podcast">Audio to practise listening.</string>
-    <string name="learn_lesson_skills">Listening and writing practice</string>
+    <string name="learn_practice_listening">Listening practice</string>
     <string name="learn_study_title">What you will practise</string>
     <string name="learn_study_can_do">I can</string>
     <string name="learn_study_goals">Lesson goals</string>
@@ -179,7 +179,7 @@
     <string name="learn_daily_save_error">Could not save your progress. Try again.</string>
     <string name="learn_midcourse_assessment">Midcourse assessment</string>
     <string name="learn_lesson_writing">Write about this lesson</string>
-    <string name="learn_open_lesson_writing">Start writing</string>
+    <string name="learn_open_lesson_writing">Writing practice</string>
     <string name="learn_retell_title">Retell in your own words</string>
     <string name="learn_retell_dialogue">Put the dialogue aside and retell it aloud in the language you’re learning.</string>
     <string name="learn_retell_reading">Choose the dialogue or the reading passage. Put it aside and retell it aloud in the language you’re learning.</string>

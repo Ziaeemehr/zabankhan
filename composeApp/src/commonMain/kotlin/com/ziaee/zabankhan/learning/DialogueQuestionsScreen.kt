@@ -276,7 +276,7 @@ internal fun DialogueQuestionsContent(
                             ChoiceCard(
                                 exercise, answer, reveal, correctAnswer, meaningLocale, language, lookup, change,
                                 showStimulus = practice == null ||
-                                    question.isGrammar || BLANK_MARK in exercise.stimulus || reveal,
+                                    question.isGrammar || BLANK_MARK in exercise.stimulus || '\n' in exercise.stimulus || reveal,
                             )
                         }
                         if (reveal) {
@@ -349,6 +349,7 @@ private fun ChoiceCard(
     showStimulus: Boolean,
 ) {
     val prompt = questionPrompt(language, exercise.prompt, meaningLocale)
+    val options = remember(exercise) { exercise.options.lessonChoiceOrder(exercise.id) }
     val pickedText = exercise.options[answer]
     var translating by remember(answer) { mutableStateOf(false) }
     EditorialCard {
@@ -358,7 +359,7 @@ private fun ChoiceCard(
             }
             QuestionText(prompt, MaterialTheme.typography.bodyMedium, lookup)
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                exercise.options.forEach { (optionId, text) ->
+                options.forEach { (optionId, text) ->
                     val picked = answer == optionId
                     LessonChoiceOption(text, picked, if (picked && reveal) correct else null, enabled = !reveal) {
                         change(optionId)

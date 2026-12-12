@@ -91,6 +91,33 @@ class DialoguePreviewTest {
         }
     }
 
+    @Test fun questionCorrectionsApplyToLessonAndUnitAndRespectNewerRevisions() = kotlinx.coroutines.test.runTest {
+        val edits = strictJson.decodeFromString<QuestionEditorialCorrections>(
+            readDialoguePreviewFixture("question-editorial-corrections.json"),
+        )
+        assertEquals(setOf("A1", "A2", "B1"), edits.questions.values.map { it.choice.level }.toSet())
+        val lessonEdit = edits.questions.getValue("fr.a1.meubles.q2")
+        val unitEdit = edits.questions.getValue("fr.a1.u3.review.application")
+        fun previous(question: DialogueQuestion): DialogueQuestion {
+            val text = strictJson.encodeToString(question).replace(
+                "\"revision\":${question.choice.revision}", "\"revision\":${question.choice.revision - 1}",
+            )
+            return strictJson.decodeFromString(text)
+        }
+        val original = bundle()
+        val lesson = original.lessons.first()
+        val unit = original.units.first { it.id == lesson.unitId }
+        val sample = DialoguePreviewBundle(
+            listOf(unit.copy(reviewQuestions = listOf(previous(unitEdit)))),
+            listOf(lesson.copy(questions = listOf(previous(lessonEdit), lesson.questions.first()))),
+        )
+        val revised = edits.applyTo(sample)
+        assertEquals(lessonEdit, revised.lessons.single().questions.first())
+        assertEquals(unitEdit, revised.units.single().reviewQuestions.single())
+        assertEquals(revised, edits.applyTo(revised))
+        assertEquals(lesson.questions.first(), revised.lessons.single().questions.last())
+    }
+
     @Test fun vocabularySupplementsMatchDialogueAndPreserveSavedOffsets() = kotlinx.coroutines.test.runTest {
         val original = bundle()
         val supplements = strictJson.decodeFromString<Map<String, List<VocabularyPair>>>(

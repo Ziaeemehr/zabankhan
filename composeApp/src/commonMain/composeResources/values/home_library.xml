@@ -8,6 +8,7 @@
     <string name="home_new_words_week">new words this week</string>
     <string name="review_learned_words">Learned words</string>
     <string name="activity_goal_done">Today’s goal done ✓</string>
+    <string name="home_today_minutes_short">min today</string>
     <string name="home_goal_caption">Today %1$s/%2$s min</string>
     <string name="home_section_daily_review">Today's Review</string>
     <string name="home_review_due">%1$d words are ready</string>
@@ -116,4 +117,16 @@
     <string name="watch_shadow_no_captions">Shadowing needs captions. Choose another video or open a subtitle file.</string>
     <string name="home_watch_videos">Watch videos</string>
     <string name="shadow_home_support">Listen to one sentence, repeat it, compare your voice</string>
+    <string name="home_progress_details">Progress</string>
+    <string name="home_recent_words_short">New this week</string>
+    <string name="home_learned_short">Learned</string>
+    <string name="home_review_cards_short">%1$s cards</string>
+    <string name="home_shortcut_videos">Videos</string>
+    <string name="home_shortcut_shadow">Shadowing</string>
+    <string name="home_shortcut_news">News</string>
+    <string name="home_shortcut_grammar">Grammar</string>
+    <string name="home_shortcut_datasets">Collections</string>
+    <string name="home_resume_reading_short">Read</string>
+    <string name="home_resume_watching_short">Watch</string>
+    <string name="home_resume_percent">%1$s%</string>
 </resources>

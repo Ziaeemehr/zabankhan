@@ -15,8 +15,15 @@ import com.ziaee.zabankhan.exams.*
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.*
 import com.ziaee.zabankhan.ui.theme.*
+import com.ziaee.zabankhan.data.ExamAttempt
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlin.time.Clock
+
 import org.jetbrains.compose.resources.stringResource
+
+private const val TCF_EXAM_PREFIX = "tcf:"
 
 /** The notes' inline Markdown supports emphasis and code, without displaying delimiters. */
 @Composable private fun Markdown(text: String) {
@@ -32,9 +39,9 @@ import org.jetbrains.compose.resources.stringResource
     } }
     Text(annotated, modifier = Modifier.fillMaxWidth(), style = contentStyle(text))
 }
-/** Self-rating is local to this practice session; no AI evaluation. */
+/** Answers and self-ratings persist in exam_attempts (one row per question), so they survive restarts and are backed up. */
 @OptIn(ExperimentalLayoutApi::class)
-@Composable fun TcfPracticeScreen(lang: String, back: () -> Unit) {
+@Composable fun TcfPracticeScreen(lang: String, attempts: com.ziaee.zabankhan.data.ExamAttemptDao, back: () -> Unit) {
     var pack by remember(lang) { mutableStateOf<LanguageDataPack?>(null) }
     var failed by remember(lang) { mutableStateOf(false) }
     LaunchedEffect(lang) { try { pack = LanguageDataPacks.load(lang) } catch (e: CancellationException) { throw e } catch (_: Exception) { failed = true } }
@@ -42,6 +49,16 @@ import org.jetbrains.compose.resources.stringResource
     var index by remember(taskId) { mutableStateOf(0) }
     val answers = remember { mutableStateMapOf<String, String>() }
     val scores = remember { mutableStateMapOf<String, Int>() }
+    val saved = remember { mutableStateMapOf<String, ExamAttempt>() }
+    var restored by remember(lang) { mutableStateOf(false) }
+    LaunchedEffect(lang) {
+        attempts.observeProgressExams().first().filter { it.lang == lang && it.examId.startsWith(TCF_EXAM_PREFIX) }.forEach { row ->
+            saved[row.questionId] = row
+            answers[row.questionId] = row.answer
+            row.score?.let { scores[row.questionId] = it.toInt() }
+        }
+        restored = true
+    }
     val tasks = pack?.questions?.tasks.orEmpty()
     val task = tasks.firstOrNull { it.id == taskId } ?: tasks.firstOrNull()
     val question = task?.items?.getOrNull(index)
@@ -60,6 +77,21 @@ import org.jetbrains.compose.resources.stringResource
                 }
             }
             val answer = answers[question.id].orEmpty()
+            val score = scores[question.id]
+            LaunchedEffect(question.id, answer, score, restored) {
+                if (!restored) return@LaunchedEffect
+                val previous = saved[question.id]
+                if (previous == null && answer.isBlank() && score == null) return@LaunchedEffect
+                if (previous != null && previous.answer == answer && previous.score == score?.toDouble()) return@LaunchedEffect
+                delay(600)
+                val now = Clock.System.now().toEpochMilliseconds()
+                saved[question.id] = if (previous == null) {
+                    val row = ExamAttempt(examId = TCF_EXAM_PREFIX + task.id, questionId = question.id,
+                        question = question.texts.joinToString("\n") { it.fr }, answer = answer, score = score?.toDouble(),
+                        note = "", createdAtMs = now, updatedAtMs = now, lang = lang)
+                    row.copy(id = attempts.insert(row))
+                } else previous.copy(answer = answer, score = score?.toDouble(), updatedAtMs = now).also { attempts.update(it) }
+            }
             OutlinedTextField(
                 value = answer,
                 onValueChange = { answers[question.id] = it },

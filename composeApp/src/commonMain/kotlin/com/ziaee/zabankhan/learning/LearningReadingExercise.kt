@@ -2,6 +2,7 @@ package com.ziaee.zabankhan.learning
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlin.random.Random
 
 @Serializable
 internal class LearningReadingExercise private constructor(
@@ -53,3 +54,8 @@ internal class LearningReadingExercise private constructor(
 }
 
 internal data class LearningReadingResult(val isCorrect: Boolean, val feedback: String)
+
+
+// Keep the presentation order stable while a draft is resumed or an answer is reviewed.
+internal fun Map<String, String>.lessonChoiceOrder(questionId: String): List<Map.Entry<String, String>> =
+    entries.sortedBy { it.key }.shuffled(Random(questionId.hashCode()))
