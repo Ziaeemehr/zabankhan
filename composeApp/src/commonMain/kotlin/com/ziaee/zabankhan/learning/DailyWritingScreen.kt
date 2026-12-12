@@ -1,6 +1,7 @@
 package com.ziaee.zabankhan.learning
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -49,6 +51,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,7 +66,6 @@ import com.ziaee.zabankhan.exams.ExamQuestionSet
 import com.ziaee.zabankhan.grammar.grammarIsRtlText
 import com.ziaee.zabankhan.grammar.isolateGrammarText
 import com.ziaee.zabankhan.resources.*
-import com.ziaee.zabankhan.statistics.localToday
 import com.ziaee.zabankhan.ui.EditorialCard
 import com.ziaee.zabankhan.ui.EditorialTopAppBar
 import com.ziaee.zabankhan.ui.EditorialPrimaryButton
@@ -91,11 +94,9 @@ internal fun DailyWritingScreen(vm: AppViewModel, language: String, back: () -> 
     val practice = vm.container.settings.learningPractice
     var mode by rememberSaveable { mutableStateOf(WritingMode.DAILY) }
     var level by rememberSaveable { mutableStateOf(dailyWritingLevels.first()) }
-    val today = localToday()
-    val todayIndex = dailyWritingDayIndex(today)
-    val currentCycle = today.toEpochDays().toLong() - todayIndex
-    var cycleStart by rememberSaveable(currentCycle) { mutableStateOf(currentCycle) }
-    var day by rememberSaveable(currentCycle) { mutableIntStateOf(todayIndex) }
+    var cycleStart by rememberSaveable { mutableStateOf(dailyWritingStart.toEpochDays().toLong()) }
+    var day by rememberSaveable { mutableIntStateOf(0) }
+    var restoredDay by rememberSaveable { mutableStateOf(false) }
     var pictureIndex by rememberSaveable { mutableIntStateOf(0) }
     var resumeId by rememberSaveable { mutableStateOf<String?>(null) }
     var resumeRevision by rememberSaveable { mutableIntStateOf(0) }
@@ -131,9 +132,17 @@ internal fun DailyWritingScreen(vm: AppViewModel, language: String, back: () -> 
         resumeRevision++
     }
 
+    LaunchedEffect(practice) {
+        if (!restoredDay) {
+            val saved = loadWritingContent { practice.readLastDailyWritingDraft() }
+            saved.getOrNull()?.let(::resumeDraft)
+            restoredDay = true
+        }
+    }
+
     Column(Modifier.fillMaxSize()) {
         EditorialTopAppBar(stringResource(Res.string.learn_daily_writing), back) {
-            lastDraft?.let { id ->
+            lastDraft?.takeIf { restoredDay }?.let { id ->
                 TextButton(onClick = { resumeDraft(id) }) {
                     Text(stringResource(Res.string.learn_write_resume))
                 }
@@ -167,32 +176,41 @@ internal fun DailyWritingScreen(vm: AppViewModel, language: String, back: () -> 
                         }
                     }
                     val entry = result?.getOrNull()?.get(level)?.getOrNull(day)
-                    WritingScroll {
-                        WritingLevelPicker(level, { level = it }, stringResource(Res.string.learn_write_daily_intro))
-                        WritingLoadStatus(result == null, entry != null)
-                        if (entry != null) {
+                    val scrollState = key(level, cycleStart, day) { rememberScrollState() }
+                    WritingScroll(scrollState) {
+                        if (restoredDay) WritingLevelPicker(level, { level = it }, stringResource(Res.string.learn_write_daily_intro))
+                        WritingLoadStatus(!restoredDay || result == null, entry != null)
+                        if (restoredDay && entry != null) {
                             val id = dailyWritingPracticeId(level, cycleStart + day)
                             val daysInCycle = if (cycleStart < dailyWritingStart.toEpochDays().toLong()) 7 else DAILY_WRITING_DAYS
+                            val dayStatuses by key(level, cycleStart) {
+                                remember(practice, level, cycleStart, daysInCycle) {
+                                    practice.observeDailyWritingPlan(level, cycleStart, daysInCycle)
+                                }.collectAsState(initial = emptyList())
+                            }
                             WritingPager(
                                 stringResource(
-                                    if (cycleStart == currentCycle && day == todayIndex) Res.string.learn_write_today_position else Res.string.learn_write_day_position,
+                                    Res.string.learn_write_day_position,
                                     formatReaderNumber(day + 1), formatReaderNumber(daysInCycle),
                                 ),
                                 day, daysInCycle,
                                 onPrevious = { day-- }, onNext = { day++ },
                                 onSelect = { day = it },
+                                dayStatuses = dayStatuses,
                             )
-                            if (cycleStart != currentCycle || day != todayIndex) {
+                            if (daysInCycle < DAILY_WRITING_DAYS) {
                                 TextButton(onClick = {
-                                    cycleStart = currentCycle
-                                    day = todayIndex
-                                    resumeId = null
+                                    cycleStart = dailyWritingStart.toEpochDays().toLong()
+                                    day = 0
                                 }) {
-                                    Text(stringResource(Res.string.learn_write_back_today))
+                                    Text(stringResource(Res.string.learn_write_start_full_plan))
                                 }
                             }
                             key(id) {
-                                GuidedWritingTask(entry.titleFr, entry.task, level, vm, practice, id)
+                                GuidedWritingTask(
+                                    entry.titleFr, entry.task, level, vm, practice, id,
+                                    onNextDay = if (day < daysInCycle - 1) ({ day++ }) else null,
+                                )
                             }
                         }
                     }
@@ -251,9 +269,12 @@ private suspend fun <T> loadWritingContent(load: suspend () -> T): Result<T> = t
 }
 
 @Composable
-private fun WritingScroll(content: @Composable ColumnScope.() -> Unit) {
+private fun WritingScroll(
+    scrollState: ScrollState = rememberScrollState(),
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(16.dp),
+        Modifier.fillMaxSize().verticalScroll(scrollState).imePadding().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         content = content,
     )
@@ -288,6 +309,7 @@ private fun writingPosition(index: Int, size: Int) = stringResource(
 private fun WritingPager(
     label: String, index: Int, size: Int, onPrevious: () -> Unit, onNext: () -> Unit,
     onSelect: ((Int) -> Unit)? = null,
+    dayStatuses: List<DailyWritingDayStatus> = emptyList(),
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         FilledTonalIconButton(onClick = onPrevious, enabled = index > 0) {
@@ -302,7 +324,20 @@ private fun WritingPager(
                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                     repeat(size) { day ->
                         DropdownMenuItem(
-                            text = { Text(stringResource(Res.string.learn_daily_day, formatReaderNumber(day + 1))) },
+                            text = {
+                                Column {
+                                    Text(stringResource(Res.string.learn_daily_day, formatReaderNumber(day + 1)))
+                                    val statusLabel = when (dayStatuses.getOrNull(day)) {
+                                        DailyWritingDayStatus.NOT_STARTED -> Res.string.learn_daily_not_started
+                                        DailyWritingDayStatus.DRAFT -> Res.string.learn_daily_draft_saved
+                                        DailyWritingDayStatus.COMPLETED -> Res.string.learn_daily_done
+                                        null -> null
+                                    }
+                                    statusLabel?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
+                                }
+                            },
+                            modifier = Modifier.semantics { selected = day == index },
+                            trailingIcon = if (day == index) ({ Icon(Icons.Default.Check, contentDescription = null) }) else null,
                             onClick = { expanded = false; onSelect(day) },
                         )
                     }
@@ -325,6 +360,7 @@ private fun GuidedWritingTask(
     id: String,
     image: DrawableResource? = null,
     target: String? = null,
+    onNextDay: (() -> Unit)? = null,
 ) {
     val state by remember(id) { practice.observe(id) }.collectAsState(initial = null)
     val length = when (level) {
@@ -349,6 +385,11 @@ private fun GuidedWritingTask(
     val draft = WritingDraft(vm, practice, id, state, lengthLabel, title, listOf(task.promptFr), image, feedback)
     WritingReview(task.checklistFr, task.sampleAnswer) { feedback(draft) }
     WritingCompletion(practice, id, state)
+    if (state?.completed == true && onNextDay != null) {
+        FilledTonalButton(onClick = onNextDay, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(Res.string.learn_daily_next_day))
+        }
+    }
 }
 
 @Composable

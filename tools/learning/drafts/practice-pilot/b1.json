@@ -69,32 +69,32 @@
           "id": "fr.b1.pilot.concert.q1",
           "exercise": {
             "id": "fr.b1.pilot.concert.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "زمانِ انتظار را مشخص کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
             "stimulus": "Avant le concert, j’espérais que ce serait une expérience inoubliable.",
             "evidence": "Avant le concert, j’espérais que ce serait une expérience inoubliable.",
             "prompt": {
-              "fr": "Quand Lina a-t-elle eu cet espoir ?",
-              "fa": "زمانِ انتظار را مشخص کنید."
+              "fr": "Que s’attendait à vivre Lina avant le concert ?",
+              "fa": "لینا پیش از کنسرت انتظار چه تجربه‌ای داشت؟"
             },
             "options": {
-              "a": "Avant le concert.",
-              "b": "Pendant la pause.",
-              "c": "Après la dernière chanson."
+              "c": "Elle s’attendait à être déçue par la dernière chanson.",
+              "a": "Elle pensait vivre un moment inoubliable.",
+              "b": "Elle craignait de ne pas entendre la chanteuse."
             },
             "acceptedOptionIds": [
               "a"
             ],
             "feedback": {
-              "fa": "«Avant le concert» زمان انتظار را مشخص می‌کند."
+              "fa": "لینا پیش از اجرا امیدوار بود تجربه‌ای فراموش‌نشدنی داشته باشد."
             },
             "distractorFeedback": {
-              "b": "استراحت بعدتر اتفاق افتاده است.",
-              "c": "ترانهٔ آخر به تجربهٔ واقعی مربوط است."
+              "b": "مشکل شنیدن در طول اجرا پیش آمد و انتظار اولیهٔ او نبود.",
+              "c": "ترانهٔ آخر او را تحت تأثیر قرار داد و این بعد از شروع کنسرت بود."
             }
           }
         },
@@ -102,32 +102,32 @@
           "id": "fr.b1.pilot.concert.q2",
           "exercise": {
             "id": "fr.b1.pilot.concert.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "دلیل تغییر برداشت را مشخص کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
-            "stimulus": "Non, le son s’est amélioré après la pause. La dernière chanson m’a vraiment émue.",
-            "evidence": "Non, le son s’est amélioré après la pause. La dernière chanson m’a vraiment émue.",
+            "stimulus": "Non, le son s’est amélioré après la pause. La dernière chanson m’a vraiment émue. On distinguait enfin les paroles, et tout le monde s’est tu dès les premières notes.",
+            "evidence": "Non, le son s’est amélioré après la pause. La dernière chanson m’a vraiment émue. On distinguait enfin les paroles, et tout le monde s’est tu dès les premières notes.",
             "prompt": {
-              "fr": "Quel détail change l’impression de Lina ?",
-              "fa": "دلیل تغییر برداشت را مشخص کنید."
+              "fr": "Quel problème technique se résout en partie après la pause ?",
+              "fa": "کدام مشکل فنی بعد از استراحت تا حدی برطرف می‌شود؟"
             },
             "options": {
-              "a": "Le son s’améliore après la pause.",
-              "b": "La chanteuse part après la pause.",
-              "c": "La dernière chanson est annulée."
+              "a": "Le public entend mieux la chanteuse.",
+              "c": "La chanteuse reprend la chanson interrompue.",
+              "b": "L’équipe trouve de meilleures places pour le public."
             },
             "acceptedOptionIds": [
               "a"
             ],
             "feedback": {
-              "fa": "بعد از استراحت صدا بهتر شد."
+              "fa": "بعد از استراحت صدا بهتر شد و شنوندگان توانستند کلمات را تشخیص دهند."
             },
             "distractorFeedback": {
-              "b": "گفته نشده که خواننده رفت.",
-              "c": "ترانهٔ آخر اجرا شد و بر او اثر گذاشت."
+              "b": "صحبت از بهتر شدن صداست؛ محل نشستن تغییر نمی‌کند.",
+              "c": "گفت‌وگو از بهتر شدن صدا خبر می‌دهد و اشاره‌ای به قطع و شروع دوبارهٔ ترانه ندارد."
             }
           }
         }
@@ -261,7 +261,7 @@
           "id": "fr.b1.pilot.exposition.q1",
           "exercise": {
             "id": "fr.b1.pilot.exposition.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
@@ -270,13 +270,13 @@
             "stimulus": "Un peu. Je m’attendais à lire davantage de témoignages, mais il y en avait peu.",
             "evidence": "Un peu. Je m’attendais à lire davantage de témoignages, mais il y en avait peu.",
             "prompt": {
-              "fr": "Qu’est-ce qui a manqué à Lina ?",
-              "fa": "کمبود نمایشگاه را مشخص کنید."
+              "fr": "Sur quel point l’exposition a-t-elle déçu Lina ?",
+              "fa": "نمایشگاه از چه نظر لینا را ناامید کرد؟"
             },
             "options": {
               "a": "Des témoignages plus nombreux.",
-              "b": "Des photos plus anciennes.",
-              "c": "Un plan du quartier."
+              "c": "Un plan du quartier.",
+              "b": "Des photos plus anciennes."
             },
             "acceptedOptionIds": [
               "a"
@@ -294,7 +294,7 @@
           "id": "fr.b1.pilot.exposition.q2",
           "exercise": {
             "id": "fr.b1.pilot.exposition.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
@@ -303,13 +303,13 @@
             "stimulus": "Oui, les photos sont bien choisies. J’y retournerais avec quelqu’un qui connaît le quartier.",
             "evidence": "Oui, les photos sont bien choisies. J’y retournerais avec quelqu’un qui connaît le quartier.",
             "prompt": {
-              "fr": "Pourquoi son avis reste-t-il positif ?",
-              "fa": "دلیل نظر مثبت را پیدا کنید."
+              "fr": "Qu’apprécie-t-elle dans la présentation du quartier ?",
+              "fa": "لینا چه چیزی را در شیوهٔ معرفی محله می‌پسندد؟"
             },
             "options": {
+              "c": "Elle a rencontré des habitants.",
               "a": "Les photos sont bien choisies.",
-              "b": "L’exposition ne montre que des témoignages.",
-              "c": "Elle a rencontré des habitants."
+              "b": "L’exposition ne montre que des témoignages."
             },
             "acceptedOptionIds": [
               "a"
@@ -455,7 +455,7 @@
           "id": "fr.b1.pilot.atelier.q1",
           "exercise": {
             "id": "fr.b1.pilot.atelier.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
@@ -464,13 +464,13 @@
             "stimulus": "Oui, mais l’atelier a été annulé parce que l’animatrice était malade.",
             "evidence": "Oui, mais l’atelier a été annulé parce que l’animatrice était malade.",
             "prompt": {
-              "fr": "Pourquoi l’atelier a-t-il été annulé ?",
-              "fa": "علت لغو را پیدا کنید."
+              "fr": "Qu’est-ce qui a empêché l’atelier d’avoir lieu ?",
+              "fa": "چه چیزی مانع برگزاری کارگاه شد؟"
             },
             "options": {
               "a": "L’animatrice était malade.",
-              "b": "Il faisait mauvais.",
-              "c": "Il n’y avait que deux inscrits."
+              "c": "Il n’y avait que deux inscrits.",
+              "b": "Il faisait mauvais."
             },
             "acceptedOptionIds": [
               "a"
@@ -488,32 +488,32 @@
           "id": "fr.b1.pilot.atelier.q2",
           "exercise": {
             "id": "fr.b1.pilot.atelier.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
               "fa": "برنامهٔ جایگزین را مشخص کنید."
             },
-            "stimulus": "Finalement, je suis allé à la médiathèque avec deux personnes du groupe.",
-            "evidence": "Finalement, je suis allé à la médiathèque avec deux personnes du groupe.",
+            "stimulus": "On a comparé nos photos et échangé des conseils. Ça s’est mieux passé que prévu. Une participante m’a montré comment régler mon appareil près d’une fenêtre. Je vais refaire l’essai chez moi.",
+            "evidence": "On a comparé nos photos et échangé des conseils. Ça s’est mieux passé que prévu. Une participante m’a montré comment régler mon appareil près d’une fenêtre. Je vais refaire l’essai chez moi.",
             "prompt": {
-              "fr": "Qu’a fait Paul au lieu d’aller à l’atelier ?",
-              "fa": "برنامهٔ جایگزین را مشخص کنید."
+              "fr": "Comment Paul a-t-il poursuivi son projet malgré l’annulation ?",
+              "fa": "پل با وجود لغو کارگاه چطور برنامه‌اش را ادامه داد؟"
             },
             "options": {
-              "a": "Il est allé à la médiathèque.",
-              "b": "Il est rentré chez lui.",
-              "c": "Il a animé l’atelier seul."
+              "c": "Il a attendu une nouvelle date sans revoir les autres participants.",
+              "a": "Il a retrouvé des participants pour comparer leurs photos et échanger des conseils.",
+              "b": "Il est rentré chez lui pour essayer seul ses réglages."
             },
             "acceptedOptionIds": [
               "a"
             ],
             "feedback": {
-              "fa": "او همراه دو نفر به کتابخانه رفت."
+              "fa": "پل در کتابخانه با دو نفر از گروه عکس‌ها را مقایسه کرد و راهنمایی گرفت."
             },
             "distractorFeedback": {
-              "b": "لینا حدس می‌زند شاید به خانه رفته، ولی او به کتابخانه رفته است.",
-              "c": "کارگاه لغو شد و پل آن را برگزار نکرد."
+              "b": "پل به کتابخانه رفت و با دیگران عکس‌ها را مقایسه کرد.",
+              "c": "برنامهٔ جایگزین همان دیدار در کتابخانه بود."
             }
           }
         }
@@ -649,7 +649,7 @@
           "id": "fr.b1.pilot.arret.q1",
           "exercise": {
             "id": "fr.b1.pilot.arret.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
@@ -658,13 +658,13 @@
             "stimulus": "C’est plus pratique pour les élèves, mais plus loin pour les habitants de la rue des Lilas.",
             "evidence": "C’est plus pratique pour les élèves, mais plus loin pour les habitants de la rue des Lilas.",
             "prompt": {
-              "fr": "Quel groupe serait avantagé ?",
-              "fa": "گروهی را مشخص کنید که از تغییر سود می‌برد."
+              "fr": "Pour qui le déplacement de l’arrêt faciliterait-il le trajet ?",
+              "fa": "جابه‌جایی ایستگاه مسیر را برای چه کسانی آسان‌تر می‌کند؟"
             },
             "options": {
+              "c": "Les conducteurs.",
               "a": "Les élèves.",
-              "b": "Les habitants de la rue des Lilas.",
-              "c": "Les conducteurs."
+              "b": "Les habitants de la rue des Lilas."
             },
             "acceptedOptionIds": [
               "a"
@@ -682,7 +682,7 @@
           "id": "fr.b1.pilot.arret.q2",
           "exercise": {
             "id": "fr.b1.pilot.arret.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
@@ -691,13 +691,13 @@
             "stimulus": "D’accord, à condition d’interroger les personnes qui utilisent l’arrêt actuel.",
             "evidence": "D’accord, à condition d’interroger les personnes qui utilisent l’arrêt actuel.",
             "prompt": {
-              "fr": "Quelle condition Paul pose-t-il ?",
-              "fa": "شرط پل برای موافقت را مشخص کنید."
+              "fr": "À quelle condition Paul accepte-t-il de tester le nouvel emplacement ?",
+              "fa": "پل به چه شرطی با امتحان محل جدید موافقت می‌کند؟"
             },
             "options": {
-              "a": "Interroger les usagers de l’arrêt actuel.",
               "b": "Fermer la médiathèque pendant un mois.",
-              "c": "Décider immédiatement."
+              "c": "Décider immédiatement.",
+              "a": "Interroger les usagers de l’arrêt actuel."
             },
             "acceptedOptionIds": [
               "a"

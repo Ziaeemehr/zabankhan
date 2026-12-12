@@ -69,21 +69,21 @@
           "id": "fr.b1.infos.article.q1",
           "exercise": {
             "id": "fr.b1.infos.article.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
             "stimulus": "La salle a été visitée par les élus, et une réunion publique aura lieu jeudi.",
             "evidence": "La salle a été visitée par les élus, et une réunion publique aura lieu jeudi.",
             "prompt": {
-              "fr": "Qu’est-ce qui a déjà eu lieu ?",
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fr": "Parmi les deux étapes citées, laquelle a déjà eu lieu ?",
+              "fa": "از دو مرحلهٔ گفته‌شده، کدام‌یک انجام شده است؟"
             },
             "options": {
-              "a": "La visite de la salle.",
               "b": "L’ouverture de la bibliothèque.",
+              "a": "La visite de la salle.",
               "c": "La réunion publique de jeudi."
             },
             "acceptedOptionIds": [
@@ -102,22 +102,22 @@
           "id": "fr.b1.infos.article.q2",
           "exercise": {
             "id": "fr.b1.infos.article.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
             "stimulus": "Le journaliste trouve que ce serait utile pour les étudiants.",
             "evidence": "Le journaliste trouve que ce serait utile pour les étudiants.",
             "prompt": {
-              "fr": "Qui pense que le projet serait utile aux étudiants ?",
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fr": "À qui appartient le jugement sur l’utilité du projet pour les étudiants ?",
+              "fa": "نظر دربارهٔ مفید بودن طرح برای دانشجوها متعلق به چه کسی است؟"
             },
             "options": {
-              "a": "L’auteur de l’article.",
               "b": "Tous les élus.",
-              "c": "La mairie dans une décision officielle."
+              "c": "La mairie dans une décision officielle.",
+              "a": "L’auteur de l’article."
             },
             "acceptedOptionIds": [
               "a"
@@ -263,7 +263,7 @@
           "id": "fr.b1.infos.sources.q1",
           "exercise": {
             "id": "fr.b1.infos.sources.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
@@ -271,24 +271,24 @@
             },
             "stimulus": "Sur le site de la ville, je lis qu’un essai est prévu samedi, mais aucune décision définitive n’est annoncée.",
             "prompt": {
-              "fr": "Qu’est-ce que le site indique ?",
-              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+              "fr": "Quel degré de certitude le site municipal donne-t-il sur le déménagement ?",
+              "fa": "وب‌سایت شهرداری جابه‌جایی بازار را تا چه حد قطعی می‌داند؟"
             },
             "options": {
-              "b": "Le transfert est définitif.",
-              "c": "Le marché est supprimé.",
-              "a": "Un essai est prévu samedi."
+              "c": "Le site ne confirme même pas qu’un essai aura lieu.",
+              "b": "Le site annonce que le marché déménagera définitivement samedi.",
+              "a": "Le site confirme un essai samedi, sans annoncer de décision définitive."
             },
             "acceptedOptionIds": [
               "a"
             ],
             "evidence": "Sur le site de la ville, je lis qu’un essai est prévu samedi, mais aucune décision définitive n’est annoncée.",
             "feedback": {
-              "fa": "پاسخ درست « Un essai est prévu samedi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+              "fa": "سایت آزمایش شنبه را اعلام می‌کند و هنوز تصمیم نهایی نگرفته‌اند."
             },
             "distractorFeedback": {
-              "b": "پاسخ درست « Un essai est prévu samedi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
-              "c": "پاسخ درست « Un essai est prévu samedi. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+              "b": "شنبه زمان امتحان طرح است، نه جابه‌جایی قطعی.",
+              "c": "آزمایش شنبه در سایت صریحاً اعلام شده است."
             }
           }
         },
@@ -296,7 +296,7 @@
           "id": "fr.b1.infos.sources.q2",
           "exercise": {
             "id": "fr.b1.infos.sources.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
@@ -304,12 +304,12 @@
             },
             "stimulus": "C’est un témoignage, pas un résultat confirmé.",
             "prompt": {
-              "fr": "Comment traiter la crainte de la commerçante ?",
-              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+              "fr": "Comment présenter la crainte de la commerçante sans en faire un fait établi ?",
+              "fa": "چطور می‌شود نگرانی فروشنده را بیان کرد بی‌آنکه به‌عنوان واقعیتی قطعی مطرح شود؟"
             },
             "options": {
-              "a": "Comme un témoignage.",
               "b": "Comme un résultat vérifié.",
+              "a": "Comme un témoignage.",
               "c": "Comme une décision de la mairie."
             },
             "acceptedOptionIds": [
@@ -457,7 +457,7 @@
           "id": "fr.b1.infos.rectificatif.q1",
           "exercise": {
             "id": "fr.b1.infos.rectificatif.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
@@ -465,13 +465,13 @@
             },
             "stimulus": "L’affiche dit seulement que l’entrée principale sera fermée mercredi matin.",
             "prompt": {
-              "fr": "Qu’est-ce qui ferme mercredi matin ?",
-              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+              "fr": "Quelle partie de la bibliothèque est touchée par la fermeture du mercredi matin ?",
+              "fa": "تعطیلی صبح چهارشنبه کدام بخش کتابخانه را در بر می‌گیرد؟"
             },
             "options": {
-              "a": "L’entrée principale.",
               "b": "Toute la bibliothèque.",
-              "c": "La cour."
+              "c": "La cour.",
+              "a": "L’entrée principale."
             },
             "acceptedOptionIds": [
               "a"
@@ -490,7 +490,7 @@
           "id": "fr.b1.infos.rectificatif.q2",
           "exercise": {
             "id": "fr.b1.infos.rectificatif.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
@@ -498,12 +498,12 @@
             },
             "stimulus": "Bonne idée. Ajoute que les horaires habituels reprennent l’après-midi.",
             "prompt": {
-              "fr": "Quand les horaires habituels reprennent-ils ?",
-              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+              "fr": "Quand les visiteurs pourront-ils de nouveau suivre les horaires habituels ?",
+              "fa": "مراجعه‌کنندگان چه زمانی دوباره می‌توانند طبق ساعات معمول مراجعه کنند؟"
             },
             "options": {
-              "b": "Vendredi.",
               "a": "L’après-midi.",
+              "b": "Vendredi.",
               "c": "La semaine suivante."
             },
             "acceptedOptionIds": [

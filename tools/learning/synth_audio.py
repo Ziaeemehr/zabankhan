@@ -26,9 +26,9 @@ FEMALE_VOICES = ["Ana Florence", "Sofia Hellen"]
 MALE_VOICES = ["Damien Black", "Viktor Eka"]
 VARIED_FEMALE_VOICES = FEMALE_VOICES + ["Daisy Studious"]
 VARIED_MALE_VOICES = MALE_VOICES + ["Andrew Chipper"]
-# Accueil and Affiche are deliberately cast as female narrators.
+# Cast station and other announcements as female narrators.
 # Speaker names used in lesson drafts; unknown names fail loudly so a new speaker gets a voice on purpose.
-FEMALE = {"Lina", "Inès", "Maya", "Zoé", "Nora", "Mina", "Sara", "Nina", "Serveuse", "Employée", "Léa", "Camille", "Emma", "Lila", "Nadia", "Samira", "Accueil", "Affiche"}
+FEMALE = {"Lina", "Inès", "Maya", "Zoé", "Nora", "Mina", "Sara", "Nina", "Serveuse", "Employée", "Léa", "Camille", "Emma", "Lila", "Nadia", "Samira", "Accueil", "Affiche", "Annonce en gare"}
 MALE = {"Paul", "Hugo", "Amir", "Yanis", "Nabil", "Noé", "Marchand", "Adam", "Malik", "Éric", "Thomas", "Passant", "Sami", "Léo", "Éli", "Tom", "Agent", "Samir", "Romain", "Émile"}
 
 

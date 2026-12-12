@@ -69,32 +69,32 @@
           "id": "fr.b1.habiter.location.q1",
           "exercise": {
             "id": "fr.b1.habiter.location.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
-            "stimulus": "Le studio près de la gare est plus cher, mais les charges sont comprises.",
-            "evidence": "Le studio près de la gare est plus cher, mais les charges sont comprises.",
+            "stimulus": "Le studio près de la gare est plus cher, mais les charges sont comprises. J’ai calculé le prix avec le trajet. L’écart entre les deux locations est plus petit que prévu.",
+            "evidence": "Le studio près de la gare est plus cher, mais les charges sont comprises. J’ai calculé le prix avec le trajet. L’écart entre les deux locations est plus petit que prévu.",
             "prompt": {
-              "fr": "Quel avantage est annoncé pour le studio ?",
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fr": "Pourquoi l’écart de coût entre les deux logements est-il moins grand que prévu ?",
+              "fa": "چرا اختلاف هزینهٔ دو خانه کمتر از حد انتظار است؟"
             },
             "options": {
-              "a": "Les charges sont comprises.",
-              "b": "L’électricité est comprise.",
-              "c": "Il est moins cher."
+              "b": "Le studio est moins cher avant même de compter le trajet.",
+              "c": "L’électricité est comprise dans le prix du studio.",
+              "a": "Le coût du trajet réduit l’écart entre les deux locations."
             },
             "acceptedOptionIds": [
               "a"
             ],
             "feedback": {
-              "fa": "هزینه‌های جانبی در اجاره لحاظ شده‌اند."
+              "fa": "لینا هزینهٔ رفت‌وآمد را هم حساب کرد و دید اختلاف کمتر از حد انتظار است."
             },
             "distractorFeedback": {
-              "b": "برق جدا پرداخت می‌شود.",
-              "c": "استودیو گران‌تر است."
+              "b": "در گفت‌وگو استودیو گران‌تر معرفی می‌شود.",
+              "c": "پرداخت جداگانهٔ برق بعداً مشخص می‌شود."
             }
           }
         },
@@ -102,22 +102,22 @@
           "id": "fr.b1.habiter.location.q2",
           "exercise": {
             "id": "fr.b1.habiter.location.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
             "stimulus": "Oui, mais l’électricité reste à payer séparément.",
             "evidence": "Oui, mais l’électricité reste à payer séparément.",
             "prompt": {
-              "fr": "Quel frais reste à payer à part ?",
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fr": "Quelle dépense faut-il ajouter au budget du studio ?",
+              "fa": "چه هزینه‌ای را باید به بودجهٔ استودیو اضافه کرد؟"
             },
             "options": {
               "a": "L’électricité.",
-              "b": "Le chauffage.",
-              "c": "Toutes les charges."
+              "c": "Toutes les charges.",
+              "b": "Le chauffage."
             },
             "acceptedOptionIds": [
               "a"
@@ -263,22 +263,22 @@
           "id": "fr.b1.habiter.reparation.q1",
           "exercise": {
             "id": "fr.b1.habiter.reparation.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
             "stimulus": "Depuis lundi, l’eau passe sous le cadre de la fenêtre quand il pleut.",
             "evidence": "Depuis lundi, l’eau passe sous le cadre de la fenêtre quand il pleut.",
             "prompt": {
-              "fr": "Quand l’eau passe-t-elle sous la fenêtre ?",
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fr": "Dans quelle situation la locataire constate-t-elle une infiltration ?",
+              "fa": "ساکن خانه در چه شرایطی متوجه نفوذ آب می‌شود؟"
             },
             "options": {
               "a": "Quand il pleut.",
-              "b": "Même par temps sec.",
-              "c": "Uniquement le vendredi."
+              "c": "Uniquement le vendredi.",
+              "b": "Même par temps sec."
             },
             "acceptedOptionIds": [
               "a"
@@ -296,22 +296,22 @@
           "id": "fr.b1.habiter.reparation.q2",
           "exercise": {
             "id": "fr.b1.habiter.reparation.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
             "stimulus": "Je transmets votre demande. Le technicien vous appellera pour fixer un rendez-vous.",
             "evidence": "Je transmets votre demande. Le technicien vous appellera pour fixer un rendez-vous.",
             "prompt": {
-              "fr": "Qui appellera pour fixer le rendez-vous ?",
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fr": "Après le signalement, qui doit joindre la locataire pour convenir d’une visite ?",
+              "fa": "پس از ثبت مشکل، چه کسی برای هماهنگی بازدید با ساکن تماس می‌گیرد؟"
             },
             "options": {
-              "a": "Le technicien.",
               "b": "Un voisin.",
-              "c": "Le propriétaire lui-même."
+              "c": "Le propriétaire lui-même.",
+              "a": "Le technicien."
             },
             "acceptedOptionIds": [
               "a"
@@ -338,20 +338,15 @@
         "readingText": "Bonjour, je vous écris au sujet d’une infiltration dans mon appartement. Depuis lundi, quand il pleut, de l’eau passe sous le cadre de la fenêtre du salon. Le mur semblait sec avant l’averse de mardi soir. J’ai déplacé les livres et pris deux photos aussitôt après la pluie. Sur la deuxième, on peut voir le point où l’eau entre.\n\nVous m’avez proposé jeudi à quatorze heures ou vendredi à neuf heures. Je travaille jeudi jusqu’à seize heures, donc je serai disponible vendredi à neuf heures. Si ce créneau a déjà été pris, je peux aussi demander à mon voisin d’ouvrir au technicien lundi prochain. Merci de m’appeler avant de retenir cette dernière solution pour que j’aie le temps de le prévenir.\n\nJe joins les photos à ce courriel et j’ai mis le numéro de l’appartement dans l’objet. Pourriez-vous me confirmer le créneau par écrit ? Je garderai aussi mon téléphone à portée de main. Cordialement, Lina.",
         "listening": {
           "turnIds": [
-            "t1",
-            "t2",
-            "t3",
-            "t4",
-            "t5",
-            "t6"
+            "t4"
           ],
-          "promptFr": "Comment la locataire peut-elle aider à la fois au diagnostic et à l’organisation du rendez-vous ?",
+          "promptFr": "Que faut-il écrire dans l’objet du courriel à propos de la fuite ?",
           "options": {
-            "a": "En attendant une nouvelle averse avant de fixer elle-même une heure.",
-            "b": "En demandant au voisin de prendre de nouvelles photos jeudi matin.",
-            "c": "En envoyant les photos de l’infiltration et en indiquant quand elle peut ouvrir."
+            "a": "Son adresse complète et le jour où la fuite a commencé.",
+            "b": "Le mot « fenêtre » et son numéro d’appartement.",
+            "c": "Ses disponibilités et le nom du technicien."
           },
-          "correctOptionId": "c"
+          "correctOptionId": "b"
         },
         "production": {
           "promptFr": "Comparez les créneaux proposés et les disponibilités de Lina. Rédigez le message qu’elle pourrait envoyer pour décrire le problème de fenêtre puis choisir un créneau.",
@@ -443,22 +438,22 @@
           "id": "fr.b1.habiter.chauffage.q1",
           "exercise": {
             "id": "fr.b1.habiter.chauffage.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
               "fa": "اولین نوبت را پیدا کنید."
             },
             "prompt": {
-              "fr": "Quel est le premier créneau proposé ?",
-              "fa": "اولین نوبت را پیدا کنید."
+              "fr": "Quel rendez-vous est proposé en premier dans la semaine ?",
+              "fa": "اولین زمان پیشنهادی در هفته چه موقع است؟"
             },
             "stimulus": "Le technicien est disponible mercredi à dix heures ou jeudi à quinze heures.",
             "evidence": "Le technicien est disponible mercredi à dix heures ou jeudi à quinze heures.",
             "options": {
-              "a": "Mercredi à 10 h.",
+              "c": "Mercredi à 15 h.",
               "b": "Jeudi à 10 h.",
-              "c": "Mercredi à 15 h."
+              "a": "Mercredi à 10 h."
             },
             "acceptedOptionIds": [
               "a"
@@ -476,22 +471,22 @@
           "id": "fr.b1.habiter.chauffage.q2",
           "exercise": {
             "id": "fr.b1.habiter.chauffage.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
               "fa": "شرط مراجعهٔ پنجشنبه را مشخص کنید."
             },
             "prompt": {
-              "fr": "Quelle condition faut-il respecter le jeudi ?",
-              "fa": "شرط مراجعهٔ پنجشنبه را مشخص کنید."
+              "fr": "Que doit prévoir Lina pour que le technicien puisse intervenir jeudi ?",
+              "fa": "لینا پنجشنبه چه هماهنگی‌ای باید انجام دهد تا تعمیرکار بتواند کارش را انجام دهد؟"
             },
             "stimulus": "Le technicien peut passer entre quinze et seize heures. Il faut que quelqu’un soit présent pour lui ouvrir.",
             "evidence": "Le technicien peut passer entre quinze et seize heures. Il faut que quelqu’un soit présent pour lui ouvrir.",
             "options": {
+              "c": "Le technicien arrive forcément à 15 h pile.",
               "a": "Quelqu’un doit être présent pour ouvrir.",
-              "b": "Il faut déposer la clé dehors.",
-              "c": "Le technicien arrive forcément à 15 h pile."
+              "b": "Il faut déposer la clé dehors."
             },
             "acceptedOptionIds": [
               "a"

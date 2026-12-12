@@ -306,6 +306,12 @@ fun SettingsScreen(
                                     }
                                 }
                                 SettingsGroup {
+                                    SettingsChoice(stringResource(Res.string.theme), settings.themeMode,
+                                        listOf("SYSTEM" to stringResource(Res.string.system), "LIGHT" to stringResource(Res.string.light), "DARK" to stringResource(Res.string.dark))) {
+                                        vm.action { repository.setThemeMode(it) }
+                                    }
+                                }
+                                SettingsGroup {
                                     StepperSetting(stringResource(Res.string.h2_daily_goal), settings.dailyGoalMinutes, 1, 120) {
                                         vm.action { repository.setDailyGoalMinutes(it) }
                                     }
@@ -318,13 +324,6 @@ fun SettingsScreen(
                                 com.ziaee.zabankhan.update.UpdateSettings(vm.container.http)
                             }
                             1 -> {
-
-                                SettingsGroup {
-                                    SettingsChoice(stringResource(Res.string.theme), settings.themeMode,
-                                        listOf("SYSTEM" to stringResource(Res.string.system), "LIGHT" to stringResource(Res.string.light), "DARK" to stringResource(Res.string.dark))) {
-                                        vm.action { repository.setThemeMode(it) }
-                                    }
-                                }
                                 OutlinedButton(onClick = grammar, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.pack_grammar)) }
                                 if (com.ziaee.zabankhan.datapack.LanguageDataPacks.available(settings.learningLang.orEmpty())) {
                                     OutlinedButton(onClick = exams, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.pack_tcf)) }

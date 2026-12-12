@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.savedstate.read
 import androidx.navigation.NavHostController
@@ -207,6 +208,8 @@ private fun NavHostController.navigateToTab(route: String) {
                 nav.popBackStack()
                 if (nav.currentDestination?.route?.startsWith("reader/") == true) nav.popBackStack()
             }
+            val lessonPathRoute = "learn/dialogues?level={level}"
+            val lessonPathReturnKey = "lessonPathReturn"
             val openLessonDocument: (DialoguePreviewLesson, Boolean) -> Unit = { lesson, replace ->
                 vm.action {
                     val externalKey = lesson.externalKey
@@ -226,6 +229,8 @@ private fun NavHostController.navigateToTab(route: String) {
                         ))
                     } }
                     if (replace) popStudyScreens()
+                    nav.currentBackStackEntry?.takeIf { it.destination.route == lessonPathRoute }
+                        ?.savedStateHandle?.set(lessonPathReturnKey, lesson.id)
                     nav.navigate(readerRoute(id)) { launchSingleTop = true }
                 }
             }
@@ -286,6 +291,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             language = language,
                             documents = documents,
                             bestCorrect = bestCorrect,
+                            feedbackPrefs = container.settings.lessonFeedback,
                             back = { nav.popBackStack() },
                             openLesson = openDialogueLesson,
                             openGeneral = { nav.navigate("learn/dialogues") },
@@ -304,11 +310,14 @@ private fun NavHostController.navigateToTab(route: String) {
                     composable("learn/daily-writing") {
                         com.ziaee.zabankhan.learning.DailyWritingScreen(vm, prefs.learningLang.orEmpty()) { nav.popBackStack() }
                     }
-                    composable("learn/dialogues?level={level}", arguments = listOf(navArgument("level") { type = NavType.StringType; defaultValue = "" })) { navEntry ->
+                    composable(lessonPathRoute, arguments = listOf(navArgument("level") { type = NavType.StringType; defaultValue = "" })) { navEntry ->
                         val language = prefs.learningLang.orEmpty()
                         val documents by remember(language) { container.texts.observeAll(language) }.collectAsState(emptyList())
                         val bestCorrect by container.settings.lessonAnswers.best.collectAsState(emptyMap())
                         val bestRecap by container.settings.recapAnswers.best.collectAsState(emptyMap())
+                        val returnLessonId by navEntry.savedStateHandle
+                            .getStateFlow<String?>(lessonPathReturnKey, null).collectAsState()
+                        val pathLifecycle by navEntry.lifecycle.currentStateFlow.collectAsState()
                         DialoguePreviewScreen(
                             language,
                             prefs.meaningLang,
@@ -324,6 +333,9 @@ private fun NavHostController.navigateToTab(route: String) {
                             initialLevel = navEntry.arguments?.read { getString("level") },
                             openAssessment = { level -> nav.navigate("learn/assessment/$level") },
                             openMidcourse = { level -> nav.navigate("learn/assessment/$level?midcourse=true") },
+                            returnLessonId = returnLessonId.takeIf { pathLifecycle == Lifecycle.State.RESUMED },
+                            onReturnLessonShown = { navEntry.savedStateHandle.set<String?>(lessonPathReturnKey, null) },
+                            feedbackPrefs = container.settings.lessonFeedback,
                         )
                     }
                     composable(
@@ -347,7 +359,7 @@ private fun NavHostController.navigateToTab(route: String) {
                         DialogueAssessmentRoute(
                             prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }),
                             LESSON_MEANING_LOCALE, vm, prefs,
-                            record = { key, correct -> vm.action { container.settings.recapAnswers.record(key, correct) } },
+                            record = { key, correct -> container.settings.recapAnswers.record(key, correct) },
                             back = { nav.popBackStack() },
                             midcourse = entry.arguments?.read { getBoolean("midcourse") } ?: false,
                         )
@@ -358,10 +370,21 @@ private fun NavHostController.navigateToTab(route: String) {
                             prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }), id, recap = false,
                             meaningLocale = LESSON_MEANING_LOCALE,
                             vm = vm, settings = prefs,
-                            record = { key, correct -> vm.action { container.settings.lessonAnswers.record(key, correct) } },
                             back = { nav.popBackStack() },
                             openLesson = { openLessonDocument(it, true) },
                             openRecap = { unit -> popStudyScreens(); nav.navigate("learn/recap/${unit.level}/${unit.id}") },
+                        )
+                    }
+                    composable("learn/questions-preview/{level}/{id}") { entry ->
+                        val id = requireNotNull(entry.arguments?.read { getString("id") })
+                        DialogueQuestionsRoute(
+                            prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }), id, recap = false,
+                            meaningLocale = LESSON_MEANING_LOCALE,
+                            vm = vm, settings = prefs,
+                            back = { nav.popBackStack() },
+                            openLesson = { openLessonDocument(it, true) },
+                            openRecap = { unit -> popStudyScreens(); nav.navigate("learn/recap/${unit.level}/${unit.id}") },
+                            promptsOnly = true,
                         )
                     }
                     composable("learn/recap/{level}/{id}") { entry ->
@@ -370,7 +393,6 @@ private fun NavHostController.navigateToTab(route: String) {
                             prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }), id, recap = true,
                             meaningLocale = LESSON_MEANING_LOCALE,
                             vm = vm, settings = prefs,
-                            record = { key, correct -> vm.action { container.settings.recapAnswers.record(key, correct) } },
                             back = { nav.popBackStack() },
                             openLesson = { openLessonDocument(it, true) },
                             openRecap = {},
@@ -468,12 +490,19 @@ private fun NavHostController.navigateToTab(route: String) {
                             initialQuery = entry.arguments?.read { getString("find") }.orEmpty(),
                             back = { nav.popBackStack() },
                             lesson = lesson,
+                            openQuestionPreview = lesson?.let { current ->
+                                { nav.navigate("learn/questions-preview/${current.level}/${current.id}") }
+                            },
                             footer = lesson?.let { current ->
                                 {
+                                    val resumePractice by remember(current.targetLanguage, current.level, current.id, container.settings) {
+                                        container.settings.lessonAnswers.hasDraft(current.targetLanguage, current.level, current.id)
+                                    }.collectAsState(false)
                                     LessonEndPanel(
                                         current,
                                         savedLessonWords(current, savedWords.mapTo(mutableSetOf()) { it.word.lowercase() }),
                                         practice = { nav.navigate("learn/questions/${current.level}/${current.id}") },
+                                        resumePractice = resumePractice,
                                         skills = if (current.study != null) ({ nav.navigate("learn/skills/${current.level}/${current.id}") }) else null,
                                         writing = if (current.study != null) ({
                                             nav.navigate("learn/skills/${current.level}/${current.id}?writing=true")

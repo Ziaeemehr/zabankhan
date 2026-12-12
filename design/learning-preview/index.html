@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زبان‌خوان | مسیر یادگیری</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand"><span class="brand-mark" data-icon="book"></span><span>زبان‌خوان<small lang="en" dir="ltr">ZABANKHAN</small></span></div>
+    <div class="controls">
+      <button id="sound" class="setting" type="button" aria-pressed="true"><span data-icon="sound"></span>صدا <span class="switch"></span></button>
+      <button id="motion" class="setting" type="button" aria-pressed="true"><span data-icon="spark"></span>حرکت <span class="switch"></span></button>
+      <button id="companion-setting" class="setting" type="button" aria-pressed="true">همراه <span class="switch"></span></button>
+      <details class="learning-settings"><summary>تنظیمات یادگیری</summary><label><input id="unlock-lessons" type="checkbox"> بازکردن همهٔ درس‌ها</label></details>
+    </div>
+  </div>
+</header>
+<main class="layout">
+  <section class="intro">
+    <div class="eyebrow"><span class="flag" aria-hidden="true"></span> فرانسوی <span class="dot"></span> <b dir="ltr">A1</b></div>
+    <h1>مسیر یادگیری</h1>
+    <p>درس‌های آغازین فرانسوی</p>
+  </section>
+  <aside class="map" aria-labelledby="map-title">
+    <div class="map-heading"><div><h2 id="map-title">نقشهٔ درس‌ها</h2><p id="map-progress"></p></div><div class="map-icon" data-icon="map"></div></div>
+    <div class="trail">
+      <svg class="route" viewBox="0 0 90 300" preserveAspectRatio="none" aria-hidden="true"><path d="M56 34 C56 82 25 86 25 112 S56 165 56 189 S25 240 25 266"/><path id="route-fill" pathLength="100" d="M56 34 C56 82 25 86 25 112 S56 165 56 189 S25 240 25 266"/></svg>
+      <div id="stops" class="stops"></div>
+    </div>
+    <button class="reset" id="reset" type="button"><span data-icon="reset"></span> شروع دوبارهٔ نمونه</button>
+  </aside>
+  <section class="exercise" aria-labelledby="lesson-title">
+    <div class="exercise-head"><div class="lesson-label"><span data-icon="book"></span><h2 id="lesson-title"></h2></div><span class="step" id="step"></span></div>
+    <div id="ticks" class="ticks" aria-hidden="true"></div>
+    <div class="scene" aria-hidden="true"><div class="scene-grain"></div><div class="scene-copy" dir="ltr"><span id="scene-caption" lang="fr"></span><span class="scene-line"></span></div><img id="scene-image" src="cafe.webp" alt=""><div class="sky-star" data-icon="spark"></div></div>
+    <section class="companion" id="companion" hidden aria-labelledby="companion-title">
+      <img class="companion-image" src="agha-naser.webp" alt="">
+      <div class="companion-text">
+        <p id="companion-title"><strong>آقا ناصر</strong><span> · </span><span id="companion-stage"></span></p>
+        <p id="companion-line" lang="fr" dir="ltr"></p>
+        <p id="companion-meaning" aria-live="polite" hidden></p>
+        <p id="companion-audio-status" role="status" hidden></p>
+      </div>
+      <div class="companion-actions">
+        <button id="companion-play" class="companion-button" type="button" aria-pressed="false" aria-label="شنیدن صدای آقا ناصر"><span data-icon="sound"></span></button>
+        <button id="companion-translate" class="companion-button" type="button" aria-controls="companion-meaning" aria-expanded="false">ترجمه</button>
+      </div>
+    </section>
+    <div id="practice"></div>
+    <div class="action-area" id="action-area"></div>
+  </section>
+  <footer>نمونهٔ طراحی زبان‌خوان <span class="dot"></span> تمرین‌ها و پیشرفت آزمایشی‌اند <span class="dot"></span> <a href="voice-credits.html">دربارهٔ صدای آقا ناصر</a></footer>
+</main>
+</body>
+</html>

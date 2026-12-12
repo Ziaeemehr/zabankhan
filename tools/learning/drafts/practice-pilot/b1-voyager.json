@@ -44,6 +44,12 @@
           "speaker": "Lina",
           "french": "Non, je peux modifier votre réservation sans frais. Voici votre nouveau billet. Prévenez votre contact de l’heure prévue, puis vérifiez les écrans en arrivant à Orléans.",
           "persian": "نه، می‌توانم رزروتان را رایگان تغییر بدهم. این بلیت جدیدتان است. ساعت پیش‌بینی‌شده را به کسی که منتظر است خبر بدهید و در اورلئان نمایشگرها را بررسی کنید."
+        },
+        {
+          "id": "t7",
+          "speaker": "Annonce en gare",
+          "french": "Votre attention, s’il vous plaît. Le train de dix-huit heures quarante à destination d’Orléans partira exceptionnellement voie six, et non voie deux. L’heure de départ reste inchangée. Si vous devez faire modifier votre billet, adressez-vous au guichet avant de monter à bord.",
+          "persian": "لطفاً توجه کنید. قطار ساعت ۱۸:۴۰ به مقصد اورلئان امروز به‌جای خط دو از خط شش حرکت می‌کند. ساعت حرکت تغییر نکرده است. اگر باید بلیتتان را تغییر دهید، پیش از سوار شدن به باجه مراجعه کنید."
         }
       ],
       "vocabulary": [
@@ -69,32 +75,32 @@
           "id": "fr.b1.voyager.correspondance.q1",
           "exercise": {
             "id": "fr.b1.voyager.correspondance.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
             "stimulus": "Vous pouvez partir à dix-huit heures quarante et changer à Orléans. Vous arriverez à vingt heures cinquante.",
             "evidence": "Vous pouvez partir à dix-huit heures quarante et changer à Orléans. Vous arriverez à vingt heures cinquante.",
             "prompt": {
-              "fr": "Où faut-il changer de train pour arriver avant 21 h ?",
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fr": "Quel trajet permet au voyageur d’être à Tours avant 21 h ?",
+              "fa": "کدام مسیر مسافر را پیش از ساعت ۲۱ به تور می‌رساند؟"
             },
             "options": {
-              "a": "À Orléans.",
-              "b": "À Tours.",
-              "c": "Il n’y a aucun changement."
+              "c": "Le départ de 18 h 40 sans changement.",
+              "b": "Le direct de 20 h 10 vers Tours.",
+              "a": "Le départ de 18 h 40 avec un changement à Orléans."
             },
             "acceptedOptionIds": [
               "a"
             ],
             "feedback": {
-              "fa": "باید در اورلئان قطار عوض کرد."
+              "fa": "مسیر ساعت ۱۸:۴۰ با تعویض در اورلئان ساعت ۲۰:۵۰ به تور می‌رسد."
             },
             "distractorFeedback": {
-              "b": "تور مقصد نهایی است.",
-              "c": "گزینهٔ زودتر نیاز به تعویض دارد."
+              "b": "قطار مستقیم ساعت ۲۰:۱۰ حرکت می‌کند و پیش از ۲۱ نمی‌رسد.",
+              "c": "مسیر زودتر نیاز به تعویض قطار در اورلئان دارد."
             }
           }
         },
@@ -102,32 +108,32 @@
           "id": "fr.b1.voyager.correspondance.q2",
           "exercise": {
             "id": "fr.b1.voyager.correspondance.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
             "stimulus": "Non, je peux modifier votre réservation sans frais.",
             "evidence": "Non, je peux modifier votre réservation sans frais.",
             "prompt": {
-              "fr": "Combien coûte la modification proposée ?",
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fr": "Que se passe-t-il pour le billet déjà payé ?",
+              "fa": "برای بلیتی که هزینه‌اش پرداخت شده چه اتفاقی می‌افتد؟"
             },
             "options": {
-              "a": "Elle est gratuite.",
-              "b": "Elle coûte dix euros.",
-              "c": "Le prix n’est pas indiqué."
+              "a": "La réservation est modifiée sans frais.",
+              "b": "Le billet est remplacé avec un supplément.",
+              "c": "Il faut racheter le trajet complet."
             },
             "acceptedOptionIds": [
               "a"
             ],
             "feedback": {
-              "fa": "«Sans frais» یعنی بدون هزینه."
+              "fa": "متصدی رزرو را بدون هزینه تغییر می‌دهد."
             },
             "distractorFeedback": {
-              "b": "مبلغ ده یورو گفته نشده است.",
-              "c": "«Sans frais» هزینه را مشخص می‌کند."
+              "b": "متصدی می‌گوید هزینهٔ اضافه‌ای در کار نیست.",
+              "c": "برای مسیر جایگزین بلیت تازه‌ای نمی‌خرند."
             }
           }
         }
@@ -136,47 +142,49 @@
       "status": "draft",
       "study": {
         "canDoFr": [
-          "Je peux expliquer un problème de voyage et négocier une solution."
+          "Je peux repérer un changement de voie dans une annonce en gare.",
+          "Je peux expliquer un problème de voyage et négocier une solution.",
+          "Je peux prévenir quelqu’un d’un retard et proposer un nouveau rendez-vous."
         ],
         "goals": [
-          "Je peux expliquer un problème de voyage et négocier une solution."
+          "Je peux repérer un changement de voie dans une annonce en gare.",
+          "Je peux expliquer un problème de voyage et négocier une solution.",
+          "Je peux prévenir quelqu’un d’un retard et proposer un nouveau rendez-vous."
         ],
         "readingText": "À la suite du retard de votre premier train, votre correspondance pour Tours est partie sans vous. Deux solutions sont possibles. Le prochain direct part à vingt heures dix. C’est l’option la plus simple avec des bagages, mais vous arriverez après vingt et une heures. Si quelqu’un vient vous chercher avant de reprendre le dernier bus, cette solution peut lui poser problème.\n\nPour arriver plus tôt, vous pouvez prendre le train de dix-huit heures quarante et changer à Orléans. Vous aurez douze minutes pour rejoindre le quai de départ. Le numéro affiché sur votre billet peut changer : regardez les écrans en descendant. L’arrivée à Tours est prévue à vingt heures cinquante.\n\nPassez au guichet pour faire modifier votre réservation sans frais. Une fois le nouveau billet obtenu, envoyez l’heure d’arrivée à la personne qui vous attend. Si le premier train prend du retard pendant ce nouveau trajet, signalez votre correspondance à un membre du personnel avant de descendre à Orléans.",
         "listening": {
           "turnIds": [
-            "t1",
-            "t2",
-            "t3",
-            "t4",
-            "t5",
-            "t6"
+            "t7"
           ],
-          "promptFr": "Quelle solution répond au besoin d’arriver tôt sans racheter de billet ?",
+          "promptFr": "Votre billet doit être modifié. Après l’annonce, que faites-vous ?",
           "options": {
-            "a": "Attendre le train direct de vingt heures dix et changer de quai à Tours.",
-            "b": "Faire modifier le billet et prendre le train de dix-huit heures quarante via Orléans.",
-            "c": "Acheter un billet pour Orléans et prendre un bus à vingt heures cinquante."
+            "a": "Je vais directement à la voie 2 : l’heure du train n’a pas changé.",
+            "b": "Je fais modifier mon billet, puis je rejoins la voie 6 pour le départ de 18 h 40.",
+            "c": "Je vais à la voie 6 et je fais modifier mon billet une fois à bord."
           },
           "correctOptionId": "b"
         },
         "production": {
-          "promptFr": "Votre train est en retard. Écrivez à la personne qui vous attend : expliquez le changement et proposez un nouveau lieu de rendez-vous.",
-          "promptFa": "به کسی که منتظرتان است پیام بدهید، تغییر مسیر را توضیح دهید و محل دیدار تازه پیشنهاد کنید.",
-          "sampleAnswer": "Salut, mon premier train a eu du retard, alors j’ai raté ma correspondance. J’ai trouvé un autre trajet avec un changement à Orléans et je devrais arriver à 20 h 50. Pour t’éviter d’attendre sur le quai, on peut se retrouver devant la gare à 21 h. Dis-moi si ça te va.",
-          "hintFa": "به‌ترتیب دلیل تأخیر، ساعت رسیدن و محل تازه را ذکر کنید.",
+          "promptFr": "Vous avez choisi le trajet via Orléans. Écrivez un message de 50 à 70 mots à la personne qui vous attend à Tours. Expliquez pourquoi vous avez raté votre train, indiquez votre nouvelle heure d’arrivée prévue (20 h 50), proposez un lieu de rendez-vous précis et dites ce que vous ferez si vous ratez la correspondance à Orléans.",
+          "promptFa": "مسیر اورلئان را انتخاب کرده‌اید. در پیامی ۵۰ تا ۷۰ واژه‌ای به کسی که در تور منتظرتان است، دلیل جا ماندن از قطار را توضیح دهید، ساعت پیش‌بینی‌شدهٔ رسیدن (۲۰:۵۰) و محل دقیق دیدار را بگویید و مشخص کنید اگر در اورلئان به قطار بعدی نرسید چه می‌کنید.",
+          "sampleAnswer": "Salut, mon premier train a eu du retard et j’ai raté ma correspondance. J’ai changé de billet et je passe par Orléans. Je devrais arriver à Tours à 20 h 50. On peut se retrouver devant l’entrée principale de la gare ? Si je rate la correspondance à Orléans, je t’enverrai un message pour que tu n’attendes pas.",
+          "hintFa": "پیام را با دلیل تأخیر شروع کنید و ساعت، محل دیدار و برنامهٔ جایگزین را روشن بنویسید.",
           "checklistFr": [
-            "J’explique le changement.",
-            "Je précise l’heure et le lieu de rencontre."
+            "J’explique la cause du changement.",
+            "Je donne l’heure d’arrivée prévue et un lieu de rendez-vous précis.",
+            "Je dis comment je préviendrai la personne en cas de nouveau retard."
           ]
         },
         "speaking": {
-          "promptFr": "Au guichet, expliquez que vous avez manqué un train et demandez deux précisions sur le trajet proposé.",
-          "promptFa": "در باجه توضیح دهید قطارتان را از دست داده‌اید و دو نکته دربارهٔ مسیر جایگزین بپرسید.",
-          "sampleAnswer": "Bonjour, mon train est arrivé en retard et j’ai manqué ma correspondance. Je dois être à Tours avant 21 heures. Est-ce que le prochain itinéraire comporte un changement ? Et est-ce que je peux garder le même billet ?",
-          "hintFa": "مشکل را در یک جمله بگویید، محدودیت زمانی را توضیح دهید، بعد دو سؤال مشخص بپرسید.",
+          "promptFr": "Au guichet, expliquez pourquoi vous avez raté votre correspondance et demandez à arriver à Tours avant 21 h sans racheter de billet. Répondez ensuite à l’agent : « Le direct arrive trop tard. Je peux vous proposer un trajet via Orléans, mais vous n’aurez que douze minutes pour changer. » Dites si vous acceptez, justifiez votre décision et demandez quoi faire si votre premier train prend du retard.",
+          "promptFa": "در باجه توضیح دهید چرا قطار بعدی را از دست داده‌اید و بخواهید بدون خرید بلیت تازه پیش از ساعت ۲۱ به تور برسید. بعد به متصدی پاسخ دهید: «قطار مستقیم دیر می‌رسد. می‌توانم مسیر اورلئان را پیشنهاد کنم، اما فقط دوازده دقیقه برای عوض کردن قطار فرصت دارید.» بگویید پیشنهاد را می‌پذیرید یا نه، دلیل بیاورید و بپرسید اگر قطار اول تأخیر داشت چه کنید.",
+          "sampleAnswer": "Bonjour, j’ai raté ma correspondance à cause d’un retard. Je dois arriver à Tours avant 21 h. Pourriez-vous modifier mon billet sans frais ?\n\nJe vais prendre le trajet via Orléans, parce que le direct arrive trop tard. Douze minutes, c’est court. Si le premier train prend du retard, à qui dois-je m’adresser ?",
+          "hintFa": "ابتدا مشکل و محدودیت را بگویید. بعد از دریافت پیشنهاد، انتخابتان را توضیح دهید و یک سؤال کاربردی دربارهٔ تأخیر بپرسید.",
           "checklistFr": [
-            "J’explique mon problème et ma contrainte.",
-            "Je pose deux questions utiles."
+            "J’explique le problème et précise mon heure limite.",
+            "Je demande à conserver mon billet sans frais.",
+            "Je réagis à la proposition et justifie ma décision.",
+            "Je pose une question utile en cas de retard."
           ]
         },
         "reviewOf": [
@@ -249,32 +257,32 @@
           "id": "fr.b1.voyager.trajets.q1",
           "exercise": {
             "id": "fr.b1.voyager.trajets.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "مزیت قطار مستقیم را پیدا کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
             "prompt": {
-              "fr": "Quel est l’avantage du train direct ?",
-              "fa": "مزیت قطار مستقیم را پیدا کنید."
+              "fr": "Comment le prix du train direct se compare-t-il à celui du car ?",
+              "fa": "قیمت قطار مستقیم در مقایسه با اتوبوس بین‌شهری چطور است؟"
             },
-            "stimulus": "Le train direct arrive à vingt et une heures vingt et coûte dix-huit euros.",
-            "evidence": "Le train direct arrive à vingt et une heures vingt et coûte dix-huit euros.",
+            "stimulus": "Le train direct arrive à vingt et une heures vingt et coûte dix-huit euros. Le prix est intéressant et on pourrait rester assis jusqu’à l’arrivée, sans porter les sacs entre deux véhicules.",
+            "evidence": "Le train direct arrive à vingt et une heures vingt et coûte dix-huit euros. Le prix est intéressant et on pourrait rester assis jusqu’à l’arrivée, sans porter les sacs entre deux véhicules.",
             "options": {
-              "a": "Il coûte moins cher.",
-              "b": "Il arrive plus tôt.",
-              "c": "Il permet de prendre le dernier métro."
+              "b": "Le direct coûte plus cher que le car.",
+              "a": "Le direct coûte moins cher que le car.",
+              "c": "Les deux trajets coûtent le même prix."
             },
             "acceptedOptionIds": [
               "a"
             ],
             "feedback": {
-              "fa": "بلیت قطار ۱۸ یورو است و مسیر دیگر ۲۴ یورو."
+              "fa": "قطار مستقیم ۱۸ یورو و اتوبوس ۲۴ یورو است."
             },
             "distractorFeedback": {
-              "b": "قطار ساعت ۲۱:۲۰ می‌رسد.",
-              "c": "قطار ده دقیقه بعد از آخرین مترو می‌رسد."
+              "b": "بلیت قطار ۱۸ یورو است که کمتر از ۲۴ یوروی اتوبوس است.",
+              "c": "بهای دو بلیت برابر نیست: ۱۸ و ۲۴ یورو."
             }
           }
         },
@@ -282,15 +290,15 @@
           "id": "fr.b1.voyager.trajets.q2",
           "exercise": {
             "id": "fr.b1.voyager.trajets.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
               "fa": "نکته‌ای را پیدا کنید که هنوز باید بررسی شود."
             },
             "prompt": {
-              "fr": "Que leur reste-t-il à vérifier avant de réserver ?",
-              "fa": "نکته‌ای را پیدا کنید که هنوز باید بررسی شود."
+              "fr": "Quel détail sur le car faut-il confirmer avant d’acheter les billets ?",
+              "fa": "پیش از خرید بلیت باید کدام جزئیات مسیر اتوبوس را تأیید کنند؟"
             },
             "stimulus": "D’accord. Avant de réserver, vérifions à quel arrêt le car arrive.",
             "evidence": "D’accord. Avant de réserver, vérifions à quel arrêt le car arrive.",
@@ -443,32 +451,32 @@
           "id": "fr.b1.voyager.hotel.q1",
           "exercise": {
             "id": "fr.b1.voyager.hotel.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
               "fa": "محل کلید را مشخص کنید."
             },
             "prompt": {
-              "fr": "Où trouver la clé après 23 heures ?",
-              "fa": "محل کلید را مشخص کنید."
+              "fr": "Comment récupérer la clé quand la réception est fermée ?",
+              "fa": "وقتی پذیرش بسته است، کلید را چگونه می‌توان گرفت؟"
             },
             "stimulus": "La réception ferme à vingt-trois heures. Votre clé sera dans un boîtier à droite de la porte.",
             "evidence": "La réception ferme à vingt-trois heures. Votre clé sera dans un boîtier à droite de la porte.",
             "options": {
-              "a": "Dans un boîtier à droite de la porte.",
-              "b": "Sur le comptoir de la réception.",
-              "c": "Dans la chambre."
+              "b": "Récupérer la clé au comptoir en montrant le code.",
+              "a": "Prendre la clé dans le boîtier à droite de la porte.",
+              "c": "Demander à l’accompagnant de prendre la clé à la gare."
             },
             "acceptedOptionIds": [
               "a"
             ],
             "feedback": {
-              "fa": "کلید در جعبهٔ سمت راست در است."
+              "fa": "پس از بسته شدن پذیرش، کلید در جعبهٔ سمت راست در است."
             },
             "distractorFeedback": {
-              "b": "پذیرش ساعت ۲۳ بسته می‌شود.",
-              "c": "کلید را پیش از ورود به اتاق می‌گیرید."
+              "b": "کد برای جعبهٔ کلید است و پذیرش بسته خواهد بود.",
+              "c": "ارجاع به همراه مربوط به راه تماس است و کلید کنار در هتل است."
             }
           }
         },
@@ -476,22 +484,22 @@
           "id": "fr.b1.voyager.hotel.q2",
           "exercise": {
             "id": "fr.b1.voyager.hotel.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
               "fa": "راه جایگزین را پیدا کنید."
             },
             "prompt": {
-              "fr": "Que faire si le SMS n’arrive pas ?",
-              "fa": "راه جایگزین را پیدا کنید."
+              "fr": "Quelle solution reste possible si le code ne s’affiche pas sur le téléphone ?",
+              "fa": "اگر کد روی تلفن نرسد، چه راهی باقی می‌ماند؟"
             },
             "stimulus": "Je vous envoie un code par SMS. Si vous ne le recevez pas, appelez le numéro affiché sur la porte.",
             "evidence": "Je vous envoie un code par SMS. Si vous ne le recevez pas, appelez le numéro affiché sur la porte.",
             "options": {
-              "a": "Appeler le numéro affiché.",
               "b": "Attendre devant la gare.",
-              "c": "Envoyer un courriel le lendemain."
+              "c": "Envoyer un courriel le lendemain.",
+              "a": "Appeler le numéro affiché."
             },
             "acceptedOptionIds": [
               "a"

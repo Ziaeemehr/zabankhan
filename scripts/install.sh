@@ -27,7 +27,8 @@ Android flavors (ignored for ipad and mac):
 
 Environment:
   ANDROID_SERIAL  Use this adb device as is (skips Wi-Fi connect).
-  PHONE_IP        Phone Wi-Fi IP (default 192.168.1.71). Android installs over Wi-Fi, port 5555.
+  PHONE_IP        Phone Wi-Fi IP or IP:port shown in Wireless debugging.
+                  If unset, discover the phone and prefer its last known IP.
   DEVICE_ID       iPad id (default 00008122-0019308201B9801C). Works over Wi-Fi
                   once the iPad is paired and "Connect via network" is on in Xcode.
 
@@ -52,27 +53,56 @@ case $TARGET in
     # Release needs ~/.android/zabankhan-release.properties; without it the APK is unsigned and install fails.
     cd "$ROOT"
     IP_FILE=~/.android/zabankhan-phone-ip
-    # USB phone attached: install over USB, and remember its current Wi-Fi IP + enable Wi-Fi adb for later.
-    if [[ -z ${ANDROID_SERIAL:-} ]] && USB_SERIAL=$(adb -d get-serialno 2>/dev/null); then
+    # Remember the phone's Wi-Fi IP when installing over USB.
+    if [[ -z ${ANDROID_SERIAL:-} && -z ${PHONE_IP:-} ]] && USB_SERIAL=$(adb -d get-serialno 2>/dev/null); then
       export ANDROID_SERIAL=$USB_SERIAL
-      IP=$(adb -s "$USB_SERIAL" shell ip -f inet addr show wlan0 2>/dev/null | awk '/inet /{sub(/\/.*/,"",$2); print $2}')
-      [[ -n $IP ]] && echo "$IP" > "$IP_FILE" && adb -s "$USB_SERIAL" tcpip 5555 >/dev/null 2>&1 && sleep 2
+      if IP=$(adb -s "$USB_SERIAL" shell ip -f inet addr show wlan0 2>/dev/null | awk '/inet /{sub(/\/.*/,"",$2); print $2}') && [[ -n $IP ]]; then
+        echo "$IP" > "$IP_FILE"
+      fi
     fi
     if [[ -z ${ANDROID_SERIAL:-} ]]; then
-      # Already connected over Wi-Fi? Use it.
-      PHONE=$(adb devices | awk '$1 ~ /:5555$/ && $2=="device"{print $1; exit}')
-      [[ -z $PHONE ]] && PHONE="${PHONE_IP:-$(cat "$IP_FILE" 2>/dev/null || echo 192.168.1.71)}:5555"
-      if ! adb connect "$PHONE" | grep -q connected; then
-        # A sandboxed adb server reports "No route to host"; a fresh server fixes it.
-        adb kill-server; adb start-server
-        if ! adb connect "$PHONE" | grep -q connected; then
-          # Saved IP may be stale (phone moved networks): scan this Mac's /24 for an open adb port.
-          NET=$(ipconfig getifaddr en0 2>/dev/null | cut -d. -f1-3)
-          FOUND=$([[ -n $NET ]] && for i in {2..254}; do (nc -z -G 1 "$NET.$i" 5555 2>/dev/null && echo "$NET.$i") & done; wait)
-          FOUND=${FOUND%%$'\n'*}
-          [[ -n $FOUND ]] && PHONE="$FOUND:5555" && adb connect "$PHONE" | grep -q connected && echo "$FOUND" > "$IP_FILE" \
-            || { echo "Cannot reach $PHONE. Plug in USB once, or set PHONE_IP." >&2; exit 1; }
-        fi
+      IP=${PHONE_IP:-$(cat "$IP_FILE" 2>/dev/null || echo 192.168.1.71)}
+      if [[ $IP == *:* ]]; then
+        PHONE=$IP
+      else
+        # A freshly started adb daemon may take a moment to discover the phone.
+        for attempt in 1 2 3; do
+          CONNECTED=$(adb devices | awk '$2 == "device" {printf "%s ", $1}')
+          SERVICES=$(adb mdns services 2>/dev/null || true)
+          # Match IP:port connections and ADB's mDNS transport aliases.
+          PHONE=$(awk -v ip="$IP" -v allow_other="${PHONE_IP:+no}" -v connected="$CONNECTED" '
+            BEGIN {
+              n = split(connected, devices, " ")
+              for (i = 1; i <= n; i++) online[devices[i]] = 1
+            }
+            $2 == "_adb-tls-connect._tcp" && !seen[$3]++ {
+              alias = $1 "._adb-tls-connect._tcp"
+              serial = (alias in online) ? alias : $3
+              if (index($3, ip ":") == 1) preferred = serial
+              candidate = serial
+              count++
+            }
+            END {
+              for (serial in online) {
+                if (index(serial, ip ":") == 1) { print serial; exit }
+              }
+              if (preferred) print preferred
+              else if (count == 1 && allow_other != "no") print candidate
+            }
+          ' <<< "$SERVICES")
+          [[ -n $PHONE ]] && break
+          [[ $attempt == 3 ]] || sleep 1
+        done
+        PHONE=${PHONE:-"$IP:5555"}
+      fi
+      if [[ $(adb -s "$PHONE" get-state 2>/dev/null) != device ]]; then
+        adb connect "$PHONE" >&2 || true
+      fi
+      if [[ $(adb -s "$PHONE" get-state 2>/dev/null) != device ]]; then
+        echo "Cannot connect to $PHONE. On the phone, open Wireless debugging and use its IP address and port:" >&2
+        echo "  PHONE_IP=<ip:port> $0 android $BUILD" >&2
+        echo "Keep the phone and Mac on the same Wi-Fi network. Pair with adb if needed." >&2
+        exit 1
       fi
       export ANDROID_SERIAL=$PHONE
     fi

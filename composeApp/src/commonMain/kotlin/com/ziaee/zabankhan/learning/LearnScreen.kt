@@ -43,6 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -76,6 +77,7 @@ internal fun LearnScreen(
     language: String,
     documents: List<TextDocument>,
     bestCorrect: Map<String, Int>,
+    feedbackPrefs: LessonFeedbackPrefs,
     back: () -> Unit,
     openLesson: (DialoguePreviewLesson) -> Unit,
     openGeneral: () -> Unit,
@@ -119,7 +121,10 @@ internal fun LearnScreen(
         bundle?.let { resumeLesson(it.orderedLessons(language, level), ::readingOf, ::stateOf) }
     }
     Column(Modifier.fillMaxSize()) {
-        EditorialTopAppBar(stringResource(Res.string.learn_title), back = back)
+        val feedback by feedbackPrefs.options.collectAsState(LessonFeedbackOptions())
+        EditorialTopAppBar(stringResource(Res.string.learn_title), back = back, actions = {
+            LessonFeedbackMenu(feedbackPrefs, feedback, learningSettings = true)
+        })
         LazyColumn(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -160,7 +165,7 @@ internal fun LearnScreen(
                                 progress / 100f,
                                 stringResource(Res.string.learn_dialogue_progress, formatReaderNumber(progress)),
                             )
-                            Button({ openLesson(lesson) }, Modifier.fillMaxWidth()) {
+                            Button({ if (feedback.unlockLessons) openLesson(lesson) else openLevel(lesson.level) }, Modifier.fillMaxWidth()) {
                                 Text(stringResource(Res.string.learn_continue_lesson))
                             }
                         }

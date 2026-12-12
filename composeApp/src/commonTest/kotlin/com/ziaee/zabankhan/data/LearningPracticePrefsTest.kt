@@ -7,6 +7,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import com.ziaee.zabankhan.learning.LearningPracticeState
+import com.ziaee.zabankhan.learning.LessonFeedbackOptions
+import com.ziaee.zabankhan.learning.LessonFeedbackPrefs
+import com.ziaee.zabankhan.learning.LessonResponseEffects
 import com.ziaee.zabankhan.learning.LearningPracticePrefs
 import com.ziaee.zabankhan.learning.WritingFeedbackLanguage
 import kotlinx.datetime.LocalDate
@@ -18,6 +21,38 @@ class LearningPracticePrefsTest {
         override val data = MutableStateFlow(emptyPreferences())
         override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
             transform(data.value).also { data.value = it }
+    }
+
+    @Test fun lessonFeedbackRequestsDistinctTonesAndHonorsBothControls() {
+        val effects = LessonResponseEffects()
+        effects.start(true, LessonFeedbackOptions(motion = true, sound = true))
+        assertEquals(true, effects.moving)
+        assertEquals(true, effects.tone)
+
+        effects.start(false, LessonFeedbackOptions(motion = false, sound = true))
+        assertEquals(false, effects.moving)
+        assertEquals(false, effects.tone)
+
+        effects.start(false, LessonFeedbackOptions(motion = true, sound = false))
+        assertEquals(true, effects.moving)
+        assertEquals(null, effects.tone)
+        effects.stop()
+        assertEquals(false, effects.active)
+    }
+
+    @Test fun lessonMotionAndSoundHaveIndependentDefaultsAndPersist() = runTest {
+        val store = Store()
+        val prefs = LessonFeedbackPrefs(store)
+        assertEquals(LessonFeedbackOptions(motion = true, sound = true), prefs.options.first())
+
+        prefs.setMotion(false)
+        assertEquals(LessonFeedbackOptions(motion = false, sound = true), prefs.options.first())
+        prefs.setSound(false)
+
+        val restored = LessonFeedbackPrefs(store)
+        assertEquals(LessonFeedbackOptions(motion = false, sound = false), restored.options.first())
+        restored.setMotion(true)
+        assertEquals(LessonFeedbackOptions(motion = true, sound = false), prefs.options.first())
     }
 
     @Test fun draftAndChecklistPersistSeparatelyPerLessonAndUpdatesPreserveOtherFields() = runTest {

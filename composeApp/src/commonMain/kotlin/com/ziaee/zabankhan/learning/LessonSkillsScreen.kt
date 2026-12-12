@@ -13,10 +13,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,13 +36,13 @@ import com.ziaee.zabankhan.resources.learn_dialogue_error
 import com.ziaee.zabankhan.resources.learn_hide_model
 import com.ziaee.zabankhan.resources.learn_practice_load_error
 import com.ziaee.zabankhan.resources.learn_listening_voice_note
-import com.ziaee.zabankhan.resources.learn_answer_correct
-import com.ziaee.zabankhan.resources.learn_answer_incorrect
 import com.ziaee.zabankhan.resources.learn_listening_check
 import com.ziaee.zabankhan.resources.learn_listening_error
 import com.ziaee.zabankhan.resources.learn_listening_play
 import com.ziaee.zabankhan.resources.learn_listening_prompt
 import com.ziaee.zabankhan.resources.learn_listening_retry
+import com.ziaee.zabankhan.resources.learn_listening_stop
+import com.ziaee.zabankhan.resources.learn_dialogue_retry
 import com.ziaee.zabankhan.resources.learn_model_answer
 import com.ziaee.zabankhan.resources.learn_oral_rehearsal
 import com.ziaee.zabankhan.resources.learn_production_checklist
@@ -63,6 +63,7 @@ import com.ziaee.zabankhan.ui.contentStyle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -87,12 +88,17 @@ internal fun LessonSkillsScreen(
     }
     val currentAudio = remember { createAudioPlayer() }
     val tts = remember { createTts() }
+    var playbackJob by remember(lesson.id) { mutableStateOf<Job?>(null) }
     val practiceId = "${lesson.targetLanguage}:${lesson.id}"
     val recordedAudio by produceState(false, lesson.id) {
         value = withContext(Dispatchers.IO) { study.listening.turnIds.all { lessonTurnAudioPath(lesson, it) != null } }
     }
     DisposableEffect(lesson.id) {
-        onDispose { currentAudio.stop(); tts.stop() }
+        onDispose {
+            playbackJob?.cancel()
+            currentAudio.stop()
+            tts.stop()
+        }
     }
     val scope = rememberCoroutineScope()
     val practice = vm.container.settings.learningPractice
@@ -120,9 +126,14 @@ internal fun LessonSkillsScreen(
     var showModel by remember(lesson.id) { mutableStateOf(false) }
     var showReading by remember(lesson.id) { mutableStateOf(false) }
     var showSupport by remember(lesson.id) { mutableStateOf(false) }
+    val feedbackPrefs = vm.container.settings.lessonFeedback
+    val feedback by feedbackPrefs.options.collectAsState(LessonFeedbackOptions())
+    val effects = rememberLessonResponseEffects(feedback, lesson.id)
     val listening = study.listening
+    val correct = selected == listening.correctOptionId
     val transcript = listening.turnIds.mapNotNull { id -> lesson.turns.firstOrNull { it.id == id } }
     suspend fun playListening() {
+        effects.stop()
         playing = true
         playbackComplete = false
         checked = false
@@ -145,8 +156,14 @@ internal fun LessonSkillsScreen(
     }
 
     Column(Modifier.fillMaxSize()) {
-        EditorialTopAppBar(lesson.titleFr, back, titleStyle = MaterialTheme.typography.titleMedium.merge(contentStyle(lesson.titleFr)))
+        EditorialTopAppBar(
+            lesson.titleFr, back, titleStyle = MaterialTheme.typography.titleMedium.merge(contentStyle(lesson.titleFr)),
+            actions = {
+                if (!writingOnly) LessonFeedbackMenu(feedbackPrefs, feedback, effects::stopMotion, effects::stopSound)
+            },
+        )
         LazyColumn(
+            modifier = Modifier.weight(1f, fill = false),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -165,33 +182,45 @@ internal fun LessonSkillsScreen(
                 EditorialCard { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(Res.string.learn_listening_prompt), style = MaterialTheme.typography.titleMedium)
                     Text(listening.promptFr, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(listening.promptFr)))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { scope.launch { playListening() } }, enabled = !playing) {
-                            Text(stringResource(if (audioError) Res.string.learn_listening_retry else Res.string.learn_listening_play))
+                    Button(onClick = {
+                        if (playing || playbackJob?.isActive == true) {
+                            playbackJob?.cancel()
+                            currentAudio.stop()
+                            tts.stop()
+                        } else {
+                            playbackJob = scope.launch { playListening() }
                         }
-                        if (playbackComplete) OutlinedButton(onClick = { scope.launch { playListening() } }, enabled = !playing) {
-                            Text(stringResource(Res.string.learn_listening_retry))
+                    }) {
+                        val label = when {
+                            playing -> Res.string.learn_listening_stop
+                            playbackComplete || audioError -> Res.string.learn_listening_retry
+                            else -> Res.string.learn_listening_play
                         }
+                        Text(stringResource(label))
                     }
                     if (!recordedAudio) Text(stringResource(Res.string.learn_listening_voice_note), style = MaterialTheme.typography.bodySmall)
                     if (audioError) Text(stringResource(Res.string.learn_listening_error), color = MaterialTheme.colorScheme.error)
-                    Column(Modifier.selectableGroup()) {
+                    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         listening.options.forEach { (id, label) ->
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(selected = selected == id, onClick = { if (!checked) selected = id }, modifier = Modifier.semantics { contentDescription = label }, enabled = !checked)
-                                Text(label, Modifier.weight(1f).padding(start = 8.dp), style = MaterialTheme.typography.bodyLarge.merge(contentStyle(label)))
+                            val picked = selected == id
+                            LessonChoiceOption(label, picked, if (picked && checked) correct else null, enabled = !checked) {
+                                selected = id
                             }
                         }
                     }
-                    Button(onClick = { checked = true }, enabled = playbackComplete && selected != null && !checked) {
+                    Button(onClick = {
+                        checked = true
+                        effects.start(correct, feedback)
+                    }, enabled = playbackComplete && selected != null && !checked && !playing) {
                         Text(stringResource(Res.string.learn_listening_check))
                     }
                     if (checked) {
-                        val correct = selected == listening.correctOptionId
-                        Text(stringResource(if (correct) Res.string.learn_answer_correct else Res.string.learn_answer_incorrect),
-                            color = if (correct) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
                         transcript.forEach { Text("${it.speaker}: ${it.french}", style = MaterialTheme.typography.bodyMedium.merge(contentStyle(it.french))) }
-                        OutlinedButton(onClick = { checked = false; selected = null }) { Text(stringResource(Res.string.learn_listening_retry)) }
+                        OutlinedButton(onClick = {
+                            effects.stop()
+                            checked = false
+                            selected = null
+                        }) { Text(stringResource(Res.string.learn_dialogue_retry)) }
                     }
                 } }
             }
@@ -249,6 +278,9 @@ internal fun LessonSkillsScreen(
                 } }
             }
             if (!writingOnly) study.speaking?.let { task -> item { SpeakingPracticeCard(task, lesson.id) } }
+        }
+        if (!writingOnly && checked) {
+            LessonAnswerFeedback(correct, effects, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         }
     }
 }

@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
@@ -75,12 +76,15 @@ internal fun LessonEndPanel(
     skills: (() -> Unit)? = null,
     writing: (() -> Unit)? = null,
     meaningLocale: String = "fa",
+    resumePractice: Boolean = false,
 ) {
     val total = lesson.vocabulary.size
     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HorizontalDivider(Modifier.padding(bottom = 8.dp))
         LessonProductionCard(lesson.study, meaningLocale, writing)
-        Button(practice, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_practice_questions)) }
+        Button(practice, Modifier.fillMaxWidth()) {
+            Text(stringResource(if (resumePractice) Res.string.learn_resume_questions else Res.string.learn_practice_questions))
+        }
         if (lesson.study != null && skills != null) {
             OutlinedButton(skills, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_lesson_skills)) }
         }
@@ -361,10 +365,10 @@ internal fun DialogueQuestionsRoute(
     meaningLocale: String,
     vm: com.ziaee.zabankhan.app.AppViewModel,
     settings: com.ziaee.zabankhan.data.AppSettings,
-    record: (String, Int) -> Unit,
     back: () -> Unit,
     openLesson: (DialoguePreviewLesson) -> Unit,
     openRecap: (DialoguePreviewUnit) -> Unit,
+    promptsOnly: Boolean = false,
 ) {
     val result by produceState<Result<DialoguePreviewBundle>?>(null, language, level) {
         value = try {
@@ -386,20 +390,61 @@ internal fun DialogueQuestionsRoute(
         }
         return
     }
+    val access = learningAccess(vm, bundle, language, level)
+    if (access != null && if (lesson != null) lesson.id !in access.lessons else unit.id !in access.recaps) {
+        LockedLearningScreen(lesson?.titleFr ?: unit.titleFr, back)
+        return
+    }
     if (lesson != null) {
+        val lessonAnswers = vm.container.settings.lessonAnswers
+        val draft = if (promptsOnly) null else {
+            val draftResult by produceState<Result<LessonQuestionDraft>?>(null, language, level, lesson.id, lessonAnswers) {
+                value = try {
+                    Result.success(lessonAnswers.readDraft(language, level, lesson.id))
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    Result.failure(error)
+                }
+            }
+            val restored = draftResult?.getOrNull()
+            if (restored == null) {
+                Column(Modifier.fillMaxSize()) {
+                    EditorialTopAppBar(lesson.titleFr, back)
+                    if (draftResult == null) CircularProgressIndicator() else Text(stringResource(Res.string.learn_dialogue_error))
+                }
+                return
+            }
+            restored
+        }
         val following = inUnit.getOrNull(inUnit.indexOfFirst { it.id == lesson.id } + 1)
         DialogueQuestionsScreen(
-            lesson.id, lesson.titleFr, lesson.questions, { record(lesson.id, it) }, back, meaningLocale, language, vm, settings,
+            lesson.id, lesson.titleFr, lesson.questions,
+            { lessonAnswers.finishPractice(language, level, lesson.id, it) },
+            back, meaningLocale, language, vm, settings,
             next = { if (following != null) openLesson(following) else openRecap(unit) },
             nextLabel = if (following != null) Res.string.learn_next_lesson else Res.string.learn_unit_recap,
+            practice = draft,
+            savePractice = { lessonAnswers.saveDraft(language, level, lesson.id, it) },
+            cover = lesson.cover,
+            requirePass = true,
+            promptsOnly = promptsOnly,
         )
     } else {
         val following = nextLessonAfter(bundle.orderedLessons(language, level), inUnit.last().id)
+        val units = bundle.unitsFor(language, level)
+        val middleCount = levelAssessmentQuestions(bundle, language, level, midcourse = true).size
+        val middleScore by vm.container.settings.recapAnswers.best.collectAsState(emptyMap())
+        val options by vm.container.settings.lessonFeedback.options.collectAsState(LessonFeedbackOptions())
+        val canContinue = options.unlockLessons || units.getOrNull((units.size + 1) / 2 - 1)?.id != unit.id ||
+            (middleScore[levelAssessmentScoreKey(language, level, midcourse = true)] ?: 0) >= middleCount
         val questions = unitReviewQuestions(bundle, language, unit)
         val scoreKey = unitReviewScoreKey(language, unit.id)
         DialogueQuestionsScreen(
-            scoreKey, unit.titleFr, questions, { record(scoreKey, it) }, back, meaningLocale, language, vm, settings,
-            next = following?.let { target -> { openLesson(target) } },
+            scoreKey, unit.titleFr, questions, { vm.container.settings.recapAnswers.record(scoreKey, it) },
+            back, meaningLocale, language, vm, settings,
+            next = following?.takeIf { canContinue }?.let { target -> { openLesson(target) } },
+            requirePass = true,
         )
     }
 }
@@ -411,7 +456,7 @@ internal fun DialogueAssessmentRoute(
     meaningLocale: String,
     vm: com.ziaee.zabankhan.app.AppViewModel,
     settings: com.ziaee.zabankhan.data.AppSettings,
-    record: (String, Int) -> Unit,
+    record: suspend (String, Int) -> Unit,
     back: () -> Unit,
     midcourse: Boolean = false,
 ) {
@@ -422,12 +467,14 @@ internal fun DialogueAssessmentRoute(
     }
     val bundle = result?.getOrNull()
     val questions = bundle?.let { levelAssessmentQuestions(it, language, level, midcourse) }.orEmpty()
+    val access = learningAccess(vm, bundle, language, level)
     when {
         result == null -> Column(Modifier.fillMaxSize()) { EditorialTopAppBar(level, back); CircularProgressIndicator() }
         bundle == null || questions.isEmpty() -> Column(Modifier.fillMaxSize()) {
             EditorialTopAppBar(level, back)
             Text(stringResource(Res.string.learn_assessment_unavailable))
         }
+        access != null && !(if (midcourse) access.midcourse else access.finalAssessment) -> LockedLearningScreen(level, back)
         else -> {
             val key = levelAssessmentScoreKey(language, level, midcourse)
             DialogueQuestionsScreen(
@@ -466,5 +513,28 @@ internal fun DialogueSkillsRoute(
             back,
             writingOnly = writingOnly,
         )
+    }
+}
+
+
+@Composable
+private fun learningAccess(
+    vm: com.ziaee.zabankhan.app.AppViewModel,
+    bundle: DialoguePreviewBundle?,
+    language: String,
+    level: String,
+): LearningPathAccess? {
+    val settings = vm.container.settings
+    val options by settings.lessonFeedback.options.collectAsState(LessonFeedbackOptions())
+    val lessons by settings.lessonAnswers.best.collectAsState(emptyMap())
+    val exams by settings.recapAnswers.best.collectAsState(emptyMap())
+    return if (options.unlockLessons) null else bundle?.pathAccess(language, level, lessons, exams)
+}
+
+@Composable
+private fun LockedLearningScreen(title: String, back: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        EditorialTopAppBar(title, back)
+        Text(stringResource(Res.string.learn_pass_to_unlock), Modifier.padding(16.dp))
     }
 }
