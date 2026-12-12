@@ -4,6 +4,7 @@
 #   android: flavor defaults to play. Pick the phone with ANDROID_SERIAL if several are connected.
 #   ipad:    DEVICE_ID overrides the iPad id.
 #   mac:     runs the iPad app on this Apple Silicon Mac (Designed for iPad), installed in ~/Applications.
+# iPad: builds without the device (generic/platform=iOS), then installs over USB or Wi-Fi via devicectl.
 # iPad: free Apple ID profiles expire after 7 days, so reinstall weekly.
 # Reinstalling over an existing app keeps its data. Do not delete the app first.
 set -euo pipefail
@@ -121,7 +122,7 @@ case $TARGET in
       -project iosApp.xcodeproj \
       -scheme iosApp \
       -configuration "$CONFIG" \
-      -destination "platform=iOS,id=$DEVICE_ID" \
+      -destination "generic/platform=iOS" \
       -derivedDataPath "build/ipad-$BUILD" \
       -allowProvisioningUpdates \
       build
