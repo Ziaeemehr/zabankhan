@@ -86,7 +86,7 @@ internal fun lessonPlaybackQueue(
             LessonSection.OBJECTIVE -> 0.takeIf { block.type == BlockType.PARAGRAPH }
             LessonSection.DIALOGUE -> block.speakerEnd?.plus(LESSON_TURN_SEPARATOR.length)
             LessonSection.VOCABULARY -> 0.takeIf { block.type == BlockType.LIST_ITEM }
-            LessonSection.GRAMMAR -> 0.takeIf { block.type == BlockType.LIST_ITEM && part.text in exampleBlocks }
+            LessonSection.GRAMMAR -> 0.takeIf { block.type == BlockType.LIST_ITEM && part.displayedMarkdown in exampleBlocks }
             else -> null
         }
         // Keep document indices and offsets even for blocks absent from playback.

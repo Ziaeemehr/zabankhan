@@ -48,7 +48,8 @@ import com.ziaee.zabankhan.learning.DialogueAssessmentRoute
 import com.ziaee.zabankhan.learning.DialogueSkillsRoute
 import com.ziaee.zabankhan.learning.LessonEndPanel
 import com.ziaee.zabankhan.learning.loadDialogueBundle
-import com.ziaee.zabankhan.learning.savedLessonWords
+import com.ziaee.zabankhan.learning.canFillLessonExample
+import com.ziaee.zabankhan.lang.normalizeVocabWord
 import com.ziaee.zabankhan.learning.LearningResourceScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -91,9 +92,8 @@ private fun NavHostController.navigateToTab(route: String) {
             launchSingleTop = true
         }
         else -> {
-            val cameFromReview = route == "settings" && currentDestination?.route == "review"
             navigate(route) {
-                popUpTo("home") { saveState = !cameFromReview }
+                popUpTo("home") { saveState = true }
                 launchSingleTop = true
                 restoreState = true
             }
@@ -169,8 +169,8 @@ private fun NavHostController.navigateToTab(route: String) {
             )
             var reviewingCards by remember { mutableStateOf(false) }
             var scopedReviewIds by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<LongArray?>(null) }
-            val labels = listOf(Res.string.nav_home, Res.string.nav_library, Res.string.learn_title, Res.string.nav_words, Res.string.nav_review)
-            val routes = listOf("home", "library", "learn", "words", "review")
+            val labels = listOf(Res.string.nav_home, Res.string.nav_library, Res.string.learn_title, Res.string.nav_dictionary, Res.string.nav_review)
+            val routes = listOf("home", "library", "learn", "dictionary", "review")
             val icons = listOf(Icons.Default.Home, Icons.AutoMirrored.Filled.LibraryBooks, Icons.Default.School, Icons.Default.Translate, Icons.Default.Style)
             val snackbar = remember { SnackbarHostState() }
             val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -237,8 +237,14 @@ private fun NavHostController.navigateToTab(route: String) {
             val openDialogueLesson: (DialoguePreviewLesson) -> Unit = { openLessonDocument(it, false) }
             val saveLessonWords: (DialoguePreviewLesson) -> Unit = { lesson ->
                 vm.action {
-                    val added = saveLessonVocabulary(container.vocab, prefs.learningLang.orEmpty(), lesson)
-                    scope.launch { snackbar.showSnackbar(org.jetbrains.compose.resources.getString(Res.string.learn_words_added, added, lesson.vocabulary.size - added)) }
+                    val deckName = org.jetbrains.compose.resources.getString(Res.string.learn_vocabulary_deck_name, lesson.level)
+                    val result = saveLessonVocabulary(container.database, lesson, deckName)
+                    val message = if (result.examplesFilled > 0) {
+                        org.jetbrains.compose.resources.getString(Res.string.learn_card_examples_filled, result.added, result.examplesFilled)
+                    } else {
+                        org.jetbrains.compose.resources.getString(Res.string.learn_words_added, result.added, lesson.vocabulary.size - result.added)
+                    }
+                    scope.launch { snackbar.showSnackbar(message) }
                 }
             }
             Scaffold(snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
@@ -420,8 +426,8 @@ private fun NavHostController.navigateToTab(route: String) {
                     composable("exams") { com.ziaee.zabankhan.datapack.TcfPracticeScreen(prefs.learningLang.orEmpty()) { nav.popBackStack() } }
                     composable("words") {
                         WordsScreen(vm, prefs,
+                            onBack = { nav.popBackStack() },
                             onOpenDataset = { nav.navigate("datasets") },
-                            onBrowseCards = { nav.navigate("browse-cards") },
                             onOpenReview = { nav.navigate("review-scope/$it") })
                     }
                     composable("browse-cards") {
@@ -437,14 +443,24 @@ private fun NavHostController.navigateToTab(route: String) {
                         val filtered = it.arguments?.read { getBoolean("filtered") } ?: false
                         ReviewScreen(container, prefs,
                             onBack = { if (filtered) scopedReviewIds = null; nav.popBackStack() },
-                            onOpenSettings = { nav.navigateToTab("settings") },
+                            onOpenSettings = { nav.navigate("review-settings") },
                             listScope = requireNotNull(it.arguments?.read { getLong("listId") }),
                             reviewEntryIds = if (filtered) remember(scopedReviewIds) { scopedReviewIds?.toSet().orEmpty() } else null,
                             onOpenDatasets = { nav.navigate("datasets") },
                             onReviewingCardsChanged = { reviewingCards = it })
                     }
                     composable("datasets") { DatasetScreen(vm, prefs) { nav.popBackStack() } }
-                    composable("review") { ReviewScreen(container, prefs, { nav.popBackStack() }, { nav.navigateToTab("settings") }, onOpenDatasets = { nav.navigate("datasets") }, onReviewingCardsChanged = { reviewingCards = it }) }
+                    composable("review") {
+                        ReviewScreen(container, prefs,
+                            onBack = { nav.popBackStack() },
+                            onOpenSettings = { nav.navigate("review-settings") },
+                            onOpenDatasets = { nav.navigate("datasets") },
+                            onReviewingCardsChanged = { reviewingCards = it },
+                            onBrowseCards = { nav.navigate("browse-cards") })
+                    }
+                    composable("review-settings") {
+                        SettingsScreen(vm, prefs, onBack = { nav.popBackStack() }, openReviewSection = true)
+                    }
                     composable("settings") {
                         SettingsScreen(vm, prefs, { nav.navigate("statistics") }, { nav.navigate("grammar") },
                             { nav.navigate("exams") }, { nav.navigate("licenses") }, feedback = openFeedback,
@@ -498,9 +514,17 @@ private fun NavHostController.navigateToTab(route: String) {
                                     val resumePractice by remember(current.targetLanguage, current.level, current.id, container.settings) {
                                         container.settings.lessonAnswers.hasDraft(current.targetLanguage, current.level, current.id)
                                     }.collectAsState(false)
+                                    val language = requireNotNull(Languages.byCode(current.targetLanguage))
+                                    val savedByWord = remember(savedWords, language) {
+                                        savedWords.groupBy { normalizeVocabWord(it.word, language) }
+                                    }
                                     LessonEndPanel(
                                         current,
-                                        savedLessonWords(current, savedWords.mapTo(mutableSetOf()) { it.word.lowercase() }),
+                                        savedWords = current.vocabulary.count { normalizeVocabWord(it.french, language) in savedByWord },
+                                        canFillExamples = current.vocabulary.any { pair ->
+                                            savedByWord[normalizeVocabWord(pair.french, language)]?.singleOrNull()
+                                                ?.canFillLessonExample(pair) == true
+                                        },
                                         practice = { nav.navigate("learn/questions/${current.level}/${current.id}") },
                                         resumePractice = resumePractice,
                                         skills = if (current.study != null) ({ nav.navigate("learn/skills/${current.level}/${current.id}") }) else null,

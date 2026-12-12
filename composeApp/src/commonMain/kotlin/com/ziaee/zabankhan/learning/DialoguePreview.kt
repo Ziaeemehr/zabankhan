@@ -13,6 +13,7 @@ import com.ziaee.zabankhan.ui.reader.READER_LESSON_COVER_PREFIX
 import com.ziaee.zabankhan.ui.reader.READER_LESSON_IMAGE_PREFIX
 import com.ziaee.zabankhan.ui.readingFraction
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
 
 internal val learningLevels = listOf("A1", "A2", "B1", "B2", "C1", "C2")
@@ -182,7 +183,7 @@ internal suspend fun loadDialogueBundle(language: String, level: String? = null)
         Res.readBytes("files/learning/vocabulary-supplements.json").decodeToString()
     )
     if (level != null) readInstalledLearningPack(language, level)?.let {
-        return it.withVocabularySupplements(supplements)
+        return LessonEditorialCorrections.applyTo(it.withVocabularySupplements(supplements))
     }
 
     val bundled = loadDialogueBundle(
@@ -197,10 +198,10 @@ internal suspend fun loadDialogueBundle(language: String, level: String? = null)
     } else emptyMap()
     val keptLessons = lessons.filterNot { it.level in replacements }
     val keptUnits = keptLessons.map { it.unitId }.toSet()
-    return DialoguePreviewBundle(
+    return LessonEditorialCorrections.applyTo(DialoguePreviewBundle(
         bundled.units.filter { it.id in keptUnits } + replacements.values.flatMap { it.units },
         keptLessons + replacements.values.flatMap { it.lessons },
-    ).withVocabularySupplements(supplements)
+    ).withVocabularySupplements(supplements))
 }
 
 internal fun DialoguePreviewBundle.withVocabularySupplements(
@@ -264,6 +265,7 @@ internal data class DialoguePreviewLesson(
     /** Optional topics (e.g. "restaurant") that steer the end-of-lesson resource suggestions. */
     val resourceTags: List<String> = emptyList(),
     val study: LearningStudy? = null,
+    @Transient val correctedBlocks: Map<String, String> = emptyMap(),
 ) {
     init {
         require(level in learningLevels && order > 0 && unitId.isNotBlank())
@@ -320,9 +322,7 @@ internal data class DialoguePreviewLesson(
             appendLine()
             grammarTips.forEach { tip ->
                 val explanation = meaningText(tip.tipFa, tip.tipI18n, locale)
-                // Set the paragraph direction even when a Persian tip opens with a Latin term.
-                appendLine(if (grammarIsRtlText(explanation)) "\u200F" + isolateGrammarText(explanation, rtl = true).text
-                    else explanation)
+                appendLine(lessonNoteMarkdown(explanation))
                 appendLine()
                 tip.examplesFr.forEach { appendLine("- $it") }
                 appendLine()
@@ -331,7 +331,7 @@ internal data class DialoguePreviewLesson(
         appendLine(LessonSection.TAKEAWAY.markdownHeading(locale))
         appendLine()
         val takeaway = meaningText(usageNoteFa, usageNoteI18n, locale)
-        appendLine(if (grammarIsRtlText(takeaway)) "\u200F" + isolateGrammarText(takeaway, rtl = true).text else takeaway)
+        appendLine(lessonNoteMarkdown(takeaway))
     }
 
     /** Add new vocabulary to a saved body without shifting its highlight offsets. */
@@ -375,6 +375,10 @@ internal data class DialoguePreviewLesson(
 
     private fun VocabularyPair.markdown() = "- **$french**"
 }
+
+/** Set paragraph direction even when a Persian note starts with a Latin term. */
+internal fun lessonNoteMarkdown(text: String): String =
+    if (grammarIsRtlText(text)) "\u200F" + isolateGrammarText(text, rtl = true).text else text
 
 internal const val MAX_GRAMMAR_TIPS = 3
 

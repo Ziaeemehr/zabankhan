@@ -430,7 +430,7 @@
     <string name="vocab_lesson_suspend_count">Suspendre des leçons (%1$d en pause)</string>
     <string name="vocab_lesson_suspend_help">Cochez les leçons à suspendre. Décochez une leçon pour reprendre sa révision.</string>
     <string name="vocab_lesson_suspend_failed">Impossible d’enregistrer votre sélection.</string>
-    <string name="vocab_browse_cards">Parcourir les cartes</string>
+    <string name="vocab_browse_cards">Afficher les cartes</string>
     <string name="vocab_deck_counts">%1$d à réviser · %2$d nouvelles · %3$d au total</string>
     <string name="vocab_deck_all">Tous les paquets</string>
     <string name="vocab_deck_due">À revoir</string>
@@ -476,4 +476,5 @@
     <string name="grammar_index_collapsed">Réduit</string>
     <string name="grammar_previous_lesson">Leçon précédente</string>
     <string name="grammar_next_lesson">Leçon suivante</string>
+    <string name="nav_dictionary">Dictionnaire</string>
 </resources>

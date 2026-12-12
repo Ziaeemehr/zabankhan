@@ -434,7 +434,7 @@
     <string name="vocab_lesson_suspend_count">توقف مرور درس‌ها (%1$d متوقف)</string>
     <string name="vocab_lesson_suspend_help">درس‌هایی را که فعلاً نمی‌خواهید مرور کنید تیک بزنید. برای ازسرگیری مرور یک درس، تیک آن را بردارید.</string>
     <string name="vocab_lesson_suspend_failed">ذخیرهٔ انتخاب درس‌ها انجام نشد.</string>
-    <string name="vocab_browse_cards">مرور کارت‌ها</string>
+    <string name="vocab_browse_cards">نمایش کارت‌ها</string>
     <string name="vocab_deck_counts">%1$d موعددار · %2$d جدید · %3$d در مجموع</string>
     <string name="vocab_deck_all">همهٔ دسته‌ها</string>
     <string name="vocab_deck_due">موعددار</string>
@@ -480,4 +480,5 @@
     <string name="grammar_index_collapsed">بسته</string>
     <string name="grammar_previous_lesson">درس قبلی</string>
     <string name="grammar_next_lesson">درس بعدی</string>
+    <string name="nav_dictionary">دیکشنری</string>
 </resources>

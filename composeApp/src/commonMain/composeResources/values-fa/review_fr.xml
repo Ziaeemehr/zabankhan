@@ -6,7 +6,7 @@
     <string name="review_open_settings">تنظیمات مرور</string>
     <string name="review_pronunciation_practice">تمرین تلفظ</string>
     <string name="review_today_title">مرور امروز</string>
-    <string name="review_goal_progress">%1$d از %2$d مرور امروز انجام شد</string>
+    <string name="review_goal_progress">%1$d از %2$d کارت امروز مرور شده</string>
     <string name="review_streak">روند فعلی: %1$d روز</string>
     <string name="review_due_count">موعد مرور</string>
     <string name="review_new_count">جدید</string>
@@ -37,4 +37,8 @@
     <string name="review_moved_forward">انتقال به جعبه %1$d</string>
     <string name="review_returned_box_one">بازگشت به جعبه ۱</string>
     <string name="review_stayed_box">ماندن در جعبه %1$d</string>
+    <string name="review_learned_box">جعبهٔ %1$d · واژه‌های آموخته‌شده</string>
+    <string name="review_learned_count">%1$d کارت آموخته‌شده</string>
+    <string name="review_save_error">ثبت مرور انجام نشد. دوباره تلاش کنید.</string>
+    <string name="review_learned_reviewed_today">%1$d کارت امروز مرور شد</string>
 </resources>

@@ -241,4 +241,7 @@
     <string name="learn_unlock_all">Déverrouiller toutes les leçons</string>
     <string name="learn_locked">Verrouillé</string>
     <string name="learn_pass_to_unlock">Répondez correctement à toutes les questions de l’étape précédente pour déverrouiller la suite.</string>
+    <string name="learn_vocabulary_deck_name">Vocabulaire des leçons · %1$s</string>
+    <string name="learn_fill_card_examples">Compléter les exemples</string>
+    <string name="learn_card_examples_filled">%1$d cartes ajoutées, %2$d exemples complétés</string>
 </resources>

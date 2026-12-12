@@ -265,6 +265,13 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         return runCatching { Json.decodeFromString<Map<String, Set<Int>>>(raw) }.getOrDefault(emptyMap())
     }
 
+    internal suspend fun reviewDeck(lang: String): String? =
+        store.data.first()[stringPreferencesKey("review_deck_$lang")]
+
+    internal suspend fun setReviewDeck(lang: String, deck: String) {
+        store.edit { it[stringPreferencesKey("review_deck_$lang")] = deck }
+    }
+
     internal suspend fun suspendedReviewLessons(): Map<String, Set<Int>> =
         readSuspendedReviewLessons(store.data.first())
 

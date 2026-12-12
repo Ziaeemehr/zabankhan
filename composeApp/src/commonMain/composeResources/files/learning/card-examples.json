@@ -1,0 +1,881 @@
+{
+  "fr.a1.cafe": {
+    "avec ça": "Et avec ça ?",
+    "bonne journée": "Merci et bonne journée !",
+    "désirer": "Bonjour, vous désirez ?",
+    "payer par carte": "Je paie par carte.",
+    "s’il vous plaît": "Un café, s’il vous plaît.",
+    "vous désirez": "Bonjour, vous désirez ?",
+    "ça fait": "Ça fait quatre euros."
+  },
+  "fr.a1.demarches.1": {
+    "quelle est votre adresse": "Quelle est votre adresse ?",
+    "remplir la fiche d’inscription": "Vous voulez remplir la fiche d’inscription ?",
+    "un nom de famille": "Quel est votre nom de famille ?",
+    "un numéro de téléphone": "Votre numéro de téléphone, s’il vous plaît ?",
+    "un prénom": "Fiche d’inscription\nNom : Rahimi\nPrénom : Sara\nAdresse : 12, rue des Lilas\nTéléphone : 06 24 18 53 70\nE-mail : sara.rahimi@example.fr",
+    "une adresse": "Quelle est votre adresse ?",
+    "une adresse e-mail": "Mon adresse e-mail est sara.rahimi@example.fr."
+  },
+  "fr.a1.demarches.2": {
+    "au premier étage": "La salle quatre est au premier étage.",
+    "chercher": "Je cherche la salle numéro quatre.",
+    "lentement": "Vous pouvez parler plus lentement, s’il vous plaît ?",
+    "parler plus lentement": "Vous pouvez parler plus lentement, s’il vous plaît ?",
+    "répéter": "Pardon, vous pouvez répéter le numéro de la salle ?",
+    "un étage": "La salle quatre est au premier étage.",
+    "à droite": "À gauche ou à droite ?"
+  },
+  "fr.a1.demenager": {
+    "au travail à pied": "Oui, je vais au travail à pied.",
+    "déménager": "Tu as déménagé ?",
+    "grand / grande": "Il est grand ?",
+    "lumineux / lumineuse": "Non, mais il est très lumineux.",
+    "près de ton travail": "Tu habites près de ton travail ?",
+    "un appartement": "J’habite dans un appartement.",
+    "à pied": "Oui, je vais au travail à pied."
+  },
+  "fr.a1.directions": {
+    "allez tout droit": "Oui, puis allez tout droit.",
+    "loin d’ici": "C’est loin d’ici ?",
+    "où est": "Excusez-moi, où est la gare ?",
+    "près de": "La gare est près de la banque.",
+    "tourner à gauche": "Je tourne à gauche ?",
+    "tout droit": "Oui, puis allez tout droit.",
+    "à pied": "Non, c’est à cinq minutes à pied."
+  },
+  "fr.a1.family": {
+    "a dix ans": "Elle a dix ans.",
+    "avec nos parents": "Oui, nous habitons avec nos parents.",
+    "frères et sœurs": "Tu as des frères et sœurs ?",
+    "habitez ensemble": "Vous habitez ensemble ?",
+    "les parents": "Oui, nous habitons avec nos parents.",
+    "s’appeler": "Comment s’appelle ta sœur ?",
+    "un frère": "Oui, j’ai une sœur et un frère.",
+    "une sœur": "Oui, j’ai une sœur et un frère.",
+    "étudiant": "Il est étudiant."
+  },
+  "fr.a1.loisirs.1": {
+    "après les cours": "Après les cours, tu fais quoi ?",
+    "dessiner": "J’aime dessiner dans mon carnet.",
+    "faire des gâteaux": "Tu aimes faire des gâteaux ?",
+    "préférer": "Moi, je préfère cuisiner avec ma mère.",
+    "un carnet": "J’aime dessiner dans mon carnet.",
+    "une chanson": "Oui, et j’écoute aussi des chansons.",
+    "écouter": "Oui, et j’écoute aussi des chansons."
+  },
+  "fr.a1.loisirs.2": {
+    "chez moi": "Je reste chez moi et je lis un magazine.",
+    "le week-end": "Le week-end, je prépare le déjeuner avec ma sœur.",
+    "prépare le déjeuner": "Non, je prépare le déjeuner avec ma sœur.",
+    "préparer": "Non, je prépare le déjeuner avec ma sœur.",
+    "rester": "Je reste chez moi et je lis un magazine.",
+    "tu as du temps": "Samedi matin, tu as du temps ?",
+    "un cousin": "Oui, je vais au marché avec mon cousin."
+  },
+  "fr.a1.loisirs.3": {
+    "apporter": "Apporte un jeu si tu veux.",
+    "avec plaisir": "Avec plaisir !",
+    "si tu veux": "Apporte un jeu si tu veux.",
+    "un jeu de cartes": "D’accord, j’apporte mon jeu de cartes.",
+    "une fête": "Je fais une petite fête chez moi.",
+    "vers sept heures": "Vers sept heures.",
+    "être libre": "Tu es libre vendredi soir ?"
+  },
+  "fr.a1.loisirs.4": {
+    "le jazz": "Oui, j’aime le jazz calme dans le bus.",
+    "municipal / municipale": "Je nage le jeudi à la piscine municipale.",
+    "nager": "Je nage le jeudi à la piscine municipale.",
+    "piscine municipale": "Je nage le jeudi à la piscine municipale.",
+    "tu fais du sport": "Tu fais du sport cette année ?",
+    "un voisin": "Oui, mon voisin Hugo vient avec moi.",
+    "une piscine": "Je nage le jeudi à la piscine municipale."
+  },
+  "fr.a1.maison": {
+    "derrière": "Le jardin est derrière la maison.",
+    "derrière la maison": "Le jardin est derrière la maison.",
+    "petit / petite": "J’habite dans une petite maison.",
+    "près de": "Elle est près du centre ?",
+    "près du centre-ville": "Oui, elle est près du centre-ville.",
+    "un jardin": "Le jardin est derrière la maison.",
+    "une maison": "J’habite dans une petite maison."
+  },
+  "fr.a1.market": {
+    "combien ça coûte ?": "Combien ça coûte ?",
+    "des pommes": "Bonjour, je voudrais des pommes, s’il vous plaît.",
+    "en tout": "Ça fait cinq euros en tout.",
+    "je voudrais": "Bonjour, je voudrais des pommes, s’il vous plaît.",
+    "un kilo": "Un kilo, s’il vous plaît.",
+    "une poire": "Vous voulez aussi des poires ?",
+    "ça fait cinq euros": "Ça fait cinq euros en tout."
+  },
+  "fr.a1.meeting": {
+    "Et toi ?": "Et toi ?",
+    "enchanté": "Enchanté, Lina !",
+    "habiter": "Tu habites à Paris ?",
+    "moi c’est": "Salut, moi c’est Noé.",
+    "près de": "J’habite à Paris, près du parc.",
+    "près du parc": "J’habite à Paris, près du parc.",
+    "s’appeler": "Je m’appelle Lina."
+  },
+  "fr.a1.messages.1": {
+    "bibliothèque du quartier": "Bibliothèque du quartier",
+    "du mardi au samedi": "Du mardi au samedi : 9 h – 18 h.",
+    "elle est fermée le lundi": "Non, elle est fermée le lundi.",
+    "fermé / fermée": "Le lundi : fermé.",
+    "ouvert / ouverte": "La bibliothèque est ouverte le jeudi ?",
+    "un horaire": "Vous avez les horaires de la bibliothèque ?",
+    "une bibliothèque": "Bibliothèque du quartier"
+  },
+  "fr.a1.messages.2": {
+    "la vieille ville": "Il fait beau et nous visitons la vieille ville.",
+    "près du port": "Hier, nous avons mangé une glace près du port.",
+    "rentrer": "Je rentre dimanche soir.",
+    "une carte postale": "J’envoie une carte postale de Nice.",
+    "visiter": "Il fait beau et nous visitons la vieille ville.",
+    "à bientôt": "À bientôt !",
+    "à la plage": "Demain, nous allons à la plage."
+  },
+  "fr.a1.meteo": {
+    "il fait beau": "Il fait beau et il y a du soleil.",
+    "il fait chaud": "Il fait chaud ?",
+    "la pluie": "La pluie revient demain matin.",
+    "le soleil": "Il fait beau et il y a du soleil.",
+    "lunettes de soleil": "Alors, je prends mes lunettes de soleil.",
+    "quel temps fait-il": "Quel temps fait-il aujourd’hui ?",
+    "un nuage": "Non, demain il y a des nuages, mais il ne pleut pas."
+  },
+  "fr.a1.meubles": {
+    "sur la table": "La lampe est sur la table.",
+    "un fauteuil": "Et le fauteuil ?",
+    "un lit": "Il y a un lit et une armoire.",
+    "une armoire": "Il y a un lit et une armoire.",
+    "une fenêtre": "Il est à côté de la fenêtre.",
+    "une lampe": "Où est la lampe ?",
+    "une table": "La lampe est sur la table.",
+    "à côté de la fenêtre": "Il est à côté de la fenêtre."
+  },
+  "fr.a1.pieces": {
+    "au premier étage": "Elle est au premier étage.",
+    "en haut": "Il y a une salle de bains en haut ?",
+    "un salon": "La cuisine est à côté du salon.",
+    "une chambre": "Et la chambre ?",
+    "une cuisine": "Où est la cuisine ?",
+    "une salle de bains": "Il y a une salle de bains en haut ?",
+    "à côté de": "La cuisine est à côté du salon."
+  },
+  "fr.a1.pilot.boulangerie": {
+    "bonne journée": "Bonne journée !",
+    "je voudrais": "Bonjour, je voudrais une baguette, s’il vous plaît.",
+    "payer par carte": "Je peux payer par carte ?",
+    "s’il vous plaît": "Bonjour, je voudrais une baguette, s’il vous plaît.",
+    "un croissant": "Deux croissants, s’il vous plaît.",
+    "une baguette": "Bonjour, je voudrais une baguette, s’il vous plaît.",
+    "ça fait": "Ça fait trois euros cinquante."
+  },
+  "fr.a1.restaurant.1": {
+    "cette table est libre": "Oui, cette table est libre.",
+    "libre": "Oui, cette table est libre.",
+    "près de": "On peut s’asseoir près de la fenêtre ?",
+    "s’asseoir": "On peut s’asseoir près de la fenêtre ?",
+    "une fenêtre": "On peut s’asseoir près de la fenêtre ?",
+    "une table": "Bonsoir, vous avez une table pour deux ?",
+    "une table pour deux": "Bonsoir, vous avez une table pour deux ?"
+  },
+  "fr.a1.restaurant.2": {
+    "autre chose": "Vous désirez autre chose ?",
+    "commander": "Je voudrais commander, s’il vous plaît.",
+    "c’est tout": "Non merci, c’est tout.",
+    "le fromage": "Un petit sandwich au fromage.",
+    "prendre": "Qu’est-ce que vous prenez ?",
+    "un jus d’orange": "Je prends une soupe et un jus d’orange.",
+    "un sandwich": "Un petit sandwich au fromage.",
+    "une soupe": "Je prends une soupe et un jus d’orange."
+  },
+  "fr.a1.restaurant.3": {
+    "bon / bonne": "Le repas est très bon.",
+    "gâteau au chocolat": "Voilà le gâteau au chocolat.",
+    "il est délicieux": "Merci, il est délicieux.",
+    "l’addition": "Vous voulez l’addition ?",
+    "un gâteau": "Oui, un café et un peu de gâteau.",
+    "un peu de": "Vous voulez un peu de café ?",
+    "un repas": "Le repas est très bon."
+  },
+  "fr.a1.restaurant.4": {
+    "elle adore le chocolat": "Elle adore le chocolat !",
+    "joyeux anniversaire": "Joyeux anniversaire !",
+    "un anniversaire": "On est au restaurant pour l’anniversaire de ma sœur.",
+    "un frère": "Oui, elle arrive avec mon frère.",
+    "un gâteau": "Le serveur apporte un gâteau au chocolat pour elle.",
+    "un serveur": "Le serveur apporte un gâteau au chocolat pour elle.",
+    "une bougie": "Oui, et une bougie sur le gâteau.",
+    "une sœur": "On est au restaurant pour l’anniversaire de ma sœur."
+  },
+  "fr.a1.routine": {
+    "commencer": "À quelle heure tu commences le travail ?",
+    "finir": "Tu finis à quelle heure ?",
+    "le petit-déjeuner": "Et tu prends le petit-déjeuner ?",
+    "rentrer": "Je finis à cinq heures et je rentre à la maison.",
+    "se lever": "Je me lève à sept heures.",
+    "sept heures et demie": "Oui, à sept heures et demie.",
+    "à quelle heure": "Tu te lèves à quelle heure ?"
+  },
+  "fr.a1.semaine": {
+    "aujourd’hui": "Quel jour sommes-nous aujourd’hui ?",
+    "jouer au tennis": "Le mercredi, je joue au tennis avec mon ami.",
+    "quel jour sommes-nous": "Quel jour sommes-nous aujourd’hui ?",
+    "travailler": "Tu travailles le samedi ?",
+    "tu es libre": "Et le dimanche, tu es libre ?",
+    "un jour": "Quel jour sommes-nous aujourd’hui ?",
+    "voir": "Oui, je vais voir ma grand-mère dimanche après-midi."
+  },
+  "fr.a1.train_station": {
+    "aller simple": "Aller simple ou aller-retour ?",
+    "aller-retour": "Aller simple ou aller-retour ?",
+    "au bout du couloir": "À gauche, au bout du couloir.",
+    "de quelle voie": "De quelle voie part le train ?",
+    "partir": "Le train part à dix heures.",
+    "un billet": "Bonjour, je voudrais un billet pour Nantes.",
+    "une voie": "De quelle voie part le train ?"
+  },
+  "fr.a1.travail.1": {
+    "parle avec les clients": "Oui, je parle avec les clients.",
+    "soigner": "Tu soignes les animaux ?",
+    "soignes les animaux": "Tu soignes les animaux ?",
+    "un client": "Oui, je parle avec les clients.",
+    "un serveur": "Oui, je suis serveur.",
+    "un travail": "Tu aimes ton travail ?",
+    "un vétérinaire": "Non, je suis vétérinaire.",
+    "une infirmière": "Et toi, Lina, tu es infirmière ?"
+  },
+  "fr.a1.travail.2": {
+    "arriver": "Tu arrives à quelle heure, Malik ?",
+    "commencer": "Tu commences tout de suite ?",
+    "déjeuner": "Et à midi, tu déjeunes où ?",
+    "finir": "Je finis à cinq heures.",
+    "tout de suite": "Tu commences tout de suite ?",
+    "un bureau": "J’arrive au bureau à neuf heures.",
+    "un message": "Oui, je lis mes messages.",
+    "à midi": "Et à midi, tu déjeunes où ?"
+  },
+  "fr.a1.travail.3": {
+    "poser une question": "Oui, je peux poser une question.",
+    "réviser": "Un peu, mais je dois réviser.",
+    "tu as cours": "Éric, tu as cours le mardi seulement ?",
+    "un exercice": "Et tu comprends les exercices ?",
+    "une classe": "J’étudie le français dans une classe avec Éric.",
+    "une question": "Oui, je peux poser une question.",
+    "une école": "Oui, je vais à l’école le mardi.",
+    "étudier": "Tu étudies le français, Éric ?"
+  },
+  "fr.a1.travail.4": {
+    "apporter": "Je dois apporter les photos ?",
+    "préparer": "Oui, et je peux préparer le café.",
+    "préparer le café": "Oui, et je peux préparer le café.",
+    "un projet": "Après, nous parlons du projet.",
+    "une idée": "Thomas, tu notes les idées ?",
+    "une réunion": "La réunion commence à dix heures ?",
+    "une salle": "Oui, lundi, dans la petite salle.",
+    "à lundi": "Parfait, à lundi alors !"
+  },
+  "fr.a1.weekend": {
+    "aller au parc": "Nous allons au parc avec des amis.",
+    "apporter": "Oui, nous allons apporter des sandwichs.",
+    "ce week-end": "Qu’est-ce que tu vas faire ce week-end ?",
+    "regarder un film": "Tu vas regarder un film ?",
+    "regarder une comédie": "Oui, je vais regarder une comédie avec ma sœur.",
+    "rester": "Samedi, je vais rester à la maison.",
+    "rester à la maison": "Samedi, je vais rester à la maison."
+  },
+  "fr.a2.courses.1": {
+    "Combien coûte… ?": "Combien coûte la petite bouteille ?",
+    "de la farine": "Vous avez aussi de la farine ?",
+    "de l’huile": "Vous avez de l’huile aussi ?",
+    "du pain blanc": "Vous préférez du pain blanc ou du pain complet ?",
+    "du pain complet": "Vous préférez du pain blanc ou du pain complet ?",
+    "juste ici": "Oui, juste ici.",
+    "une bouteille": "Combien coûte la petite bouteille ?",
+    "à côté de": "Oui, là, à côté du riz."
+  },
+  "fr.a2.courses.2": {
+    "en tout": "Ça fait combien en tout ?",
+    "juste": "Je voudrais juste deux poivrons rouges.",
+    "pour deux personnes": "Ça fait trop de poivrons pour deux personnes.",
+    "trop de": "Ça fait trop de poivrons pour deux personnes.",
+    "un kilo de": "Un kilo de tomates, s’il vous plaît.",
+    "un kilo de tomates": "Un kilo de tomates, s’il vous plaît.",
+    "un poivron": "Vous avez aussi des poivrons ?",
+    "à combien le kilo ?": "Les tomates sont à combien le kilo ?"
+  },
+  "fr.a2.courses.3": {
+    "Autre chose ?": "Autre chose ?",
+    "des petits pains aux noix": "Vous avez des petits pains aux noix ?",
+    "encore": "Vous avez encore des croissants ?",
+    "il m’en reste six": "Il m’en reste six.",
+    "il reste": "Il reste six croissants et j’en prends trois, à un euro cinquante pièce.",
+    "j’en prends trois": "J’en prends trois.",
+    "le goûter": "C’est pour le goûter.",
+    "pièce": "Un euro cinquante pièce."
+  },
+  "fr.a2.courses.4": {
+    "il me reste": "Mais il me reste trois pots de confiture d’abricots.",
+    "moins cher": "Ce pot est moins cher.",
+    "payer par carte": "Vous payez par carte ?",
+    "trois euros le pot": "Oui, celle à l’abricot coûte trois euros le pot.",
+    "un abricot": "Oui, celle à l’abricot coûte trois euros le pot.",
+    "un pot de confiture": "Bonjour, combien coûte ce pot de confiture de fraises ?",
+    "une fraise": "Bonjour, combien coûte ce pot de confiture de fraises ?",
+    "une pêche": "Vous avez aussi de la confiture de pêches ?"
+  },
+  "fr.a2.enfance.1": {
+    "après l’école": "Qu’est-ce que tu faisais après l’école quand tu étais petit ?",
+    "du chocolat chaud": "Elle préparait du chocolat chaud.",
+    "j’allais à la piscine": "Moi, le lundi, j’allais à la piscine avec ma sœur.",
+    "la cour de l’école": "Vous jouiez dans la cour de l’école ?",
+    "prendre le goûter": "Non, on prenait le goûter chez ma grand-mère.",
+    "près de chez nous": "Non, on jouait au parc, près de chez nous.",
+    "quand tu étais petit": "Qu’est-ce que tu faisais après l’école quand tu étais petit ?",
+    "rentrer à la maison": "Et après la piscine, vous rentriez à la maison ?"
+  },
+  "fr.a2.enfance.2": {
+    "au-dessus de": "J’habitais au-dessus d’une boulangerie, près de l’école.",
+    "au-dessus d’une boulangerie": "J’habitais au-dessus d’une boulangerie, près de l’école.",
+    "je la partageais avec ma sœur": "Je la partageais avec ma sœur.",
+    "l’odeur du pain chaud": "Oui, j’aimais surtout l’odeur du pain chaud le matin.",
+    "un immeuble": "Il y avait un jardin derrière l’immeuble ?",
+    "un quartier": "Et tu aimais ce quartier ?",
+    "une boulangerie": "J’habitais au-dessus d’une boulangerie, près de l’école.",
+    "une chambre": "J’avais une petite chambre."
+  },
+  "fr.a2.enfance.3": {
+    "ajouter": "Ma grand-mère ajoutait des pommes.",
+    "ce jour-là": "Ce jour-là, j’ai fait un gâteau au chocolat pour son anniversaire.",
+    "elle a pris deux parts": "Elle a pris deux parts.",
+    "ensemble": "Le dimanche, on préparait un gâteau ensemble.",
+    "toujours le même gâteau": "Vous faisiez toujours le même gâteau ?",
+    "un anniversaire": "Ce jour-là, j’ai fait un gâteau au chocolat pour son anniversaire.",
+    "un gâteau au yaourt": "Oui, on faisait un gâteau au yaourt.",
+    "une part de gâteau": "Elle a pris deux parts de gâteau."
+  },
+  "fr.a2.enfance.4": {
+    "avoir mal au genou": "J’avais mal au genou.",
+    "faire du vélo": "Je faisais du vélo presque tous les jours.",
+    "je suis tombée": "Un jour, je roulais sous la pluie quand je suis tombée.",
+    "j’avais mal au genou": "J’avais mal au genou.",
+    "presque tous les jours": "Je faisais du vélo presque tous les jours.",
+    "se souvenir de": "Tu te souviens de ton premier vélo ?",
+    "sous la pluie": "Un jour, je roulais sous la pluie quand je suis tombée.",
+    "venir chercher quelqu’un": "Mon père est venu me chercher en voiture."
+  },
+  "fr.a2.messages.1": {
+    "délicieux / délicieuse": "Et merci pour le dîner, il était délicieux !",
+    "oublier": "Je suis désolée, j’ai oublié mon livre sur la table.",
+    "passer prendre": "Je peux passer le prendre mercredi après le travail.",
+    "passé un très bon moment": "J’ai passé un très bon moment.",
+    "tu as pu te reposer": "Tu as pu te reposer après le voyage ?",
+    "un accueil": "Salut Nora, merci pour ton accueil samedi.",
+    "vers dix-huit heures": "Tu peux venir jeudi vers dix-huit heures ?"
+  },
+  "fr.a2.messages.2": {
+    "il est valable": "Oui, il est valable.",
+    "prévenir quelqu’un": "Je vais prévenir l’hôtel que j’arriverai plus tard.",
+    "que dois-je faire": "Que dois-je faire ?",
+    "un changement": "Il y a un autre train à dix-sept heures vingt, avec un changement à Lyon.",
+    "un train annulé": "Bonjour, mon train pour Marseille est annulé.",
+    "un train de remplacement": "Il y a un train de remplacement à dix-sept heures vingt.",
+    "être valable": "Oui, il est valable."
+  },
+  "fr.a2.pilot.atelier": {
+    "atelier de conversation": "Bonjour, je voudrais m’inscrire à un atelier de conversation.",
+    "donner votre nom à l’accueil": "Vous pouvez donner votre nom à l’accueil.",
+    "garder une place": "Je vais vous garder une place pour jeudi.",
+    "il reste": "Il reste deux places le jeudi.",
+    "s’inscrire à": "Bonjour, je voudrais m’inscrire à un atelier de conversation.",
+    "un carnet": "Apportez simplement un carnet.",
+    "être complet": "Le groupe du mardi est complet."
+  },
+  "fr.a2.pilot.bibliotheque": {
+    "carte de bibliothèque": "Pensez à prendre votre carte de bibliothèque.",
+    "inclus": "Vous pouvez venir le chercher jusqu’à jeudi inclus.",
+    "je suis en déplacement": "Je suis en déplacement jusqu’à jeudi.",
+    "jusqu’à jeudi inclus": "Vous pouvez venir le chercher jusqu’à jeudi inclus.",
+    "penser à": "Pensez à prendre votre carte de bibliothèque.",
+    "venir chercher": "Vous pouvez venir le chercher jusqu’à jeudi inclus.",
+    "être en déplacement": "Je suis en déplacement jusqu’à jeudi."
+  },
+  "fr.a2.pilot.cinema": {
+    "c’est fait": "C’est fait.",
+    "il reste des places": "Il reste des places pour la séance de vingt heures ?",
+    "la séance de vingt heures est complète": "La séance de vingt heures est complète.",
+    "l’échange est gratuit": "Oui, l’échange est gratuit jusqu’à une heure avant la séance.",
+    "sans frais": "Vous pouvez échanger votre billet sans frais.",
+    "une séance": "Bonjour, j’ai un billet pour la séance de dix-huit heures.",
+    "échanger un billet": "Vous pouvez échanger votre billet gratuitement au moins une heure avant le début de votre séance."
+  },
+  "fr.a2.pilot.livraison": {
+    "en votre absence": "En votre absence, le livreur déposera le colis au point relais.",
+    "un code par SMS": "Vous recevrez un code par SMS.",
+    "un colis": "Bonjour, je vous appelle pour la livraison de votre colis demain.",
+    "un point relais": "Nous pouvons livrer le colis au point relais de la rue Victor-Hugo.",
+    "viendrez chercher le colis": "Gardez le message pour le montrer quand vous viendrez chercher le colis.",
+    "à partir de": "À partir de vendredi.",
+    "ça me convient": "Ça me convient."
+  },
+  "fr.a2.pilot.parapluie": {
+    "décrivez la poignée": "Donnez votre nom et décrivez la poignée quand vous arrivez à l’accueil.",
+    "j’y suis retournée": "J’y suis retournée ce matin, mais le vestiaire était fermé.",
+    "les objets trouvés": "Demandez les objets trouvés.",
+    "un vestiaire": "Près du vestiaire numéro quatre.",
+    "une poignée": "Il est noir avec une poignée en bois.",
+    "une poignée en bois": "Il est noir avec une poignée en bois.",
+    "à l’accueil": "Il est à l’accueil."
+  },
+  "fr.a2.pilot.retrait": {
+    "au plus tard": "Vous pouvez la retirer au plus tard vendredi.",
+    "elle est prête": "Elle est prête.",
+    "juste à côté de l’accueil": "Il y a un comptoir pour les commandes, juste à côté de l’accueil.",
+    "montrer": "Vous pouvez simplement montrer le courriel sur votre téléphone.",
+    "montrer le courriel": "Vous pouvez simplement montrer le courriel sur votre téléphone.",
+    "passer": "Est-ce que je peux passer jeudi après le travail ?",
+    "retirer une commande": "Vous pouvez retirer votre commande au plus tard vendredi."
+  },
+  "fr.a2.pilot.visite": {
+    "au lieu de": "La visite est déplacée : rendez-vous à seize heures trente, au lieu de quinze heures.",
+    "au sujet de": "Je vous appelle au sujet de la visite de jeudi.",
+    "confirmer par SMS": "Merci de confirmer par SMS avant mercredi soir.",
+    "devant l’immeuble": "Retrouvons-nous devant l’immeuble, au douze rue des Tilleuls.",
+    "la visite est déplacée": "La visite est déplacée : rendez-vous à seize heures trente, au lieu de quinze heures.",
+    "le nouvel horaire me convient": "Bonjour Paul, le nouvel horaire me convient.",
+    "ça me convient": "Bonjour Paul, le nouvel horaire me convient."
+  },
+  "fr.a2.rendezvous.1": {
+    "avec plaisir": "Avec plaisir !",
+    "en face de": "Au café en face de la gare.",
+    "et demie": "À quatre heures et demie, si tu veux.",
+    "se retrouver": "On se retrouve à quelle heure ?",
+    "si tu veux": "À quatre heures et demie, si tu veux.",
+    "Ça me va.": "Ça me va.",
+    "Ça te dit de… ?": "Ça te dit de prendre un café cette semaine ?",
+    "être libre": "Quand est-ce que tu es libre ?"
+  },
+  "fr.a2.rendezvous.2": {
+    "acheter en ligne": "Oui, je vais les acheter en ligne.",
+    "avoir le temps de…": "Comme ça, on va avoir le temps d’acheter du pop-corn.",
+    "bonne idée": "Oui, bonne idée !",
+    "comme ça": "Comme ça, on va avoir le temps d’acheter du pop-corn.",
+    "finir de travailler": "Je vais finir de travailler à dix-neuf heures.",
+    "je ne peux pas": "À dix-huit heures, je ne peux pas.",
+    "un billet": "Tu vas acheter les billets ?",
+    "une séance": "Il y a une séance à dix-huit heures et une autre à vingt heures."
+  },
+  "fr.a2.rendezvous.3": {
+    "après le cours": "Tu es libre après le cours ?",
+    "c’est trop loin": "C’est trop loin et je dois prendre le bus à midi et quart.",
+    "je peux le rendre": "Oui, je peux le rendre demain.",
+    "midi et quart": "C’est trop loin et je dois prendre le bus à midi et quart.",
+    "rendre un livre": "Demain, je te rends ton livre de français.",
+    "une clé USB": "Tu as aussi ma clé USB ?",
+    "vers midi": "On se retrouve à la bibliothèque, vers midi ?",
+    "Ça ne m’arrange pas.": "La bibliothèque, ça ne m’arrange pas."
+  },
+  "fr.a2.rendezvous.4": {
+    "de libre": "Vous avez un autre moment de libre ?",
+    "je vous appelle pour": "Bonjour, je vous appelle pour visiter l’appartement.",
+    "par mail": "Non, vous pouvez m’envoyer les photos par mail ?",
+    "un autre moment": "Vous avez un autre moment de libre ?",
+    "une entrée": "Vous avez les photos de l’entrée ?",
+    "visiter un appartement": "Bonjour, je vous appelle pour visiter l’appartement.",
+    "Ça vous convient ?": "Ça vous convient ?",
+    "être disponible": "Jeudi matin, je ne suis pas disponible."
+  },
+  "fr.a2.sante.1": {
+    "avoir mal au ventre": "Tu as mal au ventre aussi ?",
+    "avoir mal à la tête": "Non, j’ai mal à la tête depuis hier.",
+    "la fièvre": "Tu as de la fièvre ?",
+    "la gorge": "Non, mais j’ai mal à la gorge et je tousse.",
+    "les oreilles": "Mon frère a mal aux oreilles, nous allons chez le médecin ensemble.",
+    "tousser": "Non, mais j’ai mal à la gorge et je tousse.",
+    "tu as l’air fatiguée": "Tu as l’air fatiguée, Nora.",
+    "ça ne va pas": "Ça ne va pas ?"
+  },
+  "fr.a2.sante.2": {
+    "Asseyez-vous.": "Asseyez-vous, s’il vous plaît.",
+    "Ce n’est pas grave.": "Ce n’est pas grave.",
+    "depuis quand": "Depuis quand ?",
+    "il faut + infinitif": "Il faut boire beaucoup d’eau et il faut rester à la maison.",
+    "ouvrez la bouche": "Ouvrez la bouche, s’il vous plaît.",
+    "ouvrir la bouche": "Le médecin lui demande d’ouvrir la bouche et de respirer fort.",
+    "un médicament": "Je dois prendre des médicaments ?",
+    "un rhume": "Vous avez un gros rhume."
+  },
+  "fr.a2.sante.3": {
+    "cabinet du docteur": "Cabinet du docteur Martin, bonjour.",
+    "dix minutes avant": "Venez dix minutes avant, s’il vous plaît.",
+    "la carte d’identité": "Il faut apporter votre carte d’identité.",
+    "le dos": "J’ai très mal au dos.",
+    "prendre rendez-vous": "Bonjour, je voudrais prendre rendez-vous.",
+    "une place": "Vous avez une place l’après-midi ?",
+    "vous avez une place": "Vous avez une place l’après-midi ?",
+    "Ça vous va ?": "Ça vous va ?"
+  },
+  "fr.a2.sante.4": {
+    "Qu’est-ce qu’il faut boire ?": "Et qu’est-ce qu’il faut boire ?",
+    "aller chez le médecin": "Alors allez chez le médecin.",
+    "après le repas": "Prenez ce médicament après le repas.",
+    "le thé chaud": "Il faut boire du thé chaud et de l’eau.",
+    "l’estomac": "Oui, j’ai mal à l’estomac depuis ce matin.",
+    "mal à l’estomac": "Oui, j’ai mal à l’estomac depuis ce matin.",
+    "prenez ce médicament": "Prenez ce médicament après le repas.",
+    "rester au lit": "Et restez au lit aujourd’hui."
+  },
+  "fr.a2.travail.1": {
+    "depuis deux ans": "Depuis deux ans.",
+    "suivi une formation": "J’ai travaillé dans une librairie pendant un an, puis j’ai suivi une formation de six mois.",
+    "suivre une formation": "J’ai travaillé dans une librairie pendant un an, puis j’ai suivi une formation de six mois.",
+    "un assistant / une assistante": "Je suis assistant à la bibliothèque.",
+    "un badge": "Il faut apporter son badge.",
+    "une bibliothèque": "Je suis assistant à la bibliothèque.",
+    "une librairie": "J’ai travaillé dans une librairie pendant un an, puis j’ai suivi une formation de six mois."
+  },
+  "fr.a2.travail.2": {
+    "donne des cours": "Je donne des cours d’informatique aux adultes.",
+    "déplacer une séance": "La séance d’accueil est déplacée à vendredi.",
+    "séance d’accueil": "Et la séance d’accueil pour les nouveaux formateurs ?",
+    "un adulte": "Je donne des cours d’informatique aux adultes.",
+    "un centre de formation": "Bonjour, vous avez commencé quand au centre de formation ?",
+    "une pièce d’identité": "Oui, mais l’annonce dit d’apporter aussi une pièce d’identité.",
+    "une école primaire": "Oui, j’ai enseigné dans une école primaire pendant trois ans."
+  },
+  "fr.a2.voyage.1": {
+    "avec vue sur le lac": "Avec vue sur le lac, elle coûte quatre-vingt-dix euros par nuit.",
+    "calme": "Oui, sans vue, elle coûte soixante-dix euros, mais elle est moins calme.",
+    "la vue sur le lac": "Avec vue sur le lac, elle coûte quatre-vingt-dix euros par nuit.",
+    "moins cher": "Et il y a une chambre moins chère ?",
+    "par nuit": "Avec vue sur le lac, elle coûte quatre-vingt-dix euros par nuit.",
+    "pour deux nuits": "Bonjour, je voudrais réserver une chambre pour deux nuits, du vendredi au dimanche.",
+    "réserver une chambre": "Bonjour, je voudrais réserver une chambre pour deux nuits, du vendredi au dimanche.",
+    "une chambre double": "Une chambre double, s’il vous plaît."
+  },
+  "fr.a2.voyage.2": {
+    "L’autre": "L’autre coûte vingt-deux euros.",
+    "arriver": "Il arrive à quelle heure ?",
+    "est direct": "Le train de huit heures est direct.",
+    "le prix": "Et le prix ?",
+    "midi": "Le train de neuf heures est moins rapide ; il arrive à midi.",
+    "pour quel jour": "Pour quel jour ?",
+    "un billet": "Bonjour, je voudrais un billet pour Lyon, s’il vous plaît.",
+    "un train direct": "Alors je prends le train direct."
+  },
+  "fr.a2.voyage.3": {
+    "aussi cher que": "À Nice, les hôtels sont aussi chers qu’à Strasbourg.",
+    "il fait plus chaud": "Nice est plus loin que Strasbourg, mais il fait plus chaud là-bas.",
+    "le meilleur choix": "Alors Nice est le meilleur choix !",
+    "moins cher que": "Le train est moins cher que l’avion, non ?",
+    "plus loin que": "Nice est plus loin que Strasbourg, mais il fait plus chaud là-bas.",
+    "plus rapide que": "Oui, mais l’avion est plus rapide que le train.",
+    "revenir": "On y va vendredi soir et on revient dimanche.",
+    "un ami": "J’ai un ami à Nice, il connaît de bons restaurants."
+  },
+  "fr.a2.voyage.4": {
+    "en dix minutes": "Oui, on y va en dix minutes.",
+    "le centre-ville": "C’est moins cher qu’au centre-ville.",
+    "l’entrée": "Combien coûte l’entrée ?",
+    "moins de monde": "Allez-y le matin, il y a moins de monde.",
+    "on peut y aller": "On peut y aller à pied ?",
+    "près de l’hôtel": "Je cherche un bon restaurant près de l’hôtel.",
+    "un musée": "Et pour visiter la ville, quel musée est le meilleur ?",
+    "à pied": "On peut y aller à pied ?"
+  },
+  "fr.a2.weekend.1": {
+    "après les courses": "Et après les courses ?",
+    "faire les courses": "J’ai fait les courses au marché avec ma sœur.",
+    "fait les courses": "J’ai fait les courses au marché avec ma sœur.",
+    "le marché": "Après le marché, nous sommes rentrées chez moi pour préparer le déjeuner.",
+    "prendre un kilo de pommes": "Non, nous avons pris des tomates et un kilo de pommes.",
+    "préparer le déjeuner": "Après le marché, nous sommes rentrées chez moi pour préparer le déjeuner.",
+    "préparé le déjeuner": "Nous avons préparé le déjeuner chez moi.",
+    "une salade de tomates": "Nous avons mangé une salade de tomates."
+  },
+  "fr.a2.weekend.2": {
+    "la gare": "J’ai retrouvé ma sœur à la gare.",
+    "le train de huit heures": "Oui, j’ai pris le train de huit heures.",
+    "partie toute seule": "Tu es partie toute seule ?",
+    "partir toute seule": "Tu es partie toute seule ?",
+    "passer la journée chez ses parents": "J’ai passé la journée chez mes parents.",
+    "rentrer en bus": "Je suis rentré en bus.",
+    "retrouvé ma sœur": "J’ai retrouvé ma sœur à la gare.",
+    "un aller-retour": "J’ai pris un aller-retour pour Lyon."
+  },
+  "fr.a2.weekend.3": {
+    "chez elle": "Nous sommes restées chez elle jusqu’à six heures.",
+    "jusqu’à six heures": "Nous sommes restées chez elle jusqu’à six heures.",
+    "marcher une heure": "Nous avons marché une heure.",
+    "passé ton samedi": "Tu as passé ton samedi avec Léa ?",
+    "prendre un café": "Vous avez pris un café après ?",
+    "rentrer à pied": "Léa est restée chez elle et moi, je suis rentrée à pied.",
+    "sommes restées chez elle": "Nous sommes restées chez elle jusqu’à six heures.",
+    "sortir après le déjeuner": "Oui, nous sommes sorties après le déjeuner."
+  },
+  "fr.a2.weekend.4": {
+    "allée au musée": "Ensuite, je suis allée au musée avec ma sœur.",
+    "au bord de l’eau": "Puis, nous avons fait un tour au bord de l’eau.",
+    "d’abord": "D’abord, j’ai acheté du pain à la boulangerie.",
+    "enfin": "Enfin, je suis rentrée à la maison.",
+    "ensuite": "Et ensuite ?",
+    "faire un tour": "Puis, nous avons fait un tour au bord de l’eau.",
+    "fait un tour": "Puis, nous avons fait un tour au bord de l’eau.",
+    "puis": "Puis, nous avons fait un tour au bord de l’eau."
+  },
+  "fr.b1.etudier.expose": {
+    "ce qu’il faut raccourcir": "On verra ensuite ce qu’il faut raccourcir.",
+    "faire un essai": "Je dois quitter le bâtiment quelques minutes avant mon rendez-vous, mais on aura le temps de faire un essai.",
+    "garder un peu de temps": "Il faudra garder un peu de temps pour les questions du groupe.",
+    "il nous reste à": "Il nous reste à préparer l’introduction et les diapositives.",
+    "relire les titres": "Si je termine les diapositives dimanche soir, je te les enverrai pour que tu puisses relire les titres avant lundi.",
+    "répartir": "On se répartit les diapositives avant la répétition de lundi ?",
+    "répéter": "Je propose qu’on répète lundi après les cours.",
+    "transformer le tableau en graphique": "Je voudrais transformer le tableau en graphique, pour que tout le monde voie la différence entre les deux années.",
+    "une diapositive": "Il nous reste à préparer l’introduction et les diapositives."
+  },
+  "fr.b1.etudier.report": {
+    "ce serait dommage de": "Comme Malik présente les résultats, ce serait dommage de faire la dernière répétition sans lui.",
+    "dès qu’il arrive": "On pourrait préparer le matériel pendant qu’il termine son cours, pour commencer dès qu’il arrive.",
+    "histoire de vérifier": "Je demanderai à chacun de répondre, histoire de vérifier que tout le monde a bien vu le changement.",
+    "je m’en occupe": "Je m’en occupe et j’envoie une confirmation au groupe.",
+    "se libérer": "Malik peut se libérer à dix-sept heures trente.",
+    "un créneau": "Si quelqu’un prend la salle avant nous, je regarderai s’il reste un créneau ailleurs dans le bâtiment.",
+    "vérifier la connexion": "Je viendrai un peu avant pour vérifier la connexion.",
+    "à condition de": "Oui, à condition de réserver la salle aujourd’hui."
+  },
+  "fr.b1.etudier.retour": {
+    "annoncer le plan": "Il faut annoncer le plan de l’exposé dès le début.",
+    "au bon moment": "Relisez surtout les transitions, pour que l’exemple arrive au bon moment.",
+    "clarifier": "Je résume : je clarifie le plan, j’ajoute un exemple et je garde le reste.",
+    "difficile à retenir": "Un chiffre seul est difficile à retenir.",
+    "dès le début": "Vous voulez dire qu’il faut annoncer les deux parties dès le début ?",
+    "passer directement aux résultats": "En vous écoutant, je ne savais pas si vous alliez d’abord raconter l’enquête ou passer directement aux résultats.",
+    "recueilli les réponses": "On pourrait dire en une phrase comment on a recueilli les réponses, puis annoncer ce qu’on a découvert.",
+    "un résultat": "En vous écoutant, je ne savais pas si vous alliez d’abord raconter l’enquête ou passer directement aux résultats.",
+    "une diapositive": "Envoyez-moi la nouvelle version jeudi, sans refaire toutes les diapositives."
+  },
+  "fr.b1.habiter.chauffage": {
+    "au maximum": "Le problème semble limité au salon, même quand je règle le chauffage au maximum.",
+    "confirmation de votre part": "Je peux réserver l’un de ces créneaux, mais j’aurai besoin d’une confirmation de votre part.",
+    "indiquer": "Indiquez-le dans votre réponse à notre courriel, s’il vous plaît.",
+    "la personne chargée de l’intervention": "Je transmettrai votre message directement à la personne chargée de l’intervention.",
+    "prendre vos dispositions": "Le technicien vous appellera s’il a du retard, pour que vous puissiez prendre vos dispositions.",
+    "un créneau": "Je peux réserver l’un de ces créneaux, mais j’aurai besoin d’une confirmation de votre part.",
+    "un radiateur": "Bonjour, le radiateur du salon ne chauffe plus depuis lundi.",
+    "être présent": "Il faut que quelqu’un soit présent pour lui ouvrir."
+  },
+  "fr.b1.habiter.location": {
+    "donner sur": "L’autre appartement donne sur une rue calme.",
+    "en fin de journée": "Je vais demander une visite en fin de journée, quand il y a plus de circulation.",
+    "en revanche": "En revanche, il faut prendre deux bus pour aller au travail.",
+    "les charges": "Le studio près de la gare est plus cher, mais les charges sont comprises.",
+    "les charges sont comprises": "Le studio près de la gare est plus cher, mais les charges sont comprises.",
+    "plus petit que prévu": "L’écart entre les deux locations est plus petit que prévu.",
+    "séparément": "Oui, mais l’électricité reste à payer séparément.",
+    "éviter une mauvaise surprise": "Demande également quelles dépenses devront apparaître sur le premier avis de paiement, pour éviter une mauvaise surprise."
+  },
+  "fr.b1.habiter.reparation": {
+    "dans l’objet du courriel": "Dans l’objet du courriel, écrivez le mot fenêtre et votre numéro d’appartement, pour qu’on retrouve vite le dossier.",
+    "fixer un rendez-vous": "Le technicien vous appellera pour fixer un rendez-vous.",
+    "je transmets votre demande": "Je transmets votre demande.",
+    "un cadre de fenêtre": "Depuis lundi, l’eau passe sous le cadre de la fenêtre quand il pleut.",
+    "une averse": "J’ai pris des photos mardi soir après l’averse.",
+    "une intervention": "Le technicien vous appellera pour fixer la date de l’intervention.",
+    "une tache est déjà apparue": "J’ai déplacé la bibliothèque pour protéger les livres, mais une tache est déjà apparue sur le mur.",
+    "à portée de main": "Gardez votre téléphone à portée de main."
+  },
+  "fr.b1.infos.article": {
+    "bibliothèque de quartier": "Le journal dit que la ville va ouvrir une bibliothèque de quartier ?",
+    "il reste notamment à vérifier": "Il reste notamment à vérifier si la salle est assez grande pour accueillir les lecteurs et les activités.",
+    "les faits déjà établis": "Garde une phrase séparée pour les faits déjà établis.",
+    "se tiendra à la mairie": "L’article indique qu’elle se tiendra à la mairie.",
+    "selon le journaliste": "Si tu reprends cette idée, écris selon le journaliste.",
+    "un avis": "Oui, c’est son avis.",
+    "un élu": "La salle a été visitée par les élus, et une réunion publique aura lieu jeudi.",
+    "une réunion publique": "La salle a été visitée par les élus, et une réunion publique aura lieu jeudi.",
+    "étudier un projet": "Il dit que la mairie étudie le projet."
+  },
+  "fr.b1.infos.rectificatif": {
+    "a failli annuler": "Une voisine a failli annuler son rendez-vous avec le club de lecture.",
+    "affirmer": "Le message du groupe affirme que la bibliothèque est fermée toute la semaine.",
+    "joindre la photo de l’avis": "Je vais joindre la photo de l’avis et demander aux personnes qui ont partagé l’information de transmettre la correction.",
+    "le chemin à suivre": "On y voit aussi un petit plan avec le chemin à suivre.",
+    "les horaires habituels": "Ajoute que les horaires habituels reprennent l’après-midi.",
+    "longer le bâtiment": "Pour trouver la cour, il faut longer le bâtiment et prendre le portail à gauche après les travaux.",
+    "reprendre": "Ajoute que les horaires habituels reprennent l’après-midi.",
+    "un rectificatif": "Publie un rectificatif en précisant que l’entrée principale sera fermée mercredi matin.",
+    "une entrée principale": "L’affiche dit seulement que l’entrée principale sera fermée mercredi matin."
+  },
+  "fr.b1.infos.sources": {
+    "craint de perdre des clients": "Le journal cite aussi une commerçante qui craint de perdre des clients.",
+    "donner leur avis": "La page municipale invite les gens à donner leur avis après avoir fait leurs courses ce jour-là.",
+    "d’après l’article": "D’après l’article, les camions occupent beaucoup de place dans la rue actuelle dès le début de la matinée.",
+    "d’où vient chaque information": "Je vais résumer l’essentiel et préciser d’où vient chaque information.",
+    "un essai": "Sur le site de la ville, je lis qu’un essai est prévu samedi, mais aucune décision définitive n’est annoncée.",
+    "un résultat confirmé": "C’est un témoignage, pas un résultat confirmé.",
+    "un témoignage": "C’est un témoignage, pas un résultat confirmé.",
+    "une décision définitive": "Sur le site de la ville, je lis qu’un essai est prévu samedi, mais aucune décision définitive n’est annoncée.",
+    "une source": "Les deux sources parlent donc du projet, mais seul le site précise la date de l’essai."
+  },
+  "fr.b1.mediation.couture": {
+    "demander conseil": "Vous pourrez demander conseil au début.",
+    "du fil": "Apportez le vêtement et, si possible, du fil de la bonne couleur.",
+    "débuter": "Je voudrais reprendre mon pantalon à l’atelier couture, mais je débute.",
+    "il me va bien à la taille": "Il me va bien à la taille, mais les jambes sont trop longues.",
+    "machine à coudre": "Je n’ai jamais utilisé de machine à coudre.",
+    "reprendre mon pantalon": "Je voudrais reprendre mon pantalon à l’atelier couture, mais je débute.",
+    "un morceau de tissu": "Vous pourrez essayer d’abord sur un morceau de tissu.",
+    "un vêtement": "Apportez le vêtement et, si possible, du fil de la bonne couleur.",
+    "à la main": "D’habitude, je fais les petites réparations à la main."
+  },
+  "fr.b1.mediation.velo": {
+    "au moment de réserver": "Elle pourrait décrire le bruit au moment de réserver.",
+    "elle-même": "Le but, c’est qu’elle puisse essayer elle-même pendant que quelqu’un lui montre les gestes, si nécessaire.",
+    "il vaut mieux attendre": "Dans son cas, il vaut mieux attendre le diagnostic avant d’acheter quoi que ce soit.",
+    "jusqu’au bout": "Choisis-en un où tu peux rester jusqu’au bout, même si la réparation paraît simple.",
+    "quoi que ce soit": "Dans son cas, il vaut mieux attendre le diagnostic avant d’acheter quoi que ce soit.",
+    "sur place": "Non, les outils sont sur place.",
+    "un bénévole": "Oui, un bénévole commence par regarder le vélo avec toi.",
+    "une panne": "Quelqu’un peut aider si on ne connaît pas la panne ?",
+    "une pièce de rechange": "Il faut apporter son vélo et une pièce de rechange si on sait déjà ce qui manque."
+  },
+  "fr.b1.participer.acces": {
+    "après coup": "Y aura-t-il un moyen de le transmettre après coup ?",
+    "assister à": "Avez-vous pu assister à la réunion ?",
+    "au rez-de-chaussée": "Si ce n’est pas possible, une salle au rez-de-chaussée me permettrait aussi d’être présente.",
+    "confirmer l’adresse": "Pouvez-vous me confirmer l’adresse à laquelle je dois envoyer le compte rendu ?",
+    "donner mon avis": "J’aurais aimé donner mon avis sur les horaires.",
+    "en panne": "La salle annoncée était accessible par un ascenseur, mais il était en panne.",
+    "lien de participation à distance": "Pour la prochaine fois, serait-il possible d’envoyer un lien de participation à distance ?",
+    "un compte rendu": "Je vous appelle pour demander un compte rendu et savoir comment assister à la prochaine réunion.",
+    "à distance": "Pour la prochaine fois, serait-il possible d’envoyer un lien de participation à distance ?"
+  },
+  "fr.b1.participer.fete": {
+    "accueillir": "Il faut aussi quelqu’un pour accueillir les voisins à partir de onze heures.",
+    "au fond": "Les tables les plus grandes sont au fond, derrière les chaises.",
+    "il nous manque": "Pour la fête de samedi, il nous manque deux personnes pour installer les tables.",
+    "installer": "Pour la fête de samedi, il nous manque deux personnes pour installer les tables.",
+    "laisser le passage libre": "Je demanderai au gardien de laisser le passage libre devant la porte, sinon on aura du mal à sortir les tables.",
+    "prendre le relais": "Si elle est disponible, je lui montrerai où sont les listes avant de partir, pour qu’elle puisse prendre le relais.",
+    "se donner rendez-vous": "On se donne rendez-vous à neuf heures devant la salle ?",
+    "ça suffit": "Ça suffit pour les tables.",
+    "éviter les malentendus": "Pour éviter les malentendus, je préciserai ce qui est confirmé et ce qui dépend encore de la réponse de Nora."
+  },
+  "fr.b1.participer.pluie": {
+    "avoir lieu": "La fête ne pourra pas avoir lieu sur la place.",
+    "bloquer la sortie": "Il faudra revoir le plan des tables, pour que les gens puissent circuler sans bloquer la sortie.",
+    "déplacer": "On peut garder les activités calmes et déplacer le concert à une autre date.",
+    "déplacer le concert à une autre date": "On peut garder les activités calmes et déplacer le concert à une autre date.",
+    "histoire de": "Vérifions aussi si le portail de la cour sera ouvert à quatorze heures, histoire de ne faire attendre personne dehors.",
+    "la cour": "Je précise que l’entrée se fait par la cour.",
+    "pour le beau temps": "L’électricité sur la place est prévue pour le beau temps.",
+    "prévenir": "Je vais prévenir les bénévoles concernés.",
+    "à quoi s’attendre": "Les familles sauront à quoi s’attendre."
+  },
+  "fr.b1.pilot.arret": {
+    "déplacer un arrêt": "À la réunion du quartier, on a proposé de déplacer l’arrêt devant la médiathèque.",
+    "en parler à la prochaine réunion": "Si les réponses sont très différentes selon les groupes, il faudra en parler à la prochaine réunion.",
+    "faire un essai": "On pourrait faire un essai d’un mois avant de prendre une décision.",
+    "prendre une décision": "On pourrait faire un essai d’un mois avant de prendre une décision.",
+    "un panneau provisoire": "Pendant cet essai, la mairie pourrait installer un panneau provisoire avec une carte et les horaires.",
+    "un trajet à pied": "On peut leur demander combien de temps dure leur trajet à pied.",
+    "une rue très fréquentée": "Notons également s’ils doivent traverser une rue très fréquentée ou s’ils trouvent un banc sur le chemin.",
+    "à condition de": "D’accord, à condition d’interroger les personnes qui utilisent l’arrêt actuel."
+  },
+  "fr.b1.pilot.atelier": {
+    "la veille": "Tu m’avais montré ton appareil la veille et tu avais même préparé une liste de questions.",
+    "mieux que prévu": "Ça s’est mieux passé que prévu.",
+    "prévoir de": "Tu avais prévu d’aller à l’atelier photo samedi, non ?",
+    "refaire l’essai": "Je vais refaire l’essai chez moi.",
+    "un imprévu": "L’atelier a été annulé à cause d’un imprévu.",
+    "ça s’est mieux passé que prévu": "Ça s’est mieux passé que prévu.",
+    "échanger des conseils": "On a comparé nos photos et échangé des conseils.",
+    "échanger vos coordonnées": "Vous auriez pu échanger vos coordonnées et attendre qu’on vous propose une autre date."
+  },
+  "fr.b1.pilot.concert": {
+    "dès leur mise en vente": "J’avais écouté son album tout l’hiver, alors j’avais réservé nos places dès leur mise en vente.",
+    "inoubliable": "Avant le concert, j’espérais que ce serait une expérience inoubliable.",
+    "s’améliorer": "Non, le son s’est amélioré après la pause.",
+    "s’est mis à parler": "J’ai même pensé à sortir, surtout quand le public autour de nous s’est mis à parler.",
+    "s’est tu": "On distinguait enfin les paroles, et tout le monde s’est tu dès les premières notes.",
+    "tu as donc bien fait": "Tu as donc bien fait de rester jusqu’à la fin.",
+    "à peine": "Au début, j’ai été déçue : on entendait à peine la chanteuse.",
+    "émouvoir": "La dernière chanson m’a vraiment émue."
+  },
+  "fr.b1.pilot.exposition": {
+    "ce dont elle se souvient": "J’aimerais qu’elle puisse retrouver des endroits familiers et me raconter ce dont elle se souvient.",
+    "conseiller": "Tu conseillerais l’exposition sur le quartier ?",
+    "davantage de": "Je m’attendais à lire davantage de témoignages, mais il y en avait peu.",
+    "je m’attendais à lire": "Je m’attendais à lire davantage de témoignages, mais il y en avait peu.",
+    "j’hésite à y emmener": "J’hésite à y emmener ma tante ce dimanche.",
+    "un témoignage": "Je m’attendais à lire davantage de témoignages, mais il y en avait peu.",
+    "valoir le déplacement": "Ça vaut quand même le déplacement ?",
+    "ça vaut quand même le déplacement": "Ça vaut quand même le déplacement ?"
+  },
+  "fr.b1.travail.accueil": {
+    "adresse professionnelle": "Utilise ton adresse professionnelle et indique le nom de notre équipe dans le formulaire, sinon la demande risque d’être retardée.",
+    "dossier partagé": "Pour accéder au dossier partagé, il faut d’abord demander un accès à l’équipe informatique.",
+    "il me manque un tableau": "J’ai déjà préparé mes notes, mais il me manque un tableau pour envoyer le compte rendu.",
+    "je te tiens au courant": "D’accord, je vais essayer et je te tiens au courant.",
+    "préciser": "Envoie une capture d’écran et précise à quel moment le message d’erreur apparaît.",
+    "tenir au courant": "D’accord, je vais essayer et je te tiens au courant.",
+    "un accès": "Pour accéder au dossier partagé, il faut d’abord demander un accès à l’équipe informatique.",
+    "une capture d’écran": "Envoie une capture d’écran et précise à quel moment le message d’erreur apparaît."
+  },
+  "fr.b1.travail.relais": {
+    "dossier partagé": "Le tableau précédent est dans le dossier partagé.",
+    "en cas de doute": "En cas de doute, je demanderai à Sofia avant d’envoyer le total.",
+    "le dossier en attente": "Si tu n’as pas reçu sa réponse à onze heures, signale le dossier en attente dans ton message.",
+    "ne correspond pas": "J’ajouterai mon numéro au message, pour que Sofia puisse me joindre rapidement si quelque chose ne correspond pas.",
+    "servir de modèle": "Est-ce que le tableau de la semaine dernière peut servir de modèle ?",
+    "son justificatif": "Une personne m’a dit qu’elle enverrait son justificatif vendredi matin.",
+    "un formulaire": "Et si un formulaire est incomplet, je le compte quand même ?",
+    "un total": "Je n’ai jamais préparé le total.",
+    "une pièce manquante": "S’il y a une pièce manquante, demande-la à la personne concernée."
+  },
+  "fr.b1.travail.support": {
+    "dans ce cas": "Dans ce cas, envoyez-moi le lien exact et une capture de l’erreur.",
+    "d’où vient l’erreur": "Si vous arrivez à ouvrir un autre document partagé, cela nous aidera à comprendre d’où vient l’erreur.",
+    "en attendant": "En attendant, vous pouvez demander une copie à votre collègue.",
+    "je n’arrive plus à ouvrir": "Depuis ce matin, je n’arrive plus à ouvrir le planning partagé.",
+    "les dernières modifications": "Vous saurez ainsi si elle contient les dernières modifications.",
+    "un message d’erreur": "Le message d’erreur apparaît quand je clique sur le lien du planning.",
+    "un planning partagé": "Depuis ce matin, je n’arrive plus à ouvrir le planning partagé.",
+    "une capture": "Dans ce cas, envoyez-moi le lien exact et une capture de l’erreur."
+  },
+  "fr.b1.voyager.correspondance": {
+    "a pris du retard": "Mon train a pris du retard et j’ai manqué la correspondance pour Tours.",
+    "changer de quai": "Vous aurez douze minutes pour changer de quai.",
+    "l’heure prévue": "Prévenez votre contact de l’heure prévue, puis vérifiez les écrans en arrivant à Orléans.",
+    "manquer une correspondance": "Mon train a pris du retard et j’ai manqué la correspondance pour Tours.",
+    "modifier votre réservation": "Non, je peux modifier votre réservation sans frais.",
+    "sans frais": "Non, je peux modifier votre réservation sans frais.",
+    "un itinéraire": "Est-ce qu’il y a un itinéraire qui me permette d’arriver avant vingt et une heures ?",
+    "un supplément": "Y a-t-il un supplément à payer ?"
+  },
+  "fr.b1.voyager.hotel": {
+    "au cas où": "Je noterai le code sur le dos du billet, au cas où le téléphone s’éteindrait avant l’arrivée.",
+    "au nom de": "Ma réservation est au nom de Benali.",
+    "gardez-la sur vous": "Si vous sortez avant l’ouverture de la réception, gardez-la sur vous jusqu’à votre retour.",
+    "perdre le réseau": "Je vous appelle avant de perdre le réseau dans le train.",
+    "presque déchargé": "Mon téléphone est presque déchargé.",
+    "rendre une clé": "Vous pourrez rendre la clé à la réception demain matin.",
+    "un boîtier": "Votre clé sera dans un boîtier à droite de la porte.",
+    "un numéro affiché": "Si vous ne le recevez pas, appelez le numéro affiché sur la porte.",
+    "une arrivée tardive": "Je vous appelle pour vous signaler mon arrivée tardive."
+  },
+  "fr.b1.voyager.trajets": {
+    "au même arrêt": "À Blois, la correspondance est prévue au même arrêt.",
+    "avant de confirmer l’achat": "Si l’arrêt a changé depuis les travaux, on regardera le plan avant de confirmer l’achat.",
+    "manquer le métro": "Il est moins cher, mais on manquerait le métro.",
+    "même si": "Même si on met dix minutes à pied pour atteindre le quai, on aura un peu de marge.",
+    "rentrer dans notre budget": "S’il coûte moins de vingt-cinq euros, il devrait encore rentrer dans notre budget de retour.",
+    "un car": "On peut prendre le car et changer à Blois.",
+    "un peu de marge": "Même si on met dix minutes à pied pour atteindre le quai, on aura un peu de marge.",
+    "un train direct": "Le train direct arrive à vingt et une heures vingt et coûte dix-huit euros."
+  }
+}

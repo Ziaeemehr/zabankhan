@@ -1,11 +1,19 @@
 package com.ziaee.zabankhan.learning
 
+import androidx.room.immediateTransaction
+import androidx.room.useWriterConnection
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.ziaee.zabankhan.data.VocabDao
+import com.ziaee.zabankhan.data.AppDatabase
+import com.ziaee.zabankhan.data.VocabList
+import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.lang.normalizeVocabWord
+import com.ziaee.zabankhan.lang.VocabHighlighter
+import com.ziaee.zabankhan.lang.SavedVocab
+import com.ziaee.zabankhan.srs.VocabStatus
 import com.ziaee.zabankhan.data.VocabEntry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -94,18 +102,55 @@ internal fun levelAssessmentQuestions(
     if (midcourse) it.midcourseQuestions else it.assessmentQuestions
 }
 
-/** Saves the lesson's vocabulary through the same VocabDao.insert the dictionary uses; words already saved are skipped. Returns the number added. */
-internal suspend fun saveLessonVocabulary(vocab: VocabDao, lang: String, lesson: DialoguePreviewLesson): Int {
-    val known = vocab.getAll(lang).mapTo(mutableSetOf()) { it.word.lowercase() }
-    var added = 0
-    lesson.vocabulary.forEach { pair ->
-        if (known.add(pair.french.lowercase())) {
-            val sentence = lesson.turns.firstOrNull { pair.french in it.french }?.french.orEmpty()
-            vocab.insert(VocabEntry(lang = lang, word = pair.french, sentence = sentence, meaning = pair.persian, meaningLang = "fa"))
-            added++
+internal data class LessonVocabularySave(val added: Int, val examplesFilled: Int)
+
+internal fun VocabEntry.canFillLessonExample(pair: VocabularyPair) =
+    sentence.isBlank() && meaning == pair.persian && textId == null && meaningLang == Languages.PERSIAN.code
+
+/** Writes the deck, cards and their sync journal entries together. */
+internal suspend fun saveLessonVocabulary(
+    database: AppDatabase,
+    lesson: DialoguePreviewLesson,
+    deckName: String,
+): LessonVocabularySave {
+    val language = requireNotNull(Languages.byCode(lesson.targetLanguage))
+    val examples = LessonCardExamples.forLesson(lesson)
+    fun key(word: String) = normalizeVocabWord(word, language)
+    val words = lesson.vocabulary.associateBy { key(it.french) }
+    val sentences = words.mapValues { (_, pair) ->
+        examples[pair.french] ?: run {
+            val matcher = VocabHighlighter(listOf(SavedVocab(pair.french, VocabStatus.NEW)), language)
+            lesson.turns.firstOrNull { matcher.findMatches(it.french).isNotEmpty() }?.french.orEmpty()
         }
     }
-    return added
+    return database.useWriterConnection { connection ->
+        connection.immediateTransaction {
+            val vocab = database.vocab()
+            val existing = vocab.getAll(language.code).groupBy { key(it.word) }
+            val newWords = words.filterKeys { it !in existing }
+            var filled = 0
+            for ((wordKey, pair) in words) {
+                val previous = existing[wordKey]?.singleOrNull() ?: continue
+                val sentence = sentences.getValue(wordKey)
+                if (previous.canFillLessonExample(pair) && sentence.isNotBlank()) {
+                    vocab.editCard(previous.copy(sentence = sentence))
+                    filled++
+                }
+            }
+            if (newWords.isNotEmpty()) {
+                val deckSyncId = "learning-vocabulary:${language.code}:${lesson.level}"
+                val deckId = vocab.getListBySyncId(deckSyncId)?.id
+                    ?: vocab.insertList(VocabList(lang = language.code, name = deckName, syncId = deckSyncId))
+                for ((wordKey, pair) in newWords) {
+                    vocab.insert(VocabEntry(
+                        lang = language.code, word = pair.french, sentence = sentences.getValue(wordKey),
+                        meaning = pair.persian, meaningLang = Languages.PERSIAN.code, listId = deckId,
+                    ))
+                }
+            }
+            LessonVocabularySave(newWords.size, filled)
+        }
+    }
 }
 
 /** Union of two best-score maps keeping the larger value per id. */

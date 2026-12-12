@@ -6,7 +6,7 @@
     <string name="review_open_settings">Réglages de révision</string>
     <string name="review_pronunciation_practice">Entraînement à la prononciation</string>
     <string name="review_today_title">Révision du jour</string>
-    <string name="review_goal_progress">%1$d révisions sur %2$d faites aujourd’hui</string>
+    <string name="review_goal_progress">%1$d cartes révisées sur %2$d aujourd’hui</string>
     <string name="review_streak">Série actuelle : %1$d jours</string>
     <string name="review_due_count">À réviser</string>
     <string name="review_new_count">Nouveaux</string>
@@ -37,4 +37,8 @@
     <string name="review_moved_forward">Avancée en boîte %1$d</string>
     <string name="review_returned_box_one">Revenue en boîte 1</string>
     <string name="review_stayed_box">Reste en boîte %1$d</string>
+    <string name="review_learned_box">Boîte %1$d · Mots appris</string>
+    <string name="review_learned_count">%1$d cartes apprises</string>
+    <string name="review_save_error">Impossible d’enregistrer la révision. Réessayez.</string>
+    <string name="review_learned_reviewed_today">%1$d cartes révisées aujourd’hui</string>
 </resources>

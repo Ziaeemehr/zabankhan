@@ -434,7 +434,7 @@
     <string name="vocab_lesson_suspend_count">Suspend lessons (%1$d paused)</string>
     <string name="vocab_lesson_suspend_help">Select the lessons to pause. Clear a checkbox to resume reviewing that lesson.</string>
     <string name="vocab_lesson_suspend_failed">Could not save your lesson choices.</string>
-    <string name="vocab_browse_cards">Browse cards</string>
+    <string name="vocab_browse_cards">Show cards</string>
     <string name="vocab_deck_counts">%1$d due · %2$d new · %3$d total</string>
     <string name="vocab_deck_all">All decks</string>
     <string name="vocab_deck_due">Due</string>
@@ -480,4 +480,5 @@
     <string name="grammar_index_collapsed">Collapsed</string>
     <string name="grammar_previous_lesson">Previous lesson</string>
     <string name="grammar_next_lesson">Next lesson</string>
+    <string name="nav_dictionary">Dictionary</string>
 </resources>

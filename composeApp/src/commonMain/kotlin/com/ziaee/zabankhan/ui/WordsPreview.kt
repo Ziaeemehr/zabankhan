@@ -203,13 +203,13 @@ internal fun EntryFlashcard(
     var translationLoading by remember(entry.id, entry.sentence) { mutableStateOf(false) }
     var translationError by remember(entry.id, entry.sentence) { mutableStateOf(false) }
     val tts = remember { createTts() }
-    DisposableEffect(entry.id) { onDispose { tts.stop() } }
+    val cardAudio = rememberCardAudio(tts)
     LaunchedEffect(revealed, entry.id, settings.reviewAudioAutoplay) {
-        tts.stop()
+        cardAudio.stop()
         val autoplay = settings.reviewAudioAutoplay
         when {
-            !revealed && autoplay.front -> flashcardWordAudioText(entry)?.let { tts.pronounce(it, entry.lang, settings) }
-            revealed && autoplay.back -> flashcardSentenceAudioText(entry)?.let { tts.pronounce(it, entry.lang, settings) }
+            !revealed && autoplay.front -> flashcardWordAudioText(entry)?.let { cardAudio.play(it, entry.lang, settings) }
+            revealed && autoplay.back -> flashcardSentenceAudioText(entry)?.let { cardAudio.play(it, entry.lang, settings) }
         }
     }
     LaunchedEffect(revealed, entry.id, entry.sentence, settings.meaningLang) {
@@ -223,8 +223,8 @@ internal fun EntryFlashcard(
     }
     EntryFlashcard(entry = entry, revealed = revealed, interactive = true,
         onFlip = { revealed = !revealed },
-        onPlayWord = { tts.pronounce(entry.word, entry.lang, settings) },
-        onPlaySentence = { tts.pronounce(entry.sentence, entry.lang, settings) },
+        onPlayWord = { cardAudio.play(entry.word, entry.lang, settings, toggle = true) },
+        onPlaySentence = { cardAudio.play(entry.sentence, entry.lang, settings, toggle = true) },
         wordAudioLoading = false, wordAudioError = false,
         sentenceAudioLoading = false, sentenceAudioError = false,
         sentenceTranslation = sentenceTranslation, sentenceTranslationLoading = translationLoading,

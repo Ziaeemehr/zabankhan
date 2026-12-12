@@ -63,6 +63,34 @@ class DialoguePreviewTest {
 
     private suspend fun firstUnitFile() = readDialoguePreviewFixture(DialoguePreviewIndex.fromJson(readDialoguePreviewFixture("index.json")).units.first().file)
 
+    @Test fun cafeCorrectionReplacesSavedGrammarInPlace() = kotlinx.coroutines.test.runTest {
+        val edits = strictJson.decodeFromString<Map<String, LessonEditorialCorrection>>(
+            readDialoguePreviewFixture("editorial-corrections.json"),
+        )
+        val correction = edits.getValue("fr.a1.cafe")
+        val original = bundle().lessons.first().copy(
+            id = "fr.a1.cafe",
+            grammarTips = listOf(GrammarTip(tipFa = correction.tips.single().before,
+                examplesFr = listOf("Un café, s’il vous plaît.", "Une eau, merci."))),
+        )
+        val revised = correction.applyTo(original)
+        assertEquals(original.turns, revised.turns)
+        assertTrue(revised.grammarTips.single().tipFa.contains("De l’eau"))
+        val oldParts = paragraphs(original.asMarkdown(), original.externalKey)
+        val replaced = oldParts.map { part ->
+            revised.correctedBlocks[part.text]?.let(part::withLessonReplacement) ?: part
+        }
+        assertEquals(oldParts.map { it.offset }, replaced.map { it.offset })
+        assertTrue(replaced.any { it.block.plainText == "Un verre d’eau, s’il vous plaît." })
+        assertEquals(
+            paragraphs(revised.asMarkdown(), revised.externalKey).map { it.block },
+            replaced.map { it.block },
+        )
+        replaced.zip(oldParts).forEach { (rendered, old) ->
+            assertTrue(rendered.sourceOffsets.all { it in old.offset until (old.offset + old.text.length) })
+        }
+    }
+
     @Test fun vocabularySupplementsMatchDialogueAndPreserveSavedOffsets() = kotlinx.coroutines.test.runTest {
         val original = bundle()
         val supplements = strictJson.decodeFromString<Map<String, List<VocabularyPair>>>(

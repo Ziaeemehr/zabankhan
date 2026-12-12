@@ -242,4 +242,7 @@
     <string name="learn_unlock_all">Unlock all lessons</string>
     <string name="learn_locked">Locked</string>
     <string name="learn_pass_to_unlock">Answer every question correctly to unlock the next step.</string>
+    <string name="learn_vocabulary_deck_name">Lesson vocabulary · %1$s</string>
+    <string name="learn_fill_card_examples">Fill in card examples</string>
+    <string name="learn_card_examples_filled">Added %1$d cards and filled in %2$d examples</string>
 </resources>

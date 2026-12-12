@@ -44,10 +44,8 @@ import com.ziaee.zabankhan.resources.learn_listening_retry
 import com.ziaee.zabankhan.resources.learn_listening_stop
 import com.ziaee.zabankhan.resources.learn_dialogue_retry
 import com.ziaee.zabankhan.resources.learn_model_answer
-import com.ziaee.zabankhan.resources.learn_oral_rehearsal
 import com.ziaee.zabankhan.resources.learn_production_checklist
 import com.ziaee.zabankhan.resources.learn_writing_prompt
-import com.ziaee.zabankhan.resources.learn_production_prompt
 import com.ziaee.zabankhan.resources.learn_review_of
 import com.ziaee.zabankhan.resources.learn_self_review
 import com.ziaee.zabankhan.resources.learn_study_can_do
@@ -230,10 +228,9 @@ internal fun LessonSkillsScreen(
                     if (showReading) Text(study.readingText, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(study.readingText)))
                 } }
             }
-            item {
+            if (writingOnly) item {
                 EditorialCard { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val title = if (!writingOnly && study.speaking == null) Res.string.learn_production_prompt else Res.string.learn_writing_prompt
-                    Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(Res.string.learn_writing_prompt), style = MaterialTheme.typography.titleMedium)
                     Text(study.production.promptFr, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(study.production.promptFr)))
                     TextButton(onClick = { showSupport = !showSupport }) { Text(stringResource(Res.string.pdf_translate)) }
                     if (showSupport) Text(study.production.promptFa, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(study.production.promptFa)))
@@ -271,9 +268,6 @@ internal fun LessonSkillsScreen(
                             Text(stringResource(if (showModel) Res.string.learn_hide_model else Res.string.learn_model_answer))
                         }
                         if (showModel) Text(study.production.sampleAnswer, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(study.production.sampleAnswer)))
-                    }
-                    if (!writingOnly && study.speaking == null) {
-                        Text(stringResource(Res.string.learn_oral_rehearsal), style = MaterialTheme.typography.bodyMedium)
                     }
                 } }
             }

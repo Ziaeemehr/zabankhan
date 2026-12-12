@@ -190,6 +190,7 @@ fun SettingsScreen(
     onAppLocaleSelected: (String) -> Unit = {},
     onBack: (() -> Unit)? = null,
     releaseAnnouncements: (() -> Unit)? = null,
+    openReviewSection: Boolean = false,
 ) {
     val repository = vm.container.settings
     val speechSettingsScope = rememberCoroutineScope()
@@ -216,8 +217,8 @@ fun SettingsScreen(
         Res.string.about,
         Res.string.help_guides_title,
     ) + listOfNotNull(Res.string.feedback_title.takeIf { feedback != null }, Res.string.release_announcements_title.takeIf { releaseAnnouncements != null })
-    var selectedTab by rememberSaveable { mutableIntStateOf(-1) }
-    BackHandler(enabled = selectedTab >= 0 || guideScreen != null) {
+    var selectedTab by rememberSaveable { mutableIntStateOf(if (openReviewSection) 4 else -1) }
+    BackHandler(enabled = (!openReviewSection && selectedTab >= 0) || guideScreen != null) {
         when (guideScreen) {
             "gestures" -> guideScreen = "help"
             "help" -> guideScreen = null
@@ -237,7 +238,7 @@ fun SettingsScreen(
         topBar = {
             EditorialTopAppBar(
                 title = stringResource(if (selectedTab < 0) Res.string.nav_settings else tabTitles[selectedTab]),
-                back = if (selectedTab >= 0) ({ selectedTab = -1 }) else onBack,
+                back = if (selectedTab >= 0 && !openReviewSection) ({ selectedTab = -1 }) else onBack,
                 backLabel = stringResource(Res.string.accessibility_back),
                 windowInsets = TopAppBarDefaults.windowInsets,
             )

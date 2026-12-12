@@ -9,11 +9,11 @@ fun WordsScreen(
     vm: AppViewModel,
     settings: AppSettings,
     onOpenDataset: () -> Unit,
-    onBrowseCards: () -> Unit,
+    onBack: () -> Unit,
     onOpenReview: (Long) -> Unit,
 ) = androidx.compose.runtime.key(settings.learningLang) {
-    VocabListScreen(vm, settings, onBack = {}, onOpenReview = onOpenReview,
-        onOpenDataset = onOpenDataset, onBrowseCards = onBrowseCards, asTab = true)
+    VocabListScreen(vm, settings, onBack = onBack, onOpenReview = onOpenReview,
+        onOpenDataset = onOpenDataset)
 }
 
 sealed interface WordsDueBucket {

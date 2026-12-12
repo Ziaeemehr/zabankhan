@@ -69,6 +69,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun LessonEndPanel(
     lesson: DialoguePreviewLesson,
     savedWords: Int,
+    canFillExamples: Boolean,
     practice: () -> Unit,
     saveWords: () -> Unit,
     openGrammarNote: ((String) -> Unit)?,
@@ -81,15 +82,19 @@ internal fun LessonEndPanel(
     val total = lesson.vocabulary.size
     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HorizontalDivider(Modifier.padding(bottom = 8.dp))
-        LessonProductionCard(lesson.study, meaningLocale, writing)
         Button(practice, Modifier.fillMaxWidth()) {
             Text(stringResource(if (resumePractice) Res.string.learn_resume_questions else Res.string.learn_practice_questions))
         }
+        LessonProductionCard(lesson.study, meaningLocale, writing)
         if (lesson.study != null && skills != null) {
             OutlinedButton(skills, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_lesson_skills)) }
         }
-        OutlinedButton(saveWords, Modifier.fillMaxWidth(), enabled = savedWords < total) {
-            Text(stringResource(if (savedWords < total) Res.string.learn_add_lesson_words else Res.string.learn_words_all_added))
+        OutlinedButton(saveWords, Modifier.fillMaxWidth(), enabled = savedWords < total || canFillExamples) {
+            Text(stringResource(when {
+                savedWords < total -> Res.string.learn_add_lesson_words
+                canFillExamples -> Res.string.learn_fill_card_examples
+                else -> Res.string.learn_words_all_added
+            }))
         }
         Text(
             stringResource(Res.string.learn_words_saved_count, formatReaderNumber(savedWords), formatReaderNumber(total)),
@@ -347,10 +352,6 @@ private fun keepWhyDefault(kind: KeepKind): StringResource = when (kind) {
     KeepKind.READING -> Res.string.learn_keep_why_reading
     KeepKind.PODCAST -> Res.string.learn_keep_why_podcast
 }
-
-/** Number of [lesson] words already present in the saved vocabulary [saved] (lower-cased words). */
-internal fun savedLessonWords(lesson: DialoguePreviewLesson, saved: Set<String>) =
-    lesson.vocabulary.count { it.french.lowercase() in saved }
 
 /**
  * Questions of one lesson, or the recap of one unit when [recap] is set; [id] is the lesson or unit id.

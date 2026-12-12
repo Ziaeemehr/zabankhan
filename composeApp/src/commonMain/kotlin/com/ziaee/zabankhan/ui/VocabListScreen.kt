@@ -95,7 +95,6 @@ fun VocabListScreen(
     onBack: () -> Unit,
     onOpenReview: (Long) -> Unit,
     onOpenDataset: () -> Unit,
-    onBrowseCards: () -> Unit,
     asTab: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
@@ -314,13 +313,6 @@ fun VocabListScreen(
             Modifier.padding(padding).fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            EditorialCard {
-                EditorialListRow(
-                    title = stringResource(Res.string.vocab_browse_cards),
-                    icon = Icons.Default.Style,
-                    onClick = onBrowseCards,
-                )
-            }
             EditorialCard {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),

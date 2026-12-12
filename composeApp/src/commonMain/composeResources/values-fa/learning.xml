@@ -242,4 +242,7 @@
     <string name="learn_unlock_all">بازکردن همهٔ درس‌ها</string>
     <string name="learn_locked">قفل است</string>
     <string name="learn_pass_to_unlock">برای بازشدن مرحلهٔ بعد، به همهٔ سؤال‌های مرحلهٔ قبلی درست پاسخ بده.</string>
+    <string name="learn_vocabulary_deck_name">واژه‌های درس‌های سطح %1$s</string>
+    <string name="learn_fill_card_examples">تکمیل مثال کارت‌ها</string>
+    <string name="learn_card_examples_filled">%1$d کارت اضافه شد و %2$d مثال تکمیل شد</string>
 </resources>

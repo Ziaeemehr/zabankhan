@@ -4,10 +4,26 @@ import androidx.compose.ui.text.TextRange
 import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.srs.VocabStatus
 
-data class Paragraph(val text: String, val offset: Int, private val lesson: Boolean = false) {
-    val block: ParsedBlock by lazy { MarkdownParser.parse(text, lesson) }
+data class Paragraph(
+    val text: String,
+    val offset: Int,
+    private val lesson: Boolean = false,
+    private val replacement: String? = null,
+) {
+    internal val displayedMarkdown get() = replacement ?: text
+    val block: ParsedBlock by lazy { MarkdownParser.parse(displayedMarkdown, lesson) }
+
+    /** Display revised lesson paragraphs at their original source ranges. */
+    internal fun withLessonReplacement(markdown: String) = copy(replacement = markdown)
+
     /** Absolute original UTF-16 offsets, one per displayed character. */
-    val sourceOffsets: List<Int> by lazy { displaySourceOffsets(text, block).map { it + offset } }
+    val sourceOffsets: List<Int> by lazy {
+        displaySourceOffsets(displayedMarkdown, block).map { index ->
+            val sourceIndex = if (replacement == null) index
+            else (index.toLong() * text.length / replacement.length).toInt()
+            offset + sourceIndex
+        }
+    }
 }
 
 /** Same heading/list/image/table boundaries as TextChunker, retaining original UTF-16 offsets. */

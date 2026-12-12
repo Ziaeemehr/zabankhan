@@ -85,9 +85,6 @@ import kotlin.time.Instant
 
 enum class ReviewStage { OVERVIEW, REVIEW, SUMMARY }
 
-/** FrenchReader's VocabPrefs default daily goal; zabankhan has no per-card goal setting. */
-private const val REVIEW_DAILY_GOAL = 20
-
 /** Identity holder per card presentation (FrenchReader CardSlot), so AnimatedContent never merges equal entries. */
 class CardSlot(entry: VocabEntry) { var entry by mutableStateOf(entry) }
 
@@ -107,8 +104,13 @@ class ReviewViewModel(
 
     fun selectDeck(id: Long) {
         if (busy || !canChooseDeck || selectedDeckId == id) return
-        selectedDeckId = id
-        load()
+        refresh {
+            val key = when (id) {
+                VOCAB_SCOPE_ALL, VOCAB_SCOPE_UNFILED -> id.toString()
+                else -> decks.first { it.id == id }.syncId
+            }
+            container.settings.setReviewDeck(lang, key)
+        }
     }
     var meaningTarget by mutableStateOf(meaningTarget(lang, settings)); private set
     var meaningOptions by mutableStateOf<List<MeaningOption>>(emptyList()); private set
@@ -151,7 +153,6 @@ class ReviewViewModel(
     var session by mutableStateOf<ReviewSession?>(null); private set
     var slot by mutableStateOf<CardSlot?>(null); private set
     var isLearnedReview by mutableStateOf(false); private set
-    var learnedReviewed by mutableIntStateOf(0); private set
     var busy by mutableStateOf(false); private set
     var dayTotals by mutableStateOf(ReviewDayTotals(0, 0, 0)); private set
     var studyTimeMs by mutableLongStateOf(0L); private set
@@ -208,9 +209,19 @@ class ReviewViewModel(
         }
     }
 
-    fun load() = run {
+    fun load() = refresh()
+
+    private fun refresh(saveSelection: suspend () -> Unit = {}) = run {
+        saveSelection()
         val now = nowMs()
         val deckLists = container.vocab.observeLists(lang).first()
+        if (canChooseDeck) {
+            val key = container.settings.reviewDeck(lang)
+            selectedDeckId = when (key) {
+                VOCAB_SCOPE_UNFILED.toString() -> VOCAB_SCOPE_UNFILED
+                else -> deckLists.firstOrNull { !it.archived && it.syncId == key }?.id ?: VOCAB_SCOPE_ALL
+            }
+        }
         val all = excludeArchivedCards(container.vocab.getAll(lang), deckLists)
         val suspended = container.settings.suspendedReviewLessons()
         val language = requireNotNull(Languages.byCode(lang))
@@ -245,8 +256,10 @@ class ReviewViewModel(
     }
 
     fun startLearnedReview() = run {
-        learnedReviewed = 0
-        begin(activeScopedEntries().filter { it.learned }.sortedBy { it.id }, learned = true)
+        begin(
+            activeScopedEntries().filter { it.learned }.sortedBy { it.lastReviewedAtMs },
+            learned = true,
+        )
     }
 
     private fun show() {
@@ -262,18 +275,10 @@ class ReviewViewModel(
         val state = session ?: return@run
         val before = state.current ?: return@run
         val now = nowMs()
-        val learnedKeep = isLearnedReview && answer != VocabAnswer.FORGOT
-        val boxBefore = if (isLearnedReview) 5 else before.leitnerBox
-        val after = if (learnedKeep) before.copy(lastReviewedAtMs = now) else {
-            val schedule = VocabSrs.apply(before.srsState(), answer, now, intervals)
-            // "Again" keeps the card due today so leaving early does not push it to tomorrow.
-            before.withState(if (answer == VocabAnswer.FORGOT) schedule.copy(nextReviewAtMs = now) else schedule)
-        }
-        val boxAfter = if (learnedKeep) 5 else after.leitnerBox
+        val after = before.afterReview(answer, now, intervals)
         val log = container.vocab.recordReview(after, ReviewLogEntry(entryId = before.id, lang = before.lang, timestampMs = now,
-            knew = answer != VocabAnswer.FORGOT, boxBefore = boxBefore, boxAfter = boxAfter))
+            knew = answer != VocabAnswer.FORGOT, boxBefore = before.reviewBox, boxAfter = after.reviewBox))
         session = state.answered(SessionAnswer(before, answer, after, log, requeued = !isLearnedReview && answer == VocabAnswer.FORGOT))
-        if (isLearnedReview) learnedReviewed++
         show()
         if (current == null) finish()
     }
@@ -282,7 +287,6 @@ class ReviewViewModel(
         val state = session ?: return@run
         val last = state.answers.lastOrNull() ?: return@run
         container.vocab.undoReview(last.before, last.logId)
-        if (isLearnedReview) learnedReviewed = (learnedReviewed - 1).coerceAtLeast(0)
         session = state.undo()
         show()
     }
@@ -344,11 +348,11 @@ internal fun meaningTarget(cardLang: String, settings: AppSettings): String =
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> Unit = {}, onOpenSettings: () -> Unit = {}, listScope: Long = VOCAB_SCOPE_ALL, reviewEntryIds: Set<Long>? = null, onOpenDatasets: () -> Unit = {}, onReviewingCardsChanged: (Boolean) -> Unit = {}) {
+fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> Unit = {}, onOpenSettings: () -> Unit = {}, listScope: Long = VOCAB_SCOPE_ALL, reviewEntryIds: Set<Long>? = null, onOpenDatasets: () -> Unit = {}, onReviewingCardsChanged: (Boolean) -> Unit = {}, onBrowseCards: (() -> Unit)? = null) {
     val vm = viewModel(key = "review:${container.hashCode()}:${settings.learningLang}:${settings.dailyNewCards}:${settings.reviewIntervalDays}:$listScope:${reviewEntryIds?.hashCode()}") { ReviewViewModel(container, settings, listScope, reviewEntryIds) }
     val snackbar = remember { SnackbarHostState() }
     val tts = remember { createTts() }
-    DisposableEffect(Unit) { onDispose { tts.stop() } }
+    val cardAudio = rememberCardAudio(tts)
     var revealedSlot by remember { mutableStateOf<CardSlot?>(null) }
     var dictionaryWord by remember { mutableStateOf<String?>(null) }
     val permission = rememberMicPermission()
@@ -390,14 +394,18 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
     }
     LaunchedEffect(vm.stage) { if (vm.stage == ReviewStage.OVERVIEW) vm.load() }
     LaunchedEffect(vm.stage) { onReviewingCardsChanged(vm.stage == ReviewStage.REVIEW) }
+    val reviewSaveError = stringResource(Res.string.review_save_error)
+    LaunchedEffect(vm.failed, vm.stage) {
+        if (vm.failed && vm.stage == ReviewStage.REVIEW) snackbar.showSnackbar(reviewSaveError)
+    }
     LaunchedEffect(vm.slot, currentRevealed) {
-        tts.stop()
+        cardAudio.stop()
         val card = vm.current ?: return@LaunchedEffect
         if (currentRevealed) vm.translateSentence()
         val autoplay = settings.reviewAudioAutoplay
         when {
-            currentRevealed && autoplay.back -> flashcardSentenceAudioText(card)?.let { tts.pronounce(it, card.lang, settings) }
-            !currentRevealed && autoplay.front -> flashcardWordAudioText(card)?.let { tts.pronounce(it, card.lang, settings) }
+            currentRevealed && autoplay.back -> flashcardSentenceAudioText(card)?.let { cardAudio.play(it, card.lang, settings) }
+            !currentRevealed && autoplay.front -> flashcardWordAudioText(card)?.let { cardAudio.play(it, card.lang, settings) }
         }
     }
     // Held so the card container does not collapse while the slot is briefly null between answers.
@@ -433,7 +441,7 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
         Box(Modifier.fillMaxSize().padding(padding).padding(horizontal = if (vm.stage == ReviewStage.REVIEW) 12.dp else 20.dp)) {
             when {
                 vm.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                vm.stage == ReviewStage.OVERVIEW -> vm.overview?.let { ReviewOverviewPane(vm, it, onOpenDatasets) }
+                vm.stage == ReviewStage.OVERVIEW -> vm.overview?.let { ReviewOverviewPane(vm, it, onOpenDatasets, onBrowseCards) }
                     ?: if (vm.failed) TextButton(onClick = vm::load, modifier = Modifier.align(Alignment.Center)) { Text(stringResource(Res.string.retry)) } else Unit
                 vm.stage == ReviewStage.SUMMARY -> ReviewSummary(vm) { vm.backToOverview() }
                 else -> {
@@ -449,7 +457,7 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
                                 onReveal = { revealedSlot = sl },
                                 onPlay = { text ->
                                     vm.cancelCardRecording()
-                                    tts.togglePronounce(text, sl.entry.lang, settings)
+                                    cardAudio.play(text, sl.entry.lang, settings, toggle = true)
                                 },
                                 onEdit = { editing = sl.entry },
                                 onLookup = { dictionaryWord = it })
@@ -472,7 +480,7 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
 }
 
 @Composable
-private fun ReviewOverviewPane(vm: ReviewViewModel, o: ReviewOverview, onOpenDatasets: () -> Unit) {
+private fun ReviewOverviewPane(vm: ReviewViewModel, o: ReviewOverview, onOpenDatasets: () -> Unit, onBrowseCards: (() -> Unit)?) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         val scopeName = vm.deckName ?: stringResource(
             if (vm.selectedDeckId == VOCAB_SCOPE_UNFILED) Res.string.b_words_vocab_list_uncategorized
@@ -481,7 +489,7 @@ private fun ReviewOverviewPane(vm: ReviewViewModel, o: ReviewOverview, onOpenDat
         var chooseDeck by rememberSaveable { mutableStateOf(false) }
         var expandedIds by rememberSaveable { mutableStateOf(longArrayOf()) }
         if (vm.canChooseDeck && vm.decks.isNotEmpty()) {
-            TextButton(onClick = { chooseDeck = !chooseDeck }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { chooseDeck = !chooseDeck }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
                 Text(scopeName, modifier = Modifier.weight(1f), maxLines = 2, style = contentStyle(scopeName))
                 Icon(
                     if (chooseDeck) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
@@ -510,10 +518,11 @@ private fun ReviewOverviewPane(vm: ReviewViewModel, o: ReviewOverview, onOpenDat
         }
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            GoalRing(o.reviewedToday.coerceAtMost(REVIEW_DAILY_GOAL), REVIEW_DAILY_GOAL, Modifier.size(72.dp))
+            val total = o.reviewedToday + o.dueCount + o.newCount
+            GoalRing(o.reviewedToday, total, Modifier.size(72.dp))
             Spacer(Modifier.width(16.dp))
             Column {
-                Text(stringResource(Res.string.review_goal_progress, o.reviewedToday.coerceAtMost(REVIEW_DAILY_GOAL), REVIEW_DAILY_GOAL))
+                Text(stringResource(Res.string.review_goal_progress, o.reviewedToday, total))
                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
                     Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.LocalFireDepartment, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
@@ -540,23 +549,31 @@ private fun ReviewOverviewPane(vm: ReviewViewModel, o: ReviewOverview, onOpenDat
         Button(onClick = { vm.startReview() }, enabled = o.dueCount + o.newCount > 0 && !vm.busy, modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).heightIn(min = 52.dp)) {
             Icon(Icons.Default.PlayArrow, null); Spacer(Modifier.width(8.dp)); Text(stringResource(Res.string.review_start))
         }
+        if (onBrowseCards != null) {
+            OutlinedButton(onClick = onBrowseCards, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.vocab_browse_cards))
+            }
+        }
         Text(stringResource(Res.string.review_box_tap_hint), style = MaterialTheme.typography.labelSmall)
         Spacer(Modifier.height(4.dp))
         BoxLadder(o.boxes, onBoxClick = { vm.startReview(it) })
-        LearnedWordsCard(vm, o.learnedCount)
+        LearnedWordsCard(vm, o.learnedCount, o.learnedReviewedToday)
     }
 }
 
 @Composable
-private fun LearnedWordsCard(vm: ReviewViewModel, learnedCount: Int) {
+private fun LearnedWordsCard(vm: ReviewViewModel, learnedCount: Int, reviewedToday: Int) {
     EditorialCard(Modifier.padding(vertical = 4.dp)) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.EmojiEvents, null, tint = boxColor(5))
+                Icon(Icons.Default.EmojiEvents, null, tint = MaterialTheme.colorScheme.tertiary)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(Res.string.review_learned_words), style = MaterialTheme.typography.titleSmall)
-                    Text(stringResource(Res.string.review_learned_progress, vm.learnedReviewed, learnedCount), style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(Res.string.review_learned_box, LEARNED_REVIEW_BOX), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(Res.string.review_learned_count, learnedCount), style = MaterialTheme.typography.bodySmall)
+                    if (reviewedToday > 0) {
+                        Text(stringResource(Res.string.review_learned_reviewed_today, reviewedToday), style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -588,7 +605,7 @@ private fun GoalRing(done: Int, goal: Int, modifier: Modifier = Modifier) {
 
 @Composable
 private fun BoxLadder(boxes: List<ReviewBoxSummary>, onBoxClick: (Int) -> Unit) {
-    val icons = listOf(Icons.Default.School, Icons.Default.AutoStories, Icons.Default.Psychology, Icons.AutoMirrored.Filled.TrendingUp, Icons.Default.EmojiEvents)
+    val icons = listOf(Icons.Default.School, Icons.Default.AutoStories, Icons.Default.Psychology, Icons.AutoMirrored.Filled.TrendingUp, Icons.Default.Style)
     val fractions = boxBarFractions(boxes.map { it.count })
     boxes.forEachIndexed { i, box ->
         val enabled = box.dueCount > 0
@@ -623,7 +640,7 @@ private fun BoxLadder(boxes: List<ReviewBoxSummary>, onBoxClick: (Int) -> Unit) 
 @Composable
 private fun BoxDots(box: Int) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (i in 1..5) {
+        for (i in 1..maxOf(box, VocabSrs.DEFAULT_INTERVAL_DAYS.size)) {
             val target = if (i <= box) boxColor(i) else MaterialTheme.colorScheme.outlineVariant
             val color by animateColorAsState(target, label = "dot")
             Box(Modifier.size(10.dp).clip(CircleShape).background(color))
@@ -673,7 +690,7 @@ private fun ReviewCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BoxDots(if (vm.isLearnedReview) 5 else entry.leitnerBox)
+                BoxDots(entry.reviewBox)
                 Text(stringResource(Res.string.review_progress, position, total), style = MaterialTheme.typography.labelLarge)
             }
             LinearProgressIndicator(progress = { if (total == 0) 0f else position.toFloat() / total }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
@@ -710,11 +727,19 @@ private fun ReviewCard(
         else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val thisSession = stringResource(Res.string.interval_this_session)
             val state = entry.srsState()
-            val learningStep = !vm.isLearnedReview && VocabSrs.isLearningStep(state, nowMs())
-            ReviewAnswerButton(stringResource(Res.string.vocab_answer_again), if (vm.isLearnedReview) intervalLabel(vm.intervals[0]) else thisSession, Modifier.weight(1f), MaterialTheme.colorScheme.error, interactive) { vm.answer(VocabAnswer.FORGOT) }
+            val now = nowMs()
+            val learningStep = !vm.isLearnedReview && VocabSrs.isLearningStep(state, now)
+            val againHint = if (vm.isLearnedReview) stringResource(Res.string.review_box_label, 1) else thisSession
+            ReviewAnswerButton(stringResource(Res.string.vocab_answer_again), againHint, Modifier.weight(1f), MaterialTheme.colorScheme.error, interactive) { vm.answer(VocabAnswer.FORGOT) }
             // A card still being learned has no "hard": plain Leitner, right or wrong.
-            if (!learningStep) ReviewAnswerButton(stringResource(Res.string.vocab_answer_hard), if (vm.isLearnedReview) null else intervalLabel(VocabSrs.previewIntervalDays(state, VocabAnswer.HARD, vm.intervals)), Modifier.weight(1f), enabled = interactive) { vm.answer(VocabAnswer.HARD) }
-            ReviewAnswerButton(stringResource(Res.string.vocab_answer_good), if (vm.isLearnedReview) null else intervalLabel(VocabSrs.previewIntervalDays(state, VocabAnswer.KNEW, vm.intervals)), Modifier.weight(1f), MaterialTheme.colorScheme.primary, interactive) { vm.answer(VocabAnswer.KNEW) }
+            if (!learningStep) ReviewAnswerButton(stringResource(Res.string.vocab_answer_hard), if (vm.isLearnedReview) null else intervalLabel(VocabSrs.previewIntervalDays(state, VocabAnswer.HARD, vm.intervals, now)), Modifier.weight(1f), enabled = interactive) { vm.answer(VocabAnswer.HARD) }
+            val goodHint = when {
+                vm.isLearnedReview -> null
+                entry.afterReview(VocabAnswer.KNEW, now, vm.intervals).learned ->
+                    stringResource(Res.string.review_box_label, LEARNED_REVIEW_BOX)
+                else -> intervalLabel(VocabSrs.previewIntervalDays(state, VocabAnswer.KNEW, vm.intervals, now))
+            }
+            ReviewAnswerButton(stringResource(Res.string.vocab_answer_good), goodHint, Modifier.weight(1f), MaterialTheme.colorScheme.primary, interactive) { vm.answer(VocabAnswer.KNEW) }
         }
     }
 }

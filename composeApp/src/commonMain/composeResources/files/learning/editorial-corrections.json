@@ -1,0 +1,176 @@
+{
+  "fr.a1.cafe": {
+    "sampleAnswer": {
+      "after": "Bonjour, un thé et un verre d’eau, s’il vous plaît. Je paie par carte.",
+      "before": "Bonjour, un thé et une eau, s’il vous plaît. Je paie par carte."
+    },
+    "tips": [
+      {
+        "after": "در کافه «Un café, s’il vous plaît» یعنی «یک فنجان قهوه لطفاً». برای درخواست آب بگویید «De l’eau, s’il vous plaît». اگر ظرف مشخصی می‌خواهید، بگویید «un verre d’eau» برای یک لیوان یا «une bouteille d’eau» برای یک بطری. در گفت‌وگو، «une eau» به یک واحد آبِ قابل سفارش اشاره دارد.",
+        "before": "وقتی یک فنجان قهوه سفارش می‌دهی، می‌توانی بگویی «un café»، چون «café» مذکر است. «eau» مؤنث است و در کافه می‌توانی برای سفارش یک بطری یا یک لیوان آب بگویی «une eau».",
+        "examples": [
+          "Un café, s’il vous plaît.",
+          "Un verre d’eau, s’il vous plaît."
+        ]
+      }
+    ]
+  },
+  "fr.a1.demarches.1": {
+    "tips": [
+      {
+        "after": "در فرم، «mon prénom» یعنی «نام کوچک من» و «mon adresse» یعنی «نشانی من». «Adresse» مؤنث است، اما چون با واکه شروع می‌شود، پیش از آن «mon» می‌آید.",
+        "before": "برای گفتن اطلاعات خود، می‌توانیم پیش از اسم از صفت ملکی استفاده کنیم؛ مثل «mon prénom» و «mon adresse»."
+      }
+    ]
+  },
+  "fr.a1.demenager": {
+    "takeaway": {
+      "after": "برای معرفی محل زندگی، می‌توانید بگویید «J’habite dans un appartement» یا «J’habite dans une maison». حرف تعریف «un» یا «une» با جنس اسم هماهنگ است.",
+      "before": "پس از «dans» برای معرفی نوع خانه از حرف تعریف نامعین «un» یا «une» استفاده می‌شود."
+    }
+  },
+  "fr.a1.loisirs.1": {
+    "tips": [
+      {
+        "after": "برای گفتن اینکه انجام کاری را دوست دارید، پس از «aimer» مصدر می‌آید. «J’aime dessiner» یعنی «نقاشی‌کشیدن را دوست دارم».",
+        "before": "پس از aimer مصدر می‌آید؛ مثلاً J’aime dessiner یعنی «نقاشی‌کشیدن را دوست دارم»."
+      }
+    ]
+  },
+  "fr.a1.loisirs.2": {
+    "tips": [
+      {
+        "after": "برای گفتن اینکه به کجا می‌روید، پیش از «le marché» می‌گویید «au» و پیش از «la bibliothèque» می‌گویید «à la».",
+        "before": "برای گفتن مقصد، پیش از نام مکان از à la یا au استفاده می‌کنیم."
+      }
+    ]
+  },
+  "fr.a1.maison": {
+    "takeaway": {
+      "after": "برای گفتن شهری که در آن زندگی می‌کنید، می‌توانید بگویید «J’habite à Lille». برای گفتن نوع خانه، مثلاً بگویید «J’habite dans une petite maison».",
+      "before": "برای گفتن محل زندگی از «habiter à» برای شهر و «habiter dans» برای نوع خانه استفاده می‌شود."
+    }
+  },
+  "fr.a1.messages.1": {
+    "tips": [
+      {
+        "after": "در برنامهٔ هفتگی، «le jeudi» یعنی «پنجشنبه‌ها». اگر دربارهٔ همین پنجشنبه حرف می‌زنید، می‌توانید بگویید «La bibliothèque est ouverte jeudi ?».",
+        "before": "برای گفتن روزی که جایی باز است از حرف تعریف استفاده می‌کنیم: « le jeudi » یعنی پنجشنبه‌ها یا روز پنجشنبه."
+      }
+    ]
+  },
+  "fr.a1.restaurant.1": {
+    "tips": [
+      {
+        "after": "در «Cette table est libre»، صفت «libre» دربارهٔ «table» است و شکل مذکر و مؤنثش یکسان است. در «La salle est petite»، چون «salle» مؤنث است، «petit» به «petite» تبدیل می‌شود.",
+        "before": "صفت پس از être با اسم از نظر جنس و شمار هماهنگ می‌شود: une table libre."
+      }
+    ]
+  },
+  "fr.a1.restaurant.4": {
+    "takeaway": {
+      "after": "«Mon» و «ma» هر دو می‌توانند معنی «ـم» بدهند. می‌گوییم «mon frère» و «ma sœur»، و پیش از واکه «mon amie».",
+      "before": "«mon» پیش از اسم مذکر و «ma» پیش از اسم مؤنث می‌آید."
+    },
+    "tips": [
+      {
+        "after": "برای «خواهرم» می‌گوییم «ma sœur» و برای «برادرم» می‌گوییم «mon frère». پیش از اسم مؤنثی که با واکه یا h بی‌صدا شروع می‌شود، «mon» می‌آید، مثل «mon adresse».",
+        "before": "صفت ملکی با اسم بعد از خود هماهنگ می‌شود: ma sœur و mon frère."
+      }
+    ]
+  },
+  "fr.a2.sante.1": {
+    "tips": [
+      {
+        "after": "بعد از «avoir mal»، برای گفتن محل درد می‌گوییم «à la tête»، «à l’estomac»، «au ventre» یا «aux oreilles». «Au» از «à + le» و «aux» از «à + les» ساخته می‌شود.",
+        "before": "برای درد از «avoir mal à» استفاده می‌کنیم. بعد از «à» حرف تعریف را هم می‌آوریم: «le» به «au» و «les» به «aux» تبدیل می‌شود، اما «la» و «l’» تغییر نمی‌کنند."
+      }
+    ]
+  },
+  "fr.a2.sante.2": {
+    "tips": [
+      {
+        "after": "برای بیشتر فعل‌ها، امرِ «vous» از صورت زمان حال بدون ضمیر ساخته می‌شود. مثلاً «vous ouvrez» به «ouvrez» تبدیل می‌شود. برای نهی، «ne» و «pas» را دو طرف فعل می‌گذاریم.",
+        "before": "امر با «vous» شکل زمان حال «vous» را دارد، بدون ضمیر: «vous ouvrez» می‌شود «ouvrez». امر منفی با «ne ... pas» دور فعل ساخته می‌شود."
+      }
+    ]
+  },
+  "fr.a2.sante.3": {
+    "tips": [
+      {
+        "after": "«Venez dix minutes avant» یعنی «ده دقیقه زودتر بیایید». «Venez» امر برای مخاطب «vous» است. با «s’il vous plaît» درخواست مؤدبانه‌تر می‌شود.",
+        "before": "امر مؤدبانه با «vous»: فعل بدون ضمیر و معمولاً با «s’il vous plaît»."
+      }
+    ]
+  },
+  "fr.a2.travail.1": {
+    "takeaway": {
+      "after": "«Depuis deux ans» یعنی کاری دو سال پیش شروع شده و هنوز ادامه دارد. در «J’ai travaillé en librairie pendant un an»، عبارت «pendant un an» مدت کار در کتاب‌فروشی را مشخص می‌کند.",
+      "before": "برای توضیح مدت تجربه می‌توان گفت «depuis deux ans»؛ برای یک دورهٔ تمام‌شده، «pendant un an». اعلامیه‌های کوتاه را برای یافتن زمان، مکان و چیزی که باید همراه برد بررسی کنید."
+    },
+    "tips": [
+      {
+        "after": "«Je travaille ici depuis deux ans» یعنی دو سال پیش اینجا شروع به کار کردم و هنوز اینجا کار می‌کنم. «Pendant» طول یک دوره را می‌گوید. در «J’ai travaillé en librairie pendant un an»، آن دوره پایان یافته است.",
+        "before": "«Depuis» مدتِ ادامه‌دار تا اکنون را می‌رساند؛ «pendant» مدتِ یک دورهٔ تمام‌شده را مشخص می‌کند."
+      }
+    ]
+  },
+  "fr.a2.travail.2": {
+    "tips": [
+      {
+        "after": "در «J’ai enseigné dans une école primaire pendant trois ans»، گذشتهٔ مرکب و عبارت «pendant trois ans» با هم دوره‌ای سه‌ساله را توصیف می‌کنند که پایان یافته است.",
+        "before": "«J’ai enseigné» بیانگر تجربه‌ای است که در گذشته پایان یافته است."
+      },
+      {
+        "after": "در گفت‌وگوی روزمره، «quand» می‌تواند آخر سؤال بیاید: «Vous avez commencé quand ?». صورت دیگر همین سؤال «Quand avez-vous commencé ?» است.",
+        "before": "برای پرسیدن زمان شروع می‌توان از «quand» در ابتدای پرسش استفاده کرد."
+      }
+    ]
+  },
+  "fr.a2.voyage.1": {
+    "takeaway": {
+      "after": "برای پرسیدن قیمت یک اتاق، «Elle coûte combien ?» در گفت‌وگو طبیعی است. اگر طرف مقابل بداند اتاق را با چه چیزی مقایسه می‌کنید، «Elle est plus chère» کافی است.",
+      "before": "برای پرسیدن قیمت می‌توانید بگویید «Elle coûte combien ?» یا «Combien elle coûte ?». برای مقایسه از «plus ... que»، «moins ... que» و «aussi ... que» استفاده می‌کنیم. اگر بعدش اسمی نیاید، «que» را هم می‌توان حذف کرد: «Elle est plus chère»."
+    }
+  },
+  "fr.a2.voyage.3": {
+    "tips": [
+      {
+        "after": "در «On y va vendredi soir»، «y» به مقصدی اشاره دارد که قبلاً گفته شده و پیش از «va» می‌آید.",
+        "before": "«Y» جای مکانی را می‌گیرد که قبلاً گفته شده و قبل از فعل می‌آید."
+      }
+    ]
+  },
+  "fr.a2.voyage.4": {
+    "tips": [
+      {
+        "after": "در «On peut y aller ?»، «y» به مقصد اشاره دارد و پیش از «aller» می‌آید. در امر مثبت، با خط تیره بعد از فعل می‌آید: «Allez-y».",
+        "before": "«Y» جای «à + مکان» می‌آید و قبل از فعل قرار می‌گیرد. در امر مثبت بعد از فعل با خط تیره می‌آید."
+      }
+    ]
+  },
+  "fr.b1.etudier.retour": {
+    "tips": [
+      {
+        "after": "«Sans refaire toutes les diapositives» یعنی «بدون اینکه همهٔ اسلایدها را دوباره درست کنید». «Sans + مصدر» می‌گوید کار اول چگونه انجام می‌شود، در حالی که کار دوم انجام نمی‌گیرد.",
+        "before": "« Sans + مصدر » یعنی کار دوم انجام نمی‌شود. اینجا ارسال نسخهٔ تازه لازم است، ساخت دوبارهٔ همهٔ اسلایدها لازم نیست."
+      }
+    ]
+  },
+  "fr.b1.habiter.chauffage": {
+    "tips": [
+      {
+        "after": "پس از «il faut que»، فعل جملهٔ وابسته در وجه التزامی (subjonctif) می‌آید. «Soit» صورت سوم‌شخص مفرد فعل «être» در همین وجه است.",
+        "before": "پس از « Il faut que » فعل جملهٔ وابسته به صورت subjonctif می‌آید. « Soit » صورت سوم‌شخص مفرد « être » است."
+      }
+    ]
+  },
+  "fr.b1.infos.sources": {
+    "tips": [
+      {
+        "after": "«Aucune décision n’est annoncée» یعنی «هیچ تصمیمی اعلام نشده است». «Aucune décision» فاعل جمله است و برای ساخت این نفی با «ne» می‌آید.",
+        "before": "در « aucune décision … n’est annoncée »، « aucune » همراه « ne » نفی کامل را بیان می‌کند."
+      }
+    ]
+  }
+}
