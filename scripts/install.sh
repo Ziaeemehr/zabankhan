@@ -59,6 +59,9 @@ case $TARGET in
       if IP=$(adb -s "$USB_SERIAL" shell ip -f inet addr show wlan0 2>/dev/null | awk '/inet /{sub(/\/.*/,"",$2); print $2}') && [[ -n $IP ]]; then
         echo "$IP" > "$IP_FILE"
       fi
+      # Enable adb over TCP so a later run works without USB (resets on phone reboot).
+      adb -s "$USB_SERIAL" tcpip 5555 >&2 || true
+      adb -s "$USB_SERIAL" wait-for-device
     fi
     if [[ -z ${ANDROID_SERIAL:-} ]]; then
       IP=${PHONE_IP:-$(cat "$IP_FILE" 2>/dev/null || echo 192.168.1.71)}
@@ -101,7 +104,8 @@ case $TARGET in
       if [[ $(adb -s "$PHONE" get-state 2>/dev/null) != device ]]; then
         echo "Cannot connect to $PHONE. On the phone, open Wireless debugging and use its IP address and port:" >&2
         echo "  PHONE_IP=<ip:port> $0 android $BUILD" >&2
-        echo "Keep the phone and Mac on the same Wi-Fi network. Pair with adb if needed." >&2
+        echo "Or plug in USB once and run this script: it enables adb over Wi-Fi (tcpip 5555) and saves the IP." >&2
+        echo "Keep the phone and Mac on the same Wi-Fi network. adb must run outside any sandbox." >&2
         exit 1
       fi
       export ANDROID_SERIAL=$PHONE
