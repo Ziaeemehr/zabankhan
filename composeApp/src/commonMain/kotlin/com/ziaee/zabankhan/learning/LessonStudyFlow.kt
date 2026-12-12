@@ -368,6 +368,7 @@ internal fun DialogueQuestionsRoute(
     back: () -> Unit,
     openLesson: (DialoguePreviewLesson) -> Unit,
     openRecap: (DialoguePreviewUnit) -> Unit,
+    promptsOnly: Boolean = false,
 ) {
     val result by produceState<Result<DialoguePreviewBundle>?>(null, language, level) {
         value = try {
@@ -396,22 +397,25 @@ internal fun DialogueQuestionsRoute(
     }
     if (lesson != null) {
         val lessonAnswers = vm.container.settings.lessonAnswers
-        val draftResult by produceState<Result<LessonQuestionDraft>?>(null, language, level, lesson.id, lessonAnswers) {
-            value = try {
-                Result.success(lessonAnswers.readDraft(language, level, lesson.id))
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                Result.failure(error)
+        val draft = if (promptsOnly) null else {
+            val draftResult by produceState<Result<LessonQuestionDraft>?>(null, language, level, lesson.id, lessonAnswers) {
+                value = try {
+                    Result.success(lessonAnswers.readDraft(language, level, lesson.id))
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    Result.failure(error)
+                }
             }
-        }
-        val draft = draftResult?.getOrNull()
-        if (draft == null) {
-            Column(Modifier.fillMaxSize()) {
-                EditorialTopAppBar(lesson.titleFr, back)
-                if (draftResult == null) CircularProgressIndicator() else Text(stringResource(Res.string.learn_dialogue_error))
+            val restored = draftResult?.getOrNull()
+            if (restored == null) {
+                Column(Modifier.fillMaxSize()) {
+                    EditorialTopAppBar(lesson.titleFr, back)
+                    if (draftResult == null) CircularProgressIndicator() else Text(stringResource(Res.string.learn_dialogue_error))
+                }
+                return
             }
-            return
+            restored
         }
         val following = inUnit.getOrNull(inUnit.indexOfFirst { it.id == lesson.id } + 1)
         DialogueQuestionsScreen(
@@ -424,6 +428,7 @@ internal fun DialogueQuestionsRoute(
             savePractice = { lessonAnswers.saveDraft(language, level, lesson.id, it) },
             cover = lesson.cover,
             requirePass = true,
+            promptsOnly = promptsOnly,
         )
     } else {
         val following = nextLessonAfter(bundle.orderedLessons(language, level), inUnit.last().id)

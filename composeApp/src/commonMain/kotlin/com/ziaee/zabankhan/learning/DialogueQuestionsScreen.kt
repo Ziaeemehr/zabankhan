@@ -84,6 +84,7 @@ internal fun DialogueQuestionsScreen(
     savePractice: (suspend (LessonQuestionDraft) -> Unit)? = null,
     cover: String? = null,
     requirePass: Boolean = false,
+    promptsOnly: Boolean = false,
 ) {
     var dictionarySelection by remember(key) { mutableStateOf<ReaderSelection?>(null) }
     fun lookup(word: String, context: String) {
@@ -102,6 +103,7 @@ internal fun DialogueQuestionsScreen(
         savePractice = savePractice,
         cover = cover,
         requirePass = requirePass,
+        promptsOnly = promptsOnly,
     )
     dictionarySelection?.let { selection ->
         val context = selection.sentence
@@ -128,8 +130,28 @@ internal fun DialogueQuestionsContent(
     savePractice: (suspend (LessonQuestionDraft) -> Unit)? = null,
     cover: String? = null,
     requirePass: Boolean = false,
+    promptsOnly: Boolean = false,
 ) {
     val ordered = remember(questions) { questions.sortedBy { it.isGrammar } }
+    if (promptsOnly) {
+        Column(Modifier.fillMaxSize()) {
+            EditorialTopAppBar(stringResource(Res.string.learn_preview_question_prompts), back)
+            Column(
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                ordered.forEach { question ->
+                    key(question.id) {
+                        val prompt = questionPrompt(language, question.reorder?.prompt ?: question.choice.prompt, meaningLocale)
+                        EditorialCard {
+                            QuestionText(prompt, MaterialTheme.typography.bodyMedium, lookup, Modifier.padding(16.dp))
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
     val restored = remember(ordered, practice) { practice?.restoredFor(ordered) }
     val selected = rememberSaveable(key, saver = mapSaver) {
         mutableStateMapOf<String, String>().apply { putAll(restored?.answers.orEmpty()) }
@@ -250,7 +272,12 @@ internal fun DialogueQuestionsContent(
                         if (reorder != null) {
                             ReorderCard(reorder, answer.orEmpty(), reveal, meaningLocale, language, lookup, change)
                         } else {
-                            ChoiceCard(question.choice, answer, reveal, correctAnswer, meaningLocale, language, lookup, change)
+                            val exercise = question.choice
+                            ChoiceCard(
+                                exercise, answer, reveal, correctAnswer, meaningLocale, language, lookup, change,
+                                showStimulus = practice == null ||
+                                    question.isGrammar || BLANK_MARK in exercise.stimulus || reveal,
+                            )
                         }
                         if (reveal) {
                             val explanation = question.exercise?.evaluate(answer.orEmpty(), meaningLocale)?.feedback
@@ -319,13 +346,14 @@ private fun ChoiceCard(
     language: String,
     lookup: (String, String) -> Unit,
     change: (String) -> Unit,
+    showStimulus: Boolean,
 ) {
     val prompt = questionPrompt(language, exercise.prompt, meaningLocale)
     val pickedText = exercise.options[answer]
     var translating by remember(answer) { mutableStateOf(false) }
     EditorialCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (exercise.stimulus.isNotBlank()) {
+            if (showStimulus && exercise.stimulus.isNotBlank()) {
                 QuestionText(exercise.stimulus, MaterialTheme.typography.titleMedium, lookup)
             }
             QuestionText(prompt, MaterialTheme.typography.bodyMedium, lookup)

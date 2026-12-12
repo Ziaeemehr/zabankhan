@@ -144,7 +144,8 @@ private val LocalReaderFindRevision = staticCompositionLocalOf { 0 }
 @Composable
 internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack: () -> Unit,
     onOpenVocab: () -> Unit = {}, initialQuery: String = "", lesson: DialoguePreviewLesson? = null,
-    footer: (@Composable () -> Unit)? = null) {
+    footer: (@Composable () -> Unit)? = null,
+    openQuestionPreview: (() -> Unit)? = null) {
     val document by remember(textId) { vm.container.texts.observeById(textId) }.collectAsState(null)
     var loaded by remember(textId) { mutableStateOf(false) }
     LaunchedEffect(textId) { loaded = vm.container.texts.getById(textId) == null }
@@ -711,6 +712,11 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                     findMatches.size, { if (findMatches.isNotEmpty()) { findIndex = (findIndex - 1 + findMatches.size) % findMatches.size; findRevision++ } },
                     { if (findMatches.isNotEmpty()) { findIndex = (findIndex + 1) % findMatches.size; findRevision++ } },
                     { findOpen = false; findQuery = "" }, palette, findFocusRequest, { findFocusRequest = false })
+                openQuestionPreview?.let { open ->
+                    TextButton(onClick = open, modifier = Modifier.padding(horizontal = 12.dp)) {
+                        Text(stringResource(Res.string.learn_preview_question_prompts))
+                    }
+                }
             }
         }, bottomBar = {
             Column(Modifier.navigationBarsPadding()) {

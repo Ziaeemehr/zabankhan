@@ -41,6 +41,8 @@ import com.ziaee.zabankhan.resources.learn_listening_error
 import com.ziaee.zabankhan.resources.learn_listening_play
 import com.ziaee.zabankhan.resources.learn_listening_prompt
 import com.ziaee.zabankhan.resources.learn_listening_retry
+import com.ziaee.zabankhan.resources.learn_listening_stop
+import com.ziaee.zabankhan.resources.learn_dialogue_retry
 import com.ziaee.zabankhan.resources.learn_model_answer
 import com.ziaee.zabankhan.resources.learn_oral_rehearsal
 import com.ziaee.zabankhan.resources.learn_production_checklist
@@ -61,6 +63,7 @@ import com.ziaee.zabankhan.ui.contentStyle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -85,12 +88,17 @@ internal fun LessonSkillsScreen(
     }
     val currentAudio = remember { createAudioPlayer() }
     val tts = remember { createTts() }
+    var playbackJob by remember(lesson.id) { mutableStateOf<Job?>(null) }
     val practiceId = "${lesson.targetLanguage}:${lesson.id}"
     val recordedAudio by produceState(false, lesson.id) {
         value = withContext(Dispatchers.IO) { study.listening.turnIds.all { lessonTurnAudioPath(lesson, it) != null } }
     }
     DisposableEffect(lesson.id) {
-        onDispose { currentAudio.stop(); tts.stop() }
+        onDispose {
+            playbackJob?.cancel()
+            currentAudio.stop()
+            tts.stop()
+        }
     }
     val scope = rememberCoroutineScope()
     val practice = vm.container.settings.learningPractice
@@ -174,13 +182,21 @@ internal fun LessonSkillsScreen(
                 EditorialCard { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(Res.string.learn_listening_prompt), style = MaterialTheme.typography.titleMedium)
                     Text(listening.promptFr, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(listening.promptFr)))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { scope.launch { playListening() } }, enabled = !playing) {
-                            Text(stringResource(if (audioError) Res.string.learn_listening_retry else Res.string.learn_listening_play))
+                    Button(onClick = {
+                        if (playing || playbackJob?.isActive == true) {
+                            playbackJob?.cancel()
+                            currentAudio.stop()
+                            tts.stop()
+                        } else {
+                            playbackJob = scope.launch { playListening() }
                         }
-                        if (playbackComplete) OutlinedButton(onClick = { scope.launch { playListening() } }, enabled = !playing) {
-                            Text(stringResource(Res.string.learn_listening_retry))
+                    }) {
+                        val label = when {
+                            playing -> Res.string.learn_listening_stop
+                            playbackComplete || audioError -> Res.string.learn_listening_retry
+                            else -> Res.string.learn_listening_play
                         }
+                        Text(stringResource(label))
                     }
                     if (!recordedAudio) Text(stringResource(Res.string.learn_listening_voice_note), style = MaterialTheme.typography.bodySmall)
                     if (audioError) Text(stringResource(Res.string.learn_listening_error), color = MaterialTheme.colorScheme.error)
@@ -204,7 +220,7 @@ internal fun LessonSkillsScreen(
                             effects.stop()
                             checked = false
                             selected = null
-                        }) { Text(stringResource(Res.string.learn_listening_retry)) }
+                        }) { Text(stringResource(Res.string.learn_dialogue_retry)) }
                     }
                 } }
             }

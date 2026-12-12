@@ -375,6 +375,18 @@ private fun NavHostController.navigateToTab(route: String) {
                             openRecap = { unit -> popStudyScreens(); nav.navigate("learn/recap/${unit.level}/${unit.id}") },
                         )
                     }
+                    composable("learn/questions-preview/{level}/{id}") { entry ->
+                        val id = requireNotNull(entry.arguments?.read { getString("id") })
+                        DialogueQuestionsRoute(
+                            prefs.learningLang.orEmpty(), requireNotNull(entry.arguments?.read { getString("level") }), id, recap = false,
+                            meaningLocale = LESSON_MEANING_LOCALE,
+                            vm = vm, settings = prefs,
+                            back = { nav.popBackStack() },
+                            openLesson = { openLessonDocument(it, true) },
+                            openRecap = { unit -> popStudyScreens(); nav.navigate("learn/recap/${unit.level}/${unit.id}") },
+                            promptsOnly = true,
+                        )
+                    }
                     composable("learn/recap/{level}/{id}") { entry ->
                         val id = requireNotNull(entry.arguments?.read { getString("id") })
                         DialogueQuestionsRoute(
@@ -478,6 +490,9 @@ private fun NavHostController.navigateToTab(route: String) {
                             initialQuery = entry.arguments?.read { getString("find") }.orEmpty(),
                             back = { nav.popBackStack() },
                             lesson = lesson,
+                            openQuestionPreview = lesson?.let { current ->
+                                { nav.navigate("learn/questions-preview/${current.level}/${current.id}") }
+                            },
                             footer = lesson?.let { current ->
                                 {
                                     val resumePractice by remember(current.targetLanguage, current.level, current.id, container.settings) {

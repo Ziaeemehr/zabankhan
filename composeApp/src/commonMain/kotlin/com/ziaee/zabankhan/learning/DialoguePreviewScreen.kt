@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.data.TextDocument
 import com.ziaee.zabankhan.resources.*
@@ -237,16 +237,17 @@ internal fun DialoguePreviewScreen(
                                     Modifier.padding(top = 12.dp, bottom = 8.dp),
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                                     Text(
                                         unit.titleFr,
                                         modifier = Modifier.padding(top = 4.dp).semantics { heading() },
-                                        style = MaterialTheme.typography.titleLarge.merge(contentStyle(unit.titleFr)),
+                                        style = MaterialTheme.typography.headlineSmall.merge(contentStyle(unit.titleFr)),
+                                        fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary,
                                     )
                                     Text(
                                         title,
-                                        style = MaterialTheme.typography.bodyMedium.merge(contentStyle(title)),
+                                        style = MaterialTheme.typography.titleMedium.merge(contentStyle(title)),
+                                        fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                     EditorialProgressIndicator(

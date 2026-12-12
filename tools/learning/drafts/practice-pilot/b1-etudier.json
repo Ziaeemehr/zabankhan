@@ -69,32 +69,32 @@
           "id": "fr.b1.etudier.expose.q1",
           "exercise": {
             "id": "fr.b1.etudier.expose.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
             "stimulus": "Je peux faire les diapositives si tu m’envoies les chiffres avant dimanche midi.",
             "evidence": "Je peux faire les diapositives si tu m’envoies les chiffres avant dimanche midi.",
             "prompt": {
-              "fr": "De quoi la personne a-t-elle besoin pour préparer les diapositives ?",
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fr": "De quoi dépend la préparation des diapositives ?",
+              "fa": "آماده‌سازی اسلایدها به چه چیزی بستگی دارد؟"
             },
             "options": {
-              "a": "Des chiffres.",
-              "b": "De la salle réservée.",
-              "c": "D’un nouveau sujet."
+              "b": "Réserver la salle avant de recevoir les chiffres.",
+              "c": "Attendre la répétition de lundi pour obtenir les chiffres.",
+              "a": "Recevoir les chiffres avant dimanche midi."
             },
             "acceptedOptionIds": [
               "a"
             ],
             "feedback": {
-              "fa": "برای اسلایدها به آمار نیاز دارد."
+              "fa": "برای ساخت اسلایدها اعداد باید پیش از ظهر یکشنبه برسند."
             },
             "distractorFeedback": {
-              "b": "اتاق برای تمرین است.",
-              "c": "موضوع جدیدی خواسته نشده است."
+              "b": "رزرو سالن شرط ساخت اسلایدها نیست.",
+              "c": "تمرین دوشنبه بعد از زمانی است که اعداد باید برسند."
             }
           }
         },
@@ -102,21 +102,21 @@
           "id": "fr.b1.etudier.expose.q2",
           "exercise": {
             "id": "fr.b1.etudier.expose.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
             "stimulus": "Oui. Je réserverai une salle pour une heure.",
             "evidence": "Oui. Je réserverai une salle pour une heure.",
             "prompt": {
-              "fr": "Combien de temps la salle sera-t-elle réservée ?",
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fr": "Pour combien de temps le groupe prévoit-il de disposer de la salle ?",
+              "fa": "گروه قرار است چه مدت سالن را در اختیار داشته باشد؟"
             },
             "options": {
-              "a": "Une heure.",
               "b": "Deux heures.",
+              "a": "Une heure.",
               "c": "Tout l’après-midi."
             },
             "acceptedOptionIds": [
@@ -266,7 +266,7 @@
           "id": "fr.b1.etudier.report.q1",
           "exercise": {
             "id": "fr.b1.etudier.report.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
@@ -274,13 +274,13 @@
             },
             "stimulus": "Lundi, je travaille jusqu’à treize heures. Mercredi, je suis libre, mais Malik a un cours.",
             "prompt": {
-              "fr": "Pourquoi le lundi à midi ne convient-il pas à Paul ?",
-              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+              "fr": "Pourquoi Paul écarte-t-il le premier créneau ?",
+              "fa": "پل چرا زمان اول را کنار می‌گذارد؟"
             },
             "options": {
+              "c": "La salle est fermée lundi.",
               "a": "Il travaille jusqu’à 13 h.",
-              "b": "Il a cours mercredi.",
-              "c": "La salle est fermée lundi."
+              "b": "Il a cours mercredi."
             },
             "acceptedOptionIds": [
               "a"
@@ -299,7 +299,7 @@
           "id": "fr.b1.etudier.report.q2",
           "exercise": {
             "id": "fr.b1.etudier.report.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
@@ -307,13 +307,13 @@
             },
             "stimulus": "Oui, à condition de réserver la salle aujourd’hui.",
             "prompt": {
-              "fr": "Que faut-il faire pour retenir le créneau ?",
-              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+              "fr": "Quelle démarche rend possible la répétition de mercredi à l’heure convenue ?",
+              "fa": "چه کاری لازم است تا تمرین چهارشنبه در ساعت توافق‌شده برگزار شود؟"
             },
             "options": {
               "b": "Attendre mercredi pour réserver.",
-              "a": "Réserver la salle aujourd’hui.",
-              "c": "Changer le sujet."
+              "c": "Changer le sujet.",
+              "a": "Réserver la salle aujourd’hui."
             },
             "acceptedOptionIds": [
               "a"
@@ -460,7 +460,7 @@
           "id": "fr.b1.etudier.retour.q1",
           "exercise": {
             "id": "fr.b1.etudier.retour.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
@@ -468,12 +468,12 @@
             },
             "stimulus": "J’ai relu votre introduction. On comprend le sujet, mais le plan n’est pas encore clair.",
             "prompt": {
-              "fr": "Qu’est-ce qui doit être clarifié ?",
-              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+              "fr": "Quel aspect de l’introduction doit être retravaillé ?",
+              "fa": "کدام بخش از مقدمه نیاز به اصلاح دارد؟"
             },
             "options": {
-              "b": "Le sujet général.",
               "a": "Le plan.",
+              "b": "Le sujet général.",
               "c": "La date de l’exposé."
             },
             "acceptedOptionIds": [
@@ -493,32 +493,32 @@
           "id": "fr.b1.etudier.retour.q2",
           "exercise": {
             "id": "fr.b1.etudier.retour.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
               "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
-            "stimulus": "Très bien. Envoyez-moi la nouvelle version jeudi, sans refaire toutes les diapositives.",
+            "stimulus": "Je résume : je clarifie le plan, j’ajoute un exemple et je garde le reste. J’indiquerai dans mon message où se trouvent les changements, pour que vous puissiez les repérer facilement.",
             "prompt": {
-              "fr": "Que peut-on garder sans changement ?",
-              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+              "fr": "Jusqu’où faut-il aller dans la révision des diapositives ?",
+              "fa": "بازبینی اسلایدها تا چه حد باید پیش برود؟"
             },
             "options": {
-              "b": "Le plan actuel.",
-              "c": "La version entière.",
-              "a": "Le reste des diapositives."
+              "b": "Refaire toutes les diapositives en gardant le plan actuel.",
+              "c": "Envoyer la version actuelle sans modification.",
+              "a": "Corriger les points demandés et conserver le reste des diapositives."
             },
             "acceptedOptionIds": [
               "a"
             ],
-            "evidence": "Très bien. Envoyez-moi la nouvelle version jeudi, sans refaire toutes les diapositives.",
+            "evidence": "Je résume : je clarifie le plan, j’ajoute un exemple et je garde le reste. J’indiquerai dans mon message où se trouvent les changements, pour que vous puissiez les repérer facilement.",
             "feedback": {
-              "fa": "پاسخ درست « Le reste des diapositives. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+              "fa": "طرح مقدمه و یک مثال اصلاح می‌شوند و باقی اسلایدها سر جای خود می‌مانند."
             },
             "distractorFeedback": {
-              "b": "پاسخ درست « Le reste des diapositives. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
-              "c": "پاسخ درست « Le reste des diapositives. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+              "b": "درخواست این است که همهٔ اسلایدها بازنویسی نشوند.",
+              "c": "نسخه‌ای که پنجشنبه فرستاده می‌شود باید اصلاح‌ها را داشته باشد."
             }
           }
         }

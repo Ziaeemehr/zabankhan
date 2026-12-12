@@ -69,32 +69,32 @@
           "id": "fr.b1.mediation.velo.q1",
           "exercise": {
             "id": "fr.b1.mediation.velo.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
             "stimulus": "Non, les outils sont sur place. Il faut apporter son vélo et une pièce de rechange si on sait déjà ce qui manque.",
             "evidence": "Non, les outils sont sur place. Il faut apporter son vélo et une pièce de rechange si on sait déjà ce qui manque.",
             "prompt": {
-              "fr": "Quels outils faut-il apporter ?",
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fr": "Que faut-il dire à quelqu’un qui pense devoir apporter ses propres outils ?",
+              "fa": "به کسی که فکر می‌کند باید ابزار خودش را بیاورد چه باید گفت؟"
             },
             "options": {
-              "a": "Aucun outil.",
-              "b": "Tous ses outils.",
-              "c": "Seulement un tournevis."
+              "b": "Il faut apporter ses outils, même si la panne est inconnue.",
+              "a": "Les outils sont fournis ; il faut surtout apporter son vélo.",
+              "c": "Il faut apporter une pièce de rechange dans tous les cas."
             },
             "acceptedOptionIds": [
               "a"
             ],
             "feedback": {
-              "fa": "ابزار در محل فراهم است."
+              "fa": "ابزار در محل هست و شرکت‌کننده باید دوچرخه‌اش را بیاورد."
             },
             "distractorFeedback": {
-              "b": "نیازی نیست همهٔ ابزار را بیاورید.",
-              "c": "پیچ‌گوشتی از ابزارهای لازم برای آوردن نیست."
+              "b": "آوردن ابزار لازم نیست، چون در محل موجود است.",
+              "c": "فقط اگر از قبل مشخص است چه قطعه‌ای کم است، قطعهٔ جایگزین را می‌آورند."
             }
           }
         },
@@ -102,17 +102,17 @@
           "id": "fr.b1.mediation.velo.q2",
           "exercise": {
             "id": "fr.b1.mediation.velo.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
             "stimulus": "Oui, un bénévole commence par regarder le vélo avec toi.",
             "evidence": "Oui, un bénévole commence par regarder le vélo avec toi.",
             "prompt": {
-              "fr": "Qui regarde le vélo avec le participant ?",
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fr": "Qui peut aider à identifier la panne au début de l’atelier ?",
+              "fa": "چه کسی در آغاز کارگاه به پیدا کردن مشکل دوچرخه کمک می‌کند؟"
             },
             "options": {
               "a": "Un bénévole.",
@@ -266,7 +266,7 @@
           "id": "fr.b1.mediation.couture.q1",
           "exercise": {
             "id": "fr.b1.mediation.couture.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
@@ -274,13 +274,13 @@
             },
             "stimulus": "Les débutants sont acceptés. Il suffit de s’inscrire avant mercredi.",
             "prompt": {
-              "fr": "Quelle démarche est obligatoire ?",
-              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+              "fr": "Comment une personne débutante peut-elle s’assurer de participer ?",
+              "fa": "یک فرد مبتدی برای شرکت در کارگاه چه کار باید بکند؟"
             },
             "options": {
               "b": "Acheter une machine.",
-              "a": "S’inscrire avant mercredi.",
-              "c": "Trouver le fil avant mercredi."
+              "c": "Trouver le fil avant mercredi.",
+              "a": "S’inscrire avant mercredi."
             },
             "acceptedOptionIds": [
               "a"
@@ -299,32 +299,32 @@
           "id": "fr.b1.mediation.couture.q2",
           "exercise": {
             "id": "fr.b1.mediation.couture.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
               "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
-            "stimulus": "Vous pourrez demander conseil au début. Le plus important, c’est d’apporter le vêtement.",
+            "stimulus": "Vous pourrez demander conseil au début. Le plus important, c’est d’apporter le vêtement. Si vous voulez vérifier la longueur sur place, apportez aussi les chaussures que vous portez avec ce pantalon.",
             "prompt": {
-              "fr": "Que faut-il apporter en priorité ?",
-              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+              "fr": "Que conseiller à la personne si elle ne trouve pas le fil adapté ?",
+              "fa": "اگر فرد نخ مناسب پیدا نکند چه پیشنهادی به او می‌دهید؟"
             },
             "options": {
-              "b": "La machine.",
-              "c": "Un deuxième pantalon.",
-              "a": "Le vêtement."
+              "a": "Apporter le vêtement et demander conseil sur place pour le fil.",
+              "b": "Remplacer le vêtement par un échantillon de tissu.",
+              "c": "Attendre d’avoir trouvé le fil pour venir à l’atelier."
             },
             "acceptedOptionIds": [
               "a"
             ],
-            "evidence": "Vous pourrez demander conseil au début. Le plus important, c’est d’apporter le vêtement.",
+            "evidence": "Vous pourrez demander conseil au début. Le plus important, c’est d’apporter le vêtement. Si vous voulez vérifier la longueur sur place, apportez aussi les chaussures que vous portez avec ce pantalon.",
             "feedback": {
-              "fa": "پاسخ درست « Le vêtement. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+              "fa": "آوردن لباس اولویت دارد و می‌توان دربارهٔ نخ در کارگاه راهنمایی گرفت."
             },
             "distractorFeedback": {
-              "b": "پاسخ درست « Le vêtement. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
-              "c": "پاسخ درست « Le vêtement. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+              "b": "نمونهٔ پارچه جای لباس مورد نظر برای تعمیر را نمی‌گیرد.",
+              "c": "نداشتن نخ مناسب مانع شرکت نیست."
             }
           }
         }

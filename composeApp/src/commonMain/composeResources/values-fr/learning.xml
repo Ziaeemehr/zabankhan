@@ -136,6 +136,7 @@
     <string name="learn_review_of">S’appuie sur ces leçons précédentes</string>
     <string name="learn_listening_prompt">Écoutez et choisissez</string>
     <string name="learn_listening_play">Lancer l’écoute</string>
+    <string name="learn_listening_stop">Arrêter la lecture</string>
     <string name="learn_listening_retry">Réécouter ou réessayer</string>
     <string name="learn_listening_check">Vérifier la réponse</string>
     <string name="learn_listening_error">La lecture audio n’a pas abouti. Réessayez ; la transcription reste masquée.</string>
@@ -169,6 +170,9 @@
     <string name="learn_daily_writing">Atelier d’écriture</string>
     <string name="learn_daily_day">Jour %1$s</string>
     <string name="learn_daily_done">Exercice terminé</string>
+    <string name="learn_daily_not_started">Non commencé</string>
+    <string name="learn_daily_draft_saved">Brouillon enregistré</string>
+    <string name="learn_daily_next_day">Passer au jour suivant</string>
     <string name="learn_daily_undo">Annuler la validation</string>
     <string name="learn_daily_mark_done">Marquer comme terminé</string>
     <string name="learn_daily_save_error">La progression n’a pas été enregistrée. Réessayez.</string>
@@ -209,11 +213,10 @@
     <string name="learn_write_path_picture">Décrire la scène</string>
     <string name="learn_write_path_message">Rédiger un message de tâche 1</string>
     <string name="learn_write_resume">Reprendre</string>
-    <string name="learn_write_back_today">Revenir à l’exercice du jour</string>
+    <string name="learn_write_start_full_plan">Ouvrir le programme de 30 jours</string>
     <string name="learn_write_search_topics">Rechercher un sujet</string>
     <string name="learn_write_no_topics">Aucun sujet ne correspond à la recherche.</string>
     <string name="learn_write_day_position">Jour %1$s sur %2$s</string>
-    <string name="learn_write_today_position">Aujourd’hui · Jour %1$s sur %2$s</string>
     <string name="learn_write_open_editor">Ouvrir l’éditeur</string>
     <string name="learn_write_show_task">Voir la consigne</string>
     <string name="learn_feedback_language">Retour en %1$s</string>

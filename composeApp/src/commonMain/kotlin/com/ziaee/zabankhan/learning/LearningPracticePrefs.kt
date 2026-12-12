@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -14,6 +15,8 @@ import kotlinx.serialization.json.Json
 
 @Serializable
 internal data class LearningPracticeState(val draft: String = "", val checkedItems: Set<Int> = emptySet(), val completed: Boolean = false)
+
+internal enum class DailyWritingDayStatus { NOT_STARTED, DRAFT, COMPLETED }
 
 internal val dailyWritingLevels = listOf("A1", "A2", "B1")
 private const val PRACTICE_PREFIX = "learning_practice:"
@@ -27,6 +30,20 @@ internal class LearningPracticePrefs(private val store: DataStore<Preferences>) 
         require(lessonId.isNotBlank())
         val key = stringPreferencesKey("$PRACTICE_PREFIX$lessonId")
         return store.data.map { decode(it[key]) }.distinctUntilChanged()
+    }
+
+    fun observeDailyWritingPlan(level: String, cycleStart: Long, days: Int): Flow<List<DailyWritingDayStatus>> {
+        val keys = List(days) { index -> stringPreferencesKey("$PRACTICE_PREFIX${dailyWritingPracticeId(level, cycleStart + index)}") }
+        return store.data.map { preferences ->
+            keys.map { key ->
+                val state = decode(preferences[key])
+                when {
+                    state.completed -> DailyWritingDayStatus.COMPLETED
+                    state.draft.isNotBlank() -> DailyWritingDayStatus.DRAFT
+                    else -> DailyWritingDayStatus.NOT_STARTED
+                }
+            }
+        }.distinctUntilChanged()
     }
 
     fun observeDailyWriting(): Flow<Map<LocalDate, Int>> = store.data.map { preferences ->
@@ -59,12 +76,19 @@ internal class LearningPracticePrefs(private val store: DataStore<Preferences>) 
     }
 
     private val recentWritingDrafts = stringPreferencesKey("writing:recent-drafts")
+    private val lastDailyWritingDraft = stringPreferencesKey("writing:last-daily-draft")
 
     private fun recentDraftIds(value: String?): List<String> =
         runCatching { Json.decodeFromString<List<String>>(value.orEmpty()) }.getOrDefault(emptyList())
 
     fun observeLastWritingDraft(): Flow<String?> =
         store.data.map { recentDraftIds(it[recentWritingDrafts]).firstOrNull() }.distinctUntilChanged()
+
+    suspend fun readLastDailyWritingDraft(): String? {
+        val prefs = store.data.first()
+        return prefs[lastDailyWritingDraft]
+            ?: recentDraftIds(prefs[recentWritingDrafts]).firstOrNull { it.startsWith(DAILY_WRITING_PREFIX) }
+    }
 
     suspend fun updateWritingDraft(id: String, draft: String) {
         require(id.isNotBlank())
@@ -74,6 +98,9 @@ internal class LearningPracticePrefs(private val store: DataStore<Preferences>) 
             val recent = recentDraftIds(prefs[recentWritingDrafts]).filterNot { it == id }
             val updated = if (draft.isBlank()) recent else listOf(id) + recent
             prefs[recentWritingDrafts] = Json.encodeToString(updated.take(30))
+            if (draft.isNotBlank() && id.startsWith(DAILY_WRITING_PREFIX)) {
+                prefs[lastDailyWritingDraft] = id
+            }
         }
     }
 

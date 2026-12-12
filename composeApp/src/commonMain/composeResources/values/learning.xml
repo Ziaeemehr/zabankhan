@@ -84,6 +84,7 @@
     <string name="learn_results_count">%1$s results</string>
     <string name="learn_items_count">%1$s items</string>
     <string name="learn_practice_questions">Practice questions</string>
+    <string name="learn_preview_question_prompts">Preview question prompts</string>
     <string name="learn_words_all_added">Lesson words added to review</string>
     <string name="learn_words_saved_count">%1$s of %2$s lesson words in review</string>
     <string name="learn_grammar_practice">Grammar practice</string>
@@ -136,6 +137,7 @@
     <string name="learn_review_of">Builds on these earlier lessons</string>
     <string name="learn_listening_prompt">Listen and choose</string>
     <string name="learn_listening_play">Play listening</string>
+    <string name="learn_listening_stop">Stop audio</string>
     <string name="learn_listening_retry">Replay or try again</string>
     <string name="learn_listening_check">Check answer</string>
     <string name="learn_listening_error">Audio could not finish. Check playback and retry; the transcript stays hidden.</string>
@@ -169,6 +171,9 @@
     <string name="learn_daily_writing">Writing practice</string>
     <string name="learn_daily_day">Day %1$s</string>
     <string name="learn_daily_done">Practice completed</string>
+    <string name="learn_daily_not_started">Not started</string>
+    <string name="learn_daily_draft_saved">Draft saved</string>
+    <string name="learn_daily_next_day">Go to the next day</string>
     <string name="learn_daily_undo">Undo completion</string>
     <string name="learn_daily_mark_done">Mark as completed</string>
     <string name="learn_daily_save_error">Could not save your progress. Try again.</string>
@@ -209,11 +214,10 @@
     <string name="learn_write_path_picture">Describe the scene</string>
     <string name="learn_write_path_message">Write a Task 1 message</string>
     <string name="learn_write_resume">Resume draft</string>
-    <string name="learn_write_back_today">Back to today’s practice</string>
+    <string name="learn_write_start_full_plan">Open the 30-day plan</string>
     <string name="learn_write_search_topics">Find a topic</string>
     <string name="learn_write_no_topics">No topics match your search.</string>
     <string name="learn_write_day_position">Day %1$s of %2$s</string>
-    <string name="learn_write_today_position">Today · Day %1$s of %2$s</string>
     <string name="learn_write_open_editor">Open writing editor</string>
     <string name="learn_write_show_task">View task</string>
     <string name="learn_feedback_language">Feedback in %1$s</string>

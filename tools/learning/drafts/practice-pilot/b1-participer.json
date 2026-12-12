@@ -69,21 +69,21 @@
           "id": "fr.b1.participer.acces.q1",
           "exercise": {
             "id": "fr.b1.participer.acces.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
             "stimulus": "Non. Je vous appelle pour demander un compte rendu et savoir comment assister à la prochaine réunion.",
             "evidence": "Non. Je vous appelle pour demander un compte rendu et savoir comment assister à la prochaine réunion.",
             "prompt": {
-              "fr": "Que demande la personne pour la réunion passée ?",
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fr": "Que demande la participante pour savoir ce qui s’est dit en son absence ?",
+              "fa": "شرکت‌کننده چه می‌خواهد تا بداند در غیابش چه گفته شده است؟"
             },
             "options": {
-              "a": "Un compte rendu.",
               "b": "Un changement de date.",
+              "a": "Un compte rendu.",
               "c": "Un remboursement."
             },
             "acceptedOptionIds": [
@@ -102,17 +102,17 @@
           "id": "fr.b1.participer.acces.q2",
           "exercise": {
             "id": "fr.b1.participer.acces.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
             "stimulus": "Je vais le proposer à l’équipe. Je vous confirmerai la solution avant la prochaine réunion.",
             "evidence": "Je vais le proposer à l’équipe. Je vous confirmerai la solution avant la prochaine réunion.",
             "prompt": {
-              "fr": "Quand la solution sera-t-elle confirmée ?",
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fr": "À quel moment doit-elle connaître la solution retenue pour participer ?",
+              "fa": "او چه زمانی باید از راهکار انتخاب‌شده برای شرکت در جلسه باخبر شود؟"
             },
             "options": {
               "a": "Avant la prochaine réunion.",
@@ -263,32 +263,32 @@
           "id": "fr.b1.participer.fete.q1",
           "exercise": {
             "id": "fr.b1.participer.fete.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
             "stimulus": "Pour la fête de samedi, il nous manque deux personnes pour installer les tables.",
             "evidence": "Pour la fête de samedi, il nous manque deux personnes pour installer les tables.",
             "prompt": {
-              "fr": "Qu’est-ce qui manque pour installer les tables ?",
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fr": "De quelle aide supplémentaire l’équipe a-t-elle besoin pour installer les tables ?",
+              "fa": "گروه برای چیدن میزها به چه کمک اضافه‌ای نیاز دارد؟"
             },
             "options": {
-              "a": "Deux personnes.",
-              "b": "Deux tables.",
-              "c": "Une salle."
+              "a": "Deux personnes de plus pour mettre les tables en place.",
+              "c": "Deux personnes de plus pour s’occuper uniquement de l’accueil.",
+              "b": "Deux tables de plus pour accueillir les familles."
             },
             "acceptedOptionIds": [
               "a"
             ],
             "feedback": {
-              "fa": "برای چیدن میزها دو نفر کم‌اند."
+              "fa": "کمبود گفته‌شده مربوط به دو نفر برای نصب و چیدن میزهاست."
             },
             "distractorFeedback": {
-              "b": "کمبود مربوط به نفرات است.",
-              "c": "سالن از قبل مشخص است."
+              "b": "گفت‌وگو کمبود نفر را مطرح می‌کند، نه کمبود میز.",
+              "c": "نیروی پذیرش موضوع جداگانه‌ای است و این دو نفر برای چیدن میزها لازم‌اند."
             }
           }
         },
@@ -296,22 +296,22 @@
           "id": "fr.b1.participer.fete.q2",
           "exercise": {
             "id": "fr.b1.participer.fete.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
             "stimulus": "Super. On se donne rendez-vous à neuf heures devant la salle ?",
             "evidence": "Super. On se donne rendez-vous à neuf heures devant la salle ?",
             "prompt": {
-              "fr": "Où se retrouveront les bénévoles à 9 h ?",
-              "fa": "با توجه به جمله، گزینهٔ درست را انتخاب کنید."
+              "fr": "Quel point de rendez-vous l’équipe fixe-t-elle pour commencer l’installation ?",
+              "fa": "گروه برای شروع آماده‌سازی کجا قرار می‌گذارد؟"
             },
             "options": {
+              "c": "Dans la rue des Lilas.",
               "a": "Devant la salle.",
-              "b": "À la gare.",
-              "c": "Dans la rue des Lilas."
+              "b": "À la gare."
             },
             "acceptedOptionIds": [
               "a"
@@ -460,7 +460,7 @@
           "id": "fr.b1.participer.pluie.q1",
           "exercise": {
             "id": "fr.b1.participer.pluie.q1",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
@@ -468,13 +468,13 @@
             },
             "stimulus": "On peut garder les activités calmes et déplacer le concert à une autre date.",
             "prompt": {
-              "fr": "Quelle activité est reportée ?",
-              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+              "fr": "Quelle partie du programme ne pourra pas avoir lieu comme prévu ?",
+              "fa": "کدام بخش برنامه طبق زمان‌بندی قبلی برگزار نمی‌شود؟"
             },
             "options": {
+              "a": "Le concert.",
               "b": "Toutes les activités.",
-              "c": "La réunion à la mairie.",
-              "a": "Le concert."
+              "c": "La réunion à la mairie."
             },
             "acceptedOptionIds": [
               "a"
@@ -493,32 +493,32 @@
           "id": "fr.b1.participer.pluie.q2",
           "exercise": {
             "id": "fr.b1.participer.pluie.q2",
-            "revision": 1,
+            "revision": 2,
             "level": "B1",
             "targetLanguage": "fr",
             "objective": {
               "fa": "درک نکتهٔ کلیدی گفت‌وگو"
             },
-            "stimulus": "Merci. Je confirmerai l’heure avec la mairie avant que tu l’envoies.",
+            "stimulus": "Merci. Je confirmerai l’heure avec la mairie avant que tu l’envoies. Vérifions aussi si le portail de la cour sera ouvert à quatorze heures, histoire de ne faire attendre personne dehors.",
             "prompt": {
-              "fr": "Que faut-il vérifier avant l’envoi du message ?",
-              "fa": "بر اساس جمله، پاسخ درست را انتخاب کنید."
+              "fr": "Quelle information doit encore être confirmée auprès de la mairie ?",
+              "fa": "کدام اطلاعات هنوز باید از شهرداری تأیید شود؟"
             },
             "options": {
-              "a": "L’heure auprès de la mairie.",
-              "b": "Le nombre de billets vendus.",
-              "c": "Le prix de l’entrée."
+              "b": "Le nombre de participants à prévenir.",
+              "a": "L’heure à annoncer pour les activités maintenues.",
+              "c": "La date du concert reporté à annoncer dans le même message."
             },
             "acceptedOptionIds": [
               "a"
             ],
-            "evidence": "Merci. Je confirmerai l’heure avec la mairie avant que tu l’envoies.",
+            "evidence": "Merci. Je confirmerai l’heure avec la mairie avant que tu l’envoies. Vérifions aussi si le portail de la cour sera ouvert à quatorze heures, histoire de ne faire attendre personne dehors.",
             "feedback": {
-              "fa": "پاسخ درست « L’heure auprès de la mairie. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+              "fa": "پیش از ارسال پیام باید ساعت برنامهٔ فعلی با شهرداری تأیید شود."
             },
             "distractorFeedback": {
-              "b": "پاسخ درست « L’heure auprès de la mairie. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید.",
-              "c": "پاسخ درست « L’heure auprès de la mairie. » است. عبارت کلیدی را در جملهٔ تمرین پیدا کنید."
+              "b": "تعداد مخاطبان برای تأیید به شهرداری ارجاع داده نشده است.",
+              "c": "کنسرت به تاریخ دیگری موکول شده و برای پیام فعلی ساعت برنامه بررسی می‌شود."
             }
           }
         }

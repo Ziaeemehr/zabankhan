@@ -84,6 +84,7 @@
     <string name="learn_results_count">%1$s نتیجه</string>
     <string name="learn_items_count">%1$s مورد</string>
     <string name="learn_practice_questions">تمرین پرسش‌ها</string>
+    <string name="learn_preview_question_prompts">مرور صورت سؤال‌ها</string>
     <string name="learn_words_all_added">واژه‌های درس به مرور اضافه شد</string>
     <string name="learn_words_saved_count">%1$s از %2$s واژهٔ درس در مرور است</string>
     <string name="learn_grammar_practice">تمرین گرامر</string>
@@ -136,6 +137,7 @@
     <string name="learn_review_of">بر پایهٔ این درس‌های قبلی</string>
     <string name="learn_listening_prompt">گوش کنید و انتخاب کنید</string>
     <string name="learn_listening_play">پخش تمرین شنیداری</string>
+    <string name="learn_listening_stop">قطع صدا</string>
     <string name="learn_listening_retry">پخش دوباره یا تلاش دوباره</string>
     <string name="learn_listening_check">بررسی پاسخ</string>
     <string name="learn_listening_error">پخش صدا کامل نشد. دوباره تلاش کنید؛ متن تا آن زمان پنهان می‌ماند.</string>
@@ -169,6 +171,9 @@
     <string name="learn_daily_writing">تمرین نوشتن</string>
     <string name="learn_daily_day">روز %1$s</string>
     <string name="learn_daily_done">تمرین انجام شد</string>
+    <string name="learn_daily_not_started">شروع نشده</string>
+    <string name="learn_daily_draft_saved">پیش‌نویس دارد</string>
+    <string name="learn_daily_next_day">رفتن به روز بعد</string>
     <string name="learn_daily_undo">لغو ثبت</string>
     <string name="learn_daily_mark_done">ثبت انجام تمرین</string>
     <string name="learn_daily_save_error">پیشرفت ذخیره نشد. دوباره تلاش کنید.</string>
@@ -209,11 +214,10 @@
     <string name="learn_write_path_picture">صحنه را توصیف کنید</string>
     <string name="learn_write_path_message">پیام تسک ۱ را بنویسید</string>
     <string name="learn_write_resume">ادامهٔ پیش‌نویس</string>
-    <string name="learn_write_back_today">بازگشت به تمرین امروز</string>
+    <string name="learn_write_start_full_plan">باز کردن برنامهٔ ۳۰ روزه</string>
     <string name="learn_write_search_topics">جست‌وجوی موضوع</string>
     <string name="learn_write_no_topics">موضوعی مطابق جست‌وجو پیدا نشد.</string>
     <string name="learn_write_day_position">روز %1$s از %2$s</string>
-    <string name="learn_write_today_position">امروز · روز %1$s از %2$s</string>
     <string name="learn_write_open_editor">باز کردن ویرایشگر</string>
     <string name="learn_write_show_task">دیدن صورت تمرین</string>
     <string name="learn_feedback_language">زبان بازخورد: %1$s</string>
