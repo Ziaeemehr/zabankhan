@@ -17,6 +17,7 @@ class CaptionCorrectionTest {
         val correction = correctCaptions(speech, lang) { _, _, _ ->
             listOf("Le lapin est", "déjà parti.", "a long unrelated addition with many inserted words")
         }
+        assertEquals(1, correction.changedCount(speech))
         val corrected = correction.applyTo(speech)
         assertEquals(listOf("Le lapin est", "déjà parti.", "À demain !"), corrected.cues.map { it.text })
         assertEquals(speech.cues.map { it.startMs to it.endMs }, corrected.cues.map { it.startMs to it.endMs })
@@ -29,8 +30,17 @@ class CaptionCorrectionTest {
         val correction = CaptionCorrection(speech.cues.map { it.text }, enabled = false)
         cache.write("video", lang, speech, correction)
         assertEquals(correction, cache.read("video", lang, speech))
+        assertEquals(0, assertNotNull(cache.read("video", lang, speech)).changedCount(speech))
         assertNull(cache.read("another", lang, speech))
         assertNull(cache.read("video", lang, speech.copy(cues = speech.cues.dropLast(1))))
+    }
+
+    @Test fun displayLimitSplitsOnlyAtOriginalCueBoundaries() {
+        val playback = mergePlaybackSentences(speech.cues, lang) { it.length <= 18 }
+        assertEquals(speech.cues.map { it.text }, playback.units.map { it.text })
+        assertEquals(listOf(0, 1, 2), playback.cueUnitIndices)
+        assertEquals(speech.cues.map { it.startMs to it.endMs }, playback.units.map { it.startMs to it.endMs })
+        assertEquals(0 until speech.cues[1].text.length, playback.cueTextRanges[1])
     }
 
     @Test fun playbackJoinsLongSentencesAndKeepsCueOffsets() {

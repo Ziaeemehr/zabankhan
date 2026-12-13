@@ -29,6 +29,7 @@ fun mergeSentenceUnits(
     lang: LanguageSpec,
     maxMs: Long = 12_000,
     maxGapMs: Long = 1_200,
+    canJoin: (String) -> Boolean = { true },
 ): SentenceUnits {
     require(maxMs > 0)
     require(maxGapMs >= 0)
@@ -42,7 +43,8 @@ fun mergeSentenceUnits(
         if (text.isEmpty()) continue
         val previous = unit
         if (previous != null && (isSentenceEnd(previous.text, text, lang) ||
-                cue.startMs - previous.endMs > maxGapMs || maxOf(previous.endMs, cue.endMs) - previous.startMs > maxMs)) {
+                cue.startMs - previous.endMs > maxGapMs || maxOf(previous.endMs, cue.endMs) - previous.startMs > maxMs ||
+                !canJoin(previous.text + " " + text))) {
             result += previous
             unit = null
         }
@@ -62,8 +64,11 @@ fun mergeSentenceUnits(
     return SentenceUnits(result, membership, ranges)
 }
 
-internal fun mergePlaybackSentences(cues: List<SubtitleCue>, lang: LanguageSpec): SentenceUnits =
-    mergeSentenceUnits(cues, lang, maxMs = 60_000, maxGapMs = 2_500)
+internal fun mergePlaybackSentences(
+    cues: List<SubtitleCue>,
+    lang: LanguageSpec,
+    canJoin: (String) -> Boolean = { true },
+): SentenceUnits = mergeSentenceUnits(cues, lang, maxMs = 60_000, maxGapMs = 2_500, canJoin = canJoin)
 
 fun shouldAutoPause(timeMs: Long, unit: SubtitleCue?, playingUnit: Boolean, seekObserved: Boolean): Boolean =
     playingUnit && seekObserved && unit != null && timeMs >= unit.endMs + 150

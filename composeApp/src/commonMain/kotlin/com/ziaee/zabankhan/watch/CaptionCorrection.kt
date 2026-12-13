@@ -10,6 +10,11 @@ import okio.ByteString.Companion.encodeUtf8
 
 @Serializable
 internal data class CaptionCorrection(val lines: List<String>, val enabled: Boolean = true) {
+    fun changedCount(original: VideoCaptions): Int {
+        require(lines.size == original.cues.size)
+        return lines.indices.count { lines[it] != original.cues[it].text }
+    }
+
     fun applyTo(original: VideoCaptions): VideoCaptions {
         require(lines.size == original.cues.size)
         return original.copy(cues = original.cues.zip(lines) { cue, line ->
