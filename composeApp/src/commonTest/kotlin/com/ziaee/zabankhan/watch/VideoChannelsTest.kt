@@ -89,6 +89,20 @@ class VideoChannelsTest {
         assertTrue(searchVideoChannels(channels, "", null, emptyMap(), Languages.FRENCH).containsAll(films))
     }
 
+    @Test fun frenchChannelsAreCategorizedByContent() {
+        val channels = VideoCatalog.channels(Languages.FRENCH)
+        val byTitle = channels.associateBy { it.title }
+        assertEquals("education", byTitle.getValue("Le Monde des Langues").category)
+        assertEquals("films", byTitle.getValue("Le Monde à L'Envers").category)
+        assertEquals("documentaries", byTitle.getValue("Les Revues du Monde").category)
+        assertEquals("other", byTitle.getValue("InPower Podcast").category)
+        assertEquals("news", byTitle.getValue("LCI").category)
+        assertEquals("news", byTitle.getValue("28 minutes – ARTE").category)
+        assertEquals("education", byTitle.getValue("Easy French").category)
+        assertEquals(channels.size, channels.map { it.channelId }.distinct().size)
+        assertTrue(channels.all { it.category in VideoCatalog.categories })
+    }
+
     @Test fun streamTvFilmsIsCuratedInFrenchFilmCategory() {
         val channel = VideoCatalog.channels(Languages.FRENCH).single { it.channelId == "UCKqmnQFF2PgokPDdX-L2fwQ" }
         assertEquals("films", channel.category)

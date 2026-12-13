@@ -48,11 +48,12 @@ import org.jetbrains.compose.resources.stringResource
             }
             matches.forEach { match -> addStyle(SpanStyle(background = colors.getValue(match.status).copy(alpha = if (match.status == VocabStatus.LEARNED) .12f else .7f),
                 textDecoration = if (match.status == VocabStatus.LEARNED) null else TextDecoration.Underline), match.range.first, match.range.last + 1) }
-            if (current) {
-                addStyle(SpanStyle(color = ink.copy(alpha = .7f)), 0, length)
-                activeRange?.let { addStyle(SpanStyle(color = ink), it.first.coerceIn(0, length), (it.last + 1).coerceIn(0, length)) }
-            }
+            if (current) addStyle(SpanStyle(color = ink.copy(alpha = .7f)), 0, length)
             idioms.forEach { addStyle(SpanStyle(color = idiomColor, fontWeight = FontWeight.Medium), it.startChar, it.endChar) }
+            if (current && activeRange != null) {
+                addStyle(SpanStyle(color = ink, fontWeight = FontWeight.Bold),
+                    activeRange.first.coerceIn(0, length), (activeRange.last + 1).coerceIn(0, length))
+            }
         }
     }
     val latestClick by rememberUpdatedState<(Int) -> Unit>({ offset ->

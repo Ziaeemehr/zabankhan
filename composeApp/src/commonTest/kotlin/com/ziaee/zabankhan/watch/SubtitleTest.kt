@@ -82,7 +82,13 @@ class YoutubeOffsetRegressionTest {
 }
 """
         val cues = YoutubeTimedTextParser.parse(input, Languages.FRENCH)
-        assertEquals(listOf(SubtitleCue(1000, 2200, "la suite."), SubtitleCue(2200, 5000, "La deuxième"), SubtitleCue(5000, 6000, "arrive.")), cues)
+        assertEquals(listOf(SubtitleCue(1000, 2200, "la suite."), SubtitleCue(2200, 5000, "La deuxième"), SubtitleCue(5000, 6000, "arrive.")),
+            cues.map { it.copy(timedWords = emptyList()) })
+        assertEquals("la", cues[0].wordRangeAt(1399)?.let { cues[0].text.substring(it) })
+        assertEquals("suite", cues[0].wordRangeAt(1400)?.let { cues[0].text.substring(it) })
+        assertNull(cues[0].wordRangeAt(2200))
+        assertEquals("deuxième", cues[1].wordRangeAt(2600)?.let { cues[1].text.substring(it) })
+        assertNull(cues[2].wordRangeAt(5010))
         assertEquals(listOf(SubtitleCue(1000, 2200, "la suite."), SubtitleCue(2200, 6000, "La deuxième arrive.")), mergeIntoSentences(cues, Languages.FRENCH))
     }
     @Test fun rollingEventsIgnoreWindowsAndClipOverlap() {
@@ -100,6 +106,8 @@ class YoutubeOffsetRegressionTest {
         val cues = YoutubeTimedTextParser.parse(input, Languages.FRENCH)
         assertEquals(listOf("[musique]", "Alors, là on est en", "plein milieu de l'été", "et vous devriez l'écouter"), cues.map { it.text })
         assertEquals(6610L, cues[1].endMs)
+        assertEquals("là", cues[1].wordRangeAt(4560)?.let { cues[1].text.substring(it) })
+        assertNull(cues[1].wordRangeAt(4960))
         cues.zipWithNext().forEach { (a,b) -> assertTrue(a.endMs <= b.startMs) }
     }
     @Test fun noOffsetsKeepTheEventTogether() {

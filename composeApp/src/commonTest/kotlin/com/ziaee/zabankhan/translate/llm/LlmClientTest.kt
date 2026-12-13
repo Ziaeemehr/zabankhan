@@ -65,6 +65,27 @@ class LlmClientTest {
         for (raw in listOf("{}", "{\"meaning\":{}}", "{\"meaning\":[]}"))
             assertEquals(LlmError.Kind.BAD_RESPONSE, assertFailsWith<LlmError> { parseMeaning(parseLlmContent(raw)) }.kind)
     }
+    @Test fun captionCorrectionSendsContextAndRejectsMismatchedCueIds() = runTest {
+        val targets = listOf("Il et", "déjà parti.")
+        var calls = 0
+        val http = HttpClient(MockEngine { request ->
+            val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
+            val user = body.getValue("messages").jsonArray.last().jsonObject.getValue("content").jsonPrimitive.content
+            val input = Json.parseToJsonElement(user).jsonObject
+            assertEquals("Je crois", input.getValue("before").jsonPrimitive.content)
+            assertEquals(targets, input.getValue("captions").jsonArray.map { it.jsonObject.getValue("text").jsonPrimitive.content })
+            val firstId = if (calls++ == 0) 0 else 1
+            val content = """{"captions":[{"id":$firstId,"text":"Il est"},{"id":1,"text":"déjà parti."}]}"""
+            respond("""{"choices":[{"message":{"content":${JsonPrimitive(content)}}}]}""")
+        })
+        try {
+            val model = LlmTranslator(LlmClient(http, "https://example.test/v1", "model", "secret", false), "mock")
+            assertEquals(listOf("Il est", "déjà parti."), model.correctCaptionLines(targets, "Je crois", null, "fr"))
+            assertEquals(LlmError.Kind.BAD_RESPONSE,
+                assertFailsWith<LlmError> { model.correctCaptionLines(targets, "Je crois", null, "fr") }.kind)
+        } finally { http.close() }
+    }
+
     @Test fun promptsNameSourceLanguage() {
         assertTrue(linesPrompt(listOf("Hello"), null, null, "fa", "en").system.contains("English into"))
         assertFalse(meaningPrompt("hello", null, "fa", "en").system.contains("French"))

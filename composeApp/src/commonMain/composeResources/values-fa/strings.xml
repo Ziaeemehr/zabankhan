@@ -129,6 +129,15 @@
     <string name="watch_no_captions">زیرنویس موجود نیست. برای لمس کلمات فایل SRT / VTT انتخاب کنید.</string>
     <string name="watch_loading_captions">در حال بارگیری زیرنویس…</string>
     <string name="watch_caption_ready">زیرنویس آماده است</string>
+    <string name="watch_correct_captions">اصلاح زیرنویس خودکار</string>
+    <string name="watch_correct_confirm">متن زیرنویس به مدل ابری تنظیم‌شده فرستاده می‌شود و ممکن است هزینه داشته باشد. متن اصلی و زمان‌بندی آن حفظ می‌شوند.</string>
+    <string name="watch_correct_working">در حال اصلاح زیرنویس…</string>
+    <string name="watch_correct_show_original">نمایش زیرنویس اصلی</string>
+    <string name="watch_correct_showing_corrected">زیرنویس اصلاح‌شده</string>
+    <string name="watch_correct_show_corrected">نمایش زیرنویس اصلاح‌شده</string>
+    <string name="watch_correct_configure">برای اصلاح زیرنویس، مدل ابری را تنظیم کنید</string>
+    <string name="watch_correct_failed">اصلاح زیرنویس انجام نشد.</string>
+    <string name="watch_correct_no_changes">مدل تغییری برای اعمال پیدا نکرد.</string>
     <string name="watch_toolbar_subtitles">زیرنویس</string>
     <string name="watch_toolbar_translate">ترجمه</string>
     <string name="watch_toolbar_shadow">تقلید</string>

@@ -50,7 +50,7 @@ fun mergeSentenceUnits(
         val start = unit?.let { it.text.length + 1 } ?: 0
         ranges[index] = start until (start + text.length)
         unit = unit?.let { it.copy(endMs = maxOf(it.endMs, cue.endMs), text = it.text + " " + text) }
-            ?: cue.copy(text = text)
+            ?: cue.copy(text = text, timedWords = emptyList())
     }
     unit?.let { result += it }
     // Noise inside a sentence shares its display/navigation unit, without text emphasis.
@@ -61,6 +61,9 @@ fun mergeSentenceUnits(
     }
     return SentenceUnits(result, membership, ranges)
 }
+
+internal fun mergePlaybackSentences(cues: List<SubtitleCue>, lang: LanguageSpec): SentenceUnits =
+    mergeSentenceUnits(cues, lang, maxMs = 60_000, maxGapMs = 2_500)
 
 fun shouldAutoPause(timeMs: Long, unit: SubtitleCue?, playingUnit: Boolean, seekObserved: Boolean): Boolean =
     playingUnit && seekObserved && unit != null && timeMs >= unit.endMs + 150

@@ -14,6 +14,10 @@ data class WordMeaning(val primary: String, val senses: List<MeaningSense>, val 
 
 class TranslationRepository(private val http: HttpClient, private val cache: KeyValueCache, private val llm: LlmTranslator?) {
     var cloudEnabled: Boolean = true
+    internal val canCorrectCaptions: Boolean get() = llm != null
+
+    internal suspend fun correctCaptionLines(targets: List<String>, before: String?, after: String?, source: String): List<String> =
+        checkNotNull(llm).correctCaptionLines(targets, before, after, source)
     private val overrides = TranslationOverrides(cache)
     private val translations = TranslationCache(cache)
     private val modelCache = LlmCache(cache)

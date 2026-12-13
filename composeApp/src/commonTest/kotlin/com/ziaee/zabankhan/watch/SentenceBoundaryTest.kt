@@ -46,7 +46,7 @@ class SentenceBoundaryTest {
     @Test fun parserLooksPastWhitespaceSegmentsForEtc() {
         val json = """{"events":[{"tStartMs":0,"dDurationMs":1000,"segs":[
             {"utf8":"etc."},{"utf8":" ","tOffsetMs":300},{"utf8":"puis","tOffsetMs":500}]}]}"""
-        assertEquals(listOf(SubtitleCue(0, 1000, "etc. puis")), YoutubeTimedTextParser.parse(json, Languages.FRENCH))
+        assertEquals(listOf(SubtitleCue(0, 1000, "etc. puis")), YoutubeTimedTextParser.parse(json, Languages.FRENCH).map { it.copy(timedWords = emptyList()) })
     }
 
     @Test fun parserAndMergerShareBoundaries() {

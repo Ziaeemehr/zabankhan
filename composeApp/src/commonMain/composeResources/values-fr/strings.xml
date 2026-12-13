@@ -129,6 +129,15 @@
     <string name="watch_no_captions">Aucun sous-titre. Choisissez un fichier SRT / VTT pour toucher les mots.</string>
     <string name="watch_loading_captions">Chargement des sous-titres…</string>
     <string name="watch_caption_ready">Sous-titres prêts</string>
+    <string name="watch_correct_captions">Améliorer les sous-titres automatiques</string>
+    <string name="watch_correct_confirm">Le texte sera envoyé au modèle cloud configuré. Des frais peuvent s’appliquer. Les sous-titres d’origine et leur minutage sont conservés.</string>
+    <string name="watch_correct_working">Amélioration des sous-titres…</string>
+    <string name="watch_correct_show_original">Afficher les sous-titres d’origine</string>
+    <string name="watch_correct_showing_corrected">Sous-titres améliorés</string>
+    <string name="watch_correct_show_corrected">Afficher les sous-titres améliorés</string>
+    <string name="watch_correct_configure">Configurer un modèle cloud pour améliorer les sous-titres</string>
+    <string name="watch_correct_failed">Impossible d’améliorer les sous-titres.</string>
+    <string name="watch_correct_no_changes">Le modèle n’a trouvé aucune modification à appliquer.</string>
     <string name="watch_toolbar_subtitles">Sous-titres</string>
     <string name="watch_toolbar_translate">Traduire</string>
     <string name="watch_toolbar_shadow">Imitation</string>

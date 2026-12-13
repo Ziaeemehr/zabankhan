@@ -84,7 +84,7 @@ internal fun transcriptFileName(title: String): String = title.map { char ->
             EditorialListRow(stringResource(Res.string.watch_export_library), Icons.Default.Folder, enabled = !saving, onClick = { saveDialog = true })
             ActionMenuDivider()
             EditorialListRow(stringResource(Res.string.watch_export_share), Icons.Default.Share, enabled = !saving, onClick = {
-                export { share(transcriptBody(mergeSentenceUnits(captions.cues, lang).units), null) }
+                export { share(transcriptBody(mergePlaybackSentences(captions.cues, lang).units), null) }
             })
             EditorialListRow(stringResource(Res.string.watch_export_srt), Icons.Default.Description, enabled = !saving, onClick = {
                 export { share(transcriptSrt(captions.cues), transcriptFileName(captions.title)) }

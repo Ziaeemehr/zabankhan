@@ -5,7 +5,19 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.*
 
 @Serializable
-data class SubtitleCue(val startMs: Long, val endMs: Long, val text: String)
+data class SubtitleCue(
+    val startMs: Long,
+    val endMs: Long,
+    val text: String,
+    val timedWords: List<TimedSubtitleWord> = emptyList(),
+) {
+    fun wordRangeAt(timeMs: Long): IntRange? =
+        timedWords.firstOrNull { timeMs >= it.startMs && timeMs < minOf(it.endMs, endMs) && it.startChar in 0 until it.endChar && it.endChar <= text.length }
+            ?.let { it.startChar until it.endChar }
+}
+
+@Serializable
+data class TimedSubtitleWord(val startMs: Long, val endMs: Long, val startChar: Int, val endChar: Int)
 
 data class SubtitleToken(val text: String, val isWord: Boolean)
 
@@ -48,7 +60,7 @@ internal fun normalizeCues(cues: List<SubtitleCue>): List<SubtitleCue> {
         .sortedBy { it.startMs }
         .groupBy { it.startMs }.map { (_, sameStart) ->
             // Two speakers shown at once in an imported file: keep both lines in one cue.
-            sameStart.reduce { a, b -> a.copy(endMs = maxOf(a.endMs, b.endMs), text = a.text + "\n" + b.text) }
+            sameStart.reduce { a, b -> a.copy(endMs = maxOf(a.endMs, b.endMs), text = a.text + "\n" + b.text, timedWords = emptyList()) }
         }
     return sorted.mapIndexedNotNull { index, cue ->
         val end = minOf(cue.endMs, sorted.getOrNull(index + 1)?.startMs ?: Long.MAX_VALUE)
@@ -110,19 +122,53 @@ object YoutubeTimedTextParser {
             }
             var cueStart = start
             val text = StringBuilder()
+            val marks = mutableListOf<SegmentMark>()
+            var cleaned = ""
+            fun flush(endMs: Long) {
+                cues += SubtitleCue(cueStart, endMs, cleaned, timedWords(cleaned, marks, endMs, lang))
+                marks.clear()
+                text.clear()
+                cleaned = ""
+            }
             for (i in segments.indices) {
-                text.append((segments[i] as? JsonObject)?.string("utf8").orEmpty())
+                val segment = segments[i] as? JsonObject
+                val raw = segment?.string("utf8").orEmpty()
+                val offsetMs = segment?.long("tOffsetMs", if (i == 0) 0 else -1) ?: -1
+                val startChar = cleaned.length
+                text.append(raw)
+                cleaned = cleanSubtitleText(text.toString())
+                if (cleanSubtitleText(raw).isNotBlank()) {
+                    marks += SegmentMark(
+                        offsetMs.takeIf { it in 0 until duration }?.let { start + it },
+                        startChar,
+                        cleaned.length,
+                    )
+                }
                 val next = segments.getOrNull(i + 1) as? JsonObject
                 val offset = next?.long("tOffsetMs", -1) ?: -1
-                if (isSentenceEnd(cleanSubtitleText(text.toString()), lookahead[i + 1], lang) && offset in 1 until duration && start + offset > cueStart) {
-                    cues += SubtitleCue(cueStart, start + offset, cleanSubtitleText(text.toString()))
+                if (isSentenceEnd(cleaned, lookahead[i + 1], lang) && offset in 1 until duration && start + offset > cueStart) {
+                    flush(start + offset)
                     cueStart = start + offset
-                    text.clear()
                 }
             }
-            cues += SubtitleCue(cueStart, start + duration, cleanSubtitleText(text.toString()))
+            flush(start + duration)
         }
         return normalizeCues(cues)
+    }
+
+    private data class SegmentMark(val timeMs: Long?, val startChar: Int, val endChar: Int)
+
+    private fun timedWords(text: String, marks: List<SegmentMark>, endMs: Long, lang: LanguageSpec): List<TimedSubtitleWord> {
+        if (marks.size < 2 || marks.any { it.timeMs == null }) return emptyList()
+        val words = tokenizeSurface(text, lang)
+        return marks.mapIndexedNotNull { index, mark ->
+            val start = mark.timeMs ?: return@mapIndexedNotNull null
+            val end = marks.getOrNull(index + 1)?.timeMs ?: endMs
+            if (start >= end) return@mapIndexedNotNull null
+            val word = words.singleOrNull { it.start < mark.endChar && it.end > mark.startChar }
+                ?.takeIf { it.start >= mark.startChar && it.end <= mark.endChar } ?: return@mapIndexedNotNull null
+            TimedSubtitleWord(start, end, word.start, word.end)
+        }
     }
 }
 
