@@ -79,8 +79,23 @@ class VocabListViewModel(
     }
     fun deleteList(list: VocabList, deleteCards: Boolean, includeSubDecks: Boolean = false) =
         app.action { db.vocab().deleteListAndCards(list.id, deleteCards, includeSubDecks) }
-    fun importAnki(raw: String, keepProgress: Boolean, onDone: (WordImportResult?) -> Unit) = scope.launch {
-        onDone(try { repository.anki(raw, keepProgress) } catch (e: CancellationException) { throw e } catch (_: Exception) { null })
+    fun importAnki(file: PickedFile, keepProgress: Boolean, onDone: (WordImportResult?) -> Unit) = scope.launch {
+        val path = file.path.toPath()
+        val result = try {
+            if (file.displayName.substringAfterLast('.', "").lowercase() in FileKind.ANKI.extensions) {
+                val bytes = withContext(Dispatchers.IO) {
+                    val size = FileSystem.SYSTEM.metadata(path).size
+                    require(size != null && size in 1L..(256L * 1024 * 1024)) { "Invalid Anki package size" }
+                    FileSystem.SYSTEM.read(path) { readByteArray(size) }
+                }
+                repository.anki(bytes, keepProgress)
+            } else {
+                val json = withContext(Dispatchers.IO) { FileSystem.SYSTEM.read(path) { readUtf8() } }
+                repository.anki(json, keepProgress)
+            }
+        } catch (e: CancellationException) { throw e }
+        catch (_: Exception) { null }
+        onDone(result)
     }
     fun importCsv(file: CsvWordFile, target: CsvImportTarget, onDone: (WordImportResult?) -> Unit) = scope.launch {
         onDone(try { repository.csv(file, target) } catch (e: CancellationException) { throw e } catch (_: Exception) { null })
@@ -112,20 +127,22 @@ fun VocabListScreen(
     var renamingList by remember { mutableStateOf<VocabList?>(null) }
     var showManualDictionary by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
-    var pendingAnkiUri by remember { mutableStateOf<String?>(null) }
+    var pendingAnkiFile by remember { mutableStateOf<PickedFile?>(null) }
+    var importingAnki by remember { mutableStateOf(false) }
     var keepAnkiProgress by remember { mutableStateOf(true) }
     var showImportHelp by remember { mutableStateOf(false) }
     val sampleSaver = rememberWordsSampleSaver()
     val sample = wordsCsvSample(requireNotNull(settings.learningLang))
     var pendingCsv by remember { mutableStateOf<Pair<String, CsvWordFile>?>(null) }
-    val ankiPicker = rememberFilePicker(listOf(FileKind.JSON, FileKind.CSV, FileKind.TEXT)) { picked ->
+    val ankiPicker = rememberFilePicker(listOf(FileKind.JSON, FileKind.CSV, FileKind.TEXT, FileKind.ANKI)) { picked ->
         if (picked != null) scope.launch {
             try {
-                val raw = withContext(Dispatchers.IO) { FileSystem.SYSTEM.read(picked.path.toPath()) { readUtf8() } }
-                if (picked.displayName.endsWith(".json", ignoreCase = true)) {
+                val extension = picked.displayName.substringAfterLast('.', "").lowercase()
+                if (extension in FileKind.ANKI.extensions || extension in FileKind.JSON.extensions) {
                     keepAnkiProgress = true
-                    pendingAnkiUri = raw
+                    pendingAnkiFile = picked
                 } else {
+                    val raw = withContext(Dispatchers.IO) { FileSystem.SYSTEM.read(picked.path.toPath()) { readUtf8() } }
                     val file = parseCsvWords(raw)
                     if (file.words.isEmpty() && file.malformedRows == 0)
                         snackbarHostState.showSnackbar(getString(Res.string.b_words_csv_import_empty))
@@ -203,6 +220,15 @@ fun VocabListScreen(
         )
     }
 
+    if (importingAnki) {
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(Res.string.b_words_anki_importing)) },
+            text = { CircularProgressIndicator() },
+            confirmButton = {},
+        )
+    }
+
     pendingCsv?.let { (fileName, file) ->
         CsvImportDialog(
             fileName = fileName,
@@ -223,9 +249,9 @@ fun VocabListScreen(
         )
     }
 
-    pendingAnkiUri?.let { uri ->
+    pendingAnkiFile?.let { file ->
         AlertDialog(
-            onDismissRequest = { pendingAnkiUri = null },
+            onDismissRequest = { pendingAnkiFile = null },
             title = { Text(stringResource(Res.string.b_words_anki_import_title)) },
             text = {
                 Row(
@@ -239,26 +265,21 @@ fun VocabListScreen(
             confirmButton = {
                 TextButton(onClick = {
                     val keep = keepAnkiProgress
-                    pendingAnkiUri = null
-                    scope.launch {
-                        val json: String? = uri
-                        if (json == null) {
-                            snackbarHostState.showSnackbar(getString(Res.string.b_words_anki_import_failed))
-                        } else {
-                            vm.importAnki(json, keep) { r ->
-                                scope.launch {
-                                    snackbarHostState.showSnackbar(
-                                        if (r == null) getString(Res.string.b_words_anki_import_failed)
-                                        else getString(Res.string.b_words_anki_import_done, r.imported, r.skipped, r.decks)
-                                    )
-                                }
-                            }
+                    pendingAnkiFile = null
+                    importingAnki = true
+                    vm.importAnki(file, keep) { result ->
+                        importingAnki = false
+                        scope.launch {
+                            snackbarHostState.showSnackbar(
+                                if (result == null) getString(Res.string.b_words_anki_import_failed)
+                                else getString(Res.string.b_words_anki_import_done, result.imported, result.skipped, result.decks)
+                            )
                         }
                     }
                 }) { Text(stringResource(Res.string.b_words_anki_import_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingAnkiUri = null }) { Text(stringResource(Res.string.b_words_action_cancel)) }
+                TextButton(onClick = { pendingAnkiFile = null }) { Text(stringResource(Res.string.b_words_action_cancel)) }
             }
         )
     }

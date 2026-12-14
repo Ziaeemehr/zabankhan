@@ -1,5 +1,7 @@
 package com.ziaee.zabankhan.content
 
+import com.ziaee.zabankhan.data.VocabList
+import com.ziaee.zabankhan.lang.Languages
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -17,6 +19,12 @@ class AnkiImportTest {
     @Test fun `cleanAnkiText strips sound tags html and entities`() {
         assertEquals("au moment opportun", cleanAnkiText(front))
         assertEquals("a & b\nc", cleanAnkiText("<div>a&nbsp;&amp; b</div><div> c </div>[sound:x.mp3]"))
+    }
+
+    @Test fun `cleanAnkiText decodes numeric entities once`() {
+        assertEquals("D'accord l'ami 😀", cleanAnkiText("D&#x27;accord l&#39;ami &#x1F600;"))
+        assertEquals("&#39; &apos", cleanAnkiText("&amp;#39; &apos"))
+        assertEquals("&#xD800;", cleanAnkiText("&#xD800;"))
     }
 
     @Test fun `mapAnkiCard splits EN FA and example sentence`() {
@@ -89,4 +97,35 @@ class AnkiImportTest {
         assertEquals(1, plan.words.size)
         assertEquals(3, plan.skipped)
     }
+    @Test fun `Persian front becomes the meaning with a Latin learning language`() {
+        val c = card(front = "<b>آب</b>", back = "l’eau<br>Je bois de l’eau.<br>[sound:a.mp3]")
+        assertEquals(
+            MappedAnkiCard("l’eau", "آب", "Je bois de l’eau."),
+            mapAnkiCard(c, Languages.FRENCH, Languages.PERSIAN.code),
+        )
+        assertEquals("آب", mapAnkiCard(c, Languages.ENGLISH, Languages.ENGLISH.code)?.word)
+        assertEquals("آب (eau)", mapAnkiCard(c.copy(front = "آب (eau)"), Languages.FRENCH, Languages.PERSIAN.code)?.word)
+    }
+
+    @Test fun `subdeck plans create ancestors first and deduplicate by full path`() {
+        val parent = VocabList(id = 1, lang = Languages.FRENCH.code, name = "Parent", syncId = "parent")
+        val child = VocabList(id = 2, lang = parent.lang, name = "Child", parentSyncId = parent.syncId)
+        val paths = existingAnkiDeckPaths(listOf(parent, child))
+        assertEquals(mapOf(1L to "parent", 2L to "parent::child"), paths)
+        val export = AnkiExport(null, listOf(
+            card(front = "mot").copy(deck = "Parent::Child"),
+            card(front = "mot").copy(deck = "Other::Child"),
+            card(front = "verbe").copy(deck = "other::Child::Grandchild"),
+        ))
+        val plan = planAnkiImport(export, setOf(paths.getValue(child.id) to "mot"))
+        assertEquals(listOf("Other", "Other::Child", "other::Child::Grandchild"), plan.newListNames)
+        assertEquals(listOf("Other::Child", "other::Child::Grandchild"), plan.words.map { it.listName })
+        assertEquals(1, plan.skipped)
+    }
+
+    @Test fun `first Anki image supports quoted and unquoted media names`() {
+        assertEquals("one & two.png", firstAnkiImage("""<IMG class="x" SRC='one &amp; two.png'><img src=second.jpg>"""))
+        assertEquals("second.jpg", firstAnkiImage("<img src=second.jpg>"))
+    }
+
 }

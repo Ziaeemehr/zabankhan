@@ -11,6 +11,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
+import okio.ByteString.Companion.toByteString
 import okio.Buffer
 import okio.FileSystem
 import okio.Path
@@ -89,6 +90,16 @@ class ArticleImageStore(private val http: HttpClient) : ArticleImageStorage {
 
 internal fun isOwnedArticleImagePath(path: String): Boolean = path.startsWith("$IMAGES_DIR_NAME/") &&
     path.split('/').none { it == ".." || it == "." || it.isEmpty() } && '\\' !in path
+
+private const val FLASHCARD_IMAGE_EDGE = 720
+
+internal fun encodeFlashcardImage(bytes: ByteArray): String? = try {
+    encodeArticleJpeg(bytes, FLASHCARD_IMAGE_EDGE, 80, FLASHCARD_IMAGE_EDGE)?.toByteString()?.base64()
+} catch (cancelled: CancellationException) {
+    throw cancelled
+} catch (_: Exception) {
+    null
+}
 
 internal expect fun encodeArticleJpeg(bytes: ByteArray, maxWidth: Int, quality: Int, maxHeight: Int = Int.MAX_VALUE): ByteArray?
 

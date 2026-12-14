@@ -65,7 +65,9 @@ private class FilePickerDelegate(val types: List<FileKind>, val scope: Coroutine
     val scope = rememberCoroutineScope()
     val delegate = remember(types) { FilePickerDelegate(types, scope) { callback(it) } }
     return remember(types) { {
-        val contentTypes = types.flatMap { it.extensions }.mapNotNull { UTType.typeWithFilenameExtension(it) }.ifEmpty { listOf(UTTypeData) }
+        val contentTypes = types.flatMap { it.extensions }.mapNotNull { UTType.typeWithFilenameExtension(it) }
+            .let { resolved -> if (FileKind.ANKI in types) resolved + UTTypeData else resolved }
+            .ifEmpty { listOf(UTTypeData) }
         val picker = UIDocumentPickerViewController(forOpeningContentTypes = contentTypes, asCopy = true)
         picker.delegate = delegate
         var root = UIApplication.sharedApplication.keyWindow?.rootViewController

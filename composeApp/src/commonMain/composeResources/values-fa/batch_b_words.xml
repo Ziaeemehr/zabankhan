@@ -15,6 +15,7 @@
     <string name="b_words_anki_import_failed">خواندن فایل خروجی انکی ممکن نشد</string>
     <string name="b_words_anki_import_keep_progress">نگه‌داشتن پیشرفت انکی</string>
     <string name="b_words_anki_import_title">ایمپورت دک انکی</string>
+    <string name="b_words_anki_importing">در حال وارد کردن دک انکی…</string>
     <string name="b_words_csv_import_choose_file">انتخاب فایل</string>
     <string name="b_words_csv_import_duplicates_note">کلمه‌هایی که از قبل در دک هستند یا در فایل تکرار شده‌اند، رد می‌شوند.</string>
     <string name="b_words_csv_import_empty">کلمه‌ای در این فایل پیدا نشد. هر ردیف یک کلمه: کلمه، معنی، جمله، دک.</string>
@@ -23,7 +24,7 @@
         <item quantity="one">%1$d کلمه پیدا شد</item>
         <item quantity="other">%1$d کلمه پیدا شد</item>
     </plurals>
-    <string name="b_words_csv_import_help_body">یک خروجی Anki ‏(‎.json‎) یا یک فایل جدول با فرمت CSV انتخاب کنید. هر ردیف یک کلمه، با این ستون‌ها: کلمه (روی کارت)، معنی، جمله (خوانده می‌شود)، دک. فقط ستون کلمه لازم است. ردیف اول می‌تواند نام ستون‌ها باشد (اختیاری)؛ در این صورت ترتیب ستون‌ها مهم نیست.</string>
+    <string name="b_words_csv_import_help_body">یک خروجی Anki ‏(‎.json‎، ‎.apkg‎ یا ‎.colpkg‎) یا یک فایل جدول با فرمت CSV انتخاب کنید. هر ردیف یک کلمه، با این ستون‌ها: کلمه (روی کارت)، معنی، جمله (خوانده می‌شود)، دک. فقط ستون کلمه لازم است. ردیف اول می‌تواند نام ستون‌ها باشد (اختیاری)؛ در این صورت ترتیب ستون‌ها مهم نیست.</string>
     <string name="b_words_csv_import_help_excel">در Excel: ‏File › Save As › «CSV UTF-8». در Google Sheets: ‏File › Download › CSV. فایل‌هایی که با نقطه‌ویرگول یا Tab جدا شده‌اند هم قبول می‌شوند. اگر جمله‌ای ویرگول دارد، آن را داخل گیومهٔ انگلیسی (\") بگذارید (Excel و Sheets این کار را خودکار انجام می‌دهند).</string>
     <string name="b_words_csv_import_help_title">وارد کردن کلمه‌ها</string>
     <plurals name="b_words_csv_import_malformed">

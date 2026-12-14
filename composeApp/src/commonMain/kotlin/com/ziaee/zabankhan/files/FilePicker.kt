@@ -7,7 +7,7 @@ import okio.BufferedSource
 enum class FileKind(val extensions: List<String>) {
     PDF(listOf("pdf")), EPUB(listOf("epub")), TEXT(listOf("txt", "md", "markdown")),
     IMAGE(listOf("jpg", "jpeg", "png", "heic", "webp")), CARD_IMAGE(listOf("jpg", "jpeg", "png", "webp")), CSV(listOf("csv", "tsv")), JSON(listOf("json")),
-    VIDEO(listOf("mp4", "m4v", "mov")), SUBTITLE(listOf("srt", "vtt")), ZIP(listOf("zip"))
+    VIDEO(listOf("mp4", "m4v", "mov")), SUBTITLE(listOf("srt", "vtt")), ZIP(listOf("zip")), ANKI(listOf("apkg", "colpkg"))
 }
 data class PickedFile(val path: String, val displayName: String)
 

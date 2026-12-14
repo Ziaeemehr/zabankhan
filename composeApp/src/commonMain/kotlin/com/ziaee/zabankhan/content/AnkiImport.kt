@@ -1,6 +1,11 @@
 package com.ziaee.zabankhan.content
 
 import com.ziaee.zabankhan.data.VocabEntry
+import com.ziaee.zabankhan.data.VocabList
+import com.ziaee.zabankhan.data.vocabDeckParents
+import com.ziaee.zabankhan.lang.LanguageSpec
+import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.lang.Script
 import com.ziaee.zabankhan.srs.VocabSrs
 import kotlinx.serialization.json.*
 import kotlinx.datetime.TimeZone
@@ -34,14 +39,44 @@ internal fun parseAnkiExport(json: String): AnkiExport {
 internal fun cleanAnkiText(html: String): String {
     val text = TAGS.replace(BREAKS.replace(SOUND.replace(html, ""), "\n"), "")
         .replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">")
-        .replace("&quot;", "\"").replace("&amp;", "&")
+        .replace("&quot;", "\"").replace("&apos;", "'")
+        .let { decodeNumericEntities(it) }.replace("&amp;", "&")
     return text.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
 }
 
-internal fun mapAnkiCard(card: AnkiCard): MappedAnkiCard? {
-    val word = cleanAnkiText(card.front).lines().joinToString(" ").trim()
+private val NUMERIC_ENTITY = Regex("&#(?:[xX]([0-9a-fA-F]{1,6})|([0-9]{1,7}));")
+
+/** Decodes `&#39;` / `&#x27;` style entities; invalid code points stay as written. */
+private fun decodeNumericEntities(text: String): String = NUMERIC_ENTITY.replace(text) { m ->
+    val cp = m.groupValues[1].takeIf { it.isNotEmpty() }?.toIntOrNull(16) ?: m.groupValues[2].toIntOrNull()
+    when {
+        cp == null || cp == 0 || cp in 0xD800..0xDFFF || cp > 0x10FFFF -> m.value
+        cp <= 0xFFFF -> cp.toChar().toString()
+        else -> (cp - 0x10000).let { charArrayOf((0xD800 + (it shr 10)).toChar(), (0xDC00 + (it and 0x3FF)).toChar()).concatToString() }
+    }
+}
+
+private fun Char.isLatinLetter() =
+    isLetter() && (this in 'A'..'z' || this in 'À'..'ɏ' || this in 'Ḁ'..'ỿ')
+
+private fun Char.isArabicLetter() =
+    isLetter() && (this in '؀'..'ۿ' || this in 'ݐ'..'ݿ' ||
+        this in 'ࢠ'..'ࣿ' || this in 'ﭐ'..'﷿' || this in 'ﹰ'..'﻿')
+
+internal fun mapAnkiCard(
+    card: AnkiCard, spec: LanguageSpec? = null, meaningLang: String? = null,
+): MappedAnkiCard? {
+    val front = cleanAnkiText(card.front)
+    val word = front.lines().joinToString(" ").trim()
     if (word.isEmpty()) return null
     val lines = cleanAnkiText(card.back).lines().filter { it.isNotEmpty() }
+    val firstBack = lines.firstOrNull()
+    if (spec?.script == Script.LATIN && meaningLang?.let(Languages::byCode)?.script == Script.ARABIC &&
+        front.any(Char::isArabicLetter) && front.none(Char::isLatinLetter) &&
+        firstBack != null && firstBack.any(Char::isLatinLetter) && firstBack.none(Char::isArabicLetter)
+    ) {
+        return MappedAnkiCard(firstBack, front, lines.drop(1).joinToString(" "))
+    }
     val gloss = lines.mapNotNull { GLOSS.matchEntire(it)?.groupValues?.get(2)?.takeIf { v -> v.isNotBlank() } }
     if (gloss.isEmpty()) {
         return MappedAnkiCard(word, lines.joinToString("\n").ifEmpty { null }, "")
@@ -72,7 +107,7 @@ internal fun buildVocabEntry(
         2 -> {
             val box = boxForInterval(card.interval)
             val dueMs = if (todayDay != null) {
-                VocabSrs.startOfDayMs(nowMs, zone) + (card.due - todayDay) * VocabSrs.DAY_MS
+                VocabSrs.startOfDayMs(nowMs, zone) + (card.due.toLong() - todayDay) * VocabSrs.DAY_MS
             } else {
                 VocabSrs.dueAtMs(box, nowMs, VocabSrs.DEFAULT_INTERVAL_DAYS, zone)
             }
@@ -83,18 +118,48 @@ internal fun buildVocabEntry(
     }
 }
 
-internal fun planAnkiImport(export: AnkiExport, existingWordKeys: Set<Pair<String, String>>): AnkiImportPlan {
+private val ANKI_IMAGE = Regex(
+    """<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))""",
+    RegexOption.IGNORE_CASE,
+)
+
+internal fun firstAnkiImage(html: String): String? =
+    ANKI_IMAGE.find(html)?.groupValues?.drop(1)?.firstOrNull(String::isNotEmpty)
+        ?.replace("&quot;", "\"")?.replace("&#39;", "'")?.replace("&amp;", "&")
+
+internal fun existingAnkiDeckPaths(decks: List<VocabList>): Map<Long, String> {
+    val parents = vocabDeckParents(decks)
+    val byId = decks.associateBy { it.id }
+    return decks.mapNotNull { deck ->
+        val segments = generateSequence(deck) { parents[it.id]?.let(byId::get) }
+            .map { it.name }.toList().asReversed()
+        if (segments.any { "::" in it }) null else deck.id to segments.joinToString("::").lowercase()
+    }.toMap()
+}
+
+internal fun ankiDeckPaths(name: String): List<String> {
+    val segments = name.split("::").map(String::trim).filter(String::isNotEmpty).ifEmpty { listOf("Default") }
+    return segments.indices.map { segments.take(it + 1).joinToString("::") }
+}
+
+internal fun planAnkiImport(
+    export: AnkiExport,
+    existingWordKeys: Set<Pair<String, String>>,
+    spec: LanguageSpec? = null,
+    meaningLang: String? = null,
+): AnkiImportPlan {
     val seen = existingWordKeys.toMutableSet()
     val words = mutableListOf<PlannedAnkiWord>()
-    val listNames = linkedSetOf<String>()
+    val listNames = linkedMapOf<String, String>()
     var skipped = 0
     for (card in export.cards) {
-        val mapped = mapAnkiCard(card)
-        val key = mapped?.let { card.deck.lowercase() to it.word.lowercase() }
+        val mapped = mapAnkiCard(card, spec, meaningLang)
+        val paths = ankiDeckPaths(card.deck)
+        val key = mapped?.let { paths.last().lowercase() to it.word.lowercase() }
         if (mapped == null || key in seen) { skipped++; continue }
         seen += key!!
-        listNames += card.deck
-        words += PlannedAnkiWord(card.deck, card, mapped)
+        paths.forEach { path -> if (path.lowercase() !in listNames) listNames[path.lowercase()] = path }
+        words += PlannedAnkiWord(paths.last(), card, mapped)
     }
-    return AnkiImportPlan(listNames.toList(), words, skipped)
+    return AnkiImportPlan(listNames.values.toList(), words, skipped)
 }

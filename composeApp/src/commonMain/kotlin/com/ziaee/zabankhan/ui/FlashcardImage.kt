@@ -15,27 +15,24 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.content.DeckImages
-import com.ziaee.zabankhan.images.encodeArticleJpeg
+import com.ziaee.zabankhan.images.encodeFlashcardImage
 import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.resources.flashcard_image_description
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import okio.ByteString.Companion.decodeBase64
-import okio.ByteString.Companion.toByteString
 import okio.FileSystem
 import okio.Path.Companion.toPath
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
-
-private const val FLASHCARD_IMAGE_EDGE = 720
 
 internal suspend fun importFlashcardImage(path: String): String? = withContext(Dispatchers.IO) {
     if (path.isEmpty()) return@withContext null
     val file = path.toPath()
     try {
         val bytes = FileSystem.SYSTEM.read(file) { readByteArray() }
-        encodeArticleJpeg(bytes, FLASHCARD_IMAGE_EDGE, 80, FLASHCARD_IMAGE_EDGE)?.toByteString()?.base64()
+        encodeFlashcardImage(bytes)
     } catch (_: Exception) {
         null
     } finally {

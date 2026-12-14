@@ -4,6 +4,10 @@ import androidx.room.immediateTransaction
 import androidx.room.useWriterConnection
 import com.ziaee.zabankhan.data.*
 import com.ziaee.zabankhan.lang.*
+import com.ziaee.zabankhan.images.encodeFlashcardImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 
 /** The active learning language is authoritative; file metadata cannot override it. */
@@ -25,7 +29,7 @@ class ImportRepository(private val db: AppDatabase, private val spec: LanguageSp
         }
         first
     } }
-    suspend fun csv(raw: String, fallbackDeck: String): WordImportResult = words(raw, false, fallbackDeck, false)
+    suspend fun csv(raw: String, fallbackDeck: String): WordImportResult = csv(parseCsvWords(raw), CsvImportTarget.DeckColumn(fallbackDeck))
     /** French Reader's CSV target chooser: deck column, existing deck, or a new deck name. */
     suspend fun csv(file: CsvWordFile, target: CsvImportTarget): WordImportResult = db.useWriterConnection { connection -> connection.immediateTransaction {
         val lists = db.vocab().observeLists(spec.code).first()
@@ -46,25 +50,49 @@ class ImportRepository(private val db: AppDatabase, private val spec: LanguageSp
         }
         WordImportResult(plan.words.size, plan.skipped + file.malformedRows, plan.deckNames.count { name -> destinations.none { it.name.equals(name, ignoreCase = true) } })
     } }
-    suspend fun anki(raw: String, keepProgress: Boolean): WordImportResult = words(raw, true, "", keepProgress)
-    private suspend fun words(raw: String, anki: Boolean, fallback: String, keep: Boolean): WordImportResult = db.useWriterConnection { connection -> connection.immediateTransaction {
-        val lists = db.vocab().observeLists(spec.code).first().filter { it.parentSyncId == null }
-        val nameById = lists.associate { it.id to it.name.lowercase() }
-        val keys = db.vocab().getAll(spec.code).mapNotNull { e -> nameById[e.listId]?.let { it to e.word.lowercase() } }.toSet()
-        val ids = lists.associate { it.name.lowercase() to it.id }.toMutableMap()
-        suspend fun deck(name: String): Long = ids[name.lowercase()] ?: db.vocab().insertList(VocabList(lang = spec.code, name = name)).also { ids[name.lowercase()] = it }
-        val now = nowMs()
-        if (anki) {
-            val export = parseAnkiExport(raw)
-            val plan = planAnkiImport(export, keys)
-            for (w in plan.words) db.vocab().insert(buildVocabEntry(w.card, w.mapped, deck(w.listName), keep, export.todayDay, now, spec.code, meaningLang))
-            WordImportResult(plan.words.size, plan.skipped, plan.words.map { it.listName.lowercase() }.distinct().count { name -> lists.none { it.name.lowercase() == name } })
-        } else {
-            val file = parseCsvWords(raw)
-            val plan = planCsvImport(file, CsvImportTarget.DeckColumn(fallback), keys)
-            plan.words.forEachIndexed { i, w -> db.vocab().insert(VocabEntry(lang = spec.code, meaningLang = meaningLang, word = w.word.word, meaning = w.word.meaning, sentence = w.word.sentence, listId = deck(w.deck), createdAtMs = now + i, nextReviewAtMs = now)) }
-            WordImportResult(plan.words.size, plan.skipped + file.malformedRows, plan.deckNames.count { name -> lists.none { it.name.equals(name, ignoreCase = true) } })
+    suspend fun anki(raw: String, keepProgress: Boolean): WordImportResult =
+        importAnki(withContext(Dispatchers.IO) { parseAnkiExport(raw) }, keepProgress)
+
+    suspend fun anki(bytes: ByteArray, keepProgress: Boolean): WordImportResult = withContext(Dispatchers.IO) {
+        val pkg = readAnkiPackage(bytes, nowMs())
+        importAnki(pkg.export, keepProgress, pkg.images)
+    }
+
+    private suspend fun importAnki(
+        export: AnkiExport,
+        keepProgress: Boolean,
+        images: Map<String, ByteArray> = emptyMap(),
+    ): WordImportResult = db.useWriterConnection { connection -> connection.immediateTransaction {
+        val vocab = db.vocab()
+        val lists = vocab.allLists().filter { it.lang == spec.code }
+        val paths = existingAnkiDeckPaths(lists)
+        val keys = vocab.getAll(spec.code).mapNotNull { entry ->
+            paths[entry.listId]?.let { it to entry.word.lowercase() }
+        }.toSet()
+        val decks = lists.mapNotNull { deck -> paths[deck.id]?.let { it to deck } }.toMap().toMutableMap()
+        val plan = planAnkiImport(export, keys, spec, meaningLang)
+        var created = 0
+        for (path in plan.newListNames) {
+            val key = path.lowercase()
+            if (key in decks) continue
+            val parent = path.substringBeforeLast("::", "").takeIf(String::isNotEmpty)
+            val deck = VocabList(lang = spec.code, name = path.substringAfterLast("::"),
+                parentSyncId = parent?.let { decks.getValue(it.lowercase()).syncId })
+            decks[key] = deck.copy(id = vocab.insertList(deck))
+            created++
         }
+        val encodedImages = mutableMapOf<String, String?>()
+        val now = nowMs()
+        for ((path, card, mapped) in plan.words) {
+            val deck = decks.getValue(path.lowercase())
+            val entry = buildVocabEntry(card, mapped, deck.id, keepProgress, export.todayDay, now, spec.code, meaningLang)
+            val name = if (images.isEmpty()) null else firstAnkiImage(card.front + "<br>" + card.back)
+            if (name != null && name !in encodedImages) {
+                encodedImages[name] = images[name]?.takeIf { it.size <= 16 * 1024 * 1024 }?.let(::encodeFlashcardImage)
+            }
+            vocab.insert(entry.copy(imageBase64 = name?.let(encodedImages::get)))
+        }
+        WordImportResult(plan.words.size, plan.skipped, created)
     } }
 }
 data class WordImportResult(val imported: Int, val skipped: Int, val decks: Int = 0)

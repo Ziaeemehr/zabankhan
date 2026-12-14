@@ -72,5 +72,6 @@ internal fun copyPickedFile(context: Context, uri: Uri, types: List<FileKind>): 
         FileKind.VIDEO -> listOf("video/*")
         FileKind.SUBTITLE -> listOf("text/*", "application/x-subrip")
         FileKind.ZIP -> listOf("application/zip", "application/x-zip-compressed")
+        FileKind.ANKI -> listOf("application/octet-stream", "application/zip", "application/x-zip-compressed", "*/*")
     } }.distinct().toTypedArray()) }
 }

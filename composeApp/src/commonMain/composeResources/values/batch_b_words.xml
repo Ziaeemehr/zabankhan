@@ -15,6 +15,7 @@
     <string name="b_words_anki_import_failed">Could not read this Anki export file</string>
     <string name="b_words_anki_import_keep_progress">Keep Anki progress</string>
     <string name="b_words_anki_import_title">Import Anki deck</string>
+    <string name="b_words_anki_importing">Importing Anki deck…</string>
     <string name="b_words_csv_import_choose_file">Choose file</string>
     <string name="b_words_csv_import_duplicates_note">Words already in the deck, or repeated in the file, are skipped.</string>
     <string name="b_words_csv_import_empty">No words found in this file. Put one word per row: word, meaning, sentence, deck.</string>
@@ -23,7 +24,7 @@
         <item quantity="one">%1$d word found</item>
         <item quantity="other">%1$d words found</item>
     </plurals>
-    <string name="b_words_csv_import_help_body">Choose an Anki export (.json) or a spreadsheet saved as CSV. One word per row, in these columns: word (card front), meaning, sentence (read aloud), deck. Only the word is required. A first row with the column names is optional, and columns can be in any order when it is there.</string>
+    <string name="b_words_csv_import_help_body">Choose an Anki export (.json, .apkg, or .colpkg) or a spreadsheet saved as CSV. One word per row, in these columns: word (card front), meaning, sentence (read aloud), deck. Only the word is required. A first row with the column names is optional, and columns can be in any order when it is there.</string>
     <string name="b_words_csv_import_help_excel">Excel: File › Save As › "CSV UTF-8". Google Sheets: File › Download › CSV. Semicolon or tab separated files work too. If a sentence contains a comma, put it in double quotes (Excel and Sheets do this automatically).</string>
     <string name="b_words_csv_import_help_title">Import words</string>
     <plurals name="b_words_csv_import_malformed">

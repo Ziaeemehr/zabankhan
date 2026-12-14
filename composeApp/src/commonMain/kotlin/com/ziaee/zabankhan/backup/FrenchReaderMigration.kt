@@ -2,9 +2,9 @@ package com.ziaee.zabankhan.backup
 
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteStatement
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.ziaee.zabankhan.app.AppContainer
 import com.ziaee.zabankhan.content.ZipArchive
+import com.ziaee.zabankhan.content.withReadOnlySqlite
 import com.ziaee.zabankhan.data.*
 import com.ziaee.zabankhan.lang.Languages
 import kotlinx.coroutines.Dispatchers
@@ -118,9 +118,7 @@ suspend fun importFrenchReaderBackup(container: AppContainer, path: String): Mig
         var committed = false
         try {
             val dbPath = stage / "french_reader.db"
-            fs.write(dbPath) { write(bytes) }
-            // SQLITE_OPEN_READONLY (0x1); never upgrade or alter the source database.
-            val result = BundledSQLiteDriver().open(dbPath.toString(), 0x1).use { db ->
+            val result = withReadOnlySqlite(bytes, dbPath) { db ->
                 db.prepare("PRAGMA quick_check").use { check(it.step() && it.getText(0) == "ok") { "Damaged backup" } }
                 db.prepare("SELECT name FROM sqlite_master WHERE name IN ('texts','vocab')").use {
                     var count = 0; while (it.step()) count++; require(count == 2) { "Not a French Reader backup" }
