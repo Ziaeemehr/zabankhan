@@ -382,8 +382,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     if (showOfflinePrompt.value) androidx.compose.material3.ModalBottomSheet(onDismissRequest = { showOfflinePrompt.value = false }) {
         Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                if (lang.code == Languages.FRENCH.code) stringResource(Res.string.offline_french_prompt_title)
-                else requireNotNull(lang.offlineTtsModel).voiceLabel,
+                stringResource(Res.string.offline_french_prompt_title, lang.nativeName),
                 style = MaterialTheme.typography.titleLarge,
             )
             Text(stringResource(Res.string.offline_french_prompt_message), style = MaterialTheme.typography.bodyMedium)

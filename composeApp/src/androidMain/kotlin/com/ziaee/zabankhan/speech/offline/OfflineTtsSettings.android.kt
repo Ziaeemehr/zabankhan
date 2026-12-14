@@ -36,9 +36,8 @@ import com.ziaee.zabankhan.resources.*
     EditorialCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                if (offlineTtsBaseCode(langCode) == Languages.FRENCH.code)
-                    stringResource(Res.string.offline_french_prompt_title)
-                else store.model.voiceLabel,
+                stringResource(Res.string.offline_french_prompt_title,
+                    requireNotNull(Languages.byCode(offlineTtsBaseCode(langCode))).nativeName),
                 style = MaterialTheme.typography.titleSmall,
             )
             val modelStatus = when (status) {

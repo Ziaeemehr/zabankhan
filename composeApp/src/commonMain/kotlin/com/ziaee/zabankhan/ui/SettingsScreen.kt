@@ -367,13 +367,13 @@ fun SettingsScreen(
                                     val engineDescription = when (engine) {
                                         "online" -> Res.string.edge_online_description
                                         "offline" -> Res.string.offline_french_engine_description
-                                            .takeIf { learningLanguage.code == Languages.FRENCH.code }
+                                            .takeIf { learningLanguage.offlineTtsModel != null }
                                         "local" -> Res.string.local_tts_engine_description
                                         else -> Res.string.edge_device_description
                                     }
                                     if (engineDescription != null) {
                                         Text(
-                                            stringResource(engineDescription),
+                                            stringResource(engineDescription, learningLanguage.nativeName),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )

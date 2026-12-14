@@ -412,8 +412,8 @@
     <string name="selection_extend_hint">Tap a word to extend the selection</string>
     <string name="library_select_folder">Select folder</string>
     <string name="library_folder_selection_count">%1$d folders selected</string>
-    <string name="offline_french_engine">Offline natural voice (French)</string>
-    <string name="offline_french_engine_description">Natural French voice that works without internet once downloaded.</string>
+    <string name="offline_french_engine">Offline natural voice (%1$s)</string>
+    <string name="offline_french_engine_description">Natural %1$s voice that works without internet once downloaded.</string>
     <string name="offline_french_not_installed">not downloaded</string>
     <string name="offline_french_downloading">downloading (%1$d%)</string>
     <string name="offline_french_verifying">verifying</string>
@@ -428,7 +428,7 @@
     <string name="offline_french_wifi_title">Download over mobile data?</string>
     <string name="offline_french_wifi_message">You are not on Wi-Fi. The voice model is about %1$d MB.</string>
     <string name="offline_french_download_anyway">Download anyway</string>
-    <string name="offline_french_prompt_title">Offline French voice</string>
+    <string name="offline_french_prompt_title">Offline %1$s voice</string>
     <string name="offline_french_prompt_message">The internet is unavailable. Download the offline voice for future reading?</string>
     <string name="offline_french_later">Later</string>
     <string name="offline_french_switched_notice">Switched to the offline voice because you are offline.</string>

@@ -412,8 +412,8 @@
     <string name="selection_extend_hint">برای گسترش انتخاب، روی یک واژه بزنید</string>
     <string name="library_select_folder">انتخاب پوشه</string>
     <string name="library_folder_selection_count">%1$d پوشه انتخاب شده</string>
-    <string name="offline_french_engine">صدای طبیعی آفلاین (فرانسوی)</string>
-    <string name="offline_french_engine_description">صدای طبیعی فرانسوی که پس از دانلود بدون اینترنت کار می‌کند.</string>
+    <string name="offline_french_engine">صدای طبیعی آفلاین (%1$s)</string>
+    <string name="offline_french_engine_description">صدای طبیعی %1$s که پس از دانلود بدون اینترنت کار می‌کند.</string>
     <string name="offline_french_not_installed">دانلود نشده</string>
     <string name="offline_french_downloading">در حال دریافت (%1$d٪)</string>
     <string name="offline_french_verifying">در حال بررسی</string>
@@ -428,7 +428,7 @@
     <string name="offline_french_wifi_title">دریافت با اینترنت همراه؟</string>
     <string name="offline_french_wifi_message">به وای‌فای وصل نیستید. حجم مدل صدا حدود %1$d مگابایت است.</string>
     <string name="offline_french_download_anyway">با همین اینترنت دریافت کن</string>
-    <string name="offline_french_prompt_title">صدای فرانسوی آفلاین</string>
+    <string name="offline_french_prompt_title">صدای %1$s آفلاین</string>
     <string name="offline_french_prompt_message">اینترنت در دسترس نیست. برای مطالعه‌های بعدی صدای آفلاین را دریافت کنید؟</string>
     <string name="offline_french_later">بعداً</string>
     <string name="offline_french_switched_notice">به‌دلیل نبود اینترنت، صدا به حالت آفلاین تغییر کرد.</string>

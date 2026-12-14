@@ -36,9 +36,7 @@ internal fun voiceEngineOptions(language: LanguageSpec): List<Pair<String, Strin
     add("online" to stringResource(Res.string.edge_online))
     val offlineModel = language.offlineTtsModel
     if (SpeechEngine.offlineTtsAvailable && offlineModel != null) {
-        val label = if (language.code == Languages.FRENCH.code) stringResource(Res.string.offline_french_engine)
-            else offlineModel.voiceLabel
-        add("offline" to label)
+        add("offline" to stringResource(Res.string.offline_french_engine, language.nativeName))
     }
     add("device" to stringResource(Res.string.edge_device))
     if (localTtsSupported) add("local" to stringResource(Res.string.local_tts_engine))

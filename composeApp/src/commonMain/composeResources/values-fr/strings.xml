@@ -408,8 +408,8 @@
     <string name="selection_extend_hint">Touchez un mot pour étendre la sélection</string>
     <string name="library_select_folder">Sélectionner le dossier</string>
     <string name="library_folder_selection_count">%1$d dossiers sélectionnés</string>
-    <string name="offline_french_engine">Voix naturelle hors ligne (français)</string>
-    <string name="offline_french_engine_description">Voix française naturelle utilisable hors connexion après téléchargement.</string>
+    <string name="offline_french_engine">Voix naturelle hors ligne (%1$s)</string>
+    <string name="offline_french_engine_description">Voix %1$s naturelle utilisable hors connexion après téléchargement.</string>
     <string name="offline_french_not_installed">non téléchargé</string>
     <string name="offline_french_downloading">téléchargement (%1$d %)</string>
     <string name="offline_french_verifying">vérification</string>
