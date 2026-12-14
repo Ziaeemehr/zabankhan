@@ -989,6 +989,223 @@
       "lessonIds": [
         "fr.b1.mediation.couture"
       ]
-    }
+    },
+   {
+    "id": "en.keep.greeting.I_tRSrPru94",
+    "language": "en",
+    "kind": "video",
+    "title": "BBC Learning English: How to introduce yourself",
+    "levels": [
+     "A1"
+    ],
+    "tags": [
+     "greetings",
+     "introductions"
+    ],
+    "url": "https://www.youtube.com/watch?v=I_tRSrPru94",
+    "whyFa": "معرفی خود و احوال‌پرسی ساده را با دیالوگ‌های کوتاه تمرین کنید.",
+    "whyEn": "Practise greetings and introducing yourself in short dialogues.",
+    "lessonIds": [
+     "en.a1.greeting"
+    ]
+   },
+   {
+    "id": "en.keep.intro.ATsH2JDkOOM",
+    "language": "en",
+    "kind": "video",
+    "title": "Numbers 1-10: Easy English Class",
+    "levels": [
+     "A1"
+    ],
+    "tags": [
+     "numbers"
+    ],
+    "url": "https://www.youtube.com/watch?v=ATsH2JDkOOM",
+    "whyFa": "شمارش ۱ تا ۱۰ را بشنوید و تکرار کنید.",
+    "whyEn": "Listen to and repeat the numbers 1 to 10.",
+    "lessonIds": [
+     "en.a1.intro"
+    ]
+   },
+   {
+    "id": "en.keep.intro.73mLHCUQAsU",
+    "language": "en",
+    "kind": "video",
+    "title": "Rachel's English: How to pronounce the numbers 1-10",
+    "levels": [
+     "A1"
+    ],
+    "tags": [
+     "numbers"
+    ],
+    "url": "https://www.youtube.com/watch?v=73mLHCUQAsU",
+    "whyFa": "تلفظ اعداد ۱ تا ۱۰ را دقیق تمرین کنید.",
+    "whyEn": "Practise the pronunciation of the numbers 1 to 10.",
+    "lessonIds": [
+     "en.a1.intro"
+    ]
+   },
+   {
+    "id": "en.keep.intro.LH57BAO9K88",
+    "language": "en",
+    "kind": "video",
+    "title": "Basic English Grammar: the verb to be",
+    "levels": [
+     "A1"
+    ],
+    "tags": [
+     "be verb"
+    ],
+    "url": "https://www.youtube.com/watch?v=LH57BAO9K88",
+    "whyFa": "فعل to be را که در معرفی خود لازم است مرور کنید.",
+    "whyEn": "Review the verb to be, needed for introductions.",
+    "lessonIds": [
+     "en.a1.intro"
+    ]
+   },
+   {
+    "id": "en.keep.family.v9EU41cuhHY",
+    "language": "en",
+    "kind": "video",
+    "title": "BBC Learning English: How to describe your family",
+    "levels": [
+     "A1"
+    ],
+    "tags": [
+     "family"
+    ],
+    "url": "https://www.youtube.com/watch?v=v9EU41cuhHY",
+    "whyFa": "توصیف خانواده را با یک دیالوگ ساده تمرین کنید.",
+    "whyEn": "Practise describing your family in a simple dialogue.",
+    "lessonIds": [
+     "en.a1.family"
+    ]
+   },
+   {
+    "id": "en.keep.family.disSYNgNHPg",
+    "language": "en",
+    "kind": "video",
+    "title": "Practice your English pronunciation: family vocabulary",
+    "levels": [
+     "A1"
+    ],
+    "tags": [
+     "family"
+    ],
+    "url": "https://www.youtube.com/watch?v=disSYNgNHPg",
+    "whyFa": "واژه‌های خانواده را با تلفظ درست تکرار کنید.",
+    "whyEn": "Repeat family words with clear pronunciation.",
+    "lessonIds": [
+     "en.a1.family"
+    ]
+   },
+   {
+    "id": "en.keep.objects.gG6ZCfk6vQA",
+    "language": "en",
+    "kind": "video",
+    "title": "Classroom objects: classroom vocabulary in English",
+    "levels": [
+     "A1"
+    ],
+    "tags": [
+     "classroom objects"
+    ],
+    "url": "https://www.youtube.com/watch?v=gG6ZCfk6vQA",
+    "whyFa": "واژه‌های وسایل کلاس و روزمره را یاد بگیرید.",
+    "whyEn": "Learn words for classroom and everyday objects.",
+    "lessonIds": [
+     "en.a1.objects"
+    ]
+   },
+   {
+    "id": "en.keep.objects.GIbD5seHH-E",
+    "language": "en",
+    "kind": "video",
+    "title": "This, that, these, those: learn basic English",
+    "levels": [
+     "A1"
+    ],
+    "tags": [
+     "this that"
+    ],
+    "url": "https://www.youtube.com/watch?v=GIbD5seHH-E",
+    "whyFa": "کاربرد this و that را برای اشاره به اشیا تمرین کنید.",
+    "whyEn": "Practise this and that for pointing at objects.",
+    "lessonIds": [
+     "en.a1.objects"
+    ]
+   },
+   {
+    "id": "en.keep.greeting.site8",
+    "language": "en",
+    "kind": "website",
+    "title": "BBC Learning English: The English We Speak",
+    "levels": [
+     "A1"
+    ],
+    "tags": [
+     "greetings"
+    ],
+    "url": "https://www.bbc.co.uk/learningenglish/english/features/the-english-we-speak",
+    "whyFa": "عبارت‌های روزمرهٔ انگلیسی را در قسمت‌های کوتاه بشنوید.",
+    "whyEn": "Hear everyday English expressions in short episodes.",
+    "lessonIds": [
+     "en.a1.greeting"
+    ]
+   },
+   {
+    "id": "en.keep.intro.site9",
+    "language": "en",
+    "kind": "website",
+    "title": "ESL Lounge: grammar for students",
+    "levels": [
+     "A1"
+    ],
+    "tags": [
+     "be verb"
+    ],
+    "url": "https://www.esl-lounge.com/student/grammar.php",
+    "whyFa": "تمرین‌های دستور ساده، از جمله فعل to be.",
+    "whyEn": "Simple grammar exercises, including the verb to be.",
+    "lessonIds": [
+     "en.a1.intro"
+    ]
+   },
+   {
+    "id": "en.keep.family.site10",
+    "language": "en",
+    "kind": "website",
+    "title": "ESL Lounge: vocabulary for students",
+    "levels": [
+     "A1"
+    ],
+    "tags": [
+     "family"
+    ],
+    "url": "https://www.esl-lounge.com/student/vocabulary.php",
+    "whyFa": "تمرین واژگان خانواده و موضوع‌های روزمره.",
+    "whyEn": "Vocabulary practice for family and everyday topics.",
+    "lessonIds": [
+     "en.a1.family"
+    ]
+   },
+   {
+    "id": "en.keep.objects.site11",
+    "language": "en",
+    "kind": "website",
+    "title": "ESL Lounge: vocabulary for students",
+    "levels": [
+     "A1"
+    ],
+    "tags": [
+     "classroom objects"
+    ],
+    "url": "https://www.esl-lounge.com/student/vocabulary.php",
+    "whyFa": "تمرین واژگان وسایل کلاس و روزمره.",
+    "whyEn": "Vocabulary practice for classroom and everyday objects.",
+    "lessonIds": [
+     "en.a1.objects"
+    ]
+   }
  ]
 }
