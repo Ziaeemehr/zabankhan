@@ -164,9 +164,9 @@ private fun ReferenceDictionaryPane(
     var selectedProviderName by remember(lang.code, settings.lastDictionaryProviders[lang.code]) {
         mutableStateOf(settings.lastDictionaryProviders[lang.code])
     }
-    val provider = selectedDictionaryProvider(providers, selectedProviderName)
+    val provider = selectedDictionaryProvider(providers, selectedProviderName, lang.ownDictionaryAvailable)
     var selectedDictionarySource by rememberSaveable(lang.code, selectedProviderName) {
-        mutableStateOf(restoredDictionarySource(providers, selectedProviderName))
+        mutableStateOf(restoredDictionarySource(providers, selectedProviderName, lang.ownDictionaryAvailable))
     }
     var sourceMenuExpanded by remember { mutableStateOf(false) }
     val url = provider?.urlFor(word)
@@ -363,7 +363,7 @@ private fun ReferenceDictionaryPane(
                             }
                         }
                         EditorialActionMenu(expanded = sourceMenuExpanded, onDismissRequest = { sourceMenuExpanded = false }) {
-                            DropdownMenuItem(
+                            if (lang.ownDictionaryAvailable) DropdownMenuItem(
                                 text = { Text(stringResource(Res.string.dictionary_source_own)) },
                                 leadingIcon = { Image(painterResource(Res.drawable.about_launcher_logo), null, Modifier.size(24.dp)) },
                                 trailingIcon = { if (selectedDictionarySource == "own") Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary) },
@@ -540,7 +540,7 @@ private fun ReferenceDictionaryPane(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    DictionarySourceButton(
+                    if (lang.ownDictionaryAvailable) DictionarySourceButton(
                         selected = selectedDictionarySource == "own",
                         label = stringResource(Res.string.dictionary_source_own),
                         icon = null,

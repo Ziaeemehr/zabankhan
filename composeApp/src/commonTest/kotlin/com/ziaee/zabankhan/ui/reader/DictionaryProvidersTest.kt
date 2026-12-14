@@ -23,6 +23,20 @@ class DictionaryProvidersTest {
         assertTrue(dictionaryProviders(Languages.ENGLISH.copy(dictionaryLinks = emptyList()), "fa").isEmpty())
     }
 
+    @Test fun englishUsesWebProvidersWithoutOwnPack() {
+        assertFalse(Languages.ENGLISH.ownDictionaryAvailable)
+        listOf("fa", "en").forEach { meaning ->
+            val providers = dictionaryProviders(Languages.ENGLISH, meaning)
+            assertTrue(providers.isNotEmpty())
+            listOf(null, "own", "missing").forEach { last ->
+                assertNotNull(selectedDictionaryProvider(providers, last, false))
+                assertEquals(providers.first().name, restoredDictionarySource(providers, last, false))
+            }
+        }
+        assertEquals("B-amooz", dictionaryProviders(Languages.ENGLISH, "fa").first().name)
+        assertEquals("Cambridge", dictionaryProviders(Languages.ENGLISH, "en").first().name)
+    }
+
     @Test fun restoresLastProviderSeparatelyPerLearningLanguage() = runTest {
         val store = object : DataStore<Preferences> {
             override val data = MutableStateFlow(emptyPreferences())

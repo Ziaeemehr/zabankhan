@@ -9,13 +9,13 @@ import io.ktor.http.Url
 internal fun dictionaryProviders(lang: LanguageSpec, meaningLanguage: String): List<DictionaryLink> =
     lang.dictionaryLinks.filter { it.supportsMeaningLanguage(meaningLanguage) }
 
-internal fun selectedDictionaryProvider(providers: List<DictionaryLink>, last: String?): DictionaryLink? =
-    if (last == "own") null else providers.firstOrNull { it.name == last } ?: providers.firstOrNull()
+internal fun selectedDictionaryProvider(providers: List<DictionaryLink>, last: String?, ownAvailable: Boolean = true): DictionaryLink? =
+    if (last == "own" && ownAvailable) null else providers.firstOrNull { it.name == last } ?: providers.firstOrNull()
 
-internal fun restoredDictionarySource(providers: List<DictionaryLink>, last: String?): String =
+internal fun restoredDictionarySource(providers: List<DictionaryLink>, last: String?, ownAvailable: Boolean = true): String =
     when {
-        last == null || last == "own" -> "own"
-        else -> selectedDictionaryProvider(providers, last)?.name ?: "own"
+        ownAvailable && (last == null || last == "own") -> "own"
+        else -> selectedDictionaryProvider(providers, last, ownAvailable)?.name ?: "own"
     }
 
 // Copied from French Reader's DictionarySheet.kt; shared by both embedded browsers.

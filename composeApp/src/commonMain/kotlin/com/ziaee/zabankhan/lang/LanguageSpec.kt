@@ -102,9 +102,13 @@ object Languages {
     )
     val ENGLISH = LanguageSpec(
         "en", "English", "English", Script.LATIN, TextDir.LTR, emptyList(), "en-US", "en-US", listOf(
-            DictionaryLink("Cambridge", "https://dictionary.cambridge.org/dictionary/english/{word}"),
             DictionaryLink("B-amooz", "https://dic.b-amooz.com/en/dictionary/w?word={word}", setOf("fa")),
             DictionaryLink("Glosbe", "https://glosbe.com/en/fa/{word}", setOf("fa")),
+            DictionaryLink("Abadis", "https://abadis.ir/entofa/{word}/", setOf("fa")),
+            DictionaryLink("Cambridge", "https://dictionary.cambridge.org/dictionary/english/{word}"),
+            DictionaryLink("WordReference", "https://www.wordreference.com/definition/{word}", setOf("en")),
+            DictionaryLink("Oxford Learner's", "https://www.oxfordlearnersdictionaries.com/definition/english/{word}"),
+            DictionaryLink("Collins", "https://www.collinsdictionary.com/dictionary/english/{word}"),
             DictionaryLink("Wiktionary", "https://en.wiktionary.org/wiki/{word}"),
             DictionaryLink("Merriam-Webster", "https://www.merriam-webster.com/dictionary/{word}"),
         ),
