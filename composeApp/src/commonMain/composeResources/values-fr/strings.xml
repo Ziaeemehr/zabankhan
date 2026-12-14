@@ -480,6 +480,8 @@
     <string name="release_announcement_delete">Supprimer</string>
     <string name="release_announcements_empty">Aucune annonce.</string>
     <string name="release_announcement_dismiss">Masquer l’annonce</string>
+    <string name="release_announcement_170_title">Importer des paquets Anki</string>
+    <string name="release_announcement_170_body">Vous pouvez maintenant importer directement les paquets Anki .apkg et .colpkg ; ils apparaissent comme sous-paquets dans les mots enregistrés. Les cartes utilisent désormais la voix choisie dans les réglages de la parole, au lieu des anciens clips robotiques.</string>
     <string name="release_announcement_160_title">Des images sur les cartes</string>
     <string name="release_announcement_160_body">Chaque carte des paquets de mots a maintenant une image. Ouvrez Données et touchez Mettre à jour sur chaque paquet installé pour les télécharger ; votre historique de révision est conservé. L’image occupe la largeur de la carte et un texte long défile. Aussi : une feuille de route de grammaire avec leçon précédente et suivante, et la lecture vocale qui reprend au milieu de la phrase.</string>
     <string name="release_announcement_first_title">Annonces des versions</string>
