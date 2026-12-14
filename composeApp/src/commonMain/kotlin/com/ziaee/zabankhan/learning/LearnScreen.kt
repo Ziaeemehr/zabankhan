@@ -292,7 +292,7 @@ fun LearningResourceScreen(
             val catalog = LocalLearningResources.fromJson(Res.readBytes("files/learning/resources.json").decodeToString())
             val suggestions = LocalLearningResources.fromJson(Res.readBytes("files/learning/suggested-links.json").decodeToString())
             val curated = (catalog.browse(language) + suggestions.entries(language)).distinctBy { it.id }.map { it.toItem() }
-            val channel = if (language == "fr") parseChannelCatalog(Res.readBytes("files/learning/channel-sorbonne.json").decodeToString()) else emptyList()
+            val channel = com.ziaee.zabankhan.lang.Languages.byCode(language)?.channelCatalogFile?.let { parseChannelCatalog(Res.readBytes("files/learning/$it").decodeToString()) } ?: emptyList()
             Result.success(curated + channel)
         } catch (cancelled: CancellationException) {
             throw cancelled

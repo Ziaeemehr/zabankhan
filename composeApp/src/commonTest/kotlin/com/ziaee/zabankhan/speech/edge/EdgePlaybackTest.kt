@@ -86,7 +86,7 @@ class EdgePlaybackTest {
             assertEquals(1, requests)
         } finally { http.close(); FileSystem.SYSTEM.deleteRecursively(dir, mustExist = false) }
     }
-    @Test fun failedOnlinePlaybackUsesDownloadedFrenchVoiceBeforeDevice() = runTest {
+    @Test fun failedOnlinePlaybackUsesDownloadedVoiceForTheRequestedLanguage() = runTest {
         val dir = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "edge-piper-${Random.nextLong()}"
         val http = HttpClient(MockEngine { error("Not used") })
         try {
@@ -96,16 +96,24 @@ class EdgePlaybackTest {
             }
             val device = Device()
             val piper = Device()
+            val english = Languages.ENGLISH.code
             val selected = SelectedTts(
                 EdgeTts(client, TtsCache(dir.toString()), Player(), this), device, this,
-                offline = piper, modelPresent = { true },
+                offline = piper, modelPresent = { it == english },
             )
             val done = CompletableDeferred<Boolean>()
-            selected.speak("Bonjour.", Languages.FRENCH.code, 1f,
+            selected.speak("Hello.", english, 1f,
                 onError = { done.complete(false) }, onDone = { done.complete(true) })
             assertTrue(done.await())
-            assertEquals("Bonjour.", piper.spoken)
+            assertEquals("Hello.", piper.spoken)
             assertNull(device.spoken)
+
+            val frenchDone = CompletableDeferred<Boolean>()
+            selected.speak("Bonjour.", Languages.FRENCH.code, 1f,
+                onError = { frenchDone.complete(false) }, onDone = { frenchDone.complete(true) })
+            assertTrue(frenchDone.await())
+            assertEquals("Bonjour.", device.spoken)
+            assertEquals("Hello.", piper.spoken)
         } finally { http.close(); FileSystem.SYSTEM.deleteRecursively(dir, mustExist = false) }
     }
     @Test fun previewUsesRequestedEngineAndVoiceEvenIfNetworkIsReportedOffline() = runTest {
@@ -124,7 +132,7 @@ class EdgePlaybackTest {
             val piper = Device()
             val selected = SelectedTts(
                 EdgeTts(client, TtsCache(dir.toString()), player, this), device, this,
-                offline = piper, internetAvailable = { false }, modelPresent = { true },
+                offline = piper, internetAvailable = { false }, modelPresent = { it == Languages.FRENCH.code },
             )
             selected.configure(AppSettings(voiceEngine = "offline"))
             val lang = Languages.FRENCH

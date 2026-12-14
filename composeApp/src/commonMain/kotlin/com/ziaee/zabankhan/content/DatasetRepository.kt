@@ -521,7 +521,7 @@ private suspend fun <T> VocabDao.withJournalSuppressed(block: suspend () -> T): 
 
 /** Bundled assets are registered only for languages that ship copyrighted/local datasets. */
 internal object DatasetSources {
-    private val bundledLanguages = setOf("fr")
+    private val bundledLanguages = com.ziaee.zabankhan.lang.Languages.all.filter { it.bundledContent }.map { it.code }.toSet()
     fun bundled(language: String): DatasetSource.Bundled? = language.takeIf { it in bundledLanguages }?.let { DatasetSource.Bundled(it) }
 }
 

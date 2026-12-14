@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import com.ziaee.zabankhan.app.AppContainer
 import com.ziaee.zabankhan.data.*
 import com.ziaee.zabankhan.lang.LanguageSpec
+import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.*
 import com.ziaee.zabankhan.ui.reader.ShadowingAlignment
@@ -31,9 +32,14 @@ import kotlin.time.TimeSource
 import kotlin.coroutines.resume
 
 @Composable
-internal fun voiceEngineOptions(): List<Pair<String, String>> = buildList {
+internal fun voiceEngineOptions(language: LanguageSpec): List<Pair<String, String>> = buildList {
     add("online" to stringResource(Res.string.edge_online))
-    if (SpeechEngine.offlineFrenchAvailable) add("offline" to stringResource(Res.string.offline_french_engine))
+    val offlineModel = language.offlineTtsModel
+    if (SpeechEngine.offlineTtsAvailable && offlineModel != null) {
+        val label = if (language.code == Languages.FRENCH.code) stringResource(Res.string.offline_french_engine)
+            else offlineModel.voiceLabel
+        add("offline" to label)
+    }
     add("device" to stringResource(Res.string.edge_device))
     if (localTtsSupported) add("local" to stringResource(Res.string.local_tts_engine))
 }

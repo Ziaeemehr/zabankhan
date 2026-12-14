@@ -248,7 +248,7 @@ private fun KeepLearningCard(lesson: DialoguePreviewLesson, openVideo: (String) 
                 suspend fun read(path: String) = Res.readBytes("files/learning/$path").decodeToString()
                 val curated = (LocalLearningResources.fromJson(read("resources.json")).entries(lesson.targetLanguage) +
                     LocalLearningResources.fromJson(read("suggested-links.json")).entries(lesson.targetLanguage)).map { it.toItem() }
-                val channel = if (lesson.targetLanguage == "fr") parseChannelCatalog(read("channel-sorbonne.json")) else emptyList()
+                val channel = Languages.byCode(lesson.targetLanguage)?.channelCatalogFile?.let { parseChannelCatalog(read(it)) } ?: emptyList()
                 val keepItems = parseKeepItems(read("keep-items.json"), lesson.targetLanguage)
                 keepLearning(lesson, (curated + channel).mapNotNull { it.toKeepCandidate() } + keepItems)
             } catch (cancelled: CancellationException) {

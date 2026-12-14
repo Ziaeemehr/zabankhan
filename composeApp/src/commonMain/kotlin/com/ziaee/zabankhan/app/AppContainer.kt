@@ -8,6 +8,9 @@ import com.ziaee.zabankhan.translate.llm.*
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.WebSockets
 import com.ziaee.zabankhan.speech.*
+import com.ziaee.zabankhan.speech.offline.createOfflineTts
+import com.ziaee.zabankhan.speech.offline.offlineInternetAvailable
+import com.ziaee.zabankhan.speech.offline.offlineModelPresent
 import com.ziaee.zabankhan.speech.edge.*
 import com.ziaee.zabankhan.pdf.AppFiles
 import com.ziaee.zabankhan.backup.driveSyncSupported
@@ -32,7 +35,13 @@ class AppContainer(
     private val speechScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val syncDeviceId: String = loadOrCreateSyncDeviceId()
     val ttsCache = TtsCache("${AppFiles.cacheDir}/tts")
-    private val tts = SelectedTts(EdgeTts(EdgeTtsClient(this.http), ttsCache, createAudioPlayer(), speechScope), createDeviceTts(), speechScope, createLocalTts(), com.ziaee.zabankhan.speech.offline.createOfflineFrenchTts(), { com.ziaee.zabankhan.speech.offline.offlineFrenchInternetAvailable() }, { com.ziaee.zabankhan.speech.offline.offlineFrenchModelPresent() })
+    private val tts = SelectedTts(
+        EdgeTts(EdgeTtsClient(this.http), ttsCache, createAudioPlayer(), speechScope),
+        createDeviceTts(), speechScope, createLocalTts(),
+        offline = createOfflineTts(),
+        internetAvailable = ::offlineInternetAvailable,
+        modelPresent = ::offlineModelPresent,
+    )
     val driveSync: DriveSyncCoordinator? by lazy { if (driveSyncSupported()) DriveSyncCoordinator(this) else null }
     init {
         SpeechEngine.current?.stop()

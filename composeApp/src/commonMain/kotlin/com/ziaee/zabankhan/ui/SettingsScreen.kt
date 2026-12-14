@@ -40,7 +40,7 @@ import com.ziaee.zabankhan.data.AppSettings
 import com.ziaee.zabankhan.data.appLanguages
 import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.speech.*
-import com.ziaee.zabankhan.speech.offline.OfflineFrenchSettings
+import com.ziaee.zabankhan.speech.offline.OfflineTtsSettings
 import com.ziaee.zabankhan.speech.offline.OfflineVoicePolicy
 import com.ziaee.zabankhan.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -354,27 +354,31 @@ fun SettingsScreen(
                             }
                             2 -> {
                                 val activeLanguages = Languages.learnable.filter { it.code in settings.learningLangs }
-                                val offlineAvailable = SpeechEngine.offlineFrenchAvailable
+                                val offlineAvailable = SpeechEngine.offlineTtsAvailable && learningLanguage.offlineTtsModel != null
                                 val engine = when {
                                     settings.voiceEngine == "offline" && !offlineAvailable -> "online"
                                     settings.voiceEngine == "local" && !localTtsSupported -> "device"
                                     else -> settings.voiceEngine
                                 }
                                 SettingsGroup(title = stringResource(Res.string.speech_section_voice)) {
-                                    SettingsChoice(stringResource(Res.string.edge_engine), engine, voiceEngineOptions()) {
+                                    SettingsChoice(stringResource(Res.string.edge_engine), engine, voiceEngineOptions(learningLanguage)) {
                                         vm.action { repository.setVoiceEngine(it) }
                                     }
-                                    Text(
-                                        stringResource(when (engine) {
-                                            "online" -> Res.string.edge_online_description
-                                            "offline" -> Res.string.offline_french_engine_description
-                                            "local" -> Res.string.local_tts_engine_description
-                                            else -> Res.string.edge_device_description
-                                        }),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    if (offlineAvailable) OfflineFrenchSettings(speechSettingsScope)
+                                    val engineDescription = when (engine) {
+                                        "online" -> Res.string.edge_online_description
+                                        "offline" -> Res.string.offline_french_engine_description
+                                            .takeIf { learningLanguage.code == Languages.FRENCH.code }
+                                        "local" -> Res.string.local_tts_engine_description
+                                        else -> Res.string.edge_device_description
+                                    }
+                                    if (engineDescription != null) {
+                                        Text(
+                                            stringResource(engineDescription),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    if (offlineAvailable) OfflineTtsSettings(learningLanguage.code, speechSettingsScope)
                                     if (engine == "local") LocalTtsSettings(learningLanguage)
                                     activeLanguages.forEach { lang ->
                                         key(lang.code) {

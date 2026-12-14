@@ -14,6 +14,18 @@ data class DictionaryLink(
 
 data class OfflineSpeechModel(val name: String, val url: String, val downloadMb: Int)
 
+class OfflineTtsModel(
+    val dirName: String,
+    val url: String,
+    val sha256: String,
+    val sizeBytes: Long,
+    val modelFile: String,
+    val voiceId: String,
+    val voiceLabel: String,
+) {
+    val downloadMb get() = (sizeBytes / 1_000_000).toInt()
+}
+
 data class LanguageSpec(
     val code: String,
     val englishName: String,
@@ -27,6 +39,8 @@ data class LanguageSpec(
     val onlineVoices: List<String> = emptyList(),
     val voicePreview: String = "",
     val offlineSpeechModel: OfflineSpeechModel? = null,
+    val channelCatalogFile: String? = null,
+    val bundledContent: Boolean = false,
     val grammarSearchStopWords: Set<String> = emptySet(),
     val grammarAlternativeSeparator: String? = null,
     val vocabularyLessonTag: Regex? = null,
@@ -40,6 +54,7 @@ data class LanguageSpec(
     val dictionaryElidingInitials: String = "",
     val dictionaryAmbiguousArticleInitials: String = "",
     val dictionaryUnelidedHeadwords: Set<String> = emptySet(),
+    val offlineTtsModel: OfflineTtsModel? = null,
 )
 
 object Languages {
@@ -59,6 +74,17 @@ object Languages {
         ),
         onlineVoices = listOf("fr-FR-DeniseNeural", "fr-FR-HenriNeural", "fr-FR-VivienneMultilingualNeural", "fr-FR-RemyMultilingualNeural", "fr-CA-SylvieNeural", "fr-CA-AntoineNeural", "fr-BE-CharlineNeural", "fr-CH-ArianeNeural"),
         offlineSpeechModel = OfflineSpeechModel("vosk-model-small-fr-0.22", "https://alphacephei.com/vosk/models/vosk-model-small-fr-0.22.zip", 41),
+        offlineTtsModel = OfflineTtsModel(
+            dirName = "vits-piper-fr_FR-tom-medium",
+            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-fr_FR-tom-medium.tar.bz2",
+            sha256 = "3d8258ef8466b5d5f2cc46c06e1415d3d01c9cbaeed8b6d5b3d152073672472c",
+            sizeBytes = 67202955L,
+            modelFile = "fr_FR-tom-medium.onnx",
+            voiceId = "tom",
+            voiceLabel = "Tom (fr)",
+        ),
+        channelCatalogFile = "channel-sorbonne.json",
+        bundledContent = true,
         voicePreview = "Bonjour ! Voici un exemple de cette voix naturelle.",
         grammarSearchStopWords = setOf("et", "ou", "vs", "la", "le", "les", "de", "des", "du", "un", "une"),
         grammarAlternativeSeparator = " ou ",
@@ -84,6 +110,15 @@ object Languages {
         ),
         onlineVoices = listOf("en-US-AriaNeural", "en-US-GuyNeural", "en-US-JennyNeural", "en-US-AvaMultilingualNeural", "en-US-AndrewMultilingualNeural", "en-GB-SoniaNeural", "en-GB-RyanNeural", "en-AU-NatashaNeural"),
         offlineSpeechModel = OfflineSpeechModel("vosk-model-small-en-us-0.15", "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip", 40),
+        offlineTtsModel = OfflineTtsModel(
+            dirName = "vits-piper-en_US-lessac-medium",
+            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-lessac-medium.tar.bz2",
+            sha256 = "9e3febfacf0abf4270172d2958bcec246032b7e88efc2720840cc80c93de334e",
+            sizeBytes = 67230653L,
+            modelFile = "en_US-lessac-medium.onnx",
+            voiceId = "lessac",
+            voiceLabel = "Lessac (en)",
+        ),
         voicePreview = "Hello! Here is a sample of this natural voice.",
         grammarSearchStopWords = setOf("and", "or", "vs", "the", "a", "an", "of"),
         grammarAlternativeSeparator = " or ",

@@ -3,7 +3,7 @@ package com.ziaee.zabankhan.speech.offline
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class OfflineFrenchUiTest {
+class OfflineTtsUiTest {
     @Test fun shouldOfferDownloadMatrix() {
         assertEquals(true, shouldOfferOfflineDownload(true, true, false, 0))
         assertEquals(true, shouldOfferOfflineDownload(true, true, false, 1))

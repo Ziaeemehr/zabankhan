@@ -12,20 +12,22 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.ui.EditorialCard
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import com.ziaee.zabankhan.resources.*
 
-@Composable actual fun OfflineFrenchSettings(downloadScope: CoroutineScope) {
+@Composable actual fun OfflineTtsSettings(langCode: String, downloadScope: CoroutineScope) {
     val context = LocalContext.current
-    val store = remember(context) { OfflineModelStore.get(context) }
+    val store = remember(context, langCode) { OfflineModelStore.get(context, langCode) }
     val status = store.status.collectAsState().value
-    var wifiWarning by remember { mutableStateOf(false) }
-    val downloadSizeMb = OfflineVoiceModel.SIZE_BYTES / 1_000_000
+    var wifiWarning by remember(store) { mutableStateOf(false) }
+    val downloadSizeMb = store.model.downloadMb
     val installedSizeMb by produceState<Long?>(null, store, status) {
         value = if (status == OfflineModelStatus.READY) withContext(Dispatchers.IO) {
             (store.modelDir.walkTopDown().filter { it.isFile }.sumOf { it.length() } + 500_000) / 1_000_000
@@ -33,7 +35,12 @@ import com.ziaee.zabankhan.resources.*
     }
     EditorialCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(Res.string.offline_french_prompt_title), style = MaterialTheme.typography.titleSmall)
+            Text(
+                if (offlineTtsBaseCode(langCode) == Languages.FRENCH.code)
+                    stringResource(Res.string.offline_french_prompt_title)
+                else store.model.voiceLabel,
+                style = MaterialTheme.typography.titleSmall,
+            )
             val modelStatus = when (status) {
                 OfflineModelStatus.MISSING -> stringResource(Res.string.offline_french_not_installed)
                 is OfflineModelStatus.DOWNLOADING -> stringResource(Res.string.offline_french_downloading, (status.progress * 100).toInt())
@@ -100,15 +107,17 @@ import com.ziaee.zabankhan.resources.*
 
 private fun download(store: OfflineModelStore, scope: kotlinx.coroutines.CoroutineScope) { scope.launch { store.download() } }
 
+// The reader removes the prompt as soon as the download starts.
+private val promptDownloadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
 @Composable
-actual fun OfflineFrenchPromptDownload(onStarted: () -> Unit) {
+actual fun OfflineTtsPromptDownload(langCode: String, onStarted: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val scope = rememberCoroutineScope()
-    val store = remember(context) { OfflineModelStore.get(context) }
-    var show by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(Unit) { if (!isOnWifi(context)) show = true else { download(store, scope); onStarted() } }
+    val store = remember(context, langCode) { OfflineModelStore.get(context, langCode) }
+    var show by remember(store) { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(store) { if (!isOnWifi(context)) show = true else { download(store, promptDownloadScope); onStarted() } }
     if (show) AlertDialog(onDismissRequest = { show = false }, title = { Text(stringResource(Res.string.offline_french_wifi_title)) },
-        text = { Text(stringResource(Res.string.offline_french_wifi_message, OfflineVoiceModel.SIZE_BYTES / 1_000_000)) },
-        confirmButton = { TextButton(onClick = { show = false; download(store, scope); onStarted() }) { Text(stringResource(Res.string.offline_french_download_anyway)) } },
+        text = { Text(stringResource(Res.string.offline_french_wifi_message, store.model.downloadMb)) },
+        confirmButton = { TextButton(onClick = { show = false; download(store, promptDownloadScope); onStarted() }) { Text(stringResource(Res.string.offline_french_download_anyway)) } },
         dismissButton = { TextButton(onClick = { show = false; onStarted() }) { Text(stringResource(Res.string.cancel)) } })
 }

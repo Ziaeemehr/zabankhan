@@ -1,6 +1,7 @@
 package com.ziaee.zabankhan.speech.offline
 
 import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.lang.OfflineTtsModel
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
@@ -8,22 +9,16 @@ import okio.buffer
 import okio.use
 
 object OfflineVoiceModel {
-    const val URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-fr_FR-tom-medium.tar.bz2"
-    const val SHA256 = "3d8258ef8466b5d5f2cc46c06e1415d3d01c9cbaeed8b6d5b3d152073672472c"
-    const val SIZE_BYTES = 67202955L
-    const val DIR_NAME = "vits-piper-fr_FR-tom-medium"
-    const val MODEL_FILE = "fr_FR-tom-medium.onnx"
     const val TOKENS_FILE = "tokens.txt"
     const val DATA_DIR = "espeak-ng-data"
     data class Paths(val root: Path, val model: Path, val tokens: Path, val dataDir: Path)
-    fun paths(baseDir: Path): Paths {
-        val root = baseDir / DIR_NAME
-        return Paths(root, root / MODEL_FILE, root / TOKENS_FILE, root / DATA_DIR)
+    fun paths(baseDir: Path, model: OfflineTtsModel): Paths {
+        val root = baseDir / model.dirName
+        return Paths(root, root / model.modelFile, root / TOKENS_FILE, root / DATA_DIR)
     }
-    fun paths(baseDir: String): Paths = paths(baseDir.toPath())
-    fun isComplete(baseDir: Path, fileSystem: FileSystem = FileSystem.SYSTEM): Boolean {
-        val p = paths(baseDir)
-        return fileSystem.exists(p.model) && fileSystem.exists(p.tokens) && fileSystem.metadata(p.dataDir).isDirectory == true
+    fun isComplete(baseDir: Path, model: OfflineTtsModel, fileSystem: FileSystem = FileSystem.SYSTEM): Boolean {
+        val p = paths(baseDir, model)
+        return fileSystem.exists(p.model) && fileSystem.exists(p.tokens) && fileSystem.metadataOrNull(p.dataDir)?.isDirectory == true
     }
 }
 
@@ -60,19 +55,22 @@ fun splitSentences(text: String): List<IntRange> {
     return result
 }
 
-enum class VoiceEngine { ONLINE, DEVICE, LOCAL, OFFLINE_FRENCH }
+internal fun offlineTtsBaseCode(langCode: String): String =
+    langCode.substringBefore('-').substringBefore('_').lowercase()
+
+enum class VoiceEngine { ONLINE, DEVICE, LOCAL, OFFLINE_TTS }
 data class VoiceChoice(val engine: VoiceEngine, val switchedBecauseOffline: Boolean)
 object OfflineVoicePolicy {
     fun supportsLanguage(langCode: String): Boolean =
-        langCode.substringBefore('-').substringBefore('_').equals(Languages.FRENCH.code, ignoreCase = true)
+        Languages.byCode(offlineTtsBaseCode(langCode))?.offlineTtsModel != null
 
     fun chooseDecision(userEngine: String, internetAvailable: Boolean, platformSupported: Boolean, modelPresent: Boolean, langCode: String): VoiceChoice {
         val eligible = platformSupported && modelPresent && supportsLanguage(langCode)
         return when (userEngine.lowercase()) {
             "online" -> if (internetAvailable) VoiceChoice(VoiceEngine.ONLINE, false)
-                else if (eligible) VoiceChoice(VoiceEngine.OFFLINE_FRENCH, true) else VoiceChoice(VoiceEngine.DEVICE, true)
+                else if (eligible) VoiceChoice(VoiceEngine.OFFLINE_TTS, true) else VoiceChoice(VoiceEngine.DEVICE, true)
             "offline" -> VoiceChoice(when {
-                eligible -> VoiceEngine.OFFLINE_FRENCH
+                eligible -> VoiceEngine.OFFLINE_TTS
                 internetAvailable -> VoiceEngine.ONLINE
                 else -> VoiceEngine.DEVICE
             }, false)

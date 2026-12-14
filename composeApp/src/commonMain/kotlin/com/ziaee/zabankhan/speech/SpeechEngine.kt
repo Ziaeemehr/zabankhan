@@ -14,7 +14,7 @@ import kotlin.coroutines.resume
 
 object SpeechEngine {
     internal var current: SelectedTts? = null
-    internal val offlineFrenchAvailable: Boolean get() = current?.offlineFrenchAvailable == true
+    internal val offlineTtsAvailable: Boolean get() = current?.offlineTtsAvailable == true
     val onlineUnavailable = MutableStateFlow(false)
     val localUnavailableNotice = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     fun configure(settings: AppSettings) { RecognitionSettings.engine = settings.speechRecognitionEngine; current?.configure(settings) }
@@ -22,8 +22,8 @@ object SpeechEngine {
 
 /** A single router is used by every speech caller, including dictionary and shadowing. */
 class SelectedTts(private val online: EdgeTts, private val device: Tts, private val scope: CoroutineScope, private val local: Tts? = null,
-    private val offline: Tts? = null, private val internetAvailable: () -> Boolean = { true }, private val modelPresent: () -> Boolean = { false }) : Tts {
-    internal val offlineFrenchAvailable: Boolean get() = offline != null
+    private val offline: Tts? = null, private val internetAvailable: () -> Boolean = { true }, private val modelPresent: (String) -> Boolean = { false }) : Tts {
+    internal val offlineTtsAvailable: Boolean get() = offline != null
     private val range = MutableStateFlow<IntRange?>(null)
     private val speaking = MutableStateFlow(false)
     override val speakingRange = range.asStateFlow()
@@ -118,8 +118,8 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
                 // Online previews still try Edge when connectivity is reported unavailable.
                 val onlinePreview = preview && requestedEngine == "online"
                 var choice = OfflineVoicePolicy.chooseDecision(
-                    requestedEngine, onlinePreview || internetAvailable(), offlineFrenchAvailable,
-                    offlineFrenchAvailable && modelPresent(), langCode,
+                    requestedEngine, onlinePreview || internetAvailable(), offlineTtsAvailable,
+                    offlineTtsAvailable && modelPresent(langCode), langCode,
                 )
                 if (choice.engine == VoiceEngine.LOCAL) {
                     // After a failure, skip the server for a minute so each sentence doesn't wait on a timeout again.
@@ -133,7 +133,7 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
                             SpeechEngine.localUnavailableNotice.tryEmit(Unit)
                         }
                         choice = OfflineVoicePolicy.chooseDecision(
-                            "online", internetAvailable(), offlineFrenchAvailable, offlineFrenchAvailable && modelPresent(), langCode,
+                            "online", internetAvailable(), offlineTtsAvailable, offlineTtsAvailable && modelPresent(langCode), langCode,
                         )
                     }
                 }
@@ -149,7 +149,7 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
                         throw error
                     } catch (_: Exception) {
                         choice = OfflineVoicePolicy.chooseDecision(
-                            "online", false, offlineFrenchAvailable, offlineFrenchAvailable && modelPresent(), langCode,
+                            "online", false, offlineTtsAvailable, offlineTtsAvailable && modelPresent(langCode), langCode,
                         )
                     } finally {
                         tracking.cancelAndJoin()
@@ -159,7 +159,7 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
                 }
                 if (!completed && !onlinePreview) {
                     run {
-                        if (choice.engine == VoiceEngine.OFFLINE_FRENCH && offline != null) {
+                        if (choice.engine == VoiceEngine.OFFLINE_TTS && offline != null) {
                             if (choice.switchedBecauseOffline && !triedOnline) offlineSwitchedNotice.tryEmit(Unit)
                             completed = try {
                                 play(offline, resumeAt, requestedVoice.takeIf { requestedEngine == "offline" })

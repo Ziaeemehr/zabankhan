@@ -107,9 +107,10 @@ import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.srs.*
 import com.ziaee.zabankhan.data.*
 import com.ziaee.zabankhan.speech.*
+import com.ziaee.zabankhan.speech.offline.OfflineTtsPromptDownload
 import com.ziaee.zabankhan.speech.offline.OfflineVoicePolicy
-import com.ziaee.zabankhan.speech.offline.offlineFrenchInternetAvailable
-import com.ziaee.zabankhan.speech.offline.offlineFrenchModelPresent
+import com.ziaee.zabankhan.speech.offline.offlineInternetAvailable
+import com.ziaee.zabankhan.speech.offline.offlineModelPresent
 import com.ziaee.zabankhan.speech.offline.shouldOfferOfflineDownload
 import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.ui.contentStyle
@@ -200,15 +201,16 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     val speechRouter = com.ziaee.zabankhan.speech.SpeechEngine.current as? com.ziaee.zabankhan.speech.SelectedTts
     var offlineNotice by remember { mutableStateOf(false) }
     LaunchedEffect(speechRouter) { speechRouter?.offlineSwitchedNotice?.collect { offlineNotice = true; delay(2200); offlineNotice = false } }
-    val showOfflinePrompt = remember { mutableStateOf(false) }
-    val startOfflineDownload = remember { mutableStateOf(false) }
+    val showOfflinePrompt = remember(textId, lang.code) { mutableStateOf(false) }
+    val startOfflineDownload = remember(textId, lang.code) { mutableStateOf(false) }
     val shouldPromptOffline = settings.voiceEngine == "online" &&
         OfflineVoicePolicy.supportsLanguage(lang.code) &&
         shouldOfferOfflineDownload(
-            SpeechEngine.offlineFrenchAvailable,
-            !offlineFrenchInternetAvailable(),
-            offlineFrenchModelPresent(),
-            settings.offlineFrenchPromptLaterCount)
+            SpeechEngine.offlineTtsAvailable,
+            !offlineInternetAvailable(),
+            offlineModelPresent(lang.code),
+            settings.offlineTtsPromptLaterCount[lang.code] ?: 0,
+        )
     fun startReaderPlayback(start: () -> Unit) { if (shouldPromptOffline) showOfflinePrompt.value = true else start() }
     val playback = remember(textId, speechParts, lang, settings.voiceEngine) {
         ReaderPlayback(tts, speechParts, lang, textId, skipFailedItems = isDialogue)
@@ -376,16 +378,20 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
         // instance must not overwrite the reset anchor after a document body edit.
         onDispose { playback.close() }
     }
-    if (startOfflineDownload.value) com.ziaee.zabankhan.speech.offline.OfflineFrenchPromptDownload { startOfflineDownload.value = false }
+    if (startOfflineDownload.value) OfflineTtsPromptDownload(lang.code) { startOfflineDownload.value = false }
     if (showOfflinePrompt.value) androidx.compose.material3.ModalBottomSheet(onDismissRequest = { showOfflinePrompt.value = false }) {
         Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(Res.string.offline_french_prompt_title), style = MaterialTheme.typography.titleLarge)
+            Text(
+                if (lang.code == Languages.FRENCH.code) stringResource(Res.string.offline_french_prompt_title)
+                else requireNotNull(lang.offlineTtsModel).voiceLabel,
+                style = MaterialTheme.typography.titleLarge,
+            )
             Text(stringResource(Res.string.offline_french_prompt_message), style = MaterialTheme.typography.bodyMedium)
             Button(onClick = {
                 showOfflinePrompt.value = false
                 startOfflineDownload.value = true
             }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.offline_french_download)) }
-            TextButton(onClick = { showOfflinePrompt.value = false; vm.action { vm.container.settings.incrementOfflineFrenchPromptLaterCount() } }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.offline_french_later)) }
+            TextButton(onClick = { showOfflinePrompt.value = false; vm.action { vm.container.settings.incrementOfflineTtsPromptLaterCount(lang.code) } }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.offline_french_later)) }
         }
     }
     LaunchedEffect(activeFind, findRevision) {
@@ -689,7 +695,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                                 onClick = { moreMenuExpanded = false; confirmDelete = true })
                         }
                         EditorialActionMenu(voiceEngineMenuExpanded, onDismissRequest = { voiceEngineMenuExpanded = false }) {
-                            voiceEngineOptions().forEach { (engine, label) ->
+                            voiceEngineOptions(lang).forEach { (engine, label) ->
                                 DropdownMenuItem(
                                     text = { Text(label) },
                                     leadingIcon = { if (settings.voiceEngine == engine) Icon(Icons.Default.Check, null) },

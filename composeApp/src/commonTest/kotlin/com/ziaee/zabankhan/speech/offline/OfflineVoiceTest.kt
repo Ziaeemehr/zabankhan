@@ -12,13 +12,14 @@ class OfflineVoiceTest {
         val fs = FileSystem.SYSTEM
         val base = (FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "offline-model-test")
         fs.deleteRecursively(base, mustExist = false)
-        val p = OfflineVoiceModel.paths(base)
-        assertTrue(p.model.toString().endsWith("${OfflineVoiceModel.DIR_NAME}/${OfflineVoiceModel.MODEL_FILE}"))
+        val model = Languages.FRENCH.offlineTtsModel!!
+        val p = OfflineVoiceModel.paths(base, model)
+        assertTrue(p.model.toString().endsWith("${model.dirName}/${model.modelFile}"))
         fs.createDirectories(p.root)
         fs.write(p.model) { writeUtf8("m") }
         fs.write(p.tokens) { writeUtf8("t") }
         fs.createDirectories(p.dataDir)
-        assertTrue(OfflineVoiceModel.isComplete(base, fs))
+        assertTrue(OfflineVoiceModel.isComplete(base, model, fs))
         fs.deleteRecursively(base)
     }
 
@@ -38,10 +39,11 @@ class OfflineVoiceTest {
 
     @Test fun onlineFallsBackToPiperOnlyWhenDisconnectedAndEligible() {
         val french = Languages.FRENCH.code
-        assertEquals(VoiceChoice(VoiceEngine.OFFLINE_FRENCH, true), OfflineVoicePolicy.chooseDecision("online", false, true, true, Languages.FRENCH.ttsLocale))
+        assertEquals(VoiceChoice(VoiceEngine.OFFLINE_TTS, true), OfflineVoicePolicy.chooseDecision("online", false, true, true, Languages.FRENCH.ttsLocale))
         assertEquals(VoiceChoice(VoiceEngine.DEVICE, true), OfflineVoicePolicy.chooseDecision("online", false, true, false, french))
         assertEquals(VoiceChoice(VoiceEngine.DEVICE, true), OfflineVoicePolicy.chooseDecision("online", false, false, true, french))
-        assertEquals(VoiceChoice(VoiceEngine.DEVICE, true), OfflineVoicePolicy.chooseDecision("online", false, true, true, Languages.ENGLISH.code))
+        assertEquals(VoiceChoice(VoiceEngine.OFFLINE_TTS, true), OfflineVoicePolicy.chooseDecision("online", false, true, true, "en_US"))
+        assertEquals(VoiceChoice(VoiceEngine.DEVICE, true), OfflineVoicePolicy.chooseDecision("online", false, true, true, Languages.PERSIAN.code))
         assertEquals(VoiceChoice(VoiceEngine.ONLINE, false), OfflineVoicePolicy.chooseDecision("online", true, true, true, french))
         assertEquals(VoiceChoice(VoiceEngine.LOCAL, false), OfflineVoicePolicy.chooseDecision("local", false, true, true, french))
         assertEquals(VoiceChoice(VoiceEngine.DEVICE, false), OfflineVoicePolicy.chooseDecision("device", false, true, true, french))
@@ -49,11 +51,12 @@ class OfflineVoiceTest {
 
     @Test fun explicitPiperChoiceFallsBackToOnlineThenDevice() {
         val french = Languages.FRENCH.code
-        assertEquals(VoiceChoice(VoiceEngine.OFFLINE_FRENCH, false), OfflineVoicePolicy.chooseDecision("offline", true, true, true, french))
-        assertEquals(VoiceChoice(VoiceEngine.ONLINE, false), OfflineVoicePolicy.chooseDecision("offline", true, true, true, Languages.ENGLISH.code))
+        assertEquals(VoiceChoice(VoiceEngine.OFFLINE_TTS, false), OfflineVoicePolicy.chooseDecision("offline", true, true, true, french))
+        assertEquals(VoiceChoice(VoiceEngine.OFFLINE_TTS, false), OfflineVoicePolicy.chooseDecision("offline", true, true, true, Languages.ENGLISH.code))
+        assertEquals(VoiceChoice(VoiceEngine.ONLINE, false), OfflineVoicePolicy.chooseDecision("offline", true, true, true, Languages.PERSIAN.code))
         assertEquals(VoiceChoice(VoiceEngine.ONLINE, false), OfflineVoicePolicy.chooseDecision("offline", true, true, false, french))
         assertEquals(VoiceChoice(VoiceEngine.ONLINE, false), OfflineVoicePolicy.chooseDecision("offline", true, false, true, french))
-        assertEquals(VoiceChoice(VoiceEngine.OFFLINE_FRENCH, false), OfflineVoicePolicy.chooseDecision("offline", false, true, true, french))
+        assertEquals(VoiceChoice(VoiceEngine.OFFLINE_TTS, false), OfflineVoicePolicy.chooseDecision("offline", false, true, true, french))
         assertEquals(VoiceChoice(VoiceEngine.DEVICE, false), OfflineVoicePolicy.chooseDecision("offline", false, true, false, french))
     }
 }
