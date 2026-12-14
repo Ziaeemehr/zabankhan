@@ -1,6 +1,9 @@
 package com.ziaee.zabankhan.watch
 
 import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.ContextWrapper
+import android.content.pm.ActivityInfo
 import android.net.Uri
 import android.webkit.*
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -9,6 +12,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -19,6 +25,26 @@ import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.File
+
+@Composable actual fun FullscreenEffect(active: Boolean) {
+    if (!active) return
+    val activity = generateSequence(LocalContext.current) { (it as? ContextWrapper)?.baseContext }
+        .filterIsInstance<Activity>().firstOrNull() ?: return
+    DisposableEffect(activity) {
+        val previousOrientation = activity.requestedOrientation
+        val window = activity.window
+        val insets = WindowCompat.getInsetsController(window, window.decorView)
+        val previousBehavior = insets.systemBarsBehavior
+        activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        insets.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        insets.hide(WindowInsetsCompat.Type.systemBars())
+        onDispose {
+            activity.requestedOrientation = previousOrientation
+            insets.systemBarsBehavior = previousBehavior
+            insets.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+}
 
 private class WatchBridge(private val view: WebView, private val controller: IframeController) {
     @JavascriptInterface fun ready() { view.post { controller.onReady() } }

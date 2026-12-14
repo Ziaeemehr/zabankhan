@@ -108,4 +108,15 @@ class VideoChannelsTest {
         assertEquals("films", channel.category)
         assertEquals("StreamTVFilms", channel.title)
     }
+
+    @Test fun curatedChannelsHaveUniqueIdsValidCategoriesAndDescriptions() {
+        listOf(Languages.FRENCH, Languages.ENGLISH).forEach { lang ->
+            val channels = VideoCatalog.channels(lang)
+            assertEquals(channels.size, channels.map { it.channelId }.distinct().size, lang.code)
+            channels.forEach { assertTrue(it.category in VideoCatalog.categories, it.title) }
+            channels.filter { it.description.isNotEmpty() }.forEach { c ->
+                listOf("en", "fr", "fa").forEach { assertTrue(c.description[it].orEmpty().isNotBlank(), "${c.title} $it") }
+            }
+        }
+    }
 }

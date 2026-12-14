@@ -126,7 +126,9 @@
     <string name="watch_back_current">Back to current</string>
     <string name="watch_caption_error">Could not load subtitles. You can import SRT / VTT.</string>
     <string name="watch_player_error">Playback error: %1$s</string>
-    <string name="watch_no_captions">No subtitles. Choose an SRT / VTT file to tap words.</string>
+    <string name="watch_no_captions">No separate subtitle file. Subtitles may be part of the picture. Transcript, word lookup and translation are unavailable. Use the button below.</string>
+    <string name="watch_fullscreen_own_subtitles">Watch fullscreen with the video\'s own subtitles</string>
+    <string name="watch_fullscreen_close">Close fullscreen</string>
     <string name="watch_loading_captions">Loading subtitles…</string>
     <string name="watch_caption_ready">Subtitles ready</string>
     <string name="watch_correct_captions">Improve automatic captions</string>

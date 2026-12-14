@@ -126,7 +126,9 @@
     <string name="watch_back_current">Revenir à la phrase actuelle</string>
     <string name="watch_caption_error">Impossible de charger les sous-titres. Importez un fichier SRT / VTT.</string>
     <string name="watch_player_error">Erreur de lecture : %1$s</string>
-    <string name="watch_no_captions">Aucun sous-titre. Choisissez un fichier SRT / VTT pour toucher les mots.</string>
+    <string name="watch_no_captions">Pas de fichier de sous-titres séparé. Les sous-titres peuvent être incrustés dans l\'image. Transcription, dictionnaire et traduction sont indisponibles. Utilisez le bouton ci-dessous.</string>
+    <string name="watch_fullscreen_own_subtitles">Regarder en plein écran avec les sous-titres de la vidéo</string>
+    <string name="watch_fullscreen_close">Quitter le plein écran</string>
     <string name="watch_loading_captions">Chargement des sous-titres…</string>
     <string name="watch_caption_ready">Sous-titres prêts</string>
     <string name="watch_correct_captions">Améliorer les sous-titres automatiques</string>

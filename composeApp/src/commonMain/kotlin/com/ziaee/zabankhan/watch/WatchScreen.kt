@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,6 +62,7 @@ import kotlin.time.TimeSource
 @Composable fun WatchScreen(vm: AppViewModel, settings: AppSettings, videoId: String, path: String, subs: String, shadowMode: Boolean = false, back: () -> Unit) {
     val lang = Languages.learnable.firstOrNull { it.code == settings.learningLang } ?: return
     val identity = path.ifBlank { videoId }
+    var videoFullscreen by rememberSaveable(identity) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val clock = remember { TimeSource.Monotonic.markNow() }
     fun now() = clock.elapsedNow().inWholeMilliseconds
@@ -409,6 +411,8 @@ import kotlin.time.TimeSource
         resumeAfterDictionary = false
     }
     BackHandler(enabled = selection != null) { closeDictionary() }
+    BackHandler(enabled = videoFullscreen) { videoFullscreen = false }
+    FullscreenEffect(videoFullscreen)
     val clipboard = LocalClipboardManager.current
     val player = remember(identity) {
         movableContentOf<Modifier> { modifier ->
@@ -509,13 +513,10 @@ import kotlin.time.TimeSource
                     }
                 }
             }
-            if (settings.watchCompactPlayer) {
+            if (!videoFullscreen) {
                 Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
-                    player(Modifier.size(playerWidth, playerHeight))
-                }
-            } else {
-                Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
-                    player(Modifier.size(playerWidth, playerHeight).clip(RoundedCornerShape(16.dp)))
+                    val size = Modifier.size(playerWidth, playerHeight)
+                    player(if (settings.watchCompactPlayer) size else size.clip(RoundedCornerShape(16.dp)))
                 }
             }
             if (!shadowMode) FlowRow(
@@ -600,7 +601,16 @@ import kotlin.time.TimeSource
                                 } finally { lastTouch = now(); gestureActive = false }
                             }
                         }) {
-                    if (sentences.isEmpty()) item { Text(stringResource(Res.string.watch_no_captions)) }
+                    if (sentences.isEmpty()) item {
+                        Column {
+                            Text(stringResource(Res.string.watch_no_captions))
+                            if (!loading && identity.isNotBlank()) {
+                                Button(onClick = { videoFullscreen = true }) {
+                                    Text(stringResource(Res.string.watch_fullscreen_own_subtitles))
+                                }
+                            }
+                        }
+                    }
                     itemsIndexed(sentences) { index, sentence ->
                         val current = index == sentenceIndex
                         fun lookup(query: String) {
@@ -634,7 +644,7 @@ import kotlin.time.TimeSource
                                         if (!state.corrected) TranslationSourceIcon(state.provenance)
                                         Text(state.text, Modifier.weight(1f).pointerInput(sentence.text) {
                                             detectTapGestures(onLongPress = { controller?.pause(); editingTranslation = sentence.text })
-                                        }, style = translationStyle.merge(contentStyle(state.text)), color = MaterialTheme.colorScheme.onSurface,
+                                        }, style = translationStyle.merge(contentStyle(state.text)).copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface,
                                             maxLines = if (translationExpanded) Int.MAX_VALUE else translationLines,
                                             overflow = TextOverflow.Ellipsis,
                                             onTextLayout = { if (!translationExpanded) translationOverflow = it.hasVisualOverflow })
@@ -699,6 +709,21 @@ import kotlin.time.TimeSource
                 forward = { skip(5_000) }, next = { seekToLine(sentenceIndex + 1) })
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+        if (videoFullscreen) {
+            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                player(Modifier.fillMaxSize())
+                IconButton(
+                    onClick = { videoFullscreen = false },
+                    modifier = Modifier.align(Alignment.TopStart),
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = Color.Black.copy(alpha = 0.6f),
+                        contentColor = Color.White,
+                    ),
+                ) {
+                    Icon(Icons.Default.FullscreenExit, stringResource(Res.string.watch_fullscreen_close))
+                }
+            }
+        }
     }
     editingTranslation?.let { text ->
         var draft by remember(text) { mutableStateOf(translations.states[text]?.text.orEmpty()) }

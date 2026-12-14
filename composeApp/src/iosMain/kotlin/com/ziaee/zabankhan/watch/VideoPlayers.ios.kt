@@ -21,6 +21,10 @@ import platform.WebKit.*
 import platform.darwin.NSObject
 import platform.darwin.dispatch_get_main_queue
 
+@Composable actual fun FullscreenEffect(active: Boolean) {
+    // The iOS Compose host does not support orientation lock.
+}
+
 private class WatchHandler(private val controller: IframeController) : NSObject(), WKScriptMessageHandlerProtocol {
     override fun userContentController(userContentController: WKUserContentController, didReceiveScriptMessage: WKScriptMessage) {
         val data = didReceiveScriptMessage.body as? Map<*, *> ?: return

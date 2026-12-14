@@ -20,6 +20,8 @@ interface VideoStatus {
     val error: StateFlow<String?>
 }
 
+@Composable expect fun FullscreenEffect(active: Boolean)
+
 @Composable expect fun YoutubePlayer(videoId: String, onController: (VideoController) -> Unit, modifier: Modifier = Modifier)
 @Composable expect fun LocalVideoPlayer(path: String, onController: (VideoController) -> Unit, modifier: Modifier = Modifier)
 

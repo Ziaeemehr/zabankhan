@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.learning
 
+import com.ziaee.zabankhan.lang.DebugPilot
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.pdf.AppFiles
 import io.ktor.client.HttpClient
@@ -115,7 +116,9 @@ internal class LearningPackRepository(
     suspend fun fetchCatalog(): LearningPackCatalog {
         val response = http.get(CATALOG_URL)
         require(response.status == HttpStatusCode.OK) { "Learning catalog request failed" }
-        return json.decodeFromString(response.bodyAsBytes().decodeToString())
+        val remote = json.decodeFromString<LearningPackCatalog>(response.bodyAsBytes().decodeToString())
+        val pilot = DebugPilot.read("pilot/catalog-en.json") ?: return remote
+        return remote.copy(packs = remote.packs + json.decodeFromString<LearningPackCatalog>(pilot.decodeToString()).packs)
     }
 
     suspend fun downloadLevel(
@@ -128,6 +131,8 @@ internal class LearningPackRepository(
             val entry = requireNotNull((catalog ?: fetchCatalog()).newestFor(language, level))
             val installed = installedLearningPackFiles(language, level, storage).firstOrNull()
             if (installed != null && installed.version > entry.version) return@withLock
+            // Debug pilot pack: bundled bytes, still sha256/size verified below; no audio exists yet.
+            val pilotPack = DebugPilot.read("pilot/${entry.file.substringAfterLast('/')}")
             val cached = installed?.takeIf { it.version == entry.version }?.let {
                 runCatching { verifiedLearningPack(storage.read(it.name), entry, json) }.getOrNull()
             }
@@ -138,9 +143,10 @@ internal class LearningPackRepository(
             }
             val bundle = cached ?: run {
                 storage.delete(audioMarker(target))
-                val response = http.get(CATALOG_BASE + entry.file)
-                require(response.status == HttpStatusCode.OK) { "Learning pack request failed" }
-                val payload = response.bodyAsBytes()
+                val payload = pilotPack ?: http.get(CATALOG_BASE + entry.file).let {
+                    require(it.status == HttpStatusCode.OK) { "Learning pack request failed" }
+                    it.bodyAsBytes()
+                }
                 val verified = verifiedLearningPack(payload, entry, json)
                 val temp = "$target.tmp"
                 try {
@@ -152,7 +158,7 @@ internal class LearningPackRepository(
                 verified
             }
             if (!storage.exists(audioMarker(target))) {
-                downloadLevelAudio(http, audioRoot, language, level, bundle.lessons, onAudioProgress)
+                if (pilotPack == null) downloadLevelAudio(http, audioRoot, language, level, bundle.lessons, onAudioProgress)
                 storage.write(audioMarker(target), byteArrayOf())
             }
         }

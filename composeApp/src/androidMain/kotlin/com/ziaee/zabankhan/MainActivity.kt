@@ -35,6 +35,7 @@ class ZabankhanApp : Application() {
         @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
         androidx.compose.foundation.ComposeFoundationFlags.isSmartSelectionEnabled = false
         com.ziaee.zabankhan.speech.initializeSpeech(this)
+        if (BuildConfig.DEBUG) com.ziaee.zabankhan.lang.DebugPilot.assets = { name -> runCatching { assets.open(name).use { it.readBytes() } }.getOrNull() }
         com.ziaee.zabankhan.pdf.initializePdf(this)
         initializeSecretStore(this)
         initializeBackup(this)

@@ -25,7 +25,7 @@ class VideoCatalogTest {
     }
     @Test fun catalogsAreLanguageSpecificAndNeverPersian() {
         assertTrue(VideoCatalog.channels(Languages.FRENCH).size > 20)
-        assertEquals(6, VideoCatalog.channels(Languages.ENGLISH).size)
+        assertEquals(25, VideoCatalog.channels(Languages.ENGLISH).size)
         assertTrue(VideoCatalog.channels(Languages.PERSIAN).isEmpty())
         for (lang in Languages.learnable) {
             val channels = VideoCatalog.channels(lang)

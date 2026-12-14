@@ -19,11 +19,16 @@ data class LanguageDataPack(val lemmas: LemmaLexicon, val idioms: InMemoryIdiomL
 object LanguageDataPacks {
     private val mutex = Mutex()
     private val loaded = mutableMapOf<String, LanguageDataPack>()
-    fun available(lang: String) = lang in bundledPacks
+    fun available(lang: String) = lang in bundledPacks || pilotNotes(lang) != null
+    private fun pilotNotes(lang: String) = DebugPilot.read("pilot/grammar-$lang-notes.json")
     suspend fun load(lang: String): LanguageDataPack? = mutex.withLock {
         loaded[lang]?.let { return@withLock it }
-        val root = bundledPacks[lang] ?: return@withLock null
         val spec = requireNotNull(Languages.byCode(lang))
+        val root = bundledPacks[lang] ?: return@withLock pilotNotes(lang)?.let { notes ->
+            // Debug pilot: grammar only, other parts empty.
+            LanguageDataPack(loadLemmaLexicon("", "", spec), loadIdiomLexicon("", spec), parseGrammarNotes(notes.decodeToString(), spec),
+                ExamQuestionSet("", ExamSource("pilot", "", ""), emptyList())).also { loaded[lang] = it }
+        }
         withContext(Dispatchers.IO) {
             suspend fun read(file: String) = Res.readBytes("$root/$file").decodeToString()
             val grammar = parseGrammarNotes(read("grammar/notes.json"), spec)

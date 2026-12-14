@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "packs": [
+    {
+      "level": "A1",
+      "version": 1,
+      "file": "packs/en/a1-v1.json",
+      "sha256": "035529b3376a5baa2a2dcdbe301cc0e17ff4272e1fd3839a52d69141449db3dd",
+      "bytes": 40654,
+      "units": 2,
+      "lessons": 4,
+      "language": "en"
+    }
+  ]
+}

@@ -140,7 +140,7 @@ object Languages {
     /** Supported learning content, including temporarily unavailable language choices. */
     val learnable: List<LanguageSpec> = listOf(FRENCH, ENGLISH)
     /** Languages currently selectable in onboarding and settings. */
-    val enabledLearning: List<LanguageSpec> = listOf(FRENCH)
+    val enabledLearning: List<LanguageSpec> get() = if (DebugPilot.assets != null) listOf(FRENCH, ENGLISH) else listOf(FRENCH)
     fun byCode(code: String): LanguageSpec? = all.firstOrNull { it.code == code.lowercase() }
 }
 

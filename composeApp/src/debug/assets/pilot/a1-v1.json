@@ -1,0 +1,1200 @@
+{
+  "units": [
+    {
+      "id": "en.a1.u1",
+      "level": "A1",
+      "titleFr": "Hello and Introductions",
+      "titleFa": "سلام و آشنایی",
+      "order": 1,
+      "cover": "meeting",
+      "file": "a1/en.a1.u1.json",
+      "reviewQuestions": [
+        {
+          "id": "en.a1.u1.review.application",
+          "exercise": {
+            "id": "en.a1.u1.review.application",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "en",
+            "objective": {
+              "fa": "به‌کارگیری آموخته‌ها در موقعیتی تازه"
+            },
+            "stimulus": "Jay: Hello! How are you?",
+            "prompt": {
+              "fr": "What can you say?",
+              "fa": "چه می‌توانید بگویید؟"
+            },
+            "options": {
+              "a": "I am from Canada.",
+              "b": "I am fine, thanks.",
+              "c": "My name is Alex."
+            },
+            "acceptedOptionIds": [
+              "b"
+            ],
+            "evidence": "Hello! How are you?",
+            "feedback": {
+              "fa": "با این جمله می‌گویید حالتان خوب است و تشکر می‌کنید."
+            },
+            "distractorFeedback": {
+              "a": "با این جمله می‌گویید اهل کجا هستید. پرسش دربارهٔ حالتان است.",
+              "c": "با این جمله نامتان را می‌گویید. پرسش دربارهٔ حالتان است."
+            }
+          },
+          "skill": "comprehension"
+        }
+      ],
+      "assessmentQuestions": [
+        {
+          "id": "en.a1.u1.assessment.application",
+          "exercise": {
+            "id": "en.a1.u1.assessment.application",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "en",
+            "objective": {
+              "fa": "به‌کارگیری آموخته‌ها در موقعیتی تازه"
+            },
+            "stimulus": "Name: Ava\nCountry: Canada\nAge: 9\n\nName: Leo\nCountry: United States\nAge: 10",
+            "prompt": {
+              "fr": "What can Ava say?",
+              "fa": "کدام معرفی با کارت آوا جور است؟"
+            },
+            "options": {
+              "a": "My name is Ava. I am from Canada. I am nine years old.",
+              "b": "My name is Ava. I am from the United States. I am ten years old.",
+              "c": "My name is Leo. I am from Canada. I am nine years old."
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Name: Ava\nCountry: Canada\nAge: 9",
+            "feedback": {
+              "fa": "نام آوا، کشور کانادا و سن نه سال هر سه با کارت آوا جور هستند."
+            },
+            "distractorFeedback": {
+              "b": "نام آوا درست است، اما کشور و سن در این معرفی از کارت لئو آمده‌اند.",
+              "c": "کشور و سن درست هستند، اما روی کارت نام «آوا» آمده است."
+            }
+          },
+          "skill": "comprehension"
+        }
+      ]
+    },
+    {
+      "id": "en.a1.u2",
+      "level": "A1",
+      "titleFr": "Family and Everyday Objects",
+      "titleFa": "خانواده و وسایل روزمره",
+      "order": 2,
+      "cover": "family",
+      "file": "a1/en.a1.u2.json",
+      "reviewQuestions": [
+        {
+          "id": "en.a1.u2.review.application",
+          "exercise": {
+            "id": "en.a1.u2.review.application",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "en",
+            "objective": {
+              "fa": "به‌کارگیری آموخته‌ها در موقعیتی تازه"
+            },
+            "stimulus": "Ruby: I am Ruby. Ben is my brother. Eva is my sister. This is a photo of Eva.",
+            "prompt": {
+              "fr": "Who is this, Ruby?",
+              "fa": "روبی دربارهٔ فردی که در عکس است چه می‌تواند بگوید؟"
+            },
+            "options": {
+              "a": "This is my mother.",
+              "b": "This is my brother.",
+              "c": "This is my sister."
+            },
+            "acceptedOptionIds": [
+              "c"
+            ],
+            "evidence": "I am Ruby. Ben is my brother. Eva is my sister. This is a photo of Eva.",
+            "feedback": {
+              "fa": "فردی که در عکس است اوا، خواهر روبی، است."
+            },
+            "distractorFeedback": {
+              "a": "فردی که در عکس است مادر روبی نیست؛ خواهر اوست.",
+              "b": "بن برادر روبی است، اما در عکس اوا را می‌بینیم."
+            }
+          },
+          "skill": "comprehension"
+        }
+      ],
+      "assessmentQuestions": [
+        {
+          "id": "en.a1.u2.assessment.application",
+          "exercise": {
+            "id": "en.a1.u2.assessment.application",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "en",
+            "objective": {
+              "fa": "پرسیدن اینکه چیزی مال چه کسی است"
+            },
+            "stimulus": "Kim: That bag is on the chair.\nJay: This is my book.",
+            "prompt": {
+              "fr": "What can you ask?",
+              "fa": "می‌خواهید بدانید کیف روی صندلی مال چه کسی است. چه می‌پرسید؟"
+            },
+            "options": {
+              "a": "Whose bag is that?",
+              "b": "Where is the bag?",
+              "c": "Whose book is this?"
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "That bag is on the chair.",
+            "feedback": {
+              "fa": "برای پرسیدن اینکه چیزی مال کیست، پرسش را با Whose شروع می‌کنید."
+            },
+            "distractorFeedback": {
+              "b": "این پرسش جای کیف را می‌پرسد. شما می‌خواهید بدانید کیف مال کیست.",
+              "c": "این پرسش دربارهٔ صاحب کتاب است. شما می‌خواهید دربارهٔ کیف بپرسید."
+            }
+          },
+          "skill": "comprehension"
+        }
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "en.a1.greeting",
+      "targetLanguage": "en",
+      "titleFr": "Hello! How Are You?",
+      "objectiveFr": "Say hello, ask how someone is, and give your name.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Maya",
+          "french": "Hello! How are you?",
+          "persian": "سلام! حالتان چطور است؟"
+        },
+        {
+          "id": "t2",
+          "speaker": "Sam",
+          "french": "I am fine, thanks. How are you?",
+          "persian": "خوبم، ممنون. حالتان چطور است؟"
+        },
+        {
+          "id": "t3",
+          "speaker": "Maya",
+          "french": "I am tired. What is your name?",
+          "persian": "خسته‌ام. اسمتان چیست؟"
+        },
+        {
+          "id": "t4",
+          "speaker": "Sam",
+          "french": "My name is Sam. What is your name?",
+          "persian": "اسم من سَم است. اسمتان چیست؟"
+        },
+        {
+          "id": "t5",
+          "speaker": "Maya",
+          "french": "My name is Maya.",
+          "persian": "اسم من مایا است."
+        },
+        {
+          "id": "t6",
+          "speaker": "Sam",
+          "french": "Nice to meet you, Maya!",
+          "persian": "از آشنایی با شما خوشحالم، مایا!"
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "hello",
+          "persian": "سلام"
+        },
+        {
+          "french": "How are you?",
+          "persian": "حالتان چطور است؟"
+        },
+        {
+          "french": "fine",
+          "persian": "خوب"
+        },
+        {
+          "french": "name",
+          "persian": "نام، اسم"
+        },
+        {
+          "french": "tired",
+          "persian": "خسته"
+        }
+      ],
+      "usageNoteFa": "در جواب «How are you?» می‌توانید کوتاه بگویید «I am fine, thanks.» و بعد حال طرف مقابل را بپرسید.",
+      "questions": [
+        {
+          "id": "en.a1.greeting.q1",
+          "exercise": {
+            "id": "en.a1.greeting.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "en",
+            "objective": {
+              "fa": "فهمیدن حال سَم"
+            },
+            "stimulus": "Sam: I am fine, thanks. How are you?\nMaya: I am tired. What is your name?",
+            "prompt": {
+              "fr": "How is Sam?",
+              "fa": "حال سَم چطور است؟"
+            },
+            "options": {
+              "a": "Fine",
+              "b": "Tired"
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "I am fine, thanks.",
+            "feedback": {
+              "fa": "سَم می‌گوید حالش خوب است."
+            },
+            "distractorFeedback": {
+              "b": "مایا می‌گوید خسته است. سَم می‌گوید حالش خوب است."
+            }
+          }
+        },
+        {
+          "id": "en.a1.greeting.q2",
+          "exercise": {
+            "id": "en.a1.greeting.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "en",
+            "objective": {
+              "fa": "فهمیدن منظور از پرسش دربارهٔ نام"
+            },
+            "stimulus": "Sam: I am fine, thanks. How are you?\nMaya: I am tired. What is your name?",
+            "prompt": {
+              "fr": "What does Maya ask Sam about?",
+              "fa": "مایا از سَم دربارهٔ چه چیزی می‌پرسد؟"
+            },
+            "options": {
+              "a": "How he is",
+              "b": "His name"
+            },
+            "acceptedOptionIds": [
+              "b"
+            ],
+            "evidence": "What is your name?",
+            "feedback": {
+              "fa": "مایا اسم سَم را می‌پرسد."
+            },
+            "distractorFeedback": {
+              "a": "سَم حال مایا را می‌پرسد. مایا اسم سَم را می‌پرسد."
+            }
+          }
+        },
+        {
+          "id": "en.a1.greeting.q3",
+          "exercise": {
+            "id": "en.a1.greeting.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "en",
+            "objective": {
+              "fa": "انتخاب فعل درست بعد از I"
+            },
+            "stimulus": "I ___ fine, thanks.",
+            "prompt": {
+              "fr": "Fill in the blank.",
+              "fa": "جای خالی را پر کنید."
+            },
+            "options": {
+              "a": "is",
+              "b": "am"
+            },
+            "acceptedOptionIds": [
+              "b"
+            ],
+            "evidence": "I am fine, thanks.",
+            "feedback": {
+              "fa": "برای گفتن «خوبم» از «I am fine» استفاده می‌کنیم."
+            },
+            "distractorFeedback": {
+              "a": "بعد از «I» در این جمله «am» می‌آید."
+            }
+          },
+          "skill": "grammar"
+        },
+        {
+          "id": "en.a1.greeting.q4",
+          "reorder": {
+            "id": "en.a1.greeting.q4",
+            "sentence": "What is your name?",
+            "tokens": [
+              "name?",
+              "your",
+              "What",
+              "is"
+            ],
+            "prompt": {
+              "fr": "Put the words in order.",
+              "fa": "واژه‌ها را به ترتیب درست بچینید."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1",
+      "cover": "meeting",
+      "grammarNoteIds": [
+        "be-verb",
+        "wh-questions"
+      ],
+      "unitId": "en.a1.u1",
+      "order": 1,
+      "grammarTips": [
+        {
+          "tipFa": "برای گفتن اینکه حالتان چطور است، بعد از «I» از «am» استفاده کنید.",
+          "examplesFr": [
+            "I am fine, thanks."
+          ],
+          "noteId": "be-verb"
+        },
+        {
+          "tipFa": "در جملهٔ «My name is Sam.» بعد از «My name» فعل «is» می‌آید.",
+          "examplesFr": [
+            "My name is Sam.",
+            "My name is Maya."
+          ],
+          "noteId": "be-verb"
+        }
+      ],
+      "resourceTags": [
+        "greetings",
+        "introductions"
+      ],
+      "study": {
+        "canDoFr": [
+          "I can say hello and ask how someone is.",
+          "I can ask for a name and give my name."
+        ],
+        "goals": [
+          "greet_someone",
+          "ask_how_someone_is",
+          "exchange_names"
+        ],
+        "reviewOf": [],
+        "production": {
+          "promptFr": "Say hello to a new classmate. Ask how they are. Give your name and ask for their name.",
+          "promptFa": "به هم‌کلاسی جدیدی سلام کنید. حالش را بپرسید، اسمتان را بگویید و اسم او را بپرسید.",
+          "sampleAnswer": "Hello! How are you? My name is Alex. What is your name?",
+          "checklistFr": [
+            "Say hello and ask how they are.",
+            "Give your name.",
+            "Ask for their name."
+          ]
+        },
+        "listening": {
+          "turnIds": [
+            "t2",
+            "t3",
+            "t4",
+            "t5"
+          ],
+          "promptFr": "I am fine, thanks. What is my name?",
+          "options": {
+            "a": "Maya",
+            "b": "Sam"
+          },
+          "correctOptionId": "b"
+        }
+      }
+    },
+    {
+      "id": "en.a1.intro",
+      "targetLanguage": "en",
+      "titleFr": "Where Are You From?",
+      "objectiveFr": "Say where you are from, count to ten, and talk about age.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Leo",
+          "french": "Hi, Ava! Where are you from?",
+          "persian": "سلام، آوا! اهل کجا هستید؟"
+        },
+        {
+          "id": "t2",
+          "speaker": "Ava",
+          "french": "I am from Canada. Where are you from?",
+          "persian": "من اهل کانادا هستم. شما اهل کجا هستید؟"
+        },
+        {
+          "id": "t3",
+          "speaker": "Leo",
+          "french": "I am from the United States. How old are you?",
+          "persian": "من اهل ایالات متحده هستم. چند سال دارید؟"
+        },
+        {
+          "id": "t4",
+          "speaker": "Ava",
+          "french": "I am nine years old. How old are you?",
+          "persian": "نه سال دارم. شما چند سال دارید؟"
+        },
+        {
+          "id": "t5",
+          "speaker": "Leo",
+          "french": "I am ten years old. Look! I have eight cards.",
+          "persian": "ده سال دارم. نگاه کنید! هشت کارت دارم."
+        },
+        {
+          "id": "t6",
+          "speaker": "Ava",
+          "french": "Let's count the cards. One, two, three, four, five, six, seven, eight!",
+          "persian": "بیایید کارت‌ها را بشماریم. یک، دو، سه، چهار، پنج، شش، هفت، هشت!"
+        },
+        {
+          "id": "t7",
+          "speaker": "Leo",
+          "french": "Yes, eight cards!",
+          "persian": "بله، هشت کارت!"
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "Where are you from?",
+          "persian": "اهل کجا هستید؟"
+        },
+        {
+          "french": "How old are you?",
+          "persian": "چند سال دارید؟"
+        },
+        {
+          "french": "one, two, three, four, five",
+          "persian": "یک، دو، سه، چهار، پنج"
+        },
+        {
+          "french": "six, seven, eight, nine, ten",
+          "persian": "شش، هفت، هشت، نه، ده"
+        },
+        {
+          "french": "card",
+          "persian": "کارت"
+        }
+      ],
+      "usageNoteFa": "برای گفتن سن می‌توانید بگویید «I am nine.» یا «I am nine years old.» برای یک‌سالگی بگویید «I am one.» یا «I am one year old.»",
+      "questions": [
+        {
+          "id": "en.a1.intro.q1",
+          "exercise": {
+            "id": "en.a1.intro.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "en",
+            "objective": {
+              "fa": "تشخیص کشور آوا"
+            },
+            "stimulus": "Ava: I am from Canada. Where are you from?\nLeo: I am from the United States. How old are you?",
+            "prompt": {
+              "fr": "Where is Ava from?",
+              "fa": "آوا اهل کجاست؟"
+            },
+            "options": {
+              "a": "The United States",
+              "b": "Canada"
+            },
+            "acceptedOptionIds": [
+              "b"
+            ],
+            "evidence": "I am from Canada.",
+            "feedback": {
+              "fa": "آوا می‌گوید اهل کاناداست."
+            },
+            "distractorFeedback": {
+              "a": "لئو اهل ایالات متحده است، نه آوا."
+            }
+          }
+        },
+        {
+          "id": "en.a1.intro.q2",
+          "exercise": {
+            "id": "en.a1.intro.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "en",
+            "objective": {
+              "fa": "فهمیدن اینکه لئو چند کارت دارد"
+            },
+            "stimulus": "Leo: I am ten years old. Look! I have eight cards.",
+            "prompt": {
+              "fr": "How many cards does Leo have?",
+              "fa": "لئو چند کارت دارد؟"
+            },
+            "options": {
+              "a": "8",
+              "b": "10"
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "I have eight cards.",
+            "feedback": {
+              "fa": "لئو می‌گوید هشت کارت دارد."
+            },
+            "distractorFeedback": {
+              "b": "ده سن لئو است. او هشت کارت دارد."
+            }
+          }
+        },
+        {
+          "id": "en.a1.intro.q3",
+          "exercise": {
+            "id": "en.a1.intro.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "en",
+            "objective": {
+              "fa": "انتخاب حرف اضافه برای گفتن اینکه اهل کجا هستید"
+            },
+            "stimulus": "I am ___ Canada.",
+            "prompt": {
+              "fr": "Fill in the blank.",
+              "fa": "جای خالی را پر کنید."
+            },
+            "options": {
+              "a": "old",
+              "b": "from"
+            },
+            "acceptedOptionIds": [
+              "b"
+            ],
+            "evidence": "I am from Canada.",
+            "feedback": {
+              "fa": "ترکیب «I am from» به معنی «من اهلِ ... هستم» است."
+            },
+            "distractorFeedback": {
+              "a": "برای گفتن اینکه اهل کجا هستید، از «from» استفاده کنید؛ «old» برای بیان سن به کار می‌رود."
+            }
+          },
+          "skill": "grammar"
+        },
+        {
+          "id": "en.a1.intro.q4",
+          "reorder": {
+            "id": "en.a1.intro.q4",
+            "sentence": "I am ten years old.",
+            "tokens": [
+              "years",
+              "old.",
+              "ten",
+              "I",
+              "am"
+            ],
+            "prompt": {
+              "fr": "Put the words in order.",
+              "fa": "واژه‌ها را به ترتیب درست بچینید."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1",
+      "cover": "meeting",
+      "grammarNoteIds": [
+        "be-verb",
+        "numbers-1-10",
+        "wh-questions"
+      ],
+      "unitId": "en.a1.u1",
+      "order": 2,
+      "grammarTips": [
+        {
+          "tipFa": "برای گفتن اینکه اهل کجا هستید، بعد از «I am from» نام کشور یا شهر را بیاورید.",
+          "examplesFr": [
+            "I am from Canada.",
+            "I am from the United States."
+          ],
+          "noteId": "be-verb"
+        },
+        {
+          "tipFa": "برای گفتن سن، بعد از «I am» عدد را بگویید. برای سن دو سال به بالا، در صورت نیاز «years old» را هم اضافه کنید.",
+          "examplesFr": [
+            "I am nine years old.",
+            "I am ten years old."
+          ],
+          "noteId": "numbers-1-10"
+        }
+      ],
+      "resourceTags": [
+        "introductions",
+        "numbers",
+        "age"
+      ],
+      "study": {
+        "canDoFr": [
+          "I can give my age and say where I am from.",
+          "I can count from one to ten."
+        ],
+        "goals": [
+          "give_place_of_origin",
+          "count_to_ten",
+          "give_age"
+        ],
+        "reviewOf": [
+          "en.a1.greeting"
+        ],
+        "production": {
+          "promptFr": "Say hello and give your name. Say where you are from and how old you are. You may use a made-up name, place, and age from one to ten.\n\n▭ ▭ ▭ ▭ ▭\n▭ ▭ ▭ ▭ ▭\nLet’s count the cards. Count aloud.",
+          "promptFa": "سلام کنید و اسمتان را بگویید. بگویید اهل کجا هستید و چند سال دارید. می‌توانید اسم، مکان و سنی از یک تا ده را خودتان بسازید.\n\n▭ ▭ ▭ ▭ ▭\n▭ ▭ ▭ ▭ ▭\nکارت‌ها را با صدای بلند به انگلیسی بشمارید.",
+          "sampleAnswer": "Hello! My name is Kim. I am from Japan. I am eight years old. One, two, three, four, five, six, seven, eight, nine, ten.",
+          "checklistFr": [
+            "Say hello and give your name.",
+            "Use from with a place.",
+            "Give your age.",
+            "Count the ten cards aloud, from one to ten."
+          ]
+        },
+        "listening": {
+          "turnIds": [
+            "t4",
+            "t5"
+          ],
+          "promptFr": "How old is Ava?",
+          "options": {
+            "a": "Eight",
+            "b": "Nine",
+            "c": "Ten"
+          },
+          "correctOptionId": "b"
+        }
+      }
+    },
+    {
+      "id": "en.a1.family",
+      "targetLanguage": "en",
+      "titleFr": "A Family Photo",
+      "objectiveFr": "Name family members and say who is in a photo.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Ben",
+          "french": "Hello, Nina! Is this your family photo?",
+          "persian": "سلام، نینا! این عکس خانواده‌تان است؟"
+        },
+        {
+          "id": "t2",
+          "speaker": "Nina",
+          "french": "Yes. This is my mother.",
+          "persian": "بله. این مادرم است."
+        },
+        {
+          "id": "t3",
+          "speaker": "Ben",
+          "french": "Is that your father?",
+          "persian": "آن پدرتان است؟"
+        },
+        {
+          "id": "t4",
+          "speaker": "Nina",
+          "french": "Yes. That is my father. His name is Tom. We are at the park in this photo.",
+          "persian": "بله. آن پدرم است. اسمش تام است. در این عکس در پارک هستیم.",
+          "image": "images/unit-1/lessonimg_family_mid.webp"
+        },
+        {
+          "id": "t5",
+          "speaker": "Ben",
+          "french": "Is this your sister?",
+          "persian": "این خواهرتان است؟"
+        },
+        {
+          "id": "t6",
+          "speaker": "Nina",
+          "french": "Yes. This is my sister. Her name is Ella.",
+          "persian": "بله. این خواهرم است. اسمش الا است."
+        },
+        {
+          "id": "t7",
+          "speaker": "Ben",
+          "french": "Is your brother in the photo too?",
+          "persian": "برادرتان هم در عکس است؟"
+        },
+        {
+          "id": "t8",
+          "speaker": "Nina",
+          "french": "No, my brother is at home.",
+          "persian": "نه، برادرم خانه است."
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "family",
+          "persian": "خانواده"
+        },
+        {
+          "french": "mother",
+          "persian": "مادر"
+        },
+        {
+          "french": "father",
+          "persian": "پدر"
+        },
+        {
+          "french": "sister",
+          "persian": "خواهر"
+        },
+        {
+          "french": "brother",
+          "persian": "برادر"
+        }
+      ],
+      "usageNoteFa": "وقتی در عکس کسی را نشان می‌دهید، می‌توانید با «This is my ...» بگویید او چه نسبتی با شما دارد.",
+      "questions": [
+        {
+          "id": "en.a1.family.q1",
+          "exercise": {
+            "id": "en.a1.family.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "en",
+            "objective": {
+              "fa": "تشخیص نام خواهر نینا"
+            },
+            "stimulus": "Nina: Yes. That is my father. His name is Tom. We are at the park in this photo.\nNina: Yes. This is my sister. Her name is Ella.",
+            "prompt": {
+              "fr": "What is Nina's sister's name?",
+              "fa": "اسم خواهر نینا چیست؟"
+            },
+            "options": {
+              "a": "Ella",
+              "b": "Tom"
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "Her name is Ella.",
+            "feedback": {
+              "fa": "اسم خواهر نینا الا است."
+            },
+            "distractorFeedback": {
+              "b": "تام پدر نینا است. اسم خواهر نینا الا است."
+            }
+          }
+        },
+        {
+          "id": "en.a1.family.q2",
+          "exercise": {
+            "id": "en.a1.family.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "en",
+            "objective": {
+              "fa": "فهمیدن اینکه برادر نینا کجاست"
+            },
+            "stimulus": "Nina: Yes. That is my father. His name is Tom. We are at the park in this photo.\nNina: No, my brother is at home.",
+            "prompt": {
+              "fr": "Where is Nina's brother?",
+              "fa": "برادر نینا کجاست؟"
+            },
+            "options": {
+              "a": "At the park",
+              "b": "At home"
+            },
+            "acceptedOptionIds": [
+              "b"
+            ],
+            "evidence": "my brother is at home.",
+            "feedback": {
+              "fa": "نینا می‌گوید برادرش در خانه است."
+            },
+            "distractorFeedback": {
+              "a": "عکس در پارک گرفته شده، اما برادر در خانه است."
+            }
+          }
+        },
+        {
+          "id": "en.a1.family.q3",
+          "exercise": {
+            "id": "en.a1.family.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "en",
+            "objective": {
+              "fa": "استفاده از my برای اشاره به عضو خانوادهٔ خود"
+            },
+            "stimulus": "This is ___ mother.",
+            "prompt": {
+              "fr": "Nina talks about her own mother. Fill in the blank.",
+              "fa": "نینا دربارهٔ مادر خودش حرف می‌زند. جای خالی را پر کنید."
+            },
+            "options": {
+              "a": "your",
+              "b": "my"
+            },
+            "acceptedOptionIds": [
+              "b"
+            ],
+            "evidence": "This is my mother.",
+            "feedback": {
+              "fa": "«my mother» یعنی «مادرم»."
+            },
+            "distractorFeedback": {
+              "a": "«your mother» یعنی «مادر شما». نینا دارد مادر خودش را نشان می‌دهد."
+            }
+          },
+          "skill": "grammar"
+        },
+        {
+          "id": "en.a1.family.q4",
+          "reorder": {
+            "id": "en.a1.family.q4",
+            "sentence": "Is this your sister?",
+            "tokens": [
+              "sister?",
+              "your",
+              "Is",
+              "this"
+            ],
+            "prompt": {
+              "fr": "Put the words in order.",
+              "fa": "واژه‌ها را به ترتیب درست بچینید."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1",
+      "cover": "family",
+      "grammarNoteIds": [
+        "possessive-adjectives",
+        "this-that",
+        "yes-no-questions"
+      ],
+      "unitId": "en.a1.u2",
+      "order": 1,
+      "grammarTips": [
+        {
+          "tipFa": "برای گفتن «مادرم» یا «برادرم»، «my» را پیش از واژه‌ای مثل mother یا brother بیاورید.",
+          "examplesFr": [
+            "This is my mother.",
+            "My brother is at home."
+          ],
+          "noteId": "possessive-adjectives"
+        },
+        {
+          "tipFa": "برای پرسیدن اینکه کسی خواهر مخاطب است، جمله را با «Is this» شروع کنید و بعد «your sister» را بیاورید.",
+          "examplesFr": [
+            "Is this your sister?"
+          ],
+          "noteId": "yes-no-questions"
+        }
+      ],
+      "resourceTags": [
+        "family",
+        "possessives"
+      ],
+      "study": {
+        "canDoFr": [
+          "I can say who is in a family photo."
+        ],
+        "goals": [
+          "identify_family",
+          "ask_about_family",
+          "use_my_and_your"
+        ],
+        "reviewOf": [
+          "en.a1.greeting"
+        ],
+        "production": {
+          "promptFr": "Show a picture of a family. You can show a drawing or picture of an imaginary family with made-up names. Point to two people, say who they are, and give one name.",
+          "promptFa": "می‌توانید نقاشی یا تصویری از یک خانوادهٔ خیالی با اسم‌های ساختگی نشان دهید. به دو نفر اشاره کنید، بگویید چه نسبتی دارند و اسم یکی را بگویید.",
+          "sampleAnswer": "This is my mother. Her name is Ana. This is my brother.",
+          "checklistFr": [
+            "Point to one person and say who they are.",
+            "Give one name.",
+            "Point to a second person and say who they are."
+          ]
+        },
+        "listening": {
+          "turnIds": [
+            "t4",
+            "t5",
+            "t6",
+            "t7",
+            "t8"
+          ],
+          "promptFr": "Where is the family in the photo?",
+          "options": {
+            "a": "At home",
+            "b": "At school",
+            "c": "At the park"
+          },
+          "correctOptionId": "c"
+        }
+      }
+    },
+    {
+      "id": "en.a1.objects",
+      "targetLanguage": "en",
+      "titleFr": "Whose Bag Is This?",
+      "objectiveFr": "Name everyday objects and ask who they belong to.",
+      "turns": [
+        {
+          "id": "t1",
+          "speaker": "Rob",
+          "french": "Whose bag is this?",
+          "persian": "این کیف مال کیست؟"
+        },
+        {
+          "id": "t2",
+          "speaker": "Zoe",
+          "french": "It is my bag. Is that your phone?",
+          "persian": "کیف من است. آن گوشی مال شماست؟"
+        },
+        {
+          "id": "t3",
+          "speaker": "Rob",
+          "french": "Yes. My phone is on the table.",
+          "persian": "بله. گوشی‌ام روی میز است."
+        },
+        {
+          "id": "t4",
+          "speaker": "Zoe",
+          "french": "This book is on the chair. Is it your book?",
+          "persian": "این کتاب روی صندلی است. کتاب شماست؟"
+        },
+        {
+          "id": "t5",
+          "speaker": "Rob",
+          "french": "Yes, it is my book. That pen is yours.",
+          "persian": "بله، کتاب من است. آن خودکار مال شماست."
+        },
+        {
+          "id": "t6",
+          "speaker": "Zoe",
+          "french": "Thanks. Is this your key?",
+          "persian": "ممنون. این کلید شماست؟"
+        },
+        {
+          "id": "t7",
+          "speaker": "Rob",
+          "french": "No. My key is in my bag.",
+          "persian": "نه. کلیدم توی کیفم است."
+        },
+        {
+          "id": "t8",
+          "speaker": "Zoe",
+          "french": "Oh, my key is on the chair!",
+          "persian": "آهان، کلیدم روی صندلی است!"
+        }
+      ],
+      "vocabulary": [
+        {
+          "french": "bag",
+          "persian": "کیف"
+        },
+        {
+          "french": "phone",
+          "persian": "گوشی"
+        },
+        {
+          "french": "book, pen, key",
+          "persian": "کتاب، خودکار، کلید"
+        },
+        {
+          "french": "on the table / on the chair",
+          "persian": "روی میز / روی صندلی"
+        },
+        {
+          "french": "in my bag",
+          "persian": "داخل کیفم"
+        }
+      ],
+      "usageNoteFa": "در جواب «Whose bag is this?» می‌توانید بگویید «It is my bag.» اگر چیزی مال طرف مقابل است، «It is yours.» هم کافی است.",
+      "questions": [
+        {
+          "id": "en.a1.objects.q1",
+          "exercise": {
+            "id": "en.a1.objects.q1",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "en",
+            "objective": {
+              "fa": "تشخیص اینکه چه چیزی روی میز است"
+            },
+            "stimulus": "Rob: Yes. My phone is on the table.\nZoe: This book is on the chair. Is it your book?",
+            "prompt": {
+              "fr": "What is on the table?",
+              "fa": "چه چیزی روی میز است؟"
+            },
+            "options": {
+              "a": "A book",
+              "b": "A phone"
+            },
+            "acceptedOptionIds": [
+              "b"
+            ],
+            "evidence": "My phone is on the table.",
+            "feedback": {
+              "fa": "راب می‌گوید گوشی‌اش روی میز است."
+            },
+            "distractorFeedback": {
+              "a": "کتاب روی صندلی است."
+            }
+          }
+        },
+        {
+          "id": "en.a1.objects.q2",
+          "exercise": {
+            "id": "en.a1.objects.q2",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "en",
+            "objective": {
+              "fa": "فهمیدن اینکه کیف مال چه کسی است"
+            },
+            "stimulus": "Rob: Whose bag is this?\nZoe: It is my bag. Is that your phone?\nZoe: This book is on the chair. Is it your book?\nRob: Yes, it is my book. That pen is yours.",
+            "prompt": {
+              "fr": "Whose bag is it?",
+              "fa": "کیف مال چه کسی است؟"
+            },
+            "options": {
+              "a": "Zoe's",
+              "b": "Rob's"
+            },
+            "acceptedOptionIds": [
+              "a"
+            ],
+            "evidence": "It is my bag.",
+            "feedback": {
+              "fa": "زویی با «my bag» می‌گوید کیف مال خودش است."
+            },
+            "distractorFeedback": {
+              "b": "راب می‌گوید کتاب مال اوست. زویی می‌گوید کیف مال خودش است."
+            }
+          }
+        },
+        {
+          "id": "en.a1.objects.q3",
+          "exercise": {
+            "id": "en.a1.objects.q3",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "en",
+            "objective": {
+              "fa": "انتخاب واژهٔ پرسشی برای پرسیدن مالکیت"
+            },
+            "stimulus": "___ bag is this?",
+            "prompt": {
+              "fr": "Ask who the bag belongs to. Fill in the blank.",
+              "fa": "بپرسید کیف مال چه کسی است. جای خالی را پر کنید."
+            },
+            "options": {
+              "a": "Where",
+              "b": "Whose"
+            },
+            "acceptedOptionIds": [
+              "b"
+            ],
+            "evidence": "Whose bag is this?",
+            "feedback": {
+              "fa": "«Whose» می‌پرسد چیزی مال چه کسی است."
+            },
+            "distractorFeedback": {
+              "a": "«Where» برای پرسیدن مکان است، نه مالکیت."
+            }
+          },
+          "skill": "grammar"
+        },
+        {
+          "id": "en.a1.objects.q4",
+          "reorder": {
+            "id": "en.a1.objects.q4",
+            "sentence": "That pen is yours.",
+            "tokens": [
+              "yours.",
+              "pen",
+              "That",
+              "is"
+            ],
+            "prompt": {
+              "fr": "Put the words in order.",
+              "fa": "واژه‌ها را به ترتیب درست بچینید."
+            }
+          }
+        }
+      ],
+      "generation": "llm",
+      "status": "draft",
+      "level": "A1",
+      "cover": "objects",
+      "grammarNoteIds": [
+        "this-that",
+        "possessive-adjectives",
+        "wh-questions"
+      ],
+      "unitId": "en.a1.u2",
+      "order": 2,
+      "grammarTips": [
+        {
+          "tipFa": "موقع اشاره معمولاً برای چیزی که نزدیک شماست «this» و برای چیزی که دورتر است «that» به کار می‌رود.",
+          "examplesFr": [
+            "Is this your key?",
+            "Is that your phone?"
+          ],
+          "noteId": "this-that"
+        },
+        {
+          "tipFa": "برای پرسیدن اینکه چیزی مال چه کسی است، پرسش را با «Whose» شروع کنید.",
+          "examplesFr": [
+            "Whose bag is this?",
+            "Whose pen is that?"
+          ],
+          "noteId": "possessive-adjectives"
+        }
+      ],
+      "resourceTags": [
+        "everyday_objects",
+        "possessives",
+        "demonstratives"
+      ],
+      "study": {
+        "canDoFr": [
+          "I can point to everyday objects and ask who they belong to."
+        ],
+        "goals": [
+          "name_everyday_objects",
+          "use_this_and_that",
+          "ask_about_ownership"
+        ],
+        "reviewOf": [
+          "en.a1.family"
+        ],
+        "production": {
+          "promptFr": "Point to a book near you and a phone farther away. Say that the book is yours and ask who the phone belongs to.",
+          "promptFa": "به کتابی نزدیک خودتان و گوشی‌ای کمی دورتر اشاره کنید. بگویید کتاب مال شماست و بپرسید گوشی مال چه کسی است.",
+          "sampleAnswer": "This is my book. Whose phone is that?",
+          "checklistFr": [
+            "Use this for the book.",
+            "Say that the book is yours.",
+            "Ask about the phone with whose and that."
+          ]
+        },
+        "listening": {
+          "turnIds": [
+            "t6",
+            "t7",
+            "t8"
+          ],
+          "promptFr": "Where is Rob's key?",
+          "options": {
+            "a": "In his bag",
+            "b": "On the chair"
+          },
+          "correctOptionId": "a"
+        }
+      }
+    }
+  ]
+}
