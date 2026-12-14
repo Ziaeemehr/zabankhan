@@ -38,7 +38,7 @@ class LearningPackRepositoryTest {
         )).encodeToByteArray()
         val storage = MemoryStorage()
         storage.write("a1-v1.json", payload)
-        val entry = LearningPackEntry("A1", 1, "packs/a1-v1.json", "0".repeat(64), payload.size.toLong(), bundle.units.size, bundle.lessons.size)
+        val entry = LearningPackEntry("A1", 1, "packs/a1-v1.json", "0".repeat(64), payload.size.toLong(), bundle.units.size, bundle.lessons.size, language = "fr")
         assertFailsWith<IllegalArgumentException> { verifiedLearningPack(payload, entry) }
         assertEquals(bundle.lessons.size, decodeInstalledLearningPack("fr", "A1", storage)?.lessons?.size)
     }
@@ -49,7 +49,7 @@ class LearningPackRepositoryTest {
         val payload = Json.encodeToString(LearningPackBody(
             bundle.units.map { LearningPackUnit(it.id, it.level, it.titleFr, it.titleFa, it.order, it.cover, file = "a1/${it.id}.json") }, bundle.lessons,
         )).encodeToByteArray()
-        val entry = LearningPackEntry("A1", 2, "packs/a1-v2.json", payload.toByteString().sha256().hex(), payload.size.toLong(), bundle.units.size, bundle.lessons.size)
+        val entry = LearningPackEntry("A1", 2, "packs/a1-v2.json", payload.toByteString().sha256().hex(), payload.size.toLong(), bundle.units.size, bundle.lessons.size, language = "fr")
         assertEquals(bundle.lessons.size, verifiedLearningPack(payload, entry).lessons.size)
         assertFailsWith<IllegalArgumentException> { verifiedLearningPack(payload, entry.copy(language = "en")) }
     }
@@ -91,10 +91,10 @@ class LearningPackRepositoryTest {
         }
     }
 
-    @Test fun catalogDefaultsToFrenchAndSelectsNewestEntryForLanguageAndLevel() {
+    @Test fun catalogRequiresLanguageAndAndSelectsNewestEntryForLanguageAndLevel() {
         val catalog = strictJson.decodeFromString<LearningPackCatalog>(
             """{"schemaVersion":1,"packs":[
-                {"level":"A1","version":1,"file":"a1.json","sha256":"${"a".repeat(64)}","bytes":100,"units":1,"lessons":1},
+                {"language":"fr","level":"A1","version":1,"file":"a1.json","sha256":"${"a".repeat(64)}","bytes":100,"units":1,"lessons":1},
                 {"language":"en","level":"A1","version":3,"file":"en-a1.json","sha256":"${"b".repeat(64)}","bytes":200,"units":1,"lessons":1,"audioBytes":3000000000}
             ]}""",
         )
@@ -114,7 +114,7 @@ class LearningPackRepositoryTest {
             listOf(LearningPackUnit(unit.id, unit.level, unit.titleFr, unit.titleFa, unit.order)),
             listOf(lesson),
         )).encodeToByteArray()
-        val latest = LearningPackEntry("A1", 3, "packs/a1-v3.json", payload.toByteString().sha256().hex(), payload.size.toLong(), 1, 1)
+        val latest = LearningPackEntry("A1", 3, "packs/a1-v3.json", payload.toByteString().sha256().hex(), payload.size.toLong(), 1, 1, language = "fr")
         val older = latest.copy(version = 1, file = "packs/a1-v1.json")
         val unrelated = latest.copy(level = "A2", version = 10, file = "packs/a2-v10.json")
         val english = latest.copy(language = "en", version = 9, file = "packs/en-a1-v9.json")

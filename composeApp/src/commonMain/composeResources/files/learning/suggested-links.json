@@ -107,6 +107,213 @@
       "rights": "link_only",
       "officialUrl": "https://t.me/sorbonne_fr/40476",
       "generation": "llm"
+    },
+    {
+      "id": "en.podcast.6-minute-english",
+      "language": "en",
+      "type": "podcast",
+      "audience": "general",
+      "illustrated": false,
+      "series": "BBC Learning English · 6 Minute English",
+      "levels": [
+        "B1",
+        "B2"
+      ],
+      "descriptions": {
+        "fa": "گفت‌وگوهای کوتاه دربارهٔ موضوع‌های روزمره همراه با واژگان.",
+        "en": "Short talks on everyday topics with vocabulary help.",
+        "fr": "Short talks on everyday topics with vocabulary help."
+      },
+      "provenance": "BBC",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://www.bbc.co.uk/learningenglish/english/features/6-minute-english",
+      "generation": "llm"
+    },
+    {
+      "id": "en.podcast.all-ears-english",
+      "language": "en",
+      "type": "podcast",
+      "audience": "general",
+      "illustrated": false,
+      "series": "All Ears English",
+      "levels": [
+        "B1",
+        "B2"
+      ],
+      "descriptions": {
+        "fa": "انگلیسی گفتاری آمریکایی برای تمرین شنیداری.",
+        "en": "Conversational American English for real-life listening.",
+        "fr": "Conversational American English for real-life listening."
+      },
+      "provenance": "All Ears English",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://www.allearsenglish.com/",
+      "generation": "llm"
+    },
+    {
+      "id": "en.podcast.esl-pod",
+      "language": "en",
+      "type": "podcast",
+      "audience": "general",
+      "illustrated": false,
+      "series": "ESLPod",
+      "levels": [
+        "B1",
+        "B2"
+      ],
+      "descriptions": {
+        "fa": "دیالوگ‌های آهسته و عادی همراه با توضیح.",
+        "en": "Slow and fast dialogues with explanations.",
+        "fr": "Slow and fast dialogues with explanations."
+      },
+      "provenance": "ESLPod",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://www.eslpod.com/",
+      "generation": "llm"
+    },
+    {
+      "id": "en.podcast.lukes-english-podcast",
+      "language": "en",
+      "type": "podcast",
+      "audience": "general",
+      "illustrated": false,
+      "series": "Luke's English Podcast",
+      "levels": [
+        "B2",
+        "C1"
+      ],
+      "descriptions": {
+        "fa": "شنیداری طولانی و طبیعی به انگلیسی بریتانیایی.",
+        "en": "Long, natural British English listening.",
+        "fr": "Long, natural British English listening."
+      },
+      "provenance": "Luke Thompson",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://teacherluke.co.uk/",
+      "generation": "llm"
+    },
+    {
+      "id": "en.website.bbc-learning-english",
+      "language": "en",
+      "type": "website",
+      "audience": "general",
+      "illustrated": false,
+      "series": "BBC Learning English",
+      "levels": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "descriptions": {
+        "fa": "درس، خبر و دستور برای زبان‌آموزان.",
+        "en": "Lessons, news and grammar for learners.",
+        "fr": "Lessons, news and grammar for learners."
+      },
+      "provenance": "BBC",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://www.bbc.co.uk/learningenglish",
+      "generation": "llm"
+    },
+    {
+      "id": "en.website.british-council",
+      "language": "en",
+      "type": "website",
+      "audience": "general",
+      "illustrated": false,
+      "series": "British Council LearnEnglish",
+      "levels": [
+        "A1",
+        "A2",
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "descriptions": {
+        "fa": "تمرین سطح‌بندی‌شدهٔ شنیداری، خواندن و دستور.",
+        "en": "Leveled listening, reading and grammar practice.",
+        "fr": "Leveled listening, reading and grammar practice."
+      },
+      "provenance": "British Council",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://learnenglish.britishcouncil.org/",
+      "generation": "llm"
+    },
+    {
+      "id": "en.website.cambridge-dictionary",
+      "language": "en",
+      "type": "website",
+      "audience": "general",
+      "illustrated": false,
+      "series": "Cambridge Dictionary",
+      "levels": [
+        "A1",
+        "A2",
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "descriptions": {
+        "fa": "فرهنگ لغت زبان‌آموز با مثال‌های دارای سطح.",
+        "en": "Learner dictionary with CEFR-labelled examples.",
+        "fr": "Learner dictionary with CEFR-labelled examples."
+      },
+      "provenance": "Cambridge University Press",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://dictionary.cambridge.org/",
+      "generation": "llm"
+    },
+    {
+      "id": "en.website.voa-learning-english",
+      "language": "en",
+      "type": "website",
+      "audience": "general",
+      "illustrated": false,
+      "series": "VOA Learning English",
+      "levels": [
+        "A2",
+        "B1"
+      ],
+      "descriptions": {
+        "fa": "اخبار و داستان به انگلیسی ساده.",
+        "en": "News and stories in simple English.",
+        "fr": "News and stories in simple English."
+      },
+      "provenance": "VOA",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://learningenglish.voanews.com/",
+      "generation": "llm"
+    },
+    {
+      "id": "en.website.breaking-news-english",
+      "language": "en",
+      "type": "website",
+      "audience": "general",
+      "illustrated": false,
+      "series": "Breaking News English",
+      "levels": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "descriptions": {
+        "fa": "درس‌های خبری در چند سطح.",
+        "en": "News lessons at multiple levels.",
+        "fr": "News lessons at multiple levels."
+      },
+      "provenance": "Breaking News English",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://breakingnewsenglish.com/",
+      "generation": "llm"
     }
   ]
 }

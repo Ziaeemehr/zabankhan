@@ -42,7 +42,7 @@ internal data class LearningPackEntry(
     val units: Int,
     val lessons: Int,
     val audioBytes: Long = 0,
-    val language: String = "fr",
+    val language: String,
 ) {
     init {
         require(level.uppercase() in learningLevels && version > 0 && bytes > 0 && units > 0 && lessons > 0)

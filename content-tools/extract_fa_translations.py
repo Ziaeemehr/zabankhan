@@ -12,7 +12,7 @@ def extract(src, dest):
             word=str(entry.get("word","")).strip().lower()
             if not word: continue
             for trans in entry.get("translations") or []:
-                if trans.get("lang_code")!="fa": continue
+                if trans.get("lang_code") not in ("fa","fa-ira"): continue  # English Wiktionary codes Iranian Persian as fa-ira
                 value=str(trans.get("word","")).strip()
                 if not value: continue
                 sense=str(trans.get("sense","") or trans.get("sense_gloss","") or "").strip()
