@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "sections": [
+    {
+      "id": "a1-foundations",
+      "titleEn": "1. A1 Foundations",
+      "titleFa": "۱. مبانی سطح آ۱",
+      "children": [
+        {
+          "id": "be",
+          "titleEn": "The verb be",
+          "titleFa": "فعل بودن",
+          "notes": [
+            "be-verb",
+            "be-negatives-questions"
+          ]
+        },
+        {
+          "id": "nouns-and-articles",
+          "titleEn": "Nouns and articles",
+          "titleFa": "اسم‌ها و حروف تعریف",
+          "notes": [
+            "a-an",
+            "plural-s",
+            "irregular-plurals",
+            "articles-the-zero"
+          ]
+        },
+        {
+          "id": "pronouns-and-possession",
+          "titleEn": "Pronouns and possession",
+          "titleFa": "ضمیرها و بیان مالکیت",
+          "notes": [
+            "subject-pronouns",
+            "this-that",
+            "object-pronouns",
+            "possessive-adjectives",
+            "possessive-s",
+            "have-got"
+          ]
+        },
+        {
+          "id": "questions",
+          "titleEn": "Asking questions",
+          "titleFa": "پرسش‌سازی",
+          "notes": [
+            "yes-no-questions",
+            "wh-questions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a1-present",
+      "titleEn": "2. A1 Present Tenses and Everyday Expressions",
+      "titleFa": "۲. زمان‌های حال و عبارت‌های روزمره در سطح آ۱",
+      "children": [
+        {
+          "id": "present-simple",
+          "titleEn": "Present simple and habits",
+          "titleFa": "حال ساده و عادت‌ها",
+          "notes": [
+            "present-simple",
+            "present-simple-neg-questions",
+            "adverbs-of-frequency",
+            "like-ing"
+          ]
+        },
+        {
+          "id": "present-continuous",
+          "titleEn": "Present continuous",
+          "titleFa": "حال استمراری",
+          "notes": [
+            "present-continuous"
+          ]
+        },
+        {
+          "id": "ability-and-instructions",
+          "titleEn": "Ability, instructions and suggestions",
+          "titleFa": "بیان توانایی، دستور و پیشنهاد",
+          "notes": [
+            "can-cant",
+            "imperatives"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a1-place-and-quantity",
+      "titleEn": "3. A1 Place, Time and Quantity",
+      "titleFa": "۳. مکان، زمان و مقدار در سطح آ۱",
+      "children": [
+        {
+          "id": "place",
+          "titleEn": "Existence and location",
+          "titleFa": "بیان وجود و مکان",
+          "notes": [
+            "there-is-are",
+            "prepositions-place"
+          ]
+        },
+        {
+          "id": "time-and-numbers",
+          "titleEn": "Numbers, dates and time",
+          "titleFa": "اعداد، تاریخ و زمان",
+          "notes": [
+            "numbers-1-10",
+            "dates-time-numbers",
+            "prepositions-time"
+          ]
+        },
+        {
+          "id": "quantity",
+          "titleEn": "Countability and quantity",
+          "titleFa": "اسم‌های قابل‌شمارش و غیرقابل‌شمارش و بیان مقدار",
+          "notes": [
+            "countable-uncountable",
+            "some-any",
+            "much-many-a-lot-of"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a1-comparisons-and-past",
+      "titleEn": "4. A1 Comparisons, Past and Polite Requests",
+      "titleFa": "۴. مقایسه، گذشته و درخواست مؤدبانه در سطح آ۱",
+      "children": [
+        {
+          "id": "basic-comparisons",
+          "titleEn": "Comparatives and superlatives",
+          "titleFa": "صفت‌های تفضیلی و عالی",
+          "notes": [
+            "comparatives-superlatives-basic"
+          ]
+        },
+        {
+          "id": "basic-past",
+          "titleEn": "Past simple",
+          "titleFa": "گذشتهٔ ساده",
+          "notes": [
+            "past-simple-be",
+            "past-simple-regular",
+            "past-simple-irregular"
+          ]
+        },
+        {
+          "id": "polite-requests",
+          "titleEn": "Polite requests and offers",
+          "titleFa": "درخواست‌ها و پیشنهادهای مؤدبانه",
+          "notes": [
+            "would-like"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a2-past-and-perfect",
+      "titleEn": "5. A2 Past Tenses and Present Perfect",
+      "titleFa": "۵. زمان‌های گذشته و حال کامل در سطح آ۲",
+      "children": [
+        {
+          "id": "past-tenses",
+          "titleEn": "Past actions and habits",
+          "titleFa": "رویدادها و عادت‌های گذشته",
+          "notes": [
+            "past-simple-neg-questions",
+            "past-continuous",
+            "used-to"
+          ]
+        },
+        {
+          "id": "present-perfect",
+          "titleEn": "Present perfect and its adverbs",
+          "titleFa": "حال کامل و قیدهای آن",
+          "notes": [
+            "present-perfect-basics",
+            "ever-never-already-yet"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a2-future-and-condition",
+      "titleEn": "6. A2 Future, Modals and Conditions",
+      "titleFa": "۶. آینده، افعال وجهی و جمله‌های شرطی در سطح آ۲",
+      "children": [
+        {
+          "id": "future",
+          "titleEn": "Plans and predictions",
+          "titleFa": "برنامه‌ها و پیش‌بینی‌ها",
+          "notes": [
+            "be-going-to",
+            "will"
+          ]
+        },
+        {
+          "id": "modals",
+          "titleEn": "Obligation and advice",
+          "titleFa": "بیان الزام و توصیه",
+          "notes": [
+            "have-to-must",
+            "should"
+          ]
+        },
+        {
+          "id": "conditionals",
+          "titleEn": "First conditional",
+          "titleFa": "جملهٔ شرطی نوع اول",
+          "notes": [
+            "first-conditional"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a2-sentence-expansion",
+      "titleEn": "7. A2 Expanding Sentences",
+      "titleFa": "۷. گسترش جمله در سطح آ۲",
+      "children": [
+        {
+          "id": "pronouns",
+          "titleEn": "Possessive and reflexive pronouns",
+          "titleFa": "ضمیرهای ملکی و انعکاسی",
+          "notes": [
+            "possessive-pronouns",
+            "reflexive-pronouns"
+          ]
+        },
+        {
+          "id": "modifiers",
+          "titleEn": "Comparisons, quantity and manner",
+          "titleFa": "مقایسه، مقدار و چگونگی انجام کار",
+          "notes": [
+            "comparatives-superlatives-full",
+            "quantifiers",
+            "too-enough",
+            "adverbs-of-manner"
+          ]
+        },
+        {
+          "id": "verb-patterns",
+          "titleEn": "Verb patterns and phrasal verbs",
+          "titleFa": "ساخت‌های فعلی و افعال عبارتی",
+          "notes": [
+            "gerund-infinitive",
+            "phrasal-verbs"
+          ]
+        },
+        {
+          "id": "clauses-and-passive",
+          "titleEn": "Relative clauses and the passive",
+          "titleFa": "بندهای موصولی و ساخت مجهول",
+          "notes": [
+            "relative-clauses",
+            "passive-intro"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -12,4 +12,13 @@ class PilotEnglishNotesTest {
         assertEquals(54, notes.size)
         assertTrue(notes.all { it.titleLearning.isNotBlank() })
     }
+
+    @Test fun pilotEnglishIndexCoversEveryNoteOnce() {
+        val notes = parseGrammarNotes(File("src/debug/assets/pilot/grammar-en-notes.json").readText(), Languages.ENGLISH)
+        val index = parseGrammarIndex(File("src/debug/assets/pilot/grammar-en-index.json").readText(), Languages.ENGLISH, notes)
+        val ids = index.flatMap { it.noteIds() }
+        assertEquals(notes.size, ids.size)
+        assertEquals(notes.map { it.id }.toSet(), ids.toSet())
+        assertTrue(File("src/debug/assets/pilot/grammar-en-labels.json").readText().contains("grammar_usage"))
+    }
 }

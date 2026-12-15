@@ -27,7 +27,9 @@ object LanguageDataPacks {
         val root = bundledPacks[lang] ?: return@withLock pilotNotes(lang)?.let { notes ->
             // Debug pilot: grammar only, other parts empty.
             LanguageDataPack(loadLemmaLexicon("", "", spec), loadIdiomLexicon("", spec), parseGrammarNotes(notes.decodeToString(), spec),
-                ExamQuestionSet("", ExamSource("pilot", "", ""), emptyList())).also { loaded[lang] = it }
+                ExamQuestionSet("", ExamSource("pilot", "", ""), emptyList()),
+                grammarLabels = DebugPilot.read("pilot/grammar-$lang-labels.json")?.let { l -> Json.parseToJsonElement(l.decodeToString()).jsonObject.mapValues { it.value.jsonPrimitive.content } }.orEmpty(),
+                grammarIndex = DebugPilot.read("pilot/grammar-$lang-index.json")?.let { parseGrammarIndex(it.decodeToString(), spec, notes.let { n -> parseGrammarNotes(n.decodeToString(), spec) }) }.orEmpty()).also { loaded[lang] = it }
         }
         withContext(Dispatchers.IO) {
             suspend fun read(file: String) = Res.readBytes("$root/$file").decodeToString()
