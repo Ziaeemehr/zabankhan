@@ -3,10 +3,10 @@
   "packs": [
     {
       "level": "A1",
-      "version": 1,
-      "file": "packs/en/a1-v1.json",
-      "sha256": "035529b3376a5baa2a2dcdbe301cc0e17ff4272e1fd3839a52d69141449db3dd",
-      "bytes": 40654,
+      "version": 2,
+      "file": "packs/en/a1-v2.json",
+      "sha256": "3b54766845e3feca1c52e5a1a64346477516e03a074c893457fa09a2d3c28adf",
+      "bytes": 40649,
       "units": 2,
       "lessons": 4,
       "language": "en"

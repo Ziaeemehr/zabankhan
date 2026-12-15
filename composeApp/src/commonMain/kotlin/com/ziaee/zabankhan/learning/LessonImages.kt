@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.material3.MaterialTheme
+import com.ziaee.zabankhan.lang.DebugPilot
 import com.ziaee.zabankhan.pdf.AppFiles
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.loadImportImage
@@ -84,13 +85,16 @@ internal suspend fun downloadLessonImage(path: String): String? = withContext(Di
     val fs = FileSystem.SYSTEM
     try {
         if (fs.metadataOrNull(target)?.isRegularFile == true) return@withContext target.toString()
-        val response = learningPackHttp.get(LEARNING_CONTENT_BASE + path)
-        if (response.status != HttpStatusCode.OK) return@withContext null
+        val bytes = DebugPilot.read("pilot/$path") ?: run {
+            val response = learningPackHttp.get(LEARNING_CONTENT_BASE + path)
+            if (response.status != HttpStatusCode.OK) return@withContext null
+            response.bodyAsBytes()
+        }
         val parent = requireNotNull(target.parent)
         fs.createDirectories(parent)
         val temp = "$target.tmp".toPath()
         try {
-            fs.write(temp) { write(response.bodyAsBytes()) }
+            fs.write(temp) { write(bytes) }
             fs.atomicMove(temp, target)
         } catch (error: Throwable) {
             if (fs.exists(temp)) fs.delete(temp)

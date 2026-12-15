@@ -315,7 +315,7 @@
             "acceptedOptionIds": [
               "b"
             ],
-            "evidence": "I am fine, thanks.",
+            "evidence": "fine, thanks.",
             "feedback": {
               "fa": "برای گفتن «خوبم» از «I am fine» استفاده می‌کنیم."
             },
@@ -568,7 +568,7 @@
             "acceptedOptionIds": [
               "b"
             ],
-            "evidence": "I am from Canada.",
+            "evidence": "Canada.",
             "feedback": {
               "fa": "ترکیب «I am from» به معنی «من اهلِ ... هستم» است."
             },
@@ -834,7 +834,7 @@
             "acceptedOptionIds": [
               "b"
             ],
-            "evidence": "This is my mother.",
+            "evidence": "mother.",
             "feedback": {
               "fa": "«my mother» یعنی «مادرم»."
             },
@@ -1097,7 +1097,7 @@
             "acceptedOptionIds": [
               "b"
             ],
-            "evidence": "Whose bag is this?",
+            "evidence": "bag is this?",
             "feedback": {
               "fa": "«Whose» می‌پرسد چیزی مال چه کسی است."
             },
@@ -1128,7 +1128,7 @@
       "generation": "llm",
       "status": "draft",
       "level": "A1",
-      "cover": "objects",
+      "cover": "images/en/a1/everyday-objects.webp",
       "grammarNoteIds": [
         "this-that",
         "possessive-adjectives",
