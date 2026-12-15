@@ -76,6 +76,7 @@ class DriveSyncEngine(
         val unresolvedCount = database.useWriterConnection { connection -> connection.immediateTransaction {
             val sync = database.sync()
             var pending = remoteOperations
+            val deletedParents = mutableSetOf<String>()
             var progress: Boolean
             do {
                 progress = false
@@ -92,6 +93,9 @@ class DriveSyncEngine(
                     val applied = applyOperation(operation, sync)
                     if (applied) {
                         sync.markApplied(AppliedSyncOperation(operation.operationId, operation.deviceId, operation.sequence))
+                        if (operation.entityType == "list" && operation.operationType in setOf("delete", "resolve_delete")) {
+                            deletedParents += operation.entitySyncId
+                        }
                         appliedCount++
                         progress = true
                     } else deferred += operation
@@ -120,6 +124,7 @@ class DriveSyncEngine(
                 }
                 sync.clearMetadata("restore_pending")
             }
+            for (parent in deletedParents) database.vocab().removeEmptyOrphanedDatasetLessons(parent)
             sync.setMetadata(SyncMetadataEntry("first_sync_completed", "1"))
             sync.unresolvedConflicts().size
         } }

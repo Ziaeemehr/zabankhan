@@ -235,9 +235,11 @@ private fun ReferenceDictionaryPane(
     }
     BoxWithConstraints(modifier.fillMaxWidth().imePadding()) {
       val controlsMaxHeight = if (providers.isEmpty() || selectedDictionarySource == "own") maxHeight else maxHeight * 0.65f
-      Column(Modifier.fillMaxSize().padding(horizontal = if (compactControls) 12.dp else 20.dp).padding(top = 16.dp)) {
+      Column(Modifier.fillMaxSize().padding(horizontal = if (compactControls) 0.dp else 20.dp)
+          .padding(top = if (compactControls) 0.dp else 16.dp)) {
         // Only controls scroll on short screens; the browser owns its bounded viewport.
-        Column(Modifier.heightIn(max = controlsMaxHeight).verticalScroll(rememberScrollState())) {
+        Column(Modifier.heightIn(max = controlsMaxHeight).verticalScroll(rememberScrollState())
+            .padding(horizontal = if (compactControls) 8.dp else 0.dp)) {
             val focusManager = LocalFocusManager.current
             var draft by remember(word) { mutableStateOf(TextFieldValue(word, TextRange(word.length))) }
             fun searchWord(query: String) {
@@ -263,6 +265,10 @@ private fun ReferenceDictionaryPane(
                     WordPill("↺ $originalWord", Modifier.semantics { contentDescription = "$resetLabel: $originalWord" }, compact = compact) { familyHeadword = null; currentWord = originalWord }
                 }
             }
+            val typography = MaterialTheme.typography
+            val queryStyle = if (compactControls) typography.titleMedium else typography.headlineMedium.copy(
+                fontSize = typography.headlineMedium.fontSize * 1.1f,
+            )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 WordSuggestionMenu(suggestions, ::searchWord, Modifier.weight(1f)) { anchor, showSuggestions ->
                     BasicTextField(
@@ -272,8 +278,12 @@ private fun ReferenceDictionaryPane(
                             draft = it
                         },
                         singleLine = true,
-                        textStyle = MaterialTheme.typography.headlineMedium.merge(contentStyle(draft.text))
-                            .copy(fontSize = MaterialTheme.typography.headlineMedium.fontSize * 1.1f, color = MaterialTheme.colorScheme.onSurface, fontFamily = readerContentFamily(draft.text)),
+                        textStyle = queryStyle.merge(contentStyle(draft.text)).copy(
+                            fontSize = queryStyle.fontSize,
+                            lineHeight = queryStyle.lineHeight,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontFamily = readerContentFamily(draft.text),
+                        ),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { applyDraft() }),
@@ -281,7 +291,7 @@ private fun ReferenceDictionaryPane(
                         modifier = Modifier.fillMaxWidth().then(anchor),
                         decorationBox = { inner ->
                             Column {
-                                Box(Modifier.padding(vertical = 6.dp)) { inner() }
+                                Box(Modifier.padding(vertical = if (compactControls) 2.dp else 6.dp)) { inner() }
                                 HorizontalDivider(
                                     thickness = if (wordFocused) 2.dp else 1.dp,
                                     color = if (wordFocused) MaterialTheme.colorScheme.primary
@@ -296,7 +306,7 @@ private fun ReferenceDictionaryPane(
                 }
             }
             if (shownLemmas.isNotEmpty() || !isOriginal) {
-                FlowRow(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { wordPills(false) }
+                FlowRow(modifier = Modifier.fillMaxWidth().padding(top = if (compactControls) 2.dp else 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { wordPills(compactControls) }
             }
             FlowRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 2.dp),
@@ -432,7 +442,7 @@ private fun ReferenceDictionaryPane(
                     }
                 }
             }
-            Spacer(Modifier.height(if (compactControls) 4.dp else 12.dp))
+            if (!compactControls) Spacer(Modifier.height(12.dp))
 
             if (showWordEditor) {
               Row(verticalAlignment = Alignment.CenterVertically) {

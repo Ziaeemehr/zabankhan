@@ -13,6 +13,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import okio.ByteString.Companion.encodeUtf8
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -280,6 +281,29 @@ interface VocabDao {
     @Query("SELECT * FROM vocab_lists")
     suspend fun allLists(): List<VocabList>
 
+    @Query("""
+        SELECT l.* FROM vocab_lists l
+        WHERE l.datasetLesson IS NOT NULL AND l.datasetPackKey IS NULL AND l.parentSyncId IS NOT NULL
+          AND l.archived = 0
+          AND NOT EXISTS (SELECT 1 FROM vocab_lists p WHERE p.syncId = l.parentSyncId)
+          AND NOT EXISTS (SELECT 1 FROM vocab_lists child WHERE child.parentSyncId = l.syncId)
+          AND NOT EXISTS (SELECT 1 FROM vocab WHERE listId = l.id)
+          AND (CASE WHEN :deletedParent IS NOT NULL THEN l.parentSyncId = :deletedParent ELSE (
+              SELECT j.operationType IN ('delete', 'resolve_delete') FROM sync_journal j
+              WHERE j.entityType = 'list' AND j.entitySyncId = l.parentSyncId
+              ORDER BY j.createdAtMs DESC, j.sequence DESC, j.operationId DESC LIMIT 1
+          ) END)
+    """)
+    suspend fun emptyDatasetLessonsWithDeletedParent(deletedParent: String?): List<VocabList>
+
+    @Transaction
+    suspend fun removeEmptyOrphanedDatasetLessons(deletedParent: String? = null) {
+        for (deck in emptyDatasetLessonsWithDeletedParent(deletedParent)) {
+            val generatedId = datasetLessonSyncId(requireNotNull(deck.parentSyncId), requireNotNull(deck.datasetLesson))
+            if (deck.syncId == generatedId) deleteListRaw(deck)
+        }
+    }
+
     @Transaction
     suspend fun insertList(list: VocabList): Long {
         val parent = list.parentSyncId?.let { getListBySyncId(it) }
@@ -452,6 +476,9 @@ interface VocabDao {
     @Query("SELECT * FROM review_log WHERE lang = :lang AND timestampMs >= :since ORDER BY timestampMs")
     suspend fun reviewLogSince(lang: String, since: Long): List<ReviewLogEntry>
 }
+
+internal fun datasetLessonSyncId(parentSyncId: String, lesson: String): String =
+    "dataset-lesson:$parentSyncId:$lesson".encodeUtf8().sha256().hex()
 
 @Dao
 interface SyncDao {

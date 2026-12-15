@@ -65,6 +65,12 @@ case $TARGET in
       adb -s "$USB_SERIAL" wait-for-device
     fi
     if [[ -z ${ANDROID_SERIAL:-} ]]; then
+      # Start a separate server for Wi-Fi so discovery and connections work even
+      # when the default ADB server was started in a sandbox.
+      if [[ -z ${ADB_SERVER_SOCKET:-} && -z ${ANDROID_ADB_SERVER_PORT:-} ]]; then
+        export ANDROID_ADB_SERVER_PORT=5038
+      fi
+      adb start-server
       IP=${PHONE_IP:-$(cat "$IP_FILE" 2>/dev/null || echo 192.168.1.71)}
       if [[ $IP == *:* ]]; then
         PHONE=$IP

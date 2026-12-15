@@ -16,7 +16,6 @@ import kotlinx.serialization.json.*
 import okio.Path
 import okio.Buffer
 import okio.ByteString.Companion.toByteString
-import okio.ByteString.Companion.encodeUtf8
 import io.ktor.utils.io.*
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.CancellationException
@@ -199,7 +198,7 @@ class DatasetRepository(
             children[lesson]?.id ?: dao.insertList(VocabList(
                 lang = root.lang,
                 name = "$label $lesson",
-                syncId = "dataset-lesson:${root.syncId}:$lesson".encodeUtf8().sha256().hex(),
+                syncId = datasetLessonSyncId(root.syncId, lesson),
                 parentSyncId = root.syncId,
                 datasetLesson = lesson,
             ))
@@ -249,10 +248,13 @@ class DatasetRepository(
         db.useWriterConnection { connection -> connection.immediateTransaction {
             db.vocab().withJournalSuppressed {
             val lists = db.vocab().observeLists(language.code).first()
+            val existingDeckIds = lists.mapTo(mutableSetOf()) { it.id }
+            val newLessonDeckIds = mutableSetOf<Long>()
             val packs = rowsByPack.flatMap { (pack, rows) ->
                 val root = lists.findDatasetDeck(pack)
                 val lessonIds = if (root == null) emptyMap() else
                     datasetLessonIds(root, rows.mapNotNull { it.lesson }, manifest.lessonLabel)
+                newLessonDeckIds += lessonIds.values.filterNot { it in existingDeckIds }
                 rows.groupBy { it.lesson }.map { (lesson, lessonRows) ->
                     lessonRows to (lesson?.let { lessonIds[it] } ?: root?.id)
                 }
@@ -264,6 +266,10 @@ class DatasetRepository(
             }
             rowsByPack.forEach { (pack, rows) ->
                 lists.findDatasetDeck(pack)?.let { organizeDatasetLessons(it, rows, manifest.lessonLabel) }
+            }
+            // Cleanup may need a lesson deck to recover a card. Keep only the new decks used by that repair.
+            for (id in newLessonDeckIds) {
+                if (db.vocab().getByListId(id).isEmpty()) db.vocab().getListById(id)?.let { db.vocab().deleteListRaw(it) }
             }
             plan.removed
             }

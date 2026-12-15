@@ -458,7 +458,8 @@ private fun NavHostController.navigateToTab(route: String) {
                             onOpenSettings = { nav.navigate("review-settings") },
                             onOpenDatasets = { nav.navigate("datasets") },
                             onReviewingCardsChanged = { reviewingCards = it },
-                            onBrowseCards = { nav.navigate("browse-cards") })
+                            onBrowseCards = { nav.navigate("browse-cards") },
+                            onManageDecks = { nav.navigate("words") })
                     }
                     composable("review-settings") {
                         SettingsScreen(vm, prefs, onBack = { nav.popBackStack() }, openReviewSection = true)

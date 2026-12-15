@@ -357,7 +357,7 @@ internal fun meaningTarget(cardLang: String, settings: AppSettings): String =
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> Unit = {}, onOpenSettings: () -> Unit = {}, listScope: Long = VOCAB_SCOPE_ALL, reviewEntryIds: Set<Long>? = null, onOpenDatasets: () -> Unit = {}, onReviewingCardsChanged: (Boolean) -> Unit = {}, onBrowseCards: (() -> Unit)? = null) {
+fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> Unit = {}, onOpenSettings: () -> Unit = {}, listScope: Long = VOCAB_SCOPE_ALL, reviewEntryIds: Set<Long>? = null, onOpenDatasets: () -> Unit = {}, onReviewingCardsChanged: (Boolean) -> Unit = {}, onBrowseCards: (() -> Unit)? = null, onManageDecks: (() -> Unit)? = null) {
     val vm = viewModel(key = "review:${container.hashCode()}:${settings.learningLang}:${settings.dailyNewCards}:${settings.reviewIntervalDays}:$listScope:${reviewEntryIds?.hashCode()}") { ReviewViewModel(container, settings, listScope, reviewEntryIds) }
     val snackbar = remember { SnackbarHostState() }
     val tts = remember { createTts() }
@@ -484,7 +484,7 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
         Box(Modifier.fillMaxSize().padding(padding).padding(horizontal = if (vm.stage == ReviewStage.REVIEW) 12.dp else 20.dp)) {
             when {
                 vm.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                vm.stage == ReviewStage.OVERVIEW -> vm.overview?.let { ReviewOverviewPane(vm, it, onOpenDatasets, onBrowseCards) }
+                vm.stage == ReviewStage.OVERVIEW -> vm.overview?.let { ReviewOverviewPane(vm, it, onOpenDatasets, onBrowseCards, onManageDecks) }
                     ?: if (vm.failed) TextButton(onClick = vm::load, modifier = Modifier.align(Alignment.Center)) { Text(stringResource(Res.string.retry)) } else Unit
                 vm.stage == ReviewStage.SUMMARY -> ReviewSummary(vm) { vm.backToOverview() }
                 else -> {
@@ -522,7 +522,7 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
 }
 
 @Composable
-private fun ReviewOverviewPane(vm: ReviewViewModel, o: ReviewOverview, onOpenDatasets: () -> Unit, onBrowseCards: (() -> Unit)?) {
+private fun ReviewOverviewPane(vm: ReviewViewModel, o: ReviewOverview, onOpenDatasets: () -> Unit, onBrowseCards: (() -> Unit)?, onManageDecks: (() -> Unit)?) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         val scopeName = vm.deckName ?: stringResource(
             if (vm.selectedDeckId == VOCAB_SCOPE_UNFILED) Res.string.b_words_vocab_list_uncategorized
@@ -584,9 +584,6 @@ private fun ReviewOverviewPane(vm: ReviewViewModel, o: ReviewOverview, onOpenDat
                 stringResource(if (o.newCapReached) Res.string.review_new_cap_reached else Res.string.review_no_cards_due),
                 style = MaterialTheme.typography.bodyMedium
             )
-            if (!vm.hasCards) {
-                EditorialPrimaryButton(stringResource(Res.string.dataset_home_title), onOpenDatasets)
-            }
         }
         Button(onClick = { vm.startReview() }, enabled = o.dueCount + o.newCount > 0 && !vm.busy, modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).heightIn(min = 52.dp)) {
             Icon(Icons.Default.PlayArrow, null); Spacer(Modifier.width(8.dp)); Text(stringResource(Res.string.review_start))
@@ -595,6 +592,14 @@ private fun ReviewOverviewPane(vm: ReviewViewModel, o: ReviewOverview, onOpenDat
             OutlinedButton(onClick = onBrowseCards, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(Res.string.vocab_browse_cards))
             }
+        }
+        if (onManageDecks != null) {
+            OutlinedButton(onClick = onManageDecks, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.vocab_manage_decks))
+            }
+        }
+        OutlinedButton(onClick = onOpenDatasets, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(Res.string.dataset_home_title))
         }
         Text(stringResource(Res.string.review_box_tap_hint), style = MaterialTheme.typography.labelSmall)
         Spacer(Modifier.height(4.dp))

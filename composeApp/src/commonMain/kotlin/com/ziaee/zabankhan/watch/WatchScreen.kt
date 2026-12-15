@@ -414,19 +414,13 @@ import kotlin.time.TimeSource
     BackHandler(enabled = videoFullscreen) { videoFullscreen = false }
     FullscreenEffect(videoFullscreen)
     val clipboard = LocalClipboardManager.current
-    val player = remember(identity) {
-        movableContentOf<Modifier> { modifier ->
-            if (path.isNotBlank()) LocalVideoPlayer(path, { controller = it }, modifier)
-            else YoutubePlayer(videoId, { controller = it }, modifier)
-        }
-    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val playerHeight = if (settings.watchCompactPlayer) 96.dp else maxOf(96.dp, minOf(maxWidth * 9f / 16f, maxHeight * if (shadowMode) .26f else .35f))
         val playerWidth = if (settings.watchCompactPlayer) minOf(playerHeight * 16f / 9f, maxWidth * .55f) else minOf(maxWidth, playerHeight * 16f / 9f)
         Column(Modifier.fillMaxSize()) {
             var optionsOpen by remember { mutableStateOf(false) }
             val title = watchScreenTitle(captions?.title ?: document?.title, path, videoId)
-            Surface(color = MaterialTheme.colorScheme.surface) {
+            if (!videoFullscreen) Surface(color = MaterialTheme.colorScheme.surface) {
                 Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { if (selection != null) closeDictionary() else back() }, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back), Modifier.size(24.dp))
@@ -462,20 +456,27 @@ import kotlin.time.TimeSource
                         }
                     }, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.PlaylistAdd, stringResource(Res.string.video_playlist_choose)) }
                     IconButton(
-                        onClick = { scope.launch { vm.container.settings.setWatchCompactPlayer(!settings.watchCompactPlayer) } },
+                        onClick = { videoFullscreen = true },
+                        enabled = identity.isNotBlank(),
                         modifier = Modifier.size(48.dp),
                     ) {
-                        Icon(
-                            if (settings.watchCompactPlayer) Icons.Default.Fullscreen else Icons.Default.FullscreenExit,
-                            stringResource(if (settings.watchCompactPlayer) Res.string.watch_full_player else Res.string.watch_compact_player),
-                            Modifier.size(24.dp),
-                        )
+                        Icon(Icons.Default.Fullscreen, stringResource(Res.string.watch_fullscreen))
                     }
                     Box {
                         IconButton(onClick = { optionsOpen = true }, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.Default.MoreVert, stringResource(Res.string.more_actions), Modifier.size(24.dp))
                         }
                         EditorialActionMenu(optionsOpen, onDismissRequest = { optionsOpen = false }) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(stringResource(if (settings.watchCompactPlayer) Res.string.watch_full_player else Res.string.watch_compact_player))
+                                },
+                                onClick = {
+                                    optionsOpen = false
+                                    scope.launch { vm.container.settings.setWatchCompactPlayer(!settings.watchCompactPlayer) }
+                                },
+                            )
+                            ActionMenuDivider()
                             DropdownMenuItem(text = { Text(stringResource(Res.string.watch_subtitle_size_percent, percent).replace("%%", "%")) }, enabled = false, onClick = {})
                             fun setSize(size: Int) { scope.launch { vm.container.settings.setWatchSubtitleSizePercent(size) }; following = true; optionsOpen = false }
                             DropdownMenuItem(text = { Text("A−   ${stringResource(Res.string.watch_subtitle_smaller)}") }, enabled = percent > sizes.first(), onClick = { setSize(sizes.lastOrNull { it < percent } ?: sizes.first()) })
@@ -513,12 +514,33 @@ import kotlin.time.TimeSource
                     }
                 }
             }
-            if (!videoFullscreen) {
-                Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
-                    val size = Modifier.size(playerWidth, playerHeight)
-                    player(if (settings.watchCompactPlayer) size else size.clip(RoundedCornerShape(16.dp)))
+            val playerFrame = if (videoFullscreen) {
+                Modifier.fillMaxSize().background(Color.Black)
+            } else {
+                Modifier.fillMaxWidth().padding(vertical = 4.dp)
+            }
+            Box(playerFrame, contentAlignment = Alignment.Center) {
+                val playerSize = when {
+                    videoFullscreen -> Modifier.fillMaxSize()
+                    settings.watchCompactPlayer -> Modifier.size(playerWidth, playerHeight)
+                    else -> Modifier.size(playerWidth, playerHeight).clip(RoundedCornerShape(16.dp))
+                }
+                if (path.isNotBlank()) LocalVideoPlayer(path, { controller = it }, playerSize)
+                else YoutubePlayer(videoId, { controller = it }, playerSize)
+                if (videoFullscreen) {
+                    IconButton(
+                        onClick = { videoFullscreen = false },
+                        modifier = Modifier.align(Alignment.TopStart).safeDrawingPadding(),
+                        colors = IconButtonDefaults.iconButtonColors(
+                            containerColor = Color.Black.copy(alpha = 0.6f),
+                            contentColor = Color.White,
+                        ),
+                    ) {
+                        Icon(Icons.Default.FullscreenExit, stringResource(Res.string.watch_fullscreen_close))
+                    }
                 }
             }
+            if (videoFullscreen) return@Column
             if (!shadowMode) FlowRow(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -602,14 +624,7 @@ import kotlin.time.TimeSource
                             }
                         }) {
                     if (sentences.isEmpty()) item {
-                        Column {
-                            Text(stringResource(Res.string.watch_no_captions))
-                            if (!loading && identity.isNotBlank()) {
-                                Button(onClick = { videoFullscreen = true }) {
-                                    Text(stringResource(Res.string.watch_fullscreen_own_subtitles))
-                                }
-                            }
-                        }
+                        Text(stringResource(Res.string.watch_no_captions))
                     }
                     itemsIndexed(sentences) { index, sentence ->
                         val current = index == sentenceIndex
@@ -697,33 +712,19 @@ import kotlin.time.TimeSource
         androidx.compose.animation.AnimatedVisibility(visible = selection != null, enter = slideInVertically { it / 6 } + fadeIn(), exit = slideOutVertically { it / 6 } + fadeOut(), modifier = Modifier.fillMaxSize()) {
             Surface(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures {} }, color = MaterialTheme.colorScheme.surface) {
                 val lookup = selection
-                Column(Modifier.fillMaxSize()) {
-                    Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(lookup?.sentence.orEmpty(), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.bodySmall.merge(contentStyle(lookup?.sentence.orEmpty())))
-                        IconButton(onClick = ::closeDictionary, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.Close, stringResource(Res.string.cancel)) }
-                    }
-                    val doc = dictionaryDocument
-                    if (lookup != null && doc != null) DictionaryPane(vm, settings, doc, lookup, words, emptyList(), dismiss = ::closeDictionary, modifier = Modifier.weight(1f).fillMaxWidth(), compactControls = true)
+                val doc = dictionaryDocument
+                if (lookup != null && doc != null) {
+                    DictionaryPane(
+                        vm, settings, doc, lookup, words, emptyList(),
+                        dismiss = ::closeDictionary,
+                        modifier = Modifier.fillMaxSize().navigationBarsPadding(),
+                        compactControls = true,
+                    )
                 }
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
-        if (videoFullscreen) {
-            Box(Modifier.fillMaxSize().background(Color.Black)) {
-                player(Modifier.fillMaxSize())
-                IconButton(
-                    onClick = { videoFullscreen = false },
-                    modifier = Modifier.align(Alignment.TopStart),
-                    colors = IconButtonDefaults.iconButtonColors(
-                        containerColor = Color.Black.copy(alpha = 0.6f),
-                        contentColor = Color.White,
-                    ),
-                ) {
-                    Icon(Icons.Default.FullscreenExit, stringResource(Res.string.watch_fullscreen_close))
-                }
-            }
-        }
+
     }
     editingTranslation?.let { text ->
         var draft by remember(text) { mutableStateOf(translations.states[text]?.text.orEmpty()) }

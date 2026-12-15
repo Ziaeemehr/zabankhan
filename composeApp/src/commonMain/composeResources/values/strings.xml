@@ -126,8 +126,8 @@
     <string name="watch_back_current">Back to current</string>
     <string name="watch_caption_error">Could not load subtitles. You can import SRT / VTT.</string>
     <string name="watch_player_error">Playback error: %1$s</string>
-    <string name="watch_no_captions">No separate subtitle file. Subtitles may be part of the picture. Transcript, word lookup and translation are unavailable. Use the button below.</string>
-    <string name="watch_fullscreen_own_subtitles">Watch fullscreen with the video\'s own subtitles</string>
+    <string name="watch_no_captions">No separate subtitle file. Subtitles may be part of the picture. Transcript, word lookup and translation are unavailable.</string>
+    <string name="watch_fullscreen">Watch fullscreen</string>
     <string name="watch_fullscreen_close">Close fullscreen</string>
     <string name="watch_loading_captions">Loading subtitles…</string>
     <string name="watch_caption_ready">Subtitles ready</string>
@@ -451,6 +451,7 @@
     <string name="vocab_lesson_suspend_help">Select the lessons to pause. Clear a checkbox to resume reviewing that lesson.</string>
     <string name="vocab_lesson_suspend_failed">Could not save your lesson choices.</string>
     <string name="vocab_browse_cards">Show cards</string>
+    <string name="vocab_manage_decks">Manage decks</string>
     <string name="vocab_deck_counts">%1$d due · %2$d new · %3$d total</string>
     <string name="vocab_deck_all">All decks</string>
     <string name="vocab_deck_due">Due</string>

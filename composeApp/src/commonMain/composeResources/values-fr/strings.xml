@@ -126,8 +126,8 @@
     <string name="watch_back_current">Revenir à la phrase actuelle</string>
     <string name="watch_caption_error">Impossible de charger les sous-titres. Importez un fichier SRT / VTT.</string>
     <string name="watch_player_error">Erreur de lecture : %1$s</string>
-    <string name="watch_no_captions">Pas de fichier de sous-titres séparé. Les sous-titres peuvent être incrustés dans l\'image. Transcription, dictionnaire et traduction sont indisponibles. Utilisez le bouton ci-dessous.</string>
-    <string name="watch_fullscreen_own_subtitles">Regarder en plein écran avec les sous-titres de la vidéo</string>
+    <string name="watch_no_captions">Pas de fichier de sous-titres séparé. Les sous-titres peuvent être incrustés dans l\'image. Transcription, dictionnaire et traduction sont indisponibles.</string>
+    <string name="watch_fullscreen">Regarder en plein écran</string>
     <string name="watch_fullscreen_close">Quitter le plein écran</string>
     <string name="watch_loading_captions">Chargement des sous-titres…</string>
     <string name="watch_caption_ready">Sous-titres prêts</string>
@@ -447,6 +447,7 @@
     <string name="vocab_lesson_suspend_help">Cochez les leçons à suspendre. Décochez une leçon pour reprendre sa révision.</string>
     <string name="vocab_lesson_suspend_failed">Impossible d’enregistrer votre sélection.</string>
     <string name="vocab_browse_cards">Afficher les cartes</string>
+    <string name="vocab_manage_decks">Gérer les paquets</string>
     <string name="vocab_deck_counts">%1$d à réviser · %2$d nouvelles · %3$d au total</string>
     <string name="vocab_deck_all">Tous les paquets</string>
     <string name="vocab_deck_due">À revoir</string>
