@@ -55,11 +55,19 @@ data class ReviewSession(val cards: List<VocabEntry>, val answers: List<SessionA
         } else cards
         return copy(cards = next, answers = answers + answer)
     }
+    fun remove(id: Long): ReviewSession =
+        copy(cards = cards.filterIndexed { index, card -> index < answers.size || card.id != id })
+
+    private fun requeuedIndex(id: Long) = (answers.size until cards.size).firstOrNull { cards[it].id == id }
+
+    internal val undoableAnswer get() = answers.lastOrNull()?.takeIf {
+        !it.requeued || requeuedIndex(it.before.id) != null
+    }
+
     fun undo(): ReviewSession {
-        val last = answers.lastOrNull() ?: return this
-        val restored = if (last.requeued) cards.toMutableList().apply {
-            removeAt((answers.size + 3).coerceAtMost(lastIndex))
-        } else cards
+        val last = undoableAnswer ?: return this
+        val repeat = if (last.requeued) requeuedIndex(last.before.id) else null
+        val restored = if (repeat != null) cards.toMutableList().apply { removeAt(repeat) } else cards
         return copy(cards = restored, answers = answers.dropLast(1))
     }
 }

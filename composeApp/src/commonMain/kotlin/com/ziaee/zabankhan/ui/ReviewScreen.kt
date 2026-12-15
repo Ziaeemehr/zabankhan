@@ -189,7 +189,7 @@ class ReviewViewModel(
     fun replayCardRecording() { createTts().stop(); shadowingController.replayMine() }
     private val timer = ReviewStudyTimer()
     val current get() = session?.current
-    val canUndo get() = stage == ReviewStage.REVIEW && session?.answers?.isNotEmpty() == true && !busy
+    val canUndo get() = stage == ReviewStage.REVIEW && session?.undoableAnswer != null && !busy
 
     private suspend fun activeScopedEntries(): List<VocabEntry> {
         val entries = container.vocab.getAll(lang)
@@ -283,9 +283,18 @@ class ReviewViewModel(
         if (current == null) finish()
     }
 
+    fun delete() = run {
+        val state = session ?: return@run
+        val entry = state.current ?: return@run
+        container.vocab.delete(entry)
+        session = state.remove(entry.id)
+        show()
+        if (current == null) finish()
+    }
+
     fun undo() = run {
         val state = session ?: return@run
-        val last = state.answers.lastOrNull() ?: return@run
+        val last = state.undoableAnswer ?: return@run
         container.vocab.undoReview(last.before, last.logId)
         session = state.undo()
         show()
@@ -387,6 +396,8 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
         scope.launch { container.settings.setSpeechRecognitionEngine("system"); RecognitionSettings.engine = "system"; showModel = false; vm.setPronunciation(true) }
     }, modelLanguage = languageName(language), modelSizeMb = language.offlineSpeechModel?.downloadMb ?: 0, systemLabel = stringResource(Res.string.shadowing_use_android_engine))
     var editing by remember { mutableStateOf<VocabEntry?>(null) }
+    var menuExpanded by remember(vm.stage, vm.slot, vm.busy) { mutableStateOf(false) }
+    var confirmDelete by remember(vm.stage, vm.slot, vm.busy) { mutableStateOf(false) }
     val currentRevealed = vm.slot != null && vm.slot === revealedSlot
     LaunchedEffect(settings.meaningLang) { vm.selectMeaningTarget(meaningTarget(requireNotNull(settings.learningLang), settings)) }
     LaunchedEffect(currentRevealed, vm.slot, vm.current?.word, vm.current?.sentence, vm.meaningTarget) {
@@ -418,6 +429,23 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
             editing = null
         }
     }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(Res.string.review_delete_card_title)) },
+            text = { Text(stringResource(Res.string.review_delete_card_message)) },
+            confirmButton = {
+                TextButton(onClick = { confirmDelete = false; vm.delete() }) {
+                    Text(stringResource(Res.string.action_delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(stringResource(Res.string.action_cancel))
+                }
+            },
+        )
+    }
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
@@ -432,6 +460,21 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
                     }
                     if (vm.stage == ReviewStage.REVIEW) IconButton(onClick = vm::undo, enabled = vm.canUndo) {
                         Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringResource(Res.string.review_undo))
+                    }
+                    if (vm.stage == ReviewStage.REVIEW && vm.slot != null) Box {
+                        IconButton(onClick = { menuExpanded = true }, enabled = !vm.busy && vm.slot != null) {
+                            Icon(Icons.Default.MoreVert, stringResource(Res.string.review_more_options))
+                        }
+                        DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(Res.string.action_edit)) },
+                                onClick = { menuExpanded = false; editing = vm.slot?.entry },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(Res.string.action_delete)) },
+                                onClick = { menuExpanded = false; confirmDelete = true },
+                            )
+                        }
                     }
                     IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, stringResource(Res.string.review_open_settings)) }
                 }
@@ -459,7 +502,6 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
                                     vm.cancelCardRecording()
                                     cardAudio.play(text, sl.entry.lang, settings, toggle = true)
                                 },
-                                onEdit = { editing = sl.entry },
                                 onLookup = { dictionaryWord = it })
                         }
                     }
@@ -673,7 +715,6 @@ private fun ReviewCard(
     interactive: Boolean,
     onReveal: () -> Unit,
     onPlay: (String) -> Unit,
-    onEdit: () -> Unit,
     onLookup: (String) -> Unit,
 ) {
     val session = vm.session
@@ -706,7 +747,6 @@ private fun ReviewCard(
                 sentenceTranslation = if (entry.id == vm.current?.id) vm.sentenceTranslation else null,
                 sentenceTranslationLoading = vm.sentenceTranslationLoading,
                 sentenceTranslationError = vm.sentenceTranslationError,
-                onEdit = onEdit,
                 meaningOptions = if (entry.id == vm.current?.id) vm.meaningOptions else emptyList(),
                 meaningTarget = vm.meaningTarget,
                 onMeaningSelected = { vm.edit(entry.copy(meaning = it)) },
@@ -794,7 +834,7 @@ internal fun EntryFlashcard(
     sentenceTranslation: ExampleTranslation?,
     sentenceTranslationLoading: Boolean,
     sentenceTranslationError: Boolean,
-    onEdit: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") onEdit: () -> Unit = {}, // Named argument used by the iOS UI tests.
     modifier: Modifier,
     meaningOptions: List<MeaningOption> = emptyList(),
     meaningTarget: String = Languages.PERSIAN.code,
@@ -822,9 +862,6 @@ internal fun EntryFlashcard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 WordAudioButton(interactive, onPlayWord)
                 SelectableCardText(entry.word, wordStyle, cardLanguage, lookup, modifier = Modifier.weight(1f))
-                IconButton(onClick = onEdit, enabled = interactive) {
-                    Icon(Icons.Default.Edit, stringResource(Res.string.action_edit))
-                }
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             FlashcardImage(entry.imageBase64, Modifier.padding(bottom = 12.dp), entry.lang, entry.word, large = true)

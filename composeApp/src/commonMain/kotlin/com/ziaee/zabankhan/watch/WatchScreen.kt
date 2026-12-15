@@ -665,20 +665,6 @@ import kotlin.time.TimeSource
                         }
                     }
                 }
-                androidx.compose.animation.AnimatedVisibility(visible = selection != null, enter = slideInVertically { it / 6 } + fadeIn(), exit = slideOutVertically { it / 6 } + fadeOut(), modifier = Modifier.fillMaxSize()) {
-                    Surface(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures {} }, color = MaterialTheme.colorScheme.surface) {
-                        val lookup = selection
-                        Column(Modifier.fillMaxSize()) {
-                            Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(lookup?.sentence.orEmpty(), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                    style = MaterialTheme.typography.bodySmall.merge(contentStyle(lookup?.sentence.orEmpty())))
-                                IconButton(onClick = ::closeDictionary, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.Close, stringResource(Res.string.cancel)) }
-                            }
-                            val doc = dictionaryDocument
-                            if (lookup != null && doc != null) DictionaryPane(vm, settings, doc, lookup, words, emptyList(), dismiss = ::closeDictionary, modifier = Modifier.weight(1f).fillMaxWidth(), compactControls = true)
-                        }
-                    }
-                }
             }
             if (!shadowMode && shadowIndex != null && selection == null) {
                 val start = shadowIndex ?: shadowSentenceIndex
@@ -707,6 +693,20 @@ import kotlin.time.TimeSource
                 previous = { seekToLine(sentenceIndex - 1) }, backward = { skip(-5_000) },
                 playPause = { if (playing) controller?.pause() else { freeze = freeze.resume(); gestureActive = false; following = true; controller?.play() } },
                 forward = { skip(5_000) }, next = { seekToLine(sentenceIndex + 1) })
+        }
+        androidx.compose.animation.AnimatedVisibility(visible = selection != null, enter = slideInVertically { it / 6 } + fadeIn(), exit = slideOutVertically { it / 6 } + fadeOut(), modifier = Modifier.fillMaxSize()) {
+            Surface(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures {} }, color = MaterialTheme.colorScheme.surface) {
+                val lookup = selection
+                Column(Modifier.fillMaxSize()) {
+                    Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(lookup?.sentence.orEmpty(), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodySmall.merge(contentStyle(lookup?.sentence.orEmpty())))
+                        IconButton(onClick = ::closeDictionary, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.Close, stringResource(Res.string.cancel)) }
+                    }
+                    val doc = dictionaryDocument
+                    if (lookup != null && doc != null) DictionaryPane(vm, settings, doc, lookup, words, emptyList(), dismiss = ::closeDictionary, modifier = Modifier.weight(1f).fillMaxWidth(), compactControls = true)
+                }
+            }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         if (videoFullscreen) {

@@ -59,7 +59,7 @@
         {
           "type": "structure",
           "patterns": [
-            "I am + name / adjective",
+            "I + am + ... (I am Sam. / I am fine. / I am nine. / I am from Canada.)",
             "he / she / it / singular noun + is + ...",
             "you / we / they / plural noun + are + ..."
           ],
@@ -237,7 +237,7 @@
           "markdown": [
             {
               "kind": "p",
-              "text": "ضمیر فاعلی جای اسم فاعل می‌نشیند: `I` من، `you` تو یا شما، `he` او (مرد)، `she` او (زن)، `it` برای چیز یا جانوری که قبلاً ذکر شده (در فارسی اغلب معادل جدا ندارد)، `we` ما، `they` آن‌ها."
+              "text": "ضمیر فاعلی می‌تواند جای اسم فاعل بیاید: `I` من، `you` تو یا شما، `he` او (مرد)، `she` او (زن)، `it` برای یک چیز یا حیوان، `we` ما، و `they` برای چند نفر یا چند چیز. در جمله‌ای مثل `It is cold.` (هوا سرد است)، `it` به چیز خاصی اشاره نمی‌کند و در انگلیسی باید بیاید."
             }
           ]
         },
@@ -341,7 +341,7 @@
           "markdown": [
             {
               "kind": "li",
-              "text": "`he` و `she` فقط برای آدم‌ها (و گاهی حیوان خانگی) به کار می‌روند."
+              "text": "برای حیوان هم می‌توان از `he` یا `she` استفاده کرد، مثلاً وقتی می‌دانیم حیوان نر است یا ماده. اگر جنسیتش را ندانیم یا برایمان مهم نباشد، معمولاً `it` به کار می‌بریم."
             }
           ]
         },
@@ -435,7 +435,7 @@
           "markdown": [
             {
               "kind": "p",
-              "text": "`a` و `an` حرف تعریف نامعین‌اند و با اسم شمردنی مفرد می‌آیند. در فارسی گاهی آن‌ها را «یک» ترجمه می‌کنیم. اگر واژهٔ بلافاصله بعد از حرف تعریف با مصوت شروع شود، از `an` استفاده کنید. اگر با همخوان شروع شود، از `a` استفاده کنید."
+              "text": "`a` و `an` حرف تعریف نامعین‌اند و با اسم قابل‌شمارش مفرد می‌آیند. در فارسی گاهی آن‌ها را «یک» ترجمه می‌کنیم. اگر واژهٔ بلافاصله بعد از حرف تعریف با مصوت شروع شود، از `an` استفاده کنید. اگر با همخوان شروع شود، از `a` استفاده کنید."
             }
           ]
         },
@@ -453,6 +453,10 @@
             {
               "kind": "li",
               "text": "در عبارتی مانند `two books` (دو کتاب) اسم جمع است و حرف تعریف نامعین نمی‌آید."
+            },
+            {
+              "kind": "li",
+              "text": "برای گفتن شغل، پیش از اسمِ مفردِ شغل معمولاً `a` یا `an` می‌آید. برای «من معلمم» بگویید `I am a teacher.` عبارت `I am teacher.` نادرست است."
             }
           ]
         },
@@ -591,6 +595,10 @@
             {
               "kind": "li",
               "text": "بعضی اسم‌ها جمع بی‌قاعده دارند. جمع `child` (کودک)، `children` (کودکان) و جمع `man` (مرد)، `men` (مردان) است."
+            },
+            {
+              "kind": "li",
+              "text": "در بعضی اسم‌های پایان‌یافته به `z`، مثل `quiz` (آزمون کوتاه)، `z` هم دو بار نوشته می‌شود: `quizzes` (آزمون‌های کوتاه)."
             }
           ]
         },
@@ -810,7 +818,7 @@
           "type": "mistake",
           "wrong": "This are my book.",
           "right": "This is my book.",
-          "why": "this مفرد است و با is می‌آید، نه are. معنی جملهٔ نمونه «این کتاب من است.» است."
+          "why": "this مفرد است و با is می‌آید، نه are. معنی جملهٔ نمونه «این کتاب من است.» است. در فارسی هم «این کتاب» داریم و هم «این کتاب‌ها»، اما در انگلیسی برای جمعِ نزدیک از `these` و برای جمعِ دور از `those` استفاده کنید: `these books` (این کتاب‌ها)، `those books` (آن کتاب‌ها). برای «این‌ها کتاب‌های من هستند» بگویید `These are my books.`"
         },
         {
           "type": "more",
@@ -901,7 +909,11 @@
           "markdown": [
             {
               "kind": "p",
-              "text": "صفت ملکی پیش از اسم می‌آید و نشان می‌دهد چیزی مال کیست: `my` من، `your` تو یا شما، `his` او (مرد)، `her` او (زن)، `our` ما، `their` آن‌ها. پرسش مالکیت با `Whose` شروع می‌شود."
+              "text": "صفت ملکی پیش از اسم می‌آید و نشان می‌دهد چیزی مال کیست: `my` من، `your` تو یا شما، `his` او (مرد)، `her` او (زن)، `its` برای یک چیز یا حیوان، `our` ما، `their` آن‌ها. پرسش مالکیت با `Whose` شروع می‌شود."
+            },
+            {
+              "kind": "p",
+              "text": "مثلاً `its tail` یعنی «دمش» و می‌تواند به دم یک حیوان اشاره کند."
             }
           ]
         },
@@ -1367,7 +1379,7 @@
           "text": [
             {
               "kind": "p",
-              "text": "در پاسخ کوتاه از ضمیر استفاده کنید. برای نمونه، در پاسخ به `Is your brother in the photo?` (برادرتان در عکس است؟) می‌توانید بگویید `No, he is not.` (نه، در عکس نیست.)"
+              "text": "در پاسخ کوتاه از ضمیر استفاده کنید. برای نمونه، در پاسخ به `Is your brother in the photo?` (برادرتان در عکس است؟) می‌توانید بگویید `No, he is not.` (نه، در عکس نیست.) در پاسخ کوتاهِ مثبت، شکل کامل فعل را بنویسید یا بگویید: `Yes, I am.` شکل `Yes, I'm.` به‌عنوان پاسخ کامل نادرست است."
             }
           ]
         },
@@ -1657,7 +1669,7 @@
         {
           "type": "structure",
           "patterns": [
-            "subject + am / is / are + not",
+            "subject + am / is / are + not + adjective / noun phrase / place expression",
             "Am / Is / Are + subject + adjective / noun / place?",
             "Yes, subject pronoun + am / is / are.",
             "No, subject pronoun + am / is / are + not."
@@ -1794,7 +1806,7 @@
           "markdown": [
             {
               "kind": "p",
-              "text": "برای یک اسم قابل‌شمارش مفرد که شنونده هنوز نمی‌داند کدام است، از `a` یا `an` استفاده می‌کنیم. وقتی روشن است دربارهٔ کدام چیز یا چیزها حرف می‌زنیم، `the` می‌آوریم. برای صحبت کلی دربارهٔ اسم‌های جمع یا غیرقابل‌شمارش معمولاً حرف تعریف نمی‌آوریم."
+              "text": "پیش از اسم مفردِ قابل‌شمارش، وقتی برای شنونده مشخص نیست کدام مورد را می‌گوییم یا فرقی ندارد کدام مورد باشد، از `a` یا `an` استفاده می‌کنیم. وقتی شنونده می‌تواند تشخیص دهد منظور کدام شخص، چیز یا مقدار است، از `the` استفاده می‌کنیم. برای صحبت کلی دربارهٔ اسم‌های جمع یا غیرقابل‌شمارش معمولاً حرف تعریف نمی‌آوریم."
             }
           ]
         },
@@ -1909,6 +1921,10 @@
             {
               "kind": "li",
               "text": "با واژه‌هایی مثل `my` و `this` حرف تعریف نمی‌آوریم: `my bag` (کیفم) و `this bag` (این کیف)."
+            },
+            {
+              "kind": "li",
+              "text": "برای گفتن «من سگ‌ها را دوست دارم» به معنی کلی، بگویید `I like dogs.` جملهٔ `I like the dogs.` یعنی سگ‌های مشخصی را دوست دارم، مثلاً سگ‌هایی که هر دو می‌شناسیم."
             }
           ]
         }
@@ -1978,7 +1994,7 @@
           "text": [
             {
               "kind": "p",
-              "text": "با فاعل جمع، فعل هم به شکل جمع می‌آید: `The children are here.` (بچه‌ها اینجا هستند.)"
+              "text": "با فاعل مفرد می‌گوییم `The child is here.` (بچه اینجاست.) با فاعل جمع می‌گوییم `The children are here.` (بچه‌ها اینجا هستند.)"
             }
           ]
         },
@@ -2046,7 +2062,7 @@
           "type": "mistake",
           "wrong": "I have two childs.",
           "right": "I have two children.",
-          "why": "شکل جمع `child` (بچه) واژهٔ `children` (بچه‌ها) است. `I have two children.` (دو بچه دارم.)"
+          "why": "در فارسی بعد از عدد می‌گوییم «دو بچه». در انگلیسی بعد از `two` باید شکل جمع را بیاوریم. جمع `child` می‌شود `children`، پس می‌گوییم `two children`."
         },
         {
           "type": "more",
@@ -2095,7 +2111,7 @@
           "markdown": [
             {
               "kind": "p",
-              "text": "ضمیر مفعولی جای اسمِ شخص یا چیزی می‌آید که فعل بر آن اثر می‌گذارد، یا بعد از حرف اضافه می‌آید. ضمیرهای مفعولی `me`، `you`، `him`، `her`، `it`، `us` و `them` هستند."
+              "text": "ضمیر مفعولی می‌تواند جای اسمِ شخص یا چیز را در نقش مفعول بگیرد یا بعد از حرف اضافه بیاید. در `I know Sara.` (سارا را می‌شناسم.)، `Sara` مفعول است و می‌توانیم به‌جای آن بگوییم `her`. ضمیرهای مفعولی `me`، `you`، `him`، `her`، `it`، `us` و `them` هستند."
             }
           ]
         },
@@ -2334,7 +2350,7 @@
           "type": "mistake",
           "wrong": "This is the book Tom.",
           "right": "This is Tom’s book.",
-          "why": "در فارسی می‌گوییم «کتاب تام». در انگلیسی در این ساخت، اسم مالک با `’s` پیش از اسمِ چیز می‌آید. `This is Tom’s book.` (این کتاب تام است.)"
+          "why": "در فارسی می‌گوییم «کتاب تام». در انگلیسی اول `Tom’s` و بعد `book` می‌آید. چون `Tom’s` مشخص می‌کند کدام کتاب را می‌گوییم، در این عبارت پیش از `book` حرف تعریف نمی‌آوریم: `This is Tom’s book.` (این کتاب تام است.)"
         },
         {
           "type": "more",
@@ -2403,15 +2419,17 @@
         {
           "type": "structure",
           "patterns": [
-            "There is + singular / uncountable noun",
-            "There are + plural noun",
-            "Is there + singular / uncountable noun?",
-            "Are there + plural noun?"
+            "There is + a/an + singular countable noun",
+            "There is + uncountable noun phrase",
+            "There are + plural noun phrase",
+            "Is there + a/an + singular countable noun?",
+            "Is there + uncountable noun phrase?",
+            "Are there + plural noun phrase?"
           ],
           "text": [
             {
               "kind": "p",
-              "text": "در این ساخت، `there` آغاز جمله است. مکان را جداگانه می‌آوریم: `There’s a bag under the chair.` (زیر صندلی یک کیف هست.)"
+              "text": "در این ساخت، `there` برای بیان وجود به کار می‌رود. اگر بخواهیم مکان را بگوییم، آن را جداگانه می‌آوریم: `There’s a bag here.` (اینجا یک کیف هست.) در این مثال، `here` یعنی «اینجا»."
             }
           ]
         },
@@ -2714,7 +2732,7 @@
           "text": [
             {
               "kind": "p",
-              "text": "به فعل‌هایی که به `-sh`، `-ch` یا `-x` ختم می‌شوند `-es` اضافه می‌کنیم. اگر قبل از `y` حرف بی‌صدا باشد، `y` به `-ies` تبدیل می‌شود. بعد از حرف صدادار، `y` می‌ماند و `-s` می‌آید."
+              "text": "برای بعضی پایان‌ها، از جمله `-s`، `-sh`، `-ch`، `-x` و `-z`، معمولاً `-es` اضافه می‌کنیم: `miss → misses`، `wash → washes`، `watch → watches`، `fix → fixes` و `buzz → buzzes`. اگر قبل از `y` حرف بی‌صدا باشد، `y` به `-ies` تبدیل می‌شود. بعد از حرف صدادار، `y` می‌ماند و `-s` می‌آید."
             }
           ]
         },
@@ -2793,7 +2811,11 @@
             },
             {
               "kind": "li",
-              "text": "با `does` یا `doesn’t` فعل اصلی به شکل پایه می‌آید: `Does she work here?` (او اینجا کار می‌کند؟) و `She doesn’t work here.` (او اینجا کار نمی‌کند.)"
+              "text": "با `does` یا `doesn’t` فعل اصلی به شکل ساده می‌آید: `Does she work here?` (او اینجا کار می‌کند؟) و `She doesn’t work here.` (او اینجا کار نمی‌کند.)"
+            },
+            {
+              "kind": "li",
+              "text": "در فارسی می‌توانیم بگوییم «هر روز پیاده به مدرسه می‌روم» و «من» را حذف کنیم. در جملهٔ خبری انگلیسی فاعل را بیاورید: `I walk to school every day.`"
             }
           ]
         }
@@ -2942,6 +2964,10 @@
             {
               "kind": "li",
               "text": "فعل `be` خودش برای پرسش جلو می‌آید: `Is she at home?` (او در خانه است؟)"
+            },
+            {
+              "kind": "li",
+              "text": "اگر `who` خودش فاعلِ پرسش باشد، در پرسش معمولی از `do` یا `does` استفاده نمی‌کنیم: `Who lives here?` (چه کسی اینجا زندگی می‌کند؟)"
             }
           ]
         }
@@ -2987,7 +3013,7 @@
           "markdown": [
             {
               "kind": "li",
-              "text": "برای گفتن عادت‌ها: `I usually get up at seven.` (معمولاً ساعت هفت بیدار می‌شوم.)"
+              "text": "برای گفتن عادت‌ها: `I usually get up at seven.` (معمولاً ساعت هفت از تخت بلند می‌شوم.)"
             },
             {
               "kind": "li",
@@ -2999,13 +3025,18 @@
           "type": "structure",
           "patterns": [
             "subject + frequency adverb + main verb",
-            "subject + am / is / are + frequency adverb",
-            "How often + do / does + subject + base verb?"
+            "subject + am / is / are + frequency adverb + complement",
+            "How often + do / does + subject + base verb?",
+            "How often + am / is / are + subject + complement?"
           ],
           "text": [
             {
               "kind": "p",
-              "text": "این قیدها معمولاً پیش از فعل اصلی و بعد از `am`، `is` یا `are` می‌آیند. `sometimes` می‌تواند اول جمله هم بیاید: `Sometimes we eat outside.` (گاهی بیرون غذا می‌خوریم.)"
+              "text": "این قیدها معمولاً پیش از فعل اصلی و بعد از `am`، `is` یا `are` می‌آیند. `sometimes` می‌تواند اول جمله هم بیاید: `Sometimes we eat in the garden.` (گاهی در باغ غذا می‌خوریم.)"
+            },
+            {
+              "kind": "p",
+              "text": "`How often are you late?` (هر چند وقت یک‌بار دیر می‌کنی؟)"
             }
           ]
         },
@@ -3231,7 +3262,7 @@
             },
             {
               "kind": "li",
-              "text": "در جواب کوتاه می‌توانید بگویید `Yes, you can.` (بله، می‌توانی.) یا `No, you can't.` (نه، نمی‌توانی.)"
+              "text": "در جواب کوتاه، ضمیر را از دید پاسخ‌دهنده انتخاب کنید: `Can you swim?` → `Yes, I can.` / `No, I can't.` و `Can I sit here?` → `Yes, you can.` / `No, you can't.`"
             },
             {
               "kind": "li",
@@ -3448,7 +3479,7 @@
           "text": [
             {
               "kind": "p",
-              "text": "در نوشتن شکل `-ing`، گاهی املای فعل تغییر می‌کند: `make` → `making` و `run` → `running`. فعل کمکی را هم بیاورید."
+              "text": "در نوشتن شکل `-ing`، گاهی املای فعل تغییر می‌کند: `make` → `making` و `run` → `running`. `am`، `is` یا `are` را حذف نکنید: `I reading a book.` نادرست است. درست: `I am reading a book.` (دارم کتاب می‌خوانم.)"
             }
           ]
         },
@@ -3503,7 +3534,7 @@
             {
               "id": "ex4",
               "en": "We aren't watching TV.",
-              "fa": "ما تلویزیون تماشا نمی‌کنیم.",
+              "fa": "الان تلویزیون تماشا نمی‌کنیم.",
               "highlights": [
                 [
                   3,
@@ -3616,7 +3647,7 @@
           "text": [
             {
               "kind": "p",
-              "text": "بعد از حرف اضافه، اسم یا گروه اسمی می‌آید: `between the bank and the shop` (بین بانک و مغازه)."
+              "text": "بعد از حرف اضافه می‌توان اسم، گروه اسمی یا ضمیر مفعولی آورد: `between the bank and the shop` (بین بانک و مغازه)، `next to me` (کنار من). بعد از حرف اضافه `me` می‌آید، نه `I`."
             }
           ]
         },
@@ -3852,7 +3883,7 @@
             },
             {
               "kind": "li",
-              "text": "پیش از عبارت‌های `next week` (هفتهٔ آینده) و `every day` (هر روز) حرف اضافه نمی‌آوریم."
+              "text": "وقتی عبارت زمان با `next`، `last`، `this` یا `every` شروع می‌شود، معمولاً قبل از آن `at`، `on` یا `in` نمی‌آوریم: `See you next Monday.` (دوشنبهٔ آینده می‌بینمت.) همین الگو را در `last week`، `this morning` و `every day` هم داریم."
             },
             {
               "kind": "li",
@@ -3933,12 +3964,12 @@
           "items": [
             {
               "id": "ex1",
-              "en": "I bought some apples.",
-              "fa": "چند سیب خریدم.",
+              "en": "I have some apples.",
+              "fa": "چند سیب دارم.",
               "highlights": [
                 [
-                  9,
-                  13
+                  7,
+                  11
                 ]
               ]
             },
@@ -4064,7 +4095,8 @@
           "type": "structure",
           "patterns": [
             "a / an + singular countable noun",
-            "number + plural countable noun",
+            "one + singular countable noun",
+            "two / three / ... + plural countable noun",
             "some + plural countable noun / uncountable noun",
             "number + unit + of + uncountable noun"
           ],
@@ -4072,6 +4104,10 @@
             {
               "kind": "p",
               "text": "برای گفتن «یک» پیش از اسم غیرقابل‌شمارش، واحد را بیاورید: `a piece of bread` (یک تکه نان). `Bread` (نان) در این کاربرد به‌تنهایی با `a` نمی‌آید."
+            },
+            {
+              "kind": "p",
+              "text": "در فارسی می‌گوییم «سه تخم‌مرغ»، اما در انگلیسی بعد از `three` اسم جمع می‌آید: `three eggs`. بعد از `one`، اسم مفرد است: `one egg`."
             }
           ]
         },
@@ -4151,6 +4187,10 @@
             {
               "kind": "li",
               "text": "بعضی اسم‌ها هر دو کاربرد را دارند. مثلاً در کافه `two coffees` (دو فنجان قهوه) یعنی دو وعده از نوشیدنی `coffee` (قهوه)."
+            },
+            {
+              "kind": "li",
+              "text": "اسم مفردِ قابل‌شمارش معمولاً در جمله تنها نمی‌آید. برای «من ماشین دارم» بگویید `I have a car.` شکل `I have car.` نادرست است."
             }
           ]
         }
@@ -4213,12 +4253,17 @@
             "much + uncountable noun",
             "many + plural countable noun",
             "a lot of + uncountable noun / plural countable noun",
-            "How much / How many + noun + question"
+            "How much + uncountable noun + rest of the question?",
+            "How many + plural countable noun + rest of the question?"
           ],
           "text": [
             {
               "kind": "p",
               "text": "در گفت‌وگوی روزمره، `much` پیش از اسم بیشتر در سؤال‌ها و جمله‌های منفی می‌آید. `Many` در جملهٔ مثبت هم درست است."
+            },
+            {
+              "kind": "p",
+              "text": "در `How many eggs do we need?`، عبارت `how many eggs` اول سؤال می‌آید و `eggs` را دوباره بعد از `need` نمی‌آوریم."
             }
           ]
         },
@@ -4397,7 +4442,7 @@
             {
               "id": "ex3",
               "en": "We hate getting up early.",
-              "fa": "از زود بیدار شدن متنفریم.",
+              "fa": "از اینکه صبح زود از رختخواب بلند شویم متنفریم.",
               "highlights": [
                 [
                   3,
@@ -4509,15 +4554,15 @@
         {
           "type": "structure",
           "patterns": [
-            "short adjective + -er + than",
-            "more + longer adjective + than",
+            "short adjective + -er (+ than + person or thing)",
+            "more + longer adjective (+ than + person or thing)",
             "the + short adjective + -est",
             "the most + longer adjective"
           ],
           "text": [
             {
               "kind": "p",
-              "text": "وقتی طرف دوم مقایسه را می‌گویید، `than` یعنی «از». برای شکل عالی، می‌توانید گروه را مشخص کنید: `the tallest in the class` (قدبلندترین در کلاس)."
+              "text": "وقتی طرف دوم مقایسه را می‌گویید، پیش از آن `than` بیاورید. در فارسی اینجا «از» می‌گوییم، اما در انگلیسی `from` نمی‌آوریم: `Ben is taller than Sam.` (بن از سَم قدبلندتر است.) اگر طرف دوم از گفت‌وگو معلوم باشد، می‌توانید آن را نگویید: `Ben is taller.` (بن قدبلندتر است.) برای شکل عالی، می‌توانید گروه را مشخص کنید: `the tallest in the class` (قدبلندترین در کلاس)."
             }
           ]
         },
@@ -4657,7 +4702,7 @@
             },
             {
               "kind": "li",
-              "text": "سن در گذشته: `I was six.` (شش ساله بودم.)"
+              "text": "برای گفتن سن از `was` یا `were` استفاده کنید: `I was six.` (شش سالم بود.) حتی اگر در فارسی بگویید «شش سال داشتم»، برای بیان سن در انگلیسی از `had` استفاده نکنید."
             }
           ]
         },
@@ -4887,14 +4932,14 @@
           "type": "mistake",
           "wrong": "I didn't watched TV.",
           "right": "I didn't watch TV.",
-          "why": "`Didn't` خودش گذشته را نشان می‌دهد. بعد از آن شکل پایهٔ فعل می‌آید. `I didn't watch TV.` (تلویزیون تماشا نکردم.)"
+          "why": "`Didn't` خودش گذشته را نشان می‌دهد. بعد از آن شکل سادهٔ فعل می‌آید. `I didn't watch TV.` (تلویزیون تماشا نکردم.)"
         },
         {
           "type": "more",
           "markdown": [
             {
               "kind": "li",
-              "text": "در سؤال هم بعد از `did` شکل پایه می‌آید: `Did she call you?` (آیا او به تو زنگ زد؟)"
+              "text": "در سؤال هم بعد از `did` شکل ساده می‌آید: `Did she call you?` (آیا او به تو زنگ زد؟)"
             },
             {
               "kind": "li",
@@ -4966,7 +5011,7 @@
           "text": [
             {
               "kind": "p",
-              "text": "در هر جفت، شکل سمت چپ شکل پایه و شکل سمت راست گذشته است. شکل گذشتهٔ این فعل‌ها با عوض شدن فاعل تغییر نمی‌کند: `I went.` (رفتم.) و `She went.` (او رفت.)"
+              "text": "در هر جفت، شکل سمت چپ شکل ساده و شکل سمت راست گذشته است. شکل گذشتهٔ این فعل‌ها با عوض شدن فاعل تغییر نمی‌کند: `I went.` (رفتم.) و `She went.` (او رفت.)"
             }
           ]
         },
@@ -5041,11 +5086,11 @@
           "markdown": [
             {
               "kind": "li",
-              "text": "پس از `did` و `didn't` شکل پایه را بیاورید: `Did you go home?` (به خانه رفتی؟) و `I didn't go home.` (به خانه نرفتم.)"
+              "text": "پس از `did` و `didn't` شکل ساده را بیاورید: `Did you go home?` (به خانه رفتی؟) و `I didn't go home.` (به خانه نرفتم.)"
             },
             {
               "kind": "li",
-              "text": "گاهی املای شکل گذشته عوض نمی‌شود. `Read` (خواندن) در شکل پایه `/riːd/` و در گذشته `/red/` تلفظ می‌شود."
+              "text": "گاهی املای شکل گذشته عوض نمی‌شود. `Read` (خواندن) در شکل ساده `/riːd/` و در گذشته `/red/` تلفظ می‌شود."
             }
           ]
         }
@@ -5381,7 +5426,7 @@
           "markdown": [
             {
               "kind": "p",
-              "text": "برای منفی و پرسشی کردن بیشتر فعل‌ها در گذشتهٔ ساده از `did` استفاده می‌کنیم. بعد از `did` یا `didn't`، فعل اصلی به شکل پایه می‌آید."
+              "text": "برای منفی و پرسشی کردن بیشتر فعل‌ها در گذشتهٔ ساده از `did` استفاده می‌کنیم. بعد از `did` یا `didn't`، فعل اصلی به شکل ساده می‌آید."
             }
           ]
         },
@@ -5403,12 +5448,16 @@
           "patterns": [
             "subject + did not / didn't + base verb",
             "Did + subject + base verb?",
-            "question word + did + subject + base verb?"
+            "question word (not the subject) + did + subject + base verb?"
           ],
           "text": [
             {
               "kind": "p",
               "text": "`did not` شکل کامل `didn't` است. این ساختار برای فعل‌های باقاعده و بی‌قاعده یکسان است."
+            },
+            {
+              "kind": "p",
+              "text": "اگر بخش پرسشی خودش فاعل باشد، در سؤال معمولی `did` نمی‌آوریم و فعل اصلی به شکل گذشته می‌آید: `Who called you?` (چه کسی به تو زنگ زد؟) و `What happened?` (چه اتفاقی افتاد؟)"
             }
           ]
         },
@@ -5488,7 +5537,7 @@
           "type": "mistake",
           "wrong": "I didn't went to school.",
           "right": "I didn't go to school.",
-          "why": "گذشته بودن جمله را `didn't` نشان می‌دهد. بعد از آن شکل پایهٔ `go` را بیاورید. `I didn't go to school.` (به مدرسه نرفتم.)"
+          "why": "گذشته بودن جمله را `didn't` نشان می‌دهد. بعد از آن شکل سادهٔ `go` را بیاورید. `I didn't go to school.` (به مدرسه نرفتم.)"
         },
         {
           "type": "more",
@@ -5496,10 +5545,6 @@
             {
               "kind": "li",
               "text": "برای `was` و `were` از `did` استفاده نمی‌کنیم: `Was she at home?` (او خانه بود؟)"
-            },
-            {
-              "kind": "li",
-              "text": "اگر `who` خودش فاعل سؤال باشد، معمولاً `did` نمی‌آید: `Who called you?` (چه کسی به تو زنگ زد؟)"
             }
           ]
         }
@@ -5584,7 +5629,7 @@
             {
               "id": "ex2",
               "en": "We were playing when it started to rain.",
-              "fa": "داشتیم بازی می‌کردیم که باران شروع شد.",
+              "fa": "داشتیم بازی می‌کردیم که باران گرفت.",
               "highlights": [
                 [
                   3,
@@ -5643,7 +5688,7 @@
           "type": "mistake",
           "wrong": "I was watch TV when you called.",
           "right": "I was watching TV when you called.",
-          "why": "برای نشان دادن کاری که در جریان بود، بعد از `was` شکل `watching` می‌آید. `I was watching TV when you called.` (داشتم تلویزیون تماشا می‌کردم که زنگ زدی.)"
+          "why": "برای نشان دادن کاری که در جریان بود، بعد از `was` شکل `watching` می‌آید. `I was watching TV when you called.` (داشتم تلویزیون تماشا می‌کردم که زنگ زدی.) در فارسی «می‌خواندم» می‌تواند کاری را نشان دهد که در جریان بود. در انگلیسی، `was` یا `were` را هم بیاورید: `I was reading.` (داشتم می‌خواندم.) شکل `I reading.` نادرست است."
         },
         {
           "type": "more",
@@ -5665,7 +5710,7 @@
       "group": "tenses",
       "level": "A2",
       "titleEn": "Present perfect basics",
-      "titleFa": "حال کامل یا ماضی نقلی",
+      "titleFa": "حال کامل در انگلیسی",
       "aliasesEn": [
         "present perfect",
         "present perfect simple",
@@ -5809,7 +5854,7 @@
             },
             {
               "kind": "li",
-              "text": "`for` با مدت و `since` با زمان شروع می‌آید: `for two years` (به مدت دو سال)، `since May` (از ماه مه)."
+              "text": "`for` با مدت و `since` با زمان شروع می‌آید: `for two years` (به مدت دو سال)، `since May` (از ماه مه). برای وضعیتی که از گذشته تا حال ادامه دارد، در فارسی معمولاً از فعل حال استفاده می‌کنیم. در انگلیسی بگویید `She has lived here since May.` (او از ماه مه اینجا زندگی می‌کند.) شکل `She lives here since May.` در این معنی نادرست است."
             }
           ]
         }
@@ -5858,7 +5903,7 @@
             },
             {
               "kind": "li",
-              "text": "`already` یعنی «قبلاً» یا «تا الان»: `I've already eaten.` (قبلاً غذا خورده‌ام.)"
+              "text": "`already` نشان می‌دهد کاری تا این لحظه انجام شده و گاهی زودتر از انتظار انجام شده است: `I've already eaten, thanks.` (ممنون، غذا خورده‌ام.)"
             },
             {
               "kind": "li",
@@ -5909,7 +5954,7 @@
             {
               "id": "ex3",
               "en": "Mina has already left.",
-              "fa": "مینا رفته است.",
+              "fa": "مینا تا همین حالا هم رفته است.",
               "highlights": [
                 [
                   9,
@@ -6009,7 +6054,7 @@
             },
             {
               "kind": "li",
-              "text": "برای پیش‌بینی از روی نشانه: `Look at the clouds. It's going to rain.` (به ابرها نگاه کن. انگار باران می‌بارد.)"
+              "text": "برای پیش‌بینی از روی نشانه: `Look at the clouds. It's going to rain.` (به ابرها نگاه کن. مثل اینکه قرار است باران ببارد.)"
             }
           ]
         },
@@ -6023,7 +6068,7 @@
           "text": [
             {
               "kind": "p",
-              "text": "شکل `be` را با فاعل هماهنگ کنید. بعد از `going to` شکل پایهٔ فعل می‌آید."
+              "text": "شکل `be` را با فاعل هماهنگ کنید. بعد از `going to` شکل سادهٔ فعل می‌آید."
             }
           ]
         },
@@ -6143,7 +6188,7 @@
           "markdown": [
             {
               "kind": "p",
-              "text": "از `will` برای پیش‌بینی، تصمیمی که همان لحظه می‌گیریم یا قول دادن استفاده می‌کنیم. بعد از `will` شکل پایهٔ فعل می‌آید."
+              "text": "از `will` برای پیش‌بینی، تصمیمی که همان لحظه می‌گیریم یا قول دادن استفاده می‌کنیم. بعد از `will` شکل سادهٔ فعل می‌آید."
             }
           ]
         },
@@ -6246,7 +6291,7 @@
           "type": "mistake",
           "wrong": "She will to call you.",
           "right": "She will call you.",
-          "why": "بعد از `will` فعل پایه بدون `to` می‌آید. `She will call you.` (او به تو زنگ خواهد زد.)"
+          "why": "بعد از `will` شکل ساده بدون `to` می‌آید. `She will call you.` (او به تو زنگ خواهد زد.)"
         },
         {
           "type": "more",
@@ -6401,7 +6446,7 @@
           "markdown": [
             {
               "kind": "li",
-              "text": "برای نابرابری می‌توان از `not as … as` استفاده کرد: `My room isn't as big as yours.` (اتاق من به بزرگی اتاق تو نیست.)"
+              "text": "ساخت `not as … as` نشان می‌دهد که ویژگی در مورد اول کمتر است: `My room isn't as big as yours.` (اتاق من از اتاق تو کوچک‌تر است.)"
             },
             {
               "kind": "li",
@@ -6443,7 +6488,7 @@
           "markdown": [
             {
               "kind": "p",
-              "text": "`have to` و `must` هر دو می‌توانند الزام را بیان کنند. `don't have to` یعنی کاری لازم نیست و `mustn't` یعنی انجام آن ممنوع است."
+              "text": "`have to` و `must` هر دو می‌توانند الزام را بیان کنند. `don't have to` یعنی کاری لازم نیست. `mustn't` یعنی حتماً باید از انجام کاری خودداری کرد و در قانون یا دستور می‌تواند ممنوعیت را بیان کند."
             }
           ]
         },
@@ -6475,7 +6520,7 @@
           "text": [
             {
               "kind": "p",
-              "text": "بعد از `must` شکل پایهٔ فعل بدون `to` می‌آید. با `he`، `she` و `it` در جملهٔ مثبت از `has to` و بعد از `does` یا `doesn't` از `have to` استفاده می‌کنیم."
+              "text": "بعد از `must` شکل سادهٔ فعل بدون `to` می‌آید. با `he`، `she` و `it` در جملهٔ مثبت از `has to` و بعد از `does` یا `doesn't` از `have to` استفاده می‌کنیم."
             }
           ]
         },
@@ -6625,7 +6670,7 @@
           "text": [
             {
               "kind": "p",
-              "text": "`should` برای همهٔ فاعل‌ها یکسان است. فعل بعد از آن به شکل پایه می‌آید، حتی با `he`، `she` یا `it`."
+              "text": "`should` برای همهٔ فاعل‌ها یکسان است. فعل بعد از آن به شکل ساده می‌آید، حتی با `he`، `she` یا `it`."
             }
           ]
         },
@@ -6701,7 +6746,7 @@
           "type": "mistake",
           "wrong": "You should to drink more water.",
           "right": "You should drink more water.",
-          "why": "بعد از `should` از شکل پایهٔ فعل بدون `to` استفاده کنید. `You should drink more water.` (بهتر است بیشتر آب بنوشی.)"
+          "why": "بعد از `should` از شکل سادهٔ فعل بدون `to` استفاده کنید. `You should drink more water.` (بهتر است بیشتر آب بنوشی.)"
         },
         {
           "type": "more",
@@ -6769,8 +6814,8 @@
         {
           "type": "structure",
           "patterns": [
-            "if + present simple, subject + will + base verb",
-            "subject + will + base verb + if + present simple"
+            "if + subject + present-simple verb, subject + will + base verb",
+            "subject + will + base verb + if + subject + present-simple verb"
           ],
           "text": [
             {
@@ -6874,7 +6919,7 @@
           "markdown": [
             {
               "kind": "li",
-              "text": "برای منفی کردن شرط، از `don't` یا `doesn't` با شکل سادهٔ فعل استفاده کنید. برای منفی کردن نتیجه، `won't` می‌آید."
+              "text": "برای منفی کردن فعل‌هایی مثل `study` در بخش شرط، از `don't` یا `doesn't` با شکل سادهٔ فعل استفاده کنید. اگر فعل شرط `be` است، `not` را بعد از `am`، `is` یا `are` بیاورید: `If she isn't ready, we'll wait.` (اگر آماده نباشد، صبر می‌کنیم.) برای منفی کردن نتیجه، `won't` می‌آید."
             },
             {
               "kind": "li",
@@ -7018,7 +7063,7 @@
           "markdown": [
             {
               "kind": "li",
-              "text": "بعضی قیدها `-ly` نمی‌گیرند. `fast` (تند) و `hard` (با تلاش زیاد) می‌توانند قید باشند."
+              "text": "بعضی قیدها `-ly` نمی‌گیرند. در `She runs fast.` (او تند می‌دود.)، قید `fast` است. در `She works hard.` (او سخت کار می‌کند.)، `hard` یعنی «با تلاش زیاد». `hardly` یعنی «تقریباً اصلاً»: `She hardly works.` (او تقریباً اصلاً کار نمی‌کند.)"
             },
             {
               "kind": "li",
@@ -7079,15 +7124,15 @@
         {
           "type": "structure",
           "patterns": [
-            "too + adjective (+ to + base verb)",
-            "adjective + enough (+ to + base verb)",
+            "too + adjective/adverb (+ to + base verb)",
+            "adjective/adverb + enough (+ to + base verb)",
             "enough + noun",
             "too much + uncountable noun / too many + plural noun"
           ],
           "text": [
             {
               "kind": "p",
-              "text": "`enough` بعد از صفت و پیش از اسم می‌آید. `big enough` یعنی «به‌اندازهٔ کافی بزرگ» و `enough food` یعنی «غذای کافی»."
+              "text": "`too` قبل از صفت یا قید می‌آید، مثل `too fast` (بیش از حد سریع). `enough` بعد از صفت یا قید و قبل از اسم می‌آید، مثل `big enough` (به‌اندازهٔ کافی بزرگ)، `early enough` (به‌اندازهٔ کافی زود) و `enough food` (غذای کافی)."
             }
           ]
         },
@@ -7129,8 +7174,8 @@
             },
             {
               "id": "ex4",
-              "en": "I'm not tall enough to see.",
-              "fa": "قدم آن‌قدر بلند نیست که بتوانم ببینم.",
+              "en": "I'm not tall enough to see over the wall.",
+              "fa": "قدم آن‌قدر بلند نیست که بتوانم آن طرف دیوار را ببینم.",
               "highlights": [
                 [
                   4,
@@ -7226,7 +7271,8 @@
           "patterns": [
             "person + who / that + verb",
             "thing + which / that + verb",
-            "noun + (who / which / that) + subject + verb"
+            "person + (who / that) + subject + verb",
+            "thing + (which / that) + subject + verb"
           ],
           "text": [
             {
@@ -7463,6 +7509,10 @@
             {
               "kind": "li",
               "text": "بعد از `can` (توانستن)، شکل سادهٔ فعل می‌آید. `Can you swim?` (می‌توانی شنا کنی؟)"
+            },
+            {
+              "kind": "li",
+              "text": "اگر می‌خواهیم شخص دیگری کاری انجام دهد، بعد از `want` اول اسم یا ضمیر مفعولی، بعد `to` و شکل سادهٔ فعل می‌آید. برای «می‌خواهم بیایی» بگویید `I want you to come.` شکل `I want that you come.` در این کاربرد درست نیست."
             }
           ]
         }
@@ -7610,7 +7660,7 @@
             },
             {
               "kind": "li",
-              "text": "در سؤال و نفی با `do` یا `did`، بخش فعلی به شکل ساده می‌آید. `Did you turn it off?` (خاموشش کردی؟)"
+              "text": "در سؤال و نفی با `do`، `does` یا `did`، بخش فعلی به شکل ساده می‌آید. `Does she look after him?` (آیا او از او مراقبت می‌کند؟) و `Did you turn it off?` (خاموشش کردی؟)"
             }
           ]
         }
@@ -7656,7 +7706,7 @@
           "markdown": [
             {
               "kind": "li",
-              "text": "فاعل را پیدا کنید تا شکل ضمیر را انتخاب کنید. `I hurt myself.` (به خودم آسیب زدم.)"
+              "text": "اگر فاعل و مفعول به یک نفر یا یک چیز اشاره کنند، شکل ضمیر انعکاسی را بر اساس فاعل انتخاب کنید. `I hurt myself.` (به خودم آسیب زدم.) اگر فاعل و مفعول متفاوت باشند، از ضمیر مفعولی معمولی استفاده کنید. `She hurt me.` (او به من آسیب زد.)"
             },
             {
               "kind": "li",
@@ -7871,12 +7921,12 @@
             },
             {
               "id": "ex5",
-              "en": "Theirs is next to the park.",
-              "fa": "مال آن‌ها کنار پارک است.",
+              "en": "Our house is near the school. Theirs is next to the park.",
+              "fa": "خانهٔ ما نزدیک مدرسه است. خانهٔ آن‌ها کنار پارک است.",
               "highlights": [
                 [
-                  0,
-                  6
+                  30,
+                  36
                 ]
               ]
             }
@@ -7898,6 +7948,10 @@
             {
               "kind": "li",
               "text": "در پرسش و نفی شکل ضمیر ملکی عوض نمی‌شود. `Is this yours?` (این مال توست؟) و `It isn't yours.` (این مال تو نیست.)"
+            },
+            {
+              "kind": "li",
+              "text": "`yours`، `hers`، `ours` و `theirs` بدون آپاستروف نوشته می‌شوند. شکل `your's` نادرست است. درست: `This book is yours.` (این کتاب مال توست.)"
             }
           ]
         }
@@ -8116,7 +8170,7 @@
           "text": [
             {
               "kind": "p",
-              "text": "بعد از `used to` شکل سادهٔ فعل می‌آید. برای یک اتفاق مشخص که فقط یک بار افتاد، از گذشتهٔ ساده استفاده کنید. `I called her yesterday.` (دیروز به او زنگ زدم.)"
+              "text": "بعد از `used to` شکل سادهٔ فعل می‌آید. برای یک اتفاق مشخص که فقط یک بار افتاد، از گذشتهٔ ساده استفاده کنید. `I called her yesterday.` (دیروز به او زنگ زدم.) گذشتهٔ ساده می‌تواند عادت گذشته را هم بیان کند. `I walked to school every day.` (هر روز پیاده به مدرسه می‌رفتم.) با `I used to walk to school every day.` می‌رسانیم که حالا دیگر این عادت را نداریم."
             }
           ]
         },
@@ -8260,8 +8314,8 @@
           "patterns": [
             "subject + am / is / are + past participle",
             "subject + was / were + past participle",
-            "be + not + past participle",
-            "be + subject + past participle?"
+            "subject + (am / is / are / was / were) + not + past participle",
+            "(am / is / are / was / were) + subject + past participle?"
           ],
           "text": [
             {

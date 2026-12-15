@@ -501,4 +501,7 @@
     <string name="grammar_previous_lesson">درس قبلی</string>
     <string name="grammar_next_lesson">درس بعدی</string>
     <string name="nav_dictionary">دیکشنری</string>
+    <string name="review_delete_card_title">این کارت حذف شود؟</string>
+    <string name="review_delete_card_message">این کارت برای همیشه از واژگان شما حذف می‌شود.</string>
+    <string name="review_more_options">گزینه‌های بیشتر</string>
 </resources>

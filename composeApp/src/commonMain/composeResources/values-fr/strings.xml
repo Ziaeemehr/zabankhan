@@ -497,4 +497,7 @@
     <string name="grammar_previous_lesson">Leçon précédente</string>
     <string name="grammar_next_lesson">Leçon suivante</string>
     <string name="nav_dictionary">Dictionnaire</string>
+    <string name="review_delete_card_title">Supprimer cette carte ?</string>
+    <string name="review_delete_card_message">Cette carte sera définitivement supprimée de votre vocabulaire.</string>
+    <string name="review_more_options">Plus d’options</string>
 </resources>

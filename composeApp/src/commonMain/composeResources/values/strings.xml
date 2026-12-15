@@ -501,4 +501,7 @@
     <string name="grammar_previous_lesson">Previous lesson</string>
     <string name="grammar_next_lesson">Next lesson</string>
     <string name="nav_dictionary">Dictionary</string>
+    <string name="review_delete_card_title">Delete this card?</string>
+    <string name="review_delete_card_message">This card will be permanently deleted from your vocabulary.</string>
+    <string name="review_more_options">More options</string>
 </resources>

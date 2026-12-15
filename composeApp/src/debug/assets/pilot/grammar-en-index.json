@@ -102,7 +102,7 @@
         {
           "id": "time-and-numbers",
           "titleEn": "Numbers, dates and time",
-          "titleFa": "اعداد، تاریخ و زمان",
+          "titleFa": "اعداد، تاریخ و ساعت",
           "notes": [
             "numbers-1-10",
             "dates-time-numbers",
@@ -230,7 +230,7 @@
         {
           "id": "modifiers",
           "titleEn": "Comparisons, quantity and manner",
-          "titleFa": "مقایسه، مقدار و چگونگی انجام کار",
+          "titleFa": "مقایسه، مقدار و قیدهای حالت",
           "notes": [
             "comparatives-superlatives-full",
             "quantifiers",
@@ -250,7 +250,7 @@
         {
           "id": "clauses-and-passive",
           "titleEn": "Relative clauses and the passive",
-          "titleFa": "بندهای موصولی و ساخت مجهول",
+          "titleFa": "جمله‌های موصولی و ساخت مجهول",
           "notes": [
             "relative-clauses",
             "passive-intro"
