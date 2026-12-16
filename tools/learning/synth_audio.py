@@ -28,8 +28,8 @@ VARIED_FEMALE_VOICES = FEMALE_VOICES + ["Daisy Studious"]
 VARIED_MALE_VOICES = MALE_VOICES + ["Andrew Chipper"]
 # Cast station and other announcements as female narrators.
 # Speaker names used in lesson drafts; unknown names fail loudly so a new speaker gets a voice on purpose.
-FEMALE = {"Lina", "Inès", "Maya", "Zoé", "Nora", "Mina", "Sara", "Nina", "Serveuse", "Employée", "Léa", "Camille", "Emma", "Lila", "Nadia", "Samira", "Accueil", "Affiche", "Annonce en gare"}
-MALE = {"Paul", "Hugo", "Amir", "Yanis", "Nabil", "Noé", "Marchand", "Adam", "Malik", "Éric", "Thomas", "Passant", "Sami", "Léo", "Éli", "Tom", "Agent", "Samir", "Romain", "Émile"}
+FEMALE = {"Lina", "Inès", "Maya", "Zoé", "Nora", "Mina", "Sara", "Nina", "Serveuse", "Employée", "Léa", "Camille", "Emma", "Lila", "Nadia", "Samira", "Accueil", "Affiche", "Annonce en gare", "Ava", "Zoe"}
+MALE = {"Paul", "Hugo", "Amir", "Yanis", "Nabil", "Noé", "Marchand", "Adam", "Malik", "Éric", "Thomas", "Passant", "Sami", "Léo", "Éli", "Tom", "Agent", "Samir", "Romain", "Émile", "Sam", "Ben", "Rob", "Leo"}
 
 
 def voice_for(speaker: str, used: dict[str, str], lesson_index: int = 0, *, varied: bool = False) -> str:
@@ -85,7 +85,7 @@ def audio_digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def synthesize(draft, out, url, rate, *, level=None, varied=False):
+def synthesize(draft, out, url, rate, *, level=None, varied=False, send=None):
     lessons = draft.get("lessons", [])
     if not lessons:
         raise ValueError("No lessons to synthesize")
@@ -124,7 +124,7 @@ def synthesize(draft, out, url, rate, *, level=None, varied=False):
                 clips.append(cached)
                 continue
 
-        res = post(url, payload)
+        res = (send or post)(url, payload)
         data = base64.b64decode(res["audio_b64"], validate=True)
         sentences = res.get("sentences", [])
         duration = round(sentences[-1]["offset_ms"] + sentences[-1]["duration_ms"]) if sentences else 0

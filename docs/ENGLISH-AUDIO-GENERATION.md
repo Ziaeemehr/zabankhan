@@ -1,6 +1,11 @@
-# English lesson audio: how to generate (NOT run yet)
+# English lesson audio: how to generate
 
-Status: postponed by owner until the English lessons are more complete. Nothing here has been run for English.
+```sh
+~/envs/xtts/bin/python tools/learning/synth_english.py LESSONS.json ../zabankhan-learn/audio/en/a1
+```
+Runs XTTS in-process (no server, no ffmpeg), checks every clip with Whisper `small.en`, retries failures and lists leftovers in `review.json`. Generated on 2026-12-16 (not listened to, not published): the A1 pilot (29 clips) in `audio/en/a1`, draft units 3-8 (93 clips) in `audio/en/a1-u3-u8`. Never publish `progress.json` or `review.json`.
+
+The notes below predate this script.
 
 ## Engine
 - Default: local XTTS server (`http://127.0.0.1:8020`), same as French, see `docs/learning/XTTS-VOICE-CASTING.md`. XTTS supports English. License is non-commercial, fine while the app stays free and open source.

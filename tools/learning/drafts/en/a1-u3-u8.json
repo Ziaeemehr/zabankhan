@@ -1,0 +1,3170 @@
+{
+ "id": "en-a1-u3-u8",
+ "lessons": [
+  {
+   "id": "en.a1.daily-routine-morning",
+   "targetLanguage": "en",
+   "titleFr": "My Morning Routine",
+   "objectiveFr": "Talk about simple morning activities and say when you do them.",
+   "turns": [
+    {
+     "id": "t1",
+     "speaker": "Maya",
+     "french": "What time do you get up, Sam?",
+     "persian": "سَم، چه ساعتی بیدار می‌شوی؟"
+    },
+    {
+     "id": "t2",
+     "speaker": "Sam",
+     "french": "I get up at seven o'clock.",
+     "persian": "ساعت هفت بیدار می‌شوم."
+    },
+    {
+     "id": "t3",
+     "speaker": "Maya",
+     "french": "Do you have breakfast at home?",
+     "persian": "در خانه صبحانه می‌خوری؟"
+    },
+    {
+     "id": "t4",
+     "speaker": "Sam",
+     "french": "Yes. I have bread and tea.",
+     "persian": "بله. نان و چای می‌خورم."
+    },
+    {
+     "id": "t5",
+     "speaker": "Maya",
+     "french": "I drink coffee in the morning.",
+     "persian": "من صبح‌ها قهوه می‌نوشم."
+    },
+    {
+     "id": "t6",
+     "speaker": "Sam",
+     "french": "Then I go to work by bus.",
+     "persian": "بعد با اتوبوس به محل کار می‌روم."
+    },
+    {
+     "id": "t7",
+     "speaker": "Maya",
+     "french": "I walk to school. It is near my home.",
+     "persian": "من پیاده به مدرسه می‌روم. نزدیک خانه‌ام است."
+    }
+   ],
+   "vocabulary": [
+    {
+     "french": "get up",
+     "persian": "از خواب بیدار شدن"
+    },
+    {
+     "french": "breakfast",
+     "persian": "صبحانه"
+    },
+    {
+     "french": "bread",
+     "persian": "نان"
+    },
+    {
+     "french": "in the morning",
+     "persian": "صبح‌ها"
+    },
+    {
+     "french": "go to work",
+     "persian": "به محل کار رفتن"
+    },
+    {
+     "french": "by bus",
+     "persian": "با اتوبوس"
+    }
+   ],
+   "usageNoteFa": "برای پرسیدن ساعت انجام یک کار روزمره، می‌توانید بگویید «What time do you...?» و برای پاسخ از «at» پیش از ساعت استفاده کنید.",
+   "questions": [
+    {
+     "id": "en.a1.daily-routine-morning.q1",
+     "exercise": {
+      "id": "en.a1.daily-routine-morning.q1",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن ساعت بیدار شدن سَم"
+      },
+      "stimulus": "Sam: I get up at seven o'clock.",
+      "prompt": {
+       "fr": "What time does Sam get up?",
+       "fa": "سَم چه ساعتی بیدار می‌شود؟"
+      },
+      "options": {
+       "a": "At seven o'clock",
+       "b": "At eight o'clock"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "at seven o'clock",
+      "feedback": {
+       "fa": "سَم می‌گوید ساعت هفت بیدار می‌شود."
+      },
+      "distractorFeedback": {
+       "b": "در متن گفته شده سَم ساعت هفت بیدار می‌شود."
+      }
+     }
+    },
+    {
+     "id": "en.a1.daily-routine-morning.q2",
+     "exercise": {
+      "id": "en.a1.daily-routine-morning.q2",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن صبحانهٔ سَم"
+      },
+      "stimulus": "Maya: Do you have breakfast at home?\nSam: Yes. I have bread and tea.",
+      "prompt": {
+       "fr": "What does Sam have for breakfast?",
+       "fa": "سَم برای صبحانه چه می‌خورد؟"
+      },
+      "options": {
+       "a": "Bread and coffee",
+       "b": "Bread and tea"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "I have bread and tea.",
+      "feedback": {
+       "fa": "سَم برای صبحانه نان و چای می‌خورد."
+      },
+      "distractorFeedback": {
+       "a": "سَم می‌گوید نان و چای می‌خورد."
+      }
+     }
+    },
+    {
+     "id": "en.a1.daily-routine-morning.q3",
+     "exercise": {
+      "id": "en.a1.daily-routine-morning.q3",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "انتخاب شکل درست فعل در حال ساده"
+      },
+      "stimulus": "I ___ to work by bus.",
+      "prompt": {
+       "fr": "Fill in the blank.",
+       "fa": "جای خالی را پر کنید."
+      },
+      "options": {
+       "a": "go",
+       "b": "goes"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "to work by bus.",
+      "feedback": {
+       "fa": "با «I» از شکل سادهٔ فعل، یعنی «go»، استفاده می‌کنیم."
+      },
+      "distractorFeedback": {
+       "b": "در این جمله با «I» می‌گوییم «I go»."
+      }
+     },
+     "skill": "grammar"
+    },
+    {
+     "id": "en.a1.daily-routine-morning.q4",
+     "reorder": {
+      "id": "en.a1.daily-routine-morning.q4",
+      "sentence": "I drink coffee in the morning.",
+      "tokens": [
+       "morning.",
+       "I",
+       "coffee",
+       "in",
+       "drink",
+       "the"
+      ],
+      "prompt": {
+       "fr": "Put the words in order.",
+       "fa": "واژه‌ها را به ترتیب درست بچینید."
+      }
+     }
+    }
+   ],
+   "generation": "llm",
+   "status": "draft",
+   "level": "A1",
+   "grammarNoteIds": [
+    "present-simple",
+    "yes-no-questions",
+    "prepositions-time"
+   ],
+   "unitId": "en.a1.u3",
+   "order": 1,
+   "grammarTips": [
+    {
+     "tipFa": "برای عادت‌های روزانه از حال ساده استفاده می‌کنیم: «I get up».",
+     "examplesFr": [
+      "I get up at seven o'clock."
+     ],
+     "noteId": "present-simple"
+    },
+    {
+     "tipFa": "برای پرسیدن دربارهٔ کارهای روزمره از «Do you...?» استفاده کنید.",
+     "examplesFr": [
+      "Do you have breakfast at home?"
+     ],
+     "noteId": "yes-no-questions"
+    }
+   ],
+   "resourceTags": [
+    "daily-routine",
+    "morning"
+   ],
+   "study": {
+    "canDoFr": [
+     "I can talk about my daily routine using simple sentences about familiar activities."
+    ],
+    "goals": [
+     "talk_about_daily_routine",
+     "say_when_i_do_routine_activities"
+    ],
+    "reviewOf": [],
+    "production": {
+     "promptFr": "Tell a classmate about your morning routine. Say when you get up and what you have for breakfast.",
+     "promptFa": "دربارهٔ برنامهٔ صبحگاهی‌تان به هم‌کلاسی خود بگویید. بگویید چه ساعتی بیدار می‌شوید و برای صبحانه چه می‌خورید.",
+     "sampleAnswer": "I get up at seven o'clock. I have bread and tea for breakfast.",
+     "checklistFr": [
+      "Say what time you get up.",
+      "Say what you have for breakfast."
+     ]
+    },
+    "listening": {
+     "turnIds": [
+      "t1",
+      "t2",
+      "t3",
+      "t4"
+     ],
+     "promptFr": "I get up at seven o'clock. What do I have for breakfast?",
+     "options": {
+      "a": "Bread and tea",
+      "b": "Bread and coffee"
+     },
+     "correctOptionId": "a"
+    }
+   }
+  },
+  {
+   "id": "en.a1.daily-routine-after-work",
+   "targetLanguage": "en",
+   "titleFr": "After Work",
+   "objectiveFr": "Talk about everyday activities and how often you do them.",
+   "turns": [
+    {
+     "id": "t1",
+     "speaker": "Sam",
+     "french": "What do you do after work, Maya?",
+     "persian": "مایا، بعد از کار چه‌کار می‌کنی؟"
+    },
+    {
+     "id": "t2",
+     "speaker": "Maya",
+     "french": "I go home and cook dinner.",
+     "persian": "به خانه می‌روم و شام می‌پزم."
+    },
+    {
+     "id": "t3",
+     "speaker": "Sam",
+     "french": "Do you watch television in the evening?",
+     "persian": "عصرها تلویزیون تماشا می‌کنی؟"
+    },
+    {
+     "id": "t4",
+     "speaker": "Maya",
+     "french": "Sometimes. I usually read a book.",
+     "persian": "گاهی. معمولاً کتاب می‌خوانم."
+    },
+    {
+     "id": "t5",
+     "speaker": "Sam",
+     "french": "I play football with my friends.",
+     "persian": "با دوستانم فوتبال بازی می‌کنم."
+    },
+    {
+     "id": "t6",
+     "speaker": "Maya",
+     "french": "Do you go to bed late?",
+     "persian": "دیر می‌خوابی؟"
+    },
+    {
+     "id": "t7",
+     "speaker": "Sam",
+     "french": "No. I go to bed at ten o'clock.",
+     "persian": "نه. ساعت ده می‌خوابم."
+    }
+   ],
+   "vocabulary": [
+    {
+     "french": "after work",
+     "persian": "بعد از کار"
+    },
+    {
+     "french": "cook dinner",
+     "persian": "شام پختن"
+    },
+    {
+     "french": "in the evening",
+     "persian": "عصرها"
+    },
+    {
+     "french": "sometimes",
+     "persian": "گاهی"
+    },
+    {
+     "french": "usually",
+     "persian": "معمولاً"
+    },
+    {
+     "french": "go to bed",
+     "persian": "به رختخواب رفتن، خوابیدن"
+    },
+    {
+     "french": "late",
+     "persian": "دیر"
+    }
+   ],
+   "usageNoteFa": "قیدهایی مانند «usually» و «sometimes» معمولاً پیش از فعل اصلی می‌آیند: «I usually read» و «I sometimes watch».",
+   "questions": [
+    {
+     "id": "en.a1.daily-routine-after-work.q1",
+     "exercise": {
+      "id": "en.a1.daily-routine-after-work.q1",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن کار مایا بعد از کار"
+      },
+      "stimulus": "Sam: What do you do after work, Maya?\nMaya: I go home and cook dinner.",
+      "prompt": {
+       "fr": "What does Maya do after work?",
+       "fa": "مایا بعد از کار چه‌کار می‌کند؟"
+      },
+      "options": {
+       "a": "She plays football",
+       "b": "She cooks dinner"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "cook dinner.",
+      "feedback": {
+       "fa": "مایا به خانه می‌رود و شام می‌پزد."
+      },
+      "distractorFeedback": {
+       "a": "سَم فوتبال بازی می‌کند. مایا شام می‌پزد."
+      }
+     }
+    },
+    {
+     "id": "en.a1.daily-routine-after-work.q2",
+     "exercise": {
+      "id": "en.a1.daily-routine-after-work.q2",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن فعالیت معمول مایا در عصر"
+      },
+      "stimulus": "Maya: Sometimes. I usually read a book.",
+      "prompt": {
+       "fr": "What does Maya usually do in the evening?",
+       "fa": "مایا معمولاً عصرها چه‌کار می‌کند؟"
+      },
+      "options": {
+       "a": "She reads a book",
+       "b": "She watches television"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "I usually read a book.",
+      "feedback": {
+       "fa": "مایا می‌گوید معمولاً کتاب می‌خواند."
+      },
+      "distractorFeedback": {
+       "b": "مایا تلویزیون را گاهی تماشا می‌کند؛ معمولاً کتاب می‌خواند."
+      }
+     }
+    },
+    {
+     "id": "en.a1.daily-routine-after-work.q3",
+     "exercise": {
+      "id": "en.a1.daily-routine-after-work.q3",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "انتخاب جای مناسب قید تکرار"
+      },
+      "stimulus": "I ___ read a book.",
+      "prompt": {
+       "fr": "Choose the word to complete the sentence.",
+       "fa": "واژهٔ مناسب را برای کامل کردن جمله انتخاب کنید."
+      },
+      "options": {
+       "a": "usual",
+       "b": "usually"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "read a book.",
+      "feedback": {
+       "fa": "«Usually» قید تکرار است و پیش از فعل اصلی می‌آید."
+      },
+      "distractorFeedback": {
+       "a": "در این جمله به قید «usually» نیاز داریم."
+      }
+     },
+     "skill": "grammar"
+    },
+    {
+     "id": "en.a1.daily-routine-after-work.q4",
+     "reorder": {
+      "id": "en.a1.daily-routine-after-work.q4",
+      "sentence": "I go to bed at ten o'clock.",
+      "tokens": [
+       "ten",
+       "I",
+       "bed",
+       "at",
+       "go",
+       "o'clock.",
+       "to"
+      ],
+      "prompt": {
+       "fr": "Put the words in order.",
+       "fa": "واژه‌ها را به ترتیب درست بچینید."
+      }
+     }
+    }
+   ],
+   "generation": "llm",
+   "status": "draft",
+   "level": "A1",
+   "grammarNoteIds": [
+    "present-simple",
+    "adverbs-of-frequency",
+    "yes-no-questions",
+    "prepositions-time"
+   ],
+   "unitId": "en.a1.u3",
+   "order": 2,
+   "grammarTips": [
+    {
+     "tipFa": "برای بیان عادت، از حال ساده استفاده می‌کنیم: «I cook dinner».",
+     "examplesFr": [
+      "I go home and cook dinner."
+     ],
+     "noteId": "present-simple"
+    },
+    {
+     "tipFa": "«Usually» پیش از فعل اصلی می‌آید و برای عادت‌های معمول به کار می‌رود.",
+     "examplesFr": [
+      "I usually read a book."
+     ],
+     "noteId": "adverbs-of-frequency"
+    }
+   ],
+   "resourceTags": [
+    "daily-routine",
+    "evening"
+   ],
+   "study": {
+    "canDoFr": [
+     "I can describe simple everyday activities and say how often I do them."
+    ],
+    "goals": [
+     "talk_about_evening_routine",
+     "say_how_often_i_do_activities"
+    ],
+    "reviewOf": [
+     "en.a1.daily-routine-morning"
+    ],
+    "production": {
+     "promptFr": "Tell a classmate what you usually do after work and when you go to bed.",
+     "promptFa": "به هم‌کلاسی خود بگویید معمولاً بعد از کار چه‌کار می‌کنید و چه ساعتی می‌خوابید.",
+     "sampleAnswer": "I go home and cook dinner. I usually read a book. I go to bed at ten o'clock.",
+     "checklistFr": [
+      "Say what you do after work.",
+      "Use usually or sometimes.",
+      "Say when you go to bed."
+     ]
+    },
+    "listening": {
+     "turnIds": [
+      "t1",
+      "t2",
+      "t6",
+      "t7"
+     ],
+     "promptFr": "I go to bed at ten o'clock. Do I go to bed late?",
+     "options": {
+      "a": "Yes",
+      "b": "No"
+     },
+     "correctOptionId": "b"
+    }
+   }
+  },
+  {
+   "id": "en.a1.food-and-cafe-ordering",
+   "targetLanguage": "en",
+   "titleFr": "At the Café",
+   "objectiveFr": "Order a drink and food politely in a café.",
+   "turns": [
+    {
+     "id": "t1",
+     "speaker": "Nina",
+     "french": "Hello. Can I have a menu, please?",
+     "persian": "سلام. ممکن است منو را لطفاً بدهید؟"
+    },
+    {
+     "id": "t2",
+     "speaker": "Leo",
+     "french": "Of course. What would you like?",
+     "persian": "حتماً. چه میل دارید؟"
+    },
+    {
+     "id": "t3",
+     "speaker": "Nina",
+     "french": "I would like a coffee and a cheese sandwich, please.",
+     "persian": "یک قهوه و ساندویچ پنیر لطفاً."
+    },
+    {
+     "id": "t4",
+     "speaker": "Leo",
+     "french": "Would you like water, too?",
+     "persian": "آب هم میل دارید؟"
+    },
+    {
+     "id": "t5",
+     "speaker": "Nina",
+     "french": "Yes, please. Is the soup hot?",
+     "persian": "بله، لطفاً. سوپ داغ است؟"
+    },
+    {
+     "id": "t6",
+     "speaker": "Leo",
+     "french": "Yes, the soup is hot and fresh.",
+     "persian": "بله، سوپ داغ و تازه است."
+    },
+    {
+     "id": "t7",
+     "speaker": "Nina",
+     "french": "Great. Thank you.",
+     "persian": "عالی است. ممنون."
+    }
+   ],
+   "vocabulary": [
+    {
+     "french": "menu",
+     "persian": "منو"
+    },
+    {
+     "french": "coffee",
+     "persian": "قهوه"
+    },
+    {
+     "french": "cheese sandwich",
+     "persian": "ساندویچ پنیر"
+    },
+    {
+     "french": "water",
+     "persian": "آب"
+    },
+    {
+     "french": "soup",
+     "persian": "سوپ"
+    },
+    {
+     "french": "hot",
+     "persian": "داغ"
+    },
+    {
+     "french": "fresh",
+     "persian": "تازه"
+    }
+   ],
+   "usageNoteFa": "برای درخواست مؤدبانهٔ غذا یا نوشیدنی، می‌توانید بگویید «I would like...», و برای پرسیدن دربارهٔ آن از «Would you like...?» استفاده کنید.",
+   "questions": [
+    {
+     "id": "en.a1.food-and-cafe-ordering.q1",
+     "exercise": {
+      "id": "en.a1.food-and-cafe-ordering.q1",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن سفارش نینا"
+      },
+      "stimulus": "Nina: I would like a coffee and a cheese sandwich, please.",
+      "prompt": {
+       "fr": "What does Nina order?",
+       "fa": "نینا چه چیزی سفارش می‌دهد؟"
+      },
+      "options": {
+       "a": "Coffee and a cheese sandwich",
+       "b": "Tea and soup"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "a coffee and a cheese sandwich",
+      "feedback": {
+       "fa": "نینا قهوه و ساندویچ پنیر سفارش می‌دهد."
+      },
+      "distractorFeedback": {
+       "b": "نینا قهوه و ساندویچ پنیر می‌خواهد."
+      }
+     }
+    },
+    {
+     "id": "en.a1.food-and-cafe-ordering.q2",
+     "exercise": {
+      "id": "en.a1.food-and-cafe-ordering.q2",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن ویژگی سوپ"
+      },
+      "stimulus": "Nina: Is the soup hot?\nLeo: Yes, the soup is hot and fresh.",
+      "prompt": {
+       "fr": "What is the soup like?",
+       "fa": "سوپ چه ویژگی‌ای دارد؟"
+      },
+      "options": {
+       "a": "Cold and old",
+       "b": "Hot and fresh"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "hot and fresh",
+      "feedback": {
+       "fa": "سوپ داغ و تازه است."
+      },
+      "distractorFeedback": {
+       "a": "لئو می‌گوید سوپ داغ و تازه است."
+      }
+     }
+    },
+    {
+     "id": "en.a1.food-and-cafe-ordering.q3",
+     "exercise": {
+      "id": "en.a1.food-and-cafe-ordering.q3",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "انتخاب عبارت مؤدبانه برای سفارش"
+      },
+      "stimulus": "I ___ like a coffee, please.",
+      "prompt": {
+       "fr": "Choose the words to complete the request.",
+       "fa": "واژه‌های مناسب را برای کامل کردن درخواست انتخاب کنید."
+      },
+      "options": {
+       "a": "would",
+       "b": "do"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "like a coffee, please.",
+      "feedback": {
+       "fa": "برای سفارش مؤدبانه می‌گوییم «I would like...»."
+      },
+      "distractorFeedback": {
+       "b": "در این درخواست از «would like» استفاده می‌کنیم."
+      }
+     },
+     "skill": "grammar"
+    },
+    {
+     "id": "en.a1.food-and-cafe-ordering.q4",
+     "reorder": {
+      "id": "en.a1.food-and-cafe-ordering.q4",
+      "sentence": "Would you like water, too?",
+      "tokens": [
+       "water,",
+       "Would",
+       "too?",
+       "you",
+       "like"
+      ],
+      "prompt": {
+       "fr": "Put the words in order.",
+       "fa": "واژه‌ها را به ترتیب درست بچینید."
+      }
+     }
+    }
+   ],
+   "generation": "llm",
+   "status": "draft",
+   "level": "A1",
+   "grammarNoteIds": [
+    "would-like",
+    "a-an",
+    "be-verb"
+   ],
+   "unitId": "en.a1.u4",
+   "order": 1,
+   "grammarTips": [
+    {
+     "tipFa": "برای سفارش مؤدبانه از «I would like...» استفاده کنید.",
+     "examplesFr": [
+      "I would like a coffee and a cheese sandwich, please."
+     ],
+     "noteId": "would-like"
+    },
+    {
+     "tipFa": "برای پرسیدن دربارهٔ خواستهٔ کسی می‌توانید بگویید «Would you like...?»",
+     "examplesFr": [
+      "Would you like water, too?"
+     ],
+     "noteId": "would-like"
+    }
+   ],
+   "resourceTags": [
+    "food",
+    "cafe",
+    "ordering"
+   ],
+   "study": {
+    "canDoFr": [
+     "I can ask for food and drink in a café using simple, polite words."
+    ],
+    "goals": [
+     "order_food",
+     "order_drink",
+     "ask_about_food"
+    ],
+    "reviewOf": [],
+    "production": {
+     "promptFr": "Order a drink and a snack in a café. Ask one question about the food.",
+     "promptFa": "در کافه یک نوشیدنی و خوراکی سفارش دهید و یک سؤال دربارهٔ غذا بپرسید.",
+     "sampleAnswer": "Hello. I would like a coffee and a cheese sandwich, please. Is the soup hot?",
+     "checklistFr": [
+      "Use a polite request.",
+      "Order a drink and food.",
+      "Ask one question about the food."
+     ]
+    },
+    "listening": {
+     "turnIds": [
+      "t2",
+      "t3",
+      "t4",
+      "t5",
+      "t6"
+     ],
+     "promptFr": "Would you like water, too? What does Nina order?",
+     "options": {
+      "a": "Coffee and a cheese sandwich",
+      "b": "Tea and soup"
+     },
+     "correctOptionId": "a"
+    }
+   }
+  },
+  {
+   "id": "en.a1.food-and-cafe-favourites",
+   "targetLanguage": "en",
+   "titleFr": "Food I Like",
+   "objectiveFr": "Name simple foods and drinks and say what you like.",
+   "turns": [
+    {
+     "id": "t1",
+     "speaker": "Ava",
+     "french": "What food do you like, Ben?",
+     "persian": "بِن، چه غذایی دوست داری؟"
+    },
+    {
+     "id": "t2",
+     "speaker": "Ben",
+     "french": "I like rice and chicken.",
+     "persian": "برنج و مرغ دوست دارم."
+    },
+    {
+     "id": "t3",
+     "speaker": "Ava",
+     "french": "Do you like vegetables?",
+     "persian": "سبزیجات دوست داری؟"
+    },
+    {
+     "id": "t4",
+     "speaker": "Ben",
+     "french": "Yes, I like tomatoes and salad.",
+     "persian": "بله، گوجه‌فرنگی و سالاد دوست دارم."
+    },
+    {
+     "id": "t5",
+     "speaker": "Ava",
+     "french": "I like fruit. I eat an apple every day.",
+     "persian": "من میوه دوست دارم. هر روز یک سیب می‌خورم."
+    },
+    {
+     "id": "t6",
+     "speaker": "Ben",
+     "french": "I do not like milk, but I like juice.",
+     "persian": "من شیر دوست ندارم، اما آب‌میوه دوست دارم."
+    },
+    {
+     "id": "t7",
+     "speaker": "Ava",
+     "french": "Would you like some water?",
+     "persian": "کمی آب میل داری؟"
+    },
+    {
+     "id": "t8",
+     "speaker": "Ben",
+     "french": "Yes, please. Thank you.",
+     "persian": "بله، لطفاً. ممنون."
+    }
+   ],
+   "vocabulary": [
+    {
+     "french": "rice",
+     "persian": "برنج"
+    },
+    {
+     "french": "chicken",
+     "persian": "مرغ"
+    },
+    {
+     "french": "vegetables",
+     "persian": "سبزیجات"
+    },
+    {
+     "french": "tomatoes",
+     "persian": "گوجه‌فرنگی‌ها"
+    },
+    {
+     "french": "salad",
+     "persian": "سالاد"
+    },
+    {
+     "french": "fruit",
+     "persian": "میوه"
+    },
+    {
+     "french": "apple",
+     "persian": "سیب"
+    },
+    {
+     "french": "milk",
+     "persian": "شیر"
+    },
+    {
+     "french": "juice",
+     "persian": "آب‌میوه"
+    },
+    {
+     "french": "water",
+     "persian": "آب"
+    }
+   ],
+   "usageNoteFa": "برای گفتن اینکه چیزی را دوست دارید، از «I like...» و برای گفتن اینکه دوست ندارید از «I do not like...» استفاده کنید.",
+   "questions": [
+    {
+     "id": "en.a1.food-and-cafe-favourites.q1",
+     "exercise": {
+      "id": "en.a1.food-and-cafe-favourites.q1",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن غذای مورد علاقهٔ بن"
+      },
+      "stimulus": "Ava: What food do you like, Ben?\nBen: I like rice and chicken.",
+      "prompt": {
+       "fr": "What food does Ben like?",
+       "fa": "بن چه غذایی دوست دارد؟"
+      },
+      "options": {
+       "a": "Milk and juice",
+       "b": "Rice and chicken"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "I like rice and chicken.",
+      "feedback": {
+       "fa": "بن می‌گوید برنج و مرغ دوست دارد."
+      },
+      "distractorFeedback": {
+       "a": "بن شیر دوست ندارد؛ می‌گوید برنج و مرغ دوست دارد."
+      }
+     }
+    },
+    {
+     "id": "en.a1.food-and-cafe-favourites.q2",
+     "exercise": {
+      "id": "en.a1.food-and-cafe-favourites.q2",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن نوشیدنی‌ای که بن دوست ندارد"
+      },
+      "stimulus": "Ben: I do not like milk, but I like juice.",
+      "prompt": {
+       "fr": "What does Ben not like?",
+       "fa": "بن چه چیزی را دوست ندارد؟"
+      },
+      "options": {
+       "a": "Milk",
+       "b": "Juice"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "I do not like milk",
+      "feedback": {
+       "fa": "بن می‌گوید شیر دوست ندارد."
+      },
+      "distractorFeedback": {
+       "b": "بن می‌گوید آب‌میوه را دوست دارد."
+      }
+     }
+    },
+    {
+     "id": "en.a1.food-and-cafe-favourites.q3",
+     "exercise": {
+      "id": "en.a1.food-and-cafe-favourites.q3",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "انتخاب شکل درست فعل برای پرسیدن دربارهٔ عادت"
+      },
+      "stimulus": "___ you like vegetables?",
+      "prompt": {
+       "fr": "Choose the word to complete the question.",
+       "fa": "واژهٔ مناسب را برای کامل کردن پرسش انتخاب کنید."
+      },
+      "options": {
+       "a": "Does",
+       "b": "Do"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "you like vegetables?",
+      "feedback": {
+       "fa": "برای پرسیدن از «you» می‌گوییم «Do you like...?»."
+      },
+      "distractorFeedback": {
+       "a": "در این جمله برای «you» از «Do» استفاده می‌شود."
+      }
+     },
+     "skill": "grammar"
+    },
+    {
+     "id": "en.a1.food-and-cafe-favourites.q4",
+     "reorder": {
+      "id": "en.a1.food-and-cafe-favourites.q4",
+      "sentence": "I eat an apple every day.",
+      "tokens": [
+       "every",
+       "I",
+       "day.",
+       "an",
+       "eat",
+       "apple"
+      ],
+      "prompt": {
+       "fr": "Put the words in order.",
+       "fa": "واژه‌ها را به ترتیب درست بچینید."
+      }
+     }
+    }
+   ],
+   "generation": "llm",
+   "status": "draft",
+   "level": "A1",
+   "grammarNoteIds": [
+    "present-simple",
+    "present-simple-neg-questions",
+    "a-an",
+    "would-like"
+   ],
+   "unitId": "en.a1.u4",
+   "order": 2,
+   "grammarTips": [
+    {
+     "tipFa": "برای گفتن سلیقه از «I like...» استفاده کنید.",
+     "examplesFr": [
+      "I like rice and chicken."
+     ],
+     "noteId": "present-simple"
+    },
+    {
+     "tipFa": "برای منفی کردن جمله با «I»، از «do not» پیش از فعل استفاده کنید.",
+     "examplesFr": [
+      "I do not like milk."
+     ],
+     "noteId": "present-simple-neg-questions"
+    }
+   ],
+   "resourceTags": [
+    "food",
+    "likes",
+    "drinks"
+   ],
+   "study": {
+    "canDoFr": [
+     "I can name familiar food and drinks and say what I like and do not like."
+    ],
+    "goals": [
+     "name_food_and_drinks",
+     "say_what_i_like",
+     "say_what_i_do_not_like"
+    ],
+    "reviewOf": [
+     "en.a1.food-and-cafe-ordering"
+    ],
+    "production": {
+     "promptFr": "Tell a classmate what food and drinks you like and do not like.",
+     "promptFa": "به هم‌کلاسی خود بگویید چه غذاها و نوشیدنی‌هایی را دوست دارید و چه چیزهایی را دوست ندارید.",
+     "sampleAnswer": "I like rice and chicken. I do not like milk, but I like juice.",
+     "checklistFr": [
+      "Name food you like.",
+      "Name a drink you do not like.",
+      "Use simple sentences."
+     ]
+    },
+    "listening": {
+     "turnIds": [
+      "t1",
+      "t2",
+      "t6"
+     ],
+     "promptFr": "I do not like milk, but I like juice. What food do I like?",
+     "options": {
+      "a": "Rice and chicken",
+      "b": "Tomatoes and salad"
+     },
+     "correctOptionId": "a"
+    }
+   }
+  },
+  {
+   "id": "en.a1.shopping-basics",
+   "targetLanguage": "en",
+   "titleFr": "Shopping for Everyday Things",
+   "objectiveFr": "Ask for common items and understand simple prices.",
+   "turns": [
+    {
+     "id": "t1",
+     "speaker": "Maya",
+     "french": "Hello. Can I have a bag, please?",
+     "persian": "سلام. ممکن است یک کیسه به من بدهید؟"
+    },
+    {
+     "id": "t2",
+     "speaker": "Sam",
+     "french": "Yes. Here you are.",
+     "persian": "بله. بفرمایید."
+    },
+    {
+     "id": "t3",
+     "speaker": "Maya",
+     "french": "How much is this apple?",
+     "persian": "این سیب چند است؟"
+    },
+    {
+     "id": "t4",
+     "speaker": "Sam",
+     "french": "It is one pound.",
+     "persian": "یک پوند است."
+    },
+    {
+     "id": "t5",
+     "speaker": "Maya",
+     "french": "And how much are these bananas?",
+     "persian": "و این موزها چند هستند؟"
+    },
+    {
+     "id": "t6",
+     "speaker": "Sam",
+     "french": "They are two pounds.",
+     "persian": "دو پوند هستند."
+    },
+    {
+     "id": "t7",
+     "speaker": "Maya",
+     "french": "I would like the apple and the bananas, please.",
+     "persian": "لطفاً سیب و موزها را می‌خواهم."
+    },
+    {
+     "id": "t8",
+     "speaker": "Sam",
+     "french": "That is three pounds, please.",
+     "persian": "لطفاً سه پوند می‌شود."
+    }
+   ],
+   "vocabulary": [
+    {
+     "french": "bag",
+     "persian": "کیسه"
+    },
+    {
+     "french": "apple",
+     "persian": "سیب"
+    },
+    {
+     "french": "bananas",
+     "persian": "موزها"
+    },
+    {
+     "french": "How much",
+     "persian": "چند؟"
+    },
+    {
+     "french": "pound",
+     "persian": "پوند"
+    }
+   ],
+   "usageNoteFa": "برای پرسیدن قیمت یک چیز می‌گوییم «How much is this ...?» و برای چند چیز «How much are these ...?»",
+   "questions": [
+    {
+     "id": "en.a1.shopping-basics.q1",
+     "exercise": {
+      "id": "en.a1.shopping-basics.q1",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن قیمت سیب"
+      },
+      "stimulus": "Maya: How much is this apple?\nSam: It is one pound.",
+      "prompt": {
+       "fr": "How much is the apple?",
+       "fa": "سیب چند است؟"
+      },
+      "options": {
+       "a": "One pound",
+       "b": "Two pounds"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "It is one pound.",
+      "feedback": {
+       "fa": "سیب یک پوند است."
+      },
+      "distractorFeedback": {
+       "b": "دو پوند قیمت موزهاست. سیب یک پوند است."
+      }
+     }
+    },
+    {
+     "id": "en.a1.shopping-basics.q2",
+     "exercise": {
+      "id": "en.a1.shopping-basics.q2",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن تعداد موزها"
+      },
+      "stimulus": "Maya: And how much are these bananas?\nSam: They are two pounds.",
+      "prompt": {
+       "fr": "How much are the bananas?",
+       "fa": "موزها چند هستند؟"
+      },
+      "options": {
+       "a": "One pound",
+       "b": "Two pounds"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "They are two pounds.",
+      "feedback": {
+       "fa": "موزها دو پوند هستند."
+      },
+      "distractorFeedback": {
+       "a": "یک پوند قیمت سیب است. موزها دو پوند هستند."
+      }
+     }
+    },
+    {
+     "id": "en.a1.shopping-basics.q3",
+     "exercise": {
+      "id": "en.a1.shopping-basics.q3",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "انتخاب فعل درست برای چند موز"
+      },
+      "stimulus": "How much ___ these bananas?",
+      "prompt": {
+       "fr": "Choose the correct word.",
+       "fa": "واژهٔ درست را انتخاب کنید."
+      },
+      "options": {
+       "a": "are",
+       "b": "is"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "these bananas",
+      "feedback": {
+       "fa": "برای اسم جمع «bananas» از «are» استفاده می‌کنیم."
+      },
+      "distractorFeedback": {
+       "b": "«Is» برای اسم مفرد است؛ «bananas» جمع است."
+      }
+     },
+     "skill": "grammar"
+    },
+    {
+     "id": "en.a1.shopping-basics.q4",
+     "reorder": {
+      "id": "en.a1.shopping-basics.q4",
+      "sentence": "How much is this apple?",
+      "tokens": [
+       "apple?",
+       "How",
+       "this",
+       "is",
+       "much"
+      ],
+      "prompt": {
+       "fr": "Put the words in order.",
+       "fa": "واژه‌ها را به ترتیب درست بچینید."
+      }
+     }
+    }
+   ],
+   "generation": "llm",
+   "status": "draft",
+   "level": "A1",
+   "grammarNoteIds": [
+    "wh-questions",
+    "a-an",
+    "plural-s",
+    "would-like"
+   ],
+   "unitId": "en.a1.u5",
+   "order": 1,
+   "grammarTips": [
+    {
+     "tipFa": "برای پرسیدن قیمت یک چیز می‌گوییم «How much is this apple?»",
+     "examplesFr": [
+      "How much is this apple?",
+      "How much are these bananas?"
+     ],
+     "noteId": "wh-questions"
+    },
+    {
+     "tipFa": "«Apple» اسم مفردی است که با صدای واکه شروع می‌شود؛ پیش از آن «an» می‌آید.",
+     "examplesFr": [
+      "an apple"
+     ],
+     "noteId": "a-an"
+    }
+   ],
+   "resourceTags": [
+    "shopping",
+    "prices"
+   ],
+   "study": {
+    "canDoFr": [
+     "I can ask for common goods and understand simple prices."
+    ],
+    "goals": [
+     "ask_for_items",
+     "ask_prices",
+     "understand_prices"
+    ],
+    "reviewOf": [],
+    "production": {
+     "promptFr": "Ask for an apple and a bag. Ask the price and say what you would like.",
+     "promptFa": "یک سیب و یک کیسه بخواهید. قیمت را بپرسید و بگویید چه می‌خواهید.",
+     "sampleAnswer": "Can I have an apple and a bag, please? How much is the apple? I would like it, please.",
+     "checklistFr": [
+      "Ask for an item politely.",
+      "Ask how much it is.",
+      "Say what you would like."
+     ]
+    },
+    "listening": {
+     "turnIds": [
+      "t3",
+      "t4"
+     ],
+     "promptFr": "How much is the apple?",
+     "options": {
+      "a": "One pound",
+      "b": "Two pounds"
+     },
+     "correctOptionId": "a"
+    }
+   }
+  },
+  {
+   "id": "en.a1.shopping-choices",
+   "targetLanguage": "en",
+   "titleFr": "Choosing and Paying",
+   "objectiveFr": "Ask about clothes, prices, and a simple total.",
+   "turns": [
+    {
+     "id": "t1",
+     "speaker": "Ava",
+     "french": "Excuse me. How much is this shirt?",
+     "persian": "ببخشید. این پیراهن چند است؟"
+    },
+    {
+     "id": "t2",
+     "speaker": "Leo",
+     "french": "It is ten euros.",
+     "persian": "ده یورو است."
+    },
+    {
+     "id": "t3",
+     "speaker": "Ava",
+     "french": "Do you have a small one?",
+     "persian": "یک سایز کوچک دارید؟"
+    },
+    {
+     "id": "t4",
+     "speaker": "Leo",
+     "french": "Yes. Here is a small shirt.",
+     "persian": "بله. این هم یک پیراهن کوچک."
+    },
+    {
+     "id": "t5",
+     "speaker": "Ava",
+     "french": "I like it. How much is this hat?",
+     "persian": "از آن خوشم می‌آید. این کلاه چند است؟"
+    },
+    {
+     "id": "t6",
+     "speaker": "Leo",
+     "french": "It is five euros.",
+     "persian": "پنج یورو است."
+    },
+    {
+     "id": "t7",
+     "speaker": "Ava",
+     "french": "I would like the shirt and the hat, please.",
+     "persian": "لطفاً پیراهن و کلاه را می‌خواهم."
+    },
+    {
+     "id": "t8",
+     "speaker": "Leo",
+     "french": "That is fifteen euros.",
+     "persian": "جمعاً پانزده یورو می‌شود."
+    }
+   ],
+   "vocabulary": [
+    {
+     "french": "shirt",
+     "persian": "پیراهن"
+    },
+    {
+     "french": "small",
+     "persian": "کوچک"
+    },
+    {
+     "french": "hat",
+     "persian": "کلاه"
+    },
+    {
+     "french": "euros",
+     "persian": "یورو"
+    },
+    {
+     "french": "I like it.",
+     "persian": "از آن خوشم می‌آید."
+    }
+   ],
+   "usageNoteFa": "برای پرسیدن قیمت از «How much is ...?» استفاده کنید. برای بیان خواستهٔ مؤدبانه می‌توانید بگویید «I would like ...».",
+   "questions": [
+    {
+     "id": "en.a1.shopping-choices.q1",
+     "exercise": {
+      "id": "en.a1.shopping-choices.q1",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن قیمت پیراهن"
+      },
+      "stimulus": "Ava: How much is this shirt?\nLeo: It is ten euros.",
+      "prompt": {
+       "fr": "How much is the shirt?",
+       "fa": "پیراهن چند است؟"
+      },
+      "options": {
+       "a": "Five euros",
+       "b": "Ten euros"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "It is ten euros.",
+      "feedback": {
+       "fa": "پیراهن ده یورو است."
+      },
+      "distractorFeedback": {
+       "a": "پنج یورو قیمت کلاه است. پیراهن ده یورو است."
+      }
+     }
+    },
+    {
+     "id": "en.a1.shopping-choices.q2",
+     "exercise": {
+      "id": "en.a1.shopping-choices.q2",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن سایز موردنظر"
+      },
+      "stimulus": "Ava: Do you have a small one?\nLeo: Yes. Here is a small shirt.",
+      "prompt": {
+       "fr": "What size does Ava ask for?",
+       "fa": "آوا چه سایزی می‌خواهد؟"
+      },
+      "options": {
+       "a": "Small",
+       "b": "Large"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "a small one",
+      "feedback": {
+       "fa": "آوا یک سایز کوچک می‌پرسد."
+      },
+      "distractorFeedback": {
+       "b": "آوا دربارهٔ سایز کوچک می‌پرسد."
+      }
+     }
+    },
+    {
+     "id": "en.a1.shopping-choices.q3",
+     "exercise": {
+      "id": "en.a1.shopping-choices.q3",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "انتخاب حرف تعریف درست"
+      },
+      "stimulus": "I would like ___ hat, please.",
+      "prompt": {
+       "fr": "Choose the correct word.",
+       "fa": "واژهٔ درست را انتخاب کنید."
+      },
+      "options": {
+       "a": "an",
+       "b": "a"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "hat, please.",
+      "feedback": {
+       "fa": "«Hat» با صدای بی‌واکۀ آغازین شروع می‌شود؛ «a hat» می‌گوییم."
+      },
+      "distractorFeedback": {
+       "a": "پیش از «hat» می‌گوییم «a»، چون با صدای همخوان شروع می‌شود."
+      }
+     },
+     "skill": "grammar"
+    },
+    {
+     "id": "en.a1.shopping-choices.q4",
+     "reorder": {
+      "id": "en.a1.shopping-choices.q4",
+      "sentence": "I would like the shirt, please.",
+      "tokens": [
+       "please.",
+       "the",
+       "I",
+       "shirt,",
+       "would",
+       "like"
+      ],
+      "prompt": {
+       "fr": "Put the words in order.",
+       "fa": "واژه‌ها را به ترتیب درست بچینید."
+      }
+     }
+    }
+   ],
+   "generation": "llm",
+   "status": "draft",
+   "level": "A1",
+   "grammarNoteIds": [
+    "wh-questions",
+    "yes-no-questions",
+    "a-an",
+    "would-like"
+   ],
+   "unitId": "en.a1.u5",
+   "order": 2,
+   "grammarTips": [
+    {
+     "tipFa": "برای پرسیدن قیمت یک کالا از «How much is this ...?» استفاده کنید.",
+     "examplesFr": [
+      "How much is this shirt?",
+      "How much is this hat?"
+     ],
+     "noteId": "wh-questions"
+    },
+    {
+     "tipFa": "«Would like» خواسته را مؤدبانه بیان می‌کند.",
+     "examplesFr": [
+      "I would like the shirt, please."
+     ],
+     "noteId": "would-like"
+    }
+   ],
+   "resourceTags": [
+    "shopping",
+    "clothes",
+    "prices"
+   ],
+   "study": {
+    "canDoFr": [
+     "I can ask the price of an item and say what I want to buy."
+    ],
+    "goals": [
+     "ask_prices",
+     "ask_for_size",
+     "buy_items"
+    ],
+    "reviewOf": [],
+    "production": {
+     "promptFr": "Ask a shop assistant about a shirt and a hat. Ask their prices and say what you want.",
+     "promptFa": "از فروشنده دربارهٔ یک پیراهن و یک کلاه بپرسید. قیمتشان را بپرسید و بگویید چه می‌خواهید.",
+     "sampleAnswer": "How much is this shirt? I would like the shirt, please.",
+     "checklistFr": [
+      "Ask the price of an item.",
+      "Ask a simple question about a size.",
+      "Say what you would like."
+     ]
+    },
+    "listening": {
+     "turnIds": [
+      "t1",
+      "t2",
+      "t5",
+      "t6"
+     ],
+     "promptFr": "How much is the hat?",
+     "options": {
+      "a": "Ten euros",
+      "b": "Five euros"
+     },
+     "correctOptionId": "b"
+    }
+   }
+  },
+  {
+   "id": "en.a1.what-time",
+   "targetLanguage": "en",
+   "titleFr": "Asking the Time",
+   "objectiveFr": "Ask and answer about the time and simple daily activities.",
+   "turns": [
+    {
+     "id": "t1",
+     "speaker": "Nina",
+     "french": "Excuse me. What time is it?",
+     "persian": "ببخشید. ساعت چند است؟"
+    },
+    {
+     "id": "t2",
+     "speaker": "Ben",
+     "french": "It is seven o'clock.",
+     "persian": "ساعت هفت است."
+    },
+    {
+     "id": "t3",
+     "speaker": "Nina",
+     "french": "Thank you. I get up at seven.",
+     "persian": "ممنون. ساعت هفت بیدار می‌شوم."
+    },
+    {
+     "id": "t4",
+     "speaker": "Ben",
+     "french": "What time do you have breakfast?",
+     "persian": "چه ساعتی صبحانه می‌خوری؟"
+    },
+    {
+     "id": "t5",
+     "speaker": "Nina",
+     "french": "I have breakfast at eight.",
+     "persian": "ساعت هشت صبحانه می‌خورم."
+    },
+    {
+     "id": "t6",
+     "speaker": "Ben",
+     "french": "Do you work in the morning?",
+     "persian": "صبح کار می‌کنی؟"
+    },
+    {
+     "id": "t7",
+     "speaker": "Nina",
+     "french": "No, I do not. I study in the morning.",
+     "persian": "نه. صبح درس می‌خوانم."
+    },
+    {
+     "id": "t8",
+     "speaker": "Ben",
+     "french": "Have a nice day!",
+     "persian": "روز خوبی داشته باشی!"
+    }
+   ],
+   "vocabulary": [
+    {
+     "french": "What time is it?",
+     "persian": "ساعت چند است؟"
+    },
+    {
+     "french": "seven o'clock",
+     "persian": "ساعت هفت"
+    },
+    {
+     "french": "get up",
+     "persian": "بیدار شدن"
+    },
+    {
+     "french": "breakfast",
+     "persian": "صبحانه"
+    },
+    {
+     "french": "morning",
+     "persian": "صبح"
+    }
+   ],
+   "usageNoteFa": "برای گفتن زمان دقیق از «at» استفاده کنید: «at seven». برای بخشی از روز می‌گوییم «in the morning».",
+   "questions": [
+    {
+     "id": "en.a1.what-time.q1",
+     "exercise": {
+      "id": "en.a1.what-time.q1",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن ساعت"
+      },
+      "stimulus": "Nina: What time is it?\nBen: It is seven o'clock.",
+      "prompt": {
+       "fr": "What time is it?",
+       "fa": "ساعت چند است؟"
+      },
+      "options": {
+       "a": "Seven o'clock",
+       "b": "Eight o'clock"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "seven o'clock",
+      "feedback": {
+       "fa": "ساعت هفت است."
+      },
+      "distractorFeedback": {
+       "b": "هشت، زمان صبحانهٔ نینا است. ساعت فعلی هفت است."
+      }
+     }
+    },
+    {
+     "id": "en.a1.what-time.q2",
+     "exercise": {
+      "id": "en.a1.what-time.q2",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن زمان صبحانه"
+      },
+      "stimulus": "Ben: What time do you have breakfast?\nNina: I have breakfast at eight.",
+      "prompt": {
+       "fr": "What time does Nina have breakfast?",
+       "fa": "نینا چه ساعتی صبحانه می‌خورد؟"
+      },
+      "options": {
+       "a": "At seven",
+       "b": "At eight"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "at eight",
+      "feedback": {
+       "fa": "نینا ساعت هشت صبحانه می‌خورد."
+      },
+      "distractorFeedback": {
+       "a": "هفت ساعت بیدار شدن نینا است؛ او ساعت هشت صبحانه می‌خورد."
+      }
+     }
+    },
+    {
+     "id": "en.a1.what-time.q3",
+     "exercise": {
+      "id": "en.a1.what-time.q3",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "انتخاب حرف اضافهٔ درست برای ساعت"
+      },
+      "stimulus": "I have breakfast ___ eight.",
+      "prompt": {
+       "fr": "Choose the correct word.",
+       "fa": "واژهٔ درست را انتخاب کنید."
+      },
+      "options": {
+       "a": "at",
+       "b": "in"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "breakfast",
+      "feedback": {
+       "fa": "برای گفتن ساعت دقیق از «at» استفاده می‌کنیم."
+      },
+      "distractorFeedback": {
+       "b": "«In» را می‌توانیم با «the morning» به کار ببریم؛ برای ساعت هشت «at» می‌آید."
+      }
+     },
+     "skill": "grammar"
+    },
+    {
+     "id": "en.a1.what-time.q4",
+     "reorder": {
+      "id": "en.a1.what-time.q4",
+      "sentence": "I get up at seven.",
+      "tokens": [
+       "seven.",
+       "I",
+       "up",
+       "at",
+       "get"
+      ],
+      "prompt": {
+       "fr": "Put the words in order.",
+       "fa": "واژه‌ها را به ترتیب درست بچینید."
+      }
+     }
+    }
+   ],
+   "generation": "llm",
+   "status": "draft",
+   "level": "A1",
+   "grammarNoteIds": [
+    "wh-questions",
+    "present-simple",
+    "present-simple-neg-questions",
+    "prepositions-time",
+    "dates-time-numbers"
+   ],
+   "unitId": "en.a1.u6",
+   "order": 1,
+   "grammarTips": [
+    {
+     "tipFa": "برای پرسیدن ساعت می‌گوییم «What time is it?»",
+     "examplesFr": [
+      "What time is it?",
+      "What time do you have breakfast?"
+     ],
+     "noteId": "wh-questions"
+    },
+    {
+     "tipFa": "برای گفتن ساعت دقیق، «at» را به کار می‌بریم.",
+     "examplesFr": [
+      "at seven",
+      "at eight"
+     ],
+     "noteId": "prepositions-time"
+    }
+   ],
+   "resourceTags": [
+    "time",
+    "daily-routine"
+   ],
+   "study": {
+    "canDoFr": [
+     "I can ask and tell the time in simple everyday situations."
+    ],
+    "goals": [
+     "ask_time",
+     "tell_time",
+     "talk_about_daily_routine"
+    ],
+    "reviewOf": [],
+    "production": {
+     "promptFr": "Ask someone the time. Tell them when you get up and have breakfast.",
+     "promptFa": "ساعت را بپرسید. بگویید چه ساعتی بیدار می‌شوید و صبحانه می‌خورید.",
+     "sampleAnswer": "What time is it? I get up at seven. I have breakfast at eight.",
+     "checklistFr": [
+      "Ask what time it is.",
+      "Say one daily activity and its time.",
+      "Use “at” with a clock time."
+     ]
+    },
+    "listening": {
+     "turnIds": [
+      "t2",
+      "t5"
+     ],
+     "promptFr": "What time does Nina have breakfast?",
+     "options": {
+      "a": "At seven",
+      "b": "At eight"
+     },
+     "correctOptionId": "b"
+    }
+   }
+  },
+  {
+   "id": "en.a1.days-and-plans",
+   "targetLanguage": "en",
+   "titleFr": "Days and Simple Plans",
+   "objectiveFr": "Name days and make simple plans with a friend.",
+   "turns": [
+    {
+     "id": "t1",
+     "speaker": "Zoe",
+     "french": "What day is it today?",
+     "persian": "امروز چه روزی است؟"
+    },
+    {
+     "id": "t2",
+     "speaker": "Rob",
+     "french": "It is Friday.",
+     "persian": "جمعه است."
+    },
+    {
+     "id": "t3",
+     "speaker": "Zoe",
+     "french": "Are you free on Saturday?",
+     "persian": "شنبه وقت داری؟"
+    },
+    {
+     "id": "t4",
+     "speaker": "Rob",
+     "french": "Yes, I am free.",
+     "persian": "بله، وقت دارم."
+    },
+    {
+     "id": "t5",
+     "speaker": "Zoe",
+     "french": "Would you like to go to the park?",
+     "persian": "دوست داری به پارک برویم؟"
+    },
+    {
+     "id": "t6",
+     "speaker": "Rob",
+     "french": "Yes, that sounds good.",
+     "persian": "بله، خوب به نظر می‌رسد."
+    },
+    {
+     "id": "t7",
+     "speaker": "Zoe",
+     "french": "Let's meet at ten in the morning.",
+     "persian": "بیایید ساعت ده صبح همدیگر را ببینیم."
+    },
+    {
+     "id": "t8",
+     "speaker": "Rob",
+     "french": "Great. See you on Saturday!",
+     "persian": "عالی است. شنبه می‌بینمت!"
+    }
+   ],
+   "vocabulary": [
+    {
+     "french": "today",
+     "persian": "امروز"
+    },
+    {
+     "french": "Friday",
+     "persian": "جمعه"
+    },
+    {
+     "french": "Saturday",
+     "persian": "شنبه"
+    },
+    {
+     "french": "free",
+     "persian": "وقت آزاد"
+    },
+    {
+     "french": "park",
+     "persian": "پارک"
+    }
+   ],
+   "usageNoteFa": "برای روزهای هفته معمولاً از «on» استفاده می‌کنیم: «on Saturday». «Would you like to ...?» یک پیشنهاد مؤدبانه است.",
+   "questions": [
+    {
+     "id": "en.a1.days-and-plans.q1",
+     "exercise": {
+      "id": "en.a1.days-and-plans.q1",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن روز امروز"
+      },
+      "stimulus": "Zoe: What day is it today?\nRob: It is Friday.",
+      "prompt": {
+       "fr": "What day is it today?",
+       "fa": "امروز چه روزی است؟"
+      },
+      "options": {
+       "a": "Saturday",
+       "b": "Friday"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "It is Friday.",
+      "feedback": {
+       "fa": "راب می‌گوید امروز جمعه است."
+      },
+      "distractorFeedback": {
+       "a": "شنبه روزی است که زوئی و راب قرار دارند."
+      }
+     }
+    },
+    {
+     "id": "en.a1.days-and-plans.q2",
+     "exercise": {
+      "id": "en.a1.days-and-plans.q2",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن زمان قرار"
+      },
+      "stimulus": "Zoe: Are you free on Saturday?\nRob: Yes, I am free.",
+      "prompt": {
+       "fr": "When is the plan?",
+       "fa": "قرار چه روزی است؟"
+      },
+      "options": {
+       "a": "On Saturday",
+       "b": "On Friday"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "on Saturday",
+      "feedback": {
+       "fa": "قرار برای شنبه است."
+      },
+      "distractorFeedback": {
+       "b": "امروز جمعه است؛ قرار برای شنبه است."
+      }
+     }
+    },
+    {
+     "id": "en.a1.days-and-plans.q3",
+     "exercise": {
+      "id": "en.a1.days-and-plans.q3",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "انتخاب حرف اضافهٔ درست برای روز"
+      },
+      "stimulus": "Let's meet ___ Saturday.",
+      "prompt": {
+       "fr": "Choose the correct word.",
+       "fa": "واژهٔ درست را انتخاب کنید."
+      },
+      "options": {
+       "a": "at",
+       "b": "on"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "Saturday",
+      "feedback": {
+       "fa": "برای روزهای هفته از «on» استفاده می‌کنیم."
+      },
+      "distractorFeedback": {
+       "a": "«At» برای زمان دقیق مثل ساعت ده می‌آید؛ برای روز از «on» استفاده کنید."
+      }
+     },
+     "skill": "grammar"
+    },
+    {
+     "id": "en.a1.days-and-plans.q4",
+     "reorder": {
+      "id": "en.a1.days-and-plans.q4",
+      "sentence": "Would you like to go to the park?",
+      "tokens": [
+       "you",
+       "to",
+       "to",
+       "park?",
+       "Would",
+       "like",
+       "go",
+       "the"
+      ],
+      "prompt": {
+       "fr": "Put the words in order.",
+       "fa": "واژه‌ها را به ترتیب درست بچینید."
+      }
+     }
+    }
+   ],
+   "generation": "llm",
+   "status": "draft",
+   "level": "A1",
+   "grammarNoteIds": [
+    "wh-questions",
+    "be-verb",
+    "prepositions-time",
+    "would-like"
+   ],
+   "unitId": "en.a1.u6",
+   "order": 2,
+   "grammarTips": [
+    {
+     "tipFa": "برای پرسیدن روز می‌گوییم «What day is it today?»",
+     "examplesFr": [
+      "What day is it today?"
+     ],
+     "noteId": "wh-questions"
+    },
+    {
+     "tipFa": "برای روزهای هفته از «on» استفاده کنید: «on Saturday».",
+     "examplesFr": [
+      "on Saturday"
+     ],
+     "noteId": "prepositions-time"
+    }
+   ],
+   "resourceTags": [
+    "days",
+    "plans",
+    "social-invitations"
+   ],
+   "study": {
+    "canDoFr": [
+     "I can say what day it is and make a simple plan with a friend."
+    ],
+    "goals": [
+     "name_days",
+     "invite_someone",
+     "make_a_plan"
+    ],
+    "reviewOf": [],
+    "production": {
+     "promptFr": "Ask a friend what day it is. Invite them to the park and suggest a day and time.",
+     "promptFa": "از دوستی بپرسید امروز چه روزی است. او را به پارک دعوت کنید و روز و ساعت پیشنهاد دهید.",
+     "sampleAnswer": "What day is it today? Would you like to go to the park on Saturday? Let's meet at ten.",
+     "checklistFr": [
+      "Ask about the day.",
+      "Make a simple invitation.",
+      "Suggest a day and time."
+     ]
+    },
+    "listening": {
+     "turnIds": [
+      "t3",
+      "t4",
+      "t7"
+     ],
+     "promptFr": "When do Zoe and Rob meet?",
+     "options": {
+      "a": "On Friday at ten",
+      "b": "On Saturday at ten"
+     },
+     "correctOptionId": "b"
+    }
+   }
+  },
+  {
+   "id": "en.a1.city-map",
+   "targetLanguage": "en",
+   "titleFr": "A Walk in Town",
+   "objectiveFr": "Ask where places are and follow simple directions.",
+   "turns": [
+    {
+     "id": "t1",
+     "speaker": "Maya",
+     "french": "Excuse me, where is the museum?",
+     "persian": "ببخشید، موزه کجاست؟"
+    },
+    {
+     "id": "t2",
+     "speaker": "Sam",
+     "french": "It is near the park.",
+     "persian": "نزدیک پارک است."
+    },
+    {
+     "id": "t3",
+     "speaker": "Maya",
+     "french": "Is the bank near the museum?",
+     "persian": "آیا بانک نزدیک موزه است؟"
+    },
+    {
+     "id": "t4",
+     "speaker": "Sam",
+     "french": "No, it is next to the library.",
+     "persian": "نه، کنار کتابخانه است."
+    },
+    {
+     "id": "t5",
+     "speaker": "Maya",
+     "french": "How do I get to the bank?",
+     "persian": "چطور به بانک بروم؟"
+    },
+    {
+     "id": "t6",
+     "speaker": "Sam",
+     "french": "Go straight and turn left.",
+     "persian": "مستقیم برو و به چپ بپیچ."
+    },
+    {
+     "id": "t7",
+     "speaker": "Maya",
+     "french": "Is it far?",
+     "persian": "دور است؟"
+    },
+    {
+     "id": "t8",
+     "speaker": "Sam",
+     "french": "No. It is across from the café.",
+     "persian": "نه. روبه‌روی کافه است."
+    }
+   ],
+   "vocabulary": [
+    {
+     "french": "museum",
+     "persian": "موزه"
+    },
+    {
+     "french": "park",
+     "persian": "پارک"
+    },
+    {
+     "french": "bank",
+     "persian": "بانک"
+    },
+    {
+     "french": "library",
+     "persian": "کتابخانه"
+    },
+    {
+     "french": "turn left",
+     "persian": "به چپ پیچیدن"
+    },
+    {
+     "french": "across from",
+     "persian": "روبه‌روی"
+    }
+   ],
+   "usageNoteFa": "برای پرسیدن نشانی یک مکان می‌توانید بگویید «Where is the ...?» و برای راهنمایی از فعل‌های امری مثل «Go» و «Turn» استفاده کنید.",
+   "questions": [
+    {
+     "id": "en.a1.city-map.q1",
+     "exercise": {
+      "id": "en.a1.city-map.q1",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن جای بانک"
+      },
+      "stimulus": "Sam: No, it is next to the library.\nSam: No. It is across from the café.",
+      "prompt": {
+       "fr": "Where is the bank?",
+       "fa": "بانک کجاست؟"
+      },
+      "options": {
+       "a": "Next to the library",
+       "b": "Near the park"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "next to the library.",
+      "feedback": {
+       "fa": "سَم می‌گوید بانک کنار کتابخانه است."
+      },
+      "distractorFeedback": {
+       "b": "موزه نزدیک پارک است. بانک کنار کتابخانه است."
+      }
+     }
+    },
+    {
+     "id": "en.a1.city-map.q2",
+     "exercise": {
+      "id": "en.a1.city-map.q2",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن دستور مسیر"
+      },
+      "stimulus": "Sam: Go straight and turn left.",
+      "prompt": {
+       "fr": "What should Maya do?",
+       "fa": "مایا باید چه کار کند؟"
+      },
+      "options": {
+       "a": "Turn right",
+       "b": "Turn left"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "turn left.",
+      "feedback": {
+       "fa": "سَم می‌گوید به چپ بپیچد."
+      },
+      "distractorFeedback": {
+       "a": "سَم می‌گوید به چپ بپیچد، نه راست."
+      }
+     }
+    },
+    {
+     "id": "en.a1.city-map.q3",
+     "exercise": {
+      "id": "en.a1.city-map.q3",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "انتخاب حرف اضافهٔ مکان"
+      },
+      "stimulus": "The bank is ___ the library.",
+      "prompt": {
+       "fr": "Fill in the blank.",
+       "fa": "جای خالی را پر کنید."
+      },
+      "options": {
+       "a": "next to",
+       "b": "under"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "the library.",
+      "feedback": {
+       "fa": "برای گفتن «کنار کتابخانه» از «next to» استفاده می‌کنیم."
+      },
+      "distractorFeedback": {
+       "b": "در گفت‌وگو گفته می‌شود بانک کنار کتابخانه است."
+      }
+     },
+     "skill": "grammar"
+    },
+    {
+     "id": "en.a1.city-map.q4",
+     "reorder": {
+      "id": "en.a1.city-map.q4",
+      "sentence": "Go straight and turn left.",
+      "tokens": [
+       "left.",
+       "Go",
+       "turn",
+       "straight",
+       "and"
+      ],
+      "prompt": {
+       "fr": "Put the words in order.",
+       "fa": "واژه‌ها را به ترتیب درست بچینید."
+      }
+     }
+    }
+   ],
+   "generation": "llm",
+   "status": "draft",
+   "level": "A1",
+   "grammarNoteIds": [
+    "wh-questions",
+    "yes-no-questions",
+    "prepositions-place",
+    "imperatives"
+   ],
+   "unitId": "en.a1.u7",
+   "order": 1,
+   "grammarTips": [
+    {
+     "tipFa": "برای پرسیدن مکان، از «Where is ...?» استفاده کنید.",
+     "examplesFr": [
+      "Where is the museum?"
+     ],
+     "noteId": "wh-questions"
+    },
+    {
+     "tipFa": "در دستور مسیر، از شکل سادهٔ فعل استفاده کنید: «Go straight», «Turn left».",
+     "examplesFr": [
+      "Go straight and turn left."
+     ],
+     "noteId": "imperatives"
+    }
+   ],
+   "resourceTags": [
+    "places",
+    "directions"
+   ],
+   "study": {
+    "canDoFr": [
+     "I can ask where a place is.",
+     "I can understand simple directions."
+    ],
+    "goals": [
+     "ask_for_a_place",
+     "understand_directions"
+    ],
+    "reviewOf": [],
+    "production": {
+     "promptFr": "Ask for the bank and say how to get there.",
+     "promptFa": "نشانی بانک را بپرسید و بگویید چطور به آنجا بروید.",
+     "sampleAnswer": "Where is the bank? Go straight and turn left.",
+     "checklistFr": [
+      "Ask where the bank is.",
+      "Give a simple direction."
+     ]
+    },
+    "listening": {
+     "turnIds": [
+      "t5",
+      "t6"
+     ],
+     "promptFr": "What does Sam say to do?",
+     "options": {
+      "a": "Go straight and turn left.",
+      "b": "Go straight and turn right."
+     },
+     "correctOptionId": "a"
+    }
+   }
+  },
+  {
+   "id": "en.a1.find-the-cafe",
+   "targetLanguage": "en",
+   "titleFr": "Finding the Café",
+   "objectiveFr": "Ask for directions and understand where places are.",
+   "turns": [
+    {
+     "id": "t1",
+     "speaker": "Ava",
+     "french": "Is there a café near here?",
+     "persian": "اینجا نزدیک، کافه‌ای هست؟"
+    },
+    {
+     "id": "t2",
+     "speaker": "Leo",
+     "french": "Yes, there is one on this street.",
+     "persian": "بله، یکی در این خیابان هست."
+    },
+    {
+     "id": "t3",
+     "speaker": "Ava",
+     "french": "Is it next to the hotel?",
+     "persian": "کنار هتل است؟"
+    },
+    {
+     "id": "t4",
+     "speaker": "Leo",
+     "french": "No, it is opposite the supermarket.",
+     "persian": "نه، روبه‌روی سوپرمارکت است."
+    },
+    {
+     "id": "t5",
+     "speaker": "Ava",
+     "french": "How can I get there?",
+     "persian": "چطور می‌توانم به آنجا بروم؟"
+    },
+    {
+     "id": "t6",
+     "speaker": "Leo",
+     "french": "Walk past the hotel and turn right.",
+     "persian": "از کنار هتل رد شو و به راست بپیچ."
+    },
+    {
+     "id": "t7",
+     "speaker": "Ava",
+     "french": "Is the café far from here?",
+     "persian": "کافه از اینجا دور است؟"
+    },
+    {
+     "id": "t8",
+     "speaker": "Leo",
+     "french": "No, it is very close.",
+     "persian": "نه، خیلی نزدیک است."
+    }
+   ],
+   "vocabulary": [
+    {
+     "french": "café",
+     "persian": "کافه"
+    },
+    {
+     "french": "street",
+     "persian": "خیابان"
+    },
+    {
+     "french": "hotel",
+     "persian": "هتل"
+    },
+    {
+     "french": "supermarket",
+     "persian": "سوپرمارکت"
+    },
+    {
+     "french": "turn right",
+     "persian": "به راست پیچیدن"
+    },
+    {
+     "french": "close",
+     "persian": "نزدیک"
+    }
+   ],
+   "usageNoteFa": "برای پرسیدن اینکه جایی وجود دارد، می‌توانید از «Is there ...?» استفاده کنید. «Turn right» یعنی «به راست بپیچ».",
+   "questions": [
+    {
+     "id": "en.a1.find-the-cafe.q1",
+     "exercise": {
+      "id": "en.a1.find-the-cafe.q1",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "پیدا کردن مکان کافه"
+      },
+      "stimulus": "Leo: No, it is opposite the supermarket.",
+      "prompt": {
+       "fr": "Where is the café?",
+       "fa": "کافه کجاست؟"
+      },
+      "options": {
+       "a": "Next to the hotel",
+       "b": "Opposite the supermarket"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "opposite the supermarket.",
+      "feedback": {
+       "fa": "کافه روبه‌روی سوپرمارکت است."
+      },
+      "distractorFeedback": {
+       "a": "کافه روبه‌روی سوپرمارکت است، نه کنار هتل."
+      }
+     }
+    },
+    {
+     "id": "en.a1.find-the-cafe.q2",
+     "exercise": {
+      "id": "en.a1.find-the-cafe.q2",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن جهت حرکت"
+      },
+      "stimulus": "Leo: Walk past the hotel and turn right.",
+      "prompt": {
+       "fr": "Which way should Ava turn?",
+       "fa": "آوا باید به کدام طرف بپیچد؟"
+      },
+      "options": {
+       "a": "Right",
+       "b": "Left"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "turn right.",
+      "feedback": {
+       "fa": "لئو می‌گوید به راست بپیچد."
+      },
+      "distractorFeedback": {
+       "b": "لئو می‌گوید به راست بپیچد."
+      }
+     }
+    },
+    {
+     "id": "en.a1.find-the-cafe.q3",
+     "exercise": {
+      "id": "en.a1.find-the-cafe.q3",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "انتخاب ساختار درست برای پرسیدن وجود"
+      },
+      "stimulus": "___ there a café near here?",
+      "prompt": {
+       "fr": "Fill in the blank.",
+       "fa": "جای خالی را پر کنید."
+      },
+      "options": {
+       "a": "Are",
+       "b": "Is"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "there a café near here?",
+      "feedback": {
+       "fa": "برای «a café» از «Is there ...?» استفاده می‌کنیم."
+      },
+      "distractorFeedback": {
+       "a": "در این پرسش دربارهٔ یک کافه، «Is there» درست است."
+      }
+     },
+     "skill": "grammar"
+    },
+    {
+     "id": "en.a1.find-the-cafe.q4",
+     "reorder": {
+      "id": "en.a1.find-the-cafe.q4",
+      "sentence": "Is there a café near here?",
+      "tokens": [
+       "near",
+       "Is",
+       "here?",
+       "a",
+       "there",
+       "café"
+      ],
+      "prompt": {
+       "fr": "Put the words in order.",
+       "fa": "واژه‌ها را به ترتیب درست بچینید."
+      }
+     }
+    }
+   ],
+   "generation": "llm",
+   "status": "draft",
+   "level": "A1",
+   "grammarNoteIds": [
+    "there-is-are",
+    "yes-no-questions",
+    "prepositions-place",
+    "imperatives"
+   ],
+   "unitId": "en.a1.u7",
+   "order": 2,
+   "grammarTips": [
+    {
+     "tipFa": "برای پرسیدن وجود یک مکان، «Is there a ...?» بگویید.",
+     "examplesFr": [
+      "Is there a café near here?"
+     ],
+     "noteId": "there-is-are"
+    },
+    {
+     "tipFa": "برای گفتن جهت، از فعل ساده استفاده کنید: «Turn right».",
+     "examplesFr": [
+      "Walk past the hotel and turn right."
+     ],
+     "noteId": "imperatives"
+    }
+   ],
+   "resourceTags": [
+    "places",
+    "directions"
+   ],
+   "study": {
+    "canDoFr": [
+     "I can ask if a place is near here.",
+     "I can follow a short direction."
+    ],
+    "goals": [
+     "ask_if_place_exists",
+     "follow_directions"
+    ],
+    "reviewOf": [],
+    "production": {
+     "promptFr": "Ask if there is a supermarket nearby and ask how to get there.",
+     "promptFa": "بپرسید آیا سوپرمارکتی نزدیک هست و چطور می‌توانید به آنجا بروید.",
+     "sampleAnswer": "Is there a supermarket near here? How can I get there?",
+     "checklistFr": [
+      "Ask if a supermarket is nearby.",
+      "Ask how to get there."
+     ]
+    },
+    "listening": {
+     "turnIds": [
+      "t3",
+      "t4"
+     ],
+     "promptFr": "Is the café next to the hotel?",
+     "options": {
+      "a": "Yes",
+      "b": "No"
+     },
+     "correctOptionId": "b"
+    }
+   }
+  },
+  {
+   "id": "en.a1.my-home",
+   "targetLanguage": "en",
+   "titleFr": "My Home",
+   "objectiveFr": "Name rooms and say where things are at home.",
+   "turns": [
+    {
+     "id": "t1",
+     "speaker": "Nina",
+     "french": "Welcome to my home, Rob.",
+     "persian": "به خانه‌ام خوش آمدی، راب."
+    },
+    {
+     "id": "t2",
+     "speaker": "Rob",
+     "french": "Thank you. Is this the living room?",
+     "persian": "ممنون. این اتاق نشیمن است؟"
+    },
+    {
+     "id": "t3",
+     "speaker": "Nina",
+     "french": "Yes. There is a sofa and a table.",
+     "persian": "بله. یک مبل و یک میز هست."
+    },
+    {
+     "id": "t4",
+     "speaker": "Rob",
+     "french": "Where is the kitchen?",
+     "persian": "آشپزخانه کجاست؟"
+    },
+    {
+     "id": "t5",
+     "speaker": "Nina",
+     "french": "It is next to the dining room.",
+     "persian": "کنار اتاق غذاخوری است."
+    },
+    {
+     "id": "t6",
+     "speaker": "Rob",
+     "french": "Is there a bathroom upstairs?",
+     "persian": "طبقهٔ بالا حمامی هست؟"
+    },
+    {
+     "id": "t7",
+     "speaker": "Nina",
+     "french": "Yes, it is near the bedroom.",
+     "persian": "بله، نزدیک اتاق خواب است."
+    },
+    {
+     "id": "t8",
+     "speaker": "Rob",
+     "french": "Your home is lovely.",
+     "persian": "خانه‌ات دوست‌داشتنی است."
+    }
+   ],
+   "vocabulary": [
+    {
+     "french": "home",
+     "persian": "خانه"
+    },
+    {
+     "french": "living room",
+     "persian": "اتاق نشیمن"
+    },
+    {
+     "french": "kitchen",
+     "persian": "آشپزخانه"
+    },
+    {
+     "french": "dining room",
+     "persian": "اتاق غذاخوری"
+    },
+    {
+     "french": "bathroom",
+     "persian": "حمام"
+    },
+    {
+     "french": "bedroom",
+     "persian": "اتاق خواب"
+    },
+    {
+     "french": "sofa",
+     "persian": "مبل"
+    },
+    {
+     "french": "table",
+     "persian": "میز"
+    }
+   ],
+   "usageNoteFa": "برای گفتن اینکه چیزی در خانه وجود دارد، از «There is a ...» استفاده کنید و برای پرسیدن مکان بگویید «Where is ...?»",
+   "questions": [
+    {
+     "id": "en.a1.my-home.q1",
+     "exercise": {
+      "id": "en.a1.my-home.q1",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "شناختن اتاق نشیمن"
+      },
+      "stimulus": "Rob: Thank you. Is this the living room?",
+      "prompt": {
+       "fr": "What room does Rob ask about?",
+       "fa": "راب دربارهٔ کدام اتاق می‌پرسد؟"
+      },
+      "options": {
+       "a": "The living room",
+       "b": "The kitchen"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "the living room?",
+      "feedback": {
+       "fa": "راب می‌پرسد آیا این اتاق نشیمن است."
+      },
+      "distractorFeedback": {
+       "b": "راب دربارهٔ اتاق نشیمن می‌پرسد."
+      }
+     }
+    },
+    {
+     "id": "en.a1.my-home.q2",
+     "exercise": {
+      "id": "en.a1.my-home.q2",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن جای آشپزخانه"
+      },
+      "stimulus": "Nina: It is next to the dining room.",
+      "prompt": {
+       "fr": "Where is the kitchen?",
+       "fa": "آشپزخانه کجاست؟"
+      },
+      "options": {
+       "a": "Near the bedroom",
+       "b": "Next to the dining room"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "next to the dining room.",
+      "feedback": {
+       "fa": "آشپزخانه کنار اتاق غذاخوری است."
+      },
+      "distractorFeedback": {
+       "a": "حمام نزدیک اتاق خواب است؛ آشپزخانه کنار اتاق غذاخوری است."
+      }
+     }
+    },
+    {
+     "id": "en.a1.my-home.q3",
+     "exercise": {
+      "id": "en.a1.my-home.q3",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "انتخاب شکل درست there is"
+      },
+      "stimulus": "There ___ a sofa and a table.",
+      "prompt": {
+       "fr": "Fill in the blank.",
+       "fa": "جای خالی را پر کنید."
+      },
+      "options": {
+       "a": "is",
+       "b": "are"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "a sofa and a table.",
+      "feedback": {
+       "fa": "در این تمرین، عبارت با «There is» معرفی می‌شود."
+      },
+      "distractorFeedback": {
+       "b": "برای این عبارت از «There is» استفاده کنید."
+      }
+     },
+     "skill": "grammar"
+    },
+    {
+     "id": "en.a1.my-home.q4",
+     "reorder": {
+      "id": "en.a1.my-home.q4",
+      "sentence": "Where is the kitchen?",
+      "tokens": [
+       "the",
+       "Where",
+       "kitchen?",
+       "is"
+      ],
+      "prompt": {
+       "fr": "Put the words in order.",
+       "fa": "واژه‌ها را به ترتیب درست بچینید."
+      }
+     }
+    }
+   ],
+   "generation": "llm",
+   "status": "draft",
+   "level": "A1",
+   "grammarNoteIds": [
+    "there-is-are",
+    "prepositions-place",
+    "wh-questions",
+    "a-an"
+   ],
+   "unitId": "en.a1.u8",
+   "order": 1,
+   "grammarTips": [
+    {
+     "tipFa": "برای گفتن اینکه چیزی وجود دارد، از «There is» استفاده کنید.",
+     "examplesFr": [
+      "There is a sofa and a table."
+     ],
+     "noteId": "there-is-are"
+    },
+    {
+     "tipFa": "برای پرسیدن جای یک اتاق، بگویید «Where is the ...?»",
+     "examplesFr": [
+      "Where is the kitchen?"
+     ],
+     "noteId": "wh-questions"
+    }
+   ],
+   "resourceTags": [
+    "home",
+    "rooms"
+   ],
+   "study": {
+    "canDoFr": [
+     "I can name rooms in a home.",
+     "I can say where a room is."
+    ],
+    "goals": [
+     "name_rooms",
+     "describe_room_locations"
+    ],
+    "reviewOf": [],
+    "production": {
+     "promptFr": "Welcome a friend and tell them where the kitchen and bathroom are.",
+     "promptFa": "به دوستتان خوشامد بگویید و بگویید آشپزخانه و حمام کجا هستند.",
+     "sampleAnswer": "Welcome to my home. The kitchen is next to the dining room. The bathroom is near the bedroom.",
+     "checklistFr": [
+      "Welcome your friend.",
+      "Say where the kitchen is.",
+      "Say where the bathroom is."
+     ]
+    },
+    "listening": {
+     "turnIds": [
+      "t4",
+      "t5",
+      "t6",
+      "t7"
+     ],
+     "promptFr": "Where is the bathroom?",
+     "options": {
+      "a": "Near the bedroom",
+      "b": "Next to the dining room"
+     },
+     "correctOptionId": "a"
+    }
+   }
+  },
+  {
+   "id": "en.a1.in-my-room",
+   "targetLanguage": "en",
+   "titleFr": "In My Room",
+   "objectiveFr": "Talk about furniture and say where objects are.",
+   "turns": [
+    {
+     "id": "t1",
+     "speaker": "Zoe",
+     "french": "This is my bedroom, Ben.",
+     "persian": "این اتاق خواب من است، بن."
+    },
+    {
+     "id": "t2",
+     "speaker": "Ben",
+     "french": "It is nice. Is there a bed?",
+     "persian": "قشنگ است. تختی هست؟"
+    },
+    {
+     "id": "t3",
+     "speaker": "Zoe",
+     "french": "Yes. The bed is next to the window.",
+     "persian": "بله. تخت کنار پنجره است."
+    },
+    {
+     "id": "t4",
+     "speaker": "Ben",
+     "french": "Where is your desk?",
+     "persian": "میز تحریرت کجاست؟"
+    },
+    {
+     "id": "t5",
+     "speaker": "Zoe",
+     "french": "It is in front of the chair.",
+     "persian": "جلوی صندلی است."
+    },
+    {
+     "id": "t6",
+     "speaker": "Ben",
+     "french": "Are your books on the desk?",
+     "persian": "کتاب‌هایت روی میز تحریر هستند؟"
+    },
+    {
+     "id": "t7",
+     "speaker": "Zoe",
+     "french": "No, they are on the shelf.",
+     "persian": "نه، آن‌ها روی قفسه هستند."
+    },
+    {
+     "id": "t8",
+     "speaker": "Ben",
+     "french": "I like your room.",
+     "persian": "اتاقت را دوست دارم."
+    }
+   ],
+   "vocabulary": [
+    {
+     "french": "bedroom",
+     "persian": "اتاق خواب"
+    },
+    {
+     "french": "bed",
+     "persian": "تخت"
+    },
+    {
+     "french": "window",
+     "persian": "پنجره"
+    },
+    {
+     "french": "desk",
+     "persian": "میز تحریر"
+    },
+    {
+     "french": "chair",
+     "persian": "صندلی"
+    },
+    {
+     "french": "books",
+     "persian": "کتاب‌ها"
+    },
+    {
+     "french": "shelf",
+     "persian": "قفسه"
+    }
+   ],
+   "usageNoteFa": "حرف اضافه‌های «next to»، «in front of» و «on» جای چیزها را نشان می‌دهند.",
+   "questions": [
+    {
+     "id": "en.a1.in-my-room.q1",
+     "exercise": {
+      "id": "en.a1.in-my-room.q1",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن جای تخت"
+      },
+      "stimulus": "Zoe: Yes. The bed is next to the window.",
+      "prompt": {
+       "fr": "Where is the bed?",
+       "fa": "تخت کجاست؟"
+      },
+      "options": {
+       "a": "In front of the chair",
+       "b": "Next to the window"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "next to the window.",
+      "feedback": {
+       "fa": "تخت کنار پنجره است."
+      },
+      "distractorFeedback": {
+       "a": "میز تحریر جلوی صندلی است؛ تخت کنار پنجره است."
+      }
+     }
+    },
+    {
+     "id": "en.a1.in-my-room.q2",
+     "exercise": {
+      "id": "en.a1.in-my-room.q2",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "فهمیدن جای کتاب‌ها"
+      },
+      "stimulus": "Zoe: No, they are on the shelf.",
+      "prompt": {
+       "fr": "Where are the books?",
+       "fa": "کتاب‌ها کجا هستند؟"
+      },
+      "options": {
+       "a": "On the shelf",
+       "b": "On the desk"
+      },
+      "acceptedOptionIds": [
+       "a"
+      ],
+      "evidence": "on the shelf.",
+      "feedback": {
+       "fa": "کتاب‌ها روی قفسه هستند."
+      },
+      "distractorFeedback": {
+       "b": "زویی می‌گوید کتاب‌ها روی قفسه هستند."
+      }
+     }
+    },
+    {
+     "id": "en.a1.in-my-room.q3",
+     "exercise": {
+      "id": "en.a1.in-my-room.q3",
+      "revision": 1,
+      "level": "A1",
+      "targetLanguage": "en",
+      "objective": {
+       "fa": "انتخاب حرف اضافهٔ مکان"
+      },
+      "stimulus": "The bed is ___ the window.",
+      "prompt": {
+       "fr": "Fill in the blank.",
+       "fa": "جای خالی را پر کنید."
+      },
+      "options": {
+       "a": "under",
+       "b": "next to"
+      },
+      "acceptedOptionIds": [
+       "b"
+      ],
+      "evidence": "the window.",
+      "feedback": {
+       "fa": "تخت کنار پنجره است؛ از «next to» استفاده کنید."
+      },
+      "distractorFeedback": {
+       "a": "در گفت‌وگو تخت کنار پنجره است، نه زیر آن."
+      }
+     },
+     "skill": "grammar"
+    },
+    {
+     "id": "en.a1.in-my-room.q4",
+     "reorder": {
+      "id": "en.a1.in-my-room.q4",
+      "sentence": "The bed is next to the window.",
+      "tokens": [
+       "window.",
+       "The",
+       "to",
+       "bed",
+       "next",
+       "is",
+       "the"
+      ],
+      "prompt": {
+       "fr": "Put the words in order.",
+       "fa": "واژه‌ها را به ترتیب درست بچینید."
+      }
+     }
+    }
+   ],
+   "generation": "llm",
+   "status": "draft",
+   "level": "A1",
+   "grammarNoteIds": [
+    "prepositions-place",
+    "there-is-are",
+    "yes-no-questions"
+   ],
+   "unitId": "en.a1.u8",
+   "order": 2,
+   "grammarTips": [
+    {
+     "tipFa": "برای گفتن اینکه چیزی کنار چیزی دیگر است، از «next to» استفاده کنید.",
+     "examplesFr": [
+      "The bed is next to the window."
+     ],
+     "noteId": "prepositions-place"
+    },
+    {
+     "tipFa": "برای پرسیدن دربارهٔ وجود یک وسیله، بگویید «Is there a ...?»",
+     "examplesFr": [
+      "Is there a bed?"
+     ],
+     "noteId": "there-is-are"
+    }
+   ],
+   "resourceTags": [
+    "home",
+    "rooms",
+    "furniture"
+   ],
+   "study": {
+    "canDoFr": [
+     "I can name furniture in a bedroom.",
+     "I can say where objects are."
+    ],
+    "goals": [
+     "name_furniture",
+     "describe_objects_in_room"
+    ],
+    "reviewOf": [],
+    "production": {
+     "promptFr": "Describe your bedroom and say where your bed and books are.",
+     "promptFa": "اتاق خوابتان را توصیف کنید و بگویید تخت و کتاب‌هایتان کجا هستند.",
+     "sampleAnswer": "This is my bedroom. The bed is next to the window. My books are on the shelf.",
+     "checklistFr": [
+      "Name your bedroom.",
+      "Say where the bed is.",
+      "Say where the books are."
+     ]
+    },
+    "listening": {
+     "turnIds": [
+      "t2",
+      "t3",
+      "t6",
+      "t7"
+     ],
+     "promptFr": "Where are Zoe's books?",
+     "options": {
+      "a": "On the shelf",
+      "b": "On the desk"
+     },
+     "correctOptionId": "a"
+    }
+   }
+  }
+ ]
+}
