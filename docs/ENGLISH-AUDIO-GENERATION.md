@@ -5,6 +5,8 @@
 ```
 Runs XTTS in-process (no server, no ffmpeg), checks every clip with Whisper `small.en`, retries failures and lists leftovers in `review.json`. Generated on 2026-12-16 (not listened to, not published): the A1 pilot (29 clips) in `audio/en/a1`, draft units 3-8 (93 clips) in `audio/en/a1-u3-u8`. Never publish `progress.json` or `review.json`.
 
+Child characters are listed in `CHILDREN` in the script: XTTS has no child speakers, so an adult voice is pitched up. Add new ones there.
+
 The notes below predate this script.
 
 ## Engine

@@ -85,7 +85,7 @@ def audio_digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def synthesize(draft, out, url, rate, *, level=None, varied=False, send=None):
+def synthesize(draft, out, url, rate, *, level=None, varied=False, send=None, recast=None):
     lessons = draft.get("lessons", [])
     if not lessons:
         raise ValueError("No lessons to synthesize")
@@ -103,6 +103,8 @@ def synthesize(draft, out, url, rate, *, level=None, varied=False, send=None):
             seen.add(key)
             speaker = turn["speaker"]
             voice = voice_for(speaker, cast, lesson_index, varied=varied)
+            if recast:
+                voice = recast(lesson["id"], speaker, voice)
             payload = dict(text=turn["french"], speaker=voice,
                            rate_percent=rate, language=lesson["targetLanguage"])
             jobs.append((lesson, turn, payload))

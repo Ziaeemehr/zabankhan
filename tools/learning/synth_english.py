@@ -21,6 +21,22 @@ from synth_audio import audio_digest, synthesize, write_atomic, write_json
 
 MIN_SCORE = 0.92
 
+# Characters the text makes children. XTTS has no child speakers, so an adult voice
+# of the same gender is pitched up by the semitones after "+".
+CHILDREN = {
+    ("en.a1.intro", "Ava"): "Sofia Hellen+3.5",
+    ("en.a1.intro", "Leo"): "Andrew Chipper+3",
+}
+
+
+def recast(lesson, speaker, voice):
+    return CHILDREN.get((lesson, speaker), voice)
+
+
+def split_voice(voice):
+    name, _, semitones = voice.partition("+")
+    return name, float(semitones or 0)
+
 
 def score(expected, heard, normalize):
     a, b = (normalize(t).replace(" ", "") for t in (expected, heard))
@@ -41,19 +57,32 @@ def problems(text, heard, seconds, peak, normalize):
 
 def load_xtts(server_dir):
     """Return send(url, payload) with the same response as the server's /synthesize."""
+    import librosa
+    import numpy
     import soundfile
 
     sys.dont_write_bytecode = True  # leave the reference repo untouched
     sys.path.insert(0, str(server_dir))
     import server
 
+    shift = 0.0
+
     def encode_mp3(samples):
+        if shift:  # duration is unchanged, so the server's sentence timings stay valid
+            raised = librosa.effects.pitch_shift(samples / 32768.0, sr=server.SAMPLE_RATE, n_steps=shift)
+            samples = (numpy.clip(raised, -1, 1) * 32767).astype(numpy.int16)
         buffer = io.BytesIO()
         soundfile.write(buffer, samples, server.SAMPLE_RATE, format="MP3")
         return buffer.getvalue()
 
     server.encode_mp3 = encode_mp3
-    return lambda url, payload: server.synthesize(server.SynthesisRequest(**payload))
+
+    def send(url, payload):
+        nonlocal shift
+        name, shift = split_voice(payload["speaker"])
+        return server.synthesize(server.SynthesisRequest(**dict(payload, speaker=name)))
+
+    return send
 
 
 def load_checker():
@@ -91,7 +120,7 @@ def main():
     draft = json.loads(args.lessons.read_text(encoding="utf-8"))
     out = args.out_dir
     send = load_xtts(args.server_dir)
-    synthesize(draft, out, None, args.rate_percent, level=args.level, varied=True, send=send)
+    synthesize(draft, out, None, args.rate_percent, level=args.level, varied=True, send=send, recast=recast)
 
     check = load_checker()
     texts = {(l["id"], t["id"]): t["french"] for l in draft["lessons"] for t in l["turns"]}
