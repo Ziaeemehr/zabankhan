@@ -28,8 +28,8 @@ VARIED_FEMALE_VOICES = FEMALE_VOICES + ["Daisy Studious"]
 VARIED_MALE_VOICES = MALE_VOICES + ["Andrew Chipper"]
 # Cast station and other announcements as female narrators.
 # Speaker names used in lesson drafts; unknown names fail loudly so a new speaker gets a voice on purpose.
-FEMALE = {"Lina", "Inès", "Maya", "Zoé", "Nora", "Mina", "Sara", "Nina", "Serveuse", "Employée", "Léa", "Camille", "Emma", "Lila", "Nadia", "Samira", "Accueil", "Affiche", "Annonce en gare", "Ava", "Zoe"}
-MALE = {"Paul", "Hugo", "Amir", "Yanis", "Nabil", "Noé", "Marchand", "Adam", "Malik", "Éric", "Thomas", "Passant", "Sami", "Léo", "Éli", "Tom", "Agent", "Samir", "Romain", "Émile", "Sam", "Ben", "Rob", "Leo"}
+FEMALE = {"Lina", "Inès", "Maya", "Zoé", "Nora", "Mina", "Sara", "Nina", "Serveuse", "Employée", "Léa", "Camille", "Emma", "Lila", "Nadia", "Samira", "Accueil", "Affiche", "Annonce en gare", "Ava", "Zoe", "Mia", "Server"}
+MALE = {"Paul", "Hugo", "Amir", "Yanis", "Nabil", "Noé", "Marchand", "Adam", "Malik", "Éric", "Thomas", "Passant", "Sami", "Léo", "Éli", "Tom", "Agent", "Samir", "Romain", "Émile", "Sam", "Ben", "Rob", "Leo", "Alex"}
 
 
 def voice_for(speaker: str, used: dict[str, str], lesson_index: int = 0, *, varied: bool = False) -> str:
