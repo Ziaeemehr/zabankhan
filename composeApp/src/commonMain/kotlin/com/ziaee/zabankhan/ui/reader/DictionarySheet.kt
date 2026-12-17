@@ -266,9 +266,7 @@ private fun ReferenceDictionaryPane(
                 }
             }
             val typography = MaterialTheme.typography
-            val queryStyle = if (compactControls) typography.titleMedium else typography.headlineMedium.copy(
-                fontSize = typography.headlineMedium.fontSize * 1.1f,
-            )
+            val queryStyle = if (compactControls) typography.titleMedium else typography.titleLarge
             Row(verticalAlignment = Alignment.CenterVertically) {
                 WordSuggestionMenu(suggestions, ::searchWord, Modifier.weight(1f)) { anchor, showSuggestions ->
                     BasicTextField(
@@ -291,7 +289,7 @@ private fun ReferenceDictionaryPane(
                         modifier = Modifier.fillMaxWidth().then(anchor),
                         decorationBox = { inner ->
                             Column {
-                                Box(Modifier.padding(vertical = if (compactControls) 2.dp else 6.dp)) { inner() }
+                                Box(Modifier.padding(vertical = 2.dp)) { inner() }
                                 HorizontalDivider(
                                     thickness = if (wordFocused) 2.dp else 1.dp,
                                     color = if (wordFocused) MaterialTheme.colorScheme.primary
@@ -306,7 +304,7 @@ private fun ReferenceDictionaryPane(
                 }
             }
             if (shownLemmas.isNotEmpty() || !isOriginal) {
-                FlowRow(modifier = Modifier.fillMaxWidth().padding(top = if (compactControls) 2.dp else 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { wordPills(compactControls) }
+                FlowRow(modifier = Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { wordPills(compactControls) }
             }
             FlowRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 2.dp),
@@ -350,16 +348,18 @@ private fun ReferenceDictionaryPane(
                         IconButton(onClick = speak, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.VolumeUp, contentDescription = stringResource(Res.string.selection_action_listen)) }
                     }
                 }
-                if (compactControls) {
+                run {
                     Box {
                         val currentSourceLabel = if (selectedDictionarySource == "own") {
                             stringResource(Res.string.dictionary_source_own)
                         } else selectedDictionarySource
-                        IconButton(
+                        // Tonal pill with a visible arrow so the source picker reads as a dropdown.
+                        FilledTonalButton(
                             onClick = { sourceMenuExpanded = true },
-                            modifier = Modifier.size(40.dp).semantics { contentDescription = currentSourceLabel }
+                            contentPadding = PaddingValues(start = 8.dp, end = 2.dp),
+                            modifier = Modifier.height(40.dp).semantics { contentDescription = currentSourceLabel }
                         ) {
-                            Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 val sourceIcon = dictionaryProviderIcon(selectedDictionarySource)
                                 if (selectedDictionarySource == "own") {
                                     Image(painterResource(Res.drawable.about_launcher_logo), contentDescription = null, modifier = Modifier.size(24.dp))
@@ -368,8 +368,7 @@ private fun ReferenceDictionaryPane(
                                 } else {
                                     Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(22.dp))
                                 }
-                                Icon(Icons.Default.ArrowDropDown, contentDescription = null,
-                                    modifier = Modifier.align(Alignment.BottomEnd).size(16.dp))
+                                Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(24.dp))
                             }
                         }
                         EditorialActionMenu(expanded = sourceMenuExpanded, onDismissRequest = { sourceMenuExpanded = false }) {
@@ -379,7 +378,7 @@ private fun ReferenceDictionaryPane(
                                 trailingIcon = { if (selectedDictionarySource == "own") Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary) },
                                 onClick = { selectSource("own") }
                             )
-                            providers.forEach { item ->
+                            providers.filter { it.name != YOUGLISH }.forEach { item ->
                                 DropdownMenuItem(
                                     text = { Text(item.name) },
                                     leadingIcon = {
@@ -391,6 +390,17 @@ private fun ReferenceDictionaryPane(
                                     onClick = { selectSource(item.name) }
                                 )
                             }
+                        }
+                    }
+                }
+                if (providers.any { it.name == YOUGLISH }) {
+                    TooltipBox(positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+                        tooltip = { PlainTooltip { Text(YOUGLISH) } },
+                        state = rememberTooltipState()) {
+                        IconToggleButton(checked = selectedDictionarySource == YOUGLISH,
+                            onCheckedChange = { selectSource(if (it) YOUGLISH else restoredDictionarySource(providers.filter { p -> p.name != YOUGLISH }, null, lang.ownDictionaryAvailable)) },
+                            modifier = Modifier.size(40.dp)) {
+                            Icon(Icons.Default.OndemandVideo, contentDescription = YOUGLISH)
                         }
                     }
                 }
@@ -442,7 +452,6 @@ private fun ReferenceDictionaryPane(
                     }
                 }
             }
-            if (!compactControls) Spacer(Modifier.height(12.dp))
 
             if (showWordEditor) {
               Row(verticalAlignment = Alignment.CenterVertically) {
@@ -544,29 +553,6 @@ private fun ReferenceDictionaryPane(
                 }
             }
             }
-            if (!compactControls) {
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    if (lang.ownDictionaryAvailable) DictionarySourceButton(
-                        selected = selectedDictionarySource == "own",
-                        label = stringResource(Res.string.dictionary_source_own),
-                        icon = null,
-                        own = true,
-                        onClick = { selectSource("own") }
-                    )
-                    providers.forEach { item ->
-                        DictionarySourceButton(
-                            selected = selectedDictionarySource == item.name,
-                            label = item.name,
-                            icon = dictionaryProviderIcon(item.name),
-                            onClick = { selectSource(item.name) }
-                        )
-                    }
-                }
-            }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             if (selectedDictionarySource == "own") {
                 OwnDictionaryBlock(ownLookup, lang, meaningTarget, vm, text.id.takeIf { it > 0 } ?: 0, selection.sentence,
@@ -579,7 +565,7 @@ private fun ReferenceDictionaryPane(
         }
         if (selectedDictionarySource != "own" && provider != null && url != null) {
             Box(Modifier.fillMaxWidth().weight(1f)) {
-                DictionaryWebView(url, Modifier.fillMaxSize(), onFailed = { webViewFailed = true })
+                DictionaryWebView(embeddedDictionaryUrl(url), Modifier.fillMaxSize(), onFailed = { webViewFailed = true })
                 if (webViewFailed) {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceVariant) {
                         Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
@@ -619,33 +605,6 @@ private fun ReferenceDictionaryPane(
 }
 
 @Composable
-private fun DictionarySourceButton(
-    selected: Boolean,
-    label: String,
-    icon: DrawableResource?,
-    own: Boolean = false,
-    onClick: () -> Unit
-) {
-    val shape = RoundedCornerShape(12.dp)
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.size(40.dp).semantics { contentDescription = label },
-        shape = shape,
-        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
-        contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-        border = androidx.compose.foundation.BorderStroke(
-            if (selected) 1.5.dp else 1.dp,
-            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-        )
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            if (icon != null) Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
-            else if (own) Image(painterResource(Res.drawable.about_launcher_logo), contentDescription = null, modifier = Modifier.size(26.dp))
-            else Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(22.dp))
-        }
-    }
-}
-@Composable
 private fun WordPill(text: String, modifier: Modifier = Modifier, compact: Boolean = false, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
@@ -681,6 +640,8 @@ fun DictionaryPane(vm: AppViewModel, settings: AppSettings, text: TextDocument, 
         ReferenceDictionaryPane(vm, settings, text, selection, words, highlights, dismiss, listen, listenFromHere, shadow, modifier, compactControls)
     }
 }
+
+private const val YOUGLISH = "YouGlish"
 
 private fun dictionaryProviderIcon(name: String): DrawableResource? = when (name) {
     "WordReference" -> Res.drawable.ic_dict_wordreference
