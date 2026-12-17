@@ -21,11 +21,6 @@ class DictionaryProvidersTest {
         assertFalse(englishPersian.any { it.name == "Larousse" })
         assertEquals("https://glosbe.com/en/fa/ice%20cream", englishPersian.first { it.name == "Glosbe" }.urlFor("ice cream"))
         assertTrue(dictionaryProviders(Languages.ENGLISH.copy(dictionaryLinks = emptyList()), "fa").isEmpty())
-        assertEquals("https://youglish.com/pronounce/chair%20de%20poule/french", frenchPersian.first { it.name == "YouGlish" }.urlFor("chair de poule"))
-        assertTrue(englishPersian.any { it.name == "YouGlish" })
-        assertEquals("https://youglish.com/pronounce/chair%20de%20poule/french/all/emb=1&e_comp=8415",
-            embeddedDictionaryUrl(frenchPersian.first { it.name == "YouGlish" }.urlFor("chair de poule")))
-        assertEquals("https://x.org/a", embeddedDictionaryUrl("https://x.org/a"))
     }
 
     @Test fun englishUsesWebProvidersWithoutOwnPack() {

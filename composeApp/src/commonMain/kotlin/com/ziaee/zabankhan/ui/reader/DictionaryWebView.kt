@@ -46,9 +46,5 @@ internal const val DICTIONARY_AD_CSS_SCRIPT = """
 })();
 """
 
-// YouGlish's own embed page: only the player with prev/next controls, not the whole site.
-internal fun embeddedDictionaryUrl(url: String): String =
-    if (url.startsWith("https://youglish.com/pronounce/")) "$url/all/emb=1&e_comp=8415" else url
-
 @Composable
 expect fun DictionaryWebView(url: String, modifier: Modifier = Modifier, onFailed: () -> Unit)
