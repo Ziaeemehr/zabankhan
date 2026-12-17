@@ -171,10 +171,22 @@ private fun ReferenceDictionaryPane(
     var sourceMenuExpanded by remember { mutableStateOf(false) }
     val url = provider?.urlFor(word)
     var webViewFailed by remember(url) { mutableStateOf(false) }
+    // Last dictionary picked from the dropdown, kept apart from YouGlish so the dropdown and the
+    // YouGlish toggle-off both return to it.
+    val dictionaryKey = "${lang.code}:dictionary"
+    var lastDictionary by remember(lang.code, settings.lastDictionaryProviders[dictionaryKey]) {
+        mutableStateOf(settings.lastDictionaryProviders[dictionaryKey])
+    }
+    val dropdownSource = if (selectedDictionarySource != YOUGLISH) selectedDictionarySource
+        else restoredDictionarySource(providers.filter { it.name != YOUGLISH }, lastDictionary, lang.ownDictionaryAvailable)
     val selectSource: (String) -> Unit = { sourceName ->
         selectedDictionarySource = sourceName
         selectedProviderName = sourceName
-        vm.action { vm.container.settings.setLastDictionaryProvider(lang.code, sourceName) }
+        if (sourceName != YOUGLISH) lastDictionary = sourceName
+        vm.action {
+            vm.container.settings.setLastDictionaryProvider(lang.code, sourceName)
+            if (sourceName != YOUGLISH) vm.container.settings.setLastDictionaryProvider(dictionaryKey, sourceName)
+        }
         if (sourceName != "own") {
             webViewFailed = false
         }
@@ -350,9 +362,9 @@ private fun ReferenceDictionaryPane(
                 }
                 run {
                     Box {
-                        val currentSourceLabel = if (selectedDictionarySource == "own") {
+                        val currentSourceLabel = if (dropdownSource == "own") {
                             stringResource(Res.string.dictionary_source_own)
-                        } else selectedDictionarySource
+                        } else dropdownSource
                         // Tonal pill with a visible arrow so the source picker reads as a dropdown.
                         FilledTonalButton(
                             onClick = { sourceMenuExpanded = true },
@@ -360,8 +372,8 @@ private fun ReferenceDictionaryPane(
                             modifier = Modifier.height(40.dp).semantics { contentDescription = currentSourceLabel }
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                val sourceIcon = dictionaryProviderIcon(selectedDictionarySource)
-                                if (selectedDictionarySource == "own") {
+                                val sourceIcon = dictionaryProviderIcon(dropdownSource)
+                                if (dropdownSource == "own") {
                                     Image(painterResource(Res.drawable.about_launcher_logo), contentDescription = null, modifier = Modifier.size(24.dp))
                                 } else if (sourceIcon != null) {
                                     Image(painterResource(sourceIcon), contentDescription = null, modifier = Modifier.size(24.dp))
@@ -375,7 +387,7 @@ private fun ReferenceDictionaryPane(
                             if (lang.ownDictionaryAvailable) DropdownMenuItem(
                                 text = { Text(stringResource(Res.string.dictionary_source_own)) },
                                 leadingIcon = { Image(painterResource(Res.drawable.about_launcher_logo), null, Modifier.size(24.dp)) },
-                                trailingIcon = { if (selectedDictionarySource == "own") Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary) },
+                                trailingIcon = { if (dropdownSource == "own") Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary) },
                                 onClick = { selectSource("own") }
                             )
                             providers.filter { it.name != YOUGLISH }.forEach { item ->
@@ -386,7 +398,7 @@ private fun ReferenceDictionaryPane(
                                         if (icon != null) Image(painterResource(icon), null, Modifier.size(24.dp))
                                         else Icon(Icons.Default.MenuBook, contentDescription = null)
                                     },
-                                    trailingIcon = { if (selectedDictionarySource == item.name) Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary) },
+                                    trailingIcon = { if (dropdownSource == item.name) Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary) },
                                     onClick = { selectSource(item.name) }
                                 )
                             }
@@ -398,7 +410,7 @@ private fun ReferenceDictionaryPane(
                         tooltip = { PlainTooltip { Text(YOUGLISH) } },
                         state = rememberTooltipState()) {
                         IconToggleButton(checked = selectedDictionarySource == YOUGLISH,
-                            onCheckedChange = { selectSource(if (it) YOUGLISH else restoredDictionarySource(providers.filter { p -> p.name != YOUGLISH }, null, lang.ownDictionaryAvailable)) },
+                            onCheckedChange = { selectSource(if (it) YOUGLISH else dropdownSource) },
                             modifier = Modifier.size(40.dp)) {
                             Icon(Icons.Default.OndemandVideo, contentDescription = YOUGLISH)
                         }
