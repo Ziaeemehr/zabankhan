@@ -42,6 +42,7 @@ import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.EditorialBottomSheet
+import com.ziaee.zabankhan.watch.PronunciationClipsDialog
 import com.ziaee.zabankhan.translate.MeaningOption
 import com.ziaee.zabankhan.ui.contentStyle
 import com.ziaee.zabankhan.ui.dictionarySuggestions
@@ -159,6 +160,7 @@ private fun ReferenceDictionaryPane(
     var listMenuExpanded by remember { mutableStateOf(false) }
     var showNewListDialog by remember { mutableStateOf(false) }
     var showWordEditor by remember(word) { mutableStateOf(false) }
+    var showPronunciation by remember(word) { mutableStateOf(false) }
     val uri = LocalUriHandler.current
     val providers = dictionaryProviders(lang, meaningTarget)
     var selectedProviderName by remember(lang.code, settings.lastDictionaryProviders[lang.code]) {
@@ -393,6 +395,14 @@ private fun ReferenceDictionaryPane(
                         }
                     }
                 }
+                TooltipBox(positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+                    tooltip = { PlainTooltip { Text(stringResource(Res.string.pronunciation_clips)) } },
+                    state = rememberTooltipState()) {
+                    IconButton(onClick = { showPronunciation = true }, modifier = Modifier.size(40.dp)) {
+                        Icon(Icons.Default.OndemandVideo, contentDescription = stringResource(Res.string.pronunciation_clips))
+                    }
+                }
+                if (showPronunciation) PronunciationClipsDialog(vm.container.videoPronunciation, lang, word) { showPronunciation = false }
             }
             val saveWord: () -> Unit = {
                 if (!saving) {

@@ -505,4 +505,10 @@
     <string name="review_delete_card_title">این کارت حذف شود؟</string>
     <string name="review_delete_card_message">این کارت برای همیشه از واژگان شما حذف می‌شود.</string>
     <string name="review_more_options">گزینه‌های بیشتر</string>
+    <string name="pronunciation_clips">تلفظ واقعی</string>
+    <string name="pronunciation_none">برای این عبارت ویدیویی پیدا نشد.</string>
+    <string name="pronunciation_error">بارگیری ویدیوها ممکن نشد. اتصال اینترنت را بررسی کن.</string>
+    <string name="pronunciation_previous">ویدیوی قبلی</string>
+    <string name="pronunciation_replay">پخش دوباره</string>
+    <string name="pronunciation_next">ویدیوی بعدی</string>
 </resources>

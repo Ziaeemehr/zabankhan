@@ -505,4 +505,10 @@
     <string name="review_delete_card_title">Delete this card?</string>
     <string name="review_delete_card_message">This card will be permanently deleted from your vocabulary.</string>
     <string name="review_more_options">More options</string>
+    <string name="pronunciation_clips">Real pronunciation</string>
+    <string name="pronunciation_none">No clips found for this expression.</string>
+    <string name="pronunciation_error">Could not load the clips. Check your connection.</string>
+    <string name="pronunciation_previous">Previous clip</string>
+    <string name="pronunciation_replay">Replay</string>
+    <string name="pronunciation_next">Next clip</string>
 </resources>

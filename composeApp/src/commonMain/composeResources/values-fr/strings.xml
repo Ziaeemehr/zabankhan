@@ -501,4 +501,10 @@
     <string name="review_delete_card_title">Supprimer cette carte ?</string>
     <string name="review_delete_card_message">Cette carte sera définitivement supprimée de votre vocabulaire.</string>
     <string name="review_more_options">Plus d’options</string>
+    <string name="pronunciation_clips">Prononciation réelle</string>
+    <string name="pronunciation_none">Aucun extrait trouvé pour cette expression.</string>
+    <string name="pronunciation_error">Impossible de charger les extraits. Vérifie ta connexion.</string>
+    <string name="pronunciation_previous">Extrait précédent</string>
+    <string name="pronunciation_replay">Rejouer</string>
+    <string name="pronunciation_next">Extrait suivant</string>
 </resources>
