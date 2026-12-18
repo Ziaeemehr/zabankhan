@@ -12,6 +12,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
+# Sitcom clips are short and conversational, so they get a bigger share than other channels.
+BOOSTED = {"Friends": 120}
+
+
 def parse_channels(kt_text, lang):
     names = {"fr": "frenchChannels", "en": "englishChannels"}
     if lang not in names:
@@ -42,8 +46,8 @@ def _run(args):
     return subprocess.run(args, capture_output=True, text=True, timeout=120, check=False)
 
 
-def list_videos(channel_id):
-    result = _run(["yt-dlp", "--flat-playlist", "--playlist-end", "12", "--print",
+def list_videos(channel_id, limit=12):
+    result = _run(["yt-dlp", "--flat-playlist", "--playlist-end", str(limit), "--print",
                    "%(id)s\t%(title)s\t%(duration)s", "https://www.youtube.com/channel/" + channel_id + "/videos"])
     if result.returncode:
         return []
@@ -81,6 +85,22 @@ def fetch_captions(video_id, lang, cache):
             (cache / (video_id + ".none")).touch()
     except (OSError, subprocess.SubprocessError):
         return
+
+
+def spoken_language(video_id, cache):
+    """Spoken language from YouTube metadata (cached); manual captions may be a translation of a foreign video."""
+    f = Path(cache) / (video_id + ".lang")
+    if not f.exists():
+        try:
+            r = subprocess.run(["yt-dlp", "--skip-download", "--print", "%(language)s",
+                                "https://www.youtube.com/watch?v=" + video_id], capture_output=True, text=True, timeout=120)
+        except (OSError, subprocess.SubprocessError):
+            return "NA"
+        if r.returncode:
+            return "NA"
+        f.write_text(r.stdout.strip() or "NA", encoding="utf-8")
+        time.sleep(random.uniform(1, 2))
+    return f.read_text(encoding="utf-8").strip()
 
 
 def parse_vtt(text):
@@ -252,7 +272,8 @@ def main(argv=None):
     per_channel = math.ceil(args.max_videos / len(channels)) if channels and args.max_videos > 0 else 0
     videos = []
     for channel in channels:
-        for video in list_videos(channel["channel_id"])[:per_channel]:
+        cap = max(per_channel, BOOSTED.get(channel["title"], 0))
+        for video in list_videos(channel["channel_id"], cap)[:cap]:
             video.update(channel=channel["title"], category=channel["category"])
             videos.append(video)
             if len(videos) >= args.max_videos:
@@ -260,12 +281,15 @@ def main(argv=None):
         if len(videos) >= args.max_videos:
             break
     cues_by_video = {}
-    no_captions = 0
+    no_captions = foreign = 0
     for video in videos:
         fetch_captions(video["youtube_id"], args.lang, cache)
         path = pick_caption_file(cache, video["youtube_id"])
         if path is None:
             no_captions += 1
+            continue
+        if (cache / (video["youtube_id"] + ".manual")).exists() and spoken_language(video["youtube_id"], cache).split("-")[0] != args.lang:
+            foreign += 1
             continue
         try:
             cues = merge_sentences(parse_vtt(path.read_text(encoding="utf-8", errors="replace")))
@@ -275,7 +299,7 @@ def main(argv=None):
             video["manual"] = (cache / (video["youtube_id"] + ".manual")).exists()
             cues_by_video[video["youtube_id"]] = cues
     video_count, cue_count, size = build_shards(out, args.lang, videos, cues_by_video)
-    print("videos fetched={} no_captions={} used={} cues={} shards_size={:.1f} MB".format(
+    print("foreign={} ".format(foreign) + "videos fetched={} no_captions={} used={} cues={} shards_size={:.1f} MB".format(
         len(videos), no_captions, video_count, cue_count, size / 1_000_000))
 
 
