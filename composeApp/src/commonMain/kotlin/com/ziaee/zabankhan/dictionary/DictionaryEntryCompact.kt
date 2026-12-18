@@ -58,6 +58,7 @@ import com.ziaee.zabankhan.resources.own_frequency_common
 import com.ziaee.zabankhan.resources.own_frequency_very_common
 import com.ziaee.zabankhan.ui.contentStyle
 import com.ziaee.zabankhan.ui.TranslationSourceIcon
+import com.ziaee.zabankhan.ui.TappableLearningText
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,11 +70,11 @@ internal fun CompactEntryCard(
     initiallyExpanded: Boolean = true,
     wordFamily: @Composable () -> Unit,
 ) {
-    var open by rememberSaveable(entry.id) { mutableStateOf(false) }
+    val open = "entry" !in DictionarySectionMemory.collapsed
     Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!initiallyExpanded) {
-                Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { DictionarySectionMemory.set("entry", !open) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     val pos = partOfSpeechResource(entry.pos)?.let { stringResource(it) } ?: entry.pos
                     val summary = listOf(entry.word, pos).filter(String::isNotBlank).joinToString(" · ")
                     Text(summary, Modifier.weight(1f), maxLines = 2, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(summary)))
@@ -98,7 +99,8 @@ private fun CompactEntryContents(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(entry.word, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge.merge(contentStyle(entry.word)), maxLines = 1)
-        if (entry.ipa.isNotBlank()) Text(entry.ipa, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(entry.ipa)), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        val ipaLine = if (entry.ipaUk.isNotBlank() && entry.ipaUk != entry.ipa) "US ${entry.ipa}  UK ${entry.ipaUk}".trim() else entry.ipa
+        if (ipaLine.isNotBlank()) Text(ipaLine, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(ipaLine)), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         IconButton(onClick = { speak(entry.word) }) { Icon(Icons.Default.VolumeUp, stringResource(Res.string.own_listen)) }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -131,13 +133,14 @@ private fun CompactEntryContents(
         val meaning = meanings.getOrNull(index)?.text ?: sense.en
         Row(verticalAlignment = Alignment.Top) {
             Text("${index + 1}. ", style = MaterialTheme.typography.bodyMedium)
-            Text(meaning, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.merge(contentStyle(meaning)))
+            EntryText(meaning, lang, onLookup, Modifier.weight(1f), MaterialTheme.typography.bodyMedium.merge(contentStyle(meaning)))
             meanings.getOrNull(index)?.translation?.let { TranslationSourceIcon(it) }
             OwnDictionarySenseSaveControl(entry, sense, index, meaning, lang, target, vm, textId, sentence, vocabEntries, lists)
         }
     }
     wordFamily()
-    bestExampleContent(entry, target, speak)
+    EnglishRelations(entry, lang, onLookup)
+    bestExampleContent(entry, lang, target, speak, onLookup)
     Column(Modifier.fillMaxWidth()) {
       Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column {
@@ -147,7 +150,7 @@ private fun CompactEntryContents(
                 val meaning = meanings.getOrNull(index)?.text ?: sense.en
                 Row(verticalAlignment = Alignment.Top) {
                     Text("${index + 1}. ", style = MaterialTheme.typography.bodyMedium)
-                    Text(meaning, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.merge(contentStyle(meaning)))
+                    EntryText(meaning, lang, onLookup, Modifier.weight(1f), MaterialTheme.typography.bodyMedium.merge(contentStyle(meaning)))
                     meanings.getOrNull(index)?.translation?.let { TranslationSourceIcon(it) }
                     OwnDictionarySenseSaveControl(entry, sense, index, meaning, lang, target, vm, textId, sentence, vocabEntries, lists)
                 }
@@ -156,7 +159,7 @@ private fun CompactEntryContents(
     }
     if (additionalExamples.isNotEmpty()) ExpandableSection(stringResource(Res.string.own_compact_examples, additionalExamples.size), additionalExamples.size, entry.id, "examples", icon = Icons.Outlined.FormatQuote) {
         Column { additionalExamples.forEach { example ->
-            Text(example.text, Modifier.clickable { speak(example.text) }, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(example.text)).copy(fontStyle = FontStyle.Italic))
+            EntryText(example.text, lang, onLookup, Modifier, MaterialTheme.typography.bodyMedium.merge(contentStyle(example.text)).copy(fontStyle = FontStyle.Italic), speak = speak)
             val translation = example.fa.ifBlank { example.en }
             if (translation.isNotBlank()) Text(translation, style = MaterialTheme.typography.bodySmall.merge(contentStyle(translation)), color = MaterialTheme.colorScheme.onSurfaceVariant)
         } }
@@ -321,10 +324,10 @@ private fun FamilyWord(
 }
 
 @Composable
-private fun bestExampleContent(entry: Entry, target: String, speak: (String) -> Unit) {
+private fun bestExampleContent(entry: Entry, lang: LanguageSpec, target: String, speak: (String) -> Unit, onLookup: (String) -> Unit) {
     val example = entry.senses.firstNotNullOfOrNull { it.examples.firstOrNull() } ?: entry.moreExamples.firstOrNull()?.let { Example(it, "", "") } ?: return
-    Column(Modifier.clickable { speak(example.text) }) {
-        Text(example.text, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(example.text)).copy(fontStyle = FontStyle.Italic))
+    Column {
+        EntryText(example.text, lang, onLookup, Modifier, MaterialTheme.typography.bodyMedium.merge(contentStyle(example.text)).copy(fontStyle = FontStyle.Italic), speak = speak)
         val translation = when (target) { "fa" -> example.fa.ifBlank { example.en }; "en" -> example.en; else -> example.fa.ifBlank { example.en } }
         if (translation.isNotBlank()) Text(translation, style = MaterialTheme.typography.bodySmall.merge(contentStyle(translation)), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -334,15 +337,14 @@ private fun bestExampleContent(entry: Entry, target: String, speak: (String) -> 
 private fun ExpandableSection(title: String, count: Int, entryId: Long, section: String, forceExpanded: Boolean = false, icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Outlined.Lightbulb, expanded: Boolean? = null,
     onExpandChange: ((Boolean) -> Unit)? = null, content: @Composable () -> Unit,
 ) {
-    var localExpanded by rememberSaveable(entryId, section) { mutableStateOf(section != "forms") }
-    val isExpanded = expanded ?: localExpanded
+    val isExpanded = expanded ?: (section !in DictionarySectionMemory.collapsed)
     Column {
         if (section != "meanings") HorizontalDivider(Modifier.padding(horizontal = 16.dp), thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
         val targetExpanded = isExpanded || forceExpanded
         val rotation by animateFloatAsState(if (targetExpanded) 180f else 0f)
         val stateLabel = if (targetExpanded) "Expanded" else "Collapsed"
         Row(Modifier.fillMaxWidth().clickable(role = Role.Button) {
-            if (onExpandChange == null) localExpanded = !isExpanded else onExpandChange(!isExpanded)
+            if (onExpandChange == null) DictionarySectionMemory.set(section, !isExpanded) else onExpandChange(!isExpanded)
         }.semantics { role = Role.Button; stateDescription = stateLabel }.heightIn(min = 48.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall.merge(contentStyle(title)))
@@ -352,5 +354,48 @@ private fun ExpandableSection(title: String, count: Int, entryId: Long, section:
         AnimatedVisibility(targetExpanded, enter = fadeIn(), exit = fadeOut()) {
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) { content() }
         }
+    }
+}
+
+/** English entries: each word taps through to its own entry. Other languages keep plain text (tap speaks when [speak] is set). */
+@Composable
+private fun EntryText(
+    text: String, lang: LanguageSpec, onLookup: (String) -> Unit, modifier: Modifier,
+    style: androidx.compose.ui.text.TextStyle, speak: ((String) -> Unit)? = null,
+) {
+    if (lang.code == "en") TappableLearningText(text, lang, onLookup, modifier, style)
+    else Text(text, if (speak != null) modifier.clickable { speak(text) } else modifier, style = style)
+}
+
+/** Synonyms, antonyms and plain-word family of an English entry as tappable words. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EnglishRelations(entry: Entry, lang: LanguageSpec, onLookup: (String) -> Unit) {
+    if (lang.code != "en") return
+    val groups = listOf(
+        "Synonyms" to entry.senses.flatMap { it.synonyms }.distinct().take(12),
+        "Antonyms" to entry.senses.flatMap { it.antonyms }.distinct().take(12),
+        "Family" to entry.familyWords.take(12),
+    ).filter { it.second.isNotEmpty() }
+    groups.forEach { (label, words) ->
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            words.forEach { w -> AssistChip(onClick = { onLookup(w) }, label = { Text(w) }) }
+        }
+    }
+}
+
+/** Sections the user closed; everything starts open and a closed section stays closed, saved in settings. */
+internal object DictionarySectionMemory {
+    val collapsed = androidx.compose.runtime.mutableStateListOf<String>()
+    private var save: (List<String>) -> Unit = {}
+    /** Loads the saved sections once and sets where changes are written. */
+    fun bind(saved: List<String>, save: (List<String>) -> Unit) {
+        if (collapsed.isEmpty() && saved.isNotEmpty()) collapsed.addAll(saved)
+        this.save = save
+    }
+    fun set(section: String, expanded: Boolean) {
+        if (expanded) collapsed.remove(section) else if (section !in collapsed) collapsed.add(section)
+        save(collapsed.toList())
     }
 }

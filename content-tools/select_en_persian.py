@@ -48,13 +48,14 @@ def main():
     p.add_argument("--words", type=int, default=5000)
     p.add_argument("--shard", default="0/1")
     p.add_argument("--batch", type=int, default=30)
+    p.add_argument("--expressions", action="store_true", help="multi-word entries (phrasal verbs, idioms) instead of single words")
     p.add_argument("--status", default="todo", choices=["todo", "uncertain"], help="uncertain = second pass over rows the first pass left unsure")
     a = p.parse_args()
     i, n = map(int, a.shard.split("/"))
     db = sqlite3.connect(a.db, timeout=120)
     if db.execute("PRAGMA journal_mode").fetchone()[0] != "wal":
         db.execute("PRAGMA journal_mode=WAL")
-    words = [w for (w,) in db.execute("SELECT word FROM entry WHERE word NOT LIKE '% %' GROUP BY word ORDER BY MAX(frequency) DESC LIMIT ?", (a.words,))]
+    words = [w for (w,) in db.execute(f"SELECT word FROM entry WHERE word {'LIKE' if a.expressions else 'NOT LIKE'} '% %' GROUP BY word ORDER BY MAX(frequency) DESC LIMIT ?", (a.words,))]
     mine = [w for k, w in enumerate(words) if k % n == i]
     cand = {}
     for w, pos, src, fa, hint in db.execute("SELECT word,pos,source,fa,sense_hint FROM fa_cand"):

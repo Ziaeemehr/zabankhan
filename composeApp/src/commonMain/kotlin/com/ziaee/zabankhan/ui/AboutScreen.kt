@@ -148,6 +148,7 @@ fun AboutScreen(
                     CreditText(stringResource(Res.string.about_lexique_credit))
                     CreditText(stringResource(Res.string.about_wiktionary_credit))
                 }
+                if (learningLang.code == Languages.ENGLISH.code) CreditText(stringResource(Res.string.about_english_dictionary_credit))
             }
 
             Text(

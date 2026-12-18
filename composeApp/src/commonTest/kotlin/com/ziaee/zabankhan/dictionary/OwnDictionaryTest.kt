@@ -207,7 +207,7 @@ class OwnDictionaryTest {
         val entry = shard.entries.single()
         assertEquals(7L, entry.id)
         assertEquals("https://audio/take.mp3", entry.audio)
-        assertEquals(listOf("pris"), entry.forms["past_participle"])
+        assertEquals(listOf("pris"), entry.forms["pp"])
         assertEquals("take my hand", entry.senses.single().examples.single().en)
         assertEquals(listOf("prendre feu"), entry.expressions)
     }

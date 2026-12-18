@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.dictionary
 
+import androidx.lifecycle.viewModelScope
 import com.ziaee.zabankhan.ui.ActionMenuDivider
 import com.ziaee.zabankhan.ui.EditorialActionMenu
 import androidx.compose.foundation.layout.*
@@ -72,6 +73,11 @@ private fun OwnDictionaryBlockContent(lookup: DictionaryLookup, lang: LanguageSp
     onFamilyLookup: (DictionaryHeadword) -> Unit) {
     val entries = lookup.entries + lookup.idioms
     val settings by vm.settings.collectAsState()
+    settings?.let { loaded ->
+        DictionarySectionMemory.bind(loaded.collapsedDictionarySections) { sections ->
+            vm.viewModelScope.launch { vm.container.settings.setCollapsedDictionarySections(sections) }
+        }
+    }
     var localChoice by remember(lookup.query) { mutableStateOf<String?>(null) }
     val effectiveTarget = localChoice ?: settings?.dictionaryMeaningLang?.ifBlank { target } ?: target
     val hasMonolingualDefinitions = entries.any { it.learner != null || it.monolingualDefinitions.isNotEmpty() || it.wordFamily.isNotEmpty() }
@@ -122,7 +128,6 @@ private fun OwnDictionaryBlockContent(lookup: DictionaryLookup, lang: LanguageSp
             translations, loading = false, failed = false)
         return
     }
-    var collapsedFamilies by rememberSaveable(lookup.query, lang.code) { mutableStateOf(listOf<Long>()) }
     val familyEntries = entries.distinctBy { it.id }.take(8).filter { it.wordFamily.isNotEmpty() }
     val dictionary = vm.container.ownDictionary
     val families by key(familyEntries, lang, dictionary) {
@@ -141,10 +146,8 @@ private fun OwnDictionaryBlockContent(lookup: DictionaryLookup, lang: LanguageSp
     }
     val familySection: @Composable (Entry) -> Unit = { entry ->
         WordFamilySection(entry, families[entry.id].orEmpty(), lang, effectiveTarget, onFamilyLookup,
-            expanded = entry.id !in collapsedFamilies, onExpandChange = { expanded ->
-                collapsedFamilies = if (expanded) collapsedFamilies - entry.id
-                    else collapsedFamilies + entry.id
-            })
+            expanded = "word-family" !in DictionarySectionMemory.collapsed,
+            onExpandChange = { DictionarySectionMemory.set("word-family", it) })
     }
     if (lookup.via.isNotEmpty()) {
         val names = formCodeNames()

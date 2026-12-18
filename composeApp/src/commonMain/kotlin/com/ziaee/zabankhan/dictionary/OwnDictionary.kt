@@ -98,7 +98,7 @@ data class MonolingualEntry(val word: String, val pos: String, val gender: Strin
 data class LearnerSense(val definition: String, val example: String = "", val register: String = "", val synonyms: List<String> = emptyList(), val antonyms: List<String> = emptyList())
 data class LearnerPhrase(val phrase: String, val definition: String)
 data class LearnerEntry(val word: String, val pos: String, val senses: List<LearnerSense>, val more: List<String>, val phrases: List<LearnerPhrase>, val pattern: String, val note: String, val family: List<String>)
-data class Sense(val en: String, val fa: String, val tags: List<String>, val examples: List<Example>, val synonyms: List<String>)
+data class Sense(val en: String, val fa: String, val tags: List<String>, val examples: List<Example>, val synonyms: List<String>, val antonyms: List<String> = emptyList())
 data class DictionaryHeadword(val word: String, val pos: String)
 private fun List<MonolingualEntry>.missingHeadwords(bilingual: List<Entry>): List<Entry> {
     val existing = bilingual.map { DictionaryHeadword(it.word, it.pos) }.toSet()
@@ -120,6 +120,9 @@ data class Entry(
     /** Prefix-negation partner (compréhensible ↔ incompréhensible); [negative] is true when this entry is the negated form. */
     val opposite: DictionaryHeadword? = null,
     val negative: Boolean = false,
+    /** English packs: UK IPA and plain family words (no part of speech). */
+    val ipaUk: String = "",
+    val familyWords: List<String> = emptyList(),
 ) {
     val rank: Int get() = if (freq > 0) 6 - freq else Int.MAX_VALUE
     val en: List<String> get() = senses.map { it.en }.filter(String::isNotBlank)
@@ -199,10 +202,13 @@ fun decodeDictionaryEntry(element: JsonElement, audioPrefixes: List<String> = em
             val e = exampleRaw as? JsonArray ?: return@mapNotNull null
             Example(e.at(0).stringOrEmpty(), e.at(1).stringOrEmpty(), e.at(2).stringOrEmpty())
         }
-        Sense(s.at(0).stringOrEmpty(), s.at(1).stringOrEmpty(), s.at(2).stringList(), examples, s.at(3).stringList())
+        Sense(s.at(0).stringOrEmpty(), s.at(1).stringOrEmpty(), s.at(2).stringList(), examples, s.at(3).stringList(), s.at(5).stringList())
     }
-    val forms = (row.at(8) as? JsonObject).orEmpty().mapValues { (_, value) -> value.asStringList() }
-    val monolingual = (row.at(11) as? JsonArray).orEmpty().mapNotNull { raw ->
+    // Pack stores long tense names; the UI keys on short codes.
+    val forms = (row.at(8) as? JsonObject).orEmpty().entries.associate { (key, value) -> (FORM_KEY_CODES[key] ?: key) to value.asStringList() }
+    // English wire shape: slot 11 is family words (strings) and slot 12 the UK IPA string.
+    val english = (row.at(12) as? JsonPrimitive)?.isString == true
+    val monolingual = (row.at(11) as? JsonArray).takeIf { !english }.orEmpty().mapNotNull { raw ->
         when (raw) {
             is JsonPrimitive -> raw.contentOrNull?.takeIf(String::isNotBlank)?.let { MonolingualSense(it, emptyList()) }
             is JsonObject -> raw["definition"].stringOrEmpty().takeIf(String::isNotBlank)?.let {
@@ -218,7 +224,8 @@ fun decodeDictionaryEntry(element: JsonElement, audioPrefixes: List<String> = em
         if (word.isBlank() || pos.isBlank()) null else DictionaryHeadword(word, pos)
     }
     return Entry(row.at(0).longOrZero(), row.at(1).stringOrEmpty(), row.at(2).stringOrEmpty(), row.at(3).intOrZero(),
-        row.at(4).stringOrEmpty(), row.at(5).stringOrEmpty(), audio, senses, forms, row.at(9).stringList(), row.at(10).stringList(), monolingual, wordFamily = family)
+        row.at(4).stringOrEmpty(), row.at(5).stringOrEmpty(), audio, senses, forms, row.at(9).stringList(), row.at(10).stringList(), monolingual, wordFamily = family,
+        ipaUk = if (english) row.at(12).stringOrEmpty() else "", familyWords = if (english) row.at(11).stringList() else emptyList())
 }
 
 fun decodeDictionaryShard(element: JsonElement, audioPrefixes: List<String> = emptyList()): DictionaryShard {
@@ -285,6 +292,10 @@ fun formLabelTokens(code: String): List<List<String>> = code.split(';').filter(S
         } else listOf(part)
     }
 }
+private val FORM_KEY_CODES = mapOf(
+    "present" to "pres", "imperfect" to "impf", "future" to "fut", "conditional" to "cond", "subjunctive" to "subj",
+    "past_participle" to "pp", "present_participle" to "ppr", "infinitive" to "inf", "auxiliary" to "aux",
+)
 private val formNames = mapOf("ind" to "indicative", "subj" to "subjunctive", "cond" to "conditional", "imp" to "imperative",
     "pres" to "present", "impf" to "imperfect", "fut" to "future", "past" to "past", "pp" to "past participle", "ppr" to "present participle", "inf" to "infinitive",
     "1s" to "1st singular", "2s" to "2nd singular", "3s" to "3rd singular", "1p" to "1st plural", "2p" to "2nd plural", "3p" to "3rd plural",
