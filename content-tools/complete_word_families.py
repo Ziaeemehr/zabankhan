@@ -139,7 +139,8 @@ def family_exclusions():
     return pairs
 
 
-def stage(pack, database, french_dump, out, supplements, english_dump=None, *, rich_families=False):
+def stage(pack, database, french_dump, out, supplements, english_dump=None, *, rich_families=False,
+          approved_two_hop=None):
     if rich_families and english_dump is None:
         raise ValueError('rich family enrichment requires the English Wiktionary dump')
     if out.exists(): raise ValueError('output already exists; choose a fresh directory')
@@ -191,6 +192,7 @@ def stage(pack, database, french_dump, out, supplements, english_dump=None, *, r
     updated = {key: list(map(tuple, values)) for key, values in original.items()}
     additions = []
     held = []
+    reviewed_proof = {}
 
     def add_pair(root, member, relation='derived', automatic_link=False):
         for source, target in ((root, member), (member, root)):
@@ -199,7 +201,9 @@ def stage(pack, database, french_dump, out, supplements, english_dump=None, *, r
                 record = {'from': source, 'to': target,
                           'source': 'https://fr.wiktionary.org/wiki/' + quote(root[0]),
                           'relation': relation}
-                if relation == 'verb-rule':
+                if relation == 'reviewed-two-hop':
+                    record.update(reviewed_proof[root, member])
+                elif relation == 'verb-rule':
                     record['rule'] = rule_candidates[root, member]
                 elif relation == 'diverse-rule':
                     record['rule'] = diverse_candidates[root, member]
@@ -278,6 +282,24 @@ def stage(pack, database, french_dump, out, supplements, english_dump=None, *, r
         if rich_families:
             for pairs, relation in all_sources:
                 fill_families(pairs, relation, require_new_pos=False)
+    if approved_two_hop is not None:
+        approval = read_json(approved_two_hop)
+        if approval['status'] != 'approved-for-next-release':
+            raise ValueError('two-hop manifest requires release approval')
+        excluded = family_exclusions()
+        for item in approval['pairs']:
+            root, pivot, member = (tuple(item[field]) for field in ('headword', 'via', 'relative'))
+            route = ((root, pivot), (pivot, member), (root, member))
+            if (len({root, pivot, member}) != 3 or any(head not in entries for head in (root, pivot, member))
+                    or any(frozenset(edge) in excluded for edge in route)
+                    or any(b not in updated[a] or a not in updated[b] for a, b in route[:2])):
+                raise ValueError(f'approved two-hop route no longer valid: {root}, {pivot}, {member}')
+            sources = item['sources']
+            if len(sources) != 2 or not all(url.startswith('https://') for url in sources):
+                raise ValueError(f'missing citations for approved two-hop route: {root}, {pivot}, {member}')
+            reviewed_proof[root, member] = {'via': pivot, 'source': sources[0], 'second_source': sources[1]}
+            add_pair(root, member, 'reviewed-two-hop')
+
     changed={key:values for key,values in updated.items() if list(map(list,values))!=original[key]}
     # Reviewed supplements must also fit the per-POS budget.
     for key,values in changed.items():
@@ -338,12 +360,14 @@ def main():
     p.add_argument('french_dump',type=Path);p.add_argument('out',type=Path)
     p.add_argument('--supplements',type=Path,default=HERE/'data/fr-family-supplements.json')
     p.add_argument('--english-dump', type=Path, help='Enable automatic discovery using English Wiktionary French affix templates')
+    p.add_argument('--approved-two-hop', type=Path, help='Apply an approved reviewed two-hop manifest')
     p.add_argument('--rich-families', action='store_true',
                    help='Also add supported relatives within POS categories already present')
     a=p.parse_args()
     if a.rich_families and not a.english_dump:
         p.error('--rich-families requires --english-dump')
-    r=stage(a.pack,a.database,a.french_dump,a.out,a.supplements,a.english_dump, rich_families=a.rich_families)
+    r=stage(a.pack,a.database,a.french_dump,a.out,a.supplements,a.english_dump, rich_families=a.rich_families,
+              approved_two_hop=a.approved_two_hop)
     print(json.dumps({k:v for k,v in r.items() if k not in ('evidence','held')},ensure_ascii=False))
     print('held',len(r['held']))
 

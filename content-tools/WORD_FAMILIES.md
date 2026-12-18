@@ -146,3 +146,22 @@ dictionary cache. Release builds do not package or read these preview assets.
 For a release integration after approval, use the reviewed two-hop pairs and
 their evidence in `data/fr-two-hop-debug-pilot.json` as the data input, keeping the preview APK
 separate from the production dictionary publication.
+
+## Stage the approved preview for the next release
+
+The Android debug test approved the 29 individually reviewed pairs in
+`data/fr-two-hop-debug-pilot.json`. Build the release candidate with the same
+rich enrichment, followed by that manifest:
+
+```bash
+python3 content-tools/complete_word_families.py \
+  ../zabankhan-dict/fr/v2 ../zabankhan-dict/dist/fr-v2.sqlite \
+  ../zabankhan-dict-src/frwiktionary-fr.jsonl.gz content-tools/out/family-next-release \
+  --english-dump ../zabankhan-dict-src/kaikki.org-dictionary-French.jsonl.gz \
+  --rich-families --approved-two-hop content-tools/data/fr-two-hop-debug-pilot.json
+```
+
+Staging stops if an approved route is missing, loses a reciprocal leg, or
+conflicts with an exclusion or the per-POS budget. The report retains the
+pivot and both citations under `reviewed-two-hop`. Publish the staged
+`pack/` and matching SQLite together in the next dictionary release.

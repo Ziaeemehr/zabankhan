@@ -104,6 +104,37 @@ class FamilyStageTest(unittest.TestCase):
         self.assertEqual(report['evidence'], [])
         self.assertFalse(any(families.values()))
 
+    def test_approved_two_hop_requires_reciprocal_path_and_preserves_citations(self):
+        head, pivot, target = ('simplifier', 'verb'), ('simple', 'adjective'), ('simplement', 'adverb')
+        self.create_pack([head, pivot, target], {head: [pivot], pivot: [head, target], target: [pivot]})
+        write_dump(self.fr, [])
+        manifest = self.root / 'approved.json'
+        review = {'status': 'pending', 'pairs': [
+            {'headword': head, 'via': pivot, 'relative': target,
+             'sources': ['https://fr.wiktionary.org/wiki/simple', 'https://en.wiktionary.org/wiki/simplement']}
+        ]}
+        out = self.root / 'reviewed'
+        write_json(manifest, review)
+        with self.assertRaisesRegex(ValueError, 'requires release approval'):
+            stage(self.pack, self.db, self.fr, out, self.supplements, approved_two_hop=manifest)
+        self.assertFalse(out.exists())
+        review['status'] = 'approved-for-next-release'
+        write_json(manifest, review)
+        report = stage(self.pack, self.db, self.fr, out, self.supplements, approved_two_hop=manifest)
+        self.assertEqual(len(report['evidence']), 2)
+        for link in report['evidence']:
+            self.assertEqual(link['relation'], 'reviewed-two-hop')
+            self.assertEqual(link['via'], pivot)
+            self.assertEqual(link['second_source'], review['pairs'][0]['sources'][1])
+        self.assertEqual({(tuple(link['from']), tuple(link['to'])) for link in report['evidence']},
+                         {(head, target), (target, head)})
+        review['pairs'][0]['via'] = ['inconnu', 'adjective']
+        write_json(manifest, review)
+        invalid = self.root / 'invalid'
+        with self.assertRaisesRegex(ValueError, 'route no longer valid'):
+            stage(self.pack, self.db, self.fr, invalid, self.supplements, approved_two_hop=manifest)
+        self.assertFalse(invalid.exists())
+
     def test_explicit_supplements_and_held_member(self):
         base, member = ('rapide', 'adjective'), ('rapidité', 'noun')
         self.create_pack([base, member])
