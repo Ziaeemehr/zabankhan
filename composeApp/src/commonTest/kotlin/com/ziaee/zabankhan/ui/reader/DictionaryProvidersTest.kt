@@ -23,8 +23,8 @@ class DictionaryProvidersTest {
         assertTrue(dictionaryProviders(Languages.ENGLISH.copy(dictionaryLinks = emptyList()), "fa").isEmpty())
     }
 
-    @Test fun englishUsesWebProvidersWithoutOwnPack() {
-        assertFalse(Languages.ENGLISH.ownDictionaryAvailable)
+    @Test fun englishWebProvidersWorkWhenOwnPackIsOff() {
+        assertTrue(Languages.ENGLISH.ownDictionaryAvailable)
         listOf("fa", "en").forEach { meaning ->
             val providers = dictionaryProviders(Languages.ENGLISH, meaning)
             assertTrue(providers.isNotEmpty())

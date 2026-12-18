@@ -127,6 +127,8 @@ object Languages {
         grammarSearchStopWords = setOf("and", "or", "vs", "the", "a", "an", "of"),
         grammarAlternativeSeparator = " or ",
         dictionaryLeadingArticles = setOf("the", "a", "an"),
+        ownDictionaryAvailable = true,
+        learnerPackId = "en/learner",
     )
     val PERSIAN = LanguageSpec(
         "fa", "Persian", "فارسی", Script.ARABIC, TextDir.RTL, emptyList(), "fa-IR", "fa-IR", listOf(
