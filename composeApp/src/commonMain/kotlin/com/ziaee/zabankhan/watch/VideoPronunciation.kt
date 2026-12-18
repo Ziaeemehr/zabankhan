@@ -24,8 +24,13 @@ internal fun normalizePronunciationText(text: String): String = buildString {
     }
 }.trim()
 
-/** Range of [text] covering the words of [query], ignoring case, accents and punctuation; null when absent. */
-internal fun pronunciationMatchRange(text: String, query: String): IntRange? {
+internal class PronunciationMatch(val words: List<IntRange>, val extraWords: Int)
+
+/**
+ * Finds the words of [query] in [text] in order, ignoring case, accents and punctuation. One extra word may sit
+ * between them ("j'ai hâte de le voir" for "j'ai hâte de voir"); only the query words are returned for highlighting.
+ */
+internal fun pronunciationMatch(text: String, query: String): PronunciationMatch? {
     val wanted = normalizePronunciationText(query).split(' ').filter { it.isNotEmpty() }
     if (wanted.isEmpty()) return null
     val words = ArrayList<Pair<IntRange, String>>()
@@ -35,10 +40,22 @@ internal fun pronunciationMatchRange(text: String, query: String): IntRange? {
         if (inWord && start < 0) start = i
         if (!inWord && start >= 0) { words += (start until i) to normalizePronunciationText(text.substring(start, i)); start = -1 }
     }
-    for (i in 0..words.size - wanted.size) {
-        if (wanted.indices.all { words[i + it].second == wanted[it] }) return words[i].first.first..words[i + wanted.size - 1].first.last
+    var best: PronunciationMatch? = null
+    for (i in words.indices) {
+        if (words[i].second != wanted[0]) continue
+        val found = arrayListOf(words[i].first)
+        var at = i
+        var extra = 0
+        for (k in 1 until wanted.size) {
+            if (words.getOrNull(at + 1)?.second == wanted[k]) at++
+            else if (extra == 0 && words.getOrNull(at + 2)?.second == wanted[k]) { extra = 1; at += 2 }
+            else break
+            found += words[at].first
+        }
+        if (found.size == wanted.size && (best == null || extra < best.extraWords)) best = PronunciationMatch(found, extra)
+        if (best?.extraWords == 0) break
     }
-    return null
+    return best
 }
 
 /** FNV-1a 32-bit over UTF-8 modulo [shardCount], two hex digits; must match `shard_of` in build_pack.py. */
@@ -71,7 +88,7 @@ internal fun pronunciationHits(shardRaw: String, index: PronunciationIndex, norm
     return rows.mapNotNull { row ->
         val cue = row.jsonArray
         val text = cue[3].jsonPrimitive.content
-        if (" ${normalizePronunciationText(text)} ".contains(" $normalizedQuery ")) {
+        if (pronunciationMatch(text, normalizedQuery) != null) {
             val (videoId, channel) = index.videos.getOrNull(cue[0].jsonPrimitive.int) ?: return@mapNotNull null
             PronunciationHit(videoId, channel, cue[1].jsonPrimitive.long, cue[2].jsonPrimitive.long, text)
         } else null

@@ -67,9 +67,18 @@ class VideoPronunciationTest {
     }
 
     @Test
-    fun matchRangeIgnoresAccentsCaseAndApostrophes() {
-        assertEquals(5..19, pronunciationMatchRange("Oui, s\u2019il vous plait.", "S'IL vous plaît"))
-        assertEquals(7..14, pronunciationMatchRange("Il y a personne ici", "Personne"))
-        assertEquals(null, pronunciationMatchRange("une personne", "personnes"))
+    fun matchIgnoresAccentsCaseAndApostrophes() {
+        assertEquals(listOf(5..5, 7..8, 10..13, 15..19), pronunciationMatch("Oui, s\u2019il vous plait.", "S'IL vous plaît")?.words)
+        assertEquals(listOf(7..14), pronunciationMatch("Il y a personne ici", "Personne")?.words)
+        assertEquals(null, pronunciationMatch("une personne", "personnes"))
+    }
+
+    @Test
+    fun matchAllowsOneExtraWordButHighlightsOnlyQueryWords() {
+        val m = pronunciationMatch("Oui j'ai hâte de le voir", "j'ai hâte de voir")!!
+        assertEquals(1, m.extraWords)
+        assertEquals(listOf("j", "ai", "hâte", "de", "voir"), m.words.map { "Oui j'ai hâte de le voir".substring(it.first, it.last + 1) })
+        assertEquals(null, pronunciationMatch("j'ai hâte de le bien voir", "j'ai hâte de voir"))
+        assertEquals(0, pronunciationMatch("le voir et j'ai hâte de voir", "j'ai hâte de voir")!!.extraWords)
     }
 }
