@@ -26,6 +26,7 @@ object ContentSources {
         "en" to listOf(
             NewsSource("voa", "VOA Learning English", "https://learningenglish.voanews.com/api/zkm-ql-vomx-tpej-rqi", listOf("all", "world", "culture", "science", "society", "economy")),
             NewsSource("bbc", "BBC News — World", "https://feeds.bbci.co.uk/news/world/rss.xml", listOf("all", "world", "europe", "politics", "culture", "science", "society", "economy", "sports")),
+            NewsSource("storynory", "Storynory", "https://www.storynory.com/feeds/stories", listOf("all", "culture")),
             WikiSource("simple_wikipedia", "Simple English Wikipedia", "simple.wikipedia.org"),
             WikiSource("wikisource", "Wikisource", "en.wikisource.org"),
         ),
