@@ -327,7 +327,7 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
     private val learnerShards = DictionaryLru<Path, List<Pair<String, LearnerEntry>>>(8)
     private val checkedBilingualIndexes = mutableSetOf<String>()
     private val checkedReverseIndexes = mutableSetOf<String>()
-    private val reverseShardName = Regex("reverse-[a-z]+-[0-9a-f]{4}")
+    private val reverseShardName = Regex("reverse-[a-z]+-(?:[0-9a-f]{4}){1,2}")
     private val adverbLinks = mutableMapOf<String, Map<DictionaryHeadword, List<DictionaryHeadword>>>()
     private val negationLinks = mutableMapOf<String, Map<DictionaryHeadword, Pair<DictionaryHeadword, Boolean>>>()
     private val familyExclusions = mutableMapOf<String, Map<DictionaryHeadword, Set<DictionaryHeadword>>>()
@@ -537,8 +537,12 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
             mutex.withLock {
                 val index = index(lang, checkReverse = true, checkForUpdates = false)
                 val code = Languages.PERSIAN.code
-                val key = "reverse-$code-${query.first().code.toString(16).padStart(4, '0')}"
-                if (key !in index.reverse[code].orEmpty()) return@withLock emptyList()
+                val shards = index.reverse[code].orEmpty()
+                fun hex(c: Char) = c.code.toString(16).padStart(4, '0')
+                // Oversized first-letter shards (English) are split by the first two letters.
+                val key = "reverse-$code-${hex(query.first())}".takeIf { it in shards }
+                    ?: query.getOrNull(1)?.let { "reverse-$code-${hex(query.first())}${hex(it)}" }?.takeIf { it in shards }
+                    ?: return@withLock emptyList()
                 val path = directory(lang) / "$key.json"
                 val rows = reverseShards[path] ?: loadShard(path, { fetch(lang, key) }, ::decodeReverseDictionaryShard)
                     .also { reverseShards[path] = it }
