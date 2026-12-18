@@ -1,0 +1,253 @@
+"""Build a small offline searchable video caption pack."""
+import argparse
+import hashlib
+import json
+import math
+import random
+import re
+import subprocess
+import time
+import unicodedata
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+def parse_channels(kt_text, lang):
+    names = {"fr": "frenchChannels", "en": "englishChannels"}
+    if lang not in names:
+        raise ValueError("unsupported language: " + lang)
+    name = names[lang]
+    declaration = re.search(r"(?m)^(\s*)(?:private\s+)?val\s+" + name + r"\s*=\s*listOf\(", kt_text)
+    if not declaration:
+        raise ValueError("channel declaration not found: " + name)
+    indent = len(declaration.group(1))
+    end = len(kt_text)
+    for line in re.finditer(r"(?m)^( *)(?:private\s+)?(?:val|fun)\b|^( *)\}", kt_text[declaration.end():]):
+        level = len(line.group(1) if line.group(1) is not None else line.group(2))
+        if level <= indent:
+            end = declaration.end() + line.start()
+            break
+    body = kt_text[declaration.end():end]
+    result = []
+    for line in body.splitlines():
+        match = re.search(r'VideoChannel\("([^"]+)"\s*,\s*"([^"]+)"', line)
+        if match:
+            category = re.search(r'category\s*=\s*"([^"]+)"', line)
+            result.append({"channel_id": match.group(1), "title": match.group(2),
+                           "category": category.group(1) if category else "education"})
+    return result
+
+
+def _run(args):
+    return subprocess.run(args, capture_output=True, text=True, timeout=120, check=False)
+
+
+def list_videos(channel_id):
+    result = _run(["yt-dlp", "--flat-playlist", "--playlist-end", "12", "--print",
+                   "%(id)s\t%(title)s\t%(duration)s", "https://www.youtube.com/channel/" + channel_id + "/videos"])
+    if result.returncode:
+        return []
+    videos = []
+    for line in result.stdout.splitlines():
+        fields = line.split("\t", 2)
+        if len(fields) == 3 and fields[0]:
+            try:
+                duration = int(float(fields[2])) if fields[2] != "NA" else 0
+            except ValueError:
+                duration = 0
+            videos.append({"youtube_id": fields[0], "title": fields[1], "duration_s": duration})
+    return videos
+
+
+def fetch_captions(video_id, lang, cache):
+    cache = Path(cache)
+    cache.mkdir(parents=True, exist_ok=True)
+    if list(cache.glob(video_id + ".*.vtt")) or (cache / (video_id + ".none")).exists():
+        return
+    base = ["yt-dlp", "--skip-download", "--sub-langs", lang + ".*", "--sub-format", "vtt",
+            "-o", str(cache / "%(id)s"), "https://www.youtube.com/watch?v=" + video_id]
+    try:
+        manual = _run(base[:1] + ["--write-subs"] + base[1:])
+        time.sleep(random.uniform(1, 2))
+        files = list(cache.glob(video_id + ".*.vtt"))
+        if manual.returncode == 0 and files:
+            (cache / (video_id + ".manual")).write_text("1", encoding="utf-8")
+            return
+        auto = _run(base[:1] + ["--write-auto-subs"] + base[1:])
+        time.sleep(random.uniform(1, 2))
+        if auto.returncode and not list(cache.glob(video_id + ".*.vtt")):
+            return
+        if not list(cache.glob(video_id + ".*.vtt")):
+            (cache / (video_id + ".none")).touch()
+    except (OSError, subprocess.SubprocessError):
+        return
+
+
+def parse_vtt(text):
+    cues = []
+    previous = ""
+    lines = text.splitlines()
+    i = 0
+    timestamp = re.compile(r"(?:(\d{2,}):)?(\d{2}):(\d{2})\.(\d{3})\s+-->\s+(?:(\d{2,}):)?(\d{2}):(\d{2})\.(\d{3})")
+
+    def millis(groups, offset):
+        hours = int(groups[offset] or 0)
+        return ((hours * 60 + int(groups[offset + 1])) * 60 + int(groups[offset + 2])) * 1000 + int(groups[offset + 3])
+
+    while i < len(lines):
+        line = lines[i].strip()
+        match = timestamp.search(line)
+        if not match:
+            i += 1
+            continue
+        start, end = millis(match.groups(), 0), millis(match.groups(), 4)
+        i += 1
+        content = []
+        while i < len(lines) and lines[i].strip():
+            content.append(lines[i].strip())
+            i += 1
+        # Auto captions roll: each cue repeats the previous line, so keep only lines not just emitted.
+        for raw in content:
+            value = re.sub(r"\s+", " ", re.sub(r"<[^>]*>", "", raw)).strip()
+            if not value:
+                continue
+            full, value = value, value[len(previous):].strip() if previous and value.startswith(previous + " ") else value
+            if not value or full == previous:
+                continue
+            previous = full
+            cues.append((start, end, value))
+    return cues
+
+
+def pick_caption_file(cache, video_id):
+    """Manual captions win; auto captions count only for the spoken-language "-orig" track,
+    because plain auto tracks may be machine translations of another language."""
+    files = sorted(Path(cache).glob(video_id + ".*.vtt"))
+    if (Path(cache) / (video_id + ".manual")).exists():
+        return next((f for f in files if not f.name.endswith("-orig.vtt")), None)
+    return next((f for f in files if f.name.endswith("-orig.vtt")), None)
+
+
+def merge_sentences(cues, gap_ms=1500):
+    result, current = [], []
+    for cue in cues:
+        if current and cue[0] - current[-1][1] > gap_ms:
+            _append_sentence(result, current)
+            current = []
+        current.append(cue)
+        if re.search(r"[.?！!…]$", cue[2]):
+            _append_sentence(result, current)
+            current = []
+    if current:
+        _append_sentence(result, current)
+    return result
+
+
+def _append_sentence(result, cues):
+    text = re.sub(r"\s+", " ", " ".join(c[2] for c in cues)).strip()
+    words = text.split()
+    noise = re.sub(r"\[[^]]*\]|\([^)]*\)|♪+", "", text).strip()
+    if 2 <= len(words) <= 25 and noise:
+        result.append((cues[0][0], cues[-1][1], text))
+
+
+def norm_text(s):
+    s = unicodedata.normalize("NFD", s.lower().replace("'", " ").replace("’", " ").replace("œ", "oe").replace("æ", "ae"))
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    s = "".join(c if c.isalnum() or c.isspace() else " " for c in s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+SHARD_COUNT = 256
+
+
+def shard_of(word):
+    """FNV-1a 32-bit over UTF-8; the app must use the same function to pick a shard."""
+    h = 0x811C9DC5
+    for b in word.encode("utf-8"):
+        h = ((h ^ b) * 0x01000193) & 0xFFFFFFFF
+    return "{:02x}".format(h % SHARD_COUNT)
+
+
+def build_shards(out, lang, videos, cues_by_video, per_word=200, per_video=3):
+    """Write <lang>/index.json and <lang>/shards/<key>.json. A shard maps word -> best cues
+    [video_index, start_ms, end_ms, text]; the app downloads only the shard of the word it searches."""
+    out = Path(out)
+    shard_dir = out / lang / "shards"
+    shard_dir.mkdir(parents=True, exist_ok=True)
+    for old in shard_dir.glob("*.json"):
+        old.unlink()
+    used = [v for v in videos if cues_by_video.get(v["youtube_id"])]
+    postings = {}
+    for vi, video in enumerate(used):
+        for start, end, text in cues_by_video[video["youtube_id"]]:
+            rank = (0 if video.get("manual") else 1, len(text))
+            for word in set(norm_text(text).split()):
+                if len(word) > 1:
+                    postings.setdefault(word, []).append((rank, vi, start, end, text))
+    shards = {}
+    for word, items in postings.items():
+        items.sort(key=lambda it: it[0])
+        kept, per = [], {}
+        for rank, vi, start, end, text in items:
+            if per.get(vi, 0) < per_video and len(kept) < per_word:
+                per[vi] = per.get(vi, 0) + 1
+                kept.append([vi, start, end, text])
+        shards.setdefault(shard_of(word), {})[word] = kept
+    hashes = {}
+    for key, words in shards.items():
+        data = json.dumps(words, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
+        (shard_dir / (key + ".json")).write_bytes(data)  # the static host gzips on the wire
+        hashes[key] = hashlib.sha256(data).hexdigest()
+    index = {"lang": lang, "version": datetime.now(timezone.utc).strftime("%Y%m%d"),
+             "shard_count": SHARD_COUNT, "videos": [[v["youtube_id"], v.get("channel", ""), int(bool(v.get("manual")))] for v in used],
+             "shards": hashes}
+    (out / lang / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    return len(used), sum(len(v) for v in cues_by_video.values()), sum(f.stat().st_size for f in shard_dir.glob("*.json"))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--lang", required=True)
+    parser.add_argument("--max-videos", type=int, default=200)
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--cache")
+    args = parser.parse_args(argv)
+    root = Path(__file__).resolve().parents[2]
+    source = root / "composeApp/src/commonMain/kotlin/com/ziaee/zabankhan/watch/VideoCatalog.kt"
+    channels = parse_channels(source.read_text(encoding="utf-8"), args.lang)
+    out = Path(args.out)
+    cache = Path(args.cache) if args.cache else out / "cache"
+    out.mkdir(parents=True, exist_ok=True)
+    per_channel = math.ceil(args.max_videos / len(channels)) if channels and args.max_videos > 0 else 0
+    videos = []
+    for channel in channels:
+        for video in list_videos(channel["channel_id"])[:per_channel]:
+            video.update(channel=channel["title"], category=channel["category"])
+            videos.append(video)
+            if len(videos) >= args.max_videos:
+                break
+        if len(videos) >= args.max_videos:
+            break
+    cues_by_video = {}
+    no_captions = 0
+    for video in videos:
+        fetch_captions(video["youtube_id"], args.lang, cache)
+        path = pick_caption_file(cache, video["youtube_id"])
+        if path is None:
+            no_captions += 1
+            continue
+        try:
+            cues = merge_sentences(parse_vtt(path.read_text(encoding="utf-8", errors="replace")))
+        except OSError:
+            continue
+        if cues:
+            video["manual"] = (cache / (video["youtube_id"] + ".manual")).exists()
+            cues_by_video[video["youtube_id"]] = cues
+    video_count, cue_count, size = build_shards(out, args.lang, videos, cues_by_video)
+    print("videos fetched={} no_captions={} used={} cues={} shards_size={:.1f} MB".format(
+        len(videos), no_captions, video_count, cue_count, size / 1_000_000))
+
+
+if __name__ == "__main__":
+    main()

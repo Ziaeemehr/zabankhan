@@ -1,0 +1,68 @@
+package com.ziaee.zabankhan.watch
+
+import com.ziaee.zabankhan.lang.Languages
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.test.runTest
+import okio.ByteString.Companion.encodeUtf8
+import okio.FileSystem
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFails
+import kotlin.test.assertNull
+
+class VideoPronunciationTest {
+    @Test fun normalizationAndShardKeyMatchTheBuilderScript() {
+        // Expected values come from tools/video_pron/build_pack.py (norm_text, shard_of).
+        assertEquals("l oeuf tres bon ca va", normalizePronunciationText("L'Œuf, très-bon !  Ça va"))
+        assertEquals("94", pronunciationShardKey("poule"))
+        assertEquals("59", pronunciationShardKey("sais"))
+        assertEquals("chair", pronunciationLookupWord("chair de poule")) // ties keep the first word
+        assertEquals("blanche", pronunciationLookupWord("poule blanche"))
+        assertNull(pronunciationLookupWord("l a"))
+    }
+
+    @Test fun searchesOneShardVerifiesItAndReusesTheCache() = runTest {
+        val key = pronunciationShardKey("chair")
+        val shard = """{"chair":[[0,1000,2500,"Ça me donne la chair de poule."],[1,5,9,"La chair est fraîche."]]}"""
+        val sha = shard.encodeUtf8().sha256().hex()
+        val index = """{"lang":"fr","shard_count":256,"videos":[["vid1","Chan A",1],["vid2","Chan B",0]],"shards":{"$key":"$sha"}}"""
+        val requests = mutableListOf<String>()
+        val http = HttpClient(MockEngine { request ->
+            requests += request.url.encodedPath
+            when {
+                request.url.encodedPath.endsWith("/fr/index.json") -> respond(index, HttpStatusCode.OK)
+                request.url.encodedPath.endsWith("/fr/shards/$key.json") -> respond(shard, HttpStatusCode.OK)
+                else -> respond("", HttpStatusCode.NotFound)
+            }
+        })
+        val fs = FileSystem.SYSTEM
+        val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "video-pronunciation-${Random.nextLong()}"
+        try {
+            val repo = VideoPronunciationRepository(http, root, fs, "https://example.test/vp")
+            val hits = repo.search(Languages.FRENCH, "Chair de poule")
+            assertEquals(listOf(PronunciationHit("vid1", "Chan A", 1000, 2500, "Ça me donne la chair de poule.")), hits)
+            assertEquals(2, requests.size)
+            assertEquals(emptyList(), repo.search(Languages.FRENCH, "chair noire"))
+            assertEquals(2, requests.size) // index and shard are cached
+            assertEquals(emptyList(), repo.search(Languages.FRENCH, "zzzzzz")) // not in the index: no request
+            assertEquals(2, requests.size)
+        } finally { fs.deleteRecursively(root) }
+    }
+
+    @Test fun rejectsAShardWhoseChecksumDoesNotMatch() = runTest {
+        val key = pronunciationShardKey("poule")
+        val index = """{"lang":"fr","shard_count":256,"videos":[["vid1","Chan A",1]],"shards":{"$key":"deadbeef"}}"""
+        val http = HttpClient(MockEngine { request ->
+            if (request.url.encodedPath.endsWith("index.json")) respond(index, HttpStatusCode.OK)
+            else respond("""{"poule":[]}""", HttpStatusCode.OK)
+        })
+        val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "video-pronunciation-${Random.nextLong()}"
+        try {
+            assertFails { VideoPronunciationRepository(http, root, FileSystem.SYSTEM, "https://example.test/vp").search(Languages.FRENCH, "poule") }
+        } finally { FileSystem.SYSTEM.deleteRecursively(root) }
+    }
+}

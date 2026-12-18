@@ -1,0 +1,117 @@
+package com.ziaee.zabankhan.watch
+
+import com.ziaee.zabankhan.learning.foldForSearch
+import com.ziaee.zabankhan.lang.LanguageSpec
+import com.ziaee.zabankhan.pdf.AppFiles
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.*
+import okio.ByteString.Companion.encodeUtf8
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toPath
+
+/** One real-speech clip: [videoId] on YouTube, playing from [startMs] to [endMs] while [text] is said. */
+data class PronunciationHit(val videoId: String, val channel: String, val startMs: Long, val endMs: Long, val text: String)
+
+/** Lowercase, accent-free words separated by single spaces; must match `norm_text` in tools/video_pron/build_pack.py. */
+internal fun normalizePronunciationText(text: String): String = buildString {
+    for (c in foldForSearch(text)) {
+        if (c.isLetterOrDigit()) append(c) else if (isNotEmpty() && last() != ' ') append(' ')
+    }
+}.trim()
+
+/** FNV-1a 32-bit over UTF-8 modulo [shardCount], two hex digits; must match `shard_of` in build_pack.py. */
+internal fun pronunciationShardKey(word: String, shardCount: Int = 256): String {
+    var hash = 0x811C9DC5L
+    for (b in word.encodeToByteArray()) hash = ((hash xor (b.toLong() and 0xFF)) * 0x01000193L) and 0xFFFFFFFFL
+    return (hash % shardCount).toString(16).padStart(2, '0')
+}
+
+/** The longest word is the rarest in practice, so its shard holds the fewest irrelevant cues. Words of one letter are not indexed. */
+internal fun pronunciationLookupWord(normalizedQuery: String): String? =
+    normalizedQuery.split(' ').filter { it.length > 1 }.maxByOrNull { it.length }
+
+internal class PronunciationIndex(val videos: List<Pair<String, String>>, val shardHashes: Map<String, String>, val shardCount: Int)
+
+internal fun parsePronunciationIndex(raw: String, lang: LanguageSpec): PronunciationIndex {
+    val root = Json.parseToJsonElement(raw).jsonObject
+    require(root["lang"]?.jsonPrimitive?.content == lang.code)
+    return PronunciationIndex(
+        videos = root.getValue("videos").jsonArray.map { it.jsonArray[0].jsonPrimitive.content to it.jsonArray[1].jsonPrimitive.content },
+        shardHashes = root.getValue("shards").jsonObject.mapValues { it.value.jsonPrimitive.content },
+        shardCount = root.getValue("shard_count").jsonPrimitive.int,
+    )
+}
+
+/** Cues of [word] in [shardRaw] whose whole text contains [normalizedQuery] as complete words. */
+internal fun pronunciationHits(shardRaw: String, index: PronunciationIndex, normalizedQuery: String, word: String): List<PronunciationHit> {
+    val rows = Json.parseToJsonElement(shardRaw).jsonObject[word]?.jsonArray ?: return emptyList()
+    return rows.mapNotNull { row ->
+        val cue = row.jsonArray
+        val text = cue[3].jsonPrimitive.content
+        if (" ${normalizePronunciationText(text)} ".contains(" $normalizedQuery ")) {
+            val (videoId, channel) = index.videos.getOrNull(cue[0].jsonPrimitive.int) ?: return@mapNotNull null
+            PronunciationHit(videoId, channel, cue[1].jsonPrimitive.long, cue[2].jsonPrimitive.long, text)
+        } else null
+    }
+}
+
+/** Finds real-speech clips for a word or phrase, downloading only the one small shard of its longest word. */
+class VideoPronunciationRepository(
+    private val http: HttpClient,
+    private val root: Path = "${AppFiles.filesDir}/video-pronunciation".toPath(),
+    private val fs: FileSystem = FileSystem.SYSTEM,
+    private val baseUrl: String = "https://ziaeemehr.github.io/zabankhan-learn/video-pronunciation",
+) {
+    private val mutex = Mutex()
+    private val indexes = mutableMapOf<String, PronunciationIndex>()
+
+    /** Throws when the index or shard cannot be fetched and is not cached; an empty list means the phrase is not in the index. */
+    suspend fun search(lang: LanguageSpec, query: String): List<PronunciationHit> {
+        val normalized = normalizePronunciationText(query)
+        val word = pronunciationLookupWord(normalized) ?: return emptyList()
+        return mutex.withLock {
+            val index = index(lang)
+            val key = pronunciationShardKey(word, index.shardCount)
+            val expected = index.shardHashes[key] ?: return@withLock emptyList()
+            pronunciationHits(shard(lang, key, expected), index, normalized, word)
+        }
+    }
+
+    private suspend fun index(lang: LanguageSpec): PronunciationIndex {
+        indexes[lang.code]?.let { return it }
+        val path = root / lang.code / "index.json"
+        val fresh = runCatching { fetch("${lang.code}/index.json").also { parsePronunciationIndex(it, lang) } }
+        fresh.getOrNull()?.let { write(path, it) }
+        val raw = fresh.getOrNull() ?: read(path) ?: throw fresh.exceptionOrNull()!!
+        return parsePronunciationIndex(raw, lang).also { indexes[lang.code] = it }
+    }
+
+    /** A cached shard is used only while its sha256 still matches the index, so a republished shard is refetched. */
+    private suspend fun shard(lang: LanguageSpec, key: String, sha256: String): String {
+        val path = root / lang.code / "$key.json"
+        read(path)?.takeIf { it.encodeUtf8().sha256().hex() == sha256 }?.let { return it }
+        val raw = fetch("${lang.code}/shards/$key.json")
+        check(raw.encodeUtf8().sha256().hex() == sha256) { "Video pronunciation shard $key failed its checksum" }
+        write(path, raw)
+        return raw
+    }
+
+    private suspend fun fetch(name: String): String {
+        val response = http.get("$baseUrl/$name")
+        check(response.status.value in 200..299) { "Video pronunciation HTTP ${response.status.value}" }
+        return response.bodyAsText()
+    }
+
+    private fun read(path: Path): String? = if (fs.exists(path)) fs.read(path) { readUtf8() } else null
+    private fun write(path: Path, raw: String) {
+        fs.createDirectories(requireNotNull(path.parent))
+        val tmp = path.parent!! / "${path.name}.tmp"
+        fs.write(tmp) { writeUtf8(raw) }
+        fs.atomicMove(tmp, path)
+    }
+}
