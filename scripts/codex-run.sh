@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run Codex on zabankhan with a hard effort cap.
-# Usage: scripts/codex-run.sh [low|medium] "task prompt"
+# Usage: [CODEX_DIR=/other/repo] scripts/codex-run.sh [low|medium] "task prompt"
 set -euo pipefail
 effort="${1:-low}"; shift || true
 case "$effort" in
@@ -10,4 +10,4 @@ esac
 [ $# -ge 1 ] || { echo "usage: $0 [low|medium] \"prompt\"" >&2; exit 2; }
 root="$(cd "$(dirname "$0")/.." && pwd)"
 exec codex exec -m gpt-6-luna -c model_reasoning_effort="$effort" \
-  --sandbox workspace-write --skip-git-repo-check -C "$root" "$*" < /dev/null
+  --sandbox workspace-write --skip-git-repo-check -C "${CODEX_DIR:-$root}" "$*" < /dev/null
