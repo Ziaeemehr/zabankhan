@@ -32,4 +32,6 @@
     <string name="pdf_ink_toolbar_vertical">Barre verticale</string>
     <string name="pdf_ink_toolbar_minimize">Réduire la barre du stylet</string>
     <string name="pdf_ink_stroke_preview">Aperçu du tracé</string>
+  <string name="pdf_go_to_page">Aller à la page</string>
+  <string name="pdf_go_to_page_go">Aller</string>
 </resources>

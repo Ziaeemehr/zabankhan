@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalContext
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
+import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.text.PDFTextStripper
 import com.tom_roush.pdfbox.text.TextPosition
@@ -42,7 +43,12 @@ private class AndroidPdf(private val path: String) : PdfDocumentHandle {
     private val descriptor = ParcelFileDescriptor.open(File(path), ParcelFileDescriptor.MODE_READ_ONLY)
     private val renderer = try { PdfRenderer(descriptor) } catch (e: Throwable) { descriptor.close(); throw e }
     private val lock = Mutex()
+    // Text extraction has its own lock so a slow PDFBox parse never blocks page rendering.
+    private val textLock = Mutex()
     private var closed = false
+    // Parsed once and buffered in a temp file: reloading a large PDF per page exhausted the 256 MB heap.
+    private var textDoc: PDDocument? = null
+    private fun textDocument() = textDoc ?: PDDocument.load(File(path), MemoryUsageSetting.setupTempFileOnly()).also { textDoc = it }
     override val pageCount = renderer.pageCount
     private val bitmaps = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount
@@ -70,9 +76,9 @@ private class AndroidPdf(private val path: String) : PdfDocumentHandle {
         }
     }
     override suspend fun words(index: Int): List<PdfWord> = withContext(Dispatchers.IO) {
-        lock.withLock {
+        textLock.withLock {
             check(!closed)
-            PDDocument.load(File(path)).use { doc ->
+            textDocument().let { doc ->
                 val page = doc.getPage(index)
                 val box = page.cropBox ?: page.mediaBox
                 val chars = mutableListOf<PdfCharacter>()
@@ -98,7 +104,7 @@ private class AndroidPdf(private val path: String) : PdfDocumentHandle {
     override suspend fun pageText(index: Int) = words(index).joinToString(" ") { it.text }
     override fun close() {
         // All access, including disposal, shares the same mutex. Wait off the UI thread in caller.
-        runBlocking { lock.withLock { if (!closed) { closed = true; bitmaps.evictAll(); renderer.close(); descriptor.close() } } }
+        runBlocking { textLock.withLock { lock.withLock { if (!closed) { closed = true; textDoc?.close(); textDoc = null; bitmaps.evictAll(); renderer.close(); descriptor.close() } } } }
     }
 }
 actual fun createOcrEngine(): OcrEngine = object : OcrEngine {

@@ -40,7 +40,7 @@ import java.io.File
 
 /** Draws strokes into each page's content as vector paths; text and the original pages stay intact. */
 private fun writeInkedPdf(source: File, target: File, ink: Map<Int, List<InkStroke>>, color: (InkStroke) -> Color) {
-    PDDocument.load(source).use { document ->
+    PDDocument.load(source, com.tom_roush.pdfbox.io.MemoryUsageSetting.setupTempFileOnly()).use { document ->
         for ((index, strokes) in ink) {
             if (index !in 0 until document.numberOfPages) continue
             val page = document.getPage(index)

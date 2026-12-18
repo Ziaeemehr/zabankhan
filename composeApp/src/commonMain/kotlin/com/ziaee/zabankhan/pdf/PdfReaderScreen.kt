@@ -232,6 +232,7 @@ private data class PdfTextNoteEditor(
     var selection by remember(path) { mutableStateOf<ReaderSelection?>(null) }
     var dictionaryOnTap by remember(path) { mutableStateOf(true) }
     var dictionarySearchOpen by rememberSaveable(path) { mutableStateOf(false) }
+    var goToPageOpen by rememberSaveable(path) { mutableStateOf(false) }
     var range by remember(path) { mutableStateOf<PdfRange?>(null) }
     var selecting by remember(path) { mutableStateOf(false) }
     var areaMode by remember(path) { mutableStateOf(false) }
@@ -318,9 +319,32 @@ private data class PdfTextNoteEditor(
                 }
                 handle.let { pages ->
                     val indicator = stringResource(Res.string.pdf_page_indicator, (page + 1).coerceAtMost(pages.pageCount), pages.pageCount)
-                    Text(stringResource(Res.string.pdf_page_short, (page + 1).coerceAtMost(pages.pageCount), pages.pageCount),
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.semantics { contentDescription = indicator })
+                    FilledTonalButton(onClick = { goToPageOpen = true }, modifier = Modifier.height(32.dp)
+                        .semantics { contentDescription = indicator },
+                        contentPadding = PaddingValues(start = 12.dp, end = 6.dp)) {
+                        Text(stringResource(Res.string.pdf_page_short, (page + 1).coerceAtMost(pages.pageCount), pages.pageCount),
+                            style = MaterialTheme.typography.labelMedium)
+                        Icon(Icons.Default.ArrowDropDown, stringResource(Res.string.pdf_go_to_page), Modifier.size(18.dp))
+                    }
+                }
+                if (goToPageOpen) {
+                    var input by remember { mutableStateOf((page + 1).toString()) }
+                    val target = input.toIntOrNull()?.takeIf { it in 1..handle.pageCount }
+                    val go = { target?.let { scope.launch { list.scrollToItem(it - 1) } }; goToPageOpen = false }
+                    AlertDialog(onDismissRequest = { goToPageOpen = false },
+                        title = { Text(stringResource(Res.string.pdf_go_to_page)) },
+                        text = { Column {
+                            if (handle.pageCount > 1) Slider(value = (target ?: (page + 1)).toFloat(),
+                                onValueChange = { input = it.toInt().toString() },
+                                valueRange = 1f..handle.pageCount.toFloat())
+                            OutlinedTextField(input, { v -> input = v.filter(Char::isDigit).take(6) }, singleLine = true,
+                            placeholder = { Text("1 – ${handle.pageCount}") },
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+                                imeAction = androidx.compose.ui.text.input.ImeAction.Go),
+                            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onGo = { go() })) } },
+                        confirmButton = { TextButton(onClick = { go() }, enabled = target != null) { Text(stringResource(Res.string.pdf_go_to_page_go)) } },
+                        dismissButton = { TextButton(onClick = { goToPageOpen = false }) { Text(stringResource(Res.string.cancel)) } })
                 }
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { dictionarySearchOpen = true }, modifier = Modifier.size(40.dp)) {
