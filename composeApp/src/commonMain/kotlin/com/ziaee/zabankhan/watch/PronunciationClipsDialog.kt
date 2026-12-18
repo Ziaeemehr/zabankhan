@@ -7,6 +7,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.OpenInFull
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
@@ -51,8 +53,10 @@ fun PronunciationClipsDialog(vm: AppViewModel, settings: AppSettings, lang: Lang
         try { hits = repository.search(lang, query) } catch (e: CancellationException) { throw e } catch (e: Exception) { failed = true }
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxWidth().padding(12.dp), shape = RoundedCornerShape(16.dp), tonalElevation = 6.dp) {
-            Column(Modifier.padding(12.dp)) {
+        // Top-aligned and nearly edge to edge, so the video gets as much width as possible.
+        Box(Modifier.fillMaxSize().statusBarsPadding(), contentAlignment = Alignment.TopCenter) {
+        Surface(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp), shape = RoundedCornerShape(16.dp), tonalElevation = 6.dp) {
+            Column(Modifier.padding(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(query, style = MaterialTheme.typography.titleMedium.merge(contentStyle(query)), modifier = Modifier.weight(1f))
                     IconToggleButton(checked = translationOn, onCheckedChange = { on -> vm.action { vm.container.settings.setWatchTranslationEnabled(on) } }) {
@@ -70,6 +74,7 @@ fun PronunciationClipsDialog(vm: AppViewModel, settings: AppSettings, lang: Lang
                 }
             }
         }
+        }
     }
 }
 
@@ -81,7 +86,7 @@ private fun ClipPlayer(vm: AppViewModel, lang: LanguageSpec, hits: List<Pronunci
     var controller by remember { mutableStateOf<VideoController?>(null) }
     // A new player per video; the next clip of the same video only seeks.
     key(hit.videoId) {
-        YoutubePlayer(hit.videoId, onController = { controller = it }, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f))
+        YoutubePlayer(hit.videoId, onController = { controller = it }, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f), interactive = false)
         controller?.let { c ->
             val error = (c as? VideoStatus)?.error?.collectAsState()?.value
             LaunchedEffect(error) { if (error != null && index < hits.lastIndex) index++ }
@@ -97,6 +102,10 @@ private fun ClipPlayer(vm: AppViewModel, lang: LanguageSpec, hits: List<Pronunci
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(hit.channel, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
         IconButton(onClick = { index-- }, enabled = index > 0) { Icon(Icons.Default.SkipPrevious, stringResource(Res.string.pronunciation_previous)) }
+        val playing = controller?.isPlaying?.collectAsState()?.value == true
+        IconButton(onClick = { controller?.let { if (playing) it.pause() else it.play() } }, enabled = controller != null) {
+            Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(if (playing) Res.string.watch_pause else Res.string.watch_play))
+        }
         IconButton(onClick = { replay++ }) { Icon(Icons.Default.Replay, stringResource(Res.string.pronunciation_replay)) }
         // The isolate keeps "1 / 20" in reading order inside a right-to-left screen.
         Text("\u2066${index + 1} / ${hits.size}\u2069", style = MaterialTheme.typography.labelLarge)

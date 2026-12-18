@@ -45,7 +45,7 @@ private class WatchHandler(private val controller: IframeController) : NSObject(
     }
 }
 
-@Composable actual fun YoutubePlayer(videoId: String, onController: (VideoController) -> Unit, modifier: Modifier) {
+@Composable actual fun YoutubePlayer(videoId: String, onController: (VideoController) -> Unit, modifier: Modifier, interactive: Boolean) {
     key(videoId) {
         val controller = remember { IframeController() }
         val handler = remember { WatchHandler(controller) }
@@ -59,7 +59,7 @@ private class WatchHandler(private val controller: IframeController) : NSObject(
             }
             WKWebView(frame = platform.CoreGraphics.CGRectZero.readValue(), configuration = config).apply {
                 controller.evaluate = { evaluateJavaScript(it, null) }
-                loadHTMLString(youtubePlayerHtml(videoId), NSURL(string = "https://www.youtube-nocookie.com"))
+                loadHTMLString(youtubePlayerHtml(videoId, interactive), NSURL(string = "https://www.youtube-nocookie.com"))
             }
         }, onRelease = { view ->
             controller.close(); view.configuration.userContentController.removeScriptMessageHandlerForName("watch"); view.stopLoading()

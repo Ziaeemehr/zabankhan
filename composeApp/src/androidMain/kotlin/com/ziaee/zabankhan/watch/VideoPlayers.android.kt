@@ -63,7 +63,7 @@ private class WatchBridge(private val view: WebView, private val controller: Ifr
 }
 
 @SuppressLint("SetJavaScriptEnabled")
-@Composable actual fun YoutubePlayer(videoId: String, onController: (VideoController) -> Unit, modifier: Modifier) {
+@Composable actual fun YoutubePlayer(videoId: String, onController: (VideoController) -> Unit, modifier: Modifier, interactive: Boolean) {
     key(videoId) {
         val controller = remember { IframeController() }
         LaunchedEffect(controller) { onController(controller) }
@@ -79,7 +79,7 @@ private class WatchBridge(private val view: WebView, private val controller: Ifr
                 webChromeClient = WebChromeClient()
                 addJavascriptInterface(WatchBridge(this, controller), "WatchBridge")
                 controller.evaluate = { script -> evaluateJavascript(script, null) }
-                loadDataWithBaseURL("https://www.youtube-nocookie.com", youtubePlayerHtml(videoId), "text/html", "UTF-8", null)
+                loadDataWithBaseURL("https://www.youtube-nocookie.com", youtubePlayerHtml(videoId, interactive), "text/html", "UTF-8", null)
             }
         }, onRelease = { view ->
             controller.close(); view.removeJavascriptInterface("WatchBridge"); view.stopLoading(); view.destroy()

@@ -22,7 +22,7 @@ interface VideoStatus {
 
 @Composable expect fun FullscreenEffect(active: Boolean)
 
-@Composable expect fun YoutubePlayer(videoId: String, onController: (VideoController) -> Unit, modifier: Modifier = Modifier)
+@Composable expect fun YoutubePlayer(videoId: String, onController: (VideoController) -> Unit, modifier: Modifier = Modifier, interactive: Boolean = true)
 @Composable expect fun LocalVideoPlayer(path: String, onController: (VideoController) -> Unit, modifier: Modifier = Modifier)
 
 enum class MediaFileKind { VIDEO, SUBTITLES }
@@ -69,11 +69,12 @@ internal class IframeController : VideoController, VideoStatus {
     fun close() { pause(); ready = false; evaluate = null }
 }
 
-internal fun youtubePlayerHtml(videoId: String): String {
+/** With [interactive] false the page ignores touches, so YouTube never draws its title, buttons or play overlay. */
+internal fun youtubePlayerHtml(videoId: String, interactive: Boolean = true): String {
     require(Regex("[A-Za-z0-9_-]{11}").matches(videoId))
     return """
         <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-        <style>html,body{margin:0;background:#000;overflow:hidden}#player{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head>
+        <style>html,body{margin:0;background:#000;overflow:hidden}#player{position:fixed;inset:0;width:100%;height:100%;border:0${if (interactive) "" else ";pointer-events:none;transform:scale(1.3)"}}</style></head>
         <body><div id="player"></div><script>
         var player,seekRequest=0;
         function bridge(type,value,request){
