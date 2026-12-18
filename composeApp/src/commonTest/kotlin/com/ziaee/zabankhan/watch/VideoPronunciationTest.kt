@@ -65,4 +65,11 @@ class VideoPronunciationTest {
             assertFails { VideoPronunciationRepository(http, root, FileSystem.SYSTEM, "https://example.test/vp").search(Languages.FRENCH, "poule") }
         } finally { FileSystem.SYSTEM.deleteRecursively(root) }
     }
+
+    @Test
+    fun matchRangeIgnoresAccentsCaseAndApostrophes() {
+        assertEquals(5..19, pronunciationMatchRange("Oui, s\u2019il vous plait.", "S'IL vous plaît"))
+        assertEquals(7..14, pronunciationMatchRange("Il y a personne ici", "Personne"))
+        assertEquals(null, pronunciationMatchRange("une personne", "personnes"))
+    }
 }

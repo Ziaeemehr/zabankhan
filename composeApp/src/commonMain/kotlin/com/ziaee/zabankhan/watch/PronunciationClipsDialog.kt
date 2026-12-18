@@ -123,8 +123,7 @@ private fun ClipPlayer(vm: AppViewModel, lang: LanguageSpec, hits: List<Pronunci
     LaunchedEffect(shown, translationOn) { if (translationOn) translations.load(shown) }
     val subtitle = buildAnnotatedString {
         append(shown)
-        val at = shown.indexOf(query.trim(), ignoreCase = true)
-        if (at >= 0 && query.isNotBlank()) addStyle(SpanStyle(fontWeight = FontWeight.Bold, background = MaterialTheme.colorScheme.primaryContainer), at, at + query.trim().length)
+        pronunciationMatchRange(shown, query)?.let { addStyle(SpanStyle(fontWeight = FontWeight.Bold, background = MaterialTheme.colorScheme.primaryContainer), it.first, it.last + 1) }
     }
     // Fixed height so a longer or shorter line never moves the controls.
     Column(Modifier.fillMaxWidth().height(SUBTITLE_BOX_HEIGHT).verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {

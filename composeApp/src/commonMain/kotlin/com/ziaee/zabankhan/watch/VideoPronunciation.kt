@@ -24,6 +24,23 @@ internal fun normalizePronunciationText(text: String): String = buildString {
     }
 }.trim()
 
+/** Range of [text] covering the words of [query], ignoring case, accents and punctuation; null when absent. */
+internal fun pronunciationMatchRange(text: String, query: String): IntRange? {
+    val wanted = normalizePronunciationText(query).split(' ').filter { it.isNotEmpty() }
+    if (wanted.isEmpty()) return null
+    val words = ArrayList<Pair<IntRange, String>>()
+    var start = -1
+    for (i in 0..text.length) {
+        val inWord = i < text.length && text[i].isLetterOrDigit()
+        if (inWord && start < 0) start = i
+        if (!inWord && start >= 0) { words += (start until i) to normalizePronunciationText(text.substring(start, i)); start = -1 }
+    }
+    for (i in 0..words.size - wanted.size) {
+        if (wanted.indices.all { words[i + it].second == wanted[it] }) return words[i].first.first..words[i + wanted.size - 1].first.last
+    }
+    return null
+}
+
 /** FNV-1a 32-bit over UTF-8 modulo [shardCount], two hex digits; must match `shard_of` in build_pack.py. */
 internal fun pronunciationShardKey(word: String, shardCount: Int = 256): String {
     var hash = 0x811C9DC5L
