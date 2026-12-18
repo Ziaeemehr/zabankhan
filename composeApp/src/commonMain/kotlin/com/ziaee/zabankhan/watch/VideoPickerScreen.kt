@@ -42,9 +42,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-fun watchRoute(videoId: String = "", path: String = "", subs: String = "", shadow: Boolean = false) =
+fun watchRoute(videoId: String = "", path: String = "", subs: String = "", shadow: Boolean = false, startMs: Long = 0L) =
     "watch?videoId=${percentEncode(videoId)}&path=${percentEncode(path)}&subs=${percentEncode(subs)}" +
-        if (shadow) "&shadow=true" else ""
+        (if (shadow) "&shadow=true" else "") + (if (startMs > 0) "&startMs=$startMs" else "")
 
 @Composable fun ShadowEntryScreen(vm: AppViewModel, settings: AppSettings, back: () -> Unit, choose: () -> Unit, resume: (RecentVideo) -> Unit) {
     val lang = Languages.learnable.firstOrNull { it.code == settings.learningLang } ?: return

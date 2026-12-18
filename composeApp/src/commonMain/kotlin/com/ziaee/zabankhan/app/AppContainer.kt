@@ -108,6 +108,8 @@ class AppContainer(
         override suspend fun get(key: String) = database.cache().get(key)
         override suspend fun put(key: String, value: String) = database.cache().put(CacheEntry(key, value))
     }
+    /** Dictionary clips ask the app shell to open a video at a time: (videoId, startMs). */
+    val watchRequests = kotlinx.coroutines.flow.MutableSharedFlow<Pair<String, Long>>(extraBufferCapacity = 1)
     val videoPronunciation by lazy { com.ziaee.zabankhan.watch.VideoPronunciationRepository(http) }
     val ownDictionary by lazy { com.ziaee.zabankhan.dictionary.OwnDictionary(http, cache, readPeer = { com.ziaee.zabankhan.dictionary.readPeerDictionaryFile(it) }) }
     private val grammarPreferences = mutableMapOf<String, com.ziaee.zabankhan.grammar.GrammarPrefs>()

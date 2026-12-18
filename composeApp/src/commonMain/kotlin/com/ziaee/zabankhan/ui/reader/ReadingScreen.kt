@@ -1017,7 +1017,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                         ProcessTextAppsPopupContent(apps, { it.invoke(); clearSelection() }, { processTextTarget = null })
                     }
                     else -> SelectionToolbarContent(
-                        onDefine = if (selected.sentenceActions) null else { { playback.pause(); dictionaryTarget = selected; clearSelection() } },
+                        onDefine = { playback.pause(); dictionaryTarget = selected; clearSelection() },
                         onCopy = { clipboard.setText(AnnotatedString(selected.word)); clearSelection() },
                         onSave = { playback.pause(); dictionaryTarget = selected; clearSelection() },
                         onListen = { playback.sentenceOnly(selected.word, selected.range.first, rate, settings.ttsVoices[lang.code]); clearSelection() },

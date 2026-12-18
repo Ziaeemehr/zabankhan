@@ -128,6 +128,7 @@ private fun NavHostController.navigateToTab(route: String) {
                 }
             }
             var sharedText by remember { mutableStateOf("") }
+            LaunchedEffect(Unit) { container.watchRequests.collect { (id, start) -> nav.navigate(watchRoute(videoId = id, startMs = start)) } }
             LaunchedEffect(request) {
                 if (request != null) {
                     when {
@@ -281,8 +282,8 @@ private fun NavHostController.navigateToTab(route: String) {
                     composable("videos") { VideoPickerScreen(vm, prefs, { nav.popBackStack() }) { video, path, subs -> nav.navigate(watchRoute(video, path, subs)) } }
                     composable("shadow") { ShadowEntryScreen(vm, prefs, { nav.popBackStack() }, { nav.navigate("shadow-videos") }) { video -> nav.navigate(watchRoute(video.videoId, video.path.orEmpty(), video.subs.orEmpty(), true)) } }
                     composable("shadow-videos") { VideoPickerScreen(vm, prefs, { nav.popBackStack() }, shadow = true) { video, path, subs -> nav.navigate(watchRoute(video, path, subs, true)) } }
-                    composable("watch?videoId={videoId}&path={path}&subs={subs}&shadow={shadow}", arguments = listOf("videoId", "path", "subs").map { name -> navArgument(name) { type = NavType.StringType; defaultValue = "" } } + navArgument("shadow") { type = NavType.BoolType; defaultValue = false }) { entry ->
-                        WatchScreen(vm, prefs, entry.arguments?.read { getString("videoId") }.orEmpty(), entry.arguments?.read { getString("path") }.orEmpty(), entry.arguments?.read { getString("subs") }.orEmpty(), entry.arguments?.read { getBoolean("shadow") } ?: false) { nav.popBackStack() }
+                    composable("watch?videoId={videoId}&path={path}&subs={subs}&shadow={shadow}&startMs={startMs}", arguments = listOf("videoId", "path", "subs").map { name -> navArgument(name) { type = NavType.StringType; defaultValue = "" } } + navArgument("shadow") { type = NavType.BoolType; defaultValue = false } + navArgument("startMs") { type = NavType.LongType; defaultValue = 0L }) { entry ->
+                        WatchScreen(vm, prefs, entry.arguments?.read { getString("videoId") }.orEmpty(), entry.arguments?.read { getString("path") }.orEmpty(), entry.arguments?.read { getString("subs") }.orEmpty(), entry.arguments?.read { getBoolean("shadow") } ?: false, startMs = entry.arguments?.read { getLong("startMs") } ?: 0L) { nav.popBackStack() }
                     }
                     composable("news") { NewsScreen(vm, prefs, { nav.popBackStack() }) { id -> nav.navigate("reader/$id") } }
                     composable("achievements") { com.ziaee.zabankhan.progress.AchievementsScreen(vm, prefs) { nav.popBackStack() } }

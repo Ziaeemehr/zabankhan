@@ -402,7 +402,7 @@ private fun ReferenceDictionaryPane(
                         Icon(Icons.Default.OndemandVideo, contentDescription = stringResource(Res.string.pronunciation_clips))
                     }
                 }
-                if (showPronunciation) PronunciationClipsDialog(vm.container.videoPronunciation, lang, word) { showPronunciation = false }
+                if (showPronunciation) PronunciationClipsDialog(vm, settings, lang, word, openVideo = { id, start -> showPronunciation = false; vm.container.watchRequests.tryEmit(id to start) }) { showPronunciation = false }
             }
             val saveWord: () -> Unit = {
                 if (!saving) {

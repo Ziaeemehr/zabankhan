@@ -59,7 +59,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.TimeSource
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
-@Composable fun WatchScreen(vm: AppViewModel, settings: AppSettings, videoId: String, path: String, subs: String, shadowMode: Boolean = false, back: () -> Unit) {
+@Composable fun WatchScreen(vm: AppViewModel, settings: AppSettings, videoId: String, path: String, subs: String, shadowMode: Boolean = false, startMs: Long = 0L, back: () -> Unit) {
     val lang = Languages.learnable.firstOrNull { it.code == settings.learningLang } ?: return
     val identity = path.ifBlank { videoId }
     var videoFullscreen by rememberSaveable(identity) { mutableStateOf(false) }
@@ -308,7 +308,7 @@ import kotlin.time.TimeSource
         val saved = if (shadowMode) history.readShadow(lang)?.takeIf {
             (it.videoId.isNotBlank() || !it.path.isNullOrBlank()) && savedVideoStableKey(lang.code, it.videoId, it.path.orEmpty()) == favoriteKey
         } else history.read(lang).firstOrNull { (it.path ?: it.videoId) == identity }
-        if (!restoredPosition) { saved?.let { player.seekTo(it.positionMs) }; restoredPosition = true }
+        if (!restoredPosition) { if (startMs > 0) player.seekTo(startMs) else saved?.let { player.seekTo(it.positionMs) }; restoredPosition = true }
         if (shadowMode && !openedShadow && sentences.isNotEmpty()) {
             player.pause()
             shadowIndex = merged.unitIndex(findCueIndex(cueList, saved?.positionMs ?: 0L).coerceAtLeast(0)).coerceAtLeast(0)
