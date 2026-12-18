@@ -416,6 +416,7 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
         null
     }
     private suspend fun fetch(lang: LanguageSpec, name: String): String {
+        readDictionaryPreviewFile("${lang.code}/v2/$name.json")?.let { return it }
         if (name != "index") peerShard("${lang.code}/v2", name)?.let { return it }
         val response = http.get("https://ziaeemehr.github.io/zabankhan-dict/${lang.code}/v2/$name.json")
         check(response.status.value in 200..299) { "Dictionary HTTP ${response.status.value}" }

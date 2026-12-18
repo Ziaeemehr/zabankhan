@@ -118,6 +118,9 @@ val feedbackEndpoint = providers.environmentVariable("ZABANKHAN_FEEDBACK_ENDPOIN
 android {
     buildFeatures { buildConfig = true }
     namespace = "com.ziaee.zabankhan"
+    providers.gradleProperty("zabankhanDictionaryPreviewAssets").orNull?.let { directory ->
+        sourceSets.getByName("debug").assets.srcDir(file(directory))
+    }
     compileSdk = 36
     defaultConfig {
         applicationId = "com.ziaee.zabankhan"

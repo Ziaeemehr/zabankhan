@@ -1,0 +1,672 @@
+{
+  "status": "debug-pilot-pending-release-approval",
+  "pairs": [
+    {
+      "sample": 1,
+      "headword": [
+        "suite",
+        "noun"
+      ],
+      "relative": [
+        "suivi",
+        "noun"
+      ],
+      "via": [
+        "suivre",
+        "verb"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/suivre",
+        "https://fr.wiktionary.org/wiki/suivre"
+      ],
+      "assessment": "Shared following and follow-up senses.",
+      "headword_family_before": 1,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 5,
+      "headword": [
+        "introuvable",
+        "adjective"
+      ],
+      "relative": [
+        "trouvaille",
+        "noun"
+      ],
+      "via": [
+        "trouver",
+        "verb"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/trouver",
+        "https://fr.wiktionary.org/wiki/trouver"
+      ],
+      "assessment": "Finding something links unfindable and a lucky find.",
+      "headword_family_before": 2,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 6,
+      "headword": [
+        "moisi",
+        "adjective"
+      ],
+      "relative": [
+        "moisissure",
+        "noun"
+      ],
+      "via": [
+        "moisir",
+        "verb"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/moisir",
+        "https://fr.wiktionary.org/wiki/moisir"
+      ],
+      "assessment": "Mould and mouldy share the same literal sense.",
+      "headword_family_before": 1,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 7,
+      "headword": [
+        "infranchissable",
+        "adjective"
+      ],
+      "relative": [
+        "franchissement",
+        "noun"
+      ],
+      "via": [
+        "franchir",
+        "verb"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/franchir",
+        "https://fr.wiktionary.org/wiki/franchir"
+      ],
+      "assessment": "Crossing directly illustrates the negative adjective impassable.",
+      "headword_family_before": 2,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 8,
+      "headword": [
+        "recherche",
+        "noun"
+      ],
+      "relative": [
+        "chercheur",
+        "noun"
+      ],
+      "via": [
+        "chercher",
+        "verb"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/chercher",
+        "https://fr.wiktionary.org/wiki/chercher"
+      ],
+      "assessment": "Common search and research vocabulary.",
+      "headword_family_before": 3,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 10,
+      "headword": [
+        "légalité",
+        "noun"
+      ],
+      "relative": [
+        "légalisation",
+        "noun"
+      ],
+      "via": [
+        "légal",
+        "adjective"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/l%C3%A9gal",
+        "https://fr.wiktionary.org/wiki/l%C3%A9gal"
+      ],
+      "assessment": "Making legal is directly relevant to legality.",
+      "headword_family_before": 3,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 11,
+      "headword": [
+        "confiseur",
+        "noun"
+      ],
+      "relative": [
+        "confiserie",
+        "noun"
+      ],
+      "via": [
+        "confire",
+        "verb"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/confire",
+        "https://fr.wiktionary.org/wiki/confire"
+      ],
+      "assessment": "Confectioner and confectionery share the food sense.",
+      "headword_family_before": 3,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 12,
+      "headword": [
+        "internationalisme",
+        "noun"
+      ],
+      "relative": [
+        "internationalisation",
+        "noun"
+      ],
+      "via": [
+        "international",
+        "adjective"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/international",
+        "https://fr.wiktionary.org/wiki/international"
+      ],
+      "assessment": "Internationalism and internationalization share international as the bridge.",
+      "headword_family_before": 3,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 13,
+      "headword": [
+        "réutilisation",
+        "noun"
+      ],
+      "relative": [
+        "utilisateur",
+        "noun"
+      ],
+      "via": [
+        "utiliser",
+        "verb"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/utiliser",
+        "https://fr.wiktionary.org/wiki/utiliser"
+      ],
+      "assessment": "The user and reuse senses share the use family.",
+      "headword_family_before": 3,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 28,
+      "headword": [
+        "coutumier",
+        "adjective"
+      ],
+      "relative": [
+        "accoutumé",
+        "adjective"
+      ],
+      "via": [
+        "coutume",
+        "noun"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/coutume",
+        "https://fr.wiktionary.org/wiki/coutume"
+      ],
+      "assessment": "Customary and accustomed share the custom sense.",
+      "headword_family_before": 2,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 31,
+      "headword": [
+        "signalisation",
+        "noun"
+      ],
+      "relative": [
+        "signalétique",
+        "adjective"
+      ],
+      "via": [
+        "signal",
+        "noun"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/signal",
+        "https://fr.wiktionary.org/wiki/signal"
+      ],
+      "assessment": "Signs and signalling share the same sense.",
+      "headword_family_before": 2,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 32,
+      "headword": [
+        "désincarné",
+        "adjective"
+      ],
+      "relative": [
+        "incarné",
+        "adjective"
+      ],
+      "via": [
+        "incarner",
+        "verb"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/incarner",
+        "https://fr.wiktionary.org/wiki/incarner"
+      ],
+      "assessment": "Embodied contrasts directly with disembodied.",
+      "headword_family_before": 2,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 33,
+      "headword": [
+        "question",
+        "noun"
+      ],
+      "relative": [
+        "questionnable",
+        "adjective"
+      ],
+      "via": [
+        "questionner",
+        "verb"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/question",
+        "https://fr.wiktionary.org/wiki/questionner"
+      ],
+      "assessment": "Questionable relates to calling something into question.",
+      "headword_family_before": 4,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 37,
+      "headword": [
+        "ralentissement",
+        "noun"
+      ],
+      "relative": [
+        "lent",
+        "adjective"
+      ],
+      "via": [
+        "ralentir",
+        "verb"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/ralentir",
+        "https://fr.wiktionary.org/wiki/lent"
+      ],
+      "assessment": "Slow directly explains slowing down.",
+      "headword_family_before": 3,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 38,
+      "headword": [
+        "existentiel",
+        "adjective"
+      ],
+      "relative": [
+        "existant",
+        "adjective"
+      ],
+      "via": [
+        "exister",
+        "verb"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/exister",
+        "https://fr.wiktionary.org/wiki/exister"
+      ],
+      "assessment": "Existing and existential share the existence sense.",
+      "headword_family_before": 3,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 51,
+      "headword": [
+        "moment",
+        "noun"
+      ],
+      "relative": [
+        "momentanément",
+        "adverb"
+      ],
+      "via": [
+        "momentané",
+        "adjective"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/moment",
+        "https://fr.wiktionary.org/wiki/momentan%C3%A9"
+      ],
+      "assessment": "Momentary duration links the noun and adverb.",
+      "headword_family_before": 1,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 53,
+      "headword": [
+        "scandale",
+        "noun"
+      ],
+      "relative": [
+        "scandaleusement",
+        "adverb"
+      ],
+      "via": [
+        "scandaleux",
+        "adjective"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/scandale",
+        "https://fr.wiktionary.org/wiki/scandaleux"
+      ],
+      "assessment": "The adverb retains the scandal sense.",
+      "headword_family_before": 2,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 54,
+      "headword": [
+        "hypothèse",
+        "noun"
+      ],
+      "relative": [
+        "hypothétiquement",
+        "adverb"
+      ],
+      "via": [
+        "hypothétique",
+        "adjective"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/hypoth%C3%A8se",
+        "https://fr.wiktionary.org/wiki/hypoth%C3%A9tique"
+      ],
+      "assessment": "Hypothetically retains the sense of a hypothesis.",
+      "headword_family_before": 1,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 55,
+      "headword": [
+        "intensité",
+        "noun"
+      ],
+      "relative": [
+        "intensément",
+        "adverb"
+      ],
+      "via": [
+        "intense",
+        "adjective"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/intense",
+        "https://fr.wiktionary.org/wiki/intense"
+      ],
+      "assessment": "Intensely retains the sense of intensity.",
+      "headword_family_before": 2,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 57,
+      "headword": [
+        "imprécis",
+        "adjective"
+      ],
+      "relative": [
+        "précisément",
+        "adverb"
+      ],
+      "via": [
+        "précis",
+        "adjective"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/pr%C3%A9cis",
+        "https://fr.wiktionary.org/wiki/pr%C3%A9cis"
+      ],
+      "assessment": "Precisely gives an instructive contrast with imprecise.",
+      "headword_family_before": 2,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 58,
+      "headword": [
+        "penser",
+        "verb"
+      ],
+      "relative": [
+        "pensivement",
+        "adverb"
+      ],
+      "via": [
+        "pensif",
+        "adjective"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/penser",
+        "https://fr.wiktionary.org/wiki/pensif"
+      ],
+      "assessment": "Pensively retains the thoughtful sense.",
+      "headword_family_before": 8,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 61,
+      "headword": [
+        "système",
+        "noun"
+      ],
+      "relative": [
+        "systématiquement",
+        "adverb"
+      ],
+      "via": [
+        "systématique",
+        "adjective"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/syst%C3%A8me",
+        "https://fr.wiktionary.org/wiki/syst%C3%A9matique"
+      ],
+      "assessment": "Systematically relates to carrying out a system.",
+      "headword_family_before": 5,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 63,
+      "headword": [
+        "crainte",
+        "noun"
+      ],
+      "relative": [
+        "craintivement",
+        "adverb"
+      ],
+      "via": [
+        "craintif",
+        "adjective"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/crainte",
+        "https://fr.wiktionary.org/wiki/craintif"
+      ],
+      "assessment": "Anxiously fits the fear and worry family.",
+      "headword_family_before": 3,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 76,
+      "headword": [
+        "simplement",
+        "adverb"
+      ],
+      "relative": [
+        "simplifier",
+        "verb"
+      ],
+      "via": [
+        "simple",
+        "adjective"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/simple",
+        "https://fr.wiktionary.org/wiki/simple"
+      ],
+      "assessment": "Simplify belongs with simple and simply.",
+      "headword_family_before": 1,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 79,
+      "headword": [
+        "rareté",
+        "noun"
+      ],
+      "relative": [
+        "raréfier",
+        "verb"
+      ],
+      "via": [
+        "rare",
+        "adjective"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/rare",
+        "https://fr.wiktionary.org/wiki/rare"
+      ],
+      "assessment": "Make rarer directly fits rarity.",
+      "headword_family_before": 2,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 80,
+      "headword": [
+        "utilitaire",
+        "adjective"
+      ],
+      "relative": [
+        "utiliser",
+        "verb"
+      ],
+      "via": [
+        "utile",
+        "adjective"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/utile",
+        "https://fr.wiktionary.org/wiki/utile"
+      ],
+      "assessment": "Useful and use are pedagogically close.",
+      "headword_family_before": 2,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 83,
+      "headword": [
+        "finir",
+        "verb"
+      ],
+      "relative": [
+        "finaliser",
+        "verb"
+      ],
+      "via": [
+        "fin",
+        "noun"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/fin",
+        "https://fr.wiktionary.org/wiki/fin"
+      ],
+      "assessment": "Finalize directly fits the completion sense.",
+      "headword_family_before": 12,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 84,
+      "headword": [
+        "démoniaque",
+        "adjective"
+      ],
+      "relative": [
+        "démoniser",
+        "verb"
+      ],
+      "via": [
+        "démon",
+        "noun"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/d%C3%A9mon",
+        "https://fr.wiktionary.org/wiki/d%C3%A9mon"
+      ],
+      "assessment": "Demonize retains the demon base.",
+      "headword_family_before": 4,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    },
+    {
+      "sample": 85,
+      "headword": [
+        "rarissime",
+        "adjective"
+      ],
+      "relative": [
+        "raréfier",
+        "verb"
+      ],
+      "via": [
+        "rare",
+        "adjective"
+      ],
+      "sources": [
+        "https://fr.wiktionary.org/wiki/rare",
+        "https://fr.wiktionary.org/wiki/rare"
+      ],
+      "assessment": "Make rarer retains the adjective's central meaning.",
+      "headword_family_before": 3,
+      "direction": "bidirectional",
+      "relationship": "reviewed-two-hop"
+    }
+  ]
+}

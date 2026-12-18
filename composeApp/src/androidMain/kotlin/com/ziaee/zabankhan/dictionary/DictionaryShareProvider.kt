@@ -5,6 +5,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import com.ziaee.zabankhan.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -40,6 +41,17 @@ class DictionaryShareProvider : ContentProvider() {
     companion object {
         private lateinit var appContext: Context
         private val peers = listOf("com.ziaee.zabankhan.dict.dictionaryshare")
+
+        suspend fun readPreview(path: String): String? {
+            if (!BuildConfig.DEBUG || !::appContext.isInitialized) return null
+            return withContext(Dispatchers.IO) {
+                try {
+                    appContext.assets.open("dictionary-preview/$path").bufferedReader().use { it.readText() }
+                } catch (_: FileNotFoundException) {
+                    null
+                }
+            }
+        }
 
         /** Reads [path] (relative to the dictionary root) from the first installed sibling app that has it. */
         suspend fun readPeer(path: String): String? = withContext(Dispatchers.IO) {
