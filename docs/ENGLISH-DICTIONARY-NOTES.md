@@ -24,3 +24,15 @@ Status: researched, NOT built. Work postponed by owner (2026-12-14). Part of `do
 5. English lexicon for `LemmaLexicon`/`ComprehensionAnalyzer` (lemmas, phrasal verbs, idioms) from kaikki forms.
 
 Existing pipeline files: `content-tools/build_dictionary.py`, `gen_persian_meanings.py`, `improve_persian_pack.py`, `check_meanings.py`, `gen_fr_learner.py`, `merge_french_definitions.py`.
+
+## Candidate sources (owner list, 2026-12-18)
+Priority order given by owner: 1 Kaikki, 2 Open English WordNet, 3 English-Persian datasets, 4 Simple English Wiktionary, 5 CMUdict.
+- Kaikki / English Wiktionary (CC BY-SA, JSONL): main source for definitions, examples, POS, IPA (US/UK), synonyms/antonyms, forms, idioms, translations. https://kaikki.org/dictionary/English/ , https://github.com/tatuylonen/wiktextract
+- Open English WordNet (CC BY 4.0, JSON/XML): semantic relations, derivationally related words, word families. https://github.com/globalwordnet/english-wordnet
+- Simple English Wiktionary (kaikki dump, https://kaikki.org/simplewiktionary/rawdata.html): simple learner definitions; limited vocabulary.
+- English-Persian datasets: `shirin-manzari/english-persian-dictionary-dataset` (no license, mixed upstreams, see above) and `VahidN/EnglishToPersianDictionaries` (Apache-2.0 for the repo, data provenance unverified). Persian side: hidden candidates for the model only until redistribution rights are checked.
+- CMUdict (https://github.com/cmusphinx/cmudict, 134k words, ARPAbet to IPA): fill missing US pronunciations.
+- Suggested layout: SQLite with FTS5, separate downloadable files (`en_en`, `en_fa`, `en_relations`, `en_forms`, `en_frequency`); keep the origin of every definition and translation; light pack of 20-30k frequent words, full pack as optional download.
+- Before release: check quality, coverage, size and redistribution license of the Persian sources.
+- Note: the pack format stays the French one (`DictionaryEntryCompact` shards); the SQLite split above is a build-side idea, not an app format change.
+- Pilot (2026-12-18): `content-tools/pilot_en_meanings.py`, top 500 words by `wordfreq`, methods A (Luna alone), B (+ Wiktionary Persian hints), C (+ shirin candidates), scored against Wiktionary Persian pairs.
