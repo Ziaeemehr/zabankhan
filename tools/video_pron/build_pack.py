@@ -169,6 +169,33 @@ def shard_of(word):
     return "{:02x}".format(h % SHARD_COUNT)
 
 
+COMMON_WORDS = 30   # a phrase made only of the N most frequent words ("il y a") is not worth suggesting
+MIN_PHRASE_VIDEOS = 3
+MAX_PHRASES = 30000
+
+
+def common_phrases(used, cues_by_video, min_videos=MIN_PHRASE_VIDEOS, max_phrases=MAX_PHRASES):
+    """Normalised 2-4 word phrases that occur in at least min_videos different videos, most widespread first.
+    The app matches these against a text to suggest clips without downloading any shard."""
+    word_videos, word_count, phrase_videos = {}, {}, {}
+    for video in used:
+        vid = video["youtube_id"]
+        for _, _, text in cues_by_video[vid]:
+            tokens = norm_text(text).split()
+            for t in tokens:
+                word_count[t] = word_count.get(t, 0) + 1
+            for t in set(tokens):
+                word_videos.setdefault(t, set()).add(vid)
+            for n in (2, 3, 4):
+                for i in range(len(tokens) - n + 1):
+                    phrase_videos.setdefault(" ".join(tokens[i:i + n]), set()).add(vid)
+    common = set(sorted(word_count, key=lambda w: -word_count[w])[:COMMON_WORDS])
+    kept = [(len(v), ph) for ph, v in phrase_videos.items()
+            if len(v) >= min_videos and not all(w in common for w in ph.split())]
+    kept.sort(key=lambda it: (-it[0], it[1]))
+    return [ph for _, ph in kept[:max_phrases]]
+
+
 def build_shards(out, lang, videos, cues_by_video, per_word=200, per_video=3):
     """Write <lang>/index.json and <lang>/shards/<key>.json. A shard maps word -> best cues
     [video_index, start_ms, end_ms, text]; the app downloads only the shard of the word it searches."""
@@ -199,7 +226,10 @@ def build_shards(out, lang, videos, cues_by_video, per_word=200, per_video=3):
         data = json.dumps(words, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
         (shard_dir / (key + ".json")).write_bytes(data)  # the static host gzips on the wire
         hashes[key] = hashlib.sha256(data).hexdigest()
-    index = {"lang": lang, "version": datetime.now(timezone.utc).strftime("%Y%m%d"),
+    phrases = common_phrases(used, cues_by_video)
+    phrase_data = json.dumps(phrases, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    (out / lang / "phrases.json").write_bytes(phrase_data)
+    index = {"lang": lang, "phrases": hashlib.sha256(phrase_data).hexdigest(), "version": datetime.now(timezone.utc).strftime("%Y%m%d"),
              "shard_count": SHARD_COUNT, "videos": [[v["youtube_id"], v.get("channel", ""), int(bool(v.get("manual")))] for v in used],
              "shards": hashes}
     (out / lang / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

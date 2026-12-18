@@ -511,5 +511,6 @@
     <string name="pronunciation_previous">Previous clip</string>
     <string name="pronunciation_replay">Replay</string>
     <string name="pronunciation_next">Next clip</string>
+    <string name="pronunciation_suggestions">Video clips for phrases</string>
     <string name="pronunciation_watch_full">Watch the full video</string>
 </resources>

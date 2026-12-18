@@ -35,7 +35,7 @@ internal fun pronunciationShardKey(word: String, shardCount: Int = 256): String 
 internal fun pronunciationLookupWord(normalizedQuery: String): String? =
     normalizedQuery.split(' ').filter { it.length > 1 }.maxByOrNull { it.length }
 
-internal class PronunciationIndex(val videos: List<Pair<String, String>>, val shardHashes: Map<String, String>, val shardCount: Int)
+internal class PronunciationIndex(val videos: List<Pair<String, String>>, val shardHashes: Map<String, String>, val shardCount: Int, val phrasesHash: String? = null)
 
 internal fun parsePronunciationIndex(raw: String, lang: LanguageSpec): PronunciationIndex {
     val root = Json.parseToJsonElement(raw).jsonObject
@@ -44,6 +44,7 @@ internal fun parsePronunciationIndex(raw: String, lang: LanguageSpec): Pronuncia
         videos = root.getValue("videos").jsonArray.map { it.jsonArray[0].jsonPrimitive.content to it.jsonArray[1].jsonPrimitive.content },
         shardHashes = root.getValue("shards").jsonObject.mapValues { it.value.jsonPrimitive.content },
         shardCount = root.getValue("shard_count").jsonPrimitive.int,
+        phrasesHash = root["phrases"]?.jsonPrimitive?.content,
     )
 }
 
@@ -80,6 +81,17 @@ class VideoPronunciationRepository(
             val expected = index.shardHashes[key] ?: return@withLock emptyList()
             pronunciationHits(shard(lang, key, expected), index, normalized, word)
         }
+    }
+
+    /** The list of common phrases that have clips, or null when the pack has none. Downloaded once, then only when republished. */
+    suspend fun phrases(lang: LanguageSpec): PronunciationPhrases? = mutex.withLock {
+        val expected = index(lang).phrasesHash ?: return@withLock null
+        val path = root / lang.code / "phrases.json"
+        val raw = read(path)?.takeIf { it.encodeUtf8().sha256().hex() == expected } ?: fetch("${lang.code}/phrases.json").also {
+            check(it.encodeUtf8().sha256().hex() == expected) { "Video pronunciation phrase list failed its checksum" }
+            write(path, it)
+        }
+        PronunciationPhrases(Json.parseToJsonElement(raw).jsonArray.mapIndexed { rank, phrase -> phrase.jsonPrimitive.content to rank }.toMap())
     }
 
     private suspend fun index(lang: LanguageSpec): PronunciationIndex {

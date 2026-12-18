@@ -57,6 +57,21 @@ private val other = listOf()
             self.assertEqual(index["videos"], [["a", "c", 1]])
             self.assertIn(build_pack.shard_of("tres"), index["shards"])
 
+    def test_common_phrases(self):
+        videos = [{"youtube_id": v} for v in "abcd"]
+        cues = {v: [(0, 1, "Je ne sais pas."), (1, 2, "Il y a a il y.")] for v in "abc"}
+        cues["d"] = [(0, 1, "Autre chose entierement."), (1, 2, "Il y a a il y.")]
+        old = build_pack.COMMON_WORDS
+        build_pack.COMMON_WORDS = 3  # il, a, y are in all 4 videos, the rest in 3
+        try:
+            phrases = build_pack.common_phrases(videos, cues, min_videos=3)
+        finally:
+            build_pack.COMMON_WORDS = old
+        self.assertIn("je ne sais pas", phrases)
+        self.assertIn("sais pas", phrases)
+        self.assertNotIn("il y", phrases)          # only very common words
+        self.assertNotIn("autre chose", phrases)   # one video only
+
 
 if __name__ == "__main__":
     unittest.main()

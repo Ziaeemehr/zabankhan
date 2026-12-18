@@ -81,7 +81,7 @@ internal fun youtubePlayerHtml(videoId: String): String {
           else if(window.WatchBridge){if(type==='ready')WatchBridge.ready();else if(type==='time')WatchBridge.time(value,request);else if(type==='state')WatchBridge.state(value);else WatchBridge.error(value);}
         }
         function onYouTubeIframeAPIReady(){player=new YT.Player('player',{videoId:'$videoId',host:'https://www.youtube-nocookie.com',
-          playerVars:{playsinline:1,rel:0,origin:'https://www.youtube-nocookie.com'},events:{onReady:function(){bridge('ready',0);},
+          playerVars:{playsinline:1,rel:0,controls:0,disablekb:1,fs:0,iv_load_policy:3,modestbranding:1,origin:'https://www.youtube-nocookie.com'},events:{onReady:function(){bridge('ready',0);},
           onStateChange:function(e){bridge('state',e.data);},onError:function(e){bridge('error',e.data);}}});}
         setInterval(function(){if(player&&player.getCurrentTime)bridge('time',player.getCurrentTime(),seekRequest);},200);
         </script><script src="https://www.youtube.com/iframe_api"></script></body></html>

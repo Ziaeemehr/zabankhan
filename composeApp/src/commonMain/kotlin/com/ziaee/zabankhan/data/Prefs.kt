@@ -55,6 +55,7 @@ data class AppSettings(
     val readerAutoFollow: Boolean = true,
     val lastHighlightColor: String = "yellow",
     val watchTranslationEnabled: Boolean = false,
+    val videoSuggestionsEnabled: Boolean = false,
     val cloudTranslationEnabled: Boolean = true,
     val watchSubtitleSizePercent: Int = 100,
     val watchCompactPlayer: Boolean = false,
@@ -143,6 +144,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val pdfPenColor = stringPreferencesKey("pdf_pen_color")
         val pdfHighlighterColor = stringPreferencesKey("pdf_highlighter_color")
         val watchTranslation = androidx.datastore.preferences.core.booleanPreferencesKey("watch_translation_enabled")
+        val videoSuggestions = androidx.datastore.preferences.core.booleanPreferencesKey("video_suggestions_enabled")
         val cloudTranslation = androidx.datastore.preferences.core.booleanPreferencesKey("cloud_translation_enabled")
         val watchSize = intPreferencesKey("watch_subtitle_size_percent")
         val watchCompact = androidx.datastore.preferences.core.booleanPreferencesKey("watch_compact_player")
@@ -220,6 +222,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             pdfPenColor = p[K.pdfPenColor] ?: "primary",
             pdfHighlighterColor = p[K.pdfHighlighterColor] ?: "primary",
             watchTranslationEnabled = p[K.watchTranslation] ?: false,
+            videoSuggestionsEnabled = p[K.videoSuggestions] ?: false,
             cloudTranslationEnabled = p[K.cloudTranslation] ?: true,
             watchSubtitleSizePercent = (p[K.watchSize] ?: 100).takeIf { it in listOf(85, 100, 115, 130, 150, 175) } ?: 100,
             watchCompactPlayer = p[K.watchCompact] ?: false,
@@ -382,6 +385,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         it[K.pdfInkPalette] = (listOf(color) + saved).distinct().joinToString(",")
     }
     suspend fun setWatchTranslationEnabled(enabled: Boolean) = store.edit { it[K.watchTranslation] = enabled }
+    suspend fun setVideoSuggestionsEnabled(enabled: Boolean) = store.edit { it[K.videoSuggestions] = enabled }
     suspend fun setCloudTranslationEnabled(enabled: Boolean) = store.edit { it[K.cloudTranslation] = enabled }
     suspend fun setWatchCompactPlayer(compact: Boolean) = store.edit { it[K.watchCompact] = compact }
     suspend fun setWatchSubtitleSizePercent(percent: Int) = store.edit {

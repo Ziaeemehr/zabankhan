@@ -139,6 +139,7 @@ private val LocalReadingViewport = compositionLocalOf<ReadingViewport?> { null }
 private val LocalReaderLanguage = staticCompositionLocalOf { Languages.ENGLISH }
 private val LocalExtendedSelection = compositionLocalOf<IntRange?> { null }
 private val LocalExtendingSelection = compositionLocalOf { false }
+private val LocalVideoPhrases = staticCompositionLocalOf<com.ziaee.zabankhan.watch.PronunciationPhrases?> { null }
 private val LocalReaderFindRevision = staticCompositionLocalOf { 0 }
 
 @OptIn(ExperimentalMaterial3Api::class, kotlinx.coroutines.FlowPreview::class)
@@ -557,7 +558,10 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
         textSelectionActive = false
     }
     if (showGestureGuide) { GestureGuideScreen(lang) { showGestureGuide = false }; return }
-    CompositionLocalProvider(LocalReaderLanguage provides lang, LocalReadingViewport provides readingViewport,
+    val videoPhrases by produceState<com.ziaee.zabankhan.watch.PronunciationPhrases?>(null, settings.videoSuggestionsEnabled, lang) {
+        value = if (settings.videoSuggestionsEnabled) runCatching { vm.container.videoPronunciation.phrases(lang) }.getOrNull() else null
+    }
+    CompositionLocalProvider(LocalVideoPhrases provides videoPhrases, LocalReaderLanguage provides lang, LocalReadingViewport provides readingViewport,
         LocalSelectionLayoutRegistry provides selectionLayouts,
         LocalExtendedSelection provides selection?.range?.takeIf { extendedSelection || extensionAnchor != null },
         LocalExtendingSelection provides (extensionAnchor != null),
@@ -627,6 +631,10 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                                 Icon(if (settings.readerAutoFollow) Icons.Default.Check else Icons.Default.SwapVert, null,
                                     tint = if (settings.readerAutoFollow) palette.accent else LocalContentColor.current)
                             }, onClick = { moreMenuExpanded = false; vm.action { vm.container.settings.setReaderAutoFollow(!settings.readerAutoFollow) } })
+                            DropdownMenuItem(text = { Text(stringResource(Res.string.pronunciation_suggestions)) }, leadingIcon = {
+                                Icon(if (settings.videoSuggestionsEnabled) Icons.Default.Check else Icons.Default.Videocam, null,
+                                    tint = if (settings.videoSuggestionsEnabled) palette.accent else LocalContentColor.current)
+                            }, onClick = { moreMenuExpanded = false; vm.action { vm.container.settings.setVideoSuggestionsEnabled(!settings.videoSuggestionsEnabled) } })
                             fun pageNavigationLabel(navigation: PageNavigation) = when (navigation) {
                                 PageNavigation.SCROLL -> Res.string.page_navigation_scroll
                                 PageNavigation.HORIZONTAL -> Res.string.page_navigation_horizontal
@@ -1605,7 +1613,12 @@ internal fun SentenceFlowText(
             }
         }
     }
+    val videoPhrases = LocalVideoPhrases.current
+    val suggestion = remember(videoPhrases, sourceText, sliceStart, sliceEnd, readerLanguage) {
+        videoPhrases?.suggest(sourceText.substring(sliceStart, sliceEnd), readerLanguage)
+    }
     val annotated = remember(
+        suggestion,
         chunk.sentences,
         chunk.block,
         sourceText,
@@ -1641,6 +1654,7 @@ internal fun SentenceFlowText(
                     addStyle(style, match.range.first, match.range.last + 1)
                 }
             }
+            if (suggestion != null) addStyle(SpanStyle(background = palette.accent.copy(alpha = 0.12f)), suggestion.first, suggestion.last + 1)
             for (match in lessonPhraseRanges) {
                 val range = clipFindRange(match) ?: continue
                 addStyle(
@@ -1836,7 +1850,7 @@ internal fun SentenceFlowText(
                         }
                         updateSelection(range)
                     }
-                }.pointerInput(displayed, documentStartOffset, extendingSelection) {
+                }.pointerInput(displayed, documentStartOffset, extendingSelection, suggestion) {
                 awaitEachGesture {
                     val down = awaitFirstDown(false, PointerEventPass.Initial)
                     var moved = false
@@ -1857,7 +1871,9 @@ internal fun SentenceFlowText(
                         val token = if (extendingSelection) {
                             tokenizeSurface(displayed.text, readerLanguage).firstOrNull { offset in it.start until it.end }
                         } else wordAt(displayed.text, offset, readerLanguage)
-                        val bounds = token?.let { it.start until it.end } ?: return@awaitEachGesture
+                        // A tap inside the suggested phrase selects the whole phrase, so its toolbar offers the clips.
+                        val bounds = suggestion?.takeIf { !extendingSelection && token != null && offset in it }
+                            ?: token?.let { it.start until it.end } ?: return@awaitEachGesture
                         up.consume()
                         onWordLookup(
                             displayed.text.substring(bounds.first, bounds.last + 1),

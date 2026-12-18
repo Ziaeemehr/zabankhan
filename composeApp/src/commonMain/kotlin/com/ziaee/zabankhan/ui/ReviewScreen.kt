@@ -364,6 +364,16 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
     val cardAudio = rememberCardAudio(tts)
     var revealedSlot by remember { mutableStateOf<CardSlot?>(null) }
     var dictionaryWord by remember { mutableStateOf<String?>(null) }
+    var clipsWord by remember { mutableStateOf<String?>(null) }
+    val appVm = viewModel(key = "review-dictionary:${container.hashCode()}") { com.ziaee.zabankhan.app.AppViewModel(container) }
+    // Entries whose word has clips; looked up once per card, only while the setting is on.
+    val clipEntries = remember { mutableStateListOf<Long>() }
+    LaunchedEffect(settings.videoSuggestionsEnabled, vm.current?.id) {
+        val entry = vm.current ?: return@LaunchedEffect
+        if (!settings.videoSuggestionsEnabled || entry.id in clipEntries) return@LaunchedEffect
+        val language = Languages.byCode(entry.lang) ?: return@LaunchedEffect
+        if (runCatching { container.videoPronunciation.search(language, entry.word) }.getOrNull().orEmpty().isNotEmpty()) clipEntries.add(entry.id)
+    }
     val permission = rememberMicPermission()
     var pendingPractice by remember { mutableStateOf(false) }
     var showModel by remember { mutableStateOf(false) }
@@ -455,6 +465,9 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
                 backLabel = stringResource(Res.string.accessibility_back),
                 windowInsets = TopAppBarDefaults.windowInsets,
                 actions = {
+                    if (vm.stage == ReviewStage.REVIEW) IconToggleButton(checked = settings.videoSuggestionsEnabled, onCheckedChange = { on -> appVm.action { container.settings.setVideoSuggestionsEnabled(on) } }) {
+                        Icon(Icons.Default.Videocam, stringResource(Res.string.pronunciation_suggestions))
+                    }
                     if (vm.stage == ReviewStage.REVIEW) IconToggleButton(checked = vm.pronunciationEnabled, onCheckedChange = { if (it) enablePractice() else vm.setPronunciation(false) }) {
                         Icon(Icons.Default.Mic, stringResource(Res.string.review_pronunciation_practice))
                     }
@@ -497,6 +510,8 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
                     ) { slot ->
                         slot?.let { sl ->
                             ReviewCard(vm, sl.entry, sl === revealedSlot, sl === vm.slot && !vm.busy,
+                                hasClips = settings.videoSuggestionsEnabled && sl.entry.id in clipEntries,
+                                onVideo = { clipsWord = sl.entry.word },
                                 onReveal = { revealedSlot = sl },
                                 onPlay = { text ->
                                     vm.cancelCardRecording()
@@ -509,10 +524,14 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
             }
         }
     }
+    clipsWord?.let { word ->
+        com.ziaee.zabankhan.watch.PronunciationClipsDialog(appVm, settings, requireNotNull(Languages.byCode(requireNotNull(settings.learningLang))), word,
+            openVideo = { id, start -> clipsWord = null; container.watchRequests.tryEmit(id to start) }) { clipsWord = null }
+    }
     dictionaryWord?.let { word ->
         val lang = requireNotNull(settings.learningLang)
         com.ziaee.zabankhan.ui.reader.DictionarySheet(
-            vm = viewModel(key = "review-dictionary:${container.hashCode()}") { com.ziaee.zabankhan.app.AppViewModel(container) },
+            vm = appVm,
             settings = settings,
             text = TextDocument(id = 0L, lang = lang, title = word, body = word),
             selection = com.ziaee.zabankhan.ui.reader.ReaderSelection(word, word, 0 until word.length, false),
@@ -721,6 +740,8 @@ private fun ReviewCard(
     onReveal: () -> Unit,
     onPlay: (String) -> Unit,
     onLookup: (String) -> Unit,
+    hasClips: Boolean = false,
+    onVideo: () -> Unit = {},
 ) {
     val session = vm.session
     ReviewCardLayout(
@@ -737,6 +758,9 @@ private fun ReviewCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 BoxDots(entry.reviewBox)
+                if (hasClips) IconButton(onClick = onVideo, modifier = Modifier.size(32.dp)) {
+                    Icon(Icons.Default.Videocam, stringResource(Res.string.pronunciation_suggestions), tint = MaterialTheme.colorScheme.primary)
+                }
                 Text(stringResource(Res.string.review_progress, position, total), style = MaterialTheme.typography.labelLarge)
             }
             LinearProgressIndicator(progress = { if (total == 0) 0f else position.toFloat() / total }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))

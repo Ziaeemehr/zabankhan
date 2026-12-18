@@ -98,7 +98,8 @@ private fun ClipPlayer(vm: AppViewModel, lang: LanguageSpec, hits: List<Pronunci
         Text(hit.channel, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
         IconButton(onClick = { index-- }, enabled = index > 0) { Icon(Icons.Default.SkipPrevious, stringResource(Res.string.pronunciation_previous)) }
         IconButton(onClick = { replay++ }) { Icon(Icons.Default.Replay, stringResource(Res.string.pronunciation_replay)) }
-        Text("${index + 1} / ${hits.size}", style = MaterialTheme.typography.labelLarge)
+        // The isolate keeps "1 / 20" in reading order inside a right-to-left screen.
+        Text("\u2066${index + 1} / ${hits.size}\u2069", style = MaterialTheme.typography.labelLarge)
         IconButton(onClick = { index++ }, enabled = index < hits.lastIndex) { Icon(Icons.Default.SkipNext, stringResource(Res.string.pronunciation_next)) }
         IconButton(onClick = { openVideo(hit.videoId, (hit.startMs - LEAD_IN_MS).coerceAtLeast(0)) }) { Icon(Icons.Default.OpenInFull, stringResource(Res.string.pronunciation_watch_full)) }
     }
