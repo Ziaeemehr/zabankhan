@@ -487,6 +487,8 @@
     <string name="release_announcement_delete">Delete</string>
     <string name="release_announcements_empty">No announcements.</string>
     <string name="release_announcement_dismiss">Dismiss announcement</string>
+    <string name="release_announcement_180_title">English learning and a new first screen</string>
+    <string name="release_announcement_180_body">English is now a learning language with an offline dictionary and Persian-to-English search. The first screen is just two taps: pick the app language, then a learning language. The home menu can add and remove languages (your saved data is kept), and Home may suggest a video to watch.</string>
     <string name="release_announcement_170_title">Import Anki decks</string>
     <string name="release_announcement_170_body">You can now import Anki .apkg and .colpkg decks directly; they appear as subdecks in Saved words. Flashcards now speak with the voice you chose in Speech settings instead of the old robotic clips.</string>
     <string name="release_announcement_160_title">Pictures on flashcards</string>

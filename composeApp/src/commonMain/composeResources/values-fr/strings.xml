@@ -483,6 +483,8 @@
     <string name="release_announcement_delete">Supprimer</string>
     <string name="release_announcements_empty">Aucune annonce.</string>
     <string name="release_announcement_dismiss">Masquer l’annonce</string>
+    <string name="release_announcement_180_title">Apprendre l'anglais et un nouvel écran d'accueil</string>
+    <string name="release_announcement_180_body">L'anglais devient une langue d'apprentissage, avec un dictionnaire hors ligne et la recherche persan vers anglais. Le premier écran se résume à deux choix : la langue de l'app, puis la langue à apprendre. Le menu d'accueil permet d'ajouter ou de retirer une langue (vos données sont conservées), et l'accueil peut proposer une vidéo à regarder.</string>
     <string name="release_announcement_170_title">Importer des paquets Anki</string>
     <string name="release_announcement_170_body">Vous pouvez maintenant importer directement les paquets Anki .apkg et .colpkg ; ils apparaissent comme sous-paquets dans les mots enregistrés. Les cartes utilisent désormais la voix choisie dans les réglages de la parole, au lieu des anciens clips robotiques.</string>
     <string name="release_announcement_160_title">Des images sur les cartes</string>

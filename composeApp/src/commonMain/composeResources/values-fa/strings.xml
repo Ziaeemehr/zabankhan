@@ -487,6 +487,8 @@
     <string name="release_announcement_delete">حذف خبر</string>
     <string name="release_announcements_empty">خبری نیست.</string>
     <string name="release_announcement_dismiss">رد کردن اطلاعیه</string>
+    <string name="release_announcement_180_title">یادگیری انگلیسی و صفحهٔ اول ساده‌تر</string>
+    <string name="release_announcement_180_body">انگلیسی حالا زبان یادگیری است، با واژه‌نامهٔ آفلاین و جستجوی فارسی به انگلیسی. صفحهٔ اول فقط دو انتخاب دارد: زبان برنامه و زبان یادگیری. از منوی صفحهٔ خانه می‌توانید زبان اضافه یا حذف کنید (دادهٔ ذخیره‌شده‌تان می‌ماند) و صفحهٔ خانه ممکن است ویدیویی برای تماشا پیشنهاد دهد.</string>
     <string name="release_announcement_170_title">وارد کردن دسته‌های Anki</string>
     <string name="release_announcement_170_body">حالا می‌توانید دسته‌های Anki با پسوند .apkg و .colpkg را مستقیم وارد کنید؛ آن‌ها به‌صورت زیردسته در واژه‌های ذخیره‌شده نمایش داده می‌شوند. فلش‌کارت‌ها هم حالا با صدایی که در تنظیمات گفتار انتخاب کرده‌اید خوانده می‌شوند، نه با صدای رباتیک قبلی.</string>
     <string name="release_announcement_160_title">عکس روی فلش‌کارت‌ها</string>
