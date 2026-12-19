@@ -162,6 +162,7 @@ internal data class LessonQuestionDraft(
     val questionId: String? = null,
     val answers: Map<String, String> = emptyMap(),
     val checked: Boolean = false,
+    val step: Int = 0,
 ) {
     /** Use question ids to restore the page, and tolerate changes to a downloaded lesson. */
     fun restoredFor(questions: List<DialogueQuestion>): LessonQuestionDraft {
@@ -187,6 +188,7 @@ internal data class LessonQuestionDraft(
         return LessonQuestionDraft(
             questionId = current?.id,
             answers = validAnswers,
+            step = step,
             checked = checked && current != null && current.id == questionId && current.answered(validAnswers[current.id]),
         )
     }
@@ -219,7 +221,7 @@ class LessonAnswerPrefs(private val store: DataStore<Preferences>, keyName: Stri
         drafts.withLock {
             store.edit { prefs ->
                 val key = draftKey(language, level, lessonId)
-                if (draft.answers.isEmpty()) prefs.remove(key)
+                if (draft.answers.isEmpty() && draft.step == 0) prefs.remove(key)
                 else prefs[key] = Json.encodeToString(LessonQuestionDraft.serializer(), draft)
             }
         }

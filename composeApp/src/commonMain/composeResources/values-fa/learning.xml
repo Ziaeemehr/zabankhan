@@ -29,6 +29,8 @@
     <string name="learn_exam_path">آمادگی آزمون</string>
     <string name="learn_paths">مسیرهای یادگیری</string>
     <string name="learn_tools">ابزارهای مطالعه</string>
+    <string name="learn_full_lesson_text">متن کامل درس</string>
+    <string name="learn_step_takeaway">نکته‌ای برای یادآوری</string>
     <string name="learn_continue_lesson">ادامهٔ درس</string>
     <string name="learn_lessons_completed">%1$s از %2$s درس کامل شده</string>
     <string name="learn_select_level">سطح · %1$s</string>

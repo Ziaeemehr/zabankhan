@@ -380,6 +380,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             meaningLocale = LESSON_MEANING_LOCALE,
                             vm = vm, settings = prefs,
                             back = { nav.popBackStack() },
+                            openGrammarNote = { noteId -> nav.navigate("grammar/note/$noteId") },
                             openLesson = { openLessonDocument(it, true) },
                             openRecap = { unit -> popStudyScreens(); nav.navigate("learn/recap/${unit.level}/${unit.id}") },
                         )

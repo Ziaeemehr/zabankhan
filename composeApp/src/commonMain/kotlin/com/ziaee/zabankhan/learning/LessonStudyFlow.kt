@@ -33,6 +33,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.grammar.GrammarNote
 import com.ziaee.zabankhan.resources.*
@@ -57,9 +59,11 @@ import com.ziaee.zabankhan.ui.reader.lessonHeadingGap
 import com.ziaee.zabankhan.ui.reader.lessonHeadingStyle
 import com.ziaee.zabankhan.ui.reader.lessonIconSize
 import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.lang.normalizeVocabWord
 import com.ziaee.zabankhan.ui.theme.appFontFamily
 import com.ziaee.zabankhan.watch.VideoCatalog
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import com.ziaee.zabankhan.watch.YoutubeUrl
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.stringResource
@@ -366,12 +370,13 @@ internal fun DialogueQuestionsRoute(
     id: String,
     recap: Boolean,
     meaningLocale: String,
-    vm: com.ziaee.zabankhan.app.AppViewModel,
+    vm: AppViewModel,
     settings: com.ziaee.zabankhan.data.AppSettings,
     back: () -> Unit,
     openLesson: (DialoguePreviewLesson) -> Unit,
     openRecap: (DialoguePreviewUnit) -> Unit,
     promptsOnly: Boolean = false,
+    openGrammarNote: ((String) -> Unit)? = null,
 ) {
     val result by produceState<Result<DialoguePreviewBundle>?>(null, language, level) {
         value = try {
@@ -421,6 +426,8 @@ internal fun DialogueQuestionsRoute(
             restored
         }
         val following = inUnit.getOrNull(inUnit.indexOfFirst { it.id == lesson.id } + 1)
+        val pilot = !promptsOnly && lesson.id in interactivePilotLessonIds
+        val steps = if (pilot) remember(lesson, meaningLocale) { lessonSteps(lesson, meaningLocale) } else null
         DialogueQuestionsScreen(
             lesson.id, lesson.titleFr, lesson.questions,
             { lessonAnswers.finishPractice(language, level, lesson.id, it) },
@@ -432,6 +439,14 @@ internal fun DialogueQuestionsRoute(
             cover = lesson.cover,
             requirePass = true,
             promptsOnly = promptsOnly,
+            steps = steps,
+            openLessonText = if (pilot) ({ openLesson(lesson) }) else null,
+            endPanel = if (pilot) ({ restart ->
+                InteractiveLessonEndPanel(
+                    lesson, vm, meaningLocale, restart,
+                    openGrammarNote = openGrammarNote.takeIf { LanguageDataPacks.available(lesson.targetLanguage) },
+                )
+            }) else null,
         )
     } else {
         val following = nextLessonAfter(bundle.orderedLessons(language, level), inUnit.last().id)
@@ -453,11 +468,47 @@ internal fun DialogueQuestionsRoute(
 }
 
 @Composable
+private fun InteractiveLessonEndPanel(
+    lesson: DialoguePreviewLesson,
+    vm: AppViewModel,
+    meaningLocale: String,
+    restart: () -> Unit,
+    openGrammarNote: ((String) -> Unit)?,
+) {
+    val language = requireNotNull(Languages.byCode(lesson.targetLanguage))
+    val container = vm.container
+    val savedWords by remember(container, language) { container.vocab.observeAll(language.code) }
+        .collectAsState(emptyList())
+    val savedByWord = remember(savedWords, language) {
+        savedWords.groupBy { normalizeVocabWord(it.word, language) }
+    }
+    val uriHandler = LocalUriHandler.current
+    LessonEndPanel(
+        lesson,
+        savedWords = lesson.vocabulary.count { normalizeVocabWord(it.french, language) in savedByWord },
+        canFillExamples = lesson.vocabulary.any { pair ->
+            savedByWord[normalizeVocabWord(pair.french, language)]?.singleOrNull()
+                ?.canFillLessonExample(pair) == true
+        },
+        practice = restart,
+        saveWords = {
+            vm.action {
+                val deckName = getString(Res.string.learn_vocabulary_deck_name, lesson.level)
+                saveLessonVocabulary(container.database, lesson, deckName)
+            }
+        },
+        openGrammarNote = openGrammarNote,
+        openVideo = { runCatching { uriHandler.openUri(YoutubeUrl.watchUrl(it)) } },
+        meaningLocale = meaningLocale,
+    )
+}
+
+@Composable
 internal fun DialogueAssessmentRoute(
     language: String,
     level: String,
     meaningLocale: String,
-    vm: com.ziaee.zabankhan.app.AppViewModel,
+    vm: AppViewModel,
     settings: com.ziaee.zabankhan.data.AppSettings,
     record: suspend (String, Int) -> Unit,
     back: () -> Unit,
@@ -493,7 +544,7 @@ internal fun DialogueSkillsRoute(
     language: String,
     level: String,
     id: String,
-    vm: com.ziaee.zabankhan.app.AppViewModel,
+    vm: AppViewModel,
     speechRate: Float,
     back: () -> Unit,
     writingOnly: Boolean = false,
@@ -522,7 +573,7 @@ internal fun DialogueSkillsRoute(
 
 @Composable
 private fun learningAccess(
-    vm: com.ziaee.zabankhan.app.AppViewModel,
+    vm: AppViewModel,
     bundle: DialoguePreviewBundle?,
     language: String,
     level: String,

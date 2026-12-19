@@ -29,6 +29,8 @@
     <string name="learn_exam_path">Préparation aux examens</string>
     <string name="learn_paths">Parcours</string>
     <string name="learn_tools">Outils d’étude</string>
+    <string name="learn_full_lesson_text">Texte intégral de la leçon</string>
+    <string name="learn_step_takeaway">À retenir</string>
     <string name="learn_continue_lesson">Reprendre la leçon</string>
     <string name="learn_lessons_completed">%1$s leçons terminées sur %2$s</string>
     <string name="learn_select_level">Niveau · %1$s</string>
