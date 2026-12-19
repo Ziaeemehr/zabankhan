@@ -137,4 +137,6 @@
     <string name="videos_nudge_documentaries">Settle in with something to learn and listen to.</string>
     <string name="videos_nudge_films">Wind down in French: just a few minutes counts.</string>
     <string name="videos_nudge_other">Just a few minutes of French today is enough.</string>
+    <string name="remove_language_title">Remove %1$s?</string>
+    <string name="remove_language_message">It disappears from this menu. Your saved words, texts and progress are kept, and come back if you add the language again.</string>
 </resources>

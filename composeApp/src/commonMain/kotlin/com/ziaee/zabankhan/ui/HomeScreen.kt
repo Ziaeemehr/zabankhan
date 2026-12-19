@@ -87,6 +87,23 @@ import com.ziaee.zabankhan.watch.WatchHistory
                         Text(title, style = editorialStyle(title, EditorialRole.SectionTitle).copy(fontSize = 21.sp, lineHeight = 26.sp),
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                         var languageMenu by remember { mutableStateOf(false) }
+                        var removeTarget by remember { mutableStateOf<LanguageSpec?>(null) }
+                        removeTarget?.let { target ->
+                            AlertDialog(
+                                onDismissRequest = { removeTarget = null },
+                                title = { Text(stringResource(Res.string.remove_language_title, languageName(target))) },
+                                text = { Text(stringResource(Res.string.remove_language_message)) },
+                                confirmButton = { TextButton({
+                                    removeTarget = null
+                                    vm.action {
+                                        vm.container.settings.removeLearningLang(target.code)
+                                        val active = vm.container.settings.current().learningLang
+                                        if (active == settings.meaningLang) vm.container.settings.setMeaningLang(if (active == Languages.PERSIAN.code) Languages.ENGLISH.code else Languages.PERSIAN.code)
+                                    }
+                                }) { Text(stringResource(Res.string.remove)) } },
+                                dismissButton = { TextButton({ removeTarget = null }) { Text(stringResource(Res.string.cancel)) } },
+                            )
+                        }
                         Box {
                             val menuLabel = stringResource(Res.string.learning_languages)
                             Row(Modifier.heightIn(min = 44.dp).clickable(role = Role.Button, onClickLabel = menuLabel) {
@@ -109,11 +126,7 @@ import com.ziaee.zabankhan.watch.WatchHistory
                                     }, trailingIcon = if (settings.learningLangs.size > 1) ({
                                         IconButton({
                                             languageMenu = false
-                                            vm.action {
-                                                vm.container.settings.removeLearningLang(option.code)
-                                                val active = vm.container.settings.current().learningLang
-                                                if (active == settings.meaningLang) vm.container.settings.setMeaningLang(if (active == Languages.PERSIAN.code) Languages.ENGLISH.code else Languages.PERSIAN.code)
-                                            }
+                                            removeTarget = option
                                         }) { Icon(Icons.Default.Close, stringResource(Res.string.remove)) }
                                     }) else null)
                                 }

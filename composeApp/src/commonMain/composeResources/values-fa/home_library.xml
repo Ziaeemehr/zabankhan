@@ -136,4 +136,6 @@
     <string name="videos_nudge_documentaries">با یک ویدیوی آموزنده آرام بگیر و گوش بده.</string>
     <string name="videos_nudge_films">شب را با فرانسوی آرام کن؛ چند دقیقه هم کافی است.</string>
     <string name="videos_nudge_other">امروز فقط چند دقیقه فرانسوی کافی است.</string>
+    <string name="remove_language_title">%1$s حذف شود؟</string>
+    <string name="remove_language_message">از این منو برداشته می‌شود. واژه‌ها، متن‌ها و پیشرفت ذخیره‌شده‌ات می‌ماند و با افزودن دوبارهٔ زبان برمی‌گردد.</string>
 </resources>

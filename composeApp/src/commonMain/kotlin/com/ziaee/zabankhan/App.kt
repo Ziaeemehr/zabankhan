@@ -113,7 +113,7 @@ private fun NavHostController.navigateToTab(route: String) {
         ZabankhanTheme(ThemeMode.entries.firstOrNull { it.name == settings?.themeMode } ?: ThemeMode.SYSTEM) {
             val prefs = settings
             if (prefs == null) { CircularProgressIndicator(); return@ZabankhanTheme }
-            if (prefs.learningLang == null) { Onboarding(vm); return@ZabankhanTheme }
+            if (prefs.learningLang == null) { Onboarding(vm, prefs.uiLang, onAppLocaleSelected); return@ZabankhanTheme }
             SideEffect { com.ziaee.zabankhan.speech.SpeechEngine.configure(prefs) }
             val tts = remember { com.ziaee.zabankhan.speech.createTts() }
             val speaking by tts.isSpeaking.collectAsState()

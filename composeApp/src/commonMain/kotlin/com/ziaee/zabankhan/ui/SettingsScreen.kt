@@ -48,112 +48,49 @@ import com.ziaee.zabankhan.backup.rememberDriveAuth
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable fun Onboarding(vm: AppViewModel) {
-    var selected by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    var meaning by rememberSaveable { mutableStateOf(Languages.PERSIAN.code) }
+/** First launch: pick the app language (top) and tap one learning language to start; everything else lives in Settings. */
+@Composable fun Onboarding(vm: AppViewModel, uiLang: String, onAppLocaleSelected: (String) -> Unit) {
     var busy by remember { mutableStateOf(false) }
-    var showOfflineConfirmation by rememberSaveable { mutableStateOf(false) }
-    var offlineAcknowledged by rememberSaveable { mutableStateOf(false) }
-    var signInFailed by remember { mutableStateOf(false) }
-    val drive = rememberDriveAuth()
-    var connected by remember { mutableStateOf(drive.connected) }
-    val scope = rememberCoroutineScope()
-    val scroll = rememberScrollState()
+    var menu by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
-    val enabled = selected.isNotEmpty() && !busy
-    val buttonScale by androidx.compose.animation.core.animateFloatAsState(if (enabled) 1f else .97f, animationSpec = androidx.compose.animation.core.tween(280), label = "onboardingStartScale")
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wide = maxWidth >= 600.dp
-        Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(colors.primaryContainer, colors.tertiaryContainer.copy(alpha = .72f), colors.surface)))) {
-            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-                drawCircle(colors.primary.copy(alpha = .08f), radius = size.minDimension * .34f, center = androidx.compose.ui.geometry.Offset(size.width * .94f, size.height * .09f))
-                drawCircle(colors.tertiary.copy(alpha = .09f), radius = size.minDimension * .22f, center = androidx.compose.ui.geometry.Offset(size.width * .03f, size.height * .58f))
-                drawCircle(colors.secondary.copy(alpha = .06f), radius = size.minDimension * .15f, center = androidx.compose.ui.geometry.Offset(size.width * .92f, size.height * .83f))
-            }
-            Column(Modifier.fillMaxSize().verticalScroll(scroll).safeDrawingPadding().padding(horizontal = 20.dp, vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Column(Modifier.widthIn(max = 560.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                    androidx.compose.animation.AnimatedVisibility(true, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(260)) { it / 7 }) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Zabankhan · زبان‌خوان", style = MaterialTheme.typography.headlineLarge, color = colors.onPrimaryContainer)
-                            Text(stringResource(Res.string.onboarding_tagline), style = MaterialTheme.typography.titleMedium, color = colors.onSurfaceVariant)
+    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(colors.primaryContainer, colors.tertiaryContainer.copy(alpha = .72f), colors.surface)))) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).safeDrawingPadding().padding(horizontal = 20.dp, vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.widthIn(max = 560.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Zabankhan · زبان‌خوان", Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.headlineSmall, color = colors.onPrimaryContainer)
+                    Box {
+                        val current = appLanguages.firstOrNull { it.code == uiLang }?.nativeName ?: stringResource(Res.string.system)
+                        OutlinedButton(onClick = { menu = true }, enabled = !busy) {
+                            Icon(Icons.Default.Language, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(current)
                         }
-                    }
-                    androidx.compose.animation.AnimatedVisibility(true, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260, delayMillis = 90)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(260, delayMillis = 90)) { it / 8 }) {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OnboardingValue(Icons.Default.MenuBook, stringResource(Res.string.onboarding_value_read))
-                            OnboardingValue(Icons.Default.Bookmark, stringResource(Res.string.onboarding_value_review))
-                            OnboardingValue(Icons.Default.CloudOff, stringResource(Res.string.onboarding_value_dictionary))
-                        }
-                    }
-                    androidx.compose.animation.AnimatedVisibility(true, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260, delayMillis = 170)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(260, delayMillis = 170)) { it / 9 }) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text(stringResource(Res.string.learning_languages), style = MaterialTheme.typography.titleLarge)
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), maxItemsInEachRow = if (wide) 2 else 1) {
-                                Languages.learnable.forEach { lang ->
-                                    val isSelected = lang.code in selected
-                                    Surface(enabled = !busy && lang in Languages.enabledLearning, onClick = {
-                                        if (lang !in Languages.enabledLearning) return@Surface
-                                        selected = if (isSelected) selected - lang.code else selected + lang.code
-                                        if (selected.firstOrNull() == meaning) meaning = if (meaning == Languages.PERSIAN.code) Languages.ENGLISH.code else Languages.PERSIAN.code
-                                    }, modifier = Modifier.fillMaxWidth(if (wide) .485f else 1f), shape = RoundedCornerShape(20.dp), color = if (isSelected) colors.primaryContainer else colors.surface.copy(alpha = .88f), border = androidx.compose.foundation.BorderStroke(if (isSelected) 2.dp else 1.dp, if (isSelected) colors.primary else colors.outlineVariant), tonalElevation = if (isSelected) 2.dp else 0.dp) {
-                                        Row(Modifier.padding(horizontal = 16.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                                Text(lang.nativeName, style = MaterialTheme.typography.titleMedium)
-                                                Text(languageName(lang), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-                                                if (lang !in Languages.enabledLearning) Text(stringResource(Res.string.language_temporarily_unavailable), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-                                            }
-                                            Surface(shape = RoundedCornerShape(50), color = colors.secondaryContainer) { Text(lang.code.uppercase(), Modifier.padding(horizontal = 9.dp, vertical = 5.dp), style = MaterialTheme.typography.labelMedium, color = colors.onSecondaryContainer) }
-                                            if (isSelected) Icon(Icons.Default.CheckCircle, contentDescription = null, tint = colors.primary)
-                                        }
-                                    }
-                                }
-                            }
-                            val meanings = listOf(Languages.PERSIAN, Languages.ENGLISH).filter { it.code != selected.firstOrNull() }
-                            if (meanings.isNotEmpty()) {
-                                Text(stringResource(Res.string.meaning_language), style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
-                                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                                    meanings.forEachIndexed { index, lang ->
-                                        SegmentedButton(selected = meaning == lang.code, onClick = { meaning = lang.code }, shape = SegmentedButtonDefaults.itemShape(index, meanings.size)) { Text(languageName(lang), style = MaterialTheme.typography.labelLarge) }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    androidx.compose.animation.AnimatedVisibility(true, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260, delayMillis = 240)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(260, delayMillis = 240)) { it / 10 }) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (drive.configured) {
-                                Text(stringResource(Res.string.onboarding_drive_optional), style = MaterialTheme.typography.titleMedium)
-                                Text(stringResource(Res.string.onboarding_drive_description), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-                                OutlinedButton(enabled = !busy && !connected, onClick = {
-                                    busy = true
-                                    signInFailed = false
-                                    scope.launch {
-                                        try { connected = drive.accessToken() != null } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { signInFailed = true }
-                                        finally { busy = false }
-                                    }
-                                }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(if (connected) Res.string.onboarding_drive_connected else Res.string.onboarding_drive_connect)) }
-                                if (signInFailed) Text(stringResource(Res.string.onboarding_drive_error), color = colors.error, style = MaterialTheme.typography.bodySmall)
-                            } else {
-                                Text(stringResource(Res.string.onboarding_drive_unavailable), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                            }
-                            Button(enabled = enabled, onClick = {
-                                if (drive.configured && !connected && !offlineAcknowledged) showOfflineConfirmation = true else startOnboarding(vm, selected, meaning) { busy = it }
-                            }, modifier = Modifier.fillMaxWidth().graphicsLayer { scaleX = buttonScale; scaleY = buttonScale }, contentPadding = PaddingValues(vertical = 16.dp), shape = RoundedCornerShape(18.dp)) { Text(stringResource(Res.string.onboarding_start), style = MaterialTheme.typography.titleMedium) }
-                            if (vm.failed) Text(stringResource(Res.string.error_save), color = colors.error, style = MaterialTheme.typography.bodyMedium)
+                        DropdownMenu(menu, { menu = false }) {
+                            appLanguages.forEach { lang -> DropdownMenuItem(text = { Text(lang.nativeName) }, onClick = {
+                                menu = false
+                                vm.action { onAppLocaleSelected(lang.code); vm.container.settings.setUiLang(lang.code) }
+                            }) }
                         }
                     }
                 }
+                Text(stringResource(Res.string.learning_languages), style = MaterialTheme.typography.titleLarge)
+                Languages.enabledLearning.forEach { lang ->
+                    Surface(enabled = !busy, onClick = {
+                        // Persian is the default meaning language; English learners get Persian too, Persian never conflicts.
+                        startOnboarding(vm, listOf(lang.code), Languages.PERSIAN.code) { busy = it }
+                    }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = colors.surface.copy(alpha = .9f),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant)) {
+                        Row(Modifier.padding(horizontal = 16.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(lang.nativeName, style = MaterialTheme.typography.titleLarge)
+                                Text(languageName(lang), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                            }
+                            Icon(Icons.Default.ChevronRight, null, tint = colors.onSurfaceVariant)
+                        }
+                    }
+                }
+                if (vm.failed) Text(stringResource(Res.string.error_save), color = colors.error, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
-    if (showOfflineConfirmation) AlertDialog(
-        onDismissRequest = { showOfflineConfirmation = false },
-        title = { Text(stringResource(Res.string.onboarding_no_backup_title)) },
-        text = { Text(stringResource(Res.string.onboarding_no_backup_message)) },
-        confirmButton = { TextButton(onClick = { showOfflineConfirmation = false; offlineAcknowledged = true; startOnboarding(vm, selected, meaning) { busy = it } }) { Text(stringResource(Res.string.onboarding_continue_without_account)) } },
-        dismissButton = { TextButton(onClick = { showOfflineConfirmation = false }) { Text(stringResource(Res.string.cancel)) } },
-    )
 }
 
 private fun startOnboarding(vm: AppViewModel, selected: List<String>, meaning: String, setBusy: (Boolean) -> Unit) {
@@ -163,17 +100,6 @@ private fun startOnboarding(vm: AppViewModel, selected: List<String>, meaning: S
             vm.container.settings.setMeaningLang(meaning)
             selected.reversed().forEach { vm.container.settings.addLearningLang(it) }
         } finally { setBusy(false) }
-    }
-}
-
-@Composable
-private fun OnboardingValue(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String) {
-    val colors = MaterialTheme.colorScheme
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Surface(shape = CircleShape, color = colors.secondaryContainer.copy(alpha = .9f), modifier = Modifier.size(42.dp)) {
-            Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, tint = colors.onSecondaryContainer, modifier = Modifier.size(21.dp)) }
-        }
-        Text(label, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface)
     }
 }
 
