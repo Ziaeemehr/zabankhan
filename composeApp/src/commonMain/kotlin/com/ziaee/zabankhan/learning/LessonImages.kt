@@ -111,15 +111,17 @@ internal suspend fun downloadLessonImage(path: String): String? = withContext(Di
 @Composable
 private fun rememberRemoteLessonImage(path: String): ImageBitmap? {
     val bitmap by produceState<ImageBitmap?>(null, path) {
-        value = try {
-            withContext(Dispatchers.IO) { downloadLessonImage(path)?.let(::loadImportImage) }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            null
-        }
+        value = loadLearningImage(path)
     }
     return bitmap
+}
+
+internal suspend fun loadLearningImage(path: String): ImageBitmap? = try {
+    withContext(Dispatchers.IO) { downloadLessonImage(path)?.let(::loadImportImage) }
+} catch (cancelled: CancellationException) {
+    throw cancelled
+} catch (_: Exception) {
+    null
 }
 
 @Composable

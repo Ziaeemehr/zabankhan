@@ -1,1 +1,14 @@
-{"version": 1, "posters": []}
+{
+  "version": 1,
+  "posters": [
+    {
+      "id": "phrases-avec-si",
+      "titleFr": "L’hypothèse avec Si",
+      "titleFa": "جمله‌های شرطی با si",
+      "file": "images/fr/infographics/phrases-avec-si.webp",
+      "notes": [
+        "phrases-avec-si"
+      ]
+    }
+  ]
+}

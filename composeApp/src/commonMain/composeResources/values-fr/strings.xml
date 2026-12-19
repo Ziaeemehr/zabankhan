@@ -247,6 +247,8 @@
     <string name="grammar_recent_empty">Vous n’avez encore ouvert aucune note.</string>
     <string name="grammar_posters">Infographies</string>
     <string name="grammar_posters_empty">Les affiches de synthèse de chaque sujet apparaîtront ici.</string>
+    <string name="grammar_poster_related_lesson">Leçon de grammaire associée</string>
+    <string name="grammar_poster_image_unavailable">L’image de l’infographie est indisponible.</string>
     <string name="grammar_recently_opened">Ouvertes récemment</string>
     <string name="grammar_add_favourite">Ajouter aux favoris</string>
     <string name="grammar_remove_favourite">Retirer des favoris</string>

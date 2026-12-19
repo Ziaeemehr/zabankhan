@@ -3,7 +3,7 @@ package com.ziaee.zabankhan.grammar
 import com.ziaee.zabankhan.lang.LanguageSpec
 import kotlinx.serialization.json.*
 
-/** Poster titles are listed until a PDF viewer is available, matching French Reader. */
+/** A reference image and its related grammar note IDs from the active language pack. */
 data class GrammarPoster(val id: String, val titleLearning: String, val titleFa: String, val file: String, val notes: List<String>, val titleEnglish: String = titleLearning)
 
 fun parseGrammarPosters(json: String, language: LanguageSpec): List<GrammarPoster> = runCatching {

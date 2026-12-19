@@ -60,7 +60,10 @@ fun GrammarScreen(settings: AppSettings, initialNoteId: String? = null, back: ()
                 preferences, ::pop, { pages = pages + it }, { pages = pages + POSTERS_PAGE },
                 pack?.grammarIndex.orEmpty(), { pages = pages + INDEX_PAGE })
             INDEX_PAGE -> GrammarIndexScreen(pack?.grammarIndex.orEmpty(), pack?.grammar.orEmpty(), showPersian, ::pop, { pages = pages + it })
-            POSTERS_PAGE -> GrammarPostersScreen(pack?.posters.orEmpty(), showPersian, ::pop)
+            POSTERS_PAGE -> GrammarPostersScreen(
+                pack?.posters.orEmpty(), pack?.grammar.orEmpty(), showPersian, ::pop,
+                onOpenNote = { pages = pages + it }
+            )
             else -> GrammarNoteScreen(page, pack?.grammar, showPersian, preferences, ::pop, { pages = pages + it },
                 pack?.grammarIndex.orEmpty(), { pages = pages.dropLast(1) + it })
           }
