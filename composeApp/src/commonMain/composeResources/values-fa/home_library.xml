@@ -128,4 +128,6 @@
     <string name="home_resume_reading_short">مطالعه</string>
     <string name="home_resume_watching_short">تماشا</string>
     <string name="home_resume_percent">%1$s٪</string>
+    <string name="videos_suggested">پیشنهاد برای همین حالا</string>
+    <string name="videos_suggest_stop">دیگر پیشنهاد نده</string>
 </resources>

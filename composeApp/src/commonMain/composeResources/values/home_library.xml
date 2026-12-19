@@ -129,4 +129,6 @@
     <string name="home_resume_reading_short">Read</string>
     <string name="home_resume_watching_short">Watch</string>
     <string name="home_resume_percent">%1$s%</string>
+    <string name="videos_suggested">Suggested for now</string>
+    <string name="videos_suggest_stop">Stop suggesting</string>
 </resources>

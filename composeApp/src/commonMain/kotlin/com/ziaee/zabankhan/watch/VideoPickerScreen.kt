@@ -40,6 +40,8 @@ import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 
 fun watchRoute(videoId: String = "", path: String = "", subs: String = "", shadow: Boolean = false, startMs: Long = 0L) =
@@ -142,6 +144,7 @@ fun watchRoute(videoId: String = "", path: String = "", subs: String = "", shado
         vm.action { savedVideoRepository.toggleFavorite(lang.code, videoId, path, subtitlePath, title, channel) }
     }
     val history = remember(vm) { WatchHistory(vm.container.cache) }
+    val hour = remember { kotlin.time.Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).hour }
     val language = Locale.current.language
     val pickVideo = rememberMediaPicker(MediaFileKind.VIDEO) { path -> if (path != null) { localPath = path; subtitlePath = ""; importFailed = false } }
     val pickSubtitles = rememberMediaPicker(MediaFileKind.SUBTITLES) { path -> if (path != null) subtitlePath = path }
@@ -293,6 +296,19 @@ fun watchRoute(videoId: String = "", path: String = "", subs: String = "", shado
                                 com.ziaee.zabankhan.data.rebaseSavedVideoPath(video.subtitlePath, com.ziaee.zabankhan.pdf.AppFiles.filesDir)) })
                     }
                 } else {
+                    val suggestions = if (settings.videoSuggestionCardOff || query.isNotBlank() || level != null || categoryFilter != null) emptyList()
+                        else suggestChannels(videoChannels, recent, hour)
+                    if (suggestions.isNotEmpty()) item(key = "suggested") {
+                        Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.secondaryContainer) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(stringResource(Res.string.videos_suggested), style = MaterialTheme.typography.titleSmall)
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    suggestions.forEach { c -> AssistChip(onClick = { selectedChannel = c.channelId }, label = { Text(c.title) }) }
+                                }
+                                TextButton(onClick = { vm.action { vm.container.settings.setVideoSuggestionCardOff(true) } }) { Text(stringResource(Res.string.videos_suggest_stop)) }
+                            }
+                        }
+                    }
                     val recents = recent.take(3)
                     if (recents.isNotEmpty()) {
                         item { Text(stringResource(Res.string.videos_continue), style = MaterialTheme.typography.titleMedium) }

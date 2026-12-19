@@ -60,6 +60,7 @@ data class AppSettings(
     val cloudTranslationEnabled: Boolean = true,
     val watchSubtitleSizePercent: Int = 100,
     val watchCompactPlayer: Boolean = false,
+    val videoSuggestionCardOff: Boolean = false,
     val speechRate: Float = 1f,
     // How many times reader playback speaks each sentence before moving on.
     val speechRepeat: Int = 1,
@@ -149,6 +150,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val videoSuggestions = androidx.datastore.preferences.core.booleanPreferencesKey("video_suggestions_enabled")
         val cloudTranslation = androidx.datastore.preferences.core.booleanPreferencesKey("cloud_translation_enabled")
         val watchSize = intPreferencesKey("watch_subtitle_size_percent")
+        val videoSuggestionCardOff = androidx.datastore.preferences.core.booleanPreferencesKey("video_suggestion_card_off")
         val watchCompact = androidx.datastore.preferences.core.booleanPreferencesKey("watch_compact_player")
         val speechRate = androidx.datastore.preferences.core.floatPreferencesKey("speech_rate")
         val speechRepeat = intPreferencesKey("speech_repeat")
@@ -229,6 +231,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             cloudTranslationEnabled = p[K.cloudTranslation] ?: true,
             watchSubtitleSizePercent = (p[K.watchSize] ?: 100).takeIf { it in listOf(85, 100, 115, 130, 150, 175) } ?: 100,
             watchCompactPlayer = p[K.watchCompact] ?: false,
+            videoSuggestionCardOff = p[K.videoSuggestionCardOff] ?: false,
             speechRate = p[K.speechRate] ?: 1f,
             speechRepeat = (p[K.speechRepeat] ?: 1).coerceIn(1, 3),
             voiceEngine = p[K.engine]?.takeIf { it in voiceEngines } ?: "online",
@@ -391,6 +394,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     suspend fun setWatchTranslationEnabled(enabled: Boolean) = store.edit { it[K.watchTranslation] = enabled }
     suspend fun setVideoSuggestionsEnabled(enabled: Boolean) = store.edit { it[K.videoSuggestions] = enabled }
     suspend fun setCloudTranslationEnabled(enabled: Boolean) = store.edit { it[K.cloudTranslation] = enabled }
+    suspend fun setVideoSuggestionCardOff(off: Boolean) = store.edit { it[K.videoSuggestionCardOff] = off }
     suspend fun setWatchCompactPlayer(compact: Boolean) = store.edit { it[K.watchCompact] = compact }
     suspend fun setWatchSubtitleSizePercent(percent: Int) = store.edit {
         require(percent in listOf(85, 100, 115, 130, 150, 175))
