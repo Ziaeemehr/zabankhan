@@ -65,6 +65,9 @@ class LibraryStateTest {
         assertTrue(videoLevelOverlaps("A2–B2", "B1"))
         assertFalse(videoLevelOverlaps(null, "B1"))
         assertTrue(videoLevelOverlaps("C1", "C1+"))
+        assertEquals("A1–A2", com.ziaee.zabankhan.watch.videoLevel("Learn French A1-A2 | Ep.14", "B1–B2"))
+        assertEquals("B1–B2", com.ziaee.zabankhan.watch.videoLevel("Learn French (B1-B2) | Ep. 35", null))
+        assertEquals("A2", com.ziaee.zabankhan.watch.videoLevel("Vlog B2B Paris 2024", "A2"))
         val en = Languages.ENGLISH
         val channels = VideoCatalog.channels(en)
         assertEquals(listOf("VOA Learning English"), searchVideoChannels(channels, "voa", null, emptyMap(), en).map { it.title })

@@ -378,8 +378,8 @@ fun watchRoute(videoId: String = "", path: String = "", subs: String = "", shado
                         TextButton(onClick = { retry++ }) { Text(stringResource(Res.string.retry)) }
                     }
                 }
-                val videos = if (videoLevelOverlaps(selected.level, level))
-                    searchChannelVideos(feeds[selected.channelId].orEmpty(), query, lang) else emptyList()
+                val videos = searchChannelVideos(feeds[selected.channelId].orEmpty(), query, lang)
+                    .filter { videoLevelOverlaps(videoLevel(it.title, selected.level), level) }
                 items(videos, key = { it.videoId }) { video ->
                     val key = com.ziaee.zabankhan.data.savedVideoStableKey(lang.code, video.videoId, "")
                     VideoRow(video.title, video.published.take(10), vm.container.videoThumbnails, video.videoId, isFavorite = key in favoriteKeys,

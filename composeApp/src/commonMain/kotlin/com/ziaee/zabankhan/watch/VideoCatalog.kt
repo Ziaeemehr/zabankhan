@@ -126,6 +126,11 @@ fun videoLevelOverlaps(level: String?, filter: String?): Boolean {
     return channel.first <= selected.last && selected.first <= channel.last
 }
 
+/** CEFR level written in a video title ("Learn French A1-A2 | …"), else the channel level. */
+fun videoLevel(title: String, channelLevel: String?): String? =
+    Regex("""(?<![A-Za-z0-9])[ABC][12](?![0-9])""").findAll(title.uppercase()).map { it.value }.toList()
+        .takeIf { it.isNotEmpty() }?.joinToString("–") ?: channelLevel
+
 /** Stable ranking preserves curated order within title matches and within secondary matches. */
 fun searchVideoChannels(
     channels: List<VideoChannel>, query: String, level: String?, feeds: Map<String, List<ChannelVideo>>, lang: LanguageSpec,
@@ -379,6 +384,8 @@ private val frenchChannels = listOf(
         d("French films and series.", "Films et séries en français.", "فیلم‌ها و سریال‌های فرانسوی."), category = "films"),
     VideoChannel("UCoUWq2QawqdC3-nRXKk-JUw", "Easy French", "A2–B2",
         d("Street interviews with everyday French and subtitles.", "Micro-trottoirs en français courant avec sous-titres.", "مصاحبه‌های خیابانی با فرانسوی روزمره و زیرنویس.")),
+    VideoChannel("UCfsS0pzbNjYKveWGYSkY0_Q", "Simply French Podcast", "A1–B2",
+        d("Slow, clear French podcast episodes for learners.", "Épisodes de podcast en français lent et clair, pour les apprenants.", "پادکست فرانسوی با گفتار آرام و روشن برای زبان‌آموزان.")),
     VideoChannel("UCK6TzBHhEUCKa6dgjlsVHEw", "Learn French With Alexa", "A1–B2",
         d("French lessons on vocabulary, grammar and pronunciation.", "Cours de vocabulaire, de grammaire et de prononciation.", "درس‌های واژگان، دستور و تلفظ فرانسوی.")),
     VideoChannel("UCVzyfpNuFF4ENY8zNTIW7ug", "Piece of French", "A2–B2",
