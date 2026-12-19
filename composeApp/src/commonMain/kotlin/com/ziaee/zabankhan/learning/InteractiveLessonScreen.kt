@@ -44,6 +44,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -578,8 +579,9 @@ private fun LessonDialogue(
             val entrance = if (animate) {
                 val amount = remember { Animatable(0f) }
                 LaunchedEffect(Unit) {
-                    if (reply) delay(500)
-                    amount.animateTo(1f, tween(450, easing = lessonEasing))
+                    // wait for the step cross-fade, then let the reply follow the first line
+                    delay(if (reply) 750L else 200L)
+                    amount.animateTo(1f, tween(750, easing = lessonEasing))
                 }
                 amount.value
             } else 1f
@@ -588,10 +590,12 @@ private fun LessonDialogue(
                 Column(
                     Modifier.align(if (reply) Alignment.CenterEnd else Alignment.CenterStart)
                         .graphicsLayer {
-                            alpha = entrance
-                            translationX = offset.toPx() * (1f - entrance)
-                            scaleX = .96f + .04f * entrance
+                            alpha = (entrance * 1.6f).coerceAtMost(1f)
+                            translationX = offset.toPx() * .6f * (1f - entrance)
+                            translationY = 28.dp.toPx() * (1f - entrance)
+                            scaleX = .9f + .1f * entrance
                             scaleY = scaleX
+                            transformOrigin = TransformOrigin(if (reply) 1f else 0f, 1f)
                         },
                     horizontalAlignment = if (reply) Alignment.End else Alignment.Start,
                     verticalArrangement = Arrangement.spacedBy(4.dp),
