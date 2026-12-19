@@ -80,12 +80,20 @@ Already using **French Reader**? Transfer your learning data to Zabankhan:
 
 ## تصاویر برنامه · Screenshots
 
-تصاویر واقعی نسخهٔ دیباگ روی گوشی سامسونگ · Captured from the debug app on a Samsung phone.
+تصاویر واقعی نسخهٔ ۱٫۸ روی شبیه‌ساز اندروید · Captured from the 1.8 debug app on an Android emulator.
 
-| پخش ویدیو · Video playback | تمرین سایه‌گویی · Shadowing |
-| :---: | :---: |
-| <img src="design/screenshots/phone-2026-11-14/video.png" alt="پخش ویدیوی فرانسوی با زیرنویس و ترجمهٔ فارسی · French video with subtitles and Persian translation" width="260"> | <img src="design/screenshots/phone-2026-11-14/shadowing.png" alt="تمرین سایه‌گویی جمله با کنترل شنیدن، تکرار و ضبط تلفظ · Sentence shadowing with listening, repetition, and pronunciation recording controls" width="260"> |
-
-| مطالعهٔ متن · Reading | مرور واژه‌ها · Vocabulary review | دیکشنری · Dictionary |
+| خانه · Home | مسیر درس‌ها · Lessons | ویدیوها · Videos |
 | :---: | :---: | :---: |
-| <img src="design/screenshots/phone-2026-11-14/reader.png" alt="مطالعهٔ متن فرانسوی با کنترل پخش صوت · French text reader with audio playback controls" width="230"> | <img src="design/screenshots/phone-2026-11-14/review.png" alt="کارت مرور واژه با معنی فارسی · Vocabulary review card with Persian meaning" width="230"> | <img src="design/screenshots/phone-2026-11-14/dictionary.png" alt="دیکشنری با تلفظ، معنی فارسی و مثال‌های فرانسوی · Dictionary with pronunciation, Persian meaning, and French examples" width="230"> |
+| <img src="design/screenshots/phone-2026-12-19/home.png" alt="صفحهٔ خانه با پیشرفت روزانه، مرور امروز و میان‌بر ویدیو، سایه‌گویی، دستور زبان، آزمون و مجموعه‌ها · Home with daily progress, today's review, and shortcuts to videos, shadowing, grammar, quizzes, and datasets" width="230"> | <img src="design/screenshots/phone-2026-12-19/lessons.png" alt="مسیر درس‌های سطح‌بندی‌شده با تصویر هر درس و پیشرفت · Leveled lesson path with a picture and progress for each lesson" width="230"> | <img src="design/screenshots/phone-2026-12-19/videos.png" alt="فهرست کانال‌های ویدیوی فرانسوی با سطح و دسته · French video channels with levels and categories" width="230"> |
+
+| پخش ویدیو · Video playback | سایه‌گویی · Shadowing | مطالعهٔ متن · Reading |
+| :---: | :---: | :---: |
+| <img src="design/screenshots/phone-2026-12-19/video.png" alt="پخش ویدیوی فرانسوی با زیرنویس و ترجمهٔ فارسی · French video with subtitles and Persian translation" width="230"> | <img src="design/screenshots/phone-2026-12-19/shadowing.png" alt="تمرین سایه‌گویی جمله با شنیدن، تکرار و ضبط تلفظ · Sentence shadowing with listening, repetition, and pronunciation recording" width="230"> | <img src="design/screenshots/phone-2026-12-19/reader.png" alt="مطالعهٔ متن فرانسوی با کنترل پخش صوت · French text reader with audio playback controls" width="230"> |
+
+| دیکشنری · Dictionary | مرور واژه‌ها · Vocabulary review | دستور زبان · Grammar |
+| :---: | :---: | :---: |
+| <img src="design/screenshots/phone-2026-12-19/dictionary.png" alt="دیکشنری با تلفظ، معنی فارسی، مثال و عبارت‌ها · Dictionary with pronunciation, Persian meaning, examples, and phrases" width="230"> | <img src="design/screenshots/phone-2026-12-19/review.png" alt="کارت مرور واژه با معنی و جملهٔ نمونه · Vocabulary review card with meaning and example sentence" width="230"> | <img src="design/screenshots/phone-2026-12-19/grammar.png" alt="مرجع دستور زبان با جست‌وجو و سطح‌بندی · Grammar reference with search and level filters" width="230"> |
+
+| آزمون TCF · TCF practice |
+| :---: |
+| <img src="design/screenshots/phone-2026-12-19/quiz.png" alt="تمرین آزمون TCF با نمره‌دهی به خود · TCF practice with self-scoring" width="230"> |

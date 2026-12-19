@@ -9,4 +9,4 @@ Captured on 2026-11-14 from the current working tree prepared for v1.0.0 (based 
 - Images are direct `adb exec-out screencap -p` captures. Android System UI demo mode fixes the clock to 10:00 and hides notifications.
 - Reading material and vocabulary use the existing emulator demo data.
 
-Archived emulator screenshots. The repository README files now use the physical-phone captures in `../phone-2026-11-14/`.
+Archived emulator screenshots. The repository README files now use the captures in `../phone-2026-12-19/`.

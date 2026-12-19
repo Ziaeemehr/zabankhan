@@ -39,12 +39,20 @@
 
 ## تصاویر برنامه
 
-تصاویر واقعی نسخهٔ دیباگ روی گوشی سامسونگ.
+تصاویر واقعی نسخهٔ ۱٫۸ روی شبیه‌ساز اندروید.
 
-| پخش ویدیو | تمرین سایه‌گویی |
-| :---: | :---: |
-| <img src="design/screenshots/phone-2026-11-14/video.png" alt="پخش ویدیوی فرانسوی با زیرنویس و ترجمهٔ فارسی" width="260"> | <img src="design/screenshots/phone-2026-11-14/shadowing.png" alt="تمرین سایه‌گویی جمله با کنترل شنیدن، تکرار و ضبط تلفظ" width="260"> |
-
-| مطالعهٔ متن | مرور واژه‌ها | دیکشنری |
+| خانه | مسیر درس‌ها | ویدیوها |
 | :---: | :---: | :---: |
-| <img src="design/screenshots/phone-2026-11-14/reader.png" alt="مطالعهٔ متن فرانسوی با کنترل پخش صوت" width="230"> | <img src="design/screenshots/phone-2026-11-14/review.png" alt="کارت مرور واژه با معنی فارسی" width="230"> | <img src="design/screenshots/phone-2026-11-14/dictionary.png" alt="دیکشنری با تلفظ، معنی فارسی و مثال‌های فرانسوی" width="230"> |
+| <img src="design/screenshots/phone-2026-12-19/home.png" alt="صفحهٔ خانه با پیشرفت روزانه، مرور امروز و میان‌بر ویدیو، سایه‌گویی، دستور زبان، آزمون و مجموعه‌ها" width="230"> | <img src="design/screenshots/phone-2026-12-19/lessons.png" alt="مسیر درس‌های سطح‌بندی‌شده با تصویر هر درس و پیشرفت" width="230"> | <img src="design/screenshots/phone-2026-12-19/videos.png" alt="فهرست کانال‌های ویدیوی فرانسوی با سطح و دسته" width="230"> |
+
+| پخش ویدیو | سایه‌گویی | مطالعهٔ متن |
+| :---: | :---: | :---: |
+| <img src="design/screenshots/phone-2026-12-19/video.png" alt="پخش ویدیوی فرانسوی با زیرنویس و ترجمهٔ فارسی" width="230"> | <img src="design/screenshots/phone-2026-12-19/shadowing.png" alt="تمرین سایه‌گویی جمله با شنیدن، تکرار و ضبط تلفظ" width="230"> | <img src="design/screenshots/phone-2026-12-19/reader.png" alt="مطالعهٔ متن فرانسوی با کنترل پخش صوت" width="230"> |
+
+| دیکشنری | مرور واژه‌ها | دستور زبان |
+| :---: | :---: | :---: |
+| <img src="design/screenshots/phone-2026-12-19/dictionary.png" alt="دیکشنری با تلفظ، معنی فارسی، مثال و عبارت‌ها" width="230"> | <img src="design/screenshots/phone-2026-12-19/review.png" alt="کارت مرور واژه با معنی و جملهٔ نمونه" width="230"> | <img src="design/screenshots/phone-2026-12-19/grammar.png" alt="مرجع دستور زبان با جست‌وجو و سطح‌بندی" width="230"> |
+
+| آزمون TCF |
+| :---: |
+| <img src="design/screenshots/phone-2026-12-19/quiz.png" alt="تمرین آزمون TCF با نمره‌دهی به خود" width="230"> |
