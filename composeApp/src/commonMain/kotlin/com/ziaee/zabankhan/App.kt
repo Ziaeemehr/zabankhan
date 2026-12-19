@@ -514,6 +514,9 @@ private fun NavHostController.navigateToTab(route: String) {
                             openQuestionPreview = lesson?.let { current ->
                                 { nav.navigate("learn/questions-preview/${current.level}/${current.id}") }
                             },
+                            openPractice = lesson?.let { current ->
+                                { nav.navigate("learn/questions/${current.level}/${current.id}") }
+                            },
                             footer = lesson?.let { current ->
                                 {
                                     val resumePractice by remember(current.targetLanguage, current.level, current.id, container.settings) {

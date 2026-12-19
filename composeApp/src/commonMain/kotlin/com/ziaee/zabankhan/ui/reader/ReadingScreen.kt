@@ -142,12 +142,13 @@ private val LocalExtendingSelection = compositionLocalOf { false }
 private val LocalVideoPhrases = staticCompositionLocalOf<com.ziaee.zabankhan.watch.PronunciationPhrases?> { null }
 private val LocalReaderFindRevision = staticCompositionLocalOf { 0 }
 
-@OptIn(ExperimentalMaterial3Api::class, kotlinx.coroutines.FlowPreview::class)
+@OptIn(ExperimentalMaterial3Api::class, kotlinx.coroutines.FlowPreview::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long, onBack: () -> Unit,
     onOpenVocab: () -> Unit = {}, initialQuery: String = "", lesson: DialoguePreviewLesson? = null,
     footer: (@Composable () -> Unit)? = null,
-    openQuestionPreview: (() -> Unit)? = null) {
+    openQuestionPreview: (() -> Unit)? = null,
+    openPractice: (() -> Unit)? = null) {
     val document by remember(textId) { vm.container.texts.observeById(textId) }.collectAsState(null)
     var loaded by remember(textId) { mutableStateOf(false) }
     LaunchedEffect(textId) { loaded = vm.container.texts.getById(textId) == null }
@@ -734,9 +735,12 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                     findMatches.size, { if (findMatches.isNotEmpty()) { findIndex = (findIndex - 1 + findMatches.size) % findMatches.size; findRevision++ } },
                     { if (findMatches.isNotEmpty()) { findIndex = (findIndex + 1) % findMatches.size; findRevision++ } },
                     { findOpen = false; findQuery = "" }, palette, findFocusRequest, { findFocusRequest = false })
-                openQuestionPreview?.let { open ->
-                    TextButton(onClick = open, modifier = Modifier.padding(horizontal = 12.dp)) {
-                        Text(stringResource(Res.string.learn_preview_question_prompts))
+                if (openQuestionPreview != null || openPractice != null) FlowRow(Modifier.padding(horizontal = 12.dp)) {
+                    openPractice?.let { open ->
+                        Button(onClick = open) { Text(stringResource(Res.string.learn_practice_questions)) }
+                    }
+                    openQuestionPreview?.let { open ->
+                        TextButton(onClick = open) { Text(stringResource(Res.string.learn_preview_question_prompts)) }
                     }
                 }
             }

@@ -15,6 +15,7 @@ internal fun ReaderScreen(vm: AppViewModel, settings: AppSettings, id: Long,
     onOpenVocab: () -> Unit = {}, initialQuery: String = "", back: () -> Unit,
     lesson: DialoguePreviewLesson? = null,
     footer: (@Composable () -> Unit)? = null,
-    openQuestionPreview: (() -> Unit)? = null) = ReaderReferenceTheme(settings.uiLang, settings.themeMode) {
-        ReadingScreen(vm, settings, id, back, onOpenVocab, initialQuery, lesson, footer, openQuestionPreview)
+    openQuestionPreview: (() -> Unit)? = null,
+    openPractice: (() -> Unit)? = null) = ReaderReferenceTheme(settings.uiLang, settings.themeMode) {
+        ReadingScreen(vm, settings, id, back, onOpenVocab, initialQuery, lesson, footer, openQuestionPreview, openPractice)
     }
