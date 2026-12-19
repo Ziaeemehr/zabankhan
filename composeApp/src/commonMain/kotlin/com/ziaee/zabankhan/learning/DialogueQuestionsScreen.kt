@@ -26,7 +26,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.runtime.Composable
@@ -86,9 +85,6 @@ internal fun DialogueQuestionsScreen(
     cover: String? = null,
     requirePass: Boolean = false,
     promptsOnly: Boolean = false,
-    steps: List<LessonStep>? = null,
-    openLessonText: (() -> Unit)? = null,
-    endPanel: (@Composable (restart: () -> Unit) -> Unit)? = null,
 ) {
     var dictionarySelection by remember(key) { mutableStateOf<ReaderSelection?>(null) }
     fun lookup(word: String, context: String) {
@@ -108,9 +104,6 @@ internal fun DialogueQuestionsScreen(
         cover = cover,
         requirePass = requirePass,
         promptsOnly = promptsOnly,
-        steps = steps,
-        openLessonText = openLessonText,
-        endPanel = endPanel,
     )
     dictionarySelection?.let { selection ->
         val context = selection.sentence
@@ -119,7 +112,6 @@ internal fun DialogueQuestionsScreen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DialogueQuestionsContent(
     key: String,
@@ -139,9 +131,6 @@ internal fun DialogueQuestionsContent(
     cover: String? = null,
     requirePass: Boolean = false,
     promptsOnly: Boolean = false,
-    steps: List<LessonStep>? = null,
-    openLessonText: (() -> Unit)? = null,
-    endPanel: (@Composable (restart: () -> Unit) -> Unit)? = null,
 ) {
     val ordered = remember(questions) { questions.sortedBy { it.isGrammar } }
     if (promptsOnly) {
@@ -167,52 +156,29 @@ internal fun DialogueQuestionsContent(
     val selected = rememberSaveable(key, saver = mapSaver) {
         mutableStateMapOf<String, String>().apply { putAll(restored?.answers.orEmpty()) }
     }
-    var stepIndex by rememberSaveable(key, steps != null) {
-        mutableStateOf(resolveStartStep(steps, ordered, restored, practice))
+    var page by rememberSaveable(key) {
+        mutableStateOf(ordered.indexOfFirst { it.id == restored?.questionId }.coerceAtLeast(0))
     }
     var checked by rememberSaveable(key) { mutableStateOf(restored?.checked == true) }
     var submitted by rememberSaveable(key) { mutableStateOf(false) }
     var submitting by remember(key) { mutableStateOf(false) }
     var reviewing by rememberSaveable(key) { mutableStateOf(false) }
     val feedback by feedbackPrefs.options.collectAsState(LessonFeedbackOptions())
-    fun questionIndexAt(index: Int): Int =
-        if (steps == null) index else (steps.getOrNull(index) as? LessonStep.Question)?.index ?: -1
-
-    val step = steps?.getOrNull(stepIndex)
-    val page = questionIndexAt(stepIndex)
     val question = ordered.getOrNull(page)
     val answer = question?.let { selected[it.id] }
     val correctAnswer = question?.isCorrect(answer) == true
     val correct = scoreAnswers(ordered, selected)
     val reveal = reviewing || (practice != null && checked)
     val effects = rememberLessonResponseEffects(feedback, key)
-    fun currentDraft() = LessonQuestionDraft(
-        questionId = ordered.getOrNull(questionIndexAt(stepIndex))?.id,
-        answers = selected.toMap(),
-        checked = checked,
-        step = if (steps == null) 0 else stepIndex,
-    )
     fun persistPractice() {
         if (savePractice == null || submitted || submitting) return
-        val draft = currentDraft()
+        val draft = LessonQuestionDraft(ordered.getOrNull(page)?.id, selected.toMap(), checked)
         runAction { savePractice(draft) }
     }
-    fun goToStep(index: Int, revealPrevious: Boolean = false) {
+    fun goTo(index: Int, revealPrevious: Boolean = false) {
         effects.stop()
-        stepIndex = index
-        val question = ordered.getOrNull(questionIndexAt(index))
-        checked = revealPrevious && question?.answered(selected[question.id]) == true
-        persistPractice()
-    }
-    fun goToQuestion(index: Int, revealPrevious: Boolean = false) {
-        goToStep(steps?.indexOf(LessonStep.Question(index)) ?: index, revealPrevious)
-    }
-    fun restart() {
-        effects.stop()
-        selected.clear()
-        submitted = false
-        stepIndex = 0
-        checked = false
+        page = index
+        checked = revealPrevious && ordered[index].answered(selected[ordered[index].id])
         persistPractice()
     }
     fun submit() {
@@ -243,37 +209,12 @@ internal fun DialogueQuestionsContent(
                 }
             },
         )
-        key(question?.id, stepIndex, submitted, reviewing) {
+        key(question?.id, submitted, reviewing) {
             Column(
                 Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (openLessonText != null) {
-                    FlowRow {
-                        OutlinedButton({
-                            val draft = currentDraft()
-                            val save = !submitted
-                            runAction {
-                                if (save) savePractice?.invoke(draft)
-                                openLessonText()
-                            }
-                        }, enabled = !submitting) {
-                            Text(stringResource(Res.string.learn_full_lesson_text))
-                        }
-                    }
-                }
                 when {
-                    !submitted && step is LessonStep.Explain -> {
-                        LessonExplanationCard(step)
-                        Button({ goToStep(stepIndex + 1) }, Modifier.fillMaxWidth()) {
-                            Text(stringResource(Res.string.learn_continue_lesson))
-                        }
-                        if (stepIndex > 0) {
-                            TextButton({ goToStep(stepIndex - 1, revealPrevious = practice != null) }) {
-                                Text(stringResource(Res.string.pack_previous))
-                            }
-                        }
-                    }
                     ordered.isEmpty() -> {
                         Text(stringResource(Res.string.learn_assessment_unavailable))
                         next?.let { Button(it, Modifier.fillMaxWidth()) { Text(stringResource(nextLabel)) } }
@@ -286,11 +227,15 @@ internal fun DialogueQuestionsContent(
                                     style = MaterialTheme.typography.titleLarge,
                                 )
                                 LessonResultReaction(correct, ordered.size, feedback.motion, Modifier.fillMaxWidth())
-                                OutlinedButton({ goToQuestion(0); reviewing = true }, Modifier.fillMaxWidth()) {
+                                OutlinedButton({ goTo(0); reviewing = true }, Modifier.fillMaxWidth()) {
                                     Text(stringResource(Res.string.learn_review_answers))
                                 }
                                 if (correct != ordered.size || next == null) {
-                                    OutlinedButton(::restart, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_dialogue_retry)) }
+                                    OutlinedButton({
+                                        selected.clear()
+                                        submitted = false
+                                        goTo(0)
+                                    }, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_dialogue_retry)) }
                                 }
                                 if (!requirePass || feedback.unlockLessons || correct == ordered.size) {
                                     next?.let { Button(it, Modifier.fillMaxWidth()) { Text(stringResource(nextLabel)) } }
@@ -299,7 +244,6 @@ internal fun DialogueQuestionsContent(
                                 }
                             }
                         }
-                        endPanel?.invoke(::restart)
                     }
                     question != null -> {
                         EditorialProgressIndicator(
@@ -347,7 +291,7 @@ internal fun DialogueQuestionsContent(
                         when {
                             reviewing -> {
                                 Button(
-                                    { if (last) reviewing = false else goToQuestion(page + 1) },
+                                    { if (last) reviewing = false else goTo(page + 1) },
                                     Modifier.fillMaxWidth(),
                                 ) { Text(stringResource(if (last) Res.string.learn_review_result else Res.string.learn_next_question)) }
                             }
@@ -362,10 +306,7 @@ internal fun DialogueQuestionsContent(
                             }
                             else -> {
                                 Button(
-                                    {
-                                        if (last) submit()
-                                        else goToStep(stepIndex + 1)
-                                    },
+                                    { if (last) submit() else goTo(page + 1) },
                                     Modifier.fillMaxWidth(),
                                     enabled = !submitting && if (last) ordered.all { it.answered(selected[it.id]) } else question.answered(answer),
                                 ) { Text(stringResource(if (last) Res.string.learn_submit_questions else Res.string.learn_next_question)) }
@@ -379,16 +320,9 @@ internal fun DialogueQuestionsContent(
                                 }
                             }
                         }
-                        if (steps != null && !reviewing) {
-                            if (stepIndex > 0) {
-                                TextButton(
-                                    { goToStep(stepIndex - 1, revealPrevious = practice != null) },
-                                    enabled = !submitting,
-                                ) { Text(stringResource(Res.string.pack_previous)) }
-                            }
-                        } else if (page > 0) {
+                        if (page > 0) {
                             TextButton(
-                                { goToQuestion(page - 1, revealPrevious = practice != null) },
+                                { goTo(page - 1, revealPrevious = practice != null) },
                                 enabled = !submitting,
                             ) { Text(stringResource(Res.string.learn_previous_question)) }
                         }
@@ -398,26 +332,6 @@ internal fun DialogueQuestionsContent(
         }
         if (question != null && reveal && (!submitted || reviewing)) {
             LessonAnswerFeedback(correctAnswer, effects, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-        }
-    }
-}
-
-@Composable
-private fun LessonExplanationCard(step: LessonStep.Explain) {
-    EditorialCard {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            val title = stringResource(step.title)
-            Text(title, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium.merge(contentStyle(title)))
-            step.body.forEach { line ->
-                val text = if (line.rtl) isolateLtrRuns(line.text) else line.text
-                Text(
-                    text,
-                    Modifier.fillMaxWidth(),
-                    style = MaterialTheme.typography.bodyMedium.merge(contentStyle(text)).copy(
-                        textDirection = if (line.rtl) TextDirection.Rtl else TextDirection.Ltr,
-                    ),
-                )
-            }
         }
     }
 }

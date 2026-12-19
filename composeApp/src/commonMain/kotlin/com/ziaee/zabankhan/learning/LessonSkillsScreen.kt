@@ -299,7 +299,7 @@ internal suspend fun playStudyTurns(
     }
 }
 
-private suspend fun ttsSpeak(tts: Tts, text: String, language: String, rate: Float) = suspendCancellableCoroutine<Unit> { continuation ->
+internal suspend fun ttsSpeak(tts: Tts, text: String, language: String, rate: Float) = suspendCancellableCoroutine<Unit> { continuation ->
     try {
         tts.speak(text, language, rate, onError = { if (continuation.isActive) continuation.resumeWith(Result.failure(IllegalStateException("Speech failed"))) },
             onDone = { if (continuation.isActive) continuation.resume(Unit) })

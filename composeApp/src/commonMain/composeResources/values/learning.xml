@@ -247,4 +247,22 @@
     <string name="learn_vocabulary_deck_name">Lesson vocabulary · %1$s</string>
     <string name="learn_fill_card_examples">Fill in card examples</string>
     <string name="learn_card_examples_filled">Added %1$d cards and filled in %2$d examples</string>
+    <string name="learn_lesson_listen">Listen to the dialogue</string>
+    <string name="learn_lesson_continue">Continue</string>
+    <string name="learn_lesson_meaning_prompt">What does this mean?</string>
+    <string name="learn_lesson_fill_prompt">Fill in the blank</string>
+    <string name="learn_lesson_build_prompt">Build the sentence</string>
+    <string name="learn_lesson_well_done">Well done!</string>
+    <string name="learn_lesson_almost">Almost!</string>
+    <string name="learn_lesson_correct_answer">Correct answer: %1$s</string>
+    <string name="learn_lesson_finished">Lesson complete!</string>
+    <string name="learn_lesson_correct_answers">Correct answers</string>
+    <string name="learn_lesson_correct_count">%1$s of %2$s</string>
+    <string name="learn_lesson_points">Points</string>
+    <string name="learn_lesson_points_gained">+%1$s</string>
+    <string name="learn_lesson_review_words">Words to review: %1$s</string>
+    <string name="learn_lesson_restart">Restart</string>
+    <string name="learn_lesson_close">Close lesson</string>
+    <string name="learn_lesson_streak">Correct answer streak</string>
+    <string name="learn_lesson_play_line">Play dialogue line</string>
 </resources>

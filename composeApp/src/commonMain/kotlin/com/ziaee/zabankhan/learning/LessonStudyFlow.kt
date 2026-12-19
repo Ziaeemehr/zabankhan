@@ -74,7 +74,7 @@ internal fun LessonEndPanel(
     lesson: DialoguePreviewLesson,
     savedWords: Int,
     canFillExamples: Boolean,
-    practice: () -> Unit,
+    practice: (() -> Unit)?,
     saveWords: () -> Unit,
     openGrammarNote: ((String) -> Unit)?,
     openVideo: (String) -> Unit = {},
@@ -86,7 +86,7 @@ internal fun LessonEndPanel(
     val total = lesson.vocabulary.size
     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HorizontalDivider(Modifier.padding(bottom = 8.dp))
-        Button(practice, Modifier.fillMaxWidth()) {
+        if (practice != null) Button(practice, Modifier.fillMaxWidth()) {
             Text(stringResource(if (resumePractice) Res.string.learn_resume_questions else Res.string.learn_practice_questions))
         }
         if (lesson.study != null && listening != null) {
@@ -426,27 +426,44 @@ internal fun DialogueQuestionsRoute(
             restored
         }
         val following = inUnit.getOrNull(inUnit.indexOfFirst { it.id == lesson.id } + 1)
-        val pilot = !promptsOnly && lesson.id in interactivePilotLessonIds
-        val steps = if (pilot) remember(lesson, meaningLocale) { lessonSteps(lesson, meaningLocale) } else null
+        val next = { if (following != null) openLesson(following) else openRecap(unit) }
+        val nextLabel = if (following != null) Res.string.learn_next_lesson else Res.string.learn_unit_recap
+        val requirePass = true
+        if (draft != null && lesson.id in interactivePilotLessonIds) {
+            InteractiveLessonScreen(
+                lesson = lesson,
+                meaningLocale = meaningLocale,
+                draft = draft,
+                feedbackPrefs = vm.container.settings.lessonFeedback,
+                speechRate = settings.speechRate,
+                runAction = vm::action,
+                savePractice = { lessonAnswers.saveDraft(language, level, lesson.id, it) },
+                finishPractice = { lessonAnswers.finishPractice(language, level, lesson.id, it) },
+                back = back,
+                openLessonText = { openLesson(lesson) },
+                next = next,
+                nextLabel = nextLabel,
+                requirePass = requirePass,
+                endPanel = { _ ->
+                    InteractiveLessonEndPanel(
+                        lesson, vm, meaningLocale,
+                        openGrammarNote = openGrammarNote.takeIf { LanguageDataPacks.available(lesson.targetLanguage) },
+                    )
+                },
+            )
+            return
+        }
         DialogueQuestionsScreen(
             lesson.id, lesson.titleFr, lesson.questions,
             { lessonAnswers.finishPractice(language, level, lesson.id, it) },
             back, meaningLocale, language, vm, settings,
-            next = { if (following != null) openLesson(following) else openRecap(unit) },
-            nextLabel = if (following != null) Res.string.learn_next_lesson else Res.string.learn_unit_recap,
+            next = next,
+            nextLabel = nextLabel,
             practice = draft,
             savePractice = { lessonAnswers.saveDraft(language, level, lesson.id, it) },
             cover = lesson.cover,
-            requirePass = true,
+            requirePass = requirePass,
             promptsOnly = promptsOnly,
-            steps = steps,
-            openLessonText = if (pilot) ({ openLesson(lesson) }) else null,
-            endPanel = if (pilot) ({ restart ->
-                InteractiveLessonEndPanel(
-                    lesson, vm, meaningLocale, restart,
-                    openGrammarNote = openGrammarNote.takeIf { LanguageDataPacks.available(lesson.targetLanguage) },
-                )
-            }) else null,
         )
     } else {
         val following = nextLessonAfter(bundle.orderedLessons(language, level), inUnit.last().id)
@@ -472,7 +489,6 @@ private fun InteractiveLessonEndPanel(
     lesson: DialoguePreviewLesson,
     vm: AppViewModel,
     meaningLocale: String,
-    restart: () -> Unit,
     openGrammarNote: ((String) -> Unit)?,
 ) {
     val language = requireNotNull(Languages.byCode(lesson.targetLanguage))
@@ -490,7 +506,7 @@ private fun InteractiveLessonEndPanel(
             savedByWord[normalizeVocabWord(pair.french, language)]?.singleOrNull()
                 ?.canFillLessonExample(pair) == true
         },
-        practice = restart,
+        practice = null, // the summary already offers Restart
         saveWords = {
             vm.action {
                 val deckName = getString(Res.string.learn_vocabulary_deck_name, lesson.level)

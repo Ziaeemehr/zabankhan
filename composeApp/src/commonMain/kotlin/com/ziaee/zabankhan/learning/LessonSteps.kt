@@ -1,80 +1,252 @@
 package com.ziaee.zabankhan.learning
 
-import com.ziaee.zabankhan.lang.isRtlText
-import com.ziaee.zabankhan.resources.*
-import org.jetbrains.compose.resources.StringResource
+import com.ziaee.zabankhan.lang.LanguageSpec
+import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.lang.tokenize
+import kotlin.random.Random
 
-internal sealed class LessonStep {
-    data class Explain(val title: StringResource, val body: List<Line>) : LessonStep()
-    data class Line(val text: String, val rtl: Boolean)
+internal sealed interface LessonStep {
+    data class Dialogue(val from: Int, val to: Int) : LessonStep
+    data class Exercise(val spec: LessonExercise) : LessonStep
 
     /** Index in the question screen's stable, grammar-last order. */
-    data class Question(val index: Int) : LessonStep()
+    data class Comprehension(val index: Int) : LessonStep
+    data object Summary : LessonStep
+}
+
+internal sealed interface LessonExercise {
+    val turnId: String
+    val why: List<String>
+    val reviewWords: List<String>
+
+    data class MeaningChoice(
+        override val turnId: String,
+        val french: String,
+        val options: List<String>,
+        val correct: Int,
+        override val why: List<String>,
+        override val reviewWords: List<String>,
+    ) : LessonExercise
+
+    data class FillBlank(
+        override val turnId: String,
+        val template: String,
+        val options: List<String>,
+        val correct: Int,
+        val word: String,
+        override val why: List<String>,
+        override val reviewWords: List<String> = listOf(word),
+    ) : LessonExercise
+
+    data class BuildSentence(
+        override val turnId: String,
+        val sentence: String,
+        val tokens: List<String>,
+        override val why: List<String>,
+        override val reviewWords: List<String>,
+    ) : LessonExercise
 }
 
 internal val interactivePilotLessonIds = setOf("fr.a1.meeting")
 
-internal fun lessonSteps(lesson: DialoguePreviewLesson, meaningLocale: String): List<LessonStep> {
-    if (lesson.id !in interactivePilotLessonIds) return lesson.questions.indices.map { LessonStep.Question(it) }
+internal const val LESSON_EXERCISE_BLANK = "_____"
+internal const val ACTIVE_ANSWER = "answer"
 
-    fun meaningLine(persian: String, translations: Map<String, String>): LessonStep.Line {
-        val text = meaningText(persian, translations, meaningLocale)
-        return LessonStep.Line(text, rtl = isRtlText(text))
+internal fun lessonSteps(
+    lesson: DialoguePreviewLesson,
+    meaningLocale: String,
+): List<LessonStep> {
+    fun turnMeaning(turn: DialogueTurn) = meaningText(turn.persian, turn.persianI18n, meaningLocale)
+    fun reviewWords(turn: DialogueTurn) = lesson.vocabulary.mapNotNull { pair ->
+        pair.french.takeIf { turn.french.findWord(it) != null }
+    }.distinct()
+    fun seed(turn: DialogueTurn, kind: String) = Random((lesson.id + turn.id + kind).hashCode())
+
+    val meanings = lesson.turns.map(::turnMeaning).distinct()
+    fun meaningChoice(turn: DialogueTurn): LessonExercise.MeaningChoice? {
+        if (meanings.size < 3) return null
+        val meaning = turnMeaning(turn)
+        val distractors = meanings.filter { it != meaning }
+        val random = seed(turn, "meaning")
+        val options = (distractors.shuffled(random).take(2) + meaning).shuffled(random)
+        return LessonExercise.MeaningChoice(
+            turn.id, turn.french, options, options.indexOf(meaning), listOf(turn.french, meaning), reviewWords(turn),
+        )
     }
 
-    val explanations = buildList {
-        lesson.vocabulary.chunked(3).forEach { group ->
-            add(LessonStep.Explain(Res.string.learn_dialogue_vocabulary, group.flatMap {
-                listOf(LessonStep.Line(it.french, rtl = false), meaningLine(it.persian, it.persianI18n))
-            }))
+    fun fillBlank(turns: List<DialogueTurn>): LessonExercise.FillBlank? {
+        val language = Languages.byCode(lesson.targetLanguage) ?: return null
+        val dialogueWords = lesson.turns.flatMap { tokenize(it.french, language) }.map { it.text }
+        for ((turn, vocabulary, range, verbatim) in lessonBlanks(turns, lesson.vocabulary, language)) {
+            val word = turn.french.substring(range)
+            val random = seed(turn, "fill")
+            val distractors = lesson.vocabulary.asSequence().filter { it != vocabulary }.map { pair ->
+                if (verbatim) pair.french else {
+                    val stem = pair.stemWord(language)
+                    dialogueWords.firstOrNull { it.isSingleWord() && it.matchesStem(stem) } ?: stem
+                }
+            }.filter { it.isSingleWord() && !it.equals(word, ignoreCase = true) }
+                .distinctBy { it.lowercase() }.map { it.matchCapitalization(word) }.toList().shuffled(random).take(2)
+            if (distractors.size < 2) continue
+            val options = (distractors + word).shuffled(random)
+            val meaning = meaningText(vocabulary.persian, vocabulary.persianI18n, meaningLocale)
+            return LessonExercise.FillBlank(
+                turn.id, turn.french.replaceRange(range, LESSON_EXERCISE_BLANK), options, options.indexOf(word), word,
+                listOf(vocabulary.french, meaning),
+            )
         }
-        val usage = meaningLine(lesson.usageNoteFa, lesson.usageNoteI18n)
-        if (usage.text.isNotBlank()) {
-            add(LessonStep.Explain(Res.string.learn_step_takeaway, listOf(usage)))
+        return null
+    }
+
+    fun buildSentence(turns: List<DialogueTurn>): LessonExercise.BuildSentence? {
+        val reorder = lesson.questions.firstNotNullOfOrNull { question ->
+            question.reorder?.takeIf { exercise -> turns.any { it.french == exercise.sentence } }
         }
-        lesson.grammarTips.forEach { tip ->
-            val meaning = meaningLine(tip.tipFa, tip.tipI18n)
-            if (meaning.text.isNotBlank()) {
-                add(LessonStep.Explain(
-                    Res.string.learn_grammar,
-                    listOf(meaning) + tip.examplesFr.map { LessonStep.Line(it, rtl = false) },
-                ))
+        for (turn in turns) {
+            if (reorder != null && reorder.sentence != turn.french) continue
+            val original = turn.french.split(' ')
+            if (original.size < 3 || original.any { it.isBlank() } || original.distinct().size < 2) continue
+            val tokens = reorder?.tokens ?: original.shuffled(seed(turn, "build")).let { shuffled ->
+                if (shuffled != original) shuffled
+                else {
+                    val split = original.indexOfFirst { it != original.first() }
+                    original.drop(split) + original.take(split)
+                }
             }
+            return LessonExercise.BuildSentence(
+                turn.id, turn.french, tokens, listOf(turn.french, turnMeaning(turn)), reviewWords(turn),
+            )
         }
+        return null
     }
-    return interleaveLessonSteps(explanations, lesson.questions.size)
+
+    return buildList {
+        lesson.turns.chunked(2).forEachIndexed { index, turns ->
+            val start = index * 2
+            add(LessonStep.Dialogue(start, start + turns.size))
+            val exercise = when (index % 3) {
+                1 -> fillBlank(turns)
+                2 -> buildSentence(turns)
+                else -> null
+            }
+            (exercise ?: meaningChoice(turns.first()))?.let { add(LessonStep.Exercise(it)) }
+        }
+        lesson.questions.sortedBy { it.isGrammar }.forEachIndexed { index, question ->
+            if (question.reorder != null || question.correctChoice() != null) add(LessonStep.Comprehension(index))
+        }
+        add(LessonStep.Summary)
+    }
 }
 
-internal fun interleaveLessonSteps(explanations: List<LessonStep.Explain>, questionCount: Int): List<LessonStep> =
-    buildList {
-        var start = 0
-        repeat(questionCount) { index ->
-            val end = ((index + 1) * explanations.size + questionCount - 1) / questionCount
-            addAll(explanations.subList(start, end))
-            add(LessonStep.Question(index))
-            start = end
+internal fun DialogueQuestion.correctChoice(): Map.Entry<String, String>? =
+    exercise?.options?.entries?.firstOrNull { isCorrect(it.key) }
+
+private data class LessonBlank(
+    val turn: DialogueTurn,
+    val vocabulary: VocabularyPair,
+    val range: IntRange,
+    val verbatim: Boolean,
+)
+
+private fun lessonBlanks(turns: List<DialogueTurn>, vocabulary: List<VocabularyPair>, language: LanguageSpec): List<LessonBlank> {
+    val stems = vocabulary.associateWith { it.stemWord(language) }
+    val candidates = turns.flatMap { turn ->
+        val words = tokenize(turn.french, language).filter { it.text.isSingleWord() }
+        val counts = words.groupingBy { it.text.lowercase() }.eachCount()
+        words.filter { counts[it.text.lowercase()] == 1 }.mapNotNull { token ->
+            val range = token.start until token.end
+            val exact = vocabulary.firstOrNull { token.text.equals(it.french, ignoreCase = true) }
+            if (exact != null) LessonBlank(turn, exact, range, true)
+            else stems.entries.firstOrNull { token.text.matchesStem(it.value) }
+                ?.let { LessonBlank(turn, it.key, range, false) }
         }
     }
-
-internal fun resolveStartStep(
-    steps: List<LessonStep>?,
-    ordered: List<DialogueQuestion>,
-    restored: LessonQuestionDraft?,
-    practice: LessonQuestionDraft?,
-): Int {
-    val restoredPage = ordered.indexOfFirst { it.id == restored?.questionId }.coerceAtLeast(0)
-    if (steps == null) return restoredPage
-
-    val savedStep = restored?.step ?: 0
-    val valid = when (val step = steps.getOrNull(savedStep)) {
-        is LessonStep.Explain -> practice?.questionId == null && steps
-            .take(savedStep).filterIsInstance<LessonStep.Question>()
-            .all { (index) ->
-                val question = ordered[index]
-                question.answered(restored?.answers?.get(question.id))
-            }
-        is LessonStep.Question -> step.index == restoredPage
-        null -> false
-    }
-    return if (valid) savedStep else steps.indexOf(LessonStep.Question(restoredPage)).coerceAtLeast(0)
+    return candidates.sortedWith(compareBy<LessonBlank> { !it.verbatim }
+        .thenBy { if (it.verbatim) vocabulary.indexOf(it.vocabulary) else it.range.last - it.range.first })
 }
+
+private fun String.normalizedWord() = replace('’', '\'').lowercase()
+
+private fun String.findWord(word: String): IntRange? {
+    val source = replace('’', '\'')
+    val target = word.replace('’', '\'')
+    var start = source.indexOf(target, ignoreCase = true)
+    while (start >= 0) {
+        val end = start + target.length
+        if (getOrNull(start - 1)?.isLetterOrDigit() != true && getOrNull(end)?.isLetterOrDigit() != true) {
+            return start until end
+        }
+        start = source.indexOf(target, start + 1, ignoreCase = true)
+    }
+    return null
+}
+
+private fun String.isSingleWord() = lastOrNull()?.isLetter() == true && all { it.isLetter() }
+
+private fun String.matchCapitalization(word: String): String = when {
+    word.all { it.isUpperCase() } -> uppercase()
+    word.first().isUpperCase() -> lowercase().replaceFirstChar { it.titlecase() }
+    else -> lowercase()
+}
+
+private fun VocabularyPair.stemWord(language: LanguageSpec) = tokenize(french, language).singleOrNull()
+    ?.takeIf { french.firstOrNull()?.isLetter() == true && it.end == french.length && it.text.isSingleWord() }
+    ?.text.orEmpty()
+
+// LanguageSpec supplies elisions through tokenize. It has no stemming rule for this prefix heuristic.
+private fun String.matchesStem(word: String) = word.length >= 5 && startsWith(word.take(5), ignoreCase = true)
+
+internal fun resolveStartStep(stepCount: Int, draft: LessonQuestionDraft?): Int {
+    val summary = (stepCount - 1).coerceAtLeast(0)
+    val saved = (draft?.step ?: 0).coerceIn(0, summary)
+    return if (saved == summary) 0 else saved
+}
+
+internal fun stepResults(draft: LessonQuestionDraft): Map<Int, Boolean> =
+    draft.answers.mapNotNull { (key, value) ->
+        val index = key.takeIf { it.startsWith("r") }?.drop(1)?.toIntOrNull() ?: return@mapNotNull null
+        if (index < 0 || key != "r$index" || (value != "0" && value != "1")) return@mapNotNull null
+        index to (value == "1")
+    }.toMap()
+
+private fun LessonStep.isGradeable() = this is LessonStep.Exercise || this is LessonStep.Comprehension
+
+internal fun restoreInteractiveDraft(steps: List<LessonStep>, draft: LessonQuestionDraft): LessonQuestionDraft {
+    val step = resolveStartStep(steps.size, draft)
+    if (step != draft.step || draft.questionId != null) return LessonQuestionDraft()
+
+    val results = stepResults(draft)
+    val expected = (0 until step).filter { steps[it].isGradeable() }.toSet()
+    val answer = draft.answers[ACTIVE_ANSWER]
+    val hasAnswer = answer != null
+    val gradeable = steps.getOrNull(step)?.isGradeable() == true
+    if (hasAnswer && (!gradeable || answer.isBlank()) || draft.checked && !hasAnswer) return LessonQuestionDraft()
+    val expectedResults = if (draft.checked) expected + step else expected
+    val savedResultCount = if (hasAnswer) draft.answers.size - 1 else draft.answers.size
+    if (results.keys != expectedResults || results.size != savedResultCount) return LessonQuestionDraft()
+    return draft
+}
+
+internal fun shouldFinish(recorded: Boolean, atSummary: Boolean): Boolean = atSummary && !recorded
+
+internal data class LessonScore(val correct: Int, val total: Int, val comprehensionCorrect: Int) {
+    val points get() = correct * 10
+}
+
+internal fun score(steps: List<LessonStep>, results: Map<Int, Boolean>): LessonScore = LessonScore(
+    correct = steps.indices.count { steps[it].isGradeable() && results[it] == true },
+    total = steps.count { it.isGradeable() },
+    comprehensionCorrect = steps.indices.count { steps[it] is LessonStep.Comprehension && results[it] == true },
+)
+
+internal fun streakBefore(steps: List<LessonStep>, results: Map<Int, Boolean>, stepIndex: Int): Int =
+    (stepIndex.coerceIn(0, steps.size) - 1 downTo 0).asSequence()
+        .filter { steps[it].isGradeable() }.takeWhile { results[it] == true }.count()
+
+internal fun wrongWords(steps: List<LessonStep>, results: Map<Int, Boolean>): List<String> =
+    steps.flatMapIndexed { index, step ->
+        if (step is LessonStep.Exercise && results[index] == false) step.spec.reviewWords else emptyList()
+    }.distinctBy { it.normalizedWord() }
+
+internal fun lessonProgressFraction(stepIndex: Int, stepCount: Int): Float =
+    if (stepCount <= 1) 0f else stepIndex.coerceIn(0, stepCount - 1).toFloat() / (stepCount - 1)

@@ -247,4 +247,22 @@
     <string name="learn_vocabulary_deck_name">واژه‌های درس‌های سطح %1$s</string>
     <string name="learn_fill_card_examples">تکمیل مثال کارت‌ها</string>
     <string name="learn_card_examples_filled">%1$d کارت اضافه شد و %2$d مثال تکمیل شد</string>
+    <string name="learn_lesson_listen">به گفت‌وگو گوش کن</string>
+    <string name="learn_lesson_continue">ادامه</string>
+    <string name="learn_lesson_meaning_prompt">این یعنی چه؟</string>
+    <string name="learn_lesson_fill_prompt">جای خالی را پر کن</string>
+    <string name="learn_lesson_build_prompt">جمله را بساز</string>
+    <string name="learn_lesson_well_done">آفرین! درست بود</string>
+    <string name="learn_lesson_almost">نزدیک بود!</string>
+    <string name="learn_lesson_correct_answer">پاسخ درست: %1$s</string>
+    <string name="learn_lesson_finished">درس تمام شد!</string>
+    <string name="learn_lesson_correct_answers">پاسخ‌های درست</string>
+    <string name="learn_lesson_correct_count">%1$s از %2$s</string>
+    <string name="learn_lesson_points">امتیاز</string>
+    <string name="learn_lesson_points_gained">+%1$s</string>
+    <string name="learn_lesson_review_words">برای مرور: %1$s</string>
+    <string name="learn_lesson_restart">از اول</string>
+    <string name="learn_lesson_close">بستن درس</string>
+    <string name="learn_lesson_streak">پاسخ‌های درست پیاپی</string>
+    <string name="learn_lesson_play_line">پخش جمله</string>
 </resources>
