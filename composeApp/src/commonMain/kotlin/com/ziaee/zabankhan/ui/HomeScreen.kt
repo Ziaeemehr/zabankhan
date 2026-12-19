@@ -105,7 +105,27 @@ import com.ziaee.zabankhan.watch.WatchHistory
                                             vm.container.settings.setLearningLang(option.code)
                                             if (settings.meaningLang == option.code) vm.container.settings.setMeaningLang(if (option.code == Languages.PERSIAN.code) Languages.ENGLISH.code else Languages.PERSIAN.code)
                                         }
-                                    })
+                                    }, trailingIcon = if (settings.learningLangs.size > 1) ({
+                                        IconButton({
+                                            languageMenu = false
+                                            vm.action {
+                                                vm.container.settings.removeLearningLang(option.code)
+                                                val active = vm.container.settings.current().learningLang
+                                                if (active == settings.meaningLang) vm.container.settings.setMeaningLang(if (active == Languages.PERSIAN.code) Languages.ENGLISH.code else Languages.PERSIAN.code)
+                                            }
+                                        }) { Icon(Icons.Default.Close, stringResource(Res.string.remove)) }
+                                    }) else null)
+                                }
+                                Languages.enabledLearning.filter { it.code !in settings.learningLangs }.forEach { option ->
+                                    DropdownMenuItem(text = { Text("${stringResource(Res.string.add)}: ${languageName(option)}") },
+                                        leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = {
+                                            languageMenu = false
+                                            vm.action {
+                                                vm.container.settings.addLearningLang(option.code)
+                                                val active = vm.container.settings.current().learningLang
+                                                if (active == settings.meaningLang) vm.container.settings.setMeaningLang(if (active == Languages.PERSIAN.code) Languages.ENGLISH.code else Languages.PERSIAN.code)
+                                            }
+                                        })
                                 }
                             }
                         }

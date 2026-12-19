@@ -9,7 +9,7 @@ import kotlinx.serialization.json.Json
 class EnglishPilotPackTest {
     @Test
     fun bundledEnglishPackPassesAppValidationAndHasItsImages() {
-        val assets = File("src/debug/assets/pilot")
+        val assets = File("src/androidMain/assets/pilot")
         val catalog = Json.decodeFromString<LearningPackCatalog>(assets.resolve("catalog-en.json").readText())
         val entry = assertNotNull(catalog.newestFor("en", "A1"))
         val pack = verifiedLearningPack(assets.resolve(entry.file.substringAfterLast('/')).readBytes(), entry)
