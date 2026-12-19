@@ -131,4 +131,10 @@
     <string name="home_resume_percent">%1$s%</string>
     <string name="videos_suggested">Suggested for now</string>
     <string name="videos_suggest_stop">Stop suggesting</string>
+    <string name="videos_suggest_later">Later</string>
+    <string name="videos_nudge_news">A few minutes of news is a good start to the day.</string>
+    <string name="videos_nudge_education">A short lesson now keeps your streak going.</string>
+    <string name="videos_nudge_documentaries">Settle in with something to learn and listen to.</string>
+    <string name="videos_nudge_films">Wind down in French: just a few minutes counts.</string>
+    <string name="videos_nudge_other">Just a few minutes of French today is enough.</string>
 </resources>

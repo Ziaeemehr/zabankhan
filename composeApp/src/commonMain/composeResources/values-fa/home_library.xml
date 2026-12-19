@@ -130,4 +130,10 @@
     <string name="home_resume_percent">%1$s٪</string>
     <string name="videos_suggested">پیشنهاد برای همین حالا</string>
     <string name="videos_suggest_stop">دیگر پیشنهاد نده</string>
+    <string name="videos_suggest_later">بعداً</string>
+    <string name="videos_nudge_news">چند دقیقه خبر، شروع خوبی برای روزته.</string>
+    <string name="videos_nudge_education">یک درس کوتاه همین حالا، پیوستگی یادگیری‌ات را نگه می‌دارد.</string>
+    <string name="videos_nudge_documentaries">با یک ویدیوی آموزنده آرام بگیر و گوش بده.</string>
+    <string name="videos_nudge_films">شب را با فرانسوی آرام کن؛ چند دقیقه هم کافی است.</string>
+    <string name="videos_nudge_other">امروز فقط چند دقیقه فرانسوی کافی است.</string>
 </resources>

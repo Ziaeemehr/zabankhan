@@ -62,6 +62,7 @@ import com.ziaee.zabankhan.watch.WatchHistory
         val sources = ContentSources.forLanguage(spec).filterIsInstance<NewsSource>()
         value = loadNews(sources) { NewsFetcher(vm.container.http).fetchItems(it.feedUrl, 25) }.headlines.size
     }
+    com.ziaee.zabankhan.watch.VideoSuggestionDialog(vm, settings, spec) { id -> watchVideo(id, "", "") }
     val reviews = reviewState.orEmpty()
     val allWords = wordsState.orEmpty()
     val activity = activityState.orEmpty()

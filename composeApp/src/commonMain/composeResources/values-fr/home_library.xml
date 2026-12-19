@@ -130,4 +130,10 @@
     <string name="home_resume_percent">%1$s %</string>
     <string name="videos_suggested">Suggéré pour maintenant</string>
     <string name="videos_suggest_stop">Ne plus suggérer</string>
+    <string name="videos_suggest_later">Plus tard</string>
+    <string name="videos_nudge_news">Quelques minutes d’actualités pour bien commencer la journée.</string>
+    <string name="videos_nudge_education">Une courte leçon maintenant garde le rythme.</string>
+    <string name="videos_nudge_documentaries">Installe-toi avec quelque chose à apprendre et à écouter.</string>
+    <string name="videos_nudge_films">Détends-toi en français : quelques minutes suffisent.</string>
+    <string name="videos_nudge_other">Quelques minutes de français aujourd’hui suffisent.</string>
 </resources>
