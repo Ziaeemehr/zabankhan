@@ -128,7 +128,7 @@ fun videoLevelOverlaps(level: String?, filter: String?): Boolean {
 
 /** CEFR level written in a video title ("Learn French A1-A2 | …"), else the channel level. */
 fun videoLevel(title: String, channelLevel: String?): String? =
-    Regex("""(?<![A-Za-z0-9])[ABC][12](?![0-9])""").findAll(title.uppercase()).map { it.value }.toList()
+    Regex("""(?<![A-Za-z0-9])[ABC][12](?![A-Za-z0-9])""").findAll(title.uppercase()).map { it.value }.toList()
         .takeIf { it.isNotEmpty() }?.joinToString("–") ?: channelLevel
 
 /** Stable ranking preserves curated order within title matches and within secondary matches. */
