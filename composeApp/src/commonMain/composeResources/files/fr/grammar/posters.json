@@ -535,6 +535,159 @@
       "notes": [
         "plus-que-parfait"
       ]
+    },
+    {
+      "id": "absence-article",
+      "titleFr": "L'absence d'article",
+      "titleFa": "جاهایی که حرف تعریف نمی‌آید",
+      "file": "images/fr/infographics/absence-article.webp",
+      "notes": [
+        "absence-article"
+      ]
+    },
+    {
+      "id": "accord-du-verbe",
+      "titleFr": "L'accord du verbe avec le sujet : cas particuliers",
+      "titleFa": "هماهنگی فعل با فاعل: موارد خاص",
+      "file": "images/fr/infographics/accord-du-verbe.webp",
+      "notes": [
+        "accord-du-verbe"
+      ]
+    },
+    {
+      "id": "comparaison-progressive",
+      "titleFr": "De plus en plus, plus … plus, comme si",
+      "titleFa": "de plus en plus، plus … plus، comme si",
+      "file": "images/fr/infographics/comparaison-progressive.webp",
+      "notes": [
+        "comparaison-progressive"
+      ]
+    },
+    {
+      "id": "condition-sans-si",
+      "titleFr": "La condition sans « si » : à condition que, à moins que, au cas où",
+      "titleFa": "شرط بدون si: à condition que، à moins que، au cas où",
+      "file": "images/fr/infographics/condition-sans-si.webp",
+      "notes": [
+        "condition-sans-si"
+      ]
+    },
+    {
+      "id": "connecteurs-logiques",
+      "titleFr": "Les connecteurs logiques",
+      "titleFa": "کلمه‌های ربط متن: d'abord، de plus، en effet",
+      "file": "images/fr/infographics/connecteurs-logiques.webp",
+      "notes": [
+        "connecteurs-logiques"
+      ]
+    },
+    {
+      "id": "faire-causatif",
+      "titleFr": "Faire + infinitif (le causatif)",
+      "titleFa": "faire + مصدر: کاری را به دیگری سپردن",
+      "file": "images/fr/infographics/faire-causatif.webp",
+      "notes": [
+        "faire-causatif"
+      ]
+    },
+    {
+      "id": "futur-anterieur",
+      "titleFr": "Le futur antérieur",
+      "titleFa": "آیندهٔ کامل (futur antérieur)",
+      "file": "images/fr/infographics/futur-anterieur.webp",
+      "notes": [
+        "futur-anterieur"
+      ]
+    },
+    {
+      "id": "mise-en-relief",
+      "titleFr": "La mise en relief : c'est … qui, c'est … que",
+      "titleFa": "تأکید: c'est … qui، c'est … que",
+      "file": "images/fr/infographics/mise-en-relief.webp",
+      "notes": [
+        "mise-en-relief"
+      ]
+    },
+    {
+      "id": "ne-expletif",
+      "titleFr": "Le « ne » explétif",
+      "titleFa": "ne بدون معنای منفی (ne explétif)",
+      "file": "images/fr/infographics/ne-expletif.webp",
+      "notes": [
+        "ne-expletif"
+      ]
+    },
+    {
+      "id": "negation-avancee",
+      "titleFr": "La négation : ni … ni, ne … que, sans",
+      "titleFa": "نفی پیشرفته: ni … ni، ne … que، sans",
+      "file": "images/fr/infographics/negation-avancee.webp",
+      "notes": [
+        "negation-avancee"
+      ]
+    },
+    {
+      "id": "nominalisation",
+      "titleFr": "La nominalisation",
+      "titleFa": "اسم‌سازی از فعل و صفت (nominalisation)",
+      "file": "images/fr/infographics/nominalisation.webp",
+      "notes": [
+        "nominalisation"
+      ]
+    },
+    {
+      "id": "participe-present",
+      "titleFr": "Le participe présent",
+      "titleFa": "participe présent: شکل ‎-ant بدون en",
+      "file": "images/fr/infographics/participe-present.webp",
+      "notes": [
+        "participe-present"
+      ]
+    },
+    {
+      "id": "passe-simple",
+      "titleFr": "Le passé simple",
+      "titleFa": "passé simple: گذشتهٔ نوشتاری",
+      "file": "images/fr/infographics/passe-simple.webp",
+      "notes": [
+        "passe-simple"
+      ]
+    },
+    {
+      "id": "place-et-sens-adjectif",
+      "titleFr": "Les adjectifs qui changent de sens selon leur place",
+      "titleFa": "صفت‌هایی که با جایشان معنی‌شان عوض می‌شود",
+      "file": "images/fr/infographics/place-et-sens-adjectif.webp",
+      "notes": [
+        "place-et-sens-adjectif"
+      ]
+    },
+    {
+      "id": "pronoms-doubles",
+      "titleFr": "L'ordre des doubles pronoms",
+      "titleFa": "ترتیب دو ضمیر مفعولی",
+      "file": "images/fr/infographics/pronoms-doubles.webp",
+      "notes": [
+        "pronoms-doubles"
+      ]
+    },
+    {
+      "id": "subjonctif-passe",
+      "titleFr": "Le subjonctif passé",
+      "titleFa": "subjonctif passé: التزامی گذشته",
+      "file": "images/fr/infographics/subjonctif-passe.webp",
+      "notes": [
+        "subjonctif-passe"
+      ]
+    },
+    {
+      "id": "subjonctif-vs-indicatif",
+      "titleFr": "Subjonctif ou indicatif ?",
+      "titleFa": "فرق subjonctif و indicatif",
+      "file": "images/fr/infographics/subjonctif-vs-indicatif.webp",
+      "notes": [
+        "subjonctif-vs-indicatif"
+      ]
     }
   ]
 }
