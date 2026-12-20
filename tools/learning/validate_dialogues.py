@@ -194,14 +194,26 @@ def validate_lesson(lesson, where, drawables=None, files_root=None):
     for i, q in enumerate(questions):
         # Exactly one of "exercise" (choice / fill-in-the-blank) or "reorder", plus an optional skill.
         kind = "reorder" if isinstance(q, dict) and "reorder" in q else "exercise"
-        exact_keys(q, {"id", kind} | (set(q) & {"skill"}) if isinstance(q, dict) else set(), f"{where}.questions[{i}]")
+        exact_keys(q, {"id", kind} | (set(q) & {"skill", "noteId"}) if isinstance(q, dict) else set(), f"{where}.questions[{i}]")
         require(q.get("skill", "comprehension") in SKILLS, f"{where}.questions[{i}]: skill must be one of {SKILLS}")
         require(nonblank(q["id"]) and isinstance(q[kind], dict) and q["id"] == q[kind].get("id"),
                 f"{where}.questions[{i}]: id must equal {kind}.id")
+        if "noteId" in q:
+            validate_grammar_question(q, kind, lesson, f"{where}.questions[{i}]")
         (validate_reorder if kind == "reorder" else validate_exercise)(q[kind], lesson, f"{where}.questions[{i}].{kind}")
     require(lesson["generation"] == "llm" and lesson["status"] == "draft", f"{where}: generation=llm, status=draft")
     if lesson.get("study") is not None:
         validate_study(lesson["study"], lesson, f"{where}.study")
+
+
+def validate_grammar_question(q, kind, lesson, where):
+    """Adaptive-practice standard section 4, applied only to questions that carry noteId."""
+    notes = set(lesson.get("grammarNoteIds", [])) | {t.get("noteId") for t in lesson.get("grammarTips", []) if isinstance(t, dict)}
+    require(q["noteId"] in notes, f"{where}: noteId {q['noteId']!r} not in the lesson's grammar notes")
+    require(q.get("skill") == "grammar" and kind == "exercise", f"{where}: noteId needs skill=grammar and a choice question")
+    ex = q["exercise"]
+    require(nonblank(ex["feedback"].get("fa")), f"{where}: feedback.fa required")
+    require(len(ex["options"]) == 3, f"{where}: grammar questions need exactly 3 options")
 
 
 def validate_unit(unit, where):

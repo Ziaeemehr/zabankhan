@@ -172,6 +172,111 @@
               "fr": "Remettez les mots dans l’ordre pour former une phrase du dialogue."
             }
           }
+        },
+        {
+          "id": "fr.a1.meeting.q5",
+          "skill": "grammar",
+          "noteId": "interrogation",
+          "exercise": {
+            "id": "fr.a1.meeting.q5",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "ساخت پرسش ساده با آهنگ صدا"
+            },
+            "stimulus": "Tu habites à Paris ?",
+            "prompt": {
+              "fa": "لینا این پرسش را چگونه ساخته است؟",
+              "fr": "Comment Lina fait-elle cette question ?"
+            },
+            "options": {
+              "rise": "Même ordre des mots, la voix monte à la fin",
+              "front": "Elle met « Paris » au début",
+              "drop": "Elle enlève « tu »"
+            },
+            "acceptedOptionIds": [
+              "rise"
+            ],
+            "evidence": "Tu habites à Paris ?",
+            "feedback": {
+              "fa": "درست است؛ در پرسش ساده ترتیب واژه‌ها همان جملهٔ خبری می‌ماند و فقط آهنگ صدا در پایان بالا می‌رود."
+            },
+            "distractorFeedback": {
+              "front": "جای واژه‌ها عوض نشده است؛ در این پرسش ساده ترتیب همان جملهٔ خبری است و «Paris» سر جمله نمی‌آید.",
+              "drop": "فاعل «tu» باید بماند؛ بدون آن جمله ناقص می‌شود و پرسش ساده با «tu habites» ساخته می‌شود."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.meeting.q6",
+          "skill": "grammar",
+          "noteId": "interrogation",
+          "exercise": {
+            "id": "fr.a1.meeting.q6",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "انتخاب فاعل درست در پرسش"
+            },
+            "stimulus": "___ habites à Paris ?",
+            "prompt": {
+              "fa": "کدام فاعل با «habites» می‌آید؟",
+              "fr": "Quel mot complète la question ?"
+            },
+            "options": {
+              "tu": "Tu",
+              "je": "Je",
+              "il": "Il"
+            },
+            "acceptedOptionIds": [
+              "tu"
+            ],
+            "evidence": "habites à Paris",
+            "feedback": {
+              "fa": "درست است؛ «habites» با فاعل «tu» می‌آید و پرسش دربارهٔ طرف مقابل است."
+            },
+            "distractorFeedback": {
+              "je": "«Je» با «habite» می‌آید، نه «habites»؛ ضمن اینکه پرسش از طرف مقابل است.",
+              "il": "«Il» با «habite» می‌آید، نه «habites»؛ اینجا لینا مستقیم از نوئه می‌پرسد، پس «tu» لازم است."
+            }
+          }
+        },
+        {
+          "id": "fr.a1.meeting.q7",
+          "skill": "grammar",
+          "noteId": "interrogation",
+          "exercise": {
+            "id": "fr.a1.meeting.q7",
+            "revision": 1,
+            "level": "A1",
+            "targetLanguage": "fr",
+            "objective": {
+              "fa": "پرسیدن همان پرسش از طرف مقابل"
+            },
+            "stimulus": "Et toi ?",
+            "prompt": {
+              "fa": "لینا با «Et toi ?» چه می‌کند؟",
+              "fr": "Que fait Lina avec « Et toi ? » ?"
+            },
+            "options": {
+              "same": "Elle pose la même question à Noé",
+              "bye": "Elle dit au revoir",
+              "name": "Elle donne son prénom"
+            },
+            "acceptedOptionIds": [
+              "same"
+            ],
+            "evidence": "Et toi ?",
+            "feedback": {
+              "fa": "درست است؛ «Et toi ?» پرسش قبلی را کوتاه و با آهنگ بالا به طرف مقابل برمی‌گرداند."
+            },
+            "distractorFeedback": {
+              "bye": "«Et toi ?» خداحافظی نیست؛ یک پرسش کوتاه است که با «?» و آهنگ بالا پرسیده می‌شود.",
+              "name": "«Et toi ?» اسم نمی‌دهد؛ پرسشی است که همان سؤال قبلی را به طرف مقابل برمی‌گرداند."
+            }
+          }
         }
       ],
       "generation": "llm",
