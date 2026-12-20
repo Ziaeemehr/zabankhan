@@ -35,8 +35,13 @@ private val learningImageCache = linkedMapOf<String, ImageBitmap>()
 internal fun isRemoteLessonImageKey(key: String?): Boolean =
     key?.let { '/' in it && !it.startsWith('/') && '\\' !in it && it.split('/').none { part -> part == ".." || part.isEmpty() } } == true
 
-internal fun learningImageCachePath(filesDir: String, path: String): String =
-    "${filesDir.trimEnd('/')}/learning/images/$path"
+/** Bump when the remote grammar posters are re-rendered so devices drop the old cached files. */
+internal const val POSTER_CACHE_VERSION = 2
+
+internal fun learningImageCachePath(filesDir: String, path: String): String {
+    val dir = if ("/infographics/" in path) "images-posters-v$POSTER_CACHE_VERSION" else "images"
+    return "${filesDir.trimEnd('/')}/learning/$dir/$path"
+}
 
 internal fun bundledLessonCover(key: String?) = when (key) {
     "meeting" -> Res.drawable.lesson_meeting
