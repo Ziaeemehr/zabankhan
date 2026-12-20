@@ -6,6 +6,9 @@ import com.ziaee.zabankhan.lang.normalizeForMatch
 data class WordResult(val word: String, val matched: Boolean)
 data class AlignmentResult(val words: List<WordResult>, val matched: Int, val total: Int)
 
+/** Lenient pass mark: recognizers drop or garble words. */
+fun AlignmentResult.passes(threshold: Float = 0.7f): Boolean = total > 0 && matched.toFloat() / total >= threshold
+
 /** Word-level comparison of a sentence with what the recognizer heard. Pure, no Android deps. */
 object TranscriptAligner {
     private fun displayTokens(text: String, lang: LanguageSpec): List<String> =

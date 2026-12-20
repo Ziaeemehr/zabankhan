@@ -1,4 +1,7 @@
 <resources>
+    <string name="poster_viewer_close">بستن پوستر</string>
+    <string name="poster_viewer_share">اشتراک‌گذاری پوستر</string>
+    <string name="poster_share_text">این پوستر از اپ زبان‌خوان است — یادگیری فرانسوی با درس‌های تعاملی\n%1$s\n%2$s</string>
     <string name="app_name">زبان‌خوان</string>
     <string name="nav_home">خانه</string>
     <string name="nav_library">کتابخانه</string>

@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 
 package com.ziaee.zabankhan.grammar
 
@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -69,6 +70,7 @@ fun GrammarPostersScreen(
     }
     var selectedLevel by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedTopic by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedPoster by remember { mutableStateOf<GrammarPoster?>(null) }
     val activeLevel = selectedLevel?.takeIf { it in levels }
     val groups = remember(posters, notesById, sectionsByNote, activeLevel) {
         posters.filter { activeLevel == null || it.notes.firstOrNull()?.let(notesById::get)?.level == activeLevel }
@@ -77,6 +79,11 @@ fun GrammarPostersScreen(
     val topics = sections.filter { it in groups }
     val activeTopic = selectedTopic?.takeIf { id -> topics.any { it.id == id } }
     val spacing = ZabankhanDesign.spacing
+    androidx.compose.ui.backhandler.BackHandler(selectedPoster != null) { selectedPoster = null }
+    selectedPoster?.let { poster ->
+        PosterViewer(poster.file, if (showPersian) poster.titleFa else poster.titleLearning) { selectedPoster = null }
+        return
+    }
     GrammarPage(topBar = { GrammarBackRow(onBack, stringResource(Res.string.grammar_posters)) }) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -167,7 +174,7 @@ fun GrammarPostersScreen(
                 }
                 items(sectionPosters, key = { "poster:${it.id}" }) { poster ->
                     val linkedNotes = poster.notes.distinct().mapNotNull(notesById::get)
-                    PosterCard(poster, linkedNotes, showPersian, onOpenNote)
+                    PosterCard(poster, linkedNotes, showPersian, onOpenNote) { selectedPoster = poster }
                 }
             }
         }
@@ -183,6 +190,7 @@ private fun PosterCard(
     linkedNotes: List<GrammarNote>,
     showPersian: Boolean,
     onOpenNote: (String) -> Unit,
+    onOpenPoster: () -> Unit,
 ) {
     val spacing = ZabankhanDesign.spacing
     val primary = linkedNotes.firstOrNull()
@@ -212,7 +220,9 @@ private fun PosterCard(
             }
         }
         if (poster.file.endsWith(".webp", ignoreCase = true)) {
-            PosterImage(poster.file, subtitle.ifBlank { poster.titleLearning })
+            Box(Modifier.clickable(onClick = onOpenPoster)) {
+                PosterThumbnail(poster.file, subtitle.ifBlank { poster.titleLearning })
+            }
         }
         if (linkedNotes.size > 1) {
             Column(
@@ -271,17 +281,9 @@ internal fun PosterImage(file: String, description: String, modifier: Modifier =
         value = true to loadLearningImage(file)
     }
     val (loaded, bitmap) = image
-    if (bitmap != null) {
-        Image(
-            bitmap,
-            contentDescription = description,
-            modifier = modifier.fillMaxWidth().aspectRatio(bitmap.width.toFloat() / bitmap.height),
-        )
-    } else {
-        Box(
-            modifier.fillMaxWidth().padding(ZabankhanDesign.spacing.small),
-            contentAlignment = Alignment.Center,
-        ) {
+    Box(modifier.fillMaxWidth().aspectRatio(1080f / 1920f), contentAlignment = Alignment.Center) {
+        if (bitmap != null) Image(bitmap, contentDescription = description, modifier = Modifier.fillMaxSize())
+        else {
             if (!loaded) CircularProgressIndicator()
             else Text(stringResource(Res.string.grammar_poster_image_unavailable))
         }

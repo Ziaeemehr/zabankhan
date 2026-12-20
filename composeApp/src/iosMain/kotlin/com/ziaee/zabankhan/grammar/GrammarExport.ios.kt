@@ -42,6 +42,11 @@ import platform.UIKit.*
     }
 }
 
+@Composable actual fun rememberPosterShare(): (String, String) -> Unit = remember { { path, text ->
+    val image = UIImage.imageWithContentsOfFile(path) ?: error("Poster image unavailable")
+    presentGrammarShareSheet(listOf(image, text))
+} }
+
 private fun grammarExportPath(name: String): okio.Path {
     val directory = "${AppFiles.cacheDir}/grammar-exports".toPath()
     FileSystem.SYSTEM.createDirectories(directory)
@@ -56,7 +61,8 @@ private fun grammarPresenter(): UIViewController? {
 
 private fun presentGrammarShareSheet(item: Any) {
     val presenter = grammarPresenter() ?: error("No active view controller")
-    val sheet = UIActivityViewController(listOf(item), null)
+    val items = if (item is List<*>) item else listOf(item)
+    val sheet = UIActivityViewController(items, null)
     sheet.popoverPresentationController?.sourceView = presenter.view
     sheet.popoverPresentationController?.sourceRect = presenter.view.bounds
     presenter.presentViewController(sheet, true, null)

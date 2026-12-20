@@ -14,7 +14,7 @@ sealed interface ShadowPhase {
     data object Recording : ShadowPhase
     data object Saving : ShadowPhase
     data object Recorded : ShadowPhase
-    data class Result(val alignment: AlignmentResult, val pace: PaceResult?) : ShadowPhase
+    data class Result(val alignment: AlignmentResult, val pace: PaceResult?, val heard: String = "") : ShadowPhase
     data class Error(val notHeard: Boolean) : ShadowPhase
 }
 data class ShadowingState(val phase: ShadowPhase, val hasRecording: Boolean)
@@ -82,7 +82,7 @@ class ShadowingController(
                 mutablePhase.value = ShadowPhase.Saving
                 saveAttempt(ShadowAttempt(lang = language.code, textId = id, sentence = target,
                     matched = alignment.matched, total = alignment.total, paceRatio = pace?.ratio, timestampMs = now()))
-                if (token == generation) mutablePhase.value = ShadowPhase.Result(alignment, pace)
+                if (token == generation) mutablePhase.value = ShadowPhase.Result(alignment, pace, recording.text)
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { if (token == generation) mutablePhase.value = ShadowPhase.Error(false) }
         }
@@ -93,6 +93,7 @@ class ShadowingController(
     }
     val hasRecording get() = recognizer.hasRecording
     fun replayMine() = recognizer.replay()
+    fun stopReplay() = recognizer.stopReplay()
     fun cancel() { generation++; job?.cancel(); recognizer.stop(); recognizer.clearRecording(); mutablePhase.value = ShadowPhase.Idle }
     fun retry() = cancel()
 }

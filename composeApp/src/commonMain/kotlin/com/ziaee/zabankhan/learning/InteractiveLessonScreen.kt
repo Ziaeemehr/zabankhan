@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.learning
 
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -38,9 +39,9 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Article
+import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.Saver
@@ -79,7 +80,9 @@ import com.ziaee.zabankhan.speech.ShadowPhase
 import com.ziaee.zabankhan.speech.ShadowingController
 import com.ziaee.zabankhan.speech.createAudioPlayer
 import com.ziaee.zabankhan.speech.createTts
-import com.ziaee.zabankhan.speech.createVoiceRecorder
+import com.ziaee.zabankhan.speech.createSpeechRecognizer
+import com.ziaee.zabankhan.speech.passes
+import com.ziaee.zabankhan.ui.reader.ShadowingAlignment
 import com.ziaee.zabankhan.speech.rememberVoiceRecordingPermission
 import com.ziaee.zabankhan.ui.contentStyle
 import com.ziaee.zabankhan.ui.reader.formatReaderNumber
@@ -97,9 +100,10 @@ private val lessonBlue = Color(0xFF2F6BFF)
 private val lessonBlueEdge = Color(0xFF1C4BD1)
 private val lessonStreak = Color(0xFFE8730C)
 private val lessonGreen = Color(0xFF22A06B)
-private val lessonRed = Color(0xFFE5484D)
+internal val lessonRed = Color(0xFFE5484D)
 private val lessonEasing = CubicBezierEasing(.2f, .8f, .2f, 1f)
 private enum class InteractiveLessonPage { None, Retell, Resources }
+private fun wordsMatchRate(words: List<DictationWord>): Float = if (words.isEmpty()) 1f else words.count { it.matches }.toFloat() / words.size
 private val interactiveDraftSaver = Saver<LessonQuestionDraft, String>(
     save = { Json.encodeToString(LessonQuestionDraft.serializer(), it) },
     restore = { Json.decodeFromString<LessonQuestionDraft>(it) },
@@ -182,6 +186,7 @@ internal fun InteractiveLessonScreen(
     }
 
     val options = feedback ?: return
+    val effects = rememberLessonResponseEffects(options, lesson.id)
     val motion = options.motion
     val colors = interactiveLessonColors()
     val restart: () -> Unit = {
@@ -269,6 +274,7 @@ internal fun InteractiveLessonScreen(
             pop = checked == true && checkAnimation > 0,
             motion = motion,
             enabled = !working && !finishPending,
+            summary = summary,
             colors = colors,
             close = { leave(back) },
             openDictionary = { dictionaryOpen = true },
@@ -317,6 +323,7 @@ internal fun InteractiveLessonScreen(
                 is LessonStep.RepeatSentence -> LessonRepeatSentence(
                     turn = displayed.turn,
                     language = requireNotNull(Languages.byCode(lesson.targetLanguage)),
+                    locale = meaningLocale,
                     showControls = active && checked == null,
                     enabled = !working,
                     motion = motion,
@@ -324,6 +331,7 @@ internal fun InteractiveLessonScreen(
                     playOriginal = { playTurn(displayed.turn.id) },
                     stopOriginal = ::stopTurn,
                     skip = ::advance,
+                    onResult = { effects.start(it, options) },
                     good = {
                         persist {
                             val marked = practice.copy(
@@ -378,6 +386,7 @@ internal fun InteractiveLessonScreen(
                             savePractice(marked)
                             checkAnimation++
                             practice = marked
+                            effects.start(correct, options)
                             if (correct && options.sound) task.audioTurnId?.let(::playTurn)
                         }
                     }
@@ -522,7 +531,7 @@ private fun choiceTask(
 private fun chosenIndices(answer: String?, tokenCount: Int): List<Int> =
     answer?.split(',').orEmpty().mapNotNull { it.toIntOrNull()?.takeIf { index -> index in 0 until tokenCount } }.distinct()
 
-private data class InteractiveLessonColors(
+internal data class InteractiveLessonColors(
     val page: Color,
     val card: Color,
     val ink: Color,
@@ -541,7 +550,7 @@ private data class InteractiveLessonColors(
 )
 
 @Composable
-private fun interactiveLessonColors(): InteractiveLessonColors {
+internal fun interactiveLessonColors(): InteractiveLessonColors {
     val theme = MaterialTheme.colorScheme
     val dark = theme.surface.luminance() < .5f
     return if (dark) {
@@ -574,6 +583,7 @@ private fun InteractiveLessonHeader(
     pop: Boolean,
     motion: Boolean,
     enabled: Boolean,
+    summary: Boolean,
     colors: InteractiveLessonColors,
     close: () -> Unit,
     openDictionary: () -> Unit,
@@ -585,25 +595,28 @@ private fun InteractiveLessonHeader(
     } else progress
     val scale = lessonPopScale(motion && pop, 1.2f)
     Row(
-        Modifier.fillMaxWidth().padding(start = 14.dp, end = 12.dp, top = 20.dp, bottom = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 16.dp, bottom = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = close, enabled = enabled, modifier = Modifier.size(44.dp)) {
             Icon(Icons.Default.Close, stringResource(Res.string.learn_lesson_close), tint = colors.muted)
         }
-        val track = RoundedCornerShape(6.dp)
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Box(Modifier.weight(1f).height(12.dp).progressSemantics(progress).clip(track).background(colors.border)) {
-                Box(Modifier.fillMaxWidth(shownProgress).fillMaxHeight().background(lessonBlue, track))
+        if (!summary) {
+            val track = RoundedCornerShape(6.dp)
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Box(Modifier.weight(1f).height(12.dp).progressSemantics(progress).clip(track).background(colors.border)) {
+                    Box(Modifier.fillMaxWidth(shownProgress).fillMaxHeight().background(lessonBlue, track))
+                }
             }
-        }
+        } else Spacer(Modifier.weight(1f))
+        if (!summary) {
         Row(
-            Modifier.widthIn(min = 44.dp).graphicsLayer {
+            Modifier.height(36.dp).width(64.dp).graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             }
-                .background(colors.orangeTint, RoundedCornerShape(16.dp)).padding(horizontal = 8.dp, vertical = 5.dp),
+                .background(colors.orangeTint, RoundedCornerShape(16.dp)).padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -611,15 +624,19 @@ private fun InteractiveLessonHeader(
                 Icons.Default.LocalFireDepartment, stringResource(Res.string.learn_lesson_streak),
                 Modifier.size(19.dp), tint = lessonStreak,
             )
-            Text(formatReaderNumber(streak), color = colors.orangeInk, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+            Text(formatReaderNumber(streak), color = colors.orangeInk, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
         }
+        }
+        if (!summary) {
         IconButton(onClick = openLessonText, enabled = enabled, modifier = Modifier.size(44.dp)) {
-            Icon(Icons.Default.Article, stringResource(Res.string.learn_full_lesson_text), tint = colors.muted)
+            Icon(Icons.AutoMirrored.Outlined.Article, stringResource(Res.string.learn_full_lesson_text), Modifier.size(24.dp), tint = colors.muted)
         }
         IconButton(onClick = openDictionary, modifier = Modifier.size(44.dp)) {
-            Icon(Icons.Default.Translate, stringResource(Res.string.learn_lesson_open_dictionary), tint = colors.muted)
+            Icon(Icons.Outlined.Translate, stringResource(Res.string.learn_lesson_open_dictionary), Modifier.size(24.dp), tint = colors.muted)
+        }
         }
     }
+    if (summary) HorizontalDivider(color = colors.border.copy(alpha = 0.72f), thickness = 1.dp)
 }
 
 @Composable
@@ -713,6 +730,7 @@ private fun LessonDialogue(
 private fun LessonRepeatSentence(
     turn: DialogueTurn,
     language: LanguageSpec,
+    locale: String,
     showControls: Boolean,
     enabled: Boolean,
     motion: Boolean,
@@ -720,11 +738,12 @@ private fun LessonRepeatSentence(
     playOriginal: () -> Unit,
     stopOriginal: () -> Unit,
     skip: () -> Unit,
+    onResult: (Boolean) -> Unit,
     good: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    val recorder = remember(language, turn) { createVoiceRecorder() }
-    val controller = remember(recorder) { ShadowingController(scope, recorder, {}, scoreRecording = false) }
+    val recorder = remember(language, turn) { createSpeechRecognizer() }
+    val controller = remember(recorder) { ShadowingController(scope, recorder, {}) }
     val phase by controller.phase.collectAsState()
     var requesting by remember(controller) { mutableStateOf(false) }
     var permissionDenied by remember(controller) { mutableStateOf(false) }
@@ -749,21 +768,23 @@ private fun LessonRepeatSentence(
 
     val recording = phase == ShadowPhase.Recording
     val saving = phase == ShadowPhase.Saving
-    val recorded = phase == ShadowPhase.Recorded
-    val unavailable = startFailed || phase is ShadowPhase.Error
+    val result = phase as? ShadowPhase.Result
+    val recorded = result != null
+    LaunchedEffect(result) { result?.let { onResult(it.alignment.passes()) } }
+    val notHeard = (phase as? ShadowPhase.Error)?.notHeard == true
+    val unavailable = startFailed || (phase is ShadowPhase.Error && !notHeard)
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        LessonText(
-            stringResource(Res.string.learn_lesson_repeat_prompt),
-            colors.ink, 20, FontWeight.ExtraBold, Modifier.fillMaxWidth(),
-        )
+        Spacer(Modifier.weight(1f, fill = true))
+        LessonText(stringResource(Res.string.learn_lesson_repeat_prompt), colors.ink, 20, FontWeight.ExtraBold, Modifier.fillMaxWidth())
         LessonAudioLine(
             turn.french, colors, Modifier.fillMaxWidth(), framed = true,
             onPlay = playOriginal.takeIf { showControls && enabled && !requesting && !recording && !saving && !recorded },
         )
+        LessonText(meaningText(turn.persian, turn.persianI18n, locale), colors.secondary, 15, modifier = Modifier.fillMaxWidth())
         if (showControls && (unavailable || permissionDenied)) {
             LessonText(
                 stringResource(
@@ -823,55 +844,51 @@ private fun LessonRepeatSentence(
             }
             LessonText(label, colors.secondary, 15)
             if (!recording && !saving) {
-                TextButton(onClick = skip, enabled = enabled) {
+                TextButton(onClick = skip, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), colors = ButtonDefaults.textButtonColors(contentColor = colors.blueInk)) {
                     Text(stringResource(Res.string.learn_lesson_cant_speak))
                 }
             }
-            if (recorded) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedButton(
-                        onClick = {
-                            recorder.stopReplay()
-                            playOriginal()
-                        },
-                        enabled = enabled,
-                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                    ) {
-                        Text(stringResource(Res.string.learn_lesson_repeat_original))
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            stopOriginal()
-                            controller.replayMine()
-                        },
-                        enabled = enabled,
-                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                    ) {
-                        Text(stringResource(Res.string.learn_lesson_repeat_mine))
+            if (notHeard) LessonText(stringResource(Res.string.shadowing_not_heard), colors.secondary, 15)
+            if (result != null) {
+                val ok = result.alignment.passes()
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ShadowingAlignment(result.alignment)
+                        LessonText(
+                            stringResource(Res.string.shadowing_score, result.alignment.matched, result.alignment.total),
+                            if (ok) lessonGreen else lessonRed, 16, FontWeight.Bold,
+                        )
+                        LessonText(stringResource(Res.string.learn_lesson_repeat_heard, result.heard), colors.secondary, 15)
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(
-                        onClick = {
-                            stopOriginal()
-                            controller.cancel()
-                        },
+                        onClick = { controller.replayMine(); stopOriginal() },
+                        enabled = enabled && controller.hasRecording,
+                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                    ) { Text(stringResource(Res.string.learn_lesson_repeat_mine)) }
+                    OutlinedButton(
+                        onClick = { controller.stopReplay(); playOriginal() },
+                        enabled = enabled,
+                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                    ) { Text(stringResource(Res.string.learn_lesson_repeat_original)) }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(
+                        onClick = { stopOriginal(); controller.cancel() },
                         enabled = enabled,
                         modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                    ) {
-                        Text(stringResource(Res.string.learn_lesson_repeat_again))
-                    }
+                    ) { Text(stringResource(Res.string.learn_lesson_repeat_again)) }
                     Button(
-                        onClick = good,
+                        onClick = if (ok) good else skip,
                         enabled = enabled,
                         modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = lessonGreen, contentColor = Color.White),
-                    ) {
-                        Text(stringResource(Res.string.learn_lesson_repeat_good))
-                    }
+                        colors = ButtonDefaults.buttonColors(containerColor = if (ok) lessonGreen else lessonBlue, contentColor = Color.White),
+                    ) { Text(stringResource(if (ok) Res.string.learn_lesson_repeat_continue else Res.string.learn_lesson_repeat_anyway)) }
                 }
             }
         }
+        Spacer(Modifier.weight(1f, fill = true))
     }
 }
 
@@ -908,11 +925,11 @@ private fun LessonAudioLine(
 
 @Composable
 private fun LessonSpeaker(colors: InteractiveLessonColors, play: () -> Unit) {
-    IconButton(onClick = play, modifier = Modifier.size(48.dp)) {
+    IconButton(onClick = play, modifier = Modifier.size(56.dp)) {
         Icon(
             Icons.AutoMirrored.Filled.VolumeUp,
             stringResource(Res.string.learn_lesson_play_line),
-            Modifier.size(20.dp), tint = colors.blueInk,
+            Modifier.size(24.dp), tint = colors.blueInk,
         )
     }
 }
@@ -968,11 +985,11 @@ private fun LessonTaskContent(
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         val onPlay = task.audioTurnId?.let { id -> playTurn?.let { play -> { play(id) } } }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (task.line == null && onPlay != null) LessonSpeaker(colors, onPlay)
-            LessonText(
-                task.prompt, colors.ink, 20, FontWeight.ExtraBold, Modifier.weight(1f),
-            )
+        CompositionLocalProvider(LocalLayoutDirection provides if (isRtlText(task.prompt)) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LessonText(task.prompt, colors.ink, 20, FontWeight.ExtraBold, Modifier.weight(1f))
+                if (task.line == null && onPlay != null) LessonSpeaker(colors, onPlay)
+            }
         }
         task.line?.let { line ->
             LessonAudioLine(
@@ -985,10 +1002,11 @@ private fun LessonTaskContent(
             OutlinedTextField(
                 value = answer.orEmpty(),
                 onValueChange = { select(it.takeUnless(String::isBlank)) },
-                enabled = enabled,
+                enabled = enabled && checked == null,
                 singleLine = true,
                 label = { Text(stringResource(Res.string.learn_lesson_dictation_answer)) },
-                textStyle = contentStyle(task.correctAnswer).copy(textDirection = task.inputDirection),
+                placeholder = { Text(stringResource(Res.string.learn_lesson_dictation_hint)) },
+                textStyle = contentStyle(task.correctAnswer).copy(textDirection = TextDirection.Ltr),
                 keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -1159,16 +1177,19 @@ private fun LessonFeedbackSheet(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             LessonText(
-                stringResource(if (correct) Res.string.learn_lesson_well_done else Res.string.learn_lesson_almost),
+                stringResource(if (correct) Res.string.learn_lesson_well_done else if (task?.dictation == true && wordsMatchRate(task.wordDiff?.invoke(answer.orEmpty()).orEmpty()) < .5f) Res.string.learn_lesson_not_quite else Res.string.learn_lesson_almost),
                 ink, 20, FontWeight.ExtraBold,
             )
             if (!correct && task != null && answer != null && task.correctAnswer.isNotBlank()) {
                 val words = remember(task.correctAnswer, answer) { task.wordDiff?.invoke(answer) }
                 if (words == null) {
-                    LessonText(
-                        stringResource(Res.string.learn_lesson_correct_answer, "\u2068${task.correctAnswer}\u2069"),
-                        ink, 15, FontWeight.Bold,
-                    )
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Text(
+                            stringResource(Res.string.learn_lesson_correct_answer, task.correctAnswer),
+                            modifier = Modifier.fillMaxWidth(), color = ink, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                            style = contentStyle(task.correctAnswer).copy(textDirection = TextDirection.Ltr),
+                        )
+                    }
                 } else {
                     LessonText(stringResource(Res.string.learn_lesson_correct_answer_heading), ink, 15, FontWeight.Bold)
                     val correction = buildAnnotatedString {
@@ -1189,10 +1210,12 @@ private fun LessonFeedbackSheet(
                             }
                         }
                     }
-                    Text(
-                        correction, color = ink, fontSize = 15.sp, lineHeight = 22.sp,
-                        style = contentStyle(task.correctAnswer).copy(textDirection = task.inputDirection),
-                    )
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Text(
+                            correction, modifier = Modifier.fillMaxWidth(), color = ink, fontSize = 15.sp, lineHeight = 22.sp,
+                            style = contentStyle(task.correctAnswer).copy(textDirection = TextDirection.Ltr),
+                        )
+                    }
                 }
             }
             if (task == null) {
@@ -1213,6 +1236,8 @@ private fun LessonFeedbackSheet(
 private fun LessonScene(
     cover: String?,
     motion: Boolean,
+    height: androidx.compose.ui.unit.Dp = 96.dp,
+    contentAlignment: Alignment = Alignment.Center,
     badge: (@Composable BoxScope.() -> Unit)? = null,
 ) {
     val entrance = remember(cover, motion) { Animatable(if (motion) 0f else 1f) }
@@ -1221,16 +1246,18 @@ private fun LessonScene(
     }
     LessonCoverImage(
         cover,
-        Modifier.fillMaxWidth().height(160.dp).graphicsLayer {
+        Modifier.fillMaxWidth().height(height).graphicsLayer {
             alpha = entrance.value
             scaleX = .96f + .04f * entrance.value
             scaleY = scaleX
         }.clip(RoundedCornerShape(20.dp)),
         showPlaceholder = false,
         overlay = badge,
+        contentAlignment = contentAlignment,
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun InteractiveLessonSummary(
     cover: String?,
@@ -1247,11 +1274,11 @@ private fun InteractiveLessonSummary(
 ) {
     val title = stringResource(Res.string.learn_lesson_finished)
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        LessonScene(cover, motion) {
+        LessonScene(cover, motion, height = 180.dp, contentAlignment = Alignment.TopCenter) {
             Icon(
                 Icons.Default.CheckCircle, null,
                 Modifier.align(Alignment.TopEnd).padding(10.dp).size(40.dp)
@@ -1260,43 +1287,39 @@ private fun InteractiveLessonSummary(
             )
         }
         LessonText(title, colors.ink, 28, FontWeight.ExtraBold)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             LessonStat(
                 stringResource(Res.string.learn_lesson_correct_count, formatReaderNumber(score.correct), formatReaderNumber(score.total)),
                 stringResource(Res.string.learn_lesson_correct_answers),
-                colors.orangeTint, colors.orangeInk, Modifier.weight(1f),
+                colors.blueTint, colors.blueInk, Modifier.weight(1f).fillMaxHeight(),
             )
             LessonStat(
                 stringResource(Res.string.learn_lesson_points_gained, formatReaderNumber(score.points)),
                 stringResource(Res.string.learn_lesson_points),
-                colors.blueTint, colors.blueInk, Modifier.weight(1f),
+                colors.blueTint, colors.blueInk, Modifier.weight(1f).fillMaxHeight(),
             )
         }
         if (reviewWords.isNotEmpty()) {
-            LessonText(
-                stringResource(Res.string.learn_lesson_review_words, "\u2068${reviewWords.joinToString(", ")}\u2069"),
-                colors.secondary, 15,
-            )
+            LessonText(stringResource(Res.string.learn_lesson_review_words, ""), colors.secondary, 15)
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    reviewWords.forEach { word -> Text(word, color = colors.blueInk, modifier = Modifier.background(colors.blueTint, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 6.dp)) }
+                }
+            }
         }
-        content()
-        OutlinedButton(
-            onClick = restart,
-            enabled = enabled,
-            modifier = Modifier.heightIn(min = 52.dp),
-            shape = RoundedCornerShape(16.dp),
-            border = androidx.compose.foundation.BorderStroke(2.dp, lessonBlue),
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = colors.card, contentColor = colors.blueInk),
-        ) {
-            LessonText(stringResource(Res.string.learn_lesson_restart), colors.blueInk, 16, FontWeight.ExtraBold)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(onClick = restart, enabled = enabled, modifier = Modifier.weight(1f).height(56.dp)) { Text(stringResource(Res.string.learn_lesson_restart)) }
+            Box(Modifier.weight(1f).height(56.dp), contentAlignment = Alignment.Center) { content() }
         }
         if (retryFinish != null) {
             LessonText(stringResource(Res.string.error_save), colors.secondary, 15)
             LessonAction(stringResource(Res.string.learn_dialogue_retry), enabled = true, colors = colors, onClick = retryFinish)
         }
         if (enabled) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SummaryTile(stringResource(Res.string.learn_retell_tile_title), stringResource(Res.string.learn_retell_tile_subtitle), Icons.Default.Mic, colors, onRetell, Modifier.weight(1f))
-                SummaryTile(stringResource(Res.string.learn_resources_tile_title), stringResource(Res.string.learn_resources_tile_subtitle), Icons.Default.Article, colors, onResources, Modifier.weight(1f))
+            Spacer(Modifier.height(6.dp))
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SummaryTile(stringResource(Res.string.learn_retell_tile_title), stringResource(Res.string.learn_retell_tile_subtitle), Icons.Default.Mic, colors, onRetell, Modifier.weight(1f).fillMaxHeight())
+                SummaryTile(stringResource(Res.string.learn_resources_tile_title), stringResource(Res.string.learn_resources_tile_subtitle), Icons.AutoMirrored.Outlined.Article, colors, onResources, Modifier.weight(1f).fillMaxHeight())
             }
         }
     }
@@ -1304,10 +1327,13 @@ private fun InteractiveLessonSummary(
 
 @Composable
 private fun SummaryTile(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, colors: InteractiveLessonColors, onClick: () -> Unit, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(18.dp)).background(colors.card).border(1.dp, colors.border, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(icon, null, tint = colors.blueInk)
-        LessonText(title, colors.ink, 15, FontWeight.Bold)
-        LessonText(subtitle, colors.muted, 12)
+    Column(modifier.heightIn(min = 116.dp).clip(RoundedCornerShape(18.dp)).background(colors.card).border(1.dp, colors.border, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+            Icon(icon, null, tint = colors.blueInk)
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = colors.muted)
+        }
+        Text(title, color = colors.ink, fontWeight = FontWeight.Bold, maxLines = 2, style = MaterialTheme.typography.titleSmall)
+        Text(subtitle, color = colors.muted, fontSize = 12.sp)
     }
 }
 
@@ -1316,6 +1342,7 @@ private fun LessonStat(value: String, label: String, background: Color, ink: Col
     Column(
         modifier.background(background, RoundedCornerShape(16.dp)).padding(horizontal = 10.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
         LessonText(value, ink, 24, FontWeight.ExtraBold)
         LessonText(label, ink, 13)

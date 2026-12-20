@@ -9,6 +9,10 @@ expect fun rememberGrammarExport(): (text: String, fileName: String?, save: Bool
 @Composable
 expect fun rememberGrammarPdfExport(): (blocks: List<GrammarPdfBlock>, fileName: String, appName: String) -> Unit
 
+@Composable expect fun rememberPosterShare(): (path: String, text: String) -> Unit
+
+const val ZABANKHAN_STORE_URL = "https://cafebazaar.ir/app/com.ziaee.zabankhan"
+
 /** Keep a document name inside the platform's export directory. */
 internal fun grammarExportFileName(value: String?, fallback: String): String = value.orEmpty()
     .map { if (it == '/' || it == '\\' || it.code < 32) '_' else it }

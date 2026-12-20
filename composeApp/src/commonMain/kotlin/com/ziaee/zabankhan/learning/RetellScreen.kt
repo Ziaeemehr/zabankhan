@@ -1,5 +1,12 @@
 package com.ziaee.zabankhan.learning
 
+import androidx.compose.foundation.layout.Spacer
+import com.ziaee.zabankhan.resources.learn_retell_mic_short
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -19,9 +26,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -102,7 +112,7 @@ internal fun RetellScreen(lesson: DialoguePreviewLesson, meaningLocale: String, 
             if (granted) listening = true else speechError = speechUnavailable
         }
     }
-    val colors = MaterialTheme.colorScheme
+    val colors = interactiveLessonColors()
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     val missingKey = stringResource(Res.string.learn_retell_missing_key)
@@ -128,26 +138,22 @@ internal fun RetellScreen(lesson: DialoguePreviewLesson, meaningLocale: String, 
         finally { if (!listening) recognizer.stop() }
     }
     val body: @Composable () -> Unit = {
-        Column(Modifier.fillMaxSize().background(colors.background)) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, contentDescription = null) }
-                Text(stringResource(Res.string.learn_retell_title), style = MaterialTheme.typography.titleLarge)
-            }
+        Column(Modifier.fillMaxSize().background(colors.page)) {
+            LessonSubpageTopBar(stringResource(Res.string.learn_retell_title), back, colors)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(stringResource(if (lesson.study?.readingText == null) Res.string.learn_retell_dialogue else Res.string.learn_retell_reading))
-                listOf(Res.string.learn_retell_main_idea, Res.string.learn_retell_detail, Res.string.learn_retell_rephrase).forEach { Text("•  ${stringResource(it)}") }
-                TextButton(onClick = { guide = !guide }) { Text(stringResource(if (guide) Res.string.learn_retell_guide_hide else Res.string.learn_retell_guide_show)) }
-                if (guide) Text(stringResource(Res.string.learn_retell_guide), style = MaterialTheme.typography.bodySmall)
-                OutlinedButton(onClick = {
-                    @Suppress("DEPRECATION")
-                    clipboard.setText(AnnotatedString(retellPrompt(lesson, meaningLocale)))
-                    copied = true
-                }) { Text(stringResource(if (copied) Res.string.learn_retell_copied else Res.string.learn_retell_copy_prompt)) }
-                Card(colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer), shape = RoundedCornerShape(18.dp)) {
+                Text(stringResource(if (lesson.study?.readingText == null) Res.string.learn_retell_dialogue else Res.string.learn_retell_reading), color = colors.ink, style = MaterialTheme.typography.titleMedium)
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.card).clickable { guide = !guide }.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(stringResource(if (guide) Res.string.learn_retell_guide_hide else Res.string.learn_retell_guide_show), color = colors.ink)
+                    Icon(if (guide) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = colors.muted)
+                }
+                if (guide) Card(colors = CardDefaults.cardColors(containerColor = colors.card)) { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(Res.string.learn_retell_main_idea, Res.string.learn_retell_detail, Res.string.learn_retell_rephrase).forEach { Text("•  ${stringResource(it)}", color = colors.secondary) }
+                    Text(stringResource(Res.string.learn_retell_guide), color = colors.secondary, style = MaterialTheme.typography.bodySmall)
+                } }
+                Card(colors = CardDefaults.cardColors(containerColor = colors.card), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(if (answer.isBlank()) stringResource(Res.string.learn_retell_your_answer) else answer, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(answer)), color = if (answer.isBlank()) colors.onSurfaceVariant else colors.onSurface)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedButton(onClick = { editing = true }) { Text(stringResource(Res.string.learn_retell_write_edit)) }
+                        Text(if (answer.isBlank()) stringResource(Res.string.learn_retell_your_answer) else answer, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(answer)), color = if (answer.isBlank()) colors.muted else colors.ink, modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable { editing = true }.padding(vertical = 12.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             val pulse by rememberInfiniteTransition(label = "mic pulse").animateFloat(0.82f, 1f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "pulse")
                             OutlinedButton(onClick = {
                                 speechError = null
@@ -156,13 +162,19 @@ internal fun RetellScreen(lesson: DialoguePreviewLesson, meaningLocale: String, 
                                     requestingMic = true
                                     try { permission.request() } catch (_: Exception) { requestingMic = false; speechError = speechUnavailable }
                                 }
-                            }, modifier = Modifier.graphicsLayer { scaleX = if (listening) pulse else 1f; scaleY = if (listening) pulse else 1f; alpha = if (listening) pulse else 1f }) {
-                                Icon(if (listening) Icons.Default.Stop else Icons.Default.Mic, null, Modifier.size(18.dp).then(if (listening) Modifier.scale(pulse).alpha(pulse) else Modifier), tint = if (listening) colors.error else colors.onSurfaceVariant)
-                                Text(stringResource(Res.string.learn_retell_mic_start_stop))
+                            }, modifier = Modifier.weight(1f).height(52.dp).graphicsLayer { scaleX = if (listening) pulse else 1f; scaleY = if (listening) pulse else 1f; alpha = if (listening) pulse else 1f }) {
+                                Icon(if (listening) Icons.Default.Stop else Icons.Default.Mic, null, Modifier.size(18.dp).then(if (listening) Modifier.scale(pulse).alpha(pulse) else Modifier), tint = if (listening) lessonRed else colors.muted)
+                                Spacer(Modifier.size(6.dp))
+                                Text(stringResource(Res.string.learn_retell_mic_short), maxLines = 1)
                             }
+                            OutlinedButton(onClick = {
+                                @Suppress("DEPRECATION")
+                                clipboard.setText(AnnotatedString(retellPrompt(lesson, meaningLocale)))
+                                copied = true
+                            }, modifier = Modifier.weight(1f).height(52.dp)) { Icon(Icons.Default.ContentCopy, null, Modifier.size(18.dp)); Spacer(Modifier.size(6.dp)); Text(stringResource(if (copied) Res.string.learn_retell_copied else Res.string.learn_retell_copy_prompt), maxLines = 1) }
                         }
-                        if (listening) Text("●  ${stringResource(Res.string.learn_retell_listening)}", color = colors.error)
-                        speechError?.let { Text(it, color = colors.error) }
+                        if (listening) Text("●  ${stringResource(Res.string.learn_retell_listening)}", color = lessonRed)
+                        speechError?.let { Text(it, color = lessonRed) }
                     }
                 }
                 Button(onClick = { scope.launch {
@@ -172,17 +184,28 @@ internal fun RetellScreen(lesson: DialoguePreviewLesson, meaningLocale: String, 
                     catch (e: LlmError) { error = if (e.kind == LlmError.Kind.MISSING_KEY) missingKey else feedbackError + e.kind.name }
                     catch (_: Exception) { error = feedbackError + LlmError.Kind.BAD_RESPONSE.name }
                     finally { busy = false }
-                } }, enabled = answer.isNotBlank() && !busy) { Text(stringResource(if (busy) Res.string.learn_retell_loading else Res.string.learn_retell_get_feedback)) }
+                } }, enabled = answer.isNotBlank() && !busy, modifier = Modifier.fillMaxWidth().height(56.dp), colors = ButtonDefaults.buttonColors(disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant, disabledContentColor = colors.ink.copy(alpha = .38f))) { Text(stringResource(if (busy) Res.string.learn_retell_loading else Res.string.learn_retell_get_feedback)) }
                 feedback?.let { Text(it, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(it))) }
-                error?.let { Text(it, color = colors.error) }
+                error?.let { Text(it, color = lessonRed) }
             }
         }
     }
     if (editing) {
-        Column(Modifier.fillMaxSize().background(colors.background).imePadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) { IconButton(onClick = ::leaveEditor) { Icon(Icons.Default.ArrowBack, null) }; Text(stringResource(Res.string.learn_retell_write_edit), style = MaterialTheme.typography.titleLarge) }
-            OutlinedTextField(answer, { answer = it }, Modifier.weight(1f).fillMaxWidth(), textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(answer)), label = { Text(stringResource(Res.string.learn_retell_your_answer)) })
-            Button(onClick = ::leaveEditor, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_retell_done)) }
+        Column(Modifier.fillMaxSize().background(colors.page).imePadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LessonSubpageTopBar(stringResource(Res.string.learn_retell_write_edit), ::leaveEditor, colors)
+            OutlinedTextField(answer, { answer = it }, Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp), textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(answer)), label = { Text(stringResource(Res.string.learn_retell_your_answer)) })
+            Button(onClick = ::leaveEditor, Modifier.fillMaxWidth().padding(horizontal = 16.dp)) { Text(stringResource(Res.string.learn_retell_done)) }
         }
     } else body()
+}
+
+@Composable
+internal fun LessonSubpageTopBar(title: String, back: () -> Unit, colors: InteractiveLessonColors) {
+    Column {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = back, modifier = Modifier.size(44.dp)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = colors.ink) }
+            Text(title, color = colors.ink, style = MaterialTheme.typography.titleLarge)
+        }
+        androidx.compose.material3.HorizontalDivider(color = colors.border.copy(alpha = 0.75f), thickness = 1.dp)
+    }
 }

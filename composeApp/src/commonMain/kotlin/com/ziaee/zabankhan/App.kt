@@ -258,7 +258,10 @@ private fun NavHostController.navigateToTab(route: String) {
                     scope.launch { snackbar.showSnackbar(message) }
                 }
             }
-            Scaffold(snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
+            val lessonSurface = route?.startsWith("learn/resources") == true || route == "learn/questions/{level}/{id}" || route == "learn/recap/{level}/{id}" || route == "grammar"
+            Scaffold(
+                containerColor = if (lessonSurface) com.ziaee.zabankhan.learning.interactiveLessonColors().page else MaterialTheme.colorScheme.background,
+                snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
                 if (route in routes && !(route == "review" && reviewingCards)) {
                     val baseColors = MaterialTheme.colorScheme
                     val colors = if (route == "home") homeLibraryColors(baseColors) else baseColors
@@ -392,6 +395,8 @@ private fun NavHostController.navigateToTab(route: String) {
                             back = { nav.popBackStack() },
                             openGrammarNote = { noteId -> nav.navigate("grammar/note/$noteId") },
                             openLesson = { openLessonDocument(it, true) },
+                            // Push the reader on top so Back returns to the interactive lesson.
+                            openLessonText = { openLessonDocument(it, false) },
                             openRecap = { unit -> popStudyScreens(); nav.navigate("learn/recap/${unit.level}/${unit.id}") },
                         )
                     }

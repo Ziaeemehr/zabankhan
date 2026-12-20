@@ -1,4 +1,7 @@
 <resources>
+    <string name="poster_viewer_close">Close poster</string>
+    <string name="poster_viewer_share">Share poster</string>
+    <string name="poster_share_text">This poster is from Zabankhan — learn French with interactive lessons\n%1$s\n%2$s</string>
     <string name="app_name">Zabankhan</string>
     <string name="nav_home">Home</string>
     <string name="nav_library">Library</string>

@@ -81,6 +81,31 @@ actual fun rememberGrammarPdfExport(): (List<GrammarPdfBlock>, String, String) -
     }
 }
 
+@Composable
+actual fun rememberPosterShare(): (String, String) -> Unit {
+    val context = LocalContext.current
+    val failure = stringResource(Res.string.grammar_share_failure)
+    return remember(context, failure) { { path, text ->
+        runCatching {
+            val source = File(path)
+            require(source.isFile)
+            val dir = File(context.cacheDir, "backups").apply { check(mkdirs() || isDirectory) }
+            val mime = if (source.extension.equals("png", true)) "image/png" else "image/webp"
+            val file = File(dir, "poster-${source.name}")
+            source.copyTo(file, overwrite = true)
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.backupfiles", file)
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = mime
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_TEXT, text)
+                clipData = ClipData.newRawUri(file.name, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(Intent.createChooser(intent, null))
+        }.onFailure { Toast.makeText(context, failure, Toast.LENGTH_SHORT).show() }
+    } }
+}
+
 /** Same FileProvider and cache directory used by the existing backup export. */
 private fun grammarShareFileIntent(context: Context, name: String, mime: String, write: (OutputStream) -> Unit): Intent {
     val directory = File(context.cacheDir, "backups").apply { check(mkdirs() || isDirectory) }

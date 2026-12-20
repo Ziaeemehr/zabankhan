@@ -265,6 +265,7 @@
     <string name="learn_lesson_build_prompt">Build the sentence</string>
     <string name="learn_lesson_well_done">Well done!</string>
     <string name="learn_lesson_almost">Almost!</string>
+    <string name="learn_lesson_not_quite">Not quite</string>
     <string name="learn_lesson_correct_answer">Correct answer: %1$s</string>
     <string name="learn_lesson_correct_answer_heading">Correct answer</string>
     <string name="learn_lesson_finished">Lesson complete!</string>
@@ -280,6 +281,7 @@
     <string name="learn_lesson_play_line">Play dialogue line</string>
     <string name="learn_lesson_dictation_prompt">Listen and type the sentence</string>
     <string name="learn_lesson_dictation_answer">Your answer</string>
+    <string name="learn_lesson_dictation_hint">Écrivez en français…</string>
     <string name="learn_lesson_repeat_prompt">Listen and repeat the sentence aloud</string>
     <string name="learn_lesson_repeat_record">Tap to record yourself</string>
     <string name="learn_lesson_repeat_stop">Recording… Tap to stop</string>
@@ -291,6 +293,9 @@
     <string name="learn_lesson_repeat_good">Good</string>
     <string name="learn_lesson_repeat_permission">Microphone access is required to record.</string>
     <string name="learn_lesson_repeat_unavailable">Couldn’t record your voice.</string>
+    <string name="learn_lesson_repeat_heard">You said: %1$s</string>
+    <string name="learn_lesson_repeat_continue">Continue</string>
+    <string name="learn_lesson_repeat_anyway">Continue anyway</string>
     <string name="learn_lesson_repeat_skip">Skip</string>
     <string name="learn_lesson_repeat_feedback">Repeating the sentence helps you speak more fluently.</string>
     <string name="learn_retell_tile_title">Retell &amp; AI feedback</string>
@@ -299,6 +304,7 @@
     <string name="learn_resources_tile_subtitle">Save words, review grammar, and keep learning.</string>
     <string name="learn_retell_write_edit">Write / edit</string>
     <string name="learn_retell_mic_start_stop">Mic start / stop</string>
+    <string name="learn_retell_mic_short">Mic</string>
     <string name="learn_retell_listening">Listening…</string>
     <string name="learn_speech_not_available">Speech recognition is not available.</string>
     <string name="learn_retell_done">Done</string>

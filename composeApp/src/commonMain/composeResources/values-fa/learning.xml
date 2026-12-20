@@ -265,6 +265,7 @@
     <string name="learn_lesson_build_prompt">جمله را بساز</string>
     <string name="learn_lesson_well_done">آفرین! درست بود</string>
     <string name="learn_lesson_almost">نزدیک بود!</string>
+    <string name="learn_lesson_not_quite">هنوز درست نیست</string>
     <string name="learn_lesson_correct_answer">پاسخ درست: %1$s</string>
     <string name="learn_lesson_correct_answer_heading">پاسخ درست</string>
     <string name="learn_lesson_finished">درس تمام شد!</string>
@@ -280,6 +281,7 @@
     <string name="learn_lesson_play_line">پخش جمله</string>
     <string name="learn_lesson_dictation_prompt">گوش کن و جمله را بنویس</string>
     <string name="learn_lesson_dictation_answer">پاسخ شما</string>
+    <string name="learn_lesson_dictation_hint">Écrivez en français…</string>
     <string name="learn_lesson_repeat_prompt">گوش کن و جمله را بلند تکرار کن</string>
     <string name="learn_lesson_repeat_record">برای ضبط صدایت بزن</string>
     <string name="learn_lesson_repeat_stop">در حال ضبط… برای توقف دوباره بزن</string>
@@ -291,14 +293,18 @@
     <string name="learn_lesson_repeat_good">خوب بود</string>
     <string name="learn_lesson_repeat_permission">برای ضبط صدا، دسترسی به میکروفون لازم است.</string>
     <string name="learn_lesson_repeat_unavailable">ضبط صدایت ممکن نشد.</string>
+    <string name="learn_lesson_repeat_heard">شنیده شد: %1$s</string>
+    <string name="learn_lesson_repeat_continue">ادامه</string>
+    <string name="learn_lesson_repeat_anyway">به هر حال ادامه</string>
     <string name="learn_lesson_repeat_skip">رد کردن</string>
     <string name="learn_lesson_repeat_feedback">با تکرار جمله، روان‌تر صحبت می‌کنی.</string>
-    <string name="learn_retell_tile_title">بازگویی و بازخورد هوشمند</string>
+    <string name="learn_retell_tile_title">بازگویی و بازخورد</string>
     <string name="learn_retell_tile_subtitle">با زبان خودت بازگو کن و بازخورد بگیر.</string>
     <string name="learn_resources_tile_title">منابع بیشتر</string>
     <string name="learn_resources_tile_subtitle">واژه‌ها را ذخیره کن و دستور زبان را مرور کن.</string>
     <string name="learn_retell_write_edit">نوشتن / ویرایش</string>
     <string name="learn_retell_mic_start_stop">شروع / توقف میکروفون</string>
+    <string name="learn_retell_mic_short">میکروفون</string>
     <string name="learn_retell_listening">در حال شنیدن…</string>
     <string name="learn_speech_not_available">تشخیص گفتار در دسترس نیست.</string>
     <string name="learn_retell_done">تمام</string>

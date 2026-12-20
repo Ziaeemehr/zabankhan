@@ -1,4 +1,7 @@
 <resources>
+    <string name="poster_viewer_close">Fermer l’affiche</string>
+    <string name="poster_viewer_share">Partager l’affiche</string>
+    <string name="poster_share_text">Cette affiche vient de Zabankhan — apprenez le français avec des leçons interactives\n%1$s\n%2$s</string>
     <string name="app_name">Zabankhan</string>
     <string name="nav_home">Accueil</string>
     <string name="nav_library">Bibliothèque</string>

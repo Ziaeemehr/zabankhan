@@ -2,12 +2,19 @@ package com.ziaee.zabankhan.speech
 
 import kotlin.test.assertEquals
 import kotlin.test.Test
+import kotlin.test.assertTrue
 
 private object FrenchAligner {
     fun align(a: String, b: String) = TranscriptAligner.align(a, b, com.ziaee.zabankhan.lang.Languages.FRENCH)
     fun normalizeTokens(text: String) = TranscriptAligner.normalizeTokens(text, com.ziaee.zabankhan.lang.Languages.FRENCH)
 }
 class TranscriptAlignerTest {
+    @Test fun passThreshold() {
+        assertTrue(AlignmentResult(emptyList(), 7, 10).passes())
+        assertTrue(!AlignmentResult(emptyList(), 6, 10).passes())
+        assertTrue(!AlignmentResult(emptyList(), 0, 0).passes())
+    }
+
     @Test fun exactMatch_allWordsMatched() {
         val r = FrenchAligner.align("Le chat dort.", "le chat dort")
         assertEquals(3, r.total); assertEquals(3, r.matched)

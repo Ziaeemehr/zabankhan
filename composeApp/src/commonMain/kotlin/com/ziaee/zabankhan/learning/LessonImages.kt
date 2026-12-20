@@ -7,11 +7,11 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.material3.MaterialTheme
 import com.ziaee.zabankhan.lang.DebugPilot
@@ -30,6 +30,7 @@ import okio.Path.Companion.toPath
 import org.jetbrains.compose.resources.painterResource
 
 private const val LEARNING_CONTENT_BASE = "https://ziaeemehr.github.io/zabankhan-learn/"
+private val learningImageCache = linkedMapOf<String, ImageBitmap>()
 
 internal fun isRemoteLessonImageKey(key: String?): Boolean =
     key?.let { '/' in it && !it.startsWith('/') && '\\' !in it && it.split('/').none { part -> part == ".." || part.isEmpty() } } == true
@@ -117,12 +118,16 @@ private fun rememberRemoteLessonImage(path: String): ImageBitmap? {
 }
 
 internal suspend fun loadLearningImage(path: String): ImageBitmap? = try {
-    withContext(Dispatchers.IO) { downloadLessonImage(path)?.let(::loadImportImage) }
+    learningImageCache[path] ?: withContext(Dispatchers.IO) { downloadLessonImage(path)?.let(::loadImportImage) }?.also { bitmap ->
+        learningImageCache[path] = bitmap
+        if (learningImageCache.size > 12) learningImageCache.remove(learningImageCache.keys.first())
+    }
 } catch (cancelled: CancellationException) {
     throw cancelled
 } catch (_: Exception) {
     null
 }
+
 
 @Composable
 internal fun LessonCoverImage(
@@ -130,6 +135,7 @@ internal fun LessonCoverImage(
     modifier: Modifier = Modifier,
     showPlaceholder: Boolean = true,
     overlay: (@Composable BoxScope.() -> Unit)? = null,
+    contentAlignment: Alignment = Alignment.Center,
     placeholder: @Composable BoxScope.() -> Unit = {},
 ) {
     val bundled = bundledLessonCover(key)
@@ -141,10 +147,10 @@ internal fun LessonCoverImage(
     }
     if (painter != null) {
         if (overlay == null) {
-            Image(painter, null, modifier, contentScale = ContentScale.Crop)
+            Image(painter, null, modifier, contentScale = ContentScale.Crop, alignment = contentAlignment)
         } else {
             Box(modifier) {
-                Image(painter, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+                Image(painter, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop, alignment = contentAlignment)
                 overlay()
             }
         }

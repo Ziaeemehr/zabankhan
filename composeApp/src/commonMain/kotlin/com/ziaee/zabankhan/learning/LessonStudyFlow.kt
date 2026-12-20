@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.learning
 
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -47,6 +49,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.Role
@@ -63,6 +68,8 @@ import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.grammar.GrammarNote
 import com.ziaee.zabankhan.grammar.GrammarPoster
 import com.ziaee.zabankhan.grammar.PosterImage
+import com.ziaee.zabankhan.grammar.PosterViewer
+import com.ziaee.zabankhan.grammar.PosterThumbnail
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.DictionarySearchScreen
 import com.ziaee.zabankhan.ui.EditorialCard
@@ -129,7 +136,7 @@ internal fun LessonEndPanel(
             val noteIds = lesson.suggestedGrammarNotes
             if (noteIds.isNotEmpty()) RelatedGrammarCard(lesson.targetLanguage, noteIds, openGrammarNote)
         }
-        KeepLearningCard(lesson, openVideo)
+        KeepLearningCard(lesson, openVideo = openVideo)
     }
 }
 
@@ -233,7 +240,7 @@ private fun LessonProductionCard(lesson: DialoguePreviewLesson, meaningLocale: S
 }
 
 @Composable
-internal fun RelatedGrammarCard(language: String, noteIds: List<String>, openNote: (String) -> Unit) {
+internal fun RelatedGrammarCard(language: String, noteIds: List<String>, openNote: (String) -> Unit, lessonColors: InteractiveLessonColors? = null) {
     val notes by key(language, noteIds) {
         produceState(emptyList<GrammarNote>()) {
             value = try {
@@ -249,7 +256,10 @@ internal fun RelatedGrammarCard(language: String, noteIds: List<String>, openNot
     if (notes.isEmpty()) return
 
     val colors = MaterialTheme.colorScheme
-    EditorialCard(Modifier.padding(top = 8.dp)) {
+    androidx.compose.material3.Card(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = lessonColors?.card ?: colors.surfaceVariant),
+    ) {
         Row(
             Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -265,6 +275,7 @@ internal fun RelatedGrammarCard(language: String, noteIds: List<String>, openNot
                 stringResource(Res.string.learn_related_grammar),
                 Modifier.semantics { heading() },
                 style = lessonHeadingStyle(1f),
+                color = lessonColors?.ink ?: colors.onSurface,
             )
         }
         notes.forEach { note ->
@@ -310,7 +321,7 @@ internal fun RelatedGrammarCard(language: String, noteIds: List<String>, openNot
 }
 
 @Composable
-internal fun KeepLearningCard(lesson: DialoguePreviewLesson, openVideo: (String) -> Unit) {
+internal fun KeepLearningCard(lesson: DialoguePreviewLesson, lessonColors: InteractiveLessonColors? = null, openVideo: (String) -> Unit) {
     val items by key(lesson.id) {
         produceState(emptyList<KeepCandidate>()) {
             value = try {
@@ -331,7 +342,10 @@ internal fun KeepLearningCard(lesson: DialoguePreviewLesson, openVideo: (String)
 
     val colors = MaterialTheme.colorScheme
     val uriHandler = LocalUriHandler.current
-    EditorialCard(Modifier.padding(top = 8.dp)) {
+    androidx.compose.material3.Card(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = lessonColors?.card ?: colors.surfaceVariant),
+    ) {
         Row(
             Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -347,6 +361,7 @@ internal fun KeepLearningCard(lesson: DialoguePreviewLesson, openVideo: (String)
                 stringResource(Res.string.learn_keep_learning),
                 Modifier.semantics { heading() },
                 style = lessonHeadingStyle(1f),
+                color = lessonColors?.ink ?: colors.onSurface,
             )
         }
         items.forEach { item ->
@@ -442,6 +457,7 @@ internal fun DialogueQuestionsRoute(
     openRecap: (DialoguePreviewUnit) -> Unit,
     promptsOnly: Boolean = false,
     openGrammarNote: ((String) -> Unit)? = null,
+    openLessonText: (DialoguePreviewLesson) -> Unit = openLesson,
 ) {
     val result by produceState<Result<DialoguePreviewBundle>?>(null, language, level) {
         value = try {
@@ -506,7 +522,7 @@ internal fun DialogueQuestionsRoute(
                 savePractice = { lessonAnswers.saveDraft(language, level, lesson.id, it) },
                 finishPractice = { lessonAnswers.finishPractice(language, level, lesson.id, it) },
                 back = back,
-                openLessonText = { openLesson(lesson) },
+                openLessonText = { openLessonText(lesson) },
                 next = next,
                 nextLabel = nextLabel,
                 requirePass = requirePass,
@@ -517,7 +533,7 @@ internal fun DialogueQuestionsRoute(
                     }
                 },
                 resourcesPage = { close -> InteractiveLessonResourcesPage(
-                    lesson, vm, meaningLocale,
+                    lesson, vm, meaningLocale, interactiveLessonColors(),
                     openGrammarNote = openGrammarNote.takeIf { LanguageDataPacks.available(lesson.targetLanguage) },
                     back = close,
                 ) },
@@ -561,6 +577,7 @@ private fun InteractiveLessonResourcesPage(
     lesson: DialoguePreviewLesson,
     vm: AppViewModel,
     meaningLocale: String,
+    colors: InteractiveLessonColors,
     openGrammarNote: ((String) -> Unit)?,
     back: () -> Unit,
 ) {
@@ -575,45 +592,39 @@ private fun InteractiveLessonResourcesPage(
     val posters by produceState(emptyList<GrammarPoster>(), lesson.targetLanguage, lesson.suggestedGrammarNotes) {
         value = LanguageDataPacks.load(lesson.targetLanguage)?.posters.orEmpty()
             .filter { poster -> poster.notes.any { it in lesson.suggestedGrammarNotes } }
+            .filter { poster -> loadLearningImage(poster.file) != null }
     }
     androidx.compose.ui.backhandler.BackHandler(selectedPoster != null) { selectedPoster = null }
+    selectedPoster?.let { poster ->
+        PosterViewer(poster.file, if (meaningLocale.substringBefore('-') == "fa") poster.titleFa else poster.titleLearning) { selectedPoster = null }
+        return
+    }
     val uriHandler = LocalUriHandler.current
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.material3.IconButton(onClick = back) { androidx.compose.material3.Icon(Icons.AutoMirrored.Filled.ArrowBack, null) }
-            Text(stringResource(Res.string.learn_resources_tile_title), style = MaterialTheme.typography.titleLarge)
-        }
+    Column(Modifier.fillMaxSize().background(colors.page)) {
+        LessonSubpageTopBar(stringResource(Res.string.learn_resources_tile_title), back, colors)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             val savedCount = lesson.vocabulary.count { normalizeVocabWord(it.french, language) in savedByWord }
             val canFill = lesson.vocabulary.any { pair -> savedByWord[normalizeVocabWord(pair.french, language)]?.singleOrNull()?.canFillLessonExample(pair) == true }
-            OutlinedButton(onClick = { vm.action { saveLessonVocabulary(container.database, lesson, getString(Res.string.learn_vocabulary_deck_name, lesson.level)) } }, Modifier.fillMaxWidth(), enabled = savedCount < lesson.vocabulary.size || canFill) {
+            Button(onClick = { vm.action { saveLessonVocabulary(container.database, lesson, getString(Res.string.learn_vocabulary_deck_name, lesson.level)) } }, Modifier.fillMaxWidth().height(56.dp), enabled = savedCount < lesson.vocabulary.size || canFill, colors = ButtonDefaults.buttonColors(disabledContainerColor = colors.disabled, disabledContentColor = colors.ink)) {
                 Text(stringResource(if (savedCount < lesson.vocabulary.size) Res.string.learn_add_lesson_words else if (canFill) Res.string.learn_fill_card_examples else Res.string.learn_words_all_added))
             }
-            Text(stringResource(Res.string.learn_words_saved_count, formatReaderNumber(savedCount), formatReaderNumber(lesson.vocabulary.size)), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            openGrammarNote?.let { RelatedGrammarCard(lesson.targetLanguage, lesson.suggestedGrammarNotes, it) }
+            Text(stringResource(Res.string.learn_words_saved_count, formatReaderNumber(savedCount), formatReaderNumber(lesson.vocabulary.size)), color = colors.secondary, style = MaterialTheme.typography.bodySmall)
+            openGrammarNote?.let { RelatedGrammarCard(lesson.targetLanguage, lesson.suggestedGrammarNotes, it, colors) }
             if (posters.isNotEmpty()) {
-                Text(stringResource(Res.string.grammar_posters), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(Res.string.grammar_posters), color = colors.ink, style = MaterialTheme.typography.titleMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     posters.forEach { poster ->
                         val posterTitle = if (meaningLocale.substringBefore('-') == "fa") poster.titleFa else poster.titleLearning
-                        Column(Modifier.fillMaxWidth(.46f).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable { selectedPoster = poster }.padding(8.dp)) {
-                            PosterImage(poster.file, posterTitle, Modifier.heightIn(max = 96.dp).clip(RoundedCornerShape(10.dp)))
-                            Text(posterTitle, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium)
+                        key(poster.id) {
+                            Column(Modifier.fillMaxWidth(.48f).clip(RoundedCornerShape(14.dp)).background(colors.card).clickable { selectedPoster = poster }.padding(8.dp)) {
+                                PosterThumbnail(poster.file, posterTitle, Modifier.clip(RoundedCornerShape(10.dp)))
+                                Text(posterTitle, Modifier.padding(top = 6.dp), color = colors.ink, style = MaterialTheme.typography.bodyMedium)
+                            }
                         }
                     }
                 }
             }
-            KeepLearningCard(lesson) { runCatching { uriHandler.openUri(YoutubeUrl.watchUrl(it)) } }
-        }
-    }
-    selectedPoster?.let { poster ->
-        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                androidx.compose.material3.IconButton(onClick = { selectedPoster = null }) { androidx.compose.material3.Icon(Icons.AutoMirrored.Filled.ArrowBack, null) }
-                val posterTitle = if (meaningLocale.substringBefore('-') == "fa") poster.titleFa else poster.titleLearning
-                Text(posterTitle, style = MaterialTheme.typography.titleMedium)
-            }
-            Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(12.dp)) { PosterImage(poster.file, if (meaningLocale.substringBefore('-') == "fa") poster.titleFa else poster.titleLearning) }
+            KeepLearningCard(lesson, colors) { runCatching { uriHandler.openUri(YoutubeUrl.watchUrl(it)) } }
         }
     }
 }
