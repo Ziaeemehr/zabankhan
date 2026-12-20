@@ -24,7 +24,9 @@ import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -32,6 +34,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.Saver
@@ -47,14 +50,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.ziaee.zabankhan.lang.isRtlText
+import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.speech.createAudioPlayer
 import com.ziaee.zabankhan.speech.createTts
@@ -89,6 +100,7 @@ internal fun InteractiveLessonScreen(
     draft: LessonQuestionDraft,
     feedbackPrefs: LessonFeedbackPrefs,
     speechRate: Float,
+    dictionary: @Composable (close: () -> Unit) -> Unit,
     runAction: (suspend () -> Unit) -> Unit,
     savePractice: suspend (LessonQuestionDraft) -> Unit,
     finishPractice: suspend (Int) -> Unit,
@@ -138,7 +150,8 @@ internal fun InteractiveLessonScreen(
             action()
         }
     }
-    BackHandler { leave(back) }
+    var dictionaryOpen by rememberSaveable(lesson.id) { mutableStateOf(false) }
+    BackHandler(enabled = !dictionaryOpen) { leave(back) }
 
     LaunchedEffect(lesson.id, summary, finishFailed) {
         if (finishPending) {
@@ -190,9 +203,12 @@ internal fun InteractiveLessonScreen(
     }
     LaunchedEffect(lesson.id, stepIndex, audioRequest) {
         val request = audioRequest
+        val dictation = (step as? LessonStep.Exercise)?.spec as? LessonExercise.Dictation
         val turnIds = when {
             request != null -> listOf(request.first)
             step is LessonStep.Dialogue -> lesson.turns.subList(step.from, step.to).map { it.id }
+            dictation != null -> listOf(dictation.turnId)
+            step is LessonStep.RepeatSentence -> listOf(step.turn.id)
             else -> emptyList()
         }
         try {
@@ -218,7 +234,11 @@ internal fun InteractiveLessonScreen(
 
     val task = interactiveTask(step, lesson, questions, meaningLocale)
     val continueLabel = stringResource(Res.string.learn_lesson_continue)
-    Column(Modifier.fillMaxSize().background(colors.page)) {
+    val focusManager = LocalFocusManager.current
+    Column(
+        Modifier.fillMaxSize().background(colors.page)
+            .then(if (task?.dictation == true) Modifier.imePadding() else Modifier),
+    ) {
         InteractiveLessonHeader(
             progress = lessonProgressFraction(stepIndex, steps.size),
             streak = streak,
@@ -227,6 +247,7 @@ internal fun InteractiveLessonScreen(
             enabled = !working && !finishPending,
             colors = colors,
             close = { leave(back) },
+            openDictionary = { dictionaryOpen = true },
             openLessonText = { leave(openLessonText) },
         )
         AnimatedContent(
@@ -265,14 +286,27 @@ internal fun InteractiveLessonScreen(
                                     practice = practice.copy(answers = if (value == null) answers else answers + (ACTIVE_ANSWER to value))
                                 }
                             },
-                            playTurn = { if (active) playTurn(it) },
+                            playTurn = if (active) ::playTurn else null,
                         )
                     }
+                }
+                is LessonStep.RepeatSentence -> Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                ) {
+                    LessonText(
+                        stringResource(Res.string.learn_lesson_repeat_prompt),
+                        colors.ink, 20, FontWeight.ExtraBold, Modifier.fillMaxWidth(),
+                    )
+                    LessonAudioLine(
+                        displayed.turn.french, colors, Modifier.fillMaxWidth(), framed = true,
+                        onPlay = if (active) ({ playTurn(displayed.turn.id) }) else null,
+                    )
                 }
                 LessonStep.Summary -> {
                     val score = score(steps, results)
                     InteractiveLessonSummary(
-                        score, wrongWords(steps, results), colors, motion,
+                        lesson.cover, score, wrongWords(steps, results), colors, motion,
                         enabled = active && !working && summaryRecorded,
                         restart = restart,
                         retryFinish = if (active && finishFailed && !working) ({ finishFailed = false }) else null,
@@ -288,7 +322,7 @@ internal fun InteractiveLessonScreen(
                 }
             }
         }
-        if (step is LessonStep.Dialogue || task != null && checked == null) {
+        if (step is LessonStep.Dialogue || step is LessonStep.RepeatSentence || task != null && checked == null) {
             Box(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 28.dp)) {
                 if (task == null) {
                     LessonAction(continueLabel, !working, colors, onClick = ::advance)
@@ -300,6 +334,7 @@ internal fun InteractiveLessonScreen(
                     ) {
                         val selected = answer ?: return@LessonAction
                         val correct = task.isCorrect(selected)
+                        if (task.dictation) focusManager.clearFocus()
                         persist {
                             val marked = practice.copy(
                                 answers = practice.answers + ("r$stepIndex" to if (correct) "1" else "0"),
@@ -324,6 +359,14 @@ internal fun InteractiveLessonScreen(
             }
         }
     }
+    if (dictionaryOpen) {
+        val close = { dictionaryOpen = false }
+        Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Surface(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxSize().safeDrawingPadding()) { dictionary(close) }
+            }
+        }
+    }
 }
 
 private data class InteractiveTask(
@@ -331,13 +374,16 @@ private data class InteractiveTask(
     val line: String? = null,
     val audioTurnId: String? = null,
     val hint: String? = null,
+    val wordDiff: ((String) -> List<DictationWord>)? = null,
     val choices: List<Pair<String, String>> = emptyList(),
     val tokens: List<String> = emptyList(),
     val correctAnswer: String,
     val answered: (String?) -> Boolean,
     val isCorrect: (String) -> Boolean,
     val explanation: (String) -> List<String>,
-)
+) {
+    val dictation: Boolean get() = wordDiff != null
+}
 
 @Composable
 private fun interactiveTask(
@@ -367,6 +413,18 @@ private fun interactiveTask(
                 isCorrect = { value ->
                     chosenIndices(value, exercise.tokens.size).joinToString(" ") { exercise.tokens[it] } == exercise.sentence
                 },
+                explanation = { exercise.why },
+            )
+        }
+        is LessonExercise.Dictation -> {
+            val language = requireNotNull(Languages.byCode(lesson.targetLanguage))
+            InteractiveTask(
+                prompt = stringResource(Res.string.learn_lesson_dictation_prompt),
+                audioTurnId = exercise.turnId,
+                wordDiff = { dictationDiff(it, exercise.sentence, language) },
+                correctAnswer = exercise.sentence,
+                answered = { it?.any(Char::isLetter) == true },
+                isCorrect = { matchesDictation(it, exercise.sentence, language) },
                 explanation = { exercise.why },
             )
         }
@@ -403,7 +461,7 @@ private fun interactiveTask(
             )
         }
     }
-    is LessonStep.Dialogue, LessonStep.Summary -> null
+    is LessonStep.Dialogue, is LessonStep.RepeatSentence, LessonStep.Summary -> null
 }
 
 private fun choiceTask(
@@ -481,6 +539,7 @@ private fun InteractiveLessonHeader(
     enabled: Boolean,
     colors: InteractiveLessonColors,
     close: () -> Unit,
+    openDictionary: () -> Unit,
     openLessonText: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
@@ -517,6 +576,9 @@ private fun InteractiveLessonHeader(
                 Modifier.size(19.dp), tint = lessonStreak,
             )
             Text(formatReaderNumber(streak), color = colors.orangeInk, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+        }
+        IconButton(onClick = openDictionary, modifier = Modifier.size(48.dp)) {
+            Icon(Icons.Default.Translate, stringResource(Res.string.learn_lesson_open_dictionary), tint = colors.muted)
         }
         Box {
             IconButton(onClick = { menuOpen = true }, enabled = enabled, modifier = Modifier.size(44.dp)) {
@@ -571,6 +633,9 @@ private fun LessonDialogue(
             LessonText(stringResource(Res.string.learn_lesson_listen), colors.secondary, 14, FontWeight.SemiBold)
             LessonText(lesson.titleFr, colors.secondary, 14, FontWeight.SemiBold)
         }
+        if (step.from == 0) {
+            LessonScene(lesson.cover, motion)
+        }
         for (index in 0 until step.to) {
             val turn = lesson.turns[index]
             val reply = turn.speaker != lesson.turns.first().speaker
@@ -600,7 +665,9 @@ private fun LessonDialogue(
                     horizontalAlignment = if (reply) Alignment.End else Alignment.Start,
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    LessonText(turn.speaker, if (reply) colors.blueInk else colors.speakerOrange, 12, FontWeight.Bold)
+                    LessonText(
+                        turn.speaker, if (reply) colors.blueInk else colors.speakerOrange, 12, FontWeight.Bold,
+                    )
                     LessonAudioLine(
                         turn.french, colors, Modifier.widthIn(max = bubbleWidth),
                         background = if (reply && colors.card == Color.White) Color(0xFFDCE7FF)
@@ -627,25 +694,35 @@ private fun LessonAudioLine(
     onPlay: (() -> Unit)?,
 ) {
     val shape = RoundedCornerShape(18.dp)
-    val playLabel = stringResource(Res.string.learn_lesson_play_line)
     val direction = if (isRtlText(text)) LayoutDirection.Rtl else LayoutDirection.Ltr
     CompositionLocalProvider(LocalLayoutDirection provides direction) {
         Row(
             modifier.clip(shape).background(if (framed) background else colors.ink.copy(alpha = .08f))
-                .then(if (onPlay != null) Modifier.clickable(role = Role.Button, onClickLabel = playLabel, onClick = onPlay) else Modifier)
                 .padding(bottom = if (framed) 0.dp else 2.dp)
                 .background(background, shape)
                 .then(if (framed) Modifier.border(2.dp, colors.border, shape) else Modifier)
                 .heightIn(min = 48.dp)
-                .padding(horizontal = 14.dp, vertical = if (framed) 16.dp else 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(9.dp),
+                .padding(start = if (onPlay == null) 14.dp else 4.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (onPlay != null) {
-                Icon(Icons.AutoMirrored.Filled.VolumeUp, playLabel, Modifier.size(20.dp), tint = colors.blueInk)
-            }
-            LessonText(text, colors.ink, if (framed) 20 else 17, modifier = Modifier.weight(1f, fill = false))
+            if (onPlay != null) LessonSpeaker(colors, onPlay)
+            LessonText(
+                text, colors.ink, if (framed) 20 else 17,
+                modifier = Modifier.weight(1f, fill = false),
+            )
         }
+    }
+}
+
+@Composable
+private fun LessonSpeaker(colors: InteractiveLessonColors, play: () -> Unit) {
+    IconButton(onClick = play, modifier = Modifier.size(48.dp)) {
+        Icon(
+            Icons.AutoMirrored.Filled.VolumeUp,
+            stringResource(Res.string.learn_lesson_play_line),
+            Modifier.size(20.dp), tint = colors.blueInk,
+        )
     }
 }
 
@@ -679,7 +756,7 @@ private fun LessonTaskContent(
     enabled: Boolean,
     colors: InteractiveLessonColors,
     select: (String?) -> Unit,
-    playTurn: (String) -> Unit,
+    playTurn: ((String) -> Unit)?,
 ) {
     val pop = lessonPopScale(animateCheck && checked == true, 1.08f)
     val shake = if (animateCheck && checked == false) {
@@ -699,15 +776,32 @@ private fun LessonTaskContent(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        LessonText(task.prompt, colors.ink, 20, FontWeight.ExtraBold, Modifier.fillMaxWidth())
+        val onPlay = task.audioTurnId?.let { id -> playTurn?.let { play -> { play(id) } } }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (task.line == null && onPlay != null) LessonSpeaker(colors, onPlay)
+            LessonText(
+                task.prompt, colors.ink, 20, FontWeight.ExtraBold, Modifier.weight(1f),
+            )
+        }
         task.line?.let { line ->
             LessonAudioLine(
                 line, colors, Modifier.fillMaxWidth(), framed = true,
-                onPlay = task.audioTurnId?.let { id -> { playTurn(id) } },
+                onPlay = onPlay,
             )
         }
         task.hint?.let { LessonText(it, colors.secondary, 16, modifier = Modifier.fillMaxWidth()) }
-        if (task.tokens.isNotEmpty()) {
+        if (task.dictation) {
+            OutlinedTextField(
+                value = answer.orEmpty(),
+                onValueChange = { select(it.takeUnless(String::isBlank)) },
+                enabled = enabled,
+                singleLine = true,
+                label = { Text(stringResource(Res.string.learn_lesson_dictation_answer)) },
+                textStyle = contentStyle(answer.orEmpty()).copy(textDirection = TextDirection.Ltr),
+                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else if (task.tokens.isNotEmpty()) {
             LessonTiles(task.tokens, task.correctAnswer, answer, checked, pop, shake, enabled, colors, select)
         } else {
             FlowRow(
@@ -878,12 +972,38 @@ private fun LessonFeedbackSheet(
                 ink, 20, FontWeight.ExtraBold,
             )
             if (!correct) {
-                val value = task.correctAnswer
-                val isolated = if (isRtlText(value)) "\u2067$value\u2069" else "\u2066$value\u2069"
-                LessonText(stringResource(Res.string.learn_lesson_correct_answer, isolated), ink, 15, FontWeight.Bold)
+                LessonText(stringResource(Res.string.learn_lesson_correct_answer, "").trim(), ink, 15, FontWeight.Bold)
+                val words = remember(task.correctAnswer, answer) { task.wordDiff?.invoke(answer) }
+                if (words == null) {
+                    LessonText(task.correctAnswer, ink, 15, FontWeight.Bold)
+                } else {
+                    val correction = buildAnnotatedString {
+                        words.forEachIndexed { index, word ->
+                            if (index > 0) append(' ')
+                            if (word.matches) {
+                                append(requireNotNull(word.expected))
+                            } else {
+                                word.entered?.let {
+                                    withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { append(it) }
+                                }
+                                if (word.entered != null && word.expected != null) append(' ')
+                                word.expected?.let {
+                                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)) {
+                                        append(it)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Text(correction, color = ink, fontSize = 15.sp, lineHeight = 22.sp, style = contentStyle(task.correctAnswer))
+                }
             }
-            task.explanation(answer).filter { it.isNotBlank() }.forEach { line ->
-                LessonText(line, ink, 15, modifier = Modifier.fillMaxWidth())
+            task.explanation(answer).forEach { line ->
+                if (line.isNotBlank() && (correct || line != task.correctAnswer)) {
+                    LessonText(
+                        line, ink, 15, modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
         }
         LessonAction(continueLabel, enabled, colors, ink, background, next)
@@ -891,7 +1011,30 @@ private fun LessonFeedbackSheet(
 }
 
 @Composable
+private fun LessonScene(
+    cover: String?,
+    motion: Boolean,
+    badge: (@Composable BoxScope.() -> Unit)? = null,
+) {
+    val entrance = remember(cover, motion) { Animatable(if (motion) 0f else 1f) }
+    LaunchedEffect(entrance) {
+        if (motion) entrance.animateTo(1f, tween(500, easing = lessonEasing))
+    }
+    LessonCoverImage(
+        cover,
+        Modifier.fillMaxWidth().height(160.dp).graphicsLayer {
+            alpha = entrance.value
+            scaleX = .96f + .04f * entrance.value
+            scaleY = scaleX
+        }.clip(RoundedCornerShape(20.dp)),
+        showPlaceholder = false,
+        overlay = badge,
+    )
+}
+
+@Composable
 private fun InteractiveLessonSummary(
+    cover: String?,
     score: LessonScore,
     reviewWords: List<String>,
     colors: InteractiveLessonColors,
@@ -901,27 +1044,20 @@ private fun InteractiveLessonSummary(
     retryFinish: (() -> Unit)?,
     endPanel: @Composable () -> Unit,
 ) {
-    val burst = if (motion) {
-        val amount = remember { Animatable(0f) }
-        LaunchedEffect(Unit) { amount.animateTo(1f, spring(dampingRatio = .58f, stiffness = 145f)) }
-        amount.value
-    } else 1f
     val title = stringResource(Res.string.learn_lesson_finished)
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        Icon(
-            Icons.Default.CheckCircle, title,
-            Modifier.size(84.dp).graphicsLayer {
-                scaleX = .4f + .6f * burst
-                scaleY = scaleX
-                rotationZ = -12f * (1f - burst)
-                alpha = burst.coerceIn(0f, 1f)
-            },
-            tint = lessonGreen,
-        )
+        LessonScene(cover, motion) {
+            Icon(
+                Icons.Default.CheckCircle, null,
+                Modifier.align(Alignment.TopEnd).padding(10.dp).size(40.dp)
+                    .background(colors.card, CircleShape).padding(3.dp),
+                tint = lessonGreen,
+            )
+        }
         LessonText(title, colors.ink, 28, FontWeight.ExtraBold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             LessonStat(
@@ -936,8 +1072,8 @@ private fun InteractiveLessonSummary(
             )
         }
         if (reviewWords.isNotEmpty()) {
-            val words = "\u2066" + reviewWords.joinToString(", ") + "\u2069"
-            LessonText(stringResource(Res.string.learn_lesson_review_words, words), colors.secondary, 15)
+            LessonText(stringResource(Res.string.learn_lesson_review_words, "").trim(), colors.secondary, 15)
+            LessonText(reviewWords.joinToString(", "), colors.secondary, 15)
         }
         OutlinedButton(
             onClick = restart,

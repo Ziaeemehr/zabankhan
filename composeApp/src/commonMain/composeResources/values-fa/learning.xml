@@ -262,7 +262,11 @@
     <string name="learn_lesson_points_gained">+%1$s</string>
     <string name="learn_lesson_review_words">برای مرور: %1$s</string>
     <string name="learn_lesson_restart">از اول</string>
+    <string name="learn_lesson_open_dictionary">باز کردن فرهنگ لغت</string>
     <string name="learn_lesson_close">بستن درس</string>
     <string name="learn_lesson_streak">پاسخ‌های درست پیاپی</string>
     <string name="learn_lesson_play_line">پخش جمله</string>
+    <string name="learn_lesson_dictation_prompt">گوش کن و جمله را بنویس</string>
+    <string name="learn_lesson_dictation_answer">پاسخ شما</string>
+    <string name="learn_lesson_repeat_prompt">گوش کن و جمله را بلند تکرار کن</string>
 </resources>

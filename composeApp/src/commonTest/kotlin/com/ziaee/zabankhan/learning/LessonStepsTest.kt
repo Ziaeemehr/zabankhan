@@ -1,9 +1,11 @@
 package com.ziaee.zabankhan.learning
 
+import com.ziaee.zabankhan.lang.Languages
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
@@ -14,17 +16,61 @@ class LessonStepsTest {
     private suspend fun pilot() = bundle().lessons.first { it.id == "fr.a1.meeting" }
 
     @Test
-    fun dialoguePairsAlternateWithExercisesBeforeComprehensionAndSummary() = runTest {
+    fun dialogueExercisesDictationAndRepeatPrecedeComprehensionAndSummary() = runTest {
         val lesson = pilot()
         val steps = lessonSteps(lesson, "fa")
 
-        for (pair in 0..2) {
-            assertEquals(LessonStep.Dialogue(pair * 2, pair * 2 + 2), steps[pair * 2])
-            assertIs<LessonStep.Exercise>(steps[pair * 2 + 1])
-        }
-        assertEquals(lesson.questions.indices.map { LessonStep.Comprehension(it) }, steps.drop(6).dropLast(1))
+        assertEquals(LessonStep.Dialogue(0, 2), steps[0])
+        assertIs<LessonExercise.MeaningChoice>(assertIs<LessonStep.Exercise>(steps[1]).spec)
+        assertEquals(LessonStep.Dialogue(2, 4), steps[2])
+        assertIs<LessonExercise.FillBlank>(assertIs<LessonStep.Exercise>(steps[3]).spec)
+        val dictation = assertIs<LessonExercise.Dictation>(assertIs<LessonStep.Exercise>(steps[4]).spec)
+        assertEquals(lesson.turns[2].id, dictation.turnId)
+        assertEquals(lesson.turns[2].french, dictation.sentence)
+        assertEquals(LessonStep.Dialogue(4, 6), steps[5])
+        assertIs<LessonExercise.BuildSentence>(assertIs<LessonStep.Exercise>(steps[6]).spec)
+        assertEquals(LessonStep.RepeatSentence(lesson.turns.last()), steps[7])
+        assertEquals(lesson.questions.indices.map { LessonStep.Comprehension(it) }, steps.drop(8).dropLast(1))
         assertEquals(LessonStep.Summary, steps.last())
         assertEquals(1, steps.count { it == LessonStep.Summary })
+    }
+
+    @Test
+    fun dictationAndRepeatArePilotOnlyAndDraftsResumeAtBothSteps() = runTest {
+        val lesson = pilot()
+        val steps = lessonSteps(lesson, "fa")
+        val baseline = lessonSteps(lesson.copy(id = "test.nonpilot"), "fa")
+        assertTrue(baseline.none {
+            it is LessonStep.RepeatSentence || it is LessonStep.Exercise && it.spec is LessonExercise.Dictation
+        })
+        val draft = LessonQuestionDraft(step = 4, answers = mapOf("r1" to "1", "r3" to "0", ACTIVE_ANSWER to "Non"))
+        assertEquals(draft, restoreInteractiveDraft(steps, draft))
+        val repeatDraft = LessonQuestionDraft(step = 7, answers = mapOf("r1" to "1", "r3" to "0", "r4" to "1", "r6" to "1"))
+        assertEquals(repeatDraft, restoreInteractiveDraft(steps, repeatDraft))
+    }
+
+    @Test
+    fun dictationNormalizesCaseSpacingPunctuationAndCanonicalAccents() {
+        val sentence = "Non, j’habite à Lyon."
+        assertTrue(matchesDictation(" NON   J'habite à Lyon ", sentence, Languages.FRENCH))
+        assertTrue(matchesDictation("Non jʼhabite a\u0300 Lyon !", sentence, Languages.FRENCH))
+        assertFalse(matchesDictation("Non j'habite a Lyon", sentence, Languages.FRENCH))
+        assertFalse(matchesDictation("Non j'habite à Paris", sentence, Languages.FRENCH))
+        assertFalse(matchesDictation("Non habite à Lyon", sentence, Languages.FRENCH))
+    }
+
+    @Test
+    fun dictationDiffKeepsLaterWordsAlignedAndMarksChanges() {
+        val sentence = "Non, j’habite à Lyon."
+        val spelling = dictationDiff("NON, j'habite a Lyon!", sentence, Languages.FRENCH)
+        assertEquals(listOf(true, true, false, true), spelling.map { it.matches })
+        assertEquals(DictationWord("a", "à"), spelling[2])
+
+        val missing = dictationDiff("Non, j’habite Lyon", sentence, Languages.FRENCH)
+        assertEquals(listOf(DictationWord(null, "à")), missing.filterNot { it.matches })
+
+        val extra = dictationDiff("Non, j’habite ici à Lyon", sentence, Languages.FRENCH)
+        assertEquals(listOf(DictationWord("ici", null)), extra.filterNot { it.matches })
     }
 
     @Test
@@ -49,7 +95,7 @@ class LessonStepsTest {
         assertEquals(listOf(fill.word), fill.reviewWords)
         assertTrue(fill.why.contains("habiter"))
 
-        val build = assertIs<LessonExercise.BuildSentence>(assertIs<LessonStep.Exercise>(steps[5]).spec)
+        val build = assertIs<LessonExercise.BuildSentence>(assertIs<LessonStep.Exercise>(steps[6]).spec)
         assertNotEquals(build.sentence, build.tokens.joinToString(" "))
         assertEquals(build.sentence.split(' ').sorted(), build.tokens.sorted())
     }
@@ -68,7 +114,7 @@ class LessonStepsTest {
         val steps = lessonSteps(revised, "en")
         val meaning = assertIs<LessonExercise.MeaningChoice>(assertIs<LessonStep.Exercise>(steps[1]).spec)
         assertEquals(first.persianI18n.getValue("en"), meaning.options[meaning.correct])
-        val build = assertIs<LessonExercise.BuildSentence>(assertIs<LessonStep.Exercise>(steps[5]).spec)
+        val build = assertIs<LessonExercise.BuildSentence>(assertIs<LessonStep.Exercise>(steps[6]).spec)
         assertEquals(tokens, build.tokens)
     }
 
@@ -146,22 +192,22 @@ class LessonStepsTest {
     fun scoresOnlyGradeableStepsAndCountsComprehensionSeparately() = runTest {
         val steps = lessonSteps(pilot(), "fa")
         val draft = LessonQuestionDraft(answers = mapOf(
-            "r0" to "1", "r1" to "1", "r3" to "0", "r5" to "1", "r6" to "1", "r7" to "no", "q1" to "yes",
+            "r0" to "1", "r1" to "1", "r3" to "0", "r4" to "1", "r6" to "1", "r8" to "1", "r9" to "no", "q1" to "yes",
         ))
         val results = stepResults(draft)
-        assertEquals(mapOf(0 to true, 1 to true, 3 to false, 5 to true, 6 to true), results)
+        assertEquals(mapOf(0 to true, 1 to true, 3 to false, 4 to true, 6 to true, 8 to true), results)
         val score = score(steps, results)
-        assertEquals(3, score.correct)
-        assertEquals(steps.size - 4, score.total)
-        assertEquals(30, score.points)
+        assertEquals(4, score.correct)
+        assertEquals(8, score.total)
+        assertEquals(40, score.points)
         assertEquals(1, score.comprehensionCorrect)
         assertEquals(1, streakBefore(steps, results, 3))
-        assertEquals(0, streakBefore(steps, results, 5))
-        assertEquals(2, streakBefore(steps, results, 7))
-        assertEquals(0, streakBefore(steps, results, 8))
+        assertEquals(0, streakBefore(steps, results, 4))
+        assertEquals(2, streakBefore(steps, results, 8))
+        assertEquals(0, streakBefore(steps, results, 10))
         val fill = (steps[3] as LessonStep.Exercise).spec as LessonExercise.FillBlank
         assertEquals(listOf(fill.word), wrongWords(steps, results))
-        assertEquals(0.5f, lessonProgressFraction(stepIndex = 5, stepCount = 11))
+        assertEquals(0.5f, lessonProgressFraction(stepIndex = 6, stepCount = steps.size))
     }
 
     @Test

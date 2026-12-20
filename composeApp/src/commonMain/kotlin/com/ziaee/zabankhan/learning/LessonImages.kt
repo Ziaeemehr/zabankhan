@@ -128,6 +128,8 @@ internal suspend fun loadLearningImage(path: String): ImageBitmap? = try {
 internal fun LessonCoverImage(
     key: String?,
     modifier: Modifier = Modifier,
+    showPlaceholder: Boolean = true,
+    overlay: (@Composable BoxScope.() -> Unit)? = null,
     placeholder: @Composable BoxScope.() -> Unit = {},
 ) {
     val bundled = bundledLessonCover(key)
@@ -138,8 +140,15 @@ internal fun LessonCoverImage(
         else -> null
     }
     if (painter != null) {
-        Image(painter, null, modifier, contentScale = ContentScale.Crop)
-    } else {
+        if (overlay == null) {
+            Image(painter, null, modifier, contentScale = ContentScale.Crop)
+        } else {
+            Box(modifier) {
+                Image(painter, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+                overlay()
+            }
+        }
+    } else if (showPlaceholder) {
         Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant), Alignment.Center, content = placeholder)
     }
 }

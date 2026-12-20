@@ -53,8 +53,23 @@ fun DictionarySearchDialog(vm: AppViewModel, settings: AppSettings, onDismiss: (
 }
 
 @Composable
-fun DictionarySearchScreen(vm: AppViewModel, settings: AppSettings, onBack: () -> Unit) {
-    Scaffold(topBar = { EditorialTopAppBar(title = stringResource(Res.string.own_search), back = onBack) }) { padding ->
+fun DictionarySearchScreen(
+    vm: AppViewModel,
+    settings: AppSettings,
+    onBack: () -> Unit,
+    showClose: Boolean = false,
+) {
+    Scaffold(topBar = {
+        val title = stringResource(Res.string.own_search)
+        if (showClose) {
+            EditorialTopAppBar(
+                title = title, back = onBack, backIcon = Icons.Default.Close,
+                backLabel = stringResource(Res.string.action_close),
+            )
+        } else {
+            EditorialTopAppBar(title = title, back = onBack)
+        }
+    }) { padding ->
         DictionarySearchContent(vm, settings, Modifier.fillMaxSize().padding(padding)
             .consumeWindowInsets(padding).imePadding().padding(16.dp))
     }

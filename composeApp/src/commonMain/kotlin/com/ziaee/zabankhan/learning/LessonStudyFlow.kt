@@ -50,6 +50,7 @@ import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.grammar.GrammarNote
 import com.ziaee.zabankhan.resources.*
+import com.ziaee.zabankhan.ui.DictionarySearchScreen
 import com.ziaee.zabankhan.ui.EditorialCard
 import com.ziaee.zabankhan.ui.EditorialTopAppBar
 import com.ziaee.zabankhan.ui.MetadataBadge
@@ -436,6 +437,7 @@ internal fun DialogueQuestionsRoute(
                 draft = draft,
                 feedbackPrefs = vm.container.settings.lessonFeedback,
                 speechRate = settings.speechRate,
+                dictionary = { close -> DictionarySearchScreen(vm, settings, close, showClose = true) },
                 runAction = vm::action,
                 savePractice = { lessonAnswers.saveDraft(language, level, lesson.id, it) },
                 finishPractice = { lessonAnswers.finishPractice(language, level, lesson.id, it) },

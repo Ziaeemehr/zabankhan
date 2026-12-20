@@ -3,6 +3,7 @@ package com.ziaee.zabankhan.learning
 import com.ziaee.zabankhan.lang.LanguageSpec
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.lang.tokenize
+import com.ziaee.zabankhan.lang.tokenizeSurface
 import kotlin.random.Random
 
 internal sealed interface LessonStep {
@@ -11,6 +12,7 @@ internal sealed interface LessonStep {
 
     /** Index in the question screen's stable, grammar-last order. */
     data class Comprehension(val index: Int) : LessonStep
+    data class RepeatSentence(val turn: DialogueTurn) : LessonStep
     data object Summary : LessonStep
 }
 
@@ -42,6 +44,13 @@ internal sealed interface LessonExercise {
         override val turnId: String,
         val sentence: String,
         val tokens: List<String>,
+        override val why: List<String>,
+        override val reviewWords: List<String>,
+    ) : LessonExercise
+
+    data class Dictation(
+        override val turnId: String,
+        val sentence: String,
         override val why: List<String>,
         override val reviewWords: List<String>,
     ) : LessonExercise
@@ -130,11 +139,69 @@ internal fun lessonSteps(
                 else -> null
             }
             (exercise ?: meaningChoice(turns.first()))?.let { add(LessonStep.Exercise(it)) }
+            if (index == 1 && lesson.id in interactivePilotLessonIds) {
+                val turn = turns.first()
+                add(LessonStep.Exercise(LessonExercise.Dictation(
+                    turn.id, turn.french, listOf(turn.french, turnMeaning(turn)), reviewWords(turn),
+                )))
+            }
+        }
+        if (lesson.id in interactivePilotLessonIds && lesson.turns.isNotEmpty()) {
+            add(LessonStep.RepeatSentence(lesson.turns.last()))
         }
         lesson.questions.sortedBy { it.isGrammar }.forEachIndexed { index, question ->
             if (question.reorder != null || question.correctChoice() != null) add(LessonStep.Comprehension(index))
         }
         add(LessonStep.Summary)
+    }
+}
+
+private fun dictationWords(text: String, language: LanguageSpec): List<String> =
+    tokenizeSurface(text, language).map { it.text.trimEnd('\'', '’', 'ʼ') }
+
+private fun String.dictationKey(): String =
+    normalizeLearningNfc(lowercase().replace('’', '\'').replace('ʼ', '\''))
+
+internal fun matchesDictation(answer: String, sentence: String, language: LanguageSpec): Boolean {
+    val expected = dictationWords(sentence, language)
+    return expected.isNotEmpty() && dictationWords(answer, language).map { it.dictationKey() } ==
+        expected.map { it.dictationKey() }
+}
+
+internal data class DictationWord(val entered: String?, val expected: String?) {
+    val matches: Boolean get() = entered?.dictationKey() == expected?.dictationKey()
+}
+
+internal fun dictationDiff(answer: String, sentence: String, language: LanguageSpec): List<DictationWord> {
+    val entered = dictationWords(answer, language)
+    val expected = dictationWords(sentence, language)
+    val enteredKeys = entered.map { it.dictationKey() }
+    val expectedKeys = expected.map { it.dictationKey() }
+    // Minimum edits from each pair of suffixes keep later matching words aligned after an omission or insertion.
+    val costs = Array(expected.size + 1) { IntArray(entered.size + 1) }
+    for (i in expected.size downTo 0) {
+        for (j in entered.size downTo 0) {
+            costs[i][j] = when {
+                i == expected.size -> entered.size - j
+                j == entered.size -> expected.size - i
+                expectedKeys[i] == enteredKeys[j] -> costs[i + 1][j + 1]
+                else -> 1 + minOf(costs[i + 1][j + 1], costs[i + 1][j], costs[i][j + 1])
+            }
+        }
+    }
+    return buildList {
+        var i = 0
+        var j = 0
+        while (i < expected.size || j < entered.size) {
+            val cost = costs[i][j]
+            when {
+                i < expected.size && j < entered.size &&
+                    (expectedKeys[i] == enteredKeys[j] || cost == 1 + costs[i + 1][j + 1]) ->
+                    add(DictationWord(entered[j++], expected[i++]))
+                i < expected.size && cost == 1 + costs[i + 1][j] -> add(DictationWord(null, expected[i++]))
+                else -> add(DictationWord(entered[j++], null))
+            }
+        }
     }
 }
 

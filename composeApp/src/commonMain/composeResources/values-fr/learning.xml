@@ -261,7 +261,11 @@
     <string name="learn_lesson_points_gained">+%1$s</string>
     <string name="learn_lesson_review_words">Mots à revoir : %1$s</string>
     <string name="learn_lesson_restart">Recommencer</string>
+    <string name="learn_lesson_open_dictionary">Ouvrir le dictionnaire</string>
     <string name="learn_lesson_close">Fermer la leçon</string>
     <string name="learn_lesson_streak">Réponses justes d’affilée</string>
     <string name="learn_lesson_play_line">Écouter la réplique</string>
+    <string name="learn_lesson_dictation_prompt">Écoutez et écrivez la phrase</string>
+    <string name="learn_lesson_dictation_answer">Votre réponse</string>
+    <string name="learn_lesson_repeat_prompt">Écoutez et répétez la phrase à voix haute</string>
 </resources>
