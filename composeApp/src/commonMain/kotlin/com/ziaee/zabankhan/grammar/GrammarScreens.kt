@@ -694,7 +694,7 @@ private fun GrammarTable(table: GrammarBlock.Infographic) {
 
 /** Exact reference metadata pill; no editorial substitution. */
 @Composable
-private fun GrammarLevelBadge(text: String) {
+internal fun GrammarLevelBadge(text: String) {
     Surface(
         modifier = Modifier.defaultMinSize(minHeight = 24.dp),
         shape = MaterialTheme.shapes.extraSmall,

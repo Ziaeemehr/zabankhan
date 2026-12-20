@@ -252,6 +252,7 @@
     <string name="grammar_recent_empty">You have not opened any note yet.</string>
     <string name="grammar_posters">Infographics</string>
     <string name="grammar_posters_empty">Summary posters for each topic will appear here.</string>
+    <string name="grammar_poster_topics">Topics</string>
     <string name="grammar_poster_related_lesson">Related grammar lesson</string>
     <string name="grammar_poster_image_unavailable">The infographic image is unavailable.</string>
     <string name="grammar_recently_opened">Recently opened</string>

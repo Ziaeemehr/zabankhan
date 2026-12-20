@@ -188,6 +188,17 @@
     <string name="learn_retell_main_idea">Start with the main idea or what the people wanted to do.</string>
     <string name="learn_retell_detail">Add one important detail. What happened next, or why?</string>
     <string name="learn_retell_rephrase">Say it in short sentences of your own.</string>
+    <string name="learn_lesson_cant_speak">Can't speak now</string>
+    <string name="learn_retell_guide_show">How to get feedback</string>
+    <string name="learn_retell_guide_hide">Hide guide</string>
+    <string name="learn_retell_guide">Tap Copy prompt and paste it into a voice-capable chat AI app (ChatGPT, Gemini, or Claude voice mode). Speak your retelling to get feedback, or type it / use the keyboard mic below for in-app feedback.</string>
+    <string name="learn_retell_copy_prompt">Copy prompt</string>
+    <string name="learn_retell_copied">Copied</string>
+    <string name="learn_retell_your_answer">Your retelling</string>
+    <string name="learn_retell_get_feedback">Get AI feedback</string>
+    <string name="learn_retell_loading">Getting feedback…</string>
+    <string name="learn_retell_error">Feedback failed (%1$s)</string>
+    <string name="learn_retell_missing_key">Add an API key in Settings &gt; Translation engine.</string>
     <string name="learn_write_daily_tab">Daily</string>
     <string name="learn_write_picture_tab">Pictures</string>
     <string name="learn_write_tcf_tab">TCF Canada</string>
@@ -282,4 +293,13 @@
     <string name="learn_lesson_repeat_unavailable">Couldn’t record your voice.</string>
     <string name="learn_lesson_repeat_skip">Skip</string>
     <string name="learn_lesson_repeat_feedback">Repeating the sentence helps you speak more fluently.</string>
+    <string name="learn_retell_tile_title">Retell &amp; AI feedback</string>
+    <string name="learn_retell_tile_subtitle">Tell it in your own words and get helpful feedback.</string>
+    <string name="learn_resources_tile_title">More resources</string>
+    <string name="learn_resources_tile_subtitle">Save words, review grammar, and keep learning.</string>
+    <string name="learn_retell_write_edit">Write / edit</string>
+    <string name="learn_retell_mic_start_stop">Mic start / stop</string>
+    <string name="learn_retell_listening">Listening…</string>
+    <string name="learn_speech_not_available">Speech recognition is not available.</string>
+    <string name="learn_retell_done">Done</string>
 </resources>

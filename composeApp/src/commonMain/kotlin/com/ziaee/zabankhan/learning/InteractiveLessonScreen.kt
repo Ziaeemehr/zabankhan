@@ -38,7 +38,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.*
@@ -99,6 +99,7 @@ private val lessonStreak = Color(0xFFE8730C)
 private val lessonGreen = Color(0xFF22A06B)
 private val lessonRed = Color(0xFFE5484D)
 private val lessonEasing = CubicBezierEasing(.2f, .8f, .2f, 1f)
+private enum class InteractiveLessonPage { None, Retell, Resources }
 private val interactiveDraftSaver = Saver<LessonQuestionDraft, String>(
     save = { Json.encodeToString(LessonQuestionDraft.serializer(), it) },
     restore = { Json.decodeFromString<LessonQuestionDraft>(it) },
@@ -121,8 +122,10 @@ internal fun InteractiveLessonScreen(
     next: () -> Unit,
     nextLabel: StringResource,
     requirePass: Boolean,
-    endPanel: @Composable (restart: () -> Unit) -> Unit,
+    retellPage: @Composable (back: () -> Unit) -> Unit,
+    resourcesPage: @Composable (back: () -> Unit) -> Unit,
 ) {
+    var page by rememberSaveable(lesson.id) { mutableStateOf(InteractiveLessonPage.None) }
     val steps = remember(lesson, meaningLocale) { lessonSteps(lesson, meaningLocale) }
     val questions = remember(lesson) { lesson.questions.sortedBy { it.isGrammar } }
     val feedback by feedbackPrefs.options.collectAsState(initial = null)
@@ -163,7 +166,7 @@ internal fun InteractiveLessonScreen(
         }
     }
     var dictionaryOpen by rememberSaveable(lesson.id) { mutableStateOf(false) }
-    BackHandler(enabled = !dictionaryOpen) { leave(back) }
+    BackHandler(enabled = !dictionaryOpen) { if (page != InteractiveLessonPage.None) page = InteractiveLessonPage.None else leave(back) }
 
     LaunchedEffect(lesson.id, summary, finishFailed) {
         if (finishPending) {
@@ -252,6 +255,10 @@ internal fun InteractiveLessonScreen(
     val task = interactiveTask(step, lesson, questions, meaningLocale)
     val continueLabel = stringResource(Res.string.learn_lesson_continue)
     val focusManager = LocalFocusManager.current
+    if (page != InteractiveLessonPage.None) {
+        if (page == InteractiveLessonPage.Retell) retellPage { page = InteractiveLessonPage.None } else resourcesPage { page = InteractiveLessonPage.None }
+        return
+    }
     Column(
         Modifier.fillMaxSize().background(colors.page)
             .then(if (task?.dictation == true) Modifier.imePadding() else Modifier),
@@ -337,6 +344,8 @@ internal fun InteractiveLessonScreen(
                         enabled = active && !working && summaryRecorded,
                         restart = restart,
                         retryFinish = if (active && finishFailed && !working) ({ finishFailed = false }) else null,
+                        onRetell = { page = InteractiveLessonPage.Retell },
+                        onResources = { page = InteractiveLessonPage.Resources },
                     ) {
                         val passed = score.comprehensionCorrect == steps.count { it is LessonStep.Comprehension }
                         if (!requirePass || options.unlockLessons || passed) {
@@ -344,7 +353,6 @@ internal fun InteractiveLessonScreen(
                         } else {
                             LessonText(stringResource(Res.string.learn_pass_to_unlock), colors.secondary, 15)
                         }
-                        endPanel(restart)
                     }
                 }
             }
@@ -571,7 +579,6 @@ private fun InteractiveLessonHeader(
     openDictionary: () -> Unit,
     openLessonText: () -> Unit,
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
     val shownProgress = if (motion) {
         val animated by animateFloatAsState(progress, tween(500, easing = lessonEasing), label = "lesson progress")
         animated
@@ -606,22 +613,11 @@ private fun InteractiveLessonHeader(
             )
             Text(formatReaderNumber(streak), color = colors.orangeInk, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
         }
-        IconButton(onClick = openDictionary, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.Default.Translate, stringResource(Res.string.learn_lesson_open_dictionary), tint = colors.muted)
+        IconButton(onClick = openLessonText, enabled = enabled, modifier = Modifier.size(44.dp)) {
+            Icon(Icons.Default.Article, stringResource(Res.string.learn_full_lesson_text), tint = colors.muted)
         }
-        Box {
-            IconButton(onClick = { menuOpen = true }, enabled = enabled, modifier = Modifier.size(44.dp)) {
-                Icon(Icons.Default.MoreVert, stringResource(Res.string.more_actions), tint = colors.muted)
-            }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.learn_full_lesson_text)) },
-                    onClick = {
-                        menuOpen = false
-                        openLessonText()
-                    },
-                )
-            }
+        IconButton(onClick = openDictionary, modifier = Modifier.size(44.dp)) {
+            Icon(Icons.Default.Translate, stringResource(Res.string.learn_lesson_open_dictionary), tint = colors.muted)
         }
     }
 }
@@ -826,6 +822,11 @@ private fun LessonRepeatSentence(
                 }
             }
             LessonText(label, colors.secondary, 15)
+            if (!recording && !saving) {
+                TextButton(onClick = skip, enabled = enabled) {
+                    Text(stringResource(Res.string.learn_lesson_cant_speak))
+                }
+            }
             if (recorded) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(
@@ -1240,7 +1241,9 @@ private fun InteractiveLessonSummary(
     enabled: Boolean,
     restart: () -> Unit,
     retryFinish: (() -> Unit)?,
-    endPanel: @Composable () -> Unit,
+    onRetell: () -> Unit,
+    onResources: () -> Unit,
+    content: @Composable () -> Unit,
 ) {
     val title = stringResource(Res.string.learn_lesson_finished)
     Column(
@@ -1275,6 +1278,7 @@ private fun InteractiveLessonSummary(
                 colors.secondary, 15,
             )
         }
+        content()
         OutlinedButton(
             onClick = restart,
             enabled = enabled,
@@ -1289,7 +1293,21 @@ private fun InteractiveLessonSummary(
             LessonText(stringResource(Res.string.error_save), colors.secondary, 15)
             LessonAction(stringResource(Res.string.learn_dialogue_retry), enabled = true, colors = colors, onClick = retryFinish)
         }
-        if (enabled) endPanel()
+        if (enabled) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SummaryTile(stringResource(Res.string.learn_retell_tile_title), stringResource(Res.string.learn_retell_tile_subtitle), Icons.Default.Mic, colors, onRetell, Modifier.weight(1f))
+                SummaryTile(stringResource(Res.string.learn_resources_tile_title), stringResource(Res.string.learn_resources_tile_subtitle), Icons.Default.Article, colors, onResources, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SummaryTile(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, colors: InteractiveLessonColors, onClick: () -> Unit, modifier: Modifier) {
+    Column(modifier.clip(RoundedCornerShape(18.dp)).background(colors.card).border(1.dp, colors.border, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(icon, null, tint = colors.blueInk)
+        LessonText(title, colors.ink, 15, FontWeight.Bold)
+        LessonText(subtitle, colors.muted, 12)
     }
 }
 

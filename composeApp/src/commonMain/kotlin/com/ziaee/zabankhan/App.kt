@@ -43,6 +43,7 @@ import com.ziaee.zabankhan.learning.DialoguePreviewScreen
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.ziaee.zabankhan.learning.DialoguePreviewLesson
+import com.ziaee.zabankhan.learning.retellPrompt
 import com.ziaee.zabankhan.learning.DialogueQuestionsRoute
 import com.ziaee.zabankhan.learning.isInteractive
 import com.ziaee.zabankhan.learning.DialogueAssessmentRoute
@@ -552,6 +553,7 @@ private fun NavHostController.navigateToTab(route: String) {
                                         saveWords = { saveLessonWords(current) },
                                         openGrammarNote = if (LanguageDataPacks.available(current.targetLanguage)) ({ noteId -> nav.navigate("grammar/note/$noteId") }) else null,
                                         openVideo = { id -> nav.navigate(watchRoute(videoId = id)) },
+                                        aiFeedback = { answer -> container.retellFeedback(prefs, retellPrompt(current, prefs.meaningLang), answer) },
                                     )
                                 }
                             },

@@ -1,5 +1,7 @@
 package com.ziaee.zabankhan.app
 
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.ziaee.zabankhan.data.*
 import com.ziaee.zabankhan.feedback.FeedbackClient
@@ -118,19 +120,35 @@ class AppContainer(
     }
     private var translationConfig: List<String>? = null
     private var repository: TranslationRepository? = null
+    private fun llmClient(settings: AppSettings): LlmClient? {
+        val provider = LlmProvider.entries.firstOrNull { it.name == settings.llmProvider }
+        val url = provider?.baseUrl ?: settings.llmProvider.takeIf { it.startsWith("https://") }.orEmpty()
+        val model = settings.llmModel.ifBlank { provider?.defaultModel.orEmpty() }
+        return if (url.isNotBlank() && settings.llmApiKey.isNotBlank() && model.isNotBlank()) {
+            LlmClient(http, url, model, settings.llmApiKey, false, provider)
+        } else null
+    }
     fun translations(settings: AppSettings): TranslationRepository {
         val config = listOf(settings.llmProvider, settings.llmApiKey, settings.llmModel)
         if (config != translationConfig || repository == null) {
             val provider = LlmProvider.entries.firstOrNull { it.name == settings.llmProvider }
             val url = provider?.baseUrl ?: settings.llmProvider.takeIf { it.startsWith("https://") }.orEmpty()
             val model = settings.llmModel.ifBlank { provider?.defaultModel.orEmpty() }
-            val llm = if (url.isNotBlank() && settings.llmApiKey.isNotBlank() && model.isNotBlank()) {
-                LlmTranslator(LlmClient(http, url, model, settings.llmApiKey, false, provider), "$url:$model")
-            } else null
+            val llm = llmClient(settings)?.let { LlmTranslator(it, "$url:$model") }
             repository = TranslationRepository(http, cache, llm)
             translationConfig = config
         }
         return requireNotNull(repository).also { it.cloudEnabled = settings.cloudTranslationEnabled }
+    }
+
+    suspend fun retellFeedback(settings: AppSettings, prompt: String, answer: String): String {
+        val client = llmClient(settings) ?: throw LlmError(LlmError.Kind.MISSING_KEY)
+        val response = client.complete(LlmPrompt(
+            system = "$prompt\nReturn a JSON object with one field, \"feedback\": \"...\". Put the feedback as plain text in that field.",
+            user = answer,
+        ))
+        return response["feedback"]?.jsonPrimitive?.contentOrNull
+            ?: throw LlmError(LlmError.Kind.BAD_RESPONSE)
     }
 }
 val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("AppContainer not provided") }

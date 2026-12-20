@@ -9,6 +9,100 @@
       "notes": [
         "phrases-avec-si"
       ]
+    },
+    {
+      "id": "articles",
+      "titleFr": "Les articles français",
+      "titleFa": "حروف تعریف در فرانسه",
+      "file": "images/fr/infographics/articles.webp",
+      "notes": [
+        "articles"
+      ]
+    },
+    {
+      "id": "pronoms-cod-coi",
+      "titleFr": "Les pronoms COD et COI",
+      "titleFa": "ضمیرهای مفعولی مستقیم و غیرمستقیم",
+      "file": "images/fr/infographics/pronoms-cod-coi.webp",
+      "notes": [
+        "pronoms-cod-coi"
+      ]
+    },
+    {
+      "id": "y-ou-en",
+      "titleFr": "Y ou en ?",
+      "titleFa": "انتخاب بین y و en",
+      "file": "images/fr/infographics/y-ou-en.webp",
+      "notes": [
+        "pronom-y",
+        "pronom-en"
+      ]
+    },
+    {
+      "id": "passe-compose-vs-imparfait",
+      "titleFr": "Passé composé ou imparfait ?",
+      "titleFa": "گذشتهٔ مرکب یا گذشتهٔ استمراری؟",
+      "file": "images/fr/infographics/passe-compose-vs-imparfait.webp",
+      "notes": [
+        "passe-compose-vs-imparfait",
+        "passe-compose",
+        "imparfait"
+      ]
+    },
+    {
+      "id": "negation",
+      "titleFr": "La négation",
+      "titleFa": "منفی‌سازی جمله",
+      "file": "images/fr/infographics/negation.webp",
+      "notes": [
+        "negation"
+      ]
+    },
+    {
+      "id": "interrogation",
+      "titleFr": "Poser une question",
+      "titleFa": "سه راه برای پرسیدن سؤال بله یا خیر",
+      "file": "images/fr/infographics/interrogation.webp",
+      "notes": [
+        "interrogation"
+      ]
+    },
+    {
+      "id": "comparatif-superlatif",
+      "titleFr": "Comparer en français",
+      "titleFa": "مقایسه و صفت عالی",
+      "file": "images/fr/infographics/comparatif-superlatif.webp",
+      "notes": [
+        "comparatif-superlatif"
+      ]
+    },
+    {
+      "id": "depuis-pendant-il-y-a",
+      "titleFr": "Depuis, pendant, il y a",
+      "titleFa": "از چه زمانی، چه مدت، چند وقت پیش؟",
+      "file": "images/fr/infographics/depuis-pendant-il-y-a.webp",
+      "notes": [
+        "depuis-pendant-il-y-a"
+      ]
+    },
+    {
+      "id": "qui-ou-que",
+      "titleFr": "Qui ou que ?",
+      "titleFa": "انتخاب ضمیر موصولی",
+      "file": "images/fr/infographics/qui-ou-que.webp",
+      "notes": [
+        "qui-vs-que",
+        "dont-et-ou"
+      ]
+    },
+    {
+      "id": "cause-consequence",
+      "titleFr": "Cause et conséquence",
+      "titleFa": "بیان علت و نتیجه",
+      "file": "images/fr/infographics/cause-consequence.webp",
+      "notes": [
+        "cause-consequence"
+      ]
     }
   ]
 }

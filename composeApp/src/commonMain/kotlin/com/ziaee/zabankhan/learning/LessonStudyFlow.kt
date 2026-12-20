@@ -5,6 +5,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -28,15 +33,22 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -49,6 +61,8 @@ import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.grammar.GrammarNote
+import com.ziaee.zabankhan.grammar.GrammarPoster
+import com.ziaee.zabankhan.grammar.PosterImage
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.DictionarySearchScreen
 import com.ziaee.zabankhan.ui.EditorialCard
@@ -67,6 +81,8 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import com.ziaee.zabankhan.watch.YoutubeUrl
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import com.ziaee.zabankhan.translate.llm.LlmError
 import org.jetbrains.compose.resources.stringResource
 
 /** Practice, vocabulary saving, and related grammar after the last block of a lesson. */
@@ -83,6 +99,7 @@ internal fun LessonEndPanel(
     writing: (() -> Unit)? = null,
     meaningLocale: String = "fa",
     resumePractice: Boolean = false,
+    aiFeedback: (suspend (String) -> String)? = null,
 ) {
     val total = lesson.vocabulary.size
     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -95,7 +112,7 @@ internal fun LessonEndPanel(
                 Text(stringResource(Res.string.learn_practice_listening))
             }
         }
-        LessonProductionCard(lesson.study, meaningLocale, writing)
+        LessonProductionCard(lesson, meaningLocale, writing, aiFeedback)
         OutlinedButton(saveWords, Modifier.fillMaxWidth(), enabled = savedWords < total || canFillExamples) {
             Text(stringResource(when {
                 savedWords < total -> Res.string.learn_add_lesson_words
@@ -117,7 +134,8 @@ internal fun LessonEndPanel(
 }
 
 @Composable
-private fun LessonProductionCard(study: LearningStudy?, meaningLocale: String, writing: (() -> Unit)?) {
+private fun LessonProductionCard(lesson: DialoguePreviewLesson, meaningLocale: String, writing: (() -> Unit)?, aiFeedback: (suspend (String) -> String)?) {
+    val study = lesson.study
     val colors = MaterialTheme.colorScheme
     EditorialCard {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -163,13 +181,59 @@ private fun LessonProductionCard(study: LearningStudy?, meaningLocale: String, w
                         Text(stringResource(step), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
+                var guideOpen by remember { mutableStateOf(false) }
+                var copied by remember { mutableStateOf(false) }
+                var retelling by remember { mutableStateOf("") }
+                var feedback by remember { mutableStateOf<String?>(null) }
+                var feedbackError by remember { mutableStateOf<String?>(null) }
+                var busy by remember { mutableStateOf(false) }
+                val missingKeyText = stringResource(Res.string.learn_retell_missing_key)
+                val errorText = stringResource(Res.string.learn_retell_error, "")
+                val clipboard = LocalClipboardManager.current
+                val scope = rememberCoroutineScope()
+                TextButton(onClick = { guideOpen = !guideOpen }) {
+                    Text(stringResource(if (guideOpen) Res.string.learn_retell_guide_hide else Res.string.learn_retell_guide_show))
+                }
+                if (guideOpen) Text(stringResource(Res.string.learn_retell_guide), style = MaterialTheme.typography.bodySmall)
+                @Suppress("DEPRECATION")
+                OutlinedButton(onClick = {
+                    clipboard.setText(AnnotatedString(retellPrompt(lesson, meaningLocale)))
+                    copied = true
+                }) { Text(stringResource(if (copied) Res.string.learn_retell_copied else Res.string.learn_retell_copy_prompt)) }
+                if (aiFeedback != null) {
+                    OutlinedTextField(
+                        retelling, { retelling = it }, Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(Res.string.learn_retell_your_answer)) },
+                        textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(retelling)),
+                        minLines = 3,
+                    )
+                    Button(onClick = {
+                        scope.launch {
+                            busy = true
+                            feedbackError = null
+                            feedback = null
+                            try { feedback = aiFeedback(retelling) }
+                            catch (cancelled: CancellationException) { throw cancelled }
+                            catch (error: LlmError) {
+                                feedbackError = if (error.kind == LlmError.Kind.MISSING_KEY) missingKeyText
+                                else errorText + error.kind.name
+                            } catch (_: Exception) {
+                                feedbackError = errorText + LlmError.Kind.BAD_RESPONSE.name
+                            } finally { busy = false }
+                        }
+                    }, enabled = retelling.isNotBlank() && !busy) {
+                        Text(stringResource(if (busy) Res.string.learn_retell_loading else Res.string.learn_retell_get_feedback))
+                    }
+                    feedback?.let { Text(it, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(it))) }
+                    feedbackError?.let { Text(it, color = colors.error) }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun RelatedGrammarCard(language: String, noteIds: List<String>, openNote: (String) -> Unit) {
+internal fun RelatedGrammarCard(language: String, noteIds: List<String>, openNote: (String) -> Unit) {
     val notes by key(language, noteIds) {
         produceState(emptyList<GrammarNote>()) {
             value = try {
@@ -246,7 +310,7 @@ private fun RelatedGrammarCard(language: String, noteIds: List<String>, openNote
 }
 
 @Composable
-private fun KeepLearningCard(lesson: DialoguePreviewLesson, openVideo: (String) -> Unit) {
+internal fun KeepLearningCard(lesson: DialoguePreviewLesson, openVideo: (String) -> Unit) {
     val items by key(lesson.id) {
         produceState(emptyList<KeepCandidate>()) {
             value = try {
@@ -446,12 +510,17 @@ internal fun DialogueQuestionsRoute(
                 next = next,
                 nextLabel = nextLabel,
                 requirePass = requirePass,
-                endPanel = { _ ->
-                    InteractiveLessonEndPanel(
-                        lesson, vm, meaningLocale,
-                        openGrammarNote = openGrammarNote.takeIf { LanguageDataPacks.available(lesson.targetLanguage) },
-                    )
+                retellPage = { close ->
+                    RetellScreen(lesson, meaningLocale, close) { answer ->
+                        val appSettings = vm.settings.value ?: throw LlmError(LlmError.Kind.MISSING_KEY)
+                        vm.container.retellFeedback(appSettings, retellPrompt(lesson, meaningLocale), answer)
+                    }
                 },
+                resourcesPage = { close -> InteractiveLessonResourcesPage(
+                    lesson, vm, meaningLocale,
+                    openGrammarNote = openGrammarNote.takeIf { LanguageDataPacks.available(lesson.targetLanguage) },
+                    back = close,
+                ) },
             )
             return
         }
@@ -487,11 +556,13 @@ internal fun DialogueQuestionsRoute(
 }
 
 @Composable
-private fun InteractiveLessonEndPanel(
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
+private fun InteractiveLessonResourcesPage(
     lesson: DialoguePreviewLesson,
     vm: AppViewModel,
     meaningLocale: String,
     openGrammarNote: ((String) -> Unit)?,
+    back: () -> Unit,
 ) {
     val language = requireNotNull(Languages.byCode(lesson.targetLanguage))
     val container = vm.container
@@ -500,25 +571,51 @@ private fun InteractiveLessonEndPanel(
     val savedByWord = remember(savedWords, language) {
         savedWords.groupBy { normalizeVocabWord(it.word, language) }
     }
+    var selectedPoster by remember { mutableStateOf<GrammarPoster?>(null) }
+    val posters by produceState(emptyList<GrammarPoster>(), lesson.targetLanguage, lesson.suggestedGrammarNotes) {
+        value = LanguageDataPacks.load(lesson.targetLanguage)?.posters.orEmpty()
+            .filter { poster -> poster.notes.any { it in lesson.suggestedGrammarNotes } }
+    }
+    androidx.compose.ui.backhandler.BackHandler(selectedPoster != null) { selectedPoster = null }
     val uriHandler = LocalUriHandler.current
-    LessonEndPanel(
-        lesson,
-        savedWords = lesson.vocabulary.count { normalizeVocabWord(it.french, language) in savedByWord },
-        canFillExamples = lesson.vocabulary.any { pair ->
-            savedByWord[normalizeVocabWord(pair.french, language)]?.singleOrNull()
-                ?.canFillLessonExample(pair) == true
-        },
-        practice = null, // the summary already offers Restart
-        saveWords = {
-            vm.action {
-                val deckName = getString(Res.string.learn_vocabulary_deck_name, lesson.level)
-                saveLessonVocabulary(container.database, lesson, deckName)
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.material3.IconButton(onClick = back) { androidx.compose.material3.Icon(Icons.AutoMirrored.Filled.ArrowBack, null) }
+            Text(stringResource(Res.string.learn_resources_tile_title), style = MaterialTheme.typography.titleLarge)
+        }
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            val savedCount = lesson.vocabulary.count { normalizeVocabWord(it.french, language) in savedByWord }
+            val canFill = lesson.vocabulary.any { pair -> savedByWord[normalizeVocabWord(pair.french, language)]?.singleOrNull()?.canFillLessonExample(pair) == true }
+            OutlinedButton(onClick = { vm.action { saveLessonVocabulary(container.database, lesson, getString(Res.string.learn_vocabulary_deck_name, lesson.level)) } }, Modifier.fillMaxWidth(), enabled = savedCount < lesson.vocabulary.size || canFill) {
+                Text(stringResource(if (savedCount < lesson.vocabulary.size) Res.string.learn_add_lesson_words else if (canFill) Res.string.learn_fill_card_examples else Res.string.learn_words_all_added))
             }
-        },
-        openGrammarNote = openGrammarNote,
-        openVideo = { runCatching { uriHandler.openUri(YoutubeUrl.watchUrl(it)) } },
-        meaningLocale = meaningLocale,
-    )
+            Text(stringResource(Res.string.learn_words_saved_count, formatReaderNumber(savedCount), formatReaderNumber(lesson.vocabulary.size)), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            openGrammarNote?.let { RelatedGrammarCard(lesson.targetLanguage, lesson.suggestedGrammarNotes, it) }
+            if (posters.isNotEmpty()) {
+                Text(stringResource(Res.string.grammar_posters), style = MaterialTheme.typography.titleMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    posters.forEach { poster ->
+                        val posterTitle = if (meaningLocale.substringBefore('-') == "fa") poster.titleFa else poster.titleLearning
+                        Column(Modifier.fillMaxWidth(.46f).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable { selectedPoster = poster }.padding(8.dp)) {
+                            PosterImage(poster.file, posterTitle, Modifier.heightIn(max = 96.dp).clip(RoundedCornerShape(10.dp)))
+                            Text(posterTitle, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+            }
+            KeepLearningCard(lesson) { runCatching { uriHandler.openUri(YoutubeUrl.watchUrl(it)) } }
+        }
+    }
+    selectedPoster?.let { poster ->
+        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.IconButton(onClick = { selectedPoster = null }) { androidx.compose.material3.Icon(Icons.AutoMirrored.Filled.ArrowBack, null) }
+                val posterTitle = if (meaningLocale.substringBefore('-') == "fa") poster.titleFa else poster.titleLearning
+                Text(posterTitle, style = MaterialTheme.typography.titleMedium)
+            }
+            Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(12.dp)) { PosterImage(poster.file, if (meaningLocale.substringBefore('-') == "fa") poster.titleFa else poster.titleLearning) }
+        }
+    }
 }
 
 @Composable

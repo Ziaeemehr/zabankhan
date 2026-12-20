@@ -187,6 +187,17 @@
     <string name="learn_retell_main_idea">Commence par le sujet principal ou le but des personnages.</string>
     <string name="learn_retell_detail">Ajoute un détail important. Que se passe-t-il ensuite, ou pourquoi ?</string>
     <string name="learn_retell_rephrase">Utilise des phrases courtes et tes propres mots.</string>
+    <string name="learn_lesson_cant_speak">Je ne peux pas parler maintenant</string>
+    <string name="learn_retell_guide_show">Comment obtenir un retour</string>
+    <string name="learn_retell_guide_hide">Masquer le guide</string>
+    <string name="learn_retell_guide">Appuie sur Copier le prompt et colle-le dans une application d’IA avec mode vocal (ChatGPT, Gemini ou Claude). Raconte ton résumé à voix haute pour obtenir un retour, ou écris-le / utilise le micro du clavier ci-dessous pour un retour dans l’application.</string>
+    <string name="learn_retell_copy_prompt">Copier le prompt</string>
+    <string name="learn_retell_copied">Copié</string>
+    <string name="learn_retell_your_answer">Ton résumé</string>
+    <string name="learn_retell_get_feedback">Obtenir un retour IA</string>
+    <string name="learn_retell_loading">Retour en cours…</string>
+    <string name="learn_retell_error">Échec du retour (%1$s)</string>
+    <string name="learn_retell_missing_key">Ajoute une clé API dans Paramètres &gt; Moteur de traduction.</string>
     <string name="learn_write_daily_tab">Au quotidien</string>
     <string name="learn_write_picture_tab">Images</string>
     <string name="learn_write_tcf_tab">TCF Canada</string>
@@ -281,4 +292,13 @@
     <string name="learn_lesson_repeat_unavailable">Impossible d’enregistrer votre voix.</string>
     <string name="learn_lesson_repeat_skip">Passer</string>
     <string name="learn_lesson_repeat_feedback">Répéter la phrase vous aide à parler avec plus d’aisance.</string>
+    <string name="learn_retell_tile_title">Récit et retour IA</string>
+    <string name="learn_retell_tile_subtitle">Raconte avec tes mots et reçois un retour.</string>
+    <string name="learn_resources_tile_title">Plus de ressources</string>
+    <string name="learn_resources_tile_subtitle">Enregistre des mots et révise la grammaire.</string>
+    <string name="learn_retell_write_edit">Écrire / modifier</string>
+    <string name="learn_retell_mic_start_stop">Démarrer / arrêter le micro</string>
+    <string name="learn_retell_listening">Écoute…</string>
+    <string name="learn_speech_not_available">Reconnaissance vocale indisponible.</string>
+    <string name="learn_retell_done">Terminé</string>
 </resources>

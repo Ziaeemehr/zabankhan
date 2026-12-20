@@ -188,6 +188,17 @@
     <string name="learn_retell_main_idea">با موضوع اصلی یا هدف شخصیت‌ها شروع کن.</string>
     <string name="learn_retell_detail">یک نکتهٔ مهم از متن بگو. بعد چه شد یا چرا؟</string>
     <string name="learn_retell_rephrase">از جمله‌های کوتاهِ خودت استفاده کن.</string>
+    <string name="learn_lesson_cant_speak">الان نمی‌توانم صحبت کنم</string>
+    <string name="learn_retell_guide_show">راهنمای دریافت بازخورد</string>
+    <string name="learn_retell_guide_hide">پنهان کردن راهنما</string>
+    <string name="learn_retell_guide">روی کپی دستور بزن و آن را در یک برنامهٔ گفت‌وگوی هوش مصنوعی با حالت صوتی (ChatGPT، Gemini یا Claude) بچسبان. بازگویی‌ات را با صدا بگو تا بازخورد بگیری؛ یا آن را تایپ کن / از میکروفون صفحه‌کلید پایین برای بازخورد درون‌برنامه‌ای استفاده کن.</string>
+    <string name="learn_retell_copy_prompt">کپی دستور</string>
+    <string name="learn_retell_copied">کپی شد</string>
+    <string name="learn_retell_your_answer">بازگویی تو</string>
+    <string name="learn_retell_get_feedback">دریافت بازخورد هوش مصنوعی</string>
+    <string name="learn_retell_loading">در حال دریافت بازخورد…</string>
+    <string name="learn_retell_error">دریافت بازخورد ناموفق بود (%1$s)</string>
+    <string name="learn_retell_missing_key">کلید API را در تنظیمات &gt; موتور ترجمه اضافه کن.</string>
     <string name="learn_write_daily_tab">روزانه</string>
     <string name="learn_write_picture_tab">توصیف تصویر</string>
     <string name="learn_write_tcf_tab">TCF کانادا</string>
@@ -282,4 +293,13 @@
     <string name="learn_lesson_repeat_unavailable">ضبط صدایت ممکن نشد.</string>
     <string name="learn_lesson_repeat_skip">رد کردن</string>
     <string name="learn_lesson_repeat_feedback">با تکرار جمله، روان‌تر صحبت می‌کنی.</string>
+    <string name="learn_retell_tile_title">بازگویی و بازخورد هوشمند</string>
+    <string name="learn_retell_tile_subtitle">با زبان خودت بازگو کن و بازخورد بگیر.</string>
+    <string name="learn_resources_tile_title">منابع بیشتر</string>
+    <string name="learn_resources_tile_subtitle">واژه‌ها را ذخیره کن و دستور زبان را مرور کن.</string>
+    <string name="learn_retell_write_edit">نوشتن / ویرایش</string>
+    <string name="learn_retell_mic_start_stop">شروع / توقف میکروفون</string>
+    <string name="learn_retell_listening">در حال شنیدن…</string>
+    <string name="learn_speech_not_available">تشخیص گفتار در دسترس نیست.</string>
+    <string name="learn_retell_done">تمام</string>
 </resources>

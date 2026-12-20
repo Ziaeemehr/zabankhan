@@ -252,6 +252,7 @@
     <string name="grammar_recent_empty">هنوز نکته‌ای باز نکرده‌اید.</string>
     <string name="grammar_posters">اینفوگرافی‌ها</string>
     <string name="grammar_posters_empty">پوسترهای جمع‌بندی هر موضوع به‌مرور اینجا اضافه می‌شوند.</string>
+    <string name="grammar_poster_topics">موضوع‌ها</string>
     <string name="grammar_poster_related_lesson">درس گرامر مرتبط</string>
     <string name="grammar_poster_image_unavailable">تصویر اینفوگرافی در دسترس نیست.</string>
     <string name="grammar_recently_opened">تازه بازشده‌ها</string>

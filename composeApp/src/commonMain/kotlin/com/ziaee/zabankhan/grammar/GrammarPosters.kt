@@ -1,9 +1,12 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.ziaee.zabankhan.grammar
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -19,22 +22,30 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Collections
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.style.TextAlign
 import com.ziaee.zabankhan.learning.loadLearningImage
 import com.ziaee.zabankhan.resources.Res
+import com.ziaee.zabankhan.resources.all
+import com.ziaee.zabankhan.resources.grammar_related
 import com.ziaee.zabankhan.resources.grammar_poster_image_unavailable
 import com.ziaee.zabankhan.resources.grammar_poster_related_lesson
+import com.ziaee.zabankhan.resources.grammar_poster_topics
 import com.ziaee.zabankhan.resources.grammar_posters
 import com.ziaee.zabankhan.resources.grammar_posters_empty
 import com.ziaee.zabankhan.ui.theme.ZabankhanDesign
@@ -44,11 +55,27 @@ import org.jetbrains.compose.resources.stringResource
 fun GrammarPostersScreen(
     posters: List<GrammarPoster>,
     notes: List<GrammarNote>,
+    sections: List<GrammarIndexSection>,
     showPersian: Boolean,
     onBack: () -> Unit,
     onOpenNote: (String) -> Unit,
 ) {
     val notesById = remember(notes) { notes.associateBy { it.id } }
+    val sectionsByNote = remember(sections) {
+        sections.flatMap { section -> section.noteIds().map { it to section } }.toMap()
+    }
+    val levels = remember(posters, notesById) {
+        posters.mapNotNull { it.notes.firstOrNull()?.let(notesById::get)?.level }.distinct().sorted()
+    }
+    var selectedLevel by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedTopic by rememberSaveable { mutableStateOf<String?>(null) }
+    val activeLevel = selectedLevel?.takeIf { it in levels }
+    val groups = remember(posters, notesById, sectionsByNote, activeLevel) {
+        posters.filter { activeLevel == null || it.notes.firstOrNull()?.let(notesById::get)?.level == activeLevel }
+            .groupBy { it.notes.firstOrNull()?.let(sectionsByNote::get) }
+    }
+    val topics = sections.filter { it in groups }
+    val activeTopic = selectedTopic?.takeIf { id -> topics.any { it.id == id } }
     val spacing = ZabankhanDesign.spacing
     GrammarPage(topBar = { GrammarBackRow(onBack, stringResource(Res.string.grammar_posters)) }) { padding ->
         LazyColumn(
@@ -76,28 +103,125 @@ fun GrammarPostersScreen(
                     )
                 }
             }
-            items(posters, key = { it.id }) { poster ->
-                Card(Modifier.widthIn(max = ZabankhanDesign.sizes.readerMeasure).fillMaxWidth()) {
-                    val subtitle = if (showPersian) poster.titleFa else poster.titleEnglish
+            if (levels.size > 1) item(key = "levels") {
+                FlowRow(
+                    Modifier.widthIn(max = ZabankhanDesign.sizes.readerMeasure).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.xSmall),
+                ) {
+                    FilterChip(
+                        selected = activeLevel == null,
+                        onClick = { selectedLevel = null; selectedTopic = null },
+                        label = { Text(stringResource(Res.string.all)) },
+                    )
+                    levels.forEach { level ->
+                        FilterChip(
+                            selected = activeLevel == level,
+                            onClick = { selectedLevel = level; selectedTopic = null },
+                            label = { Text(level) },
+                        )
+                    }
+                }
+            }
+            if (topics.size > 1) item(key = "topics") {
+                Column(
+                    Modifier.widthIn(max = ZabankhanDesign.sizes.readerMeasure).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(spacing.half),
+                ) {
+                    Text(
+                        stringResource(Res.string.grammar_poster_topics),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.xSmall)) {
+                        FilterChip(
+                            selected = activeTopic == null,
+                            onClick = { selectedTopic = null },
+                            label = { Text(stringResource(Res.string.all)) },
+                        )
+                        topics.forEach { topic ->
+                            FilterChip(
+                                selected = activeTopic == topic.id,
+                                onClick = { selectedTopic = topic.id },
+                                label = { Text(topic.posterTitle(showPersian)) },
+                            )
+                        }
+                    }
+                }
+            }
+            for (section in sections + listOf(null)) {
+                if (activeTopic != null && section?.id != activeTopic) continue
+                val sectionPosters = groups[section].orEmpty()
+                if (sectionPosters.isEmpty()) continue
+                if (section != null) item(key = "section:${section.id}") {
+                    val title = section.posterTitle(showPersian)
                     Column(
-                        Modifier.padding(spacing.small),
+                        modifier = Modifier.widthIn(max = ZabankhanDesign.sizes.readerMeasure),
                         verticalArrangement = Arrangement.spacedBy(spacing.xSmall),
                     ) {
                         GrammarText(
-                            GrammarCell(poster.titleLearning),
-                            rtl = grammarIsRtlText(poster.titleLearning),
-                            style = MaterialTheme.typography.titleLarge,
+                            GrammarCell(title),
+                            rtl = grammarIsRtlText(title),
+                            style = MaterialTheme.typography.titleMedium,
                         )
-                        if (subtitle.isNotBlank() && subtitle != poster.titleLearning) {
-                            GrammarText(GrammarCell(subtitle), rtl = grammarIsRtlText(subtitle), secondary = true)
-                        }
-                        poster.notes.distinct().mapNotNull(notesById::get).forEach { note ->
-                            PosterLessonLink(note, showPersian) { onOpenNote(note.id) }
-                        }
+                        HorizontalDivider()
                     }
-                    if (poster.file.endsWith(".webp", ignoreCase = true)) {
-                        PosterImage(poster.file, subtitle.ifBlank { poster.titleLearning })
-                    }
+                }
+                items(sectionPosters, key = { "poster:${it.id}" }) { poster ->
+                    val linkedNotes = poster.notes.distinct().mapNotNull(notesById::get)
+                    PosterCard(poster, linkedNotes, showPersian, onOpenNote)
+                }
+            }
+        }
+    }
+}
+
+private fun GrammarIndexSection.posterTitle(showPersian: Boolean): String =
+    (if (showPersian) titleFa else titleLearning).substringAfter(". ")
+
+@Composable
+private fun PosterCard(
+    poster: GrammarPoster,
+    linkedNotes: List<GrammarNote>,
+    showPersian: Boolean,
+    onOpenNote: (String) -> Unit,
+) {
+    val spacing = ZabankhanDesign.spacing
+    val primary = linkedNotes.firstOrNull()
+    val subtitle = if (showPersian) poster.titleFa else poster.titleEnglish
+    Card(Modifier.widthIn(max = ZabankhanDesign.sizes.readerMeasure).fillMaxWidth()) {
+        Column(
+            Modifier.padding(spacing.small),
+            verticalArrangement = Arrangement.spacedBy(spacing.xSmall),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(spacing.xSmall),
+            ) {
+                GrammarText(
+                    GrammarCell(poster.titleLearning),
+                    rtl = grammarIsRtlText(poster.titleLearning),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                primary?.let { GrammarLevelBadge(it.level) }
+            }
+            if (subtitle.isNotBlank() && subtitle != poster.titleLearning) {
+                GrammarText(GrammarCell(subtitle), rtl = grammarIsRtlText(subtitle), secondary = true)
+            }
+            primary?.let { note ->
+                PosterLessonLink(note, showPersian) { onOpenNote(note.id) }
+            }
+        }
+        if (poster.file.endsWith(".webp", ignoreCase = true)) {
+            PosterImage(poster.file, subtitle.ifBlank { poster.titleLearning })
+        }
+        if (linkedNotes.size > 1) {
+            Column(
+                Modifier.padding(spacing.small),
+                verticalArrangement = Arrangement.spacedBy(spacing.xSmall),
+            ) {
+                Text(stringResource(Res.string.grammar_related), style = MaterialTheme.typography.titleSmall)
+                linkedNotes.drop(1).forEach { note ->
+                    PosterLessonLink(note, showPersian, primary = false) { onOpenNote(note.id) }
                 }
             }
         }
@@ -105,15 +229,20 @@ fun GrammarPostersScreen(
 }
 
 @Composable
-private fun PosterLessonLink(note: GrammarNote, showPersian: Boolean, onClick: () -> Unit) {
+private fun PosterLessonLink(
+    note: GrammarNote,
+    showPersian: Boolean,
+    primary: Boolean = true,
+    onClick: () -> Unit,
+) {
     val spacing = ZabankhanDesign.spacing
     val title = if (showPersian) note.titleFa.ifBlank { note.titleLearning } else note.titleLearning
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        color = if (primary) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+        contentColor = if (primary) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
     ) {
         Row(
             Modifier.padding(spacing.small),
@@ -121,14 +250,14 @@ private fun PosterLessonLink(note: GrammarNote, showPersian: Boolean, onClick: (
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.half)) {
-                Text(
+                if (primary) Text(
                     stringResource(Res.string.grammar_poster_related_lesson),
                     style = MaterialTheme.typography.labelMedium,
                 )
                 GrammarText(
                     GrammarCell(title),
                     rtl = grammarIsRtlText(title),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = if (primary) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                 )
             }
             Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
@@ -137,7 +266,7 @@ private fun PosterLessonLink(note: GrammarNote, showPersian: Boolean, onClick: (
 }
 
 @Composable
-private fun PosterImage(file: String, description: String) {
+internal fun PosterImage(file: String, description: String, modifier: Modifier = Modifier) {
     val image by produceState<Pair<Boolean, ImageBitmap?>>(false to null, file) {
         value = true to loadLearningImage(file)
     }
@@ -146,11 +275,11 @@ private fun PosterImage(file: String, description: String) {
         Image(
             bitmap,
             contentDescription = description,
-            modifier = Modifier.fillMaxWidth().aspectRatio(bitmap.width.toFloat() / bitmap.height),
+            modifier = modifier.fillMaxWidth().aspectRatio(bitmap.width.toFloat() / bitmap.height),
         )
     } else {
         Box(
-            Modifier.fillMaxWidth().padding(ZabankhanDesign.spacing.small),
+            modifier.fillMaxWidth().padding(ZabankhanDesign.spacing.small),
             contentAlignment = Alignment.Center,
         ) {
             if (!loaded) CircularProgressIndicator()
