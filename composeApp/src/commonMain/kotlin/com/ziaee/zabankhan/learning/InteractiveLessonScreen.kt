@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -279,6 +280,7 @@ internal fun InteractiveLessonScreen(
             close = { leave(back) },
             openDictionary = { dictionaryOpen = true },
             openLessonText = { leave(openLessonText) },
+            openResources = { page = InteractiveLessonPage.Resources },
         )
         AnimatedContent(
             targetState = stepIndex,
@@ -588,6 +590,7 @@ private fun InteractiveLessonHeader(
     close: () -> Unit,
     openDictionary: () -> Unit,
     openLessonText: () -> Unit,
+    openResources: () -> Unit,
 ) {
     val shownProgress = if (motion) {
         val animated by animateFloatAsState(progress, tween(500, easing = lessonEasing), label = "lesson progress")
@@ -630,6 +633,9 @@ private fun InteractiveLessonHeader(
         if (!summary) {
         IconButton(onClick = openLessonText, enabled = enabled, modifier = Modifier.size(44.dp)) {
             Icon(Icons.AutoMirrored.Outlined.Article, stringResource(Res.string.learn_full_lesson_text), Modifier.size(24.dp), tint = colors.muted)
+        }
+        IconButton(onClick = openResources, enabled = enabled, modifier = Modifier.size(44.dp)) {
+            Icon(Icons.Outlined.FolderOpen, stringResource(Res.string.learn_resources_tile_title), Modifier.size(24.dp), tint = colors.muted)
         }
         IconButton(onClick = openDictionary, modifier = Modifier.size(44.dp)) {
             Icon(Icons.Outlined.Translate, stringResource(Res.string.learn_lesson_open_dictionary), Modifier.size(24.dp), tint = colors.muted)

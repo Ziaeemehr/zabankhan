@@ -65,7 +65,7 @@ fun GrammarScreen(settings: AppSettings, initialNoteId: String? = null, back: ()
                 onOpenNote = { pages = pages + it }
             )
             else -> GrammarNoteScreen(page, pack?.grammar, showPersian, preferences, ::pop, { pages = pages + it },
-                pack?.grammarIndex.orEmpty(), { pages = pages.dropLast(1) + it })
+                pack?.grammarIndex.orEmpty(), { pages = pages.dropLast(1) + it }, language.code)
           }
         }
       }

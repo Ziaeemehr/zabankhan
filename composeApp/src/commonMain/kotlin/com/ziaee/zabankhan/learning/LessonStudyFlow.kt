@@ -67,6 +67,7 @@ import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.grammar.GrammarNote
 import com.ziaee.zabankhan.grammar.GrammarPoster
+import com.ziaee.zabankhan.grammar.RelatedPostersSection
 import com.ziaee.zabankhan.grammar.PosterImage
 import com.ziaee.zabankhan.grammar.PosterViewer
 import com.ziaee.zabankhan.grammar.PosterThumbnail
@@ -132,6 +133,7 @@ internal fun LessonEndPanel(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        RelatedPostersSection(lesson.targetLanguage, lesson.suggestedGrammarNotes, meaningLocale, MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurface)
         if (openGrammarNote != null) {
             val noteIds = lesson.suggestedGrammarNotes
             if (noteIds.isNotEmpty()) RelatedGrammarCard(lesson.targetLanguage, noteIds, openGrammarNote)
@@ -588,17 +590,6 @@ private fun InteractiveLessonResourcesPage(
     val savedByWord = remember(savedWords, language) {
         savedWords.groupBy { normalizeVocabWord(it.word, language) }
     }
-    var selectedPoster by remember { mutableStateOf<GrammarPoster?>(null) }
-    val posters by produceState(emptyList<GrammarPoster>(), lesson.targetLanguage, lesson.suggestedGrammarNotes) {
-        value = LanguageDataPacks.load(lesson.targetLanguage)?.posters.orEmpty()
-            .filter { poster -> poster.notes.any { it in lesson.suggestedGrammarNotes } }
-            .filter { poster -> loadLearningImage(poster.file) != null }
-    }
-    androidx.compose.ui.backhandler.BackHandler(selectedPoster != null) { selectedPoster = null }
-    selectedPoster?.let { poster ->
-        PosterViewer(poster.file, if (meaningLocale.substringBefore('-') == "fa") poster.titleFa else poster.titleLearning) { selectedPoster = null }
-        return
-    }
     val uriHandler = LocalUriHandler.current
     Column(Modifier.fillMaxSize().background(colors.page)) {
         LessonSubpageTopBar(stringResource(Res.string.learn_resources_tile_title), back, colors)
@@ -610,20 +601,7 @@ private fun InteractiveLessonResourcesPage(
             }
             Text(stringResource(Res.string.learn_words_saved_count, formatReaderNumber(savedCount), formatReaderNumber(lesson.vocabulary.size)), color = colors.secondary, style = MaterialTheme.typography.bodySmall)
             openGrammarNote?.let { RelatedGrammarCard(lesson.targetLanguage, lesson.suggestedGrammarNotes, it, colors) }
-            if (posters.isNotEmpty()) {
-                Text(stringResource(Res.string.grammar_posters), color = colors.ink, style = MaterialTheme.typography.titleMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    posters.forEach { poster ->
-                        val posterTitle = if (meaningLocale.substringBefore('-') == "fa") poster.titleFa else poster.titleLearning
-                        key(poster.id) {
-                            Column(Modifier.fillMaxWidth(.48f).clip(RoundedCornerShape(14.dp)).background(colors.card).clickable { selectedPoster = poster }.padding(8.dp)) {
-                                PosterThumbnail(poster.file, posterTitle, Modifier.clip(RoundedCornerShape(10.dp)))
-                                Text(posterTitle, Modifier.padding(top = 6.dp), color = colors.ink, style = MaterialTheme.typography.bodyMedium)
-                            }
-                        }
-                    }
-                }
-            }
+            RelatedPostersSection(lesson.targetLanguage, lesson.suggestedGrammarNotes, meaningLocale, colors.card, colors.ink)
             KeepLearningCard(lesson, colors) { runCatching { uriHandler.openUri(YoutubeUrl.watchUrl(it)) } }
         }
     }

@@ -350,7 +350,7 @@ private fun groupTitle(group: String): StringResource = when (group) {
 fun GrammarNoteScreen(
     id: String, notes: List<GrammarNote>?, showPersian: Boolean, preferences: GrammarPrefs,
     onBack: () -> Unit, onOpenNote: (String) -> Unit,
-    studyIndex: List<GrammarIndexSection> = emptyList(), onOpenAdjacent: (String) -> Unit = onOpenNote
+    studyIndex: List<GrammarIndexSection> = emptyList(), onOpenAdjacent: (String) -> Unit = onOpenNote, languageCode: String = ""
 ) {
     val neighbors = remember(studyIndex, notes, id) { grammarNoteNeighbors(studyIndex, notes.orEmpty(), id) }
     val note = notes?.firstOrNull { it.id == id }
@@ -421,6 +421,9 @@ fun GrammarNoteScreen(
                     }
                 }
                 items(note.blocks) { GrammarBlockContent(it) }
+                if (languageCode.isNotEmpty()) item {
+                    RelatedPostersSection(languageCode, listOf(note.id), if (showPersian) "fa" else "en", MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurface)
+                }
                 val related = note.related.mapNotNull { relatedId -> notes.firstOrNull { it.id == relatedId } }
                 if (related.isNotEmpty()) item {
                     Column {
