@@ -430,7 +430,7 @@ internal fun DialogueQuestionsRoute(
         val next = { if (following != null) openLesson(following) else openRecap(unit) }
         val nextLabel = if (following != null) Res.string.learn_next_lesson else Res.string.learn_unit_recap
         val requirePass = true
-        if (draft != null && lesson.id in interactivePilotLessonIds) {
+        if (draft != null && lesson.isInteractive()) {
             InteractiveLessonScreen(
                 lesson = lesson,
                 meaningLocale = meaningLocale,

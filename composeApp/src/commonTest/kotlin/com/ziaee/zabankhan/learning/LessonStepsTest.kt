@@ -24,29 +24,99 @@ class LessonStepsTest {
         assertIs<LessonExercise.MeaningChoice>(assertIs<LessonStep.Exercise>(steps[1]).spec)
         assertEquals(LessonStep.Dialogue(2, 4), steps[2])
         assertIs<LessonExercise.FillBlank>(assertIs<LessonStep.Exercise>(steps[3]).spec)
-        val dictation = assertIs<LessonExercise.Dictation>(assertIs<LessonStep.Exercise>(steps[4]).spec)
-        assertEquals(lesson.turns[2].id, dictation.turnId)
-        assertEquals(lesson.turns[2].french, dictation.sentence)
-        assertEquals(LessonStep.Dialogue(4, 6), steps[5])
-        assertIs<LessonExercise.BuildSentence>(assertIs<LessonStep.Exercise>(steps[6]).spec)
-        assertEquals(LessonStep.RepeatSentence(lesson.turns.last()), steps[7])
-        assertEquals(lesson.questions.indices.map { LessonStep.Comprehension(it) }, steps.drop(8).dropLast(1))
+        assertEquals(LessonStep.Dialogue(4, 6), steps[4])
+        val dictation = assertIs<LessonExercise.Dictation>(assertIs<LessonStep.Exercise>(steps[5]).spec)
+        assertEquals(lesson.turns[4].id, dictation.turnId)
+        assertEquals(lesson.turns[4].french, dictation.sentence)
+        val shortest = lesson.turns.filter { it.french.split(' ').size in 2..8 }.minBy { it.french.split(' ').size }
+        assertEquals(LessonStep.RepeatSentence(shortest), steps[6])
+        assertEquals(lesson.questions.indices.map { LessonStep.Comprehension(it) }, steps.drop(7).dropLast(1))
         assertEquals(LessonStep.Summary, steps.last())
         assertEquals(1, steps.count { it == LessonStep.Summary })
     }
 
     @Test
-    fun dictationAndRepeatArePilotOnlyAndDraftsResumeAtBothSteps() = runTest {
+    fun a1LessonsAreInteractiveAndDraftsResumeAtBothSteps() = runTest {
         val lesson = pilot()
+        assertTrue(lesson.isInteractive())
+        assertFalse(lesson.copy(level = "A2").isInteractive())
         val steps = lessonSteps(lesson, "fa")
-        val baseline = lessonSteps(lesson.copy(id = "test.nonpilot"), "fa")
-        assertTrue(baseline.none {
-            it is LessonStep.RepeatSentence || it is LessonStep.Exercise && it.spec is LessonExercise.Dictation
-        })
-        val draft = LessonQuestionDraft(step = 4, answers = mapOf("r1" to "1", "r3" to "0", ACTIVE_ANSWER to "Non"))
+        val draft = LessonQuestionDraft(step = 3, answers = mapOf("r1" to "1", ACTIVE_ANSWER to "Non"))
         assertEquals(draft, restoreInteractiveDraft(steps, draft))
-        val repeatDraft = LessonQuestionDraft(step = 7, answers = mapOf("r1" to "1", "r3" to "0", "r4" to "1", "r6" to "1"))
+        val repeatDraft = LessonQuestionDraft(step = 6, answers = mapOf("r1" to "1", "r3" to "0", "r5" to "1"))
         assertEquals(repeatDraft, restoreInteractiveDraft(steps, repeatDraft))
+        // A draft saved under an older step order no longer matches and restarts.
+        val stale = LessonQuestionDraft(step = 4, answers = mapOf("r1" to "1", "r3" to "0", ACTIVE_ANSWER to "Non"))
+        assertEquals(LessonQuestionDraft(), restoreInteractiveDraft(steps, stale))
+    }
+
+    private fun turn(id: Int, text: String) = DialogueTurn("t$id", "A", text, "معنی $id")
+
+    private fun synthetic(language: String, turns: List<String>, vocabulary: List<String>) = DialoguePreviewLesson(
+        id = "$language.a1.synthetic", targetLanguage = language, titleFr = "T", objectiveFr = "O",
+        turns = turns.mapIndexed(::turn), vocabulary = vocabulary.map { VocabularyPair(it, "معنی") },
+        usageNoteFa = "یادداشت",
+        questions = listOf(0, 1).map { i ->
+            ReorderExercise("q$i", turns[i], turns[i].split(' ').reversed(), mapOf("fa" to "توضیح")).let {
+                DialogueQuestion(it.id, reorder = it)
+            }
+        },
+        generation = "llm", status = "draft", unitId = "u", order = 1,
+    )
+
+    private fun kinds(steps: List<LessonStep>) = steps.map {
+        when (it) {
+            is LessonStep.Dialogue -> 'D'
+            is LessonStep.Exercise -> when (it.spec) {
+                is LessonExercise.MeaningChoice -> 'M'
+                is LessonExercise.FillBlank -> 'F'
+                is LessonExercise.Dictation -> 'T'
+                is LessonExercise.BuildSentence -> 'B'
+            }
+            is LessonStep.RepeatSentence -> 'R'
+            is LessonStep.Comprehension -> 'Q'
+            LessonStep.Summary -> 'S'
+        }
+    }.joinToString("")
+
+    @Test
+    fun rotatesExerciseTypesAndPlacesOneRepeatForFrenchAndEnglish() {
+        val french = synthetic(
+            "fr",
+            listOf("Bonjour, je m’appelle Lina.", "Enchantée, moi c’est Paul.", "J’habite à Lyon maintenant.", "Moi, j’habite à Nice.",
+                "Nous travaillons ensemble ici.", "Vous travaillez beaucoup aussi.", "Merci beaucoup pour tout.", "À demain mon ami."),
+            listOf("appelle", "habite", "travaillons", "Lyon"),
+        )
+        val english = synthetic(
+            "en",
+            listOf("Hello, my name is Lina.", "Nice to meet you, I am Paul.", "I live in London now.", "I live near the station.",
+                "We work together here.", "You work very hard today.", "Thank you.", "See you tomorrow."),
+            listOf("live", "work", "London", "station"),
+        )
+        for (lesson in listOf(french, english)) {
+            val steps = lessonSteps(lesson, "fa")
+            assertEquals("DMDFDTDBRQQS", kinds(steps), lesson.id)
+            assertEquals(1, steps.count { it is LessonStep.RepeatSentence })
+            val repeat = steps.filterIsInstance<LessonStep.RepeatSentence>().single().turn
+            assertEquals(lesson.turns.filter { it.french.split(' ').size in 2..8 }.minBy { it.french.split(' ').size }, repeat)
+            assertEquals(steps, lessonSteps(lesson, "fa"))
+        }
+    }
+
+    @Test
+    fun skipsFillBlankWhenNoVocabularyMatchesAndDoesNotRepeatTypes() {
+        val lesson = synthetic(
+            "en",
+            listOf("Hello, my name is Lina.", "Nice to meet you, I am Paul.", "I live in London now.", "I live near the station.",
+                "We work together here.", "You work very hard today.", "Thank you.", "See you tomorrow."),
+            listOf("zzzzz", "yyyyy", "xxxxx", "wwwww"),
+        )
+        val skipped = mutableListOf<String>()
+        val steps = lessonSteps(lesson, "fa") { skipped += it }
+        assertEquals("DMDTDBDBRQQS", kinds(steps))
+        assertTrue(steps.none { it is LessonStep.Exercise && it.spec is LessonExercise.FillBlank })
+        assertEquals(listOf("chunk1:fill", "chunk3:fill"), skipped)
+        assertEquals(1, steps.count { it is LessonStep.RepeatSentence })
     }
 
     @Test
@@ -99,7 +169,8 @@ class LessonStepsTest {
         assertEquals(listOf(fill.word), fill.reviewWords)
         assertTrue(fill.why.contains("habiter"))
 
-        val build = assertIs<LessonExercise.BuildSentence>(assertIs<LessonStep.Exercise>(steps[6]).spec)
+        val long = lessonSteps(lesson.copy(turns = lesson.turns + lesson.turns.take(2).map { it.copy(id = "x${it.id}") }), "fa")
+        val build = long.filterIsInstance<LessonStep.Exercise>().map { it.spec }.filterIsInstance<LessonExercise.BuildSentence>().single()
         assertNotEquals(build.sentence, build.tokens.joinToString(" "))
         assertEquals(build.sentence.split(' ').sorted(), build.tokens.sorted())
     }
@@ -108,17 +179,19 @@ class LessonStepsTest {
     fun usesLocalizedTranslationsAndPrefersMatchingReorderTiles() = runTest {
         val lesson = pilot()
         val first = lesson.turns.first().copy(persianI18n = mapOf("en" to "Hello, I’m Lina."))
-        val sentence = lesson.turns[4].french
+        val extra = lesson.turns.subList(2, 4).mapIndexed { i, t -> t.copy(id = "extra$i") }
+        val sentence = extra[0].french
         val tokens = sentence.split(' ').reversed()
         val reorder = ReorderExercise("reorder", sentence, tokens, mapOf("fa" to lesson.usageNoteFa))
         val revised = lesson.copy(
-            turns = listOf(first) + lesson.turns.drop(1),
+            turns = listOf(first) + lesson.turns.drop(1) + extra,
             questions = lesson.questions + DialogueQuestion(reorder.id, reorder = reorder),
         )
         val steps = lessonSteps(revised, "en")
         val meaning = assertIs<LessonExercise.MeaningChoice>(assertIs<LessonStep.Exercise>(steps[1]).spec)
         assertEquals(first.persianI18n.getValue("en"), meaning.options[meaning.correct])
-        val build = assertIs<LessonExercise.BuildSentence>(assertIs<LessonStep.Exercise>(steps[6]).spec)
+        val build = steps.filterIsInstance<LessonStep.Exercise>().map { it.spec }
+            .filterIsInstance<LessonExercise.BuildSentence>().single()
         assertEquals(tokens, build.tokens)
     }
 
@@ -144,19 +217,19 @@ class LessonStepsTest {
                 turn.copy(persian = "معنی ${index % distinct}", persianI18n = emptyMap())
             })
             val steps = lessonSteps(revised, "fa")
-            assertEquals(LessonStep.Dialogue(2, 4), steps[1])
+            assertIs<LessonStep.Exercise>(steps[1])
             assertTrue(steps.none { it is LessonStep.Exercise && it.spec is LessonExercise.MeaningChoice })
         }
     }
 
     @Test
-    fun fallsBackToMeaningChoiceWhenTheBlankHasOnlyOneDistractor() = runTest {
+    fun fallsBackToDictationWhenTheBlankHasOnlyOneDistractor() = runTest {
         val lesson = pilot()
         val revised = lesson.copy(
             vocabulary = listOf("habite", "parler", "New York", "ville2").map { VocabularyPair(it, "معنی") },
         )
         val step = assertIs<LessonStep.Exercise>(lessonSteps(revised, "fa")[3])
-        assertIs<LessonExercise.MeaningChoice>(step.spec)
+        assertIs<LessonExercise.Dictation>(step.spec)
     }
 
     @Test
@@ -181,7 +254,7 @@ class LessonStepsTest {
 
     @Test
     fun buildsStepsForOtherLessonsAndFallsBackWithoutMatchingVocabulary() = runTest {
-        val other = bundle().lessons.first { it.id !in interactivePilotLessonIds }
+        val other = pilot().copy(level = "A2")
         assertEquals(LessonStep.Summary, lessonSteps(other, "fa").last())
 
         val lesson = pilot()
@@ -189,29 +262,29 @@ class LessonStepsTest {
             pair.copy(french = "zzzzz$index")
         })
         val exercise = assertIs<LessonStep.Exercise>(lessonSteps(noMatch, "fa")[3])
-        assertIs<LessonExercise.MeaningChoice>(exercise.spec)
+        assertIs<LessonExercise.Dictation>(exercise.spec)
     }
 
     @Test
     fun scoresOnlyGradeableStepsAndCountsComprehensionSeparately() = runTest {
         val steps = lessonSteps(pilot(), "fa")
         val draft = LessonQuestionDraft(answers = mapOf(
-            "r0" to "1", "r1" to "1", "r3" to "0", "r4" to "1", "r6" to "1", "r8" to "1", "r9" to "no", "q1" to "yes",
+            "r0" to "1", "r1" to "1", "r3" to "0", "r5" to "1", "r7" to "1", "r8" to "no", "q1" to "yes",
         ))
         val results = stepResults(draft)
-        assertEquals(mapOf(0 to true, 1 to true, 3 to false, 4 to true, 6 to true, 8 to true), results)
+        assertEquals(mapOf(0 to true, 1 to true, 3 to false, 5 to true, 7 to true), results)
         val score = score(steps, results)
-        assertEquals(4, score.correct)
-        assertEquals(8, score.total)
-        assertEquals(40, score.points)
+        assertEquals(3, score.correct)
+        assertEquals(7, score.total)
+        assertEquals(30, score.points)
         assertEquals(1, score.comprehensionCorrect)
         assertEquals(1, streakBefore(steps, results, 3))
-        assertEquals(0, streakBefore(steps, results, 4))
+        assertEquals(0, streakBefore(steps, results, 5))
         assertEquals(2, streakBefore(steps, results, 8))
         assertEquals(0, streakBefore(steps, results, 10))
         val fill = (steps[3] as LessonStep.Exercise).spec as LessonExercise.FillBlank
         assertEquals(listOf(fill.word), wrongWords(steps, results))
-        assertEquals(0.5f, lessonProgressFraction(stepIndex = 6, stepCount = steps.size))
+        assertEquals(6f / 11, lessonProgressFraction(stepIndex = 6, stepCount = steps.size))
     }
 
     @Test
@@ -235,9 +308,9 @@ class LessonStepsTest {
     @Test
     fun restoresRepeatFeedbackAndDraftsThatAdvancedWithGoodOrSkip() = runTest {
         val steps = lessonSteps(pilot(), "fa")
-        val before = mapOf("r1" to "1", "r3" to "0", "r4" to "1", "r6" to "1")
-        val accepted = LessonQuestionDraft(step = 7, answers = before + ("r7" to "1"), checked = true)
-        val advanced = accepted.copy(step = 8, checked = false)
+        val before = mapOf("r1" to "1", "r3" to "0", "r5" to "1")
+        val accepted = LessonQuestionDraft(step = 6, answers = before + ("r6" to "1"), checked = true)
+        val advanced = accepted.copy(step = 7, checked = false)
         val skipped = advanced.copy(answers = before)
         for (draft in listOf(accepted, advanced, skipped)) {
             assertEquals(draft, restoreInteractiveDraft(steps, draft))
@@ -245,7 +318,7 @@ class LessonStepsTest {
         assertEquals(LessonQuestionDraft(), restoreInteractiveDraft(steps, accepted.copy(answers = before)))
         assertEquals(
             LessonQuestionDraft(),
-            restoreInteractiveDraft(steps, advanced.copy(answers = before + ("r7" to "0"))),
+            restoreInteractiveDraft(steps, advanced.copy(answers = before + ("r6" to "0"))),
         )
     }
 

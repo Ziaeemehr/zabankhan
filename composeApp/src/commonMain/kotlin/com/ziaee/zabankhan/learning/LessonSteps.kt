@@ -57,7 +57,7 @@ internal sealed interface LessonExercise {
     ) : LessonExercise
 }
 
-internal val interactivePilotLessonIds = setOf("fr.a1.meeting")
+internal fun DialoguePreviewLesson.isInteractive() = level == "A1"
 
 internal const val LESSON_EXERCISE_BLANK = "_____"
 internal const val ACTIVE_ANSWER = "answer"
@@ -65,6 +65,7 @@ internal const val ACTIVE_ANSWER = "answer"
 internal fun lessonSteps(
     lesson: DialoguePreviewLesson,
     meaningLocale: String,
+    onSkip: (String) -> Unit = {},
 ): List<LessonStep> {
     fun turnMeaning(turn: DialogueTurn) = meaningText(turn.persian, turn.persianI18n, meaningLocale)
     fun reviewWords(turn: DialogueTurn) = lesson.vocabulary.mapNotNull { pair ->
@@ -130,26 +131,39 @@ internal fun lessonSteps(
         return null
     }
 
+    fun dictation(turns: List<DialogueTurn>): LessonExercise.Dictation? {
+        val language = Languages.byCode(lesson.targetLanguage) ?: return null
+        val turn = turns.firstOrNull { tokenizeSurface(it.french, language).size >= 2 } ?: return null
+        return LessonExercise.Dictation(turn.id, turn.french, listOf(turn.french, turnMeaning(turn)), reviewWords(turn))
+    }
+
+    val kinds = listOf("meaning", "fill", "dictation", "build")
+    val used = mutableSetOf<String>()
     return buildList {
         lesson.turns.chunked(2).forEachIndexed { index, turns ->
             val start = index * 2
             add(LessonStep.Dialogue(start, start + turns.size))
-            val exercise = when (index % 3) {
-                1 -> fillBlank(turns)
-                2 -> buildSentence(turns)
-                else -> null
-            }
-            (exercise ?: meaningChoice(turns.first()))?.let { add(LessonStep.Exercise(it)) }
-            if (index == 1 && lesson.id in interactivePilotLessonIds) {
-                val turn = turns.first()
-                add(LessonStep.Exercise(LessonExercise.Dictation(
-                    turn.id, turn.french, listOf(turn.french, turnMeaning(turn)), reviewWords(turn),
-                )))
+            // Rotation order from this chunk, but types already placed go last so a skip does not repeat one.
+            val order = kinds.indices.map { kinds[(index + it) % kinds.size] }.sortedBy { it in used }
+            for (kind in order) {
+                val exercise = when (kind) {
+                    "meaning" -> meaningChoice(turns.first())
+                    // Turns already shown count too, so a blank never spoils a later chunk.
+                    "fill" -> fillBlank(turns) ?: fillBlank(lesson.turns.take(start + turns.size))
+                    "dictation" -> dictation(turns)
+                    else -> buildSentence(turns)
+                }
+                if (exercise != null) {
+                    add(LessonStep.Exercise(exercise))
+                    used += kind
+                    break
+                }
+                onSkip("chunk$index:$kind")
             }
         }
-        if (lesson.id in interactivePilotLessonIds && lesson.turns.isNotEmpty()) {
-            add(LessonStep.RepeatSentence(lesson.turns.last()))
-        }
+        val repeat = lesson.turns.filter { it.french.trim().split(Regex("\\s+")).size in 2..8 }
+            .minByOrNull { it.french.trim().split(Regex("\\s+")).size }
+        if (repeat != null) add(LessonStep.RepeatSentence(repeat)) else onSkip("repeat")
         lesson.questions.sortedBy { it.isGrammar }.forEachIndexed { index, question ->
             if (question.reorder != null || question.correctChoice() != null) add(LessonStep.Comprehension(index))
         }

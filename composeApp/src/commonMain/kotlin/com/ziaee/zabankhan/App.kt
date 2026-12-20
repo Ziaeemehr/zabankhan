@@ -44,7 +44,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.ziaee.zabankhan.learning.DialoguePreviewLesson
 import com.ziaee.zabankhan.learning.DialogueQuestionsRoute
-import com.ziaee.zabankhan.learning.interactivePilotLessonIds
+import com.ziaee.zabankhan.learning.isInteractive
 import com.ziaee.zabankhan.learning.DialogueAssessmentRoute
 import com.ziaee.zabankhan.learning.DialogueSkillsRoute
 import com.ziaee.zabankhan.learning.LessonEndPanel
@@ -237,7 +237,7 @@ private fun NavHostController.navigateToTab(route: String) {
                 }
             }
             val openDialogueLesson: (DialoguePreviewLesson) -> Unit = { lesson ->
-                if (lesson.id in interactivePilotLessonIds) {
+                if (lesson.isInteractive()) {
                     nav.currentBackStackEntry?.takeIf { it.destination.route == lessonPathRoute }
                         ?.savedStateHandle?.set(lessonPathReturnKey, lesson.id)
                     nav.navigate("learn/questions/${lesson.level}/${lesson.id}") { launchSingleTop = true }
