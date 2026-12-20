@@ -238,6 +238,303 @@
       "notes": [
         "pronoms-toniques"
       ]
+    },
+    {
+      "id": "nombres",
+      "titleFr": "Les nombres",
+      "titleFa": "عددها در فرانسوی",
+      "file": "images/fr/infographics/nombres.webp",
+      "notes": [
+        "nombres"
+      ]
+    },
+    {
+      "id": "adverbes",
+      "titleFr": "Les adverbes",
+      "titleFa": "ساخت و جای قید",
+      "file": "images/fr/infographics/adverbes.webp",
+      "notes": [
+        "adverbes"
+      ]
+    },
+    {
+      "id": "indefinis",
+      "titleFr": "Les indéfinis",
+      "titleFa": "واژه‌های نامعین",
+      "file": "images/fr/infographics/indefinis.webp",
+      "notes": [
+        "indefinis"
+      ]
+    },
+    {
+      "id": "tout",
+      "titleFr": "Tout, toute, tous, toutes",
+      "titleFa": "کاربردهای «همه» و «تمام»",
+      "file": "images/fr/infographics/tout.webp",
+      "notes": [
+        "tout"
+      ]
+    },
+    {
+      "id": "bon-vs-bien",
+      "titleFr": "Bon ou bien ?",
+      "titleFa": "فرق صفت و قید",
+      "file": "images/fr/infographics/bon-vs-bien.webp",
+      "notes": [
+        "bon-vs-bien"
+      ]
+    },
+    {
+      "id": "c-est-vs-il-est",
+      "titleFr": "C’est ou il est ?",
+      "titleFa": "فرق `c’est` و `il est`",
+      "file": "images/fr/infographics/c-est-vs-il-est.webp",
+      "notes": [
+        "c-est-vs-il-est"
+      ]
+    },
+    {
+      "id": "deja-encore-toujours",
+      "titleFr": "Déjà, encore, toujours",
+      "titleFa": "بیان «از قبل»، «هنوز» و «همیشه»",
+      "file": "images/fr/infographics/deja-encore-toujours.webp",
+      "notes": [
+        "deja-encore-toujours"
+      ]
+    },
+    {
+      "id": "savoir-vs-connaitre",
+      "titleFr": "Savoir ou connaître ?",
+      "titleFa": "فرق «دانستن» و «شناختن»",
+      "file": "images/fr/infographics/savoir-vs-connaitre.webp",
+      "notes": [
+        "savoir-vs-connaitre"
+      ]
+    },
+    {
+      "id": "pronoms-possessifs",
+      "titleFr": "Les pronoms possessifs",
+      "titleFa": "ضمیرهای ملکی",
+      "file": "images/fr/infographics/pronoms-possessifs.webp",
+      "notes": [
+        "pronoms-possessifs"
+      ]
+    },
+    {
+      "id": "passe-recent",
+      "titleFr": "Le passé récent",
+      "titleFa": "بیان کاری که تازه انجام شده",
+      "file": "images/fr/infographics/passe-recent.webp",
+      "notes": [
+        "passe-recent"
+      ]
+    },
+    {
+      "id": "amener-apporter",
+      "titleFr": "Amener ou apporter ?",
+      "titleFa": "آوردن و بردنِ آدم‌ها و چیزها",
+      "file": "images/fr/infographics/amener-apporter.webp",
+      "notes": [
+        "amener-apporter"
+      ]
+    },
+    {
+      "id": "an-vs-annee",
+      "titleFr": "An ou année ?",
+      "titleFa": "فرق `an` و `année`",
+      "file": "images/fr/infographics/an-vs-annee.webp",
+      "notes": [
+        "an-vs-annee"
+      ]
+    },
+    {
+      "id": "en-vs-dans",
+      "titleFr": "En ou dans ?",
+      "titleFa": "فرق `en` و `dans`",
+      "file": "images/fr/infographics/en-vs-dans.webp",
+      "notes": [
+        "en-vs-dans"
+      ]
+    },
+    {
+      "id": "verbes-deux-prepositions",
+      "titleFr": "Verbes avec à ou de",
+      "titleFa": "تغییر معنی فعل با `à` و `de`",
+      "file": "images/fr/infographics/verbes-deux-prepositions.webp",
+      "notes": [
+        "verbes-deux-prepositions"
+      ]
+    },
+    {
+      "id": "ce-qui-ce-que",
+      "titleFr": "Ce qui, ce que, ce dont",
+      "titleFa": "بیان «آنچه» و «چیزی که»",
+      "file": "images/fr/infographics/ce-qui-ce-que.webp",
+      "notes": [
+        "ce-qui-ce-que"
+      ]
+    },
+    {
+      "id": "relatifs-composes",
+      "titleFr": "Les relatifs composés",
+      "titleFa": "ضمیرهای موصولی مرکب",
+      "file": "images/fr/infographics/relatifs-composes.webp",
+      "notes": [
+        "relatifs-composes"
+      ]
+    },
+    {
+      "id": "avant-que",
+      "titleFr": "Avant que, avant de, après",
+      "titleFa": "بیان «پیش از» و «پس از»",
+      "file": "images/fr/infographics/avant-que.webp",
+      "notes": [
+        "avant-que"
+      ]
+    },
+    {
+      "id": "bien-que",
+      "titleFr": "Bien que + subjonctif",
+      "titleFa": "بیان «با اینکه» و «هرچند»",
+      "file": "images/fr/infographics/bien-que.webp",
+      "notes": [
+        "bien-que"
+      ]
+    },
+    {
+      "id": "conjonctions-de-temps",
+      "titleFr": "Les conjonctions de temps",
+      "titleFa": "حرف‌های ربط زمان",
+      "file": "images/fr/infographics/conjonctions-de-temps.webp",
+      "notes": [
+        "conjonctions-de-temps"
+      ]
+    },
+    {
+      "id": "discours-indirect",
+      "titleFr": "Le discours indirect",
+      "titleFa": "نقل قول غیرمستقیم",
+      "file": "images/fr/infographics/discours-indirect.webp",
+      "notes": [
+        "discours-indirect"
+      ]
+    },
+    {
+      "id": "gerondif",
+      "titleFr": "Le gérondif",
+      "titleFa": "بیان «هنگامِ» و «با انجام دادنِ»",
+      "file": "images/fr/infographics/gerondif.webp",
+      "notes": [
+        "gerondif"
+      ]
+    },
+    {
+      "id": "intensite-consequence",
+      "titleFr": "Si, tellement, tant… que",
+      "titleFa": "بیان شدت و نتیجه با «آن‌قدر … که»",
+      "file": "images/fr/infographics/intensite-consequence.webp",
+      "notes": [
+        "intensite-consequence"
+      ]
+    },
+    {
+      "id": "interrogation-avancee",
+      "titleFr": "Les formes interrogatives",
+      "titleFa": "ساخت‌های پیشرفتهٔ پرسشی",
+      "file": "images/fr/infographics/interrogation-avancee.webp",
+      "notes": [
+        "interrogation-avancee"
+      ]
+    },
+    {
+      "id": "opposition-concession",
+      "titleFr": "L’opposition et la concession",
+      "titleFa": "بیان تضاد و نتیجهٔ خلاف انتظار",
+      "file": "images/fr/infographics/opposition-concession.webp",
+      "notes": [
+        "opposition-concession"
+      ]
+    },
+    {
+      "id": "pour-que",
+      "titleFr": "Pour que ou pour ?",
+      "titleFa": "بیان هدف با «تا» و «برای اینکه»",
+      "file": "images/fr/infographics/pour-que.webp",
+      "notes": [
+        "pour-que"
+      ]
+    },
+    {
+      "id": "subjonctif-emplois",
+      "titleFr": "Le subjonctif présent",
+      "titleFa": "کاربردهای وجه التزامی حال",
+      "file": "images/fr/infographics/subjonctif-emplois.webp",
+      "notes": [
+        "subjonctif-emplois"
+      ]
+    },
+    {
+      "id": "verbes-a-de-infinitif",
+      "titleFr": "Verbe + infinitif : à ou de ?",
+      "titleFa": "آمدن مصدر بعد از فعل",
+      "file": "images/fr/infographics/verbes-a-de-infinitif.webp",
+      "notes": [
+        "verbes-a-de-infinitif"
+      ]
+    },
+    {
+      "id": "verbes-impersonnels",
+      "titleFr": "Les constructions impersonnelles",
+      "titleFa": "ساخت‌های غیرشخصی",
+      "file": "images/fr/infographics/verbes-impersonnels.webp",
+      "notes": [
+        "verbes-impersonnels"
+      ]
+    },
+    {
+      "id": "voix-passive",
+      "titleFr": "La voix passive",
+      "titleFa": "جملهٔ مجهول",
+      "file": "images/fr/infographics/voix-passive.webp",
+      "notes": [
+        "voix-passive"
+      ]
+    },
+    {
+      "id": "accord-participe-passe",
+      "titleFr": "L’accord du participe passé",
+      "titleFa": "هماهنگی اسم مفعول",
+      "file": "images/fr/infographics/accord-participe-passe.webp",
+      "notes": [
+        "accord-participe-passe"
+      ]
+    },
+    {
+      "id": "conditionnel-passe",
+      "titleFr": "Le conditionnel passé",
+      "titleFa": "وجه شرطی گذشته",
+      "file": "images/fr/infographics/conditionnel-passe.webp",
+      "notes": [
+        "conditionnel-passe"
+      ]
+    },
+    {
+      "id": "conditionnel-present",
+      "titleFr": "Le conditionnel présent",
+      "titleFa": "وجه شرطی حال",
+      "file": "images/fr/infographics/conditionnel-present.webp",
+      "notes": [
+        "conditionnel-present"
+      ]
+    },
+    {
+      "id": "plus-que-parfait",
+      "titleFr": "Le plus-que-parfait",
+      "titleFa": "ماضی بعید",
+      "file": "images/fr/infographics/plus-que-parfait.webp",
+      "notes": [
+        "plus-que-parfait"
+      ]
     }
   ]
 }
