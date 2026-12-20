@@ -534,6 +534,15 @@ internal fun DialogueQuestionsRoute(
                         vm.container.retellFeedback(appSettings, retellPrompt(lesson, meaningLocale), answer)
                     }
                 },
+                otherLessonQuestions = remember(bundle, language, level, lesson.id) {
+                    bundle.orderedLessons(language, level).filter { it.id != lesson.id }.flatMap { it.questions }
+                },
+                openGrammarNote = openGrammarNote.takeIf { LanguageDataPacks.available(lesson.targetLanguage) },
+                practicePage = { questions, close ->
+                    DialogueQuestionsScreen(
+                        "practice.${lesson.id}", lesson.titleFr, questions, {}, close, meaningLocale, language, vm, settings,
+                    )
+                },
                 resourcesPage = { close -> InteractiveLessonResourcesPage(
                     lesson, vm, meaningLocale, interactiveLessonColors(),
                     openGrammarNote = openGrammarNote.takeIf { LanguageDataPacks.available(lesson.targetLanguage) },

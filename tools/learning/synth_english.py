@@ -26,6 +26,12 @@ MIN_SCORE = 0.92
 CHILDREN = {
     ("en.a1.intro", "Ava"): "Sofia Hellen+3.5",
     ("en.a1.intro", "Leo"): "Andrew Chipper+3",
+    # A2: the speaker calls the other one Mum, Dad or Grandma.
+    ("en.a2.school-rules", "Ben"): "Andrew Chipper+3",
+    ("en.a2.choosing-a-gift", "Eli"): "Andrew Chipper+3",
+    ("en.a2.recipe-shopping", "Nora"): "Sofia Hellen+3.5",
+    ("en.a2.my-friend", "Nora"): "Sofia Hellen+3.5",
+    ("en.a2.have-you-ever", "Lily"): "Sofia Hellen+3.5",
 }
 
 

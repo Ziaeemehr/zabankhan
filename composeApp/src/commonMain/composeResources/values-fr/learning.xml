@@ -307,4 +307,7 @@
     <string name="learn_retell_listening">Écoute…</string>
     <string name="learn_speech_not_available">Reconnaissance vocale indisponible.</string>
     <string name="learn_retell_done">Terminé</string>
+    <string name="learn_weak_topic_wrong">%1$s faux</string>
+    <string name="learn_weak_topic_practice">S’entraîner sur ce point</string>
+    <string name="learn_weak_topic_note">Note de grammaire</string>
 </resources>

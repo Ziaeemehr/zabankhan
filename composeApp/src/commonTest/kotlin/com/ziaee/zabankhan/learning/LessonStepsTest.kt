@@ -275,7 +275,7 @@ class LessonStepsTest {
         assertEquals(mapOf(0 to true, 1 to true, 3 to false, 5 to true, 7 to true), results)
         val score = score(steps, results)
         assertEquals(3, score.correct)
-        assertEquals(7, score.total)
+        assertEquals(10, score.total)
         assertEquals(30, score.points)
         assertEquals(1, score.comprehensionCorrect)
         assertEquals(1, streakBefore(steps, results, 3))
@@ -284,7 +284,7 @@ class LessonStepsTest {
         assertEquals(0, streakBefore(steps, results, 10))
         val fill = (steps[3] as LessonStep.Exercise).spec as LessonExercise.FillBlank
         assertEquals(listOf(fill.word), wrongWords(steps, results))
-        assertEquals(6f / 11, lessonProgressFraction(stepIndex = 6, stepCount = steps.size))
+        assertEquals(6f / 14, lessonProgressFraction(stepIndex = 6, stepCount = steps.size))
     }
 
     @Test

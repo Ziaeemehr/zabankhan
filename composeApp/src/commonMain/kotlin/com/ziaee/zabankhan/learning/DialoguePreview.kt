@@ -445,10 +445,13 @@ internal data class DialogueQuestion(
     val exercise: LearningReadingExercise? = null,
     val reorder: ReorderExercise? = null,
     val skill: String = SKILL_COMPREHENSION,
+    /** Grammar note this question practises; only choice questions with [SKILL_GRAMMAR] may set it. */
+    val noteId: String? = null,
 ) {
     init {
         require(id.isNotBlank() && (exercise == null) != (reorder == null) && id == (exercise?.id ?: reorder?.id))
         require(skill == SKILL_COMPREHENSION || skill == SKILL_GRAMMAR)
+        require(noteId == null || noteId.isNotBlank() && skill == SKILL_GRAMMAR && exercise != null)
     }
 
     val isGrammar get() = skill == SKILL_GRAMMAR

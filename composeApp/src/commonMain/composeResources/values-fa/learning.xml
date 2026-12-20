@@ -308,4 +308,7 @@
     <string name="learn_retell_listening">در حال شنیدن…</string>
     <string name="learn_speech_not_available">تشخیص گفتار در دسترس نیست.</string>
     <string name="learn_retell_done">تمام</string>
+    <string name="learn_weak_topic_wrong">%1$s پاسخ غلط</string>
+    <string name="learn_weak_topic_practice">تمرین این مبحث</string>
+    <string name="learn_weak_topic_note">یادداشت دستور زبان</string>
 </resources>

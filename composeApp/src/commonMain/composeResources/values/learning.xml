@@ -308,4 +308,7 @@
     <string name="learn_retell_listening">Listening…</string>
     <string name="learn_speech_not_available">Speech recognition is not available.</string>
     <string name="learn_retell_done">Done</string>
+    <string name="learn_weak_topic_wrong">%1$s wrong</string>
+    <string name="learn_weak_topic_practice">Practice this topic</string>
+    <string name="learn_weak_topic_note">Grammar note</string>
 </resources>

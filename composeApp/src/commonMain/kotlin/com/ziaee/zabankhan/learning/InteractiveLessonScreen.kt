@@ -87,6 +87,7 @@ import com.ziaee.zabankhan.ui.reader.ShadowingAlignment
 import com.ziaee.zabankhan.speech.rememberVoiceRecordingPermission
 import com.ziaee.zabankhan.ui.contentStyle
 import com.ziaee.zabankhan.ui.reader.formatReaderNumber
+import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -129,7 +130,11 @@ internal fun InteractiveLessonScreen(
     requirePass: Boolean,
     retellPage: @Composable (back: () -> Unit) -> Unit,
     resourcesPage: @Composable (back: () -> Unit) -> Unit,
+    otherLessonQuestions: List<DialogueQuestion> = emptyList(),
+    openGrammarNote: ((String) -> Unit)? = null,
+    practicePage: @Composable (questions: List<DialogueQuestion>, back: () -> Unit) -> Unit = { _, _ -> },
 ) {
+    var practiceNote by rememberSaveable(lesson.id) { mutableStateOf<String?>(null) }
     var page by rememberSaveable(lesson.id) { mutableStateOf(InteractiveLessonPage.None) }
     val steps = remember(lesson, meaningLocale) { lessonSteps(lesson, meaningLocale) }
     val questions = remember(lesson) { lesson.questions.sortedBy { it.isGrammar } }
@@ -171,7 +176,7 @@ internal fun InteractiveLessonScreen(
         }
     }
     var dictionaryOpen by rememberSaveable(lesson.id) { mutableStateOf(false) }
-    BackHandler(enabled = !dictionaryOpen) { if (page != InteractiveLessonPage.None) page = InteractiveLessonPage.None else leave(back) }
+    BackHandler(enabled = !dictionaryOpen && practiceNote == null) { if (page != InteractiveLessonPage.None) page = InteractiveLessonPage.None else leave(back) }
 
     LaunchedEffect(lesson.id, summary, finishFailed) {
         if (finishPending) {
@@ -261,6 +266,10 @@ internal fun InteractiveLessonScreen(
     val task = interactiveTask(step, lesson, questions, meaningLocale)
     val continueLabel = stringResource(Res.string.learn_lesson_continue)
     val focusManager = LocalFocusManager.current
+    practiceNote?.let { noteId ->
+        practicePage(practiceSet(noteId, otherLessonQuestions, lesson.questions)) { practiceNote = null }
+        return
+    }
     if (page != InteractiveLessonPage.None) {
         if (page == InteractiveLessonPage.Retell) retellPage { page = InteractiveLessonPage.None } else resourcesPage { page = InteractiveLessonPage.None }
         return
@@ -351,6 +360,8 @@ internal fun InteractiveLessonScreen(
                     val score = score(steps, results)
                     InteractiveLessonSummary(
                         lesson.cover, score, wrongWords(steps, results), colors, motion,
+                        weakTopics = weakTopics(steps, results, questions), language = lesson.targetLanguage,
+                        onPractice = { practiceNote = it }, openNote = openGrammarNote,
                         enabled = active && !working && summaryRecorded,
                         restart = restart,
                         retryFinish = if (active && finishFailed && !working) ({ finishFailed = false }) else null,
@@ -1271,6 +1282,10 @@ private fun InteractiveLessonSummary(
     reviewWords: List<String>,
     colors: InteractiveLessonColors,
     motion: Boolean,
+    weakTopics: List<WeakTopic>,
+    language: String,
+    onPractice: (String) -> Unit,
+    openNote: ((String) -> Unit)?,
     enabled: Boolean,
     restart: () -> Unit,
     retryFinish: (() -> Unit)?,
@@ -1313,6 +1328,7 @@ private fun InteractiveLessonSummary(
                 }
             }
         }
+        weakTopics.forEach { WeakTopicCard(it, language, colors, onPractice, openNote) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onClick = restart, enabled = enabled, modifier = Modifier.weight(1f).height(56.dp)) { Text(stringResource(Res.string.learn_lesson_restart)) }
             Box(Modifier.weight(1f).height(56.dp), contentAlignment = Alignment.Center) { content() }
@@ -1352,5 +1368,35 @@ private fun LessonStat(value: String, label: String, background: Color, ink: Col
     ) {
         LessonText(value, ink, 24, FontWeight.ExtraBold)
         LessonText(label, ink, 13)
+    }
+}
+
+@Composable
+private fun WeakTopicCard(
+    topic: WeakTopic,
+    language: String,
+    colors: InteractiveLessonColors,
+    onPractice: (String) -> Unit,
+    openNote: ((String) -> Unit)?,
+) {
+    val title by produceState(topic.noteId, language, topic.noteId) {
+        value = try {
+            LanguageDataPacks.load(language)?.grammar.orEmpty().firstOrNull { it.id == topic.noteId }?.titleLearning ?: topic.noteId
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            topic.noteId
+        }
+    }
+    Column(
+        Modifier.fillMaxWidth().background(colors.card, RoundedCornerShape(16.dp)).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        LessonText(title, colors.ink, 17, FontWeight.Bold)
+        LessonText(stringResource(Res.string.learn_weak_topic_wrong, formatReaderNumber(topic.wrong)), lessonRed, 14)
+        LessonAction(stringResource(Res.string.learn_weak_topic_practice), enabled = true, colors = colors, onClick = { onPractice(topic.noteId) })
+        if (openNote != null) {
+            TextButton(onClick = { openNote(topic.noteId) }) { Text(stringResource(Res.string.learn_weak_topic_note)) }
+        }
     }
 }
