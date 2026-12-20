@@ -50,11 +50,12 @@ class LessonStepsTest {
     }
 
     @Test
-    fun dictationNormalizesCaseSpacingPunctuationAndCanonicalAccents() {
+    fun dictationNormalizesCaseSpacingPunctuationAccentsAndLigatures() {
         val sentence = "Non, j’habite à Lyon."
         assertTrue(matchesDictation(" NON   J'habite à Lyon ", sentence, Languages.FRENCH))
         assertTrue(matchesDictation("Non jʼhabite a\u0300 Lyon !", sentence, Languages.FRENCH))
-        assertFalse(matchesDictation("Non j'habite a Lyon", sentence, Languages.FRENCH))
+        assertTrue(matchesDictation("Non j'habite a Lyon", sentence, Languages.FRENCH))
+        assertTrue(matchesDictation("Eleve, coeur, curriculum vitae", "Élève, cœur, curriculum vitæ.", Languages.FRENCH))
         assertFalse(matchesDictation("Non j'habite à Paris", sentence, Languages.FRENCH))
         assertFalse(matchesDictation("Non habite à Lyon", sentence, Languages.FRENCH))
     }
@@ -63,14 +64,17 @@ class LessonStepsTest {
     fun dictationDiffKeepsLaterWordsAlignedAndMarksChanges() {
         val sentence = "Non, j’habite à Lyon."
         val spelling = dictationDiff("NON, j'habite a Lyon!", sentence, Languages.FRENCH)
-        assertEquals(listOf(true, true, false, true), spelling.map { it.matches })
-        assertEquals(DictationWord("a", "à"), spelling[2])
+        assertTrue(spelling.all { it.matches })
+        assertEquals(DictationWord("a", "à", matches = true), spelling[2])
 
         val missing = dictationDiff("Non, j’habite Lyon", sentence, Languages.FRENCH)
         assertEquals(listOf(DictationWord(null, "à")), missing.filterNot { it.matches })
 
         val extra = dictationDiff("Non, j’habite ici à Lyon", sentence, Languages.FRENCH)
         assertEquals(listOf(DictationWord("ici", null)), extra.filterNot { it.matches })
+
+        val wrong = dictationDiff("Non, j’habite à Paris", sentence, Languages.FRENCH)
+        assertEquals(listOf(DictationWord("Paris", "Lyon")), wrong.filterNot { it.matches })
     }
 
     @Test
@@ -208,6 +212,41 @@ class LessonStepsTest {
         val fill = (steps[3] as LessonStep.Exercise).spec as LessonExercise.FillBlank
         assertEquals(listOf(fill.word), wrongWords(steps, results))
         assertEquals(0.5f, lessonProgressFraction(stepIndex = 6, stepCount = steps.size))
+    }
+
+    @Test
+    fun repeatGoodAddsACorrectResultAndSkipLeavesScoreAndStreakAlone() {
+        val steps = listOf(
+            LessonStep.Comprehension(0),
+            LessonStep.RepeatSentence(DialogueTurn("greeting", "Lina", "Enchantée !", "خوشوقتم!")),
+            LessonStep.Summary,
+        )
+        val repeat = 1
+        val results = mapOf(repeat - 1 to true)
+        val good = results + (repeat to true)
+        val skipped = score(steps, results)
+        val accepted = score(steps, good)
+        assertEquals(skipped.copy(correct = skipped.correct + 1, total = skipped.total + 1), accepted)
+        assertEquals(skipped.points + 10, accepted.points)
+        assertEquals(1, streakBefore(steps, results, repeat + 1))
+        assertEquals(2, streakBefore(steps, good, repeat + 1))
+    }
+
+    @Test
+    fun restoresRepeatFeedbackAndDraftsThatAdvancedWithGoodOrSkip() = runTest {
+        val steps = lessonSteps(pilot(), "fa")
+        val before = mapOf("r1" to "1", "r3" to "0", "r4" to "1", "r6" to "1")
+        val accepted = LessonQuestionDraft(step = 7, answers = before + ("r7" to "1"), checked = true)
+        val advanced = accepted.copy(step = 8, checked = false)
+        val skipped = advanced.copy(answers = before)
+        for (draft in listOf(accepted, advanced, skipped)) {
+            assertEquals(draft, restoreInteractiveDraft(steps, draft))
+        }
+        assertEquals(LessonQuestionDraft(), restoreInteractiveDraft(steps, accepted.copy(answers = before)))
+        assertEquals(
+            LessonQuestionDraft(),
+            restoreInteractiveDraft(steps, advanced.copy(answers = before + ("r7" to "0"))),
+        )
     }
 
     @Test

@@ -155,16 +155,20 @@ actual fun recognitionSupport(language: com.ziaee.zabankhan.lang.LanguageSpec) =
     systemAvailable = android.speech.SpeechRecognizer.isRecognitionAvailable(speechContext),
     onDeviceAvailable = language.offlineSpeechModel != null,
 )
-@Composable actual fun rememberMicPermission(): MicPermission {
+@Composable actual fun rememberMicPermission(): MicPermission = rememberVoiceRecordingPermission()
+
+@Composable actual fun rememberVoiceRecordingPermission(onResult: (Boolean) -> Unit): MicPermission {
     val context = LocalContext.current
     var granted by remember { mutableStateOf(context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        granted = it
+        onResult(it)
+    }
     return object : MicPermission {
         override val granted = granted
         override fun request() { launcher.launch(Manifest.permission.RECORD_AUDIO) }
     }
 }
-@Composable actual fun rememberVoiceRecordingPermission(): MicPermission = rememberMicPermission()
 
 actual fun createLocalTts(): Tts? = com.ziaee.zabankhan.speech.local.LocalTts(speechContext, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
 actual val localTtsSupported: Boolean = true

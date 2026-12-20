@@ -57,7 +57,7 @@ interface MicPermission {
     fun request()
 }
 @Composable expect fun rememberMicPermission(): MicPermission
-@Composable expect fun rememberVoiceRecordingPermission(): MicPermission
+@Composable expect fun rememberVoiceRecordingPermission(onResult: (Boolean) -> Unit = {}): MicPermission
 
 fun learningSpeechLanguage(code: String) = requireNotNull(Languages.learnable.firstOrNull { it.code == code }) {
     "Speech is available only for learning languages"

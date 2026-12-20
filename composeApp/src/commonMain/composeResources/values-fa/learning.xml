@@ -255,6 +255,7 @@
     <string name="learn_lesson_well_done">آفرین! درست بود</string>
     <string name="learn_lesson_almost">نزدیک بود!</string>
     <string name="learn_lesson_correct_answer">پاسخ درست: %1$s</string>
+    <string name="learn_lesson_correct_answer_heading">پاسخ درست</string>
     <string name="learn_lesson_finished">درس تمام شد!</string>
     <string name="learn_lesson_correct_answers">پاسخ‌های درست</string>
     <string name="learn_lesson_correct_count">%1$s از %2$s</string>
@@ -269,4 +270,16 @@
     <string name="learn_lesson_dictation_prompt">گوش کن و جمله را بنویس</string>
     <string name="learn_lesson_dictation_answer">پاسخ شما</string>
     <string name="learn_lesson_repeat_prompt">گوش کن و جمله را بلند تکرار کن</string>
+    <string name="learn_lesson_repeat_record">برای ضبط صدایت بزن</string>
+    <string name="learn_lesson_repeat_stop">در حال ضبط… برای توقف دوباره بزن</string>
+    <string name="learn_lesson_repeat_saving">در حال آماده‌سازی ضبط…</string>
+    <string name="learn_lesson_repeat_compare">به هر دو صدا گوش کن و مقایسه کن</string>
+    <string name="learn_lesson_repeat_original">صدای اصلی</string>
+    <string name="learn_lesson_repeat_mine">صدای من</string>
+    <string name="learn_lesson_repeat_again">دوباره</string>
+    <string name="learn_lesson_repeat_good">خوب بود</string>
+    <string name="learn_lesson_repeat_permission">برای ضبط صدا، دسترسی به میکروفون لازم است.</string>
+    <string name="learn_lesson_repeat_unavailable">ضبط صدایت ممکن نشد.</string>
+    <string name="learn_lesson_repeat_skip">رد کردن</string>
+    <string name="learn_lesson_repeat_feedback">با تکرار جمله، روان‌تر صحبت می‌کنی.</string>
 </resources>

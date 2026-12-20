@@ -255,6 +255,7 @@
     <string name="learn_lesson_well_done">Well done!</string>
     <string name="learn_lesson_almost">Almost!</string>
     <string name="learn_lesson_correct_answer">Correct answer: %1$s</string>
+    <string name="learn_lesson_correct_answer_heading">Correct answer</string>
     <string name="learn_lesson_finished">Lesson complete!</string>
     <string name="learn_lesson_correct_answers">Correct answers</string>
     <string name="learn_lesson_correct_count">%1$s of %2$s</string>
@@ -269,4 +270,16 @@
     <string name="learn_lesson_dictation_prompt">Listen and type the sentence</string>
     <string name="learn_lesson_dictation_answer">Your answer</string>
     <string name="learn_lesson_repeat_prompt">Listen and repeat the sentence aloud</string>
+    <string name="learn_lesson_repeat_record">Tap to record yourself</string>
+    <string name="learn_lesson_repeat_stop">Recording… Tap to stop</string>
+    <string name="learn_lesson_repeat_saving">Finishing recording…</string>
+    <string name="learn_lesson_repeat_compare">Listen to both recordings and compare</string>
+    <string name="learn_lesson_repeat_original">Original audio</string>
+    <string name="learn_lesson_repeat_mine">My voice</string>
+    <string name="learn_lesson_repeat_again">Again</string>
+    <string name="learn_lesson_repeat_good">Good</string>
+    <string name="learn_lesson_repeat_permission">Microphone access is required to record.</string>
+    <string name="learn_lesson_repeat_unavailable">Couldn’t record your voice.</string>
+    <string name="learn_lesson_repeat_skip">Skip</string>
+    <string name="learn_lesson_repeat_feedback">Repeating the sentence helps you speak more fluently.</string>
 </resources>

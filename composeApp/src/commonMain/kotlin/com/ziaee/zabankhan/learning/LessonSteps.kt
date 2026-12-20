@@ -2,6 +2,7 @@ package com.ziaee.zabankhan.learning
 
 import com.ziaee.zabankhan.lang.LanguageSpec
 import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.lang.normalizeForMatch
 import com.ziaee.zabankhan.lang.tokenize
 import com.ziaee.zabankhan.lang.tokenizeSurface
 import kotlin.random.Random
@@ -159,24 +160,22 @@ internal fun lessonSteps(
 private fun dictationWords(text: String, language: LanguageSpec): List<String> =
     tokenizeSurface(text, language).map { it.text.trimEnd('\'', '’', 'ʼ') }
 
-private fun String.dictationKey(): String =
-    normalizeLearningNfc(lowercase().replace('’', '\'').replace('ʼ', '\''))
+private fun String.dictationKey(language: LanguageSpec): String =
+    normalizeForMatch(normalizeLearningNfc(this), language)
 
 internal fun matchesDictation(answer: String, sentence: String, language: LanguageSpec): Boolean {
     val expected = dictationWords(sentence, language)
-    return expected.isNotEmpty() && dictationWords(answer, language).map { it.dictationKey() } ==
-        expected.map { it.dictationKey() }
+    return expected.isNotEmpty() && dictationWords(answer, language).map { it.dictationKey(language) } ==
+        expected.map { it.dictationKey(language) }
 }
 
-internal data class DictationWord(val entered: String?, val expected: String?) {
-    val matches: Boolean get() = entered?.dictationKey() == expected?.dictationKey()
-}
+internal data class DictationWord(val entered: String?, val expected: String?, val matches: Boolean = false)
 
 internal fun dictationDiff(answer: String, sentence: String, language: LanguageSpec): List<DictationWord> {
     val entered = dictationWords(answer, language)
     val expected = dictationWords(sentence, language)
-    val enteredKeys = entered.map { it.dictationKey() }
-    val expectedKeys = expected.map { it.dictationKey() }
+    val enteredKeys = entered.map { it.dictationKey(language) }
+    val expectedKeys = expected.map { it.dictationKey(language) }
     // Minimum edits from each pair of suffixes keep later matching words aligned after an omission or insertion.
     val costs = Array(expected.size + 1) { IntArray(entered.size + 1) }
     for (i in expected.size downTo 0) {
@@ -196,8 +195,11 @@ internal fun dictationDiff(answer: String, sentence: String, language: LanguageS
             val cost = costs[i][j]
             when {
                 i < expected.size && j < entered.size &&
-                    (expectedKeys[i] == enteredKeys[j] || cost == 1 + costs[i + 1][j + 1]) ->
-                    add(DictationWord(entered[j++], expected[i++]))
+                    (expectedKeys[i] == enteredKeys[j] || cost == 1 + costs[i + 1][j + 1]) -> {
+                    add(DictationWord(entered[j], expected[i], enteredKeys[j] == expectedKeys[i]))
+                    i++
+                    j++
+                }
                 i < expected.size && cost == 1 + costs[i + 1][j] -> add(DictationWord(null, expected[i++]))
                 else -> add(DictationWord(entered[j++], null))
             }
@@ -278,16 +280,21 @@ internal fun stepResults(draft: LessonQuestionDraft): Map<Int, Boolean> =
 
 private fun LessonStep.isGradeable() = this is LessonStep.Exercise || this is LessonStep.Comprehension
 
+private fun LessonStep.isScored(result: Boolean?) = isGradeable() || this is LessonStep.RepeatSentence && result == true
+
 internal fun restoreInteractiveDraft(steps: List<LessonStep>, draft: LessonQuestionDraft): LessonQuestionDraft {
     val step = resolveStartStep(steps.size, draft)
     if (step != draft.step || draft.questionId != null) return LessonQuestionDraft()
 
     val results = stepResults(draft)
-    val expected = (0 until step).filter { steps[it].isGradeable() }.toSet()
+    val expected = (0 until step).filter { steps[it].isScored(results[it]) }.toSet()
     val answer = draft.answers[ACTIVE_ANSWER]
     val hasAnswer = answer != null
-    val gradeable = steps.getOrNull(step)?.isGradeable() == true
-    if (hasAnswer && (!gradeable || answer.isBlank()) || draft.checked && !hasAnswer) return LessonQuestionDraft()
+    val activeStep = steps.getOrNull(step)
+    if (hasAnswer && (activeStep?.isGradeable() != true || answer.isBlank())) return LessonQuestionDraft()
+    if (draft.checked && !hasAnswer && !(activeStep is LessonStep.RepeatSentence && results[step] == true)) {
+        return LessonQuestionDraft()
+    }
     val expectedResults = if (draft.checked) expected + step else expected
     val savedResultCount = if (hasAnswer) draft.answers.size - 1 else draft.answers.size
     if (results.keys != expectedResults || results.size != savedResultCount) return LessonQuestionDraft()
@@ -301,14 +308,14 @@ internal data class LessonScore(val correct: Int, val total: Int, val comprehens
 }
 
 internal fun score(steps: List<LessonStep>, results: Map<Int, Boolean>): LessonScore = LessonScore(
-    correct = steps.indices.count { steps[it].isGradeable() && results[it] == true },
-    total = steps.count { it.isGradeable() },
+    correct = steps.indices.count { results[it] == true && steps[it].isScored(results[it]) },
+    total = steps.indices.count { steps[it].isScored(results[it]) },
     comprehensionCorrect = steps.indices.count { steps[it] is LessonStep.Comprehension && results[it] == true },
 )
 
 internal fun streakBefore(steps: List<LessonStep>, results: Map<Int, Boolean>, stepIndex: Int): Int =
     (stepIndex.coerceIn(0, steps.size) - 1 downTo 0).asSequence()
-        .filter { steps[it].isGradeable() }.takeWhile { results[it] == true }.count()
+        .filter { steps[it].isScored(results[it]) }.takeWhile { results[it] == true }.count()
 
 internal fun wrongWords(steps: List<LessonStep>, results: Map<Int, Boolean>): List<String> =
     steps.flatMapIndexed { index, step ->

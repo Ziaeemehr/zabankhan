@@ -254,6 +254,7 @@
     <string name="learn_lesson_well_done">Bravo !</string>
     <string name="learn_lesson_almost">Presque !</string>
     <string name="learn_lesson_correct_answer">Bonne réponse : %1$s</string>
+    <string name="learn_lesson_correct_answer_heading">Bonne réponse</string>
     <string name="learn_lesson_finished">Leçon terminée !</string>
     <string name="learn_lesson_correct_answers">Bonnes réponses</string>
     <string name="learn_lesson_correct_count">%1$s sur %2$s</string>
@@ -268,4 +269,16 @@
     <string name="learn_lesson_dictation_prompt">Écoutez et écrivez la phrase</string>
     <string name="learn_lesson_dictation_answer">Votre réponse</string>
     <string name="learn_lesson_repeat_prompt">Écoutez et répétez la phrase à voix haute</string>
+    <string name="learn_lesson_repeat_record">Touchez pour vous enregistrer</string>
+    <string name="learn_lesson_repeat_stop">Enregistrement… Touchez pour arrêter</string>
+    <string name="learn_lesson_repeat_saving">Finalisation de l’enregistrement…</string>
+    <string name="learn_lesson_repeat_compare">Écoutez les deux enregistrements et comparez-les</string>
+    <string name="learn_lesson_repeat_original">Audio original</string>
+    <string name="learn_lesson_repeat_mine">Ma voix</string>
+    <string name="learn_lesson_repeat_again">Réessayer</string>
+    <string name="learn_lesson_repeat_good">C’était bien</string>
+    <string name="learn_lesson_repeat_permission">L’accès au microphone est nécessaire pour vous enregistrer.</string>
+    <string name="learn_lesson_repeat_unavailable">Impossible d’enregistrer votre voix.</string>
+    <string name="learn_lesson_repeat_skip">Passer</string>
+    <string name="learn_lesson_repeat_feedback">Répéter la phrase vous aide à parler avec plus d’aisance.</string>
 </resources>

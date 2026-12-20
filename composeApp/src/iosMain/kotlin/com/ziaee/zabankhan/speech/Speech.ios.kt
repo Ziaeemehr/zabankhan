@@ -247,12 +247,18 @@ private suspend fun authorizeVoiceRecording(): Boolean {
         override fun request() { scope.launch { granted = authorizeMic() } }
     }
 }
-@Composable actual fun rememberVoiceRecordingPermission(): MicPermission {
+@Composable actual fun rememberVoiceRecordingPermission(onResult: (Boolean) -> Unit): MicPermission {
     var granted by remember { mutableStateOf(AVAudioSession.sharedInstance().recordPermission == AVAudioSessionRecordPermissionGranted) }
     val scope = rememberCoroutineScope()
+    val notifyResult by rememberUpdatedState(onResult)
     return object : MicPermission {
         override val granted = granted
-        override fun request() { scope.launch { granted = authorizeVoiceRecording() } }
+        override fun request() {
+            scope.launch {
+                granted = authorizeVoiceRecording()
+                notifyResult(granted)
+            }
+        }
     }
 }
 
