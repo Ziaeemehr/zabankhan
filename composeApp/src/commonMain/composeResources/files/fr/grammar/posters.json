@@ -103,6 +103,141 @@
       "notes": [
         "cause-consequence"
       ]
+    },
+    {
+      "id": "present",
+      "titleFr": "Le présent de l’indicatif",
+      "titleFa": "زمان حال در فرانسوی",
+      "file": "images/fr/infographics/present.webp",
+      "notes": [
+        "present"
+      ]
+    },
+    {
+      "id": "futur",
+      "titleFr": "Les deux futurs",
+      "titleFa": "آیندهٔ نزدیک و آیندهٔ ساده",
+      "file": "images/fr/infographics/futur.webp",
+      "notes": [
+        "futur"
+      ]
+    },
+    {
+      "id": "imperatif",
+      "titleFr": "L’impératif",
+      "titleFa": "فعل امر برای دستور، درخواست و پیشنهاد",
+      "file": "images/fr/infographics/imperatif.webp",
+      "notes": [
+        "imperatif"
+      ]
+    },
+    {
+      "id": "accord-adjectif",
+      "titleFr": "L’accord de l’adjectif",
+      "titleFa": "هماهنگی و جای صفت",
+      "file": "images/fr/infographics/accord-adjectif.webp",
+      "notes": [
+        "accord-adjectif"
+      ]
+    },
+    {
+      "id": "adjectifs-possessifs",
+      "titleFr": "Les adjectifs possessifs",
+      "titleFa": "صفت‌های ملکی",
+      "file": "images/fr/infographics/adjectifs-possessifs.webp",
+      "notes": [
+        "adjectifs-possessifs"
+      ]
+    },
+    {
+      "id": "prepositions-de-lieu",
+      "titleFr": "Les prépositions de lieu",
+      "titleFa": "حرف‌های اضافهٔ مکان",
+      "file": "images/fr/infographics/prepositions-de-lieu.webp",
+      "notes": [
+        "prepositions-de-lieu"
+      ]
+    },
+    {
+      "id": "quantite",
+      "titleFr": "Exprimer la quantité",
+      "titleFa": "بیان مقدار",
+      "file": "images/fr/infographics/quantite.webp",
+      "notes": [
+        "quantite"
+      ]
+    },
+    {
+      "id": "date-et-heure",
+      "titleFr": "La date et l’heure",
+      "titleFa": "تاریخ، ساعت و حرف اضافهٔ زمان",
+      "file": "images/fr/infographics/date-et-heure.webp",
+      "notes": [
+        "date-et-heure"
+      ]
+    },
+    {
+      "id": "verbes-modaux",
+      "titleFr": "Pouvoir, vouloir, devoir, savoir",
+      "titleFa": "چهار فعل پرکاربرد پیش از مصدر",
+      "file": "images/fr/infographics/verbes-modaux.webp",
+      "notes": [
+        "verbes-modaux"
+      ]
+    },
+    {
+      "id": "pronom-on",
+      "titleFr": "Le pronom « on »",
+      "titleFa": "سه کاربرد ضمیر `on` در فرانسوی",
+      "file": "images/fr/infographics/pronom-on.webp",
+      "notes": [
+        "pronom-on"
+      ]
+    },
+    {
+      "id": "tu-vs-vous",
+      "titleFr": "Tu ou vous ?",
+      "titleFa": "چه وقت «تو» بگوییم و چه وقت «شما»؟",
+      "file": "images/fr/infographics/tu-vs-vous.webp",
+      "notes": [
+        "tu-vs-vous"
+      ]
+    },
+    {
+      "id": "genre-et-nombre",
+      "titleFr": "Le genre et le pluriel",
+      "titleFa": "جنس و جمع اسم‌ها",
+      "file": "images/fr/infographics/genre-et-nombre.webp",
+      "notes": [
+        "genre-et-nombre"
+      ]
+    },
+    {
+      "id": "demonstratifs",
+      "titleFr": "Les démonstratifs",
+      "titleFa": "اشاره به چیزها و آدم‌ها",
+      "file": "images/fr/infographics/demonstratifs.webp",
+      "notes": [
+        "demonstratifs"
+      ]
+    },
+    {
+      "id": "verbes-pronominaux",
+      "titleFr": "Les verbes pronominaux",
+      "titleFa": "فعل‌های دوضمیره در حال و گذشته",
+      "file": "images/fr/infographics/verbes-pronominaux.webp",
+      "notes": [
+        "verbes-pronominaux"
+      ]
+    },
+    {
+      "id": "pronoms-toniques",
+      "titleFr": "Les pronoms toniques",
+      "titleFa": "ضمیرهای تأکیدی",
+      "file": "images/fr/infographics/pronoms-toniques.webp",
+      "notes": [
+        "pronoms-toniques"
+      ]
     }
   ]
 }
