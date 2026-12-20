@@ -57,7 +57,7 @@ internal sealed interface LessonExercise {
     ) : LessonExercise
 }
 
-internal fun DialoguePreviewLesson.isInteractive() = level == "A1"
+internal fun DialoguePreviewLesson.isInteractive() = true
 
 internal const val LESSON_EXERCISE_BLANK = "_____"
 internal const val ACTIVE_ANSWER = "answer"

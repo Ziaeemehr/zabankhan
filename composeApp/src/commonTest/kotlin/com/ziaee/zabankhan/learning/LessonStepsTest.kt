@@ -39,7 +39,7 @@ class LessonStepsTest {
     fun a1LessonsAreInteractiveAndDraftsResumeAtBothSteps() = runTest {
         val lesson = pilot()
         assertTrue(lesson.isInteractive())
-        assertFalse(lesson.copy(level = "A2").isInteractive())
+        assertTrue(lesson.copy(level = "A2").isInteractive())
         val steps = lessonSteps(lesson, "fa")
         val draft = LessonQuestionDraft(step = 3, answers = mapOf("r1" to "1", ACTIVE_ANSWER to "Non"))
         assertEquals(draft, restoreInteractiveDraft(steps, draft))
