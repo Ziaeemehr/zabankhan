@@ -35,6 +35,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Collections
 import androidx.compose.material.icons.filled.History
@@ -491,19 +492,42 @@ fun GrammarExercisesSection(exercises: List<GrammarExercise>) {
             androidx.compose.material3.Button(onClick = { questionIndex = 0; score = 0 }) { Text(stringResource(Res.string.grammar_exercise_try_again)) }
         } else {
             val exercise = exercises[questionIndex]
+            Text(stringResource(Res.string.grammar_exercise_progress, questionIndex + 1, exercises.size),
+                style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             GrammarText(GrammarCell(exercise.prompt), rtl = isRtlText(exercise.prompt))
             exercise.options.forEachIndexed { index, option ->
                 val chosen = selected
                 val correct = chosen != null && isCorrectGrammarAnswer(exercise, index)
                 val wrong = chosen == index && !isCorrectGrammarAnswer(exercise, index)
+                val dimmed = chosen != null && !correct && !wrong
+                val success = MaterialTheme.colorScheme.tertiaryContainer
+                val successInk = MaterialTheme.colorScheme.onTertiaryContainer
+                val error = MaterialTheme.colorScheme.errorContainer
+                val errorInk = MaterialTheme.colorScheme.onErrorContainer
+                val neutral = MaterialTheme.colorScheme.surfaceVariant
                 androidx.compose.material3.OutlinedButton(
                     onClick = { if (chosen == null) { selected = index; if (isCorrectGrammarAnswer(exercise, index)) score++ } },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = chosen == null,
                     colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = if (correct) MaterialTheme.colorScheme.primaryContainer else if (wrong) MaterialTheme.colorScheme.errorContainer else Color.Transparent
-                    )
-                ) { GrammarText(GrammarCell(option), rtl = isRtlText(option)) }
+                        containerColor = when { correct -> success; wrong -> error; dimmed -> neutral; else -> Color.Transparent },
+                        contentColor = when { correct -> successInk; wrong -> errorInk; dimmed -> MaterialTheme.colorScheme.onSurfaceVariant; else -> MaterialTheme.colorScheme.onSurface },
+                        disabledContainerColor = when { correct -> success; wrong -> error; dimmed -> neutral; else -> Color.Transparent },
+                        disabledContentColor = when { correct -> successInk; wrong -> errorInk; dimmed -> MaterialTheme.colorScheme.onSurfaceVariant; else -> MaterialTheme.colorScheme.onSurface }
+                    ),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, when {
+                        correct -> MaterialTheme.colorScheme.tertiary
+                        wrong -> MaterialTheme.colorScheme.error
+                        dimmed -> MaterialTheme.colorScheme.outlineVariant
+                        else -> MaterialTheme.colorScheme.outline
+                    })
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GrammarText(GrammarCell(option), rtl = isRtlText(option), modifier = Modifier.weight(1f))
+                        if (correct) Icon(Icons.Default.Check, contentDescription = stringResource(Res.string.grammar_exercise_correct), tint = successInk)
+                        else if (wrong) Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.grammar_exercise_incorrect), tint = errorInk)
+                    }
+                }
             }
             selected?.let { chosen ->
                 val correct = isCorrectGrammarAnswer(exercise, chosen)

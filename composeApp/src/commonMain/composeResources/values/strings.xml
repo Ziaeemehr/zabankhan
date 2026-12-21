@@ -522,6 +522,7 @@
     <string name="pronunciation_suggestions">Video clips for phrases</string>
     <string name="pronunciation_watch_full">Watch the full video</string>
     <string name="grammar_exercises">Practice</string>
+    <string name="grammar_exercise_progress">%1$d / %2$d</string>
     <string name="grammar_exercise_correct">Correct</string>
     <string name="grammar_exercise_incorrect">Not quite</string>
     <string name="grammar_exercise_continue">Continue</string>

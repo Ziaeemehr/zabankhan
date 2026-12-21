@@ -522,6 +522,7 @@
     <string name="pronunciation_suggestions">ویدیو برای عبارت‌ها</string>
     <string name="pronunciation_watch_full">دیدن ادامه‌ی ویدیو</string>
     <string name="grammar_exercises">تمرین</string>
+    <string name="grammar_exercise_progress">‎%1$d / %2$d‎</string>
     <string name="grammar_exercise_correct">درست</string>
     <string name="grammar_exercise_incorrect">پاسخ درست نیست</string>
     <string name="grammar_exercise_continue">ادامه</string>
