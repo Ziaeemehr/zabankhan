@@ -165,6 +165,22 @@ actual fun recognitionSupport(language: com.ziaee.zabankhan.lang.LanguageSpec) =
 )
 @Composable actual fun rememberMicPermission(): MicPermission = rememberVoiceRecordingPermission()
 
+@Composable actual fun rememberSystemDictation(onResult: (Result<String>) -> Unit): ((String) -> Unit)? {
+    val callback by rememberUpdatedState(onResult)
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val text = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (text != null) callback(Result.success(text))
+    }
+    return remember(launcher) {
+        { locale: String ->
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale)
+            try { launcher.launch(intent) } catch (e: android.content.ActivityNotFoundException) { callback(Result.failure(e)) }
+        }
+    }
+}
+
 @Composable actual fun rememberVoiceRecordingPermission(onResult: (Boolean) -> Unit): MicPermission {
     val context = LocalContext.current
     var granted by remember { mutableStateOf(context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) }

@@ -30,6 +30,7 @@ class AppContainer(
     http: HttpClient,
     feedbackEndpoint: String? = null,
 ) {
+    val assistantChats = com.ziaee.zabankhan.assistant.AssistantChatStore("${AppFiles.filesDir}/assistant_chats.json") { kotlin.time.Clock.System.now().toEpochMilliseconds() }
     val offlineAssistant = createOfflineAssistant()
     val assistantService = AssistantService(offlineAssistant, settings, ::llmClient)
     private val sourceHttp = http

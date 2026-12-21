@@ -6,11 +6,13 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -33,6 +35,7 @@ import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.speech.createDictationRecognizer
+import com.ziaee.zabankhan.speech.rememberSystemDictation
 import com.ziaee.zabankhan.speech.rememberMicPermission
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -40,7 +43,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 /** [selection] is what the learner tapped (word or phrase); it is shown above the chat. Page text alone stays hidden. */
-data class AssistantContext(val title: String, val text: String, val languageCode: String, val selection: String? = null)
+data class AssistantContext(val title: String, val text: String, val languageCode: String, val selection: String? = null, val threadKey: String? = null)
 private data class ChatMessage(val user: Boolean, var text: String, val providerLabel: String = "", val cloud: Boolean = false, var error: String? = null)
 
 fun buildChatUserPrompt(context: AssistantContext?, history: List<Pair<Boolean, String>>, question: String, budget: Int): String = buildString {
@@ -71,6 +74,8 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
     val listState = rememberLazyListState()
     val clipboard = LocalClipboardManager.current
     var messages by remember { mutableStateOf(emptyList<ChatMessage>()) }
+    val threadKey = context?.threadKey
+    var loaded by remember(threadKey) { mutableStateOf(threadKey == null) }
     var input by remember { mutableStateOf("") }
     var listening by remember { mutableStateOf(false) }
     var errorText by remember { mutableStateOf<String?>(null) }
@@ -81,8 +86,13 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
     val dictLang = context?.languageCode ?: settings?.learningLang
     val canDictate = dictLang != null && Languages.learnable.any { it.code == dictLang }
     var dictChoice by remember(dictLang) { mutableStateOf(dictLang) }
+    val systemDictation = rememberSystemDictation { result ->
+        result.onSuccess { text -> if (text.isNotBlank()) input = input + (if (input.isBlank()) "" else " ") + text }
+            .onFailure { errorText = it.message ?: it::class.simpleName.orEmpty() }
+    }
     var dictMenu by remember { mutableStateOf(false) }
     DisposableEffect(recognizer) { onDispose { recognizer.stop() } }
+    fun persist() { threadKey?.let { key -> if (loaded) container.assistantChats.saveInBackground(key, messages.map { StoredChatMessage(it.user, it.text, it.providerLabel, it.cloud, it.error) }) } }
     fun send(question: String) {
         val cfg = currentSettings ?: return
         val provider = service.chosenProvider(cfg) ?: return
@@ -105,11 +115,20 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
             catch (error: Exception) {
                 val last = messages.lastIndex
                 if (last >= 0) messages = messages.toMutableList().also { it[last] = it[last].copy(error = error.message ?: error::class.simpleName) }
-            } finally { if (streaming === coroutineContext[Job]) streaming = null }
+            } finally { if (streaming === coroutineContext[Job]) streaming = null; persist() }
         }
         streaming = job
     }
-    LaunchedEffect(Unit) { initialQuestion?.takeIf(String::isNotBlank)?.let { input = it; send(it) } }
+    LaunchedEffect(threadKey) {
+        if (threadKey != null) {
+            val old = container.assistantChats.load(threadKey).map { ChatMessage(it.user, it.text, it.providerLabel, it.cloud, it.error) }
+            if (messages.isEmpty()) messages = old
+            loaded = true
+        }
+        initialQuestion?.takeIf(String::isNotBlank)?.let { input = it; send(it) }
+    }
+    val latestPersist by rememberUpdatedState(::persist)
+    DisposableEffect(Unit) { onDispose { latestPersist() } }
     LaunchedEffect(messages.size, streaming) { if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().fillMaxHeight().imePadding().navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -177,6 +196,11 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
                         )
                     }
                 }
+                if (threadKey != null) IconButton(onClick = {
+                    streaming?.cancel()
+                    messages = emptyList()
+                    scope.launch { container.assistantChats.clear(threadKey) }
+                }) { Icon(Icons.Default.Add, stringResource(Res.string.assistant_new_chat)) }
                 IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, stringResource(Res.string.assistant_close)) }
             }
             context?.selection?.let { Text(stringResource(Res.string.assistant_context_chip, it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -201,9 +225,14 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
             }
             if (listening) Text(stringResource(Res.string.assistant_voice_listening), style = MaterialTheme.typography.labelMedium)
             errorText?.let { Text(stringResource(Res.string.assistant_voice_error, it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error) }
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(input, { input = it }, Modifier.weight(1f), placeholder = { Text(stringResource(Res.string.assistant_chat_input_hint)) }, maxLines = 4)
-                if (canDictate) Box {
+            // Full-width field: language + mic live inside it, mic turns into send once there is text.
+            OutlinedTextField(
+                input, { input = it }, Modifier.fillMaxWidth(),
+                placeholder = { Text(stringResource(Res.string.assistant_chat_input_hint)) },
+                minLines = 1, maxLines = 5,
+                shape = RoundedCornerShape(24.dp),
+                leadingIcon = if (canDictate) ({
+                    Box {
                     val learningCode = requireNotNull(dictLang)
                     TextButton(
                         onClick = { dictMenu = true },
@@ -218,15 +247,20 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
                             text = { Text(learningCode.uppercase()) },
                             onClick = { dictChoice = learningCode; dictMenu = false },
                         )
-                        DropdownMenuItem(
+                        if (systemDictation != null) DropdownMenuItem(
                             text = { Text("FA") },
                             onClick = { dictChoice = "fa"; dictMenu = false },
                         )
                     }
                 }
-                if (canDictate) IconButton(onClick = {
+                }) else null,
+                trailingIcon = {
+                    if (canDictate && input.isBlank() && streaming == null) {
+                    IconButton(onClick = {
                     errorText = null
-                    if (listening) recognizer.stop()
+                    // The device recognizer is often on-device only and has no Persian model; use the online system screen.
+                    if (dictChoice == "fa" && systemDictation != null) systemDictation("fa-IR")
+                    else if (listening) recognizer.stop()
                     else if (!permission.granted) permission.request()
                     else scope.launch {
                         listening = true
@@ -262,8 +296,11 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
                         Icon(Icons.Default.Mic, stringResource(Res.string.assistant_voice_start))
                     }
                 }
-                IconButton(onClick = { streaming?.cancel() ?: send(input) }, enabled = streaming != null || (input.isNotBlank() && selected != null)) { Icon(if (streaming != null) Icons.Default.Stop else Icons.Default.Send, stringResource(if (streaming != null) Res.string.assistant_stop else Res.string.assistant_send)) }
-            }
+                    } else {
+                        IconButton(onClick = { streaming?.cancel() ?: send(input) }, enabled = streaming != null || (input.isNotBlank() && selected != null)) { Icon(if (streaming != null) Icons.Default.Stop else Icons.Default.Send, stringResource(if (streaming != null) Res.string.assistant_stop else Res.string.assistant_send)) }
+                    }
+                },
+            )
         }
     }
 }

@@ -667,6 +667,7 @@ private fun ReferenceDictionaryPane(
             word = selection.word,
             sentence = selection.sentence,
             language = lang,
+            threadKey = text.id.takeIf { it > 0 }?.let { "text:$it" } ?: "dict:${selection.word}",
             onDismiss = { showGrammarExplanation = false },
         )
     }
@@ -678,10 +679,11 @@ private fun GrammarExplanationSheet(
     word: String,
     sentence: String,
     language: LanguageSpec,
+    threadKey: String,
     onDismiss: () -> Unit,
 ) {
     AssistantChatSheet(
-        context = AssistantContext(title = sentence.take(40), text = sentence, languageCode = language.code, selection = word),
+        context = AssistantContext(title = sentence.take(40), text = sentence, languageCode = language.code, selection = word, threadKey = threadKey),
         onDismiss = onDismiss,
     )
 }

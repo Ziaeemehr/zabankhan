@@ -14,4 +14,5 @@
     <string name="assistant_voice_listening">Écoute en cours…</string>
     <string name="assistant_voice_tip">Pour une dictée plus précise, surtout en persan, vous pouvez utiliser un clavier vocal comme Gboard ou Wispr Flow.</string>
     <string name="assistant_voice_error">Échec de la dictée vocale : %1$s</string>
+    <string name="assistant_new_chat">Nouvelle discussion</string>
 </resources>

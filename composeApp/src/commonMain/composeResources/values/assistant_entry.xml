@@ -14,4 +14,5 @@
     <string name="assistant_voice_listening">Listening…</string>
     <string name="assistant_voice_tip">For more accurate voice typing, especially in Persian, try a voice keyboard like Gboard or Wispr Flow.</string>
     <string name="assistant_voice_error">Voice dictation failed: %1$s</string>
+    <string name="assistant_new_chat">New chat</string>
 </resources>

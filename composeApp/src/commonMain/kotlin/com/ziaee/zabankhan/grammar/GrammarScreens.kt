@@ -407,7 +407,7 @@ fun GrammarNoteScreen(
                 }
             }
         }
-    }, assistantContext = { note?.let { AssistantContext(it.titleLearning, markdown.orEmpty(), languageCode) } }) { padding ->
+    }, assistantContext = { note?.let { AssistantContext(it.titleLearning, markdown.orEmpty(), languageCode, threadKey = "grammar:${it.id}") } }) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(ZabankhanDesign.spacing.small),

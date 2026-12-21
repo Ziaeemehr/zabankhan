@@ -277,3 +277,5 @@ private fun qualityLabel(q: AVSpeechSynthesisVoiceQuality): String = when (q) {
 }
 actual val localTtsSupported: Boolean = false
 @androidx.compose.runtime.Composable actual fun LocalTtsSettings(language: com.ziaee.zabankhan.lang.LanguageSpec) {}
+
+@Composable actual fun rememberSystemDictation(onResult: (Result<String>) -> Unit): ((String) -> Unit)? = null

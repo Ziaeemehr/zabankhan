@@ -350,6 +350,14 @@ private data class PdfTextNoteEditor(
                         dismissButton = { TextButton(onClick = { goToPageOpen = false }) { Text(stringResource(Res.string.cancel)) } })
                 }
                 Spacer(Modifier.weight(1f))
+                AssistantFab(Modifier.size(40.dp), toolbar = true,
+                    context = {
+                    val pageText = layout.get(page.coerceIn(0, (handle.pageCount - 1).coerceAtLeast(0)))
+                        .joinToString(" ") { it.text }.trim()
+                    if (pageText.isEmpty()) AssistantContext(getString(Res.string.assistant_pdf_no_text), "", text.lang, threadKey = "text:${text.id}")
+                    else AssistantContext(getString(Res.string.assistant_pdf_page, page + 1), pageText, text.lang, threadKey = "text:${text.id}")
+                },
+                )
                 IconButton(onClick = { dictionarySearchOpen = true }, modifier = Modifier.size(40.dp)) {
                     Icon(Icons.AutoMirrored.Filled.MenuBook, stringResource(Res.string.pdf_open_dictionary_search), Modifier.size(20.dp))
                 }
@@ -432,15 +440,6 @@ private data class PdfTextNoteEditor(
             val maxToolbarY = (toolbarAreaSize.height - toolbarSize.height).coerceAtLeast(0)
             val targetX = (toolbarFractionX * maxToolbarX).toInt().coerceIn(0, maxToolbarX)
             val targetY = (toolbarFractionY * maxToolbarY).toInt().coerceIn(0, maxToolbarY)
-            AssistantFab(
-                Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 88.dp),
-                context = {
-                    val pageText = layout.get(page.coerceIn(0, (handle.pageCount - 1).coerceAtLeast(0)))
-                        .joinToString(" ") { it.text }.trim()
-                    if (pageText.isEmpty()) AssistantContext(getString(Res.string.assistant_pdf_no_text), "", text.lang)
-                    else AssistantContext(getString(Res.string.assistant_pdf_page, page + 1), pageText, text.lang)
-                },
-            )
             val dragModifier = Modifier.offset { IntOffset(targetX, targetY) }
             // The drag handlers are installed once (pointerInput(Unit)), so read live state here, not captured vals.
             fun moveToolbar(delta: Offset) {

@@ -14,4 +14,5 @@
     <string name="assistant_voice_listening">در حال گوش دادن…</string>
     <string name="assistant_voice_tip">برای تایپ صوتی دقیق‌تر، به‌خصوص فارسی، می‌توانید از کیبورد صوتی مثل Gboard یا Wispr Flow استفاده کنید.</string>
     <string name="assistant_voice_error">گفتار به نوشتار ناموفق بود: %1$s</string>
+    <string name="assistant_new_chat">گفتگوی جدید</string>
 </resources>

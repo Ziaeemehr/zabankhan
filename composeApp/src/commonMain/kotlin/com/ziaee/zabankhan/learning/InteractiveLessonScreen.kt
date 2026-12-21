@@ -421,7 +421,7 @@ internal fun InteractiveLessonScreen(
       }
       AssistantFab(
           Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 88.dp),
-          context = { AssistantContext(lesson.titleFr, lesson.asMarkdown(meaningLocale), lesson.targetLanguage) },
+          context = { AssistantContext(lesson.titleFr, lesson.asMarkdown(meaningLocale), lesson.targetLanguage, threadKey = "lesson:${lesson.id}") },
       )
     }
     if (dictionaryOpen) {

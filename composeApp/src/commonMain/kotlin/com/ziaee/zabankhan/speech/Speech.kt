@@ -58,6 +58,8 @@ interface MicPermission {
     fun request()
 }
 @Composable expect fun rememberMicPermission(): MicPermission
+/** System voice-typing screen (online, supports Persian); null where the platform has none. Returns a launcher taking a BCP-47 locale. */
+@Composable expect fun rememberSystemDictation(onResult: (Result<String>) -> Unit): ((String) -> Unit)?
 @Composable expect fun rememberVoiceRecordingPermission(onResult: (Boolean) -> Unit = {}): MicPermission
 
 fun learningSpeechLanguage(code: String) = requireNotNull(Languages.learnable.firstOrNull { it.code == code }) {
