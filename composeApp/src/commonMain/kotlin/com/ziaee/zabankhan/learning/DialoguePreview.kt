@@ -265,6 +265,8 @@ internal data class DialoguePreviewLesson(
     /** Optional topics (e.g. "restaurant") that steer the end-of-lesson resource suggestions. */
     val resourceTags: List<String> = emptyList(),
     val study: LearningStudy? = null,
+    val practiceMode: String? = null,
+    val exerciseSpecs: List<LessonExerciseSpec> = emptyList(),
     @Transient val correctedBlocks: Map<String, String> = emptyMap(),
 ) {
     init {
@@ -282,6 +284,9 @@ internal data class DialoguePreviewLesson(
         }
         require(generation == "llm" && status == "draft")
         require(grammarTips.size <= MAX_GRAMMAR_TIPS && grammarNoteIds.all { it.isNotBlank() } && grammarNoteId?.isNotBlank() != false)
+        require(practiceMode == null || practiceMode.isNotBlank())
+        require(exerciseSpecs.map { it.id }.toSet().size == exerciseSpecs.size)
+        require(exerciseSpecs.all { spec -> spec.sourceTurnIds.all { sourceId -> turns.any { it.id == sourceId } } })
     }
 
     /** Grammar notes linked from the lesson: the list, the legacy single id and every tip's note, without duplicates. */
@@ -374,6 +379,27 @@ internal data class DialoguePreviewLesson(
     private fun DialogueTurn.markdown() = "**$speaker**$LESSON_TURN_SEPARATOR$french"
 
     private fun VocabularyPair.markdown() = "- **$french**"
+}
+
+@Serializable
+internal data class LessonExerciseSpec(
+    val id: String,
+    val type: String,
+    val prompt: String,
+    val skill: String? = null,
+    val sourceTurnIds: List<String> = emptyList(),
+    val options: List<String> = emptyList(),
+    val acceptedAnswers: List<String> = emptyList(),
+    val feedback: String? = null,
+    val reviewOf: List<String> = emptyList(),
+) {
+    init {
+        require(id.isNotBlank() && type.isNotBlank() && prompt.isNotBlank())
+        require(skill == null || skill.isNotBlank())
+        require(sourceTurnIds.all(String::isNotBlank) && reviewOf.all(String::isNotBlank))
+        require(options.all(String::isNotBlank) && acceptedAnswers.all(String::isNotBlank))
+        require(feedback == null || feedback.isNotBlank())
+    }
 }
 
 /** Set paragraph direction even when a Persian note starts with a Latin term. */

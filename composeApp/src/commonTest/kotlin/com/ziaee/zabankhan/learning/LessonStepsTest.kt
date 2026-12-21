@@ -3,6 +3,7 @@ package com.ziaee.zabankhan.learning
 import com.ziaee.zabankhan.lang.Languages
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.encodeToString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -18,6 +19,8 @@ class LessonStepsTest {
     @Test
     fun dialogueExercisesDictationAndRepeatPrecedeComprehensionAndSummary() = runTest {
         val lesson = pilot()
+        assertEquals(null, lesson.practiceMode)
+        assertTrue(lesson.exerciseSpecs.isEmpty())
         val steps = lessonSteps(lesson, "fa")
 
         assertEquals(LessonStep.Dialogue(0, 2), steps[0])
@@ -33,6 +36,29 @@ class LessonStepsTest {
         assertEquals(lesson.questions.indices.map { LessonStep.Comprehension(it) }, steps.drop(7).dropLast(1))
         assertEquals(LessonStep.Summary, steps.last())
         assertEquals(1, steps.count { it == LessonStep.Summary })
+    }
+
+    @Test
+    fun authoredClosedChoiceSpecsAreReadFromJsonAndReplaceGeneratedExercises() = runTest {
+        val original = pilot()
+        val authored = original.copy(
+            practiceMode = "guided",
+            exerciseSpecs = listOf(LessonExerciseSpec(
+                id = "meaning.authored", type = "multiple_choice", skill = "listening",
+                sourceTurnIds = listOf(original.turns[1].id), prompt = "What did Lina say?",
+                options = listOf("I live in Lyon", "I live in Paris"), acceptedAnswers = listOf("I live in Lyon"),
+                feedback = "Lina said she lives in Lyon.", reviewOf = listOf("habite"),
+            )),
+        )
+        val decoded = Json.decodeFromString<DialoguePreviewLesson>(Json.encodeToString(authored))
+        val steps = lessonSteps(decoded, "fa")
+        val exercise = assertIs<LessonExercise.MeaningChoice>(steps.filterIsInstance<LessonStep.Exercise>().single().spec)
+        assertEquals("What did Lina say?", exercise.french)
+        assertEquals(listOf("I live in Lyon", "I live in Paris"), exercise.options)
+        assertEquals(0, exercise.correct)
+        assertEquals(listOf("Lina said she lives in Lyon."), exercise.why)
+        assertEquals(listOf("habite"), exercise.reviewWords)
+        assertEquals(decoded.turns[1].id, exercise.turnId)
     }
 
     @Test

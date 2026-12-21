@@ -74,6 +74,36 @@ internal fun lessonSteps(
     }.distinct()
     fun seed(turn: DialogueTurn, kind: String) = Random((lesson.id + turn.id + kind).hashCode())
 
+    if (lesson.exerciseSpecs.isNotEmpty()) return buildList {
+        lesson.turns.chunked(2).forEachIndexed { index, turns ->
+            add(LessonStep.Dialogue(index * 2, index * 2 + turns.size))
+        }
+        lesson.exerciseSpecs.forEach { spec ->
+            val type = spec.type.lowercase()
+            if (type !in setOf("choice", "multiple_choice", "meaning_choice", "fill_blank") ||
+                spec.options.size < 2
+            ) return@forEach
+            val correct = spec.options.indexOfFirst { option -> option in spec.acceptedAnswers }
+            if (correct < 0) return@forEach
+            val turnId = spec.sourceTurnIds.firstOrNull() ?: lesson.turns.first().id
+            add(LessonStep.Exercise(LessonExercise.MeaningChoice(
+                turnId = turnId,
+                french = spec.prompt,
+                options = spec.options,
+                correct = correct,
+                why = listOfNotNull(spec.feedback),
+                reviewWords = spec.reviewOf,
+            )))
+        }
+        val repeat = lesson.turns.filter { it.french.trim().split(Regex("\\s+")).size in 2..8 }
+            .minByOrNull { it.french.trim().split(Regex("\\s+")).size }
+        if (repeat != null) add(LessonStep.RepeatSentence(repeat)) else onSkip("repeat")
+        lesson.questions.sortedBy { it.isGrammar }.forEachIndexed { index, question ->
+            if (question.reorder != null || question.correctChoice() != null) add(LessonStep.Comprehension(index))
+        }
+        add(LessonStep.Summary)
+    }
+
     val meanings = lesson.turns.map(::turnMeaning).distinct()
     fun meaningChoice(turn: DialogueTurn): LessonExercise.MeaningChoice? {
         if (meanings.size < 3) return null
