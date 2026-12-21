@@ -90,7 +90,7 @@ class CardSlot(entry: VocabEntry) { var entry by mutableStateOf(entry) }
 
 class ReviewViewModel(
     private val container: AppContainer,
-    private val settings: AppSettings,
+    val settings: AppSettings,
     listScope: Long = VOCAB_SCOPE_ALL,
     private val reviewEntryIds: Set<Long>? = null
 ) : ViewModel() {
@@ -788,7 +788,9 @@ private fun ReviewCard(
             val phase by vm.shadowing.collectAsState()
             CardShadowingRow(ShadowingState(phase, vm.hasRecording), vm::startCardRecording, vm::endCardRecording,
                 vm::cancelCardRecording, vm::replayCardRecording,
-                if (learningSpeechLanguage(entry.lang).direction == TextDir.RTL) LayoutDirection.Rtl else LayoutDirection.Ltr)
+                if (learningSpeechLanguage(entry.lang).direction == TextDir.RTL) LayoutDirection.Rtl else LayoutDirection.Ltr,
+                expected = flashcardShadowText(entry), languageName = Languages.byCode(entry.lang)?.englishName.orEmpty(),
+                languageCode = entry.lang, meaningLang = vm.settings.meaningLang, settings = vm.settings)
         }
         }
     ) {

@@ -55,8 +55,18 @@ class LlmClient(
             request(newUrl)
         }
     }
+    internal suspend fun completeText(prompt: LlmPrompt): String {
+        suspend fun request(url: String): String = completeRaw(prompt, false, url)
+        return try { request(activeBaseUrl) } catch (error: LlmError) {
+            if (error.kind != LlmError.Kind.UNREACHABLE) throw error
+            val newUrl = refindBaseUrl?.invoke() ?: throw error
+            activeBaseUrl = newUrl
+            request(newUrl)
+        }
+    }
     private class JsonModeUnsupported : Exception()
-    private suspend fun complete(prompt: LlmPrompt, jsonMode: Boolean, requestBaseUrl: String): JsonObject {
+    private suspend fun complete(prompt: LlmPrompt, jsonMode: Boolean, requestBaseUrl: String): JsonObject = parseLlmContent(completeRaw(prompt, jsonMode, requestBaseUrl))
+    private suspend fun completeRaw(prompt: LlmPrompt, jsonMode: Boolean, requestBaseUrl: String): String {
         val requestClient = http.config {
             followRedirects = false
             install(HttpTimeout) {
@@ -99,7 +109,7 @@ class LlmClient(
             val content = Json.parseToJsonElement(value).jsonObject.getValue("choices").jsonArray[0]
                 .jsonObject.getValue("message").jsonObject.getValue("content").jsonPrimitive
             if (!content.isString) throw LlmError(LlmError.Kind.BAD_RESPONSE)
-            return parseLlmContent(content.content)
+            return content.content.trim()
         } catch (cancelled: CancellationException) { throw cancelled
         } catch (error: LlmError) { throw error
         } catch (error: JsonModeUnsupported) { throw error

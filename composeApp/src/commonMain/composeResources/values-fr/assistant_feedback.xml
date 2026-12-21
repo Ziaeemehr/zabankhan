@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_feedback_button">Obtenir un avis de l’IA</string>
+    <string name="assistant_feedback_loading">Avis en cours…</string>
+    <string name="assistant_feedback_no_provider">Téléchargez l’assistant hors ligne dans les réglages ou ajoutez une clé API cloud</string>
+    <string name="assistant_feedback_speech_button">Avis de l’IA sur ma prononciation</string>
+</resources>

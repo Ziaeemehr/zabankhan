@@ -21,6 +21,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.AppViewModel
+import com.ziaee.zabankhan.assistant.AssistantFeedbackPanel
+import com.ziaee.zabankhan.assistant.FeedbackKind
+import com.ziaee.zabankhan.assistant.buildFeedbackSystemPrompt
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.resources.*
 import org.jetbrains.compose.resources.StringResource
@@ -85,5 +88,16 @@ internal fun WritingDraftFeedback(
         ) {
             Text(stringResource(if (copied) Res.string.learn_feedback_copied else Res.string.learn_copy_feedback))
         }
+    }
+    val target = settings?.learningLang?.let(Languages::byCode)
+    settings?.let { cfg ->
+        if (target != null) AssistantFeedbackPanel(
+            system = buildFeedbackSystemPrompt(FeedbackKind.WRITING, target.englishName, cfg.meaningLang,
+                "Use these task instructions and criteria:\n$prompt"),
+            user = draft,
+            languageCode = target.code,
+            settings = cfg,
+            buttonLabel = stringResource(Res.string.assistant_feedback_button),
+        )
     }
 }

@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.AppViewModel
+import com.ziaee.zabankhan.app.LocalAppContainer
 import com.ziaee.zabankhan.data.*
 import com.ziaee.zabankhan.dictionary.*
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
@@ -52,6 +53,16 @@ import com.ziaee.zabankhan.ui.theme.readerContentFamily
 import com.ziaee.zabankhan.speech.createTts
 import com.ziaee.zabankhan.speech.pronounce
 import com.ziaee.zabankhan.speech.togglePronounce
+import com.ziaee.zabankhan.assistant.AssistantState
+import com.ziaee.zabankhan.assistant.AssistantIcon
+import com.ziaee.zabankhan.assistant.AssistantChatSheet
+import com.ziaee.zabankhan.assistant.AssistantContext
+import com.ziaee.zabankhan.assistant.AssistantProvider
+import com.ziaee.zabankhan.assistant.assistantSystemPrompt
+import com.ziaee.zabankhan.assistant.buildGrammarPrompt
+import com.ziaee.zabankhan.translate.llm.LlmError
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.collect
 import org.jetbrains.compose.resources.stringResource
 
 internal fun manualDictionaryWord(raw: String): String? = raw.trim().takeIf { it.isNotEmpty() }
@@ -129,6 +140,8 @@ private fun ReferenceDictionaryPane(
     modifier: Modifier = Modifier, compactControls: Boolean = false
 ) {
     val tts = remember { createTts() }
+    val assistant = vm.container.offlineAssistant
+    val assistantState by assistant.state.collectAsState()
     val lang = requireNotNull(Languages.byCode(text.lang))
     val meaningTarget = settings.meaningLang.takeIf { it != text.lang } ?: if (text.lang == Languages.PERSIAN.code) Languages.ENGLISH.code else Languages.PERSIAN.code
     val originalWord = selection.word
@@ -160,6 +173,14 @@ private fun ReferenceDictionaryPane(
     var listMenuExpanded by remember { mutableStateOf(false) }
     var showNewListDialog by remember { mutableStateOf(false) }
     var showWordEditor by remember(word) { mutableStateOf(false) }
+    var showGrammarExplanation by remember(selection.sentence) { mutableStateOf(false) }
+    var showAssistantDownloadDialog by remember(selection.sentence) { mutableStateOf(false) }
+    LaunchedEffect(assistantState, selection.sentence) {
+        if (showAssistantDownloadDialog && assistantState == AssistantState.Ready) {
+            showAssistantDownloadDialog = false
+            showGrammarExplanation = true
+        }
+    }
     var showPronunciation by remember(word) { mutableStateOf(false) }
     val uri = LocalUriHandler.current
     val providers = dictionaryProviders(lang, meaningTarget)
@@ -348,6 +369,13 @@ private fun ReferenceDictionaryPane(
                         tooltip = { PlainTooltip { Text(stringResource(Res.string.selection_action_listen)) } },
                         state = rememberTooltipState()) {
                         IconButton(onClick = speak, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.VolumeUp, contentDescription = stringResource(Res.string.selection_action_listen)) }
+                    }
+                }
+                if ((assistant.isSupported || vm.container.assistantService.cloudConfigured(settings)) && selection.sentence.isNotBlank()) {
+                    FilledTonalButton(onClick = { if (vm.container.assistantService.chosenProvider(settings) != null) showGrammarExplanation = true else if (assistant.isSupported) showAssistantDownloadDialog = true }, contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.height(40.dp)) {
+                        Icon(AssistantIcon, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(Res.string.assistant_explain_grammar))
                     }
                 }
                 run {
@@ -601,6 +629,57 @@ private fun ReferenceDictionaryPane(
             }
         )
     }
+    if (showAssistantDownloadDialog) {
+        AlertDialog(
+            onDismissRequest = { showAssistantDownloadDialog = false },
+            title = { Text(stringResource(Res.string.assistant_settings_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(Res.string.assistant_download_prompt))
+                    when (val state = assistantState) {
+                        is AssistantState.Downloading -> {
+                            LinearProgressIndicator(progress = { state.progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+                            Text("${(state.progress.coerceIn(0f, 1f) * 100).toInt()}%", style = MaterialTheme.typography.labelMedium)
+                        }
+                        is AssistantState.Error -> Text(state.message, color = MaterialTheme.colorScheme.error)
+                        else -> Unit
+                    }
+                }
+            },
+            confirmButton = {
+                if (assistantState !is AssistantState.Downloading) TextButton(onClick = assistant::download) {
+                    Text(stringResource(Res.string.assistant_download))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    if (assistantState is AssistantState.Downloading) assistant.cancelDownload()
+                    showAssistantDownloadDialog = false
+                }) { Text(stringResource(if (assistantState is AssistantState.Downloading) Res.string.cancel else Res.string.action_cancel)) }
+            }
+        )
+    }
+    if (showGrammarExplanation) {
+        GrammarExplanationSheet(
+            sentence = selection.sentence,
+            language = lang,
+            onDismiss = { showGrammarExplanation = false },
+        )
+    }
+}
+
+// Opens as a chat so the learner can ask follow-up questions about the same sentence.
+@Composable
+private fun GrammarExplanationSheet(
+    sentence: String,
+    language: LanguageSpec,
+    onDismiss: () -> Unit,
+) {
+    AssistantChatSheet(
+        context = AssistantContext(title = sentence.take(40), text = sentence, languageCode = language.code),
+        initialQuestion = stringResource(Res.string.assistant_explain_sentence_question, sentence),
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable

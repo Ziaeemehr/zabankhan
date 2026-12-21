@@ -2,6 +2,9 @@ package com.ziaee.zabankhan.pdf
 
 import com.ziaee.zabankhan.ui.TranslationSourceIcon
 import com.ziaee.zabankhan.translate.ExampleTranslation
+import com.ziaee.zabankhan.assistant.AssistantContext
+import com.ziaee.zabankhan.assistant.AssistantFab
+import org.jetbrains.compose.resources.getString
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.rememberScrollState
@@ -429,6 +432,15 @@ private data class PdfTextNoteEditor(
             val maxToolbarY = (toolbarAreaSize.height - toolbarSize.height).coerceAtLeast(0)
             val targetX = (toolbarFractionX * maxToolbarX).toInt().coerceIn(0, maxToolbarX)
             val targetY = (toolbarFractionY * maxToolbarY).toInt().coerceIn(0, maxToolbarY)
+            AssistantFab(
+                Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 88.dp),
+                context = {
+                    val pageText = layout.get(page.coerceIn(0, (handle.pageCount - 1).coerceAtLeast(0)))
+                        .joinToString(" ") { it.text }.trim()
+                    if (pageText.isEmpty()) AssistantContext(getString(Res.string.assistant_pdf_no_text), "", text.lang)
+                    else AssistantContext(getString(Res.string.assistant_pdf_page, page + 1), pageText, text.lang)
+                },
+            )
             val dragModifier = Modifier.offset { IntOffset(targetX, targetY) }
             // The drag handlers are installed once (pointerInput(Unit)), so read live state here, not captured vals.
             fun moveToolbar(delta: Offset) {

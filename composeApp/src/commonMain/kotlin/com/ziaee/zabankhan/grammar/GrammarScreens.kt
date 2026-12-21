@@ -3,6 +3,8 @@
 package com.ziaee.zabankhan.grammar
 
 import com.ziaee.zabankhan.ui.ActionMenuDivider
+import com.ziaee.zabankhan.assistant.AssistantContext
+import com.ziaee.zabankhan.assistant.AssistantFab
 import com.ziaee.zabankhan.ui.EditorialActionMenu
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -405,7 +407,7 @@ fun GrammarNoteScreen(
                 }
             }
         }
-    }) { padding ->
+    }, assistantContext = { note?.let { AssistantContext(it.titleLearning, markdown.orEmpty(), languageCode) } }) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(ZabankhanDesign.spacing.small),
@@ -557,9 +559,11 @@ private fun GrammarAdjacentButton(note: GrammarNote, label: StringResource, show
 internal fun GrammarPage(
     snackbar: SnackbarHostState? = null,
     topBar: @Composable () -> Unit = {},
+    assistantContext: () -> AssistantContext? = { null },
     content: @Composable (PaddingValues) -> Unit
 ) {
-    Scaffold(topBar = topBar, snackbarHost = { if (snackbar != null) SnackbarHost(snackbar) }, content = content)
+    Scaffold(topBar = topBar, floatingActionButton = { AssistantFab(context = assistantContext) },
+        snackbarHost = { if (snackbar != null) SnackbarHost(snackbar) }, content = content)
 }
 
 /** A compact fixed header matching the app's other screen top bars. */

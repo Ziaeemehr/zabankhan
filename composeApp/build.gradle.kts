@@ -34,6 +34,8 @@ val downloadSherpaAar by tasks.registering {
 tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(downloadSherpaAar) }
 
 kotlin {
+    // litertlm 0.21.0 is compiled with Kotlin 2.4 metadata; our compiler is 2.2.
+    compilerOptions { freeCompilerArgs.add("-Xskip-metadata-version-check") }
     androidTarget {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
@@ -73,6 +75,7 @@ kotlin {
             implementation(libs.kotlinx.datetime)
         }
         androidMain.dependencies {
+            implementation("com.google.ai.edge.litertlm:litertlm-android:0.21.0")
             implementation("org.apache.commons:commons-compress:1.27.1")
             implementation(files("libs/sherpa-onnx-1.13.8.aar"))
             // Apache-2.0 Vosk native runtime, shared; language models download separately (~40 MB).
@@ -210,4 +213,12 @@ compose.resources {
 // iOS simulator tests read fixtures from the host filesystem (simctl forwards SIMCTL_CHILD_* vars).
 tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
     environment("SIMCTL_CHILD_PDF_FIXTURE", file("src/iosTest/resources/fr-sample.pdf").absolutePath)
+}
+
+// Keep stdlib/reflect at the project Kotlin version; litertlm pulls 2.4.0 transitively.
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlin" && requested.name in setOf("kotlin-stdlib", "kotlin-reflect", "kotlin-stdlib-jdk7", "kotlin-stdlib-jdk8"))
+            useVersion(libs.versions.kotlin.get())
+    }
 }

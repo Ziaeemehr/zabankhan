@@ -1,0 +1,63 @@
+package com.ziaee.zabankhan.assistant
+
+import com.ziaee.zabankhan.data.AppSettings
+import com.ziaee.zabankhan.data.SettingsRepository
+import com.ziaee.zabankhan.translate.llm.LlmClient
+import com.ziaee.zabankhan.translate.llm.LlmError
+import com.ziaee.zabankhan.translate.llm.LlmPrompt
+import com.ziaee.zabankhan.translate.llm.LlmProvider
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+
+enum class AssistantProvider { OFFLINE, CLOUD }
+
+fun chooseAssistantProvider(saved: String, offlineReady: Boolean, cloudConfigured: Boolean): AssistantProvider? {
+    val available = buildList {
+        if (offlineReady) add(AssistantProvider.OFFLINE)
+        if (cloudConfigured) add(AssistantProvider.CLOUD)
+    }
+    return AssistantProvider.entries.firstOrNull { it.name == saved && it in available }
+        ?: available.firstOrNull()
+}
+
+class AssistantService(
+    val offline: OfflineAssistant,
+    private val settings: SettingsRepository,
+    private val cloudClient: (AppSettings) -> LlmClient?,
+) {
+    fun cloudConfigured(settings: AppSettings): Boolean = cloudClient(settings) != null
+    fun availableProviders(settings: AppSettings): List<AssistantProvider> = buildList {
+        if (offline.activeModel.value != null) add(AssistantProvider.OFFLINE)
+        if (cloudConfigured(settings)) add(AssistantProvider.CLOUD)
+    }
+    fun chosenProvider(settings: AppSettings): AssistantProvider? = chooseAssistantProvider(
+        settings.assistantProvider, offline.activeModel.value != null, cloudConfigured(settings)
+    )
+    suspend fun chooseProvider(provider: AssistantProvider) = settings.setAssistantProvider(provider.name)
+    fun cloudProviderName(settings: AppSettings): String = LlmProvider.entries.firstOrNull { it.name == settings.llmProvider }?.let {
+        when (it) { LlmProvider.OPENROUTER -> "OpenRouter"; LlmProvider.DEEPSEEK -> "DeepSeek"; LlmProvider.QWEN -> "Qwen"; LlmProvider.KIMI -> "Kimi"; LlmProvider.CUSTOM -> "Custom" }
+    }
+        ?: settings.llmProvider.takeIf { it.startsWith("https://") }?.let { "Custom" }.orEmpty()
+    fun providerLabel(provider: AssistantProvider, settings: AppSettings): String = when (provider) {
+        AssistantProvider.OFFLINE -> "On-device · ${offline.activeModel.value?.displayName ?: "Gemma"}"
+        AssistantProvider.CLOUD -> "Cloud · ${cloudProviderName(settings)}"
+    }
+    fun ask(provider: AssistantProvider, system: String, user: String): Flow<String> = when (provider) {
+        AssistantProvider.OFFLINE -> offline.ask("$system\n\n$user")
+        AssistantProvider.CLOUD -> flow {
+            val latest = settings.settings.first()
+            val client = cloudClient(latest) ?: throw LlmError(LlmError.Kind.MISSING_KEY)
+            emit(client.completeText(LlmPrompt(system, user)))
+        }
+    }
+}
+
+fun assistantSystemPrompt(meaningLangCode: String, targetLanguageName: String): String {
+    val meaningLanguage = when (meaningLangCode) { "fa" -> "Persian"; "en" -> "English"; "fr" -> "French"; else -> "the user's meaning language" }
+    return "You are a careful $targetLanguageName language tutor. Answer in $meaningLanguage only. " +
+        "Talk about the exact text the learner gave, not $targetLanguageName grammar in general. " +
+        "Quote $targetLanguageName words only inside backticks or on their own line. " +
+        "Do not add English terms or English translations in parentheses. " +
+        "If you are not sure about a rule, say so instead of guessing. Use short Markdown: a few bullets, no tables."
+}

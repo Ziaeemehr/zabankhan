@@ -13,6 +13,8 @@ import com.ziaee.zabankhan.speech.*
 import com.ziaee.zabankhan.speech.offline.createOfflineTts
 import com.ziaee.zabankhan.speech.offline.offlineInternetAvailable
 import com.ziaee.zabankhan.speech.offline.offlineModelPresent
+import com.ziaee.zabankhan.assistant.createOfflineAssistant
+import com.ziaee.zabankhan.assistant.AssistantService
 import com.ziaee.zabankhan.speech.edge.*
 import com.ziaee.zabankhan.pdf.AppFiles
 import com.ziaee.zabankhan.backup.driveSyncSupported
@@ -28,6 +30,8 @@ class AppContainer(
     http: HttpClient,
     feedbackEndpoint: String? = null,
 ) {
+    val offlineAssistant = createOfflineAssistant()
+    val assistantService = AssistantService(offlineAssistant, settings, ::llmClient)
     private val sourceHttp = http
     val http = http.config { install(WebSockets) }
     internal val feedback = feedbackEndpoint?.let { endpoint ->

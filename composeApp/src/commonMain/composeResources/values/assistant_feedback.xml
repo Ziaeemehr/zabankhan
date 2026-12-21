@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_feedback_button">Get AI feedback</string>
+    <string name="assistant_feedback_loading">Getting feedback…</string>
+    <string name="assistant_feedback_no_provider">Download the offline assistant in Settings or add a cloud API key</string>
+    <string name="assistant_feedback_speech_button">AI feedback on my speech</string>
+</resources>

@@ -78,6 +78,8 @@ import com.ziaee.zabankhan.lang.TextDir
 import com.ziaee.zabankhan.lang.isRtlText
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.speech.ShadowPhase
+import com.ziaee.zabankhan.assistant.AssistantContext
+import com.ziaee.zabankhan.assistant.AssistantFab
 import com.ziaee.zabankhan.speech.ShadowingController
 import com.ziaee.zabankhan.speech.createAudioPlayer
 import com.ziaee.zabankhan.speech.createTts
@@ -274,10 +276,11 @@ internal fun InteractiveLessonScreen(
         if (page == InteractiveLessonPage.Retell) retellPage { page = InteractiveLessonPage.None } else resourcesPage { page = InteractiveLessonPage.None }
         return
     }
-    Column(
+    Box(Modifier.fillMaxSize()) {
+      Column(
         Modifier.fillMaxSize().background(colors.page)
             .then(if (task?.dictation == true) Modifier.imePadding() else Modifier),
-    ) {
+      ) {
         InteractiveLessonHeader(
             progress = lessonProgressFraction(stepIndex, steps.size),
             streak = streak,
@@ -415,6 +418,11 @@ internal fun InteractiveLessonScreen(
                 LessonFeedbackSheet(task, answer, checked, continueLabel, !working, colors, ::advance)
             }
         }
+      }
+      AssistantFab(
+          Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 88.dp),
+          context = { AssistantContext(lesson.titleFr, lesson.asMarkdown(meaningLocale), lesson.targetLanguage) },
+      )
     }
     if (dictionaryOpen) {
         val close = { dictionaryOpen = false }

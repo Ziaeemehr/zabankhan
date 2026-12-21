@@ -1,0 +1,6 @@
+<resources>
+    <string name="assistant_ask_fab">Ask the assistant</string>
+    <string name="assistant_pdf_no_text">This page has no selectable text.</string>
+    <string name="assistant_pdf_page">Page %1$d</string>
+    <string name="assistant_offline_disclaimer">On-device answers may contain mistakes.</string>
+</resources>

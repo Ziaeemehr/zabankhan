@@ -17,6 +17,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.*
@@ -36,6 +37,8 @@ import androidx.compose.ui.unit.sp
 import com.ziaee.zabankhan.ui.theme.*
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.AppViewModel
+import com.ziaee.zabankhan.assistant.AssistantState
+import com.ziaee.zabankhan.assistant.AssistantIcon
 import com.ziaee.zabankhan.data.AppSettings
 import com.ziaee.zabankhan.data.appLanguages
 import com.ziaee.zabankhan.lang.*
@@ -119,6 +122,8 @@ fun SettingsScreen(
     openReviewSection: Boolean = false,
 ) {
     val repository = vm.container.settings
+    val offlineAssistant = vm.container.offlineAssistant
+    val offlineAssistantStates by offlineAssistant.modelStates.collectAsState()
     val speechSettingsScope = rememberCoroutineScope()
     val speechSettingsSnackbar = remember { SnackbarHostState() }
     val tts = remember { createTts() }
@@ -142,7 +147,8 @@ fun SettingsScreen(
         Res.string.ed_settings_backup,
         Res.string.about,
         Res.string.help_guides_title,
-    ) + listOfNotNull(Res.string.feedback_title.takeIf { feedback != null }, Res.string.release_announcements_title.takeIf { releaseAnnouncements != null })
+    ) + listOfNotNull(Res.string.feedback_title.takeIf { feedback != null }, Res.string.release_announcements_title.takeIf { releaseAnnouncements != null },
+        Res.string.assistant_settings_title.takeIf { offlineAssistant.isSupported })
     var selectedTab by rememberSaveable { mutableIntStateOf(if (openReviewSection) 4 else -1) }
     BackHandler(enabled = (!openReviewSection && selectedTab >= 0) || guideScreen != null) {
         when (guideScreen) {
@@ -352,6 +358,40 @@ fun SettingsScreen(
                                     TtsCacheSettings(vm.container, settings, speechSettingsScope, speechSettingsSnackbar)
                                 }
                             }
+                            !in 0..6 -> if (tabTitles[selectedTab] == Res.string.assistant_settings_title) {
+                                SettingsGroup(title = stringResource(Res.string.assistant_settings_title)) {
+                                    Text(stringResource(Res.string.assistant_settings_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(stringResource(Res.string.assistant_wifi_advice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    offlineAssistant.models.forEach { model ->
+                                        val state = offlineAssistantStates[model.id] ?: AssistantState.NotInstalled
+                                        val enoughRam = offlineAssistant.deviceRamBytes >= model.minRamBytes
+                                        val rowModifier = if (enoughRam) Modifier else Modifier.alpha(.5f)
+                                        Column(rowModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Text(model.displayName, style = MaterialTheme.typography.titleSmall)
+                                            Text("2.6 GB · ${stringResource(Res.string.assistant_needs_ram, "6")}", style = MaterialTheme.typography.bodySmall)
+                                            if (!enoughRam) Text(stringResource(Res.string.assistant_not_enough_ram), style = MaterialTheme.typography.bodySmall)
+                                            when (state) {
+                                                AssistantState.NotInstalled -> OutlinedButton(enabled = enoughRam, onClick = { offlineAssistant.download(model.id) }) { Text(stringResource(Res.string.assistant_download)) }
+                                                is AssistantState.Downloading -> {
+                                                    LinearProgressIndicator(progress = { state.progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+                                                    Text("${(state.progress.coerceIn(0f, 1f) * 100).toInt()}%", style = MaterialTheme.typography.labelMedium)
+                                                    FlowRow { TextButton(enabled = enoughRam, onClick = { offlineAssistant.cancelDownload(model.id) }) { Text(stringResource(Res.string.cancel)) } }
+                                                }
+                                                AssistantState.Ready -> FlowRow { Text(stringResource(Res.string.assistant_model_ready)); TextButton(onClick = { offlineAssistant.delete(model.id) }) { Text(stringResource(Res.string.delete)) } }
+                                                is AssistantState.Error -> {
+                                                    Text(state.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                        OutlinedButton(enabled = enoughRam, onClick = { offlineAssistant.download(model.id) }) { Text(stringResource(Res.string.assistant_download)) }
+                                                        TextButton(onClick = { offlineAssistant.delete(model.id) }) { Text(stringResource(Res.string.delete)) }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Text(stringResource(Res.string.assistant_provider_section), style = MaterialTheme.typography.titleSmall)
+                                    Text(stringResource(Res.string.assistant_provider_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
                             3 -> {
                                 var searchDictionary by remember { mutableStateOf(false) }
                                 com.ziaee.zabankhan.dictionary.OwnDictionarySettings(vm, settings) { searchDictionary = true }
@@ -419,10 +459,16 @@ private fun SettingsMenu(tabTitles: List<StringResource>, onSelect: (Int) -> Uni
     )
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
         EditorialCard {
-            tabTitles.forEachIndexed { index, title ->
-                if (index > 0) HomeEntryDivider()
+            val order = tabTitles.indices.toMutableList().apply {
+                val assistant = indexOfFirst { tabTitles[it] == Res.string.assistant_settings_title }
+                if (assistant >= 0) add(3, removeAt(assistant))
+            }
+            order.forEachIndexed { position, index ->
+                val title = tabTitles[index]
+                if (position > 0) HomeEntryDivider()
                 Row(
-                    Modifier.fillMaxWidth().clickable(role = Role.Button) { onSelect(index) }
+                    Modifier.fillMaxWidth()
+                        .clickable(role = Role.Button) { onSelect(index) }
                         .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -431,8 +477,7 @@ private fun SettingsMenu(tabTitles: List<StringResource>, onSelect: (Int) -> Uni
                         Modifier.size(40.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(if (title == Res.string.release_announcements_title) Icons.Default.Campaign else icons[index],
-                            null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                        if (title == Res.string.assistant_settings_title) Icon(AssistantIcon, null, tint = MaterialTheme.colorScheme.onSecondaryContainer) else Icon(when (title) { Res.string.release_announcements_title -> Icons.Default.Campaign; else -> icons.getOrElse(index) { Icons.Default.Settings } }, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
                     }
                     Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(18.dp),

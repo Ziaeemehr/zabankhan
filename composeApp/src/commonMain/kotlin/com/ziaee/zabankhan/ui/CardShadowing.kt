@@ -17,6 +17,11 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.data.VocabEntry
+import com.ziaee.zabankhan.data.AppSettings
+import com.ziaee.zabankhan.assistant.AssistantFeedbackPanel
+import com.ziaee.zabankhan.assistant.FeedbackKind
+import com.ziaee.zabankhan.assistant.buildFeedbackSystemPrompt
+import com.ziaee.zabankhan.assistant.buildSpeechFeedbackUser
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.srs.looksLikeScript
 import com.ziaee.zabankhan.speech.holdToRecord
@@ -42,11 +47,17 @@ internal fun CardShadowingRow(
     onPressEnd: () -> Unit,
     onPressCancel: () -> Unit,
     onReplayMine: () -> Unit,
-    direction: LayoutDirection = LayoutDirection.Ltr
+    direction: LayoutDirection = LayoutDirection.Ltr,
+    expected: String? = null,
+    languageName: String = "",
+    languageCode: String = "",
+    meaningLang: String = "",
+    settings: AppSettings? = null,
 ) {
     val matchedColor = Color(0xFF2E7D32)
     val missedColor = Color(0xFFC62828)
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically,
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Surface(
             shape = CircleShape,
@@ -86,5 +97,14 @@ internal fun CardShadowingRow(
                 Icon(Icons.Default.Headphones, stringResource(Res.string.shadowing_replay_mine))
             }
         }
+    }
+    val result = state.phase as? ShadowPhase.Result
+    if (result != null && result.heard.isNotBlank() && expected != null && settings != null) {
+        AssistantFeedbackPanel(
+            system = buildFeedbackSystemPrompt(FeedbackKind.SPEECH, languageName, meaningLang),
+            user = buildSpeechFeedbackUser(expected, result.heard), languageCode = languageCode, settings = settings,
+            buttonLabel = stringResource(com.ziaee.zabankhan.resources.Res.string.assistant_feedback_speech_button),
+        )
+    }
     }
 }

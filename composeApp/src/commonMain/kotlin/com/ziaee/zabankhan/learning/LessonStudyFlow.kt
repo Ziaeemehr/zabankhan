@@ -1,5 +1,12 @@
 package com.ziaee.zabankhan.learning
 
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import com.ziaee.zabankhan.translate.llm.LlmError
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,8 +35,6 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.School
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,8 +57,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -64,6 +67,11 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.AppViewModel
+import com.ziaee.zabankhan.assistant.AssistantFeedbackPanel
+import com.ziaee.zabankhan.assistant.FeedbackKind
+import com.ziaee.zabankhan.resources.assistant_feedback_button
+import com.ziaee.zabankhan.assistant.buildFeedbackSystemPrompt
+import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.grammar.GrammarNote
 import com.ziaee.zabankhan.grammar.GrammarPoster
@@ -81,16 +89,12 @@ import com.ziaee.zabankhan.ui.reader.formatReaderNumber
 import com.ziaee.zabankhan.ui.reader.lessonHeadingGap
 import com.ziaee.zabankhan.ui.reader.lessonHeadingStyle
 import com.ziaee.zabankhan.ui.reader.lessonIconSize
-import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.lang.normalizeVocabWord
 import com.ziaee.zabankhan.ui.theme.appFontFamily
 import com.ziaee.zabankhan.watch.VideoCatalog
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import com.ziaee.zabankhan.watch.YoutubeUrl
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
-import com.ziaee.zabankhan.translate.llm.LlmError
 import org.jetbrains.compose.resources.stringResource
 
 /** Practice, vocabulary saving, and related grammar after the last block of a lesson. */
@@ -107,7 +111,6 @@ internal fun LessonEndPanel(
     writing: (() -> Unit)? = null,
     meaningLocale: String = "fa",
     resumePractice: Boolean = false,
-    aiFeedback: (suspend (String) -> String)? = null,
 ) {
     val total = lesson.vocabulary.size
     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -120,7 +123,7 @@ internal fun LessonEndPanel(
                 Text(stringResource(Res.string.learn_practice_listening))
             }
         }
-        LessonProductionCard(lesson, meaningLocale, writing, aiFeedback)
+        LessonProductionCard(lesson, meaningLocale, writing, com.ziaee.zabankhan.app.LocalAppContainer.current.settings.settings.collectAsState(null).value)
         OutlinedButton(saveWords, Modifier.fillMaxWidth(), enabled = savedWords < total || canFillExamples) {
             Text(stringResource(when {
                 savedWords < total -> Res.string.learn_add_lesson_words
@@ -143,7 +146,7 @@ internal fun LessonEndPanel(
 }
 
 @Composable
-private fun LessonProductionCard(lesson: DialoguePreviewLesson, meaningLocale: String, writing: (() -> Unit)?, aiFeedback: (suspend (String) -> String)?) {
+private fun LessonProductionCard(lesson: DialoguePreviewLesson, meaningLocale: String, writing: (() -> Unit)?, settings: com.ziaee.zabankhan.data.AppSettings?) {
     val study = lesson.study
     val colors = MaterialTheme.colorScheme
     EditorialCard {
@@ -193,48 +196,16 @@ private fun LessonProductionCard(lesson: DialoguePreviewLesson, meaningLocale: S
                 var guideOpen by remember { mutableStateOf(false) }
                 var copied by remember { mutableStateOf(false) }
                 var retelling by remember { mutableStateOf("") }
-                var feedback by remember { mutableStateOf<String?>(null) }
-                var feedbackError by remember { mutableStateOf<String?>(null) }
-                var busy by remember { mutableStateOf(false) }
-                val missingKeyText = stringResource(Res.string.learn_retell_missing_key)
-                val errorText = stringResource(Res.string.learn_retell_error, "")
-                val clipboard = LocalClipboardManager.current
-                val scope = rememberCoroutineScope()
-                TextButton(onClick = { guideOpen = !guideOpen }) {
-                    Text(stringResource(if (guideOpen) Res.string.learn_retell_guide_hide else Res.string.learn_retell_guide_show))
-                }
-                if (guideOpen) Text(stringResource(Res.string.learn_retell_guide), style = MaterialTheme.typography.bodySmall)
-                @Suppress("DEPRECATION")
-                OutlinedButton(onClick = {
-                    clipboard.setText(AnnotatedString(retellPrompt(lesson, meaningLocale)))
-                    copied = true
-                }) { Text(stringResource(if (copied) Res.string.learn_retell_copied else Res.string.learn_retell_copy_prompt)) }
-                if (aiFeedback != null) {
-                    OutlinedTextField(
-                        retelling, { retelling = it }, Modifier.fillMaxWidth(),
+                val target = Languages.byCode(lesson.targetLanguage)
+                if (settings != null && target != null) {
+                    OutlinedTextField(retelling, { retelling = it }, Modifier.fillMaxWidth(),
                         label = { Text(stringResource(Res.string.learn_retell_your_answer)) },
-                        textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(retelling)),
-                        minLines = 3,
+                        textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(retelling)), minLines = 3)
+                    AssistantFeedbackPanel(
+                        system = buildFeedbackSystemPrompt(FeedbackKind.RETELL, target.englishName, settings.meaningLang, retellPrompt(lesson, meaningLocale)),
+                        user = retelling, languageCode = target.code, settings = settings,
+                        buttonLabel = stringResource(Res.string.assistant_feedback_button),
                     )
-                    Button(onClick = {
-                        scope.launch {
-                            busy = true
-                            feedbackError = null
-                            feedback = null
-                            try { feedback = aiFeedback(retelling) }
-                            catch (cancelled: CancellationException) { throw cancelled }
-                            catch (error: LlmError) {
-                                feedbackError = if (error.kind == LlmError.Kind.MISSING_KEY) missingKeyText
-                                else errorText + error.kind.name
-                            } catch (_: Exception) {
-                                feedbackError = errorText + LlmError.Kind.BAD_RESPONSE.name
-                            } finally { busy = false }
-                        }
-                    }, enabled = retelling.isNotBlank() && !busy) {
-                        Text(stringResource(if (busy) Res.string.learn_retell_loading else Res.string.learn_retell_get_feedback))
-                    }
-                    feedback?.let { Text(it, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(it))) }
-                    feedbackError?.let { Text(it, color = colors.error) }
                 }
             }
         }
@@ -529,10 +500,7 @@ internal fun DialogueQuestionsRoute(
                 nextLabel = nextLabel,
                 requirePass = requirePass,
                 retellPage = { close ->
-                    RetellScreen(lesson, meaningLocale, close) { answer ->
-                        val appSettings = vm.settings.value ?: throw LlmError(LlmError.Kind.MISSING_KEY)
-                        vm.container.retellFeedback(appSettings, retellPrompt(lesson, meaningLocale), answer)
-                    }
+RetellScreen(lesson, meaningLocale, close, vm.settings.value)
                 },
                 otherLessonQuestions = remember(bundle, language, level, lesson.id) {
                     bundle.orderedLessons(language, level).filter { it.id != lesson.id }.flatMap { it.questions }

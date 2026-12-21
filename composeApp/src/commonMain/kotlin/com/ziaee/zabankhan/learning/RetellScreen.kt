@@ -1,8 +1,8 @@
 package com.ziaee.zabankhan.learning
 
 import androidx.compose.foundation.layout.Spacer
+import com.ziaee.zabankhan.resources.assistant_feedback_button
 import com.ziaee.zabankhan.resources.learn_retell_mic_short
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.height
@@ -42,13 +42,17 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.ziaee.zabankhan.assistant.AssistantFeedbackPanel
+import com.ziaee.zabankhan.assistant.FeedbackKind
+import com.ziaee.zabankhan.assistant.buildFeedbackSystemPrompt
+import com.ziaee.zabankhan.data.AppSettings
+import com.ziaee.zabankhan.lang.Languages
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,14 +70,10 @@ import com.ziaee.zabankhan.resources.learn_retell_copy_prompt
 import com.ziaee.zabankhan.resources.learn_retell_copied
 import com.ziaee.zabankhan.resources.learn_retell_detail
 import com.ziaee.zabankhan.resources.learn_retell_dialogue
-import com.ziaee.zabankhan.resources.learn_retell_error
-import com.ziaee.zabankhan.resources.learn_retell_get_feedback
 import com.ziaee.zabankhan.resources.learn_retell_guide
 import com.ziaee.zabankhan.resources.learn_retell_guide_hide
 import com.ziaee.zabankhan.resources.learn_retell_guide_show
-import com.ziaee.zabankhan.resources.learn_retell_loading
 import com.ziaee.zabankhan.resources.learn_retell_main_idea
-import com.ziaee.zabankhan.resources.learn_retell_missing_key
 import com.ziaee.zabankhan.resources.learn_retell_reading
 import com.ziaee.zabankhan.resources.learn_retell_rephrase
 import com.ziaee.zabankhan.resources.learn_retell_title
@@ -93,7 +93,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-internal fun RetellScreen(lesson: DialoguePreviewLesson, meaningLocale: String, back: () -> Unit, aiFeedback: suspend (String) -> String) {
+internal fun RetellScreen(lesson: DialoguePreviewLesson, meaningLocale: String, back: () -> Unit, settings: AppSettings?) {
     var answer by remember(lesson.id) { mutableStateOf("") }
     var editing by remember { mutableStateOf(false) }
     var guide by remember { mutableStateOf(false) }
@@ -101,9 +101,6 @@ internal fun RetellScreen(lesson: DialoguePreviewLesson, meaningLocale: String, 
     var listening by remember { mutableStateOf(false) }
     var requestingMic by remember { mutableStateOf(false) }
     var speechError by remember { mutableStateOf<String?>(null) }
-    var feedback by remember { mutableStateOf<String?>(null) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var busy by remember { mutableStateOf(false) }
     val speechUnavailable = stringResource(Res.string.learn_speech_not_available)
     val recognizer = remember(lesson.id) { createSpeechRecognizer() }
     val permission = rememberVoiceRecordingPermission { granted ->
@@ -113,10 +110,7 @@ internal fun RetellScreen(lesson: DialoguePreviewLesson, meaningLocale: String, 
         }
     }
     val colors = interactiveLessonColors()
-    val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
-    val missingKey = stringResource(Res.string.learn_retell_missing_key)
-    val feedbackError = stringResource(Res.string.learn_retell_error, "")
     fun leaveEditor() { editing = false }
     BackHandler(enabled = editing) { leaveEditor() }
     DisposableEffect(recognizer) { onDispose { listening = false; recognizer.stop() } }
@@ -177,16 +171,12 @@ internal fun RetellScreen(lesson: DialoguePreviewLesson, meaningLocale: String, 
                         speechError?.let { Text(it, color = lessonRed) }
                     }
                 }
-                Button(onClick = { scope.launch {
-                    busy = true; error = null; feedback = null
-                    try { feedback = aiFeedback(answer) }
-                    catch (cancelled: CancellationException) { throw cancelled }
-                    catch (e: LlmError) { error = if (e.kind == LlmError.Kind.MISSING_KEY) missingKey else feedbackError + e.kind.name }
-                    catch (_: Exception) { error = feedbackError + LlmError.Kind.BAD_RESPONSE.name }
-                    finally { busy = false }
-                } }, enabled = answer.isNotBlank() && !busy, modifier = Modifier.fillMaxWidth().height(56.dp), colors = ButtonDefaults.buttonColors(disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant, disabledContentColor = colors.ink.copy(alpha = .38f))) { Text(stringResource(if (busy) Res.string.learn_retell_loading else Res.string.learn_retell_get_feedback)) }
-                feedback?.let { Text(it, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(it))) }
-                error?.let { Text(it, color = lessonRed) }
+                val target = Languages.byCode(lesson.targetLanguage)
+                if (settings != null && target != null) AssistantFeedbackPanel(
+                    system = buildFeedbackSystemPrompt(FeedbackKind.RETELL, target.englishName, settings.meaningLang, retellPrompt(lesson, meaningLocale)),
+                    user = answer, languageCode = target.code, settings = settings,
+                    buttonLabel = stringResource(Res.string.assistant_feedback_button),
+                )
             }
         }
     }

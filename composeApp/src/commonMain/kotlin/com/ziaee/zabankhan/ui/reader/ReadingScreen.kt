@@ -7,6 +7,8 @@ import com.ziaee.zabankhan.learning.DialoguePreviewLesson
 import com.ziaee.zabankhan.learning.dialogueReadingPercent
 import com.ziaee.zabankhan.learning.lessonTurnAudioPath
 import com.ziaee.zabankhan.learning.lessonPlaybackQueue
+import com.ziaee.zabankhan.assistant.AssistantContext
+import com.ziaee.zabankhan.assistant.AssistantFab
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -570,7 +572,13 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
         LocalTextContextMenuToolbarProvider provides selectionToolbarController,
         LocalTextContextMenuDropdownProvider provides selectionToolbarController,
         LocalReaderFindRevision provides findRevision) {
-        Scaffold(modifier = Modifier.onGloballyPositioned { selectionToolbarController.coordinates = it }, containerColor = palette.background, topBar = {
+        Scaffold(modifier = Modifier.onGloballyPositioned { selectionToolbarController.coordinates = it }, containerColor = palette.background, floatingActionButton = {
+            val anchor = if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex
+            AssistantFab(context = {
+                val paragraphs = parts.drop(anchor.coerceIn(0, parts.size)).take(6).map { it.block.plainText }.filter { it.isNotBlank() }
+                paragraphs.joinToString("\n\n").takeIf(String::isNotBlank)?.let { AssistantContext(text.title, it, lang.code) }
+            })
+        }, topBar = {
             Column {
                 TopAppBar(title = {
                     Column(Modifier.fillMaxWidth()) {

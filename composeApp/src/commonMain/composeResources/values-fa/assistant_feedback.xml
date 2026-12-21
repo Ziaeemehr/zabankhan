@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_feedback_button">بازخورد هوش مصنوعی</string>
+    <string name="assistant_feedback_loading">در حال دریافت بازخورد…</string>
+    <string name="assistant_feedback_no_provider">دستیار آفلاین را از تنظیمات دانلود کنید یا کلید API ابری اضافه کنید</string>
+    <string name="assistant_feedback_speech_button">بازخورد هوش مصنوعی درباره گفتارم</string>
+</resources>

@@ -84,6 +84,7 @@ data class AppSettings(
     val llmProvider: String = "",
     val llmApiKey: String = "",
     val llmModel: String = "",
+    val assistantProvider: String = "",
     val pdfInkPalette: List<String> = emptyList(),
     val pdfPenWidth: Float = PDF_INK_DEFAULT_WIDTH,
     val pdfHighlighterWidth: Float = PDF_INK_DEFAULT_WIDTH,
@@ -183,6 +184,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val llmProvider = stringPreferencesKey("llm_provider")
         val llmKey = stringPreferencesKey("llm_api_key")
         val llmModel = stringPreferencesKey("llm_model")
+        val assistantProvider = stringPreferencesKey("assistant_provider")
     }
 
     val settings: Flow<AppSettings> = store.data.onStart { migratePreferences() }.combine(secretRevision) { p, _ ->
@@ -266,6 +268,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             // A Keychain/Keystore failure must not take the whole settings flow (and app launch) down.
             llmApiKey = runCatching { secrets.get(LLM_API_KEY) }.getOrNull().orEmpty(),
             llmModel = p[K.llmModel].orEmpty(),
+            assistantProvider = p[K.assistantProvider].orEmpty(),
         )
     }
 
@@ -380,6 +383,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         it[K.lastHighlight] = value
     }
     suspend fun setPdfPenWidth(width: Float) = store.edit { it[K.pdfPenWidth] = width }
+    suspend fun setAssistantProvider(name: String) = store.edit { it[K.assistantProvider] = name }
     suspend fun setPdfHighlighterWidth(width: Float) = store.edit { it[K.pdfHighlighterWidth] = width }
     suspend fun setPdfEraserSize(size: Float) = store.edit { it[K.pdfEraserSize] = size }
     suspend fun setPdfInkColor(highlighter: Boolean, color: String) = store.edit {
