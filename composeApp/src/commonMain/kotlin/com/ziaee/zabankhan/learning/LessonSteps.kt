@@ -367,5 +367,8 @@ internal fun wrongWords(steps: List<LessonStep>, results: Map<Int, Boolean>): Li
         if (step is LessonStep.Exercise && results[index] == false) step.spec.reviewWords else emptyList()
     }.distinctBy { it.normalizedWord() }
 
+/** A lesson unlocks the next stage once at least 70% of its questions are answered correctly. */
+internal fun passesLesson(correct: Int, total: Int): Boolean = total == 0 || correct * 10 >= total * 7
+
 internal fun lessonProgressFraction(stepIndex: Int, stepCount: Int): Float =
     if (stepCount <= 1) 0f else stepIndex.coerceIn(0, stepCount - 1).toFloat() / (stepCount - 1)

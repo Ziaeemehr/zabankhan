@@ -368,7 +368,7 @@ internal fun InteractiveLessonScreen(
                         onRetell = { page = InteractiveLessonPage.Retell },
                         onResources = { page = InteractiveLessonPage.Resources },
                     ) {
-                        val passed = score.comprehensionCorrect == steps.count { it is LessonStep.Comprehension }
+                        val passed = passesLesson(score.comprehensionCorrect, steps.count { it is LessonStep.Comprehension })
                         if (!requirePass || options.unlockLessons || passed) {
                             LessonAction(stringResource(nextLabel), enabled = true, colors = colors, onClick = next)
                         } else {

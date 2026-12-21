@@ -401,4 +401,13 @@ class LessonStepsTest {
         }
         assertEquals(1, finishes)
     }
+
+    @Test
+    fun lessonPassNeedsSeventyPercent() {
+        assertTrue(passesLesson(7, 10))
+        assertFalse(passesLesson(6, 10))
+        assertTrue(passesLesson(0, 0))
+        assertTrue(passesLesson(3, 4))
+        assertFalse(passesLesson(2, 4))
+    }
 }

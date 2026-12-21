@@ -237,7 +237,7 @@ internal fun DialogueQuestionsContent(
                                         goTo(0)
                                     }, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.learn_dialogue_retry)) }
                                 }
-                                if (!requirePass || feedback.unlockLessons || correct == ordered.size) {
+                                if (!requirePass || feedback.unlockLessons || passesLesson(correct, ordered.size)) {
                                     next?.let { Button(it, Modifier.fillMaxWidth()) { Text(stringResource(nextLabel)) } }
                                 } else {
                                     Text(stringResource(Res.string.learn_pass_to_unlock))
