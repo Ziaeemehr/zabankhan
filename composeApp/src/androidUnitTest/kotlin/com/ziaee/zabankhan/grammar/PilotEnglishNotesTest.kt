@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 class PilotEnglishNotesTest {
     @Test fun parsesAllPilotEnglishNotes() {
         val notes = parseGrammarNotes(File("src/androidMain/assets/pilot/grammar-en-notes.json").readText(), Languages.ENGLISH)
-        assertEquals(54, notes.size)
+        assertEquals(57, notes.size)
         assertTrue(notes.all { it.titleLearning.isNotBlank() })
     }
 

@@ -10,6 +10,7 @@ A grammar question is a `DialogueQuestion` with `skill: "grammar"` and a new opt
 - Wording: question in the target language; Persian in `fa` fields. No trick questions. One grammar point per question.
 - Correct answer: `feedback.fa` = one short sentence saying why it is right ("because ...").
 - Each wrong option: `distractorFeedback.<id>.fa` = one short sentence saying why that exact option is wrong, naming the rule. Never just "wrong".
+- Option text is always in the target language, never a Persian translation (owner rule, explicit for French B1). Persian appears only in `fa` fields and feedback.
 - Persian text is meaning/explanation only (no Persian-language learning).
 
 ## 2. Tracking (app)
@@ -23,3 +24,5 @@ On the lesson Summary step, for each weak topic (max 2, most wrong first) show a
 ## 4. Done criteria for a lesson
 
 Passes the content validator: at least 3 grammar questions, every one has `noteId`, `feedback.fa` and a `distractorFeedback.fa` for each wrong option, and every `noteId` exists in the lesson's linked notes.
+
+See also `docs/LESSON-AUTHORING-STANDARD.md` (whole-course authoring, B1/B2 interaction, audio).

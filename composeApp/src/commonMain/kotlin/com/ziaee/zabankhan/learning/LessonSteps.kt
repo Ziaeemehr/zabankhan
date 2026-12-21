@@ -57,7 +57,8 @@ internal sealed interface LessonExercise {
     ) : LessonExercise
 }
 
-internal fun DialoguePreviewLesson.isInteractive() = true
+// B1+ turns are paragraph-long (median ~29 words), too long for dictation and sentence building.
+internal fun DialoguePreviewLesson.isInteractive() = level == "A1" || level == "A2"
 
 internal const val LESSON_EXERCISE_BLANK = "_____"
 internal const val ACTIVE_ANSWER = "answer"

@@ -1,0 +1,518 @@
+{
+  "version": 1,
+  "posters": [
+    {
+      "id": "be-verb",
+      "titleEn": "The verb be: am, is, are",
+      "titleFa": "فعل بودن: am، is، are",
+      "file": "images/en/infographics/be-verb.webp",
+      "notes": [
+        "be-verb"
+      ]
+    },
+    {
+      "id": "subject-pronouns",
+      "titleEn": "Subject pronouns",
+      "titleFa": "ضمیرهای فاعلی",
+      "file": "images/en/infographics/subject-pronouns.webp",
+      "notes": [
+        "subject-pronouns"
+      ]
+    },
+    {
+      "id": "a-an",
+      "titleEn": "A and an",
+      "titleFa": "حرف تعریف a و an",
+      "file": "images/en/infographics/a-an.webp",
+      "notes": [
+        "a-an"
+      ]
+    },
+    {
+      "id": "plural-s",
+      "titleEn": "Plural nouns with -s",
+      "titleFa": "جمع بستن اسم با s",
+      "file": "images/en/infographics/plural-s.webp",
+      "notes": [
+        "plural-s"
+      ]
+    },
+    {
+      "id": "this-that",
+      "titleEn": "This and that",
+      "titleFa": "اشاره: this و that",
+      "file": "images/en/infographics/this-that.webp",
+      "notes": [
+        "this-that"
+      ]
+    },
+    {
+      "id": "possessive-adjectives",
+      "titleEn": "My, your, her and whose",
+      "titleFa": "صفت ملکی و whose",
+      "file": "images/en/infographics/possessive-adjectives.webp",
+      "notes": [
+        "possessive-adjectives"
+      ]
+    },
+    {
+      "id": "numbers-1-10",
+      "titleEn": "Numbers one to ten",
+      "titleFa": "عددها از یک تا ده",
+      "file": "images/en/infographics/numbers-1-10.webp",
+      "notes": [
+        "numbers-1-10"
+      ]
+    },
+    {
+      "id": "yes-no-questions",
+      "titleEn": "Yes or no questions",
+      "titleFa": "پرسش بله یا خیر",
+      "file": "images/en/infographics/yes-no-questions.webp",
+      "notes": [
+        "yes-no-questions"
+      ]
+    },
+    {
+      "id": "wh-questions",
+      "titleEn": "Question words: what, where, how, whose",
+      "titleFa": "کلمه‌های پرسشی",
+      "file": "images/en/infographics/wh-questions.webp",
+      "notes": [
+        "wh-questions"
+      ]
+    },
+    {
+      "id": "be-negatives-questions",
+      "titleEn": "Be: negatives, questions and short answers",
+      "titleFa": "منفی، پرسشی و جواب کوتاه با فعل بودن",
+      "file": "images/en/infographics/be-negatives-questions.webp",
+      "notes": [
+        "be-negatives-questions"
+      ]
+    },
+    {
+      "id": "articles-the-zero",
+      "titleEn": "Articles: a, an, the and no article",
+      "titleFa": "حرف تعریف: a، an، the و حالت بدون حرف تعریف",
+      "file": "images/en/infographics/articles-the-zero.webp",
+      "notes": [
+        "articles-the-zero"
+      ]
+    },
+    {
+      "id": "irregular-plurals",
+      "titleEn": "Irregular plurals",
+      "titleFa": "جمع‌های بی‌قاعده",
+      "file": "images/en/infographics/irregular-plurals.webp",
+      "notes": [
+        "irregular-plurals"
+      ]
+    },
+    {
+      "id": "object-pronouns",
+      "titleEn": "Object pronouns",
+      "titleFa": "ضمیرهای مفعولی",
+      "file": "images/en/infographics/object-pronouns.webp",
+      "notes": [
+        "object-pronouns"
+      ]
+    },
+    {
+      "id": "possessive-s",
+      "titleEn": "Possessive ’s: Tom’s book",
+      "titleFa": "مالکیت با ’s: کتاب تام",
+      "file": "images/en/infographics/possessive-s.webp",
+      "notes": [
+        "possessive-s"
+      ]
+    },
+    {
+      "id": "there-is-are",
+      "titleEn": "There is and there are",
+      "titleFa": "بیان وجود با there is و there are",
+      "file": "images/en/infographics/there-is-are.webp",
+      "notes": [
+        "there-is-are"
+      ]
+    },
+    {
+      "id": "have-got",
+      "titleEn": "Have got and has got",
+      "titleFa": "داشتن با have got و has got",
+      "file": "images/en/infographics/have-got.webp",
+      "notes": [
+        "have-got"
+      ]
+    },
+    {
+      "id": "present-simple",
+      "titleEn": "Present simple: affirmative",
+      "titleFa": "حال ساده: جملهٔ مثبت",
+      "file": "images/en/infographics/present-simple.webp",
+      "notes": [
+        "present-simple"
+      ]
+    },
+    {
+      "id": "present-simple-neg-questions",
+      "titleEn": "Present simple negatives and questions",
+      "titleFa": "منفی و پرسشی در حال ساده",
+      "file": "images/en/infographics/present-simple-neg-questions.webp",
+      "notes": [
+        "present-simple-neg-questions"
+      ]
+    },
+    {
+      "id": "adverbs-of-frequency",
+      "titleEn": "Adverbs of frequency",
+      "titleFa": "قیدهای تکرار",
+      "file": "images/en/infographics/adverbs-of-frequency.webp",
+      "notes": [
+        "adverbs-of-frequency"
+      ]
+    },
+    {
+      "id": "can-cant",
+      "titleEn": "Can and can't",
+      "titleFa": "توانایی و اجازه با can و can't",
+      "file": "images/en/infographics/can-cant.webp",
+      "notes": [
+        "can-cant"
+      ]
+    },
+    {
+      "id": "imperatives",
+      "titleEn": "Imperatives and let's",
+      "titleFa": "جمله‌های امری و پیشنهاد با let's",
+      "file": "images/en/infographics/imperatives.webp",
+      "notes": [
+        "imperatives"
+      ]
+    },
+    {
+      "id": "present-continuous",
+      "titleEn": "Present continuous",
+      "titleFa": "حال استمراری",
+      "file": "images/en/infographics/present-continuous.webp",
+      "notes": [
+        "present-continuous"
+      ]
+    },
+    {
+      "id": "prepositions-place",
+      "titleEn": "Prepositions of place",
+      "titleFa": "حرف‌های اضافهٔ مکان",
+      "file": "images/en/infographics/prepositions-place.webp",
+      "notes": [
+        "prepositions-place"
+      ]
+    },
+    {
+      "id": "prepositions-time",
+      "titleEn": "Prepositions of time",
+      "titleFa": "حرف‌های اضافهٔ زمان",
+      "file": "images/en/infographics/prepositions-time.webp",
+      "notes": [
+        "prepositions-time"
+      ]
+    },
+    {
+      "id": "some-any",
+      "titleEn": "Some and any",
+      "titleFa": "کاربرد some و any",
+      "file": "images/en/infographics/some-any.webp",
+      "notes": [
+        "some-any"
+      ]
+    },
+    {
+      "id": "countable-uncountable",
+      "titleEn": "Countable and uncountable nouns",
+      "titleFa": "اسم‌های قابل‌شمارش و غیرقابل‌شمارش",
+      "file": "images/en/infographics/countable-uncountable.webp",
+      "notes": [
+        "countable-uncountable"
+      ]
+    },
+    {
+      "id": "much-many-a-lot-of",
+      "titleEn": "Much, many, and a lot of",
+      "titleFa": "گفتن مقدار و تعداد با much، many و a lot of",
+      "file": "images/en/infographics/much-many-a-lot-of.webp",
+      "notes": [
+        "much-many-a-lot-of"
+      ]
+    },
+    {
+      "id": "like-ing",
+      "titleEn": "Like, love, and hate + -ing",
+      "titleFa": "بیان علاقه با like، love و hate و فعل ing‌دار",
+      "file": "images/en/infographics/like-ing.webp",
+      "notes": [
+        "like-ing"
+      ]
+    },
+    {
+      "id": "comparatives-superlatives-basic",
+      "titleEn": "Comparatives and superlatives",
+      "titleFa": "صفت‌های تفضیلی و عالی",
+      "file": "images/en/infographics/comparatives-superlatives-basic.webp",
+      "notes": [
+        "comparatives-superlatives-basic"
+      ]
+    },
+    {
+      "id": "past-simple-be",
+      "titleEn": "Past simple of be: was and were",
+      "titleFa": "گذشتهٔ فعل بودن با was و were",
+      "file": "images/en/infographics/past-simple-be.webp",
+      "notes": [
+        "past-simple-be"
+      ]
+    },
+    {
+      "id": "past-simple-regular",
+      "titleEn": "Past simple: regular verbs",
+      "titleFa": "گذشتهٔ سادهٔ فعل‌های باقاعده",
+      "file": "images/en/infographics/past-simple-regular.webp",
+      "notes": [
+        "past-simple-regular"
+      ]
+    },
+    {
+      "id": "past-simple-irregular",
+      "titleEn": "Past simple: irregular verbs",
+      "titleFa": "گذشتهٔ سادهٔ فعل‌های بی‌قاعده",
+      "file": "images/en/infographics/past-simple-irregular.webp",
+      "notes": [
+        "past-simple-irregular"
+      ]
+    },
+    {
+      "id": "would-like",
+      "titleEn": "Would like: polite requests and offers",
+      "titleFa": "درخواست و تعارف مؤدبانه با would like",
+      "file": "images/en/infographics/would-like.webp",
+      "notes": [
+        "would-like"
+      ]
+    },
+    {
+      "id": "dates-time-numbers",
+      "titleEn": "Numbers 11–100, dates, and time",
+      "titleFa": "اعداد ۱۱ تا ۱۰۰، تاریخ و ساعت",
+      "file": "images/en/infographics/dates-time-numbers.webp",
+      "notes": [
+        "dates-time-numbers"
+      ]
+    },
+    {
+      "id": "past-simple-neg-questions",
+      "titleEn": "Past simple negatives and questions",
+      "titleFa": "نفی و پرسش در گذشتهٔ ساده",
+      "file": "images/en/infographics/past-simple-neg-questions.webp",
+      "notes": [
+        "past-simple-neg-questions"
+      ]
+    },
+    {
+      "id": "past-continuous",
+      "titleEn": "Past continuous",
+      "titleFa": "گذشتهٔ استمراری",
+      "file": "images/en/infographics/past-continuous.webp",
+      "notes": [
+        "past-continuous"
+      ]
+    },
+    {
+      "id": "present-perfect-basics",
+      "titleEn": "Present perfect basics",
+      "titleFa": "حال کامل در انگلیسی",
+      "file": "images/en/infographics/present-perfect-basics.webp",
+      "notes": [
+        "present-perfect-basics"
+      ]
+    },
+    {
+      "id": "ever-never-already-yet",
+      "titleEn": "Ever, never, already and yet",
+      "titleFa": "کاربرد ever، never، already و yet",
+      "file": "images/en/infographics/ever-never-already-yet.webp",
+      "notes": [
+        "ever-never-already-yet"
+      ]
+    },
+    {
+      "id": "be-going-to",
+      "titleEn": "Future with be going to",
+      "titleFa": "آینده با be going to",
+      "file": "images/en/infographics/be-going-to.webp",
+      "notes": [
+        "be-going-to"
+      ]
+    },
+    {
+      "id": "will",
+      "titleEn": "Future with will",
+      "titleFa": "آینده با will",
+      "file": "images/en/infographics/will.webp",
+      "notes": [
+        "will"
+      ]
+    },
+    {
+      "id": "comparatives-superlatives-full",
+      "titleEn": "Comparisons: as … as, less and least",
+      "titleFa": "مقایسه‌های تکمیلی: برابری، کمتر و کمترین",
+      "file": "images/en/infographics/comparatives-superlatives-full.webp",
+      "notes": [
+        "comparatives-superlatives-full"
+      ]
+    },
+    {
+      "id": "have-to-must",
+      "titleEn": "Obligation and rules: have to and must",
+      "titleFa": "الزام و ممنوعیت با have to و must",
+      "file": "images/en/infographics/have-to-must.webp",
+      "notes": [
+        "have-to-must"
+      ]
+    },
+    {
+      "id": "should",
+      "titleEn": "Advice with should",
+      "titleFa": "توصیه با should",
+      "file": "images/en/infographics/should.webp",
+      "notes": [
+        "should"
+      ]
+    },
+    {
+      "id": "first-conditional",
+      "titleEn": "First conditional",
+      "titleFa": "شرطی نوع اول",
+      "file": "images/en/infographics/first-conditional.webp",
+      "notes": [
+        "first-conditional"
+      ]
+    },
+    {
+      "id": "adverbs-of-manner",
+      "titleEn": "Adverbs of manner",
+      "titleFa": "قیدهای حالت",
+      "file": "images/en/infographics/adverbs-of-manner.webp",
+      "notes": [
+        "adverbs-of-manner"
+      ]
+    },
+    {
+      "id": "too-enough",
+      "titleEn": "Too and enough",
+      "titleFa": "بیش از حد و به‌اندازهٔ کافی",
+      "file": "images/en/infographics/too-enough.webp",
+      "notes": [
+        "too-enough"
+      ]
+    },
+    {
+      "id": "relative-clauses",
+      "titleEn": "Relative clauses: who, which, that",
+      "titleFa": "جمله‌های موصولی با who، which و that",
+      "file": "images/en/infographics/relative-clauses.webp",
+      "notes": [
+        "relative-clauses"
+      ]
+    },
+    {
+      "id": "gerund-infinitive",
+      "titleEn": "Verb + -ing or to + verb",
+      "titleFa": "بعد از فعل: ing یا to",
+      "file": "images/en/infographics/gerund-infinitive.webp",
+      "notes": [
+        "gerund-infinitive"
+      ]
+    },
+    {
+      "id": "phrasal-verbs",
+      "titleEn": "Phrasal verbs",
+      "titleFa": "فعل‌های عبارتی",
+      "file": "images/en/infographics/phrasal-verbs.webp",
+      "notes": [
+        "phrasal-verbs"
+      ]
+    },
+    {
+      "id": "reflexive-pronouns",
+      "titleEn": "Reflexive pronouns",
+      "titleFa": "ضمیرهای انعکاسی",
+      "file": "images/en/infographics/reflexive-pronouns.webp",
+      "notes": [
+        "reflexive-pronouns"
+      ]
+    },
+    {
+      "id": "possessive-pronouns",
+      "titleEn": "Possessive pronouns: mine, yours",
+      "titleFa": "ضمیرهای ملکی با mine و yours",
+      "file": "images/en/infographics/possessive-pronouns.webp",
+      "notes": [
+        "possessive-pronouns"
+      ]
+    },
+    {
+      "id": "quantifiers",
+      "titleEn": "Quantifiers: a few, a little, and more",
+      "titleFa": "واژه‌های مقدار با a few، a little و چند شکل دیگر",
+      "file": "images/en/infographics/quantifiers.webp",
+      "notes": [
+        "quantifiers"
+      ]
+    },
+    {
+      "id": "used-to",
+      "titleEn": "Used to: past habits and states",
+      "titleFa": "عادت‌ها و وضعیت‌های گذشته با used to",
+      "file": "images/en/infographics/used-to.webp",
+      "notes": [
+        "used-to"
+      ]
+    },
+    {
+      "id": "passive-intro",
+      "titleEn": "The passive: present and past simple",
+      "titleFa": "مجهول در حال ساده و گذشتهٔ ساده",
+      "file": "images/en/infographics/passive-intro.webp",
+      "notes": [
+        "passive-intro"
+      ]
+    },
+    {
+      "id": "could-requests",
+      "titleEn": "Polite requests and permission",
+      "titleFa": "درخواست مؤدبانه و اجازه گرفتن",
+      "file": "images/en/infographics/could-requests.webp",
+      "notes": [
+        "could-requests"
+      ]
+    },
+    {
+      "id": "suggestions-invitations",
+      "titleEn": "Suggestions and invitations",
+      "titleFa": "پیشنهاد دادن و دعوت کردن",
+      "file": "images/en/infographics/suggestions-invitations.webp",
+      "notes": [
+        "suggestions-invitations"
+      ]
+    },
+    {
+      "id": "connectors-basic",
+      "titleEn": "Connecting ideas with simple clauses",
+      "titleFa": "پیوند دادن جمله‌های ساده",
+      "file": "images/en/infographics/connectors-basic.webp",
+      "notes": [
+        "connectors-basic"
+      ]
+    }
+  ]
+}

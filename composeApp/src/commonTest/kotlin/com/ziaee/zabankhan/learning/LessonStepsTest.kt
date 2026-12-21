@@ -40,6 +40,8 @@ class LessonStepsTest {
         val lesson = pilot()
         assertTrue(lesson.isInteractive())
         assertTrue(lesson.copy(level = "A2").isInteractive())
+        assertFalse(lesson.copy(level = "B1").isInteractive())
+        assertFalse(lesson.copy(level = "B2").isInteractive())
         val steps = lessonSteps(lesson, "fa")
         val draft = LessonQuestionDraft(step = 3, answers = mapOf("r1" to "1", ACTIVE_ANSWER to "Non"))
         assertEquals(draft, restoreInteractiveDraft(steps, draft))

@@ -8412,6 +8412,461 @@
           ]
         }
       ]
+    },
+    {
+      "id": "could-requests",
+      "group": "structures",
+      "level": "A2",
+      "titleEn": "Polite requests and permission",
+      "titleFa": "درخواست مؤدبانه و اجازه گرفتن",
+      "aliasesEn": [
+        "polite requests",
+        "asking for permission",
+        "could you",
+        "can I",
+        "may I"
+      ],
+      "aliasesFa": [
+        "درخواست مؤدبانه",
+        "اجازه گرفتن",
+        "درخواست با افعال وجهی"
+      ],
+      "related": [
+        "can-cant",
+        "yes-no-questions",
+        "would-like"
+      ],
+      "blocks": [
+        {
+          "type": "summary",
+          "markdown": [
+            {
+              "kind": "p",
+              "text": "برای اینکه از کسی بخواهیم کاری انجام دهد، می‌توانیم از `Could you ...?` یا `Can you ...?` استفاده کنیم. برای اینکه بپرسیم آیا خودمان اجازه داریم کاری انجام دهیم، می‌گوییم `Can I ...?`، `Could I ...?` یا `May I ...?`. با `Could I ...?` می‌توانیم خدمتی را هم مؤدبانه درخواست کنیم."
+            }
+          ]
+        },
+        {
+          "type": "usage",
+          "markdown": [
+            {
+              "kind": "li",
+              "text": "`Can you ...?` در گفت‌وگوی روزمره رایج است. `Could you ...?` معمولاً درخواست را ملایم‌تر می‌کند."
+            },
+            {
+              "kind": "li",
+              "text": "برای اجازه گرفتن، `Can I ...?` در گفت‌وگوی روزمره رایج است. `Could I ...?` مؤدبانه‌تر و `May I ...?` رسمی‌تر است."
+            },
+            {
+              "kind": "li",
+              "text": "برای درخواست مؤدبانهٔ یک خدمت، مثلاً گرفتن نوبت، می‌توانید بگویید `Could I make an appointment?` (می‌شود وقت بگیرم؟)"
+            }
+          ]
+        },
+        {
+          "type": "structure",
+          "patterns": [
+            "Could / Can + you + base verb ...?",
+            "Can / Could / May + I + base verb ...?"
+          ],
+          "text": [
+            {
+              "kind": "p",
+              "text": "بعد از `can`، `could` یا `may` در سؤال، فاعل و سپس شکل سادهٔ فعل بدون `to` می‌آید."
+            }
+          ]
+        },
+        {
+          "type": "examples",
+          "items": [
+            {
+              "id": "ex1",
+              "en": "Could you open the window, please?",
+              "fa": "ممکن است لطفاً پنجره را باز کنید؟",
+              "highlights": [
+                [
+                  0,
+                  14
+                ]
+              ]
+            },
+            {
+              "id": "ex2",
+              "en": "Can you help me carry this bag?",
+              "fa": "می‌توانی برای حمل این کیف کمکم کنی؟",
+              "highlights": [
+                [
+                  0,
+                  12
+                ]
+              ]
+            },
+            {
+              "id": "ex3",
+              "en": "Can I sit here?",
+              "fa": "می‌توانم اینجا بنشینم؟",
+              "highlights": [
+                [
+                  0,
+                  9
+                ]
+              ]
+            },
+            {
+              "id": "ex4",
+              "en": "Could I borrow your pen?",
+              "fa": "می‌شود خودکارتان را قرض بگیرم؟",
+              "highlights": [
+                [
+                  0,
+                  14
+                ]
+              ]
+            },
+            {
+              "id": "ex5",
+              "en": "May I come in?",
+              "fa": "اجازه هست وارد شوم؟",
+              "highlights": [
+                [
+                  0,
+                  10
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "mistake",
+          "wrong": "Could you to help me?",
+          "right": "Could you help me?",
+          "why": "بعد از `could` شکل سادهٔ فعل می‌آید. بگویید `help`، بدون `to`."
+        },
+        {
+          "type": "more",
+          "markdown": [
+            {
+              "kind": "li",
+              "text": "در `Could you close the door?` (ممکن است در را ببندید؟)، `could` برای درخواست مؤدبانه در زمان حال به کار می‌رود."
+            },
+            {
+              "kind": "li",
+              "text": "برای پذیرفتن یک درخواست یا دادن اجازه می‌توانید بگویید `Sure.` (حتماً.) یا `Of course.` (البته.)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suggestions-invitations",
+      "group": "structures",
+      "level": "A2",
+      "titleEn": "Suggestions and invitations",
+      "titleFa": "پیشنهاد دادن و دعوت کردن",
+      "aliasesEn": [
+        "let's",
+        "why don't we",
+        "how about",
+        "would you like to",
+        "accepting and declining invitations"
+      ],
+      "aliasesFa": [
+        "پیشنهاد دادن",
+        "دعوت کردن",
+        "پذیرفتن و رد کردن دعوت"
+      ],
+      "related": [
+        "would-like",
+        "like-ing",
+        "gerund-infinitive"
+      ],
+      "blocks": [
+        {
+          "type": "summary",
+          "markdown": [
+            {
+              "kind": "p",
+              "text": "برای پیشنهاد کاری که می‌توانیم با هم انجام دهیم، از `Let’s ...`، `Why don’t we ...?` یا `How about ...?` استفاده می‌کنیم. برای دعوت کردن می‌توانیم بگوییم `Would you like to ...?`."
+            }
+          ]
+        },
+        {
+          "type": "usage",
+          "markdown": [
+            {
+              "kind": "li",
+              "text": "`Let’s ...` یک پیشنهاد مستقیم است. با `Why don’t we ...?` یا `How about ...?` می‌توانید پیشنهادتان را به شکل سؤال مطرح کنید."
+            },
+            {
+              "kind": "li",
+              "text": "برای پذیرفتن پیشنهاد بگویید `Good idea!` (فکر خوبی است!) و برای پذیرفتن دعوت بگویید `I’d love to.` (با کمال میل.) برای رد کردن مؤدبانه می‌توانید بگویید `Sorry, I can’t.` (متأسفم، نمی‌توانم.)"
+            }
+          ]
+        },
+        {
+          "type": "structure",
+          "patterns": [
+            "Let's + base verb ...",
+            "Why don't we + base verb ...?",
+            "How about + noun / verb-ing ...?",
+            "Would you like to + base verb ...?"
+          ],
+          "text": [
+            {
+              "kind": "p",
+              "text": "بعد از `Let’s` و `Why don’t we` شکل سادهٔ فعل می‌آید. بعد از `How about` می‌توانیم اسم یا شکل `-ing` فعل بیاوریم. در `Would you like to ...?`، بعد از `to` شکل سادهٔ فعل می‌آید."
+            }
+          ]
+        },
+        {
+          "type": "examples",
+          "items": [
+            {
+              "id": "ex1",
+              "en": "Let's go for a walk.",
+              "fa": "بیا برویم قدم بزنیم.",
+              "highlights": [
+                [
+                  0,
+                  8
+                ]
+              ]
+            },
+            {
+              "id": "ex2",
+              "en": "Why don't we meet at six?",
+              "fa": "چطور است ساعت شش همدیگر را ببینیم؟",
+              "highlights": [
+                [
+                  0,
+                  17
+                ]
+              ]
+            },
+            {
+              "id": "ex3",
+              "en": "How about watching a film?",
+              "fa": "چطور است فیلمی ببینیم؟",
+              "highlights": [
+                [
+                  0,
+                  18
+                ]
+              ]
+            },
+            {
+              "id": "ex4",
+              "en": "Would you like to have dinner with us?",
+              "fa": "دوست دارید با ما شام بخورید؟",
+              "highlights": [
+                [
+                  0,
+                  22
+                ]
+              ]
+            },
+            {
+              "id": "ex5",
+              "en": "Thanks, I'd love to.",
+              "fa": "ممنون، با کمال میل.",
+              "highlights": [
+                [
+                  8,
+                  19
+                ]
+              ]
+            },
+            {
+              "id": "ex6",
+              "en": "Sorry, I can't. I'm working tonight.",
+              "fa": "متأسفم، نمی‌توانم. امشب سرِ کارم.",
+              "highlights": [
+                [
+                  0,
+                  14
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "mistake",
+          "wrong": "How about go to the park?",
+          "right": "How about going to the park?",
+          "why": "اگر بعد از `How about` فعل می‌آورید، از شکل `-ing` استفاده کنید."
+        },
+        {
+          "type": "more",
+          "markdown": [
+            {
+              "kind": "li",
+              "text": "با `How about Saturday?` (شنبه چطور است؟) می‌توانید زمان دیگری پیشنهاد دهید."
+            },
+            {
+              "kind": "li",
+              "text": "برای رد کردن دعوت همراه با تشکر می‌توانید بگویید `Thanks for inviting me, but I can’t come.` (ممنون که دعوتم کردید، ولی نمی‌توانم بیایم.)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connectors-basic",
+      "group": "structures",
+      "level": "A2",
+      "titleEn": "Connecting ideas with simple clauses",
+      "titleFa": "پیوند دادن جمله‌های ساده",
+      "aliasesEn": [
+        "basic connectors",
+        "because",
+        "but",
+        "so",
+        "when",
+        "and",
+        "then"
+      ],
+      "aliasesFa": [
+        "واژه‌های ربط",
+        "پیوند دادن جمله‌ها",
+        "بیان دلیل، نتیجه و ترتیب"
+      ],
+      "related": [
+        "present-simple",
+        "past-simple-regular",
+        "first-conditional"
+      ],
+      "blocks": [
+        {
+          "type": "summary",
+          "markdown": [
+            {
+              "kind": "p",
+              "text": "با `because`، `but`، `so`، `when`، `and` و `then` می‌توانیم رابطهٔ میان دو رویداد یا دو فکر را روشن کنیم."
+            }
+          ]
+        },
+        {
+          "type": "usage",
+          "markdown": [
+            {
+              "kind": "li",
+              "text": "`because` دلیل را معرفی می‌کند و `so` نتیجه را. `I stayed home because I was tired.` (در خانه ماندم چون خسته بودم.) `I was tired, so I stayed home.` (خسته بودم، پس در خانه ماندم.)"
+            },
+            {
+              "kind": "li",
+              "text": "`but` تفاوت یا تضاد را نشان می‌دهد و `and` اطلاعاتی اضافه می‌کند."
+            },
+            {
+              "kind": "li",
+              "text": "`when` می‌گوید کاری چه زمانی اتفاق می‌افتد. `then` کار بعدی را در یک ترتیب نشان می‌دهد."
+            }
+          ]
+        },
+        {
+          "type": "structure",
+          "patterns": [
+            "clause + because + reason clause",
+            "Because + reason clause, + main clause",
+            "reason clause + so + result clause",
+            "clause + and / but + clause",
+            "clause + when + time clause",
+            "When + time clause, + main clause",
+            "clause + and then + clause"
+          ],
+          "text": [
+            {
+              "kind": "p",
+              "text": "در این الگوها هر بخش جمله فاعل و فعل دارد. اگر بخش دارای `when` یا `because` را اول بیاورید، بعد از آن ویرگول بگذارید. `When I got home, I called Ali.` (وقتی به خانه رسیدم، به علی زنگ زدم.) `Because it was cold, we stayed inside.` (چون هوا سرد بود، داخل ماندیم.)"
+            }
+          ]
+        },
+        {
+          "type": "examples",
+          "items": [
+            {
+              "id": "ex1",
+              "en": "We took the bus because it was raining.",
+              "fa": "با اتوبوس رفتیم چون باران می‌بارید.",
+              "highlights": [
+                [
+                  16,
+                  23
+                ]
+              ]
+            },
+            {
+              "id": "ex2",
+              "en": "I like tea, but my sister likes coffee.",
+              "fa": "من چای دوست دارم، ولی خواهرم قهوه دوست دارد.",
+              "highlights": [
+                [
+                  12,
+                  15
+                ]
+              ]
+            },
+            {
+              "id": "ex3",
+              "en": "It was getting late, so we went home.",
+              "fa": "داشت دیر می‌شد، پس به خانه رفتیم.",
+              "highlights": [
+                [
+                  21,
+                  23
+                ]
+              ]
+            },
+            {
+              "id": "ex4",
+              "en": "I listen to music when I cook.",
+              "fa": "وقتی آشپزی می‌کنم، به موسیقی گوش می‌دهم.",
+              "highlights": [
+                [
+                  18,
+                  22
+                ]
+              ]
+            },
+            {
+              "id": "ex5",
+              "en": "Sara made dinner, and Ali washed the dishes.",
+              "fa": "سارا شام درست کرد و علی ظرف‌ها را شست.",
+              "highlights": [
+                [
+                  18,
+                  21
+                ]
+              ]
+            },
+            {
+              "id": "ex6",
+              "en": "We had lunch, and then we went for a walk.",
+              "fa": "ناهار خوردیم و بعد برای قدم زدن بیرون رفتیم.",
+              "highlights": [
+                [
+                  14,
+                  22
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "mistake",
+          "wrong": "Because it was cold, so we stayed inside.",
+          "right": "Because it was cold, we stayed inside.",
+          "why": "برای بیان یک رابطهٔ دلیل و نتیجه در این جمله، یکی از دو الگوی `because` یا `so` را به کار ببرید."
+        },
+        {
+          "type": "more",
+          "markdown": [
+            {
+              "kind": "li",
+              "text": "می‌توانید `then` را اول یک جملهٔ تازه هم بیاورید. `We had lunch. Then we went for a walk.` (ناهار خوردیم. بعد برای قدم زدن بیرون رفتیم.)"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

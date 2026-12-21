@@ -210,6 +210,15 @@
           "notes": [
             "first-conditional"
           ]
+        },
+        {
+          "id": "requests-and-suggestions",
+          "titleEn": "Requests and suggestions",
+          "titleFa": "درخواست‌ها و پیشنهادها",
+          "notes": [
+            "could-requests",
+            "suggestions-invitations"
+          ]
         }
       ]
     },
@@ -254,6 +263,14 @@
           "notes": [
             "relative-clauses",
             "passive-intro"
+          ]
+        },
+        {
+          "id": "connectors",
+          "titleEn": "Connecting ideas",
+          "titleFa": "پیوند دادن جمله‌ها",
+          "notes": [
+            "connectors-basic"
           ]
         }
       ]

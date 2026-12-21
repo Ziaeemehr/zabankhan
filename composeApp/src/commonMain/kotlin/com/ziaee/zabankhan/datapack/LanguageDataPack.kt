@@ -28,6 +28,7 @@ object LanguageDataPacks {
             // Debug pilot: grammar only, other parts empty.
             LanguageDataPack(loadLemmaLexicon("", "", spec), loadIdiomLexicon("", spec), parseGrammarNotes(notes.decodeToString(), spec),
                 ExamQuestionSet("", ExamSource("pilot", "", ""), emptyList()),
+                posters = DebugPilot.read("pilot/grammar-$lang-posters.json")?.let { parseGrammarPosters(it.decodeToString(), spec) }.orEmpty(),
                 grammarLabels = DebugPilot.read("pilot/grammar-$lang-labels.json")?.let { l -> Json.parseToJsonElement(l.decodeToString()).jsonObject.mapValues { it.value.jsonPrimitive.content } }.orEmpty(),
                 grammarIndex = DebugPilot.read("pilot/grammar-$lang-index.json")?.let { parseGrammarIndex(it.decodeToString(), spec, notes.let { n -> parseGrammarNotes(n.decodeToString(), spec) }) }.orEmpty()).also { loaded[lang] = it }
         }
