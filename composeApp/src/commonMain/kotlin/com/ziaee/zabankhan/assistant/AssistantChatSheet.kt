@@ -1,36 +1,52 @@
 package com.ziaee.zabankhan.assistant
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.LocalAppContainer
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.resources.*
+import com.ziaee.zabankhan.speech.createDictationRecognizer
+import com.ziaee.zabankhan.speech.rememberMicPermission
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-data class AssistantContext(val title: String, val text: String, val languageCode: String)
+/** [selection] is what the learner tapped (word or phrase); it is shown above the chat. Page text alone stays hidden. */
+data class AssistantContext(val title: String, val text: String, val languageCode: String, val selection: String? = null)
 private data class ChatMessage(val user: Boolean, var text: String, val providerLabel: String = "", val cloud: Boolean = false, var error: String? = null)
 
 fun buildChatUserPrompt(context: AssistantContext?, history: List<Pair<Boolean, String>>, question: String, budget: Int): String = buildString {
     context?.let {
-        val prefix = "Context (${it.title}):\n"
+        it.selection?.let { selected -> append("Selected by the learner: ").append(selected).append("\n") }
+        val prefix = "Reference text (${it.title}; use only if the question is about it):\n"
         val available = budget.coerceAtLeast(0)
         val cut = it.text.length > available
         append(prefix)
@@ -48,16 +64,25 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
     val service = container.assistantService
     val offline = service.offline
     val scope = rememberCoroutineScope()
+    val permission = rememberMicPermission()
+    val recognizer = remember { createDictationRecognizer() }
     val settings by container.settings.settings.collectAsState(null)
     val modelState by offline.state.collectAsState()
     val listState = rememberLazyListState()
     val clipboard = LocalClipboardManager.current
     var messages by remember { mutableStateOf(emptyList<ChatMessage>()) }
     var input by remember { mutableStateOf("") }
+    var listening by remember { mutableStateOf(false) }
+    var errorText by remember { mutableStateOf<String?>(null) }
     var streaming by remember { mutableStateOf<Job?>(null) }
     val currentSettings = settings
     val selected = currentSettings?.let(service::chosenProvider)
     val cloudName = currentSettings?.let(service::cloudProviderName).orEmpty()
+    val dictLang = context?.languageCode ?: settings?.learningLang
+    val canDictate = dictLang != null && Languages.learnable.any { it.code == dictLang }
+    var dictChoice by remember(dictLang) { mutableStateOf(dictLang) }
+    var dictMenu by remember { mutableStateOf(false) }
+    DisposableEffect(recognizer) { onDispose { recognizer.stop() } }
     fun send(question: String) {
         val cfg = currentSettings ?: return
         val provider = service.chosenProvider(cfg) ?: return
@@ -88,27 +113,83 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
     LaunchedEffect(messages.size, streaming) { if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().fillMaxHeight().imePadding().navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(AssistantIcon, null); Text(stringResource(Res.string.assistant_chat_title), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            // One compact header row; provider choice lives in a menu so the messages get the screen.
+            val activeModel = offline.activeModel.collectAsState().value
+            val cloudReady = currentSettings?.let(service::cloudConfigured) == true
+            var providerMenu by remember { mutableStateOf(false) }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(AssistantIcon, null)
+                Text(stringResource(Res.string.assistant_chat_title), style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.weight(1f))
+                val modelStates by offline.modelStates.collectAsState()
+                val cloudModel = currentSettings?.llmModel.orEmpty()
+                val cloudTitle = listOf(cloudName, cloudModel).filter(String::isNotBlank).joinToString(" · ")
+                Box {
+                    AssistChip(
+                        onClick = { providerMenu = true },
+                        label = {
+                            Text(when (selected) {
+                                AssistantProvider.CLOUD -> stringResource(Res.string.assistant_provider_cloud_short, cloudTitle)
+                                AssistantProvider.OFFLINE -> activeModel?.displayName ?: stringResource(Res.string.assistant_provider_none)
+                                null -> stringResource(Res.string.assistant_provider_none)
+                            }, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        },
+                        trailingIcon = { Icon(Icons.Default.ArrowDropDown, null) },
+                        colors = if (selected == AssistantProvider.CLOUD) AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer) else AssistChipDefaults.assistChipColors(),
+                    )
+                    DropdownMenu(expanded = providerMenu, onDismissRequest = { providerMenu = false }) {
+                        Text(stringResource(Res.string.assistant_menu_offline), Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        offline.models.forEach { model ->
+                            val state = modelStates[model.id] ?: AssistantState.NotInstalled
+                            val ready = state is AssistantState.Ready
+                            DropdownMenuItem(
+                                text = {
+                                    Column {
+                                        Text(model.displayName)
+                                        Text(when (state) {
+                                            is AssistantState.Ready -> stringResource(Res.string.assistant_provider_offline)
+                                            is AssistantState.Downloading -> "${(state.progress * 100).toInt()}%"
+                                            else -> stringResource(Res.string.assistant_download)
+                                        }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                },
+                                leadingIcon = { if (selected == AssistantProvider.OFFLINE && activeModel?.id == model.id) Icon(Icons.Default.Check, null) else Icon(AssistantIcon, null) },
+                                onClick = {
+                                    providerMenu = false
+                                    if (ready) scope.launch { service.chooseProvider(AssistantProvider.OFFLINE) }
+                                    else if (state !is AssistantState.Downloading && offline.isSupported) offline.download(model.id)
+                                },
+                                enabled = ready || (offline.isSupported && state !is AssistantState.Downloading),
+                            )
+                        }
+                        HorizontalDivider()
+                        Text(stringResource(Res.string.assistant_menu_cloud), Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
+                        DropdownMenuItem(
+                            text = {
+                                Column {
+                                    Text(cloudTitle.ifBlank { stringResource(Res.string.assistant_menu_cloud) })
+                                    Text(stringResource(if (cloudReady) Res.string.assistant_cloud_cost else Res.string.assistant_cloud_missing), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            },
+                            leadingIcon = { if (selected == AssistantProvider.CLOUD) Icon(Icons.Default.Check, null) else Icon(Icons.Default.Cloud, null) },
+                            onClick = { providerMenu = false; scope.launch { service.chooseProvider(AssistantProvider.CLOUD) } },
+                            enabled = cloudReady,
+                        )
+                    }
+                }
                 IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, stringResource(Res.string.assistant_close)) }
             }
-            context?.let { AssistChip(onClick = {}, label = { Text(stringResource(Res.string.assistant_context_chip, it.title)) }) }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                FilterChip(selected == AssistantProvider.OFFLINE, { scope.launch { service.chooseProvider(AssistantProvider.OFFLINE) } }, label = { Text(stringResource(Res.string.assistant_provider_offline)) }, enabled = offline.activeModel.collectAsState().value != null)
-                FilterChip(selected == AssistantProvider.CLOUD, { scope.launch { service.chooseProvider(AssistantProvider.CLOUD) } }, label = { Text(stringResource(Res.string.assistant_provider_cloud, cloudName)) }, enabled = currentSettings?.let(service::cloudConfigured) == true, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer))
-                if (offline.isSupported && offline.activeModel.collectAsState().value == null) TextButton(onClick = offline::download) { Text(stringResource(Res.string.assistant_download)) }
-            }
-            if (currentSettings?.let(service::cloudConfigured) == false) Text(stringResource(Res.string.assistant_cloud_missing), style = MaterialTheme.typography.bodySmall)
-            if (!offline.isSupported && offline.activeModel.collectAsState().value == null) Text(stringResource(Res.string.assistant_not_enough_ram), style = MaterialTheme.typography.bodySmall)
+            context?.selection?.let { Text(stringResource(Res.string.assistant_context_chip, it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            if (!offline.isSupported && activeModel == null && !cloudReady) Text(stringResource(Res.string.assistant_not_enough_ram), style = MaterialTheme.typography.bodySmall)
             if (modelState is AssistantState.Downloading) LinearProgressIndicator({ (modelState as AssistantState.Downloading).progress }, Modifier.fillMaxWidth())
             LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (messages.isEmpty()) item { Text(stringResource(Res.string.assistant_chat_hint), style = MaterialTheme.typography.bodyMedium) }
                 itemsIndexed(messages) { _, message ->
-                    if (message.user) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { Surface(Modifier.fillMaxWidth(.88f), color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium) { SelectionContainer { Text(message.text, Modifier.padding(12.dp)) } } }
+                    if (message.user) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { Surface(Modifier.fillMaxWidth(.88f), color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium) { SelectionContainer { AssistantMarkdown(message.text, context?.languageCode, Modifier.padding(12.dp)) } } }
                     else Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.medium) {
                         Column(Modifier.padding(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(message.providerLabel, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = if (message.cloud) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(if (message.cloud) stringResource(Res.string.assistant_provider_cloud_short, message.providerLabel.substringAfter("· ")) else stringResource(Res.string.assistant_badge_offline, message.providerLabel.substringAfter("· ")), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = if (message.cloud) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant)
                                 IconButton(onClick = { clipboard.setText(AnnotatedString(message.text)) }, enabled = message.text.isNotEmpty()) { Icon(Icons.Default.ContentCopy, stringResource(Res.string.assistant_copy)) }
                             }
                             SelectionContainer { AssistantMarkdown(message.text, context?.languageCode) }
@@ -118,8 +199,69 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
                     }
                 }
             }
+            if (listening) Text(stringResource(Res.string.assistant_voice_listening), style = MaterialTheme.typography.labelMedium)
+            errorText?.let { Text(stringResource(Res.string.assistant_voice_error, it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error) }
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(input, { input = it }, Modifier.weight(1f), placeholder = { Text(stringResource(Res.string.assistant_chat_input_hint)) }, maxLines = 4)
+                if (canDictate) Box {
+                    val learningCode = requireNotNull(dictLang)
+                    TextButton(
+                        onClick = { dictMenu = true },
+                        enabled = !listening,
+                        contentPadding = PaddingValues(horizontal = 4.dp),
+                    ) {
+                        Text(requireNotNull(dictChoice).uppercase(), style = MaterialTheme.typography.labelSmall)
+                        Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(16.dp))
+                    }
+                    DropdownMenu(expanded = dictMenu, onDismissRequest = { dictMenu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(learningCode.uppercase()) },
+                            onClick = { dictChoice = learningCode; dictMenu = false },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("FA") },
+                            onClick = { dictChoice = "fa"; dictMenu = false },
+                        )
+                    }
+                }
+                if (canDictate) IconButton(onClick = {
+                    errorText = null
+                    if (listening) recognizer.stop()
+                    else if (!permission.granted) permission.request()
+                    else scope.launch {
+                        listening = true
+                        try {
+                            val text = recognizer.listenOnce(requireNotNull(dictChoice)).getOrThrow().text
+                            if (text.isNotBlank()) input = input + (if (input.isBlank()) "" else " ") + text
+                        } catch (cancelled: CancellationException) { throw cancelled }
+                        catch (error: Exception) { errorText = error.message ?: error::class.simpleName.orEmpty() }
+                        finally { listening = false }
+                    }
+                }, enabled = !listening || permission.granted) {
+                    if (listening) {
+                        val pulse by rememberInfiniteTransition(label = "dictation").animateFloat(
+                            initialValue = 1f,
+                            targetValue = 1.15f,
+                            animationSpec = infiniteRepeatable(tween(750), RepeatMode.Reverse),
+                            label = "stop button scale",
+                        )
+                        Surface(
+                            modifier = Modifier.size(36.dp).scale(pulse),
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.error,
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.Default.Stop,
+                                    stringResource(Res.string.assistant_voice_stop),
+                                    tint = MaterialTheme.colorScheme.onError,
+                                )
+                            }
+                        }
+                    } else {
+                        Icon(Icons.Default.Mic, stringResource(Res.string.assistant_voice_start))
+                    }
+                }
                 IconButton(onClick = { streaming?.cancel() ?: send(input) }, enabled = streaming != null || (input.isNotBlank() && selected != null)) { Icon(if (streaming != null) Icons.Default.Stop else Icons.Default.Send, stringResource(if (streaming != null) Res.string.assistant_stop else Res.string.assistant_send)) }
             }
         }

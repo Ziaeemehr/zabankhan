@@ -3,4 +3,15 @@
     <string name="assistant_pdf_no_text">Cette page n'a pas de texte sélectionnable.</string>
     <string name="assistant_pdf_page">Page %1$d</string>
     <string name="assistant_offline_disclaimer">Les réponses hors ligne peuvent contenir des erreurs.</string>
+    <string name="assistant_provider_cloud_short">Cloud · %1$s</string>
+    <string name="assistant_provider_none">Choisir un modèle</string>
+    <string name="assistant_badge_offline">Sur l’appareil · %1$s</string>
+    <string name="assistant_menu_offline">Modèles hors ligne</string>
+    <string name="assistant_menu_cloud">Cloud (votre clé API)</string>
+    <string name="assistant_cloud_cost">Utilise votre clé ; le service peut facturer</string>
+    <string name="assistant_voice_start">Démarrer la dictée vocale</string>
+    <string name="assistant_voice_stop">Arrêter la dictée vocale</string>
+    <string name="assistant_voice_listening">Écoute en cours…</string>
+    <string name="assistant_voice_tip">Pour une dictée plus précise, surtout en persan, vous pouvez utiliser un clavier vocal comme Gboard ou Wispr Flow.</string>
+    <string name="assistant_voice_error">Échec de la dictée vocale : %1$s</string>
 </resources>

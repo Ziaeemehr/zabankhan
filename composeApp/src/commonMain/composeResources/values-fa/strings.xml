@@ -555,5 +555,4 @@
     <string name="assistant_stop">توقف</string>
     <string name="assistant_send">ارسال</string>
     <string name="assistant_close">بستن</string>
-    <string name="assistant_explain_sentence_question">دستور زبان این جمله را توضیح بده: %1$s</string>
 </resources>

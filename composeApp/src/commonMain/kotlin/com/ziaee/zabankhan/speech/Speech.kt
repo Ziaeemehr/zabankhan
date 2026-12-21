@@ -51,6 +51,7 @@ interface SpeechRecognizer {
     fun clearRecording() {}
 }
 expect fun createSpeechRecognizer(): SpeechRecognizer
+expect fun createDictationRecognizer(): SpeechRecognizer
 expect fun createVoiceRecorder(): SpeechRecognizer
 interface MicPermission {
     val granted: Boolean

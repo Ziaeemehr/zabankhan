@@ -82,13 +82,18 @@ private class AndroidTts : Tts {
 private val sharedTts: Tts by lazy { ActivityTts(AndroidTts()) }
 actual fun createDeviceTts(): Tts = sharedTts
 
-private class AndroidRecognizer : SpeechRecognizer {
+private class AndroidRecognizer(
+    private val resolveLocale: (String) -> String = { learningSpeechLanguage(it).sttLocale },
+) : SpeechRecognizer {
     private var engine: AndroidSpeechEngine? = null
     private var released: CompletableDeferred<Unit>? = null
     private var recording: ShortArray? = null
     override val hasRecording get() = recording != null
     override suspend fun listenOnce(langCode: String, maxMs: Long): Result<RecognizedSpeech> = withContext(Dispatchers.Main.immediate) {
-        val current = AndroidSpeechEngine(speechContext, learningSpeechLanguage(langCode).sttLocale)
+        if (!AndroidSpeechEngine.isAvailable(speechContext)) {
+            return@withContext Result.failure(IllegalStateException("Speech recognition unavailable"))
+        }
+        val current = AndroidSpeechEngine(speechContext, resolveLocale(langCode))
         val end = CompletableDeferred<Unit>()
         engine = current; released = end; clearRecording()
         try {
@@ -123,6 +128,9 @@ private class SelectedRecognizer : SpeechRecognizer {
     override fun clearRecording() { current?.clearRecording() }
 }
 actual fun createSpeechRecognizer(): SpeechRecognizer = SelectedRecognizer()
+actual fun createDictationRecognizer(): SpeechRecognizer = AndroidRecognizer { langCode ->
+    if (langCode == "fa") "fa-IR" else learningSpeechLanguage(langCode).sttLocale
+}
 private class AndroidVoiceRecorder : SpeechRecognizer {
     private var recorder: MicRecorder? = null
     private var stopped: CompletableDeferred<Unit>? = null

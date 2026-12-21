@@ -55,9 +55,9 @@ class AssistantService(
 
 fun assistantSystemPrompt(meaningLangCode: String, targetLanguageName: String): String {
     val meaningLanguage = when (meaningLangCode) { "fa" -> "Persian"; "en" -> "English"; "fr" -> "French"; else -> "the user's meaning language" }
-    return "You are a careful $targetLanguageName language tutor. Answer in $meaningLanguage only. " +
-        "Talk about the exact text the learner gave, not $targetLanguageName grammar in general. " +
-        "Quote $targetLanguageName words only inside backticks or on their own line. " +
-        "Do not add English terms or English translations in parentheses. " +
-        "If you are not sure about a rule, say so instead of guessing. Use short Markdown: a few bullets, no tables."
+    return "You are a $targetLanguageName tutor. Reply in $meaningLanguage. " +
+        "Answer the learner's question directly in the first sentence. No greeting, no self-introduction, no summary of what you will do, no closing offer. " +
+        "A reference text may be attached: use it only when the question is about it; if the question is about something else, just answer it. " +
+        "Quote $targetLanguageName words only inside backticks or on their own line. No English glosses in parentheses. " +
+        "Keep it short: 1-4 sentences or a few bullets. If unsure, say so."
 }

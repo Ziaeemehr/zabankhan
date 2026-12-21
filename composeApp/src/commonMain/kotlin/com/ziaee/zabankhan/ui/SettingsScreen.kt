@@ -362,6 +362,11 @@ fun SettingsScreen(
                                 SettingsGroup(title = stringResource(Res.string.assistant_settings_title)) {
                                     Text(stringResource(Res.string.assistant_settings_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text(stringResource(Res.string.assistant_wifi_advice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(
+                                        stringResource(Res.string.assistant_voice_tip),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                     offlineAssistant.models.forEach { model ->
                                         val state = offlineAssistantStates[model.id] ?: AssistantState.NotInstalled
                                         val enoughRam = offlineAssistant.deviceRamBytes >= model.minRamBytes

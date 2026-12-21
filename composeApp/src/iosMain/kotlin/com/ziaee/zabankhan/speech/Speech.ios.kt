@@ -119,7 +119,7 @@ private class IosRecognizer : SpeechRecognizer {
         NSFileManager.defaultManager.removeItemAtURL(recordingUrl, error = null)
     }
     override suspend fun listenOnce(langCode: String, maxMs: Long): Result<RecognizedSpeech> = withContext(Dispatchers.Main.immediate) {
-        val lang = learningSpeechLanguage(langCode)
+        val locale = if (langCode == "fa") "fa-IR" else learningSpeechLanguage(langCode).sttLocale
         val session = AVAudioSession.sharedInstance()
         val previousCategory = session.category
         val previousMode = session.mode
@@ -128,7 +128,7 @@ private class IosRecognizer : SpeechRecognizer {
         var latest: RecognizedSpeech? = null
         try {
             check(authorizeMic()) { "Microphone or speech permission denied" }
-            val recognizer = SFSpeechRecognizer(NSLocale(lang.sttLocale)) ?: error("Speech recognition unavailable")
+            val recognizer = SFSpeechRecognizer(NSLocale(locale)) ?: error("Speech recognition unavailable")
             check(recognizer.available) { "Speech recognition unavailable" }
             withTimeout(maxMs) {
                 suspendCancellableCoroutine { continuation ->
@@ -184,6 +184,7 @@ private class IosRecognizer : SpeechRecognizer {
     override fun stop() { audio?.stop(); request?.endAudio() }
 }
 actual fun createSpeechRecognizer(): SpeechRecognizer = IosRecognizer()
+actual fun createDictationRecognizer(): SpeechRecognizer = createSpeechRecognizer()
 private class IosVoiceRecorder : SpeechRecognizer {
     private val recordingUrl get() = NSURL.fileURLWithPath("${com.ziaee.zabankhan.pdf.AppFiles.cacheDir}/voice-${NSUUID().UUIDString}.m4a")
     private var recorder: AVAudioRecorder? = null

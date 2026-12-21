@@ -372,10 +372,8 @@ private fun ReferenceDictionaryPane(
                     }
                 }
                 if ((assistant.isSupported || vm.container.assistantService.cloudConfigured(settings)) && selection.sentence.isNotBlank()) {
-                    FilledTonalButton(onClick = { if (vm.container.assistantService.chosenProvider(settings) != null) showGrammarExplanation = true else if (assistant.isSupported) showAssistantDownloadDialog = true }, contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.height(40.dp)) {
-                        Icon(AssistantIcon, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(Res.string.assistant_explain_grammar))
+                    FilledTonalIconButton(onClick = { if (vm.container.assistantService.chosenProvider(settings) != null) showGrammarExplanation = true else if (assistant.isSupported) showAssistantDownloadDialog = true }, modifier = Modifier.size(40.dp)) {
+                        Icon(AssistantIcon, contentDescription = stringResource(Res.string.assistant_explain_grammar), modifier = Modifier.size(20.dp))
                     }
                 }
                 run {
@@ -636,6 +634,11 @@ private fun ReferenceDictionaryPane(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(Res.string.assistant_download_prompt))
+                    Text(
+                        stringResource(Res.string.assistant_voice_tip),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     when (val state = assistantState) {
                         is AssistantState.Downloading -> {
                             LinearProgressIndicator(progress = { state.progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
@@ -661,6 +664,7 @@ private fun ReferenceDictionaryPane(
     }
     if (showGrammarExplanation) {
         GrammarExplanationSheet(
+            word = selection.word,
             sentence = selection.sentence,
             language = lang,
             onDismiss = { showGrammarExplanation = false },
@@ -668,16 +672,16 @@ private fun ReferenceDictionaryPane(
     }
 }
 
-// Opens as a chat so the learner can ask follow-up questions about the same sentence.
+// Opens an empty chat with the sentence as context; the learner asks their own question.
 @Composable
 private fun GrammarExplanationSheet(
+    word: String,
     sentence: String,
     language: LanguageSpec,
     onDismiss: () -> Unit,
 ) {
     AssistantChatSheet(
-        context = AssistantContext(title = sentence.take(40), text = sentence, languageCode = language.code),
-        initialQuestion = stringResource(Res.string.assistant_explain_sentence_question, sentence),
+        context = AssistantContext(title = sentence.take(40), text = sentence, languageCode = language.code, selection = word),
         onDismiss = onDismiss,
     )
 }

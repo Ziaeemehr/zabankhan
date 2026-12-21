@@ -22,10 +22,10 @@ import androidx.compose.runtime.collectAsState
 
 fun isRtlText(s: String): Boolean = s.any { it.code in 0x0600..0x06FF || it.code in 0xFB50..0xFDFF || it.code in 0xFE70..0xFEFF }
 
-fun speakableSegments(markdown: String, blocks: Boolean = true): List<String> = markdown.lines().flatMap { raw ->
-    val spans = Regex("`([^`]+)`").findAll(raw).map { it.groupValues[1] }.filter { it.isNotBlank() && !isRtlText(it) }.toList()
+// Only lines written entirely in the target language get audio; mixed Persian lines are never spoken.
+fun speakableSegments(markdown: String): List<String> = markdown.lines().flatMap { raw ->
     val plain = raw.trim().replace(Regex("^(#+\\s*|[-*]\\s*)"), "").replace("**", "").replace("*", "").replace("`", "").trim()
-    if (blocks && plain.isNotBlank() && plain.any(Char::isLetter) && !isRtlText(plain)) listOf(plain) else spans
+    if (plain.isNotBlank() && plain.any(Char::isLetter) && !isRtlText(plain)) listOf(plain) else emptyList()
 }
 
 @Composable
@@ -74,9 +74,6 @@ private fun markdownInline(input: String, languageCode: String?, tts: com.ziaee.
         builder.append(inner)
         val style = when (delim) { "**" -> SpanStyle(fontWeight = FontWeight.Bold); "*" -> SpanStyle(fontStyle = FontStyle.Italic); else -> SpanStyle(background = codeColor, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         builder.addStyle(style, start, builder.length)
-        if (delim == "`" && languageCode != null && inner.isNotBlank() && !isRtlText(inner)) {
-            builder.addLink(LinkAnnotation.Clickable("speak", linkInteractionListener = { tts.stop(); tts.setVoice(voice); tts.speak(inner, languageCode, rate, {}, {}) }), start, builder.length)
-        }
         i = end + delim.length
     }
     return builder.toAnnotatedString()

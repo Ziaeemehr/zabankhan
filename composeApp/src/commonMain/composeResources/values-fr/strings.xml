@@ -543,5 +543,4 @@
     <string name="assistant_stop">Arrêter</string>
     <string name="assistant_send">Envoyer</string>
     <string name="assistant_close">Fermer</string>
-    <string name="assistant_explain_sentence_question">Explique la grammaire de cette phrase : %1$s</string>
 </resources>

@@ -555,5 +555,4 @@
     <string name="assistant_stop">Stop</string>
     <string name="assistant_send">Send</string>
     <string name="assistant_close">Close</string>
-    <string name="assistant_explain_sentence_question">Explain the grammar of this sentence: %1$s</string>
 </resources>

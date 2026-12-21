@@ -3,4 +3,15 @@
     <string name="assistant_pdf_no_text">This page has no selectable text.</string>
     <string name="assistant_pdf_page">Page %1$d</string>
     <string name="assistant_offline_disclaimer">On-device answers may contain mistakes.</string>
+    <string name="assistant_provider_cloud_short">Cloud · %1$s</string>
+    <string name="assistant_provider_none">Choose a model</string>
+    <string name="assistant_badge_offline">On-device · %1$s</string>
+    <string name="assistant_menu_offline">On-device models</string>
+    <string name="assistant_menu_cloud">Cloud (your API key)</string>
+    <string name="assistant_cloud_cost">Uses your API key; the provider may charge</string>
+    <string name="assistant_voice_start">Start voice dictation</string>
+    <string name="assistant_voice_stop">Stop voice dictation</string>
+    <string name="assistant_voice_listening">Listening…</string>
+    <string name="assistant_voice_tip">For more accurate voice typing, especially in Persian, try a voice keyboard like Gboard or Wispr Flow.</string>
+    <string name="assistant_voice_error">Voice dictation failed: %1$s</string>
 </resources>
