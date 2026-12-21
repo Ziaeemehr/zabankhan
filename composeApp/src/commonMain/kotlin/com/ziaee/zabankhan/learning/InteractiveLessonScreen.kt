@@ -1329,9 +1329,9 @@ private fun InteractiveLessonSummary(
             }
         }
         weakTopics.forEach { WeakTopicCard(it, language, colors, onPractice, openNote) }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = restart, enabled = enabled, modifier = Modifier.weight(1f).height(56.dp)) { Text(stringResource(Res.string.learn_lesson_restart)) }
-            Box(Modifier.weight(1f).height(56.dp), contentAlignment = Alignment.Center) { content() }
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(onClick = restart, enabled = enabled, modifier = Modifier.weight(1f).heightIn(min = 56.dp).fillMaxHeight()) { Text(stringResource(Res.string.learn_lesson_restart)) }
+            Box(Modifier.weight(1f).heightIn(min = 56.dp), contentAlignment = Alignment.Center) { content() }
         }
         if (retryFinish != null) {
             LessonText(stringResource(Res.string.error_save), colors.secondary, 15)
