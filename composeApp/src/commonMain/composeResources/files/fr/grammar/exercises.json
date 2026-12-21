@@ -1,0 +1,4965 @@
+{
+ "version": 1,
+ "exercises": {
+  "accord-adjectif": [
+   {
+    "id": "accord-adjectif.e1",
+    "type": "choice",
+    "prompt": "Complétez : Les fenêtres sont ___.",
+    "options": [
+     "ouvert",
+     "ouverte",
+     "ouvertes"
+    ],
+    "answer": 2,
+    "explanationFa": "صفت با اسم مؤنث جمع هماهنگ می‌شود."
+   },
+   {
+    "id": "accord-adjectif.e2",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Nora est heureux.",
+     "Nora est heureuse.",
+     "Nora est heureuses."
+    ],
+    "answer": 1,
+    "explanationFa": "صفت بعد از être با فاعل مؤنث مفرد هماهنگ است."
+   },
+   {
+    "id": "accord-adjectif.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Ils portent des vestes noir.",
+     "Ils portent des vestes noires.",
+     "Ils portent des veste noirs."
+    ],
+    "answer": 1,
+    "explanationFa": "صفت رنگ معمولی با اسم مؤنث جمع هماهنگ می‌شود."
+   },
+   {
+    "id": "accord-adjectif.e4",
+    "type": "choice",
+    "prompt": "Transformez : « un nouvel hôtel » au pluriel.",
+    "options": [
+     "des nouveaux hôtels",
+     "des nouvels hôtels",
+     "des nouveaux hôtel"
+    ],
+    "answer": 0,
+    "explanationFa": "در جمع، صفت nouveau می‌شود nouveaux و با اسم جمع هماهنگ می‌شود."
+   },
+   {
+    "id": "accord-adjectif.e5",
+    "type": "choice",
+    "prompt": "Complétez : Il a choisi un ___ itinéraire.",
+    "options": [
+     "nouveau",
+     "nouvel",
+     "nouvelle"
+    ],
+    "answer": 1,
+    "explanationFa": "پیش از اسم مذکر مفرد آغازشده با مصوت، nouveau می‌شود nouvel."
+   }
+  ],
+  "adjectifs-possessifs": [
+   {
+    "id": "adjectifs-possessifs.e1",
+    "type": "choice",
+    "prompt": "Lina cherche ___ adresse.",
+    "options": [
+     "son",
+     "sa",
+     "ses"
+    ],
+    "answer": 0,
+    "explanationFa": "اسم مؤنثِ آغازشده با مصوت پیش از آن mon/ton/son می‌آید."
+   },
+   {
+    "id": "adjectifs-possessifs.e2",
+    "type": "choice",
+    "prompt": "Les enfants rangent ___ jouets.",
+    "options": [
+     "leur",
+     "leurs",
+     "son"
+    ],
+    "answer": 1,
+    "explanationFa": "leur با اسم مفرد و leurs با اسم جمع می‌آید."
+   },
+   {
+    "id": "adjectifs-possessifs.e3",
+    "type": "choice",
+    "prompt": "Complétez : Nous invitons ___ voisins.",
+    "options": [
+     "notre",
+     "nos",
+     "nôtres"
+    ],
+    "answer": 1,
+    "explanationFa": "اسم جمع بعد از صفت ملکیِ nous به nos نیاز دارد."
+   },
+   {
+    "id": "adjectifs-possessifs.e4",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Paul aime sa amie.",
+     "Paul aime son amie.",
+     "Paul aime ses amie."
+    ],
+    "answer": 1,
+    "explanationFa": "پیش از اسم مؤنثِ آغازشده با مصوت از son استفاده می‌شود."
+   },
+   {
+    "id": "adjectifs-possessifs.e5",
+    "type": "choice",
+    "prompt": "À la piscine, je me lave ___ mains.",
+    "options": [
+     "mes",
+     "les",
+     "ma"
+    ],
+    "answer": 1,
+    "explanationFa": "برای اعضای بدن در این ساخت معمولاً حرف تعریف معین می‌آید."
+   }
+  ],
+  "adverbes": [
+   {
+    "id": "adverbes.e1",
+    "type": "choice",
+    "prompt": "Complétez : Nora conduit ___.",
+    "options": [
+     "prudent",
+     "prudemment",
+     "prudente"
+    ],
+    "answer": 1,
+    "explanationFa": "قید حالت با افزودن ‎-ment به شکل مؤنث صفت ساخته می‌شود."
+   },
+   {
+    "id": "adverbes.e2",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Lina souvent lit le soir.",
+     "Lina lit souvent le soir.",
+     "Souvent Lina le soir lit."
+    ],
+    "answer": 1,
+    "explanationFa": "قید تکرار معمولاً بعد از فعل صرف‌شده می‌آید."
+   },
+   {
+    "id": "adverbes.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Ils parlent clairement.",
+     "Ils parlent claire.",
+     "Ils clairement parlent."
+    ],
+    "answer": 0,
+    "explanationFa": "قیدِ توصیف‌کنندهٔ فعل شکل ‎-ment می‌گیرد و پس از فعل می‌آید."
+   },
+   {
+    "id": "adverbes.e4",
+    "type": "choice",
+    "prompt": "Reformulez : « Hugo est calme quand il répond. »",
+    "options": [
+     "Hugo répond calmement.",
+     "Hugo calmement répond.",
+     "Hugo répond calme."
+    ],
+    "answer": 0,
+    "explanationFa": "قید حالت از شکل مؤنث calme به calmement ساخته می‌شود."
+   },
+   {
+    "id": "adverbes.e5",
+    "type": "choice",
+    "prompt": "Complétez : Le train arrive ___.",
+    "options": [
+     "normalement",
+     "normale",
+     "normal"
+    ],
+    "answer": 0,
+    "explanationFa": "قید حالت با ‎-ment ساخته می‌شود؛ بعد از فعل صرف‌شده جای معمول قید است."
+   }
+  ],
+  "articles": [
+   {
+    "id": "articles.e1",
+    "type": "choice",
+    "prompt": "Au marché, Lina achète ___ fromage pour le dîner.",
+    "options": [
+     "du",
+     "le",
+     "un"
+    ],
+    "answer": 0,
+    "explanationFa": "برای مقدار نامشخص از اسم غیرقابل‌شمارش، حرف تعریف جزئی du می‌آید."
+   },
+   {
+    "id": "articles.e2",
+    "type": "choice",
+    "prompt": "Nous visitons ___ musée dont tu nous as parlé.",
+    "options": [
+     "un",
+     "le",
+     "du"
+    ],
+    "answer": 1,
+    "explanationFa": "وقتی موزه مشخص و قبلاً معرفی شده، حرف تعریف معین le لازم است."
+   },
+   {
+    "id": "articles.e3",
+    "type": "choice",
+    "prompt": "Il y a ___ orange dans mon sac.",
+    "options": [
+     "une",
+     "de l'",
+     "la"
+    ],
+    "answer": 0,
+    "explanationFa": "برای یک پرتقالِ شمردنی و نامشخص، حرف تعریف مؤنث une می‌آید."
+   },
+   {
+    "id": "articles.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Elle ne prend pas du sucre dans son thé. »",
+    "options": [
+     "Elle ne prend pas de sucre dans son thé.",
+     "Elle ne prend pas le sucre dans son thé.",
+     "Elle ne prend pas un sucre dans son thé."
+    ],
+    "answer": 0,
+    "explanationFa": "در نفی معمولی، du به de تبدیل می‌شود."
+   },
+   {
+    "id": "articles.e5",
+    "type": "choice",
+    "prompt": "Complète : Hugo va ___ théâtre après le travail.",
+    "options": [
+     "au",
+     "à le",
+     "à la"
+    ],
+    "answer": 0,
+    "explanationFa": "حرف اضافهٔ à با le ادغام می‌شود و au می‌سازد."
+   }
+  ],
+  "comparatif-superlatif": [
+   {
+    "id": "comparatif-superlatif.e1",
+    "type": "choice",
+    "prompt": "Lina court ___ vite que Marc.",
+    "options": [
+     "plus",
+     "meilleur",
+     "autant de"
+    ],
+    "answer": 0,
+    "explanationFa": "برای مقایسهٔ قید از plus، moins یا aussi استفاده می‌شود."
+   },
+   {
+    "id": "comparatif-superlatif.e2",
+    "type": "choice",
+    "prompt": "Choisissez la forme correcte : Ce café est ___ que celui du coin.",
+    "options": [
+     "meilleur",
+     "mieux",
+     "plus bon"
+    ],
+    "answer": 0,
+    "explanationFa": "bon در مقایسهٔ صفتی شکل بی‌قاعدهٔ meilleur دارد."
+   },
+   {
+    "id": "comparatif-superlatif.e3",
+    "type": "choice",
+    "prompt": "Complétez : C’est ___ route la plus courte ___.",
+    "options": [
+     "la / du village",
+     "le / de village",
+     "la / que village"
+    ],
+    "answer": 0,
+    "explanationFa": "صفت عالی با اسم مؤنث می‌گیرد la و گروه با de معرفی می‌شود."
+   },
+   {
+    "id": "comparatif-superlatif.e4",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Il travaille autant que moi.",
+     "Il travaille autant de moi.",
+     "Il travaille aussi que moi."
+    ],
+    "answer": 0,
+    "explanationFa": "با فعل، مقدار برابر با autant que بیان می‌شود."
+   },
+   {
+    "id": "comparatif-superlatif.e5",
+    "type": "choice",
+    "prompt": "Transformez : « Zoé est plus patiente que Paul » en comparaison d’égalité.",
+    "options": [
+     "Zoé est aussi patiente que Paul.",
+     "Zoé est autant patiente que Paul.",
+     "Zoé est la plus patiente que Paul."
+    ],
+    "answer": 0,
+    "explanationFa": "پیش از صفت برای برابری از aussi que استفاده می‌شود."
+   }
+  ],
+  "date-et-heure": [
+   {
+    "id": "date-et-heure.e1",
+    "type": "choice",
+    "prompt": "Le train part ___ 8 h 20.",
+    "options": [
+     "en",
+     "à",
+     "le"
+    ],
+    "answer": 1,
+    "explanationFa": "برای ساعتِ وقوع رویداد از à استفاده می‌شود."
+   },
+   {
+    "id": "date-et-heure.e2",
+    "type": "choice",
+    "prompt": "Nous sommes ___ 14 juillet.",
+    "options": [
+     "en",
+     "à",
+     "le"
+    ],
+    "answer": 2,
+    "explanationFa": "تاریخ کامل با le می‌آید."
+   },
+   {
+    "id": "date-et-heure.e3",
+    "type": "choice",
+    "prompt": "Elle est née ___ avril.",
+    "options": [
+     "le",
+     "en",
+     "à"
+    ],
+    "answer": 1,
+    "explanationFa": "ماه تنها با en می‌آید."
+   },
+   {
+    "id": "date-et-heure.e4",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Il est huit heures et demi.",
+     "Il est huit heures et demie.",
+     "Il est à huit heures et demie."
+    ],
+    "answer": 1,
+    "explanationFa": "ساعتِ فعلی با il est گفته می‌شود و ساعت و نیم et demie دارد."
+   },
+   {
+    "id": "date-et-heure.e5",
+    "type": "choice",
+    "prompt": "Je travaille ___ lundi, toutes les semaines.",
+    "options": [
+     "à",
+     "le",
+     "en"
+    ],
+    "answer": 1,
+    "explanationFa": "برای عادت هفتگی، روز هفته با le می‌آید."
+   }
+  ],
+  "demonstratifs": [
+   {
+    "id": "demonstratifs.e1",
+    "type": "choice",
+    "prompt": "Complétez : ___ appartement est lumineux.",
+    "options": [
+     "Ce",
+     "Cet",
+     "Cette"
+    ],
+    "answer": 1,
+    "explanationFa": "پیش از اسم مذکرِ آغازشده با مصوت، cet می‌آید."
+   },
+   {
+    "id": "demonstratifs.e2",
+    "type": "choice",
+    "prompt": "Choisissez : Je préfère ___ robe-ci.",
+    "options": [
+     "ce",
+     "cette",
+     "ces"
+    ],
+    "answer": 1,
+    "explanationFa": "صفت اشاره با اسم مؤنث مفرد هماهنگ می‌شود: cette."
+   },
+   {
+    "id": "demonstratifs.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Ces arbre sont anciens.",
+     "Cet arbres sont anciens.",
+     "Ces arbres sont anciens."
+    ],
+    "answer": 2,
+    "explanationFa": "پیش از اسم جمع، صفت اشاره ces می‌آید."
+   },
+   {
+    "id": "demonstratifs.e4",
+    "type": "choice",
+    "prompt": "Remplacez « ce vélo » : Mon vélo est neuf, mais __ est ancien.",
+    "options": [
+     "celui de Sami",
+     "celle de Sami",
+     "ceux de Sami"
+    ],
+    "answer": 0,
+    "explanationFa": "celui جای اسم مذکر مفرد vélo را می‌گیرد و با de کامل می‌شود."
+   },
+   {
+    "id": "demonstratifs.e5",
+    "type": "choice",
+    "prompt": "Complétez : ___ histoire est passionnante.",
+    "options": [
+     "Ce",
+     "Cet",
+     "Cette"
+    ],
+    "answer": 2,
+    "explanationFa": "histoire مؤنث مفرد است؛ صفت اشارهٔ آن cette است."
+   }
+  ],
+  "genre-et-nombre": [
+   {
+    "id": "genre-et-nombre.e1",
+    "type": "choice",
+    "prompt": "Pour le pique-nique, nous préparons deux ___ maison.",
+    "options": [
+     "salades",
+     "salade",
+     "saladeses"
+    ],
+    "answer": 0,
+    "explanationFa": "اسم مؤنث salade در جمع معمولی s می‌گیرد."
+   },
+   {
+    "id": "genre-et-nombre.e2",
+    "type": "choice",
+    "prompt": "La ___ du quartier ferme à six heures.",
+    "options": [
+     "boulangerie",
+     "boulanger",
+     "boulangeries"
+    ],
+    "answer": 0,
+    "explanationFa": "اسم مؤنث مفرد با حرف تعریف la می‌آید."
+   },
+   {
+    "id": "genre-et-nombre.e3",
+    "type": "choice",
+    "prompt": "Choisis la forme correcte : « Ces ___ sont neufs. »",
+    "options": [
+     "journaux",
+     "journals",
+     "journal"
+    ],
+    "answer": 0,
+    "explanationFa": "بیشتر اسم‌های پایان‌یافته به al در جمع به aux تبدیل می‌شوند."
+   },
+   {
+    "id": "genre-et-nombre.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Les bateau arrivent au port. »",
+    "options": [
+     "Les bateaux arrivent au port.",
+     "Le bateau arrivent au port.",
+     "Les bateaus arrivent au port."
+    ],
+    "answer": 0,
+    "explanationFa": "اسم bateau در جمع x می‌گیرد و با les جمع می‌شود."
+   },
+   {
+    "id": "genre-et-nombre.e5",
+    "type": "choice",
+    "prompt": "Mets au pluriel : « une amie de Nora »",
+    "options": [
+     "des amies de Nora",
+     "des amie de Nora",
+     "des amies de Noras"
+    ],
+    "answer": 0,
+    "explanationFa": "اسم مؤنث amie در جمع s می‌گیرد؛ نام خاص جمع بسته نمی‌شود."
+   }
+  ],
+  "indefinis": [
+   {
+    "id": "indefinis.e1",
+    "type": "choice",
+    "prompt": "___ étudiant reçoit un plan.",
+    "options": [
+     "Chaque",
+     "Plusieurs",
+     "Chacun"
+    ],
+    "answer": 0,
+    "explanationFa": "chaque پیش از اسم مفرد می‌آید."
+   },
+   {
+    "id": "indefinis.e2",
+    "type": "choice",
+    "prompt": "Choisissez : ___ a laissé un message à l’accueil.",
+    "options": [
+     "Quelqu’un",
+     "Quelques",
+     "Aucun"
+    ],
+    "answer": 0,
+    "explanationFa": "quelqu’un نامشخص است و فعل مفرد می‌گیرد."
+   },
+   {
+    "id": "indefinis.e3",
+    "type": "choice",
+    "prompt": "Complétez : Elle n’a ___ question à poser.",
+    "options": [
+     "aucune",
+     "pas aucune",
+     "aucuns"
+    ],
+    "answer": 0,
+    "explanationFa": "aucun با ne می‌آید و با اسم هماهنگ است؛ pas لازم نیست."
+   },
+   {
+    "id": "indefinis.e4",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Nous avons rencontré plusieurs artistes.",
+     "Nous avons rencontré plusieurs artiste.",
+     "Nous avons rencontré chaque artistes."
+    ],
+    "answer": 0,
+    "explanationFa": "plusieurs با اسم جمع به کار می‌رود."
+   },
+   {
+    "id": "indefinis.e5",
+    "type": "choice",
+    "prompt": "Remplacez « une chose intéressante » : Il cherche ___.",
+    "options": [
+     "quelque chose d’intéressant",
+     "quelque chose intéressante",
+     "quelqu’un d’intéressante"
+    ],
+    "answer": 0,
+    "explanationFa": "quelque chose با صفت مذکر مفرد و de می‌آید."
+   }
+  ],
+  "interrogation": [
+   {
+    "id": "interrogation.e1",
+    "type": "choice",
+    "prompt": "___ vous habitez ? (خنثی)",
+    "options": [
+     "Où est-ce que",
+     "Où que",
+     "Où est-ce"
+    ],
+    "answer": 0,
+    "explanationFa": "در سؤال خنثی، est-ce que با ترتیب عادی می‌آید."
+   },
+   {
+    "id": "interrogation.e2",
+    "type": "choice",
+    "prompt": "Choisissez la forme formelle : ___ ?",
+    "options": [
+     "Vous partez quand ?",
+     "Quand partez-vous ?",
+     "Quand est-ce partez-vous ?"
+    ],
+    "answer": 1,
+    "explanationFa": "در وارونگی، ضمیر فاعلی پس از فعل و با خط تیره می‌آید."
+   },
+   {
+    "id": "interrogation.e3",
+    "type": "choice",
+    "prompt": "___-t-elle déjà fini ?",
+    "options": [
+     "A",
+     "Est",
+     "A-t"
+    ],
+    "answer": 0,
+    "explanationFa": "در وارونگی با elle پس از فعلِ مصوت‌پایان t رابط می‌آید."
+   },
+   {
+    "id": "interrogation.e4",
+    "type": "choice",
+    "prompt": "Choisissez la question correcte.",
+    "options": [
+     "Est-ce que parle Marie ?",
+     "Marie parle-t-elle italien ?",
+     "Marie est-ce parle italien ?"
+    ],
+    "answer": 1,
+    "explanationFa": "با فاعل اسمی، در وارونگی ضمیر فاعلی هم تکرار می‌شود."
+   },
+   {
+    "id": "interrogation.e5",
+    "type": "choice",
+    "prompt": "Tu ne viens pas ? — ___, je viens !",
+    "options": [
+     "Oui",
+     "Si",
+     "Non"
+    ],
+    "answer": 1,
+    "explanationFa": "پاسخ مثبت به سؤال منفی با si داده می‌شود."
+   }
+  ],
+  "negation": [
+   {
+    "id": "negation.e1",
+    "type": "choice",
+    "prompt": "Complétez : Je ___ comprends ___ la question.",
+    "options": [
+     "ne / pas",
+     "pas / ne",
+     "ne pas / —"
+    ],
+    "answer": 0,
+    "explanationFa": "در نفی جملهٔ صرف‌شده، ne پیش از فعل و pas پس از آن می‌آید."
+   },
+   {
+    "id": "negation.e2",
+    "type": "choice",
+    "prompt": "Choisissez : Il ___ fume ___ . (او دیگر سیگار نمی‌کشد)",
+    "options": [
+     "ne / plus",
+     "ne / jamais",
+     "pas / plus"
+    ],
+    "answer": 0,
+    "explanationFa": "برای «دیگر نه» ساخت ne…plus به کار می‌رود."
+   },
+   {
+    "id": "negation.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Nous ne avons pas de voiture.",
+     "Nous n'avons pas de voiture.",
+     "Nous pas n'avons de voiture."
+    ],
+    "answer": 1,
+    "explanationFa": "ne پیش از فعل کمکی می‌آید و پیش از مصوت به n' کوتاه می‌شود."
+   },
+   {
+    "id": "negation.e4",
+    "type": "choice",
+    "prompt": "Mettez à la forme négative : « Elle a déjà fini. »",
+    "options": [
+     "Elle n'a pas encore fini.",
+     "Elle n'est pas déjà fini.",
+     "Elle a ne pas fini."
+    ],
+    "answer": 0,
+    "explanationFa": "در زمان مرکب نفی دور فعل کمکی می‌آید؛ pas encore یعنی هنوز نه."
+   },
+   {
+    "id": "negation.e5",
+    "type": "choice",
+    "prompt": "Complétez : Je préfère ___ sortir ce soir.",
+    "options": [
+     "ne pas",
+     "pas ne",
+     "ne … pas"
+    ],
+    "answer": 0,
+    "explanationFa": "پیش از مصدر، ne pas کنار هم قرار می‌گیرند."
+   }
+  ],
+  "nombres": [
+   {
+    "id": "nombres.e1",
+    "type": "choice",
+    "prompt": "Le train part à ___ heures quinze.",
+    "options": [
+     "huit",
+     "huitième",
+     "huitante"
+    ],
+    "answer": 0,
+    "explanationFa": "برای ساعت از عدد اصلی huit استفاده می‌شود."
+   },
+   {
+    "id": "nombres.e2",
+    "type": "choice",
+    "prompt": "Maya a ___ ans et son frère en a vingt.",
+    "options": [
+     "dix-sept",
+     "dix-septième",
+     "dix-septs"
+    ],
+    "answer": 0,
+    "explanationFa": "سن با عدد اصلی بیان می‌شود؛ dix-sept بی‌تغییر است."
+   },
+   {
+    "id": "nombres.e3",
+    "type": "choice",
+    "prompt": "La bibliothèque est au ___ étage.",
+    "options": [
+     "quatrième",
+     "quatre",
+     "quatre-vingts"
+    ],
+    "answer": 0,
+    "explanationFa": "برای شمارهٔ طبقه عدد ترتیبی quatrième لازم است."
+   },
+   {
+    "id": "nombres.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Mon grand-père a soixante-un ans. »",
+    "options": [
+     "Mon grand-père a soixante et un ans.",
+     "Mon grand-père a soixante-onze ans.",
+     "Mon grand-père a soixante premier ans."
+    ],
+    "answer": 0,
+    "explanationFa": "در عدد 61، بین دهگان و un می‌آید et."
+   },
+   {
+    "id": "nombres.e5",
+    "type": "choice",
+    "prompt": "Écris 80 en lettres : « Le billet coûte __ euros. »",
+    "options": [
+     "quatre-vingts",
+     "quatre-vingt",
+     "quatre-vingtième"
+    ],
+    "answer": 0,
+    "explanationFa": "vingts در 80 تنها و بدون اسم عددی بعدی s می‌گیرد."
+   }
+  ],
+  "prepositions-de-lieu": [
+   {
+    "id": "prepositions-de-lieu.e1",
+    "type": "choice",
+    "prompt": "Maya habite ___ Bordeaux.",
+    "options": [
+     "à",
+     "en",
+     "au"
+    ],
+    "answer": 0,
+    "explanationFa": "پیش از نام شهر à می‌آید."
+   },
+   {
+    "id": "prepositions-de-lieu.e2",
+    "type": "choice",
+    "prompt": "Nous partons ___ Argentine en juillet.",
+    "options": [
+     "en",
+     "au",
+     "aux"
+    ],
+    "answer": 0,
+    "explanationFa": "نام کشور مؤنث با en می‌آید."
+   },
+   {
+    "id": "prepositions-de-lieu.e3",
+    "type": "choice",
+    "prompt": "Ils vivent ___ Japon depuis deux ans.",
+    "options": [
+     "au",
+     "en",
+     "à"
+    ],
+    "answer": 0,
+    "explanationFa": "نام کشور مذکر که با صامت شروع می‌شود با au می‌آید."
+   },
+   {
+    "id": "prepositions-de-lieu.e4",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Je dîne chez mes cousins.",
+     "Je dîne à mes cousins.",
+     "Je dîne en mes cousins."
+    ],
+    "answer": 0,
+    "explanationFa": "chez برای خانه یا محل شخص به کار می‌رود."
+   },
+   {
+    "id": "prepositions-de-lieu.e5",
+    "type": "choice",
+    "prompt": "Complétez : Le musée se trouve ___ États-Unis.",
+    "options": [
+     "aux",
+     "au",
+     "en"
+    ],
+    "answer": 0,
+    "explanationFa": "نام کشور جمع با aux می‌آید."
+   }
+  ],
+  "quantite": [
+   {
+    "id": "quantite.e1",
+    "type": "choice",
+    "prompt": "Il reste beaucoup ___ places.",
+    "options": [
+     "des",
+     "de",
+     "à"
+    ],
+    "answer": 1,
+    "explanationFa": "بعد از beaucoup پیش از اسم، de بدون حرف تعریف می‌آید."
+   },
+   {
+    "id": "quantite.e2",
+    "type": "choice",
+    "prompt": "Mina boit ___ eau après le sport.",
+    "options": [
+     "beaucoup",
+     "beaucoup d'",
+     "très"
+    ],
+    "answer": 1,
+    "explanationFa": "de پیش از مصوت به d' تبدیل می‌شود."
+   },
+   {
+    "id": "quantite.e3",
+    "type": "choice",
+    "prompt": "Nous avons ___ amis dans ce quartier.",
+    "options": [
+     "plusieurs",
+     "de plusieurs",
+     "beaucoup"
+    ],
+    "answer": 0,
+    "explanationFa": "plusieurs مستقیم با اسم جمع می‌آید و de نمی‌گیرد."
+   },
+   {
+    "id": "quantite.e4",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Ce sac est beaucoup lourd.",
+     "Ce sac est très lourd.",
+     "Ce sac est très de lourd."
+    ],
+    "answer": 1,
+    "explanationFa": "برای شدت صفت از très استفاده می‌شود، نه beaucoup."
+   },
+   {
+    "id": "quantite.e5",
+    "type": "choice",
+    "prompt": "Ils ___ ont acheté beaucoup.",
+    "options": [
+     "en",
+     "de",
+     "y"
+    ],
+    "answer": 0,
+    "explanationFa": "با جایگزینی اسم مقداری با en، کلمه مقدار باقی می‌ماند."
+   }
+  ],
+  "tout": [
+   {
+    "id": "tout.e1",
+    "type": "choice",
+    "prompt": "Complétez : ___ les élèves sont prêts.",
+    "options": [
+     "Tout",
+     "Toute",
+     "Tous"
+    ],
+    "answer": 2,
+    "explanationFa": "tous با اسم مذکر جمع élèves هماهنگ است."
+   },
+   {
+    "id": "tout.e2",
+    "type": "choice",
+    "prompt": "Choisissez : Elle a travaillé ___ la journée.",
+    "options": [
+     "tout",
+     "toute",
+     "tous"
+    ],
+    "answer": 1,
+    "explanationFa": "journée مؤنث مفرد است؛ شکل هماهنگ toute است."
+   },
+   {
+    "id": "tout.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Tout les matins, Yanis court.",
+     "Tous les matins, Yanis court.",
+     "Toutes les matin, Yanis court."
+    ],
+    "answer": 1,
+    "explanationFa": "matins مذکر جمع است؛ tous با آن هماهنگ می‌شود."
+   },
+   {
+    "id": "tout.e4",
+    "type": "choice",
+    "prompt": "Complétez : Les portes sont ___ ouvertes.",
+    "options": [
+     "tout",
+     "toute",
+     "toutes"
+    ],
+    "answer": 2,
+    "explanationFa": "وقتی tout صفتِ portes است، مؤنث جمع می‌شود: toutes."
+   },
+   {
+    "id": "tout.e5",
+    "type": "choice",
+    "prompt": "Choisissez : Les enfants ? Ils sont ___ déjà partis.",
+    "options": [
+     "tout",
+     "tous",
+     "toute"
+    ],
+    "answer": 1,
+    "explanationFa": "بدون اسم، tous به معنی «همه» برای گروه مذکر یا مختلط است."
+   }
+  ],
+  "verbes-modaux": [
+   {
+    "id": "verbes-modaux.e1",
+    "type": "choice",
+    "prompt": "Après le cours, Sami ___ rester pour aider.",
+    "options": [
+     "peut",
+     "peux",
+     "pouvoir"
+    ],
+    "answer": 0,
+    "explanationFa": "فعل وجهی با فاعل صرف می‌شود و پس از آن مصدر می‌آید."
+   },
+   {
+    "id": "verbes-modaux.e2",
+    "type": "choice",
+    "prompt": "Vous devez ___ vos billets avant lundi.",
+    "options": [
+     "acheter",
+     "achetez",
+     "acheté"
+    ],
+    "answer": 0,
+    "explanationFa": "بعد از devoir فعل دوم به صورت مصدر می‌آید."
+   },
+   {
+    "id": "verbes-modaux.e3",
+    "type": "choice",
+    "prompt": "Choisis la phrase correcte pour une obligation générale.",
+    "options": [
+     "Il faut réserver une table.",
+     "Il faut réserves une table.",
+     "Il faut que réserver une table."
+    ],
+    "answer": 0,
+    "explanationFa": "ساختار il faut + مصدر برای بیان لزوم کلی است."
+   },
+   {
+    "id": "verbes-modaux.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Léa sait parle espagnol. »",
+    "options": [
+     "Léa sait parler espagnol.",
+     "Léa sait parlons espagnol.",
+     "Léa savoir parler espagnol."
+    ],
+    "answer": 0,
+    "explanationFa": "بعد از savoir برای بیان مهارت، فعل مصدر می‌ماند."
+   },
+   {
+    "id": "verbes-modaux.e5",
+    "type": "choice",
+    "prompt": "Complète : « Nous ___ visiter le château demain ; nous en avons envie. »",
+    "options": [
+     "voulons",
+     "vouloir",
+     "voulons de"
+    ],
+    "answer": 0,
+    "explanationFa": "vouloir صرف می‌شود، سپس مصدر بدون حرف اضافه می‌آید."
+   }
+  ],
+  "verbes-pronominaux": [
+   {
+    "id": "verbes-pronominaux.e1",
+    "type": "choice",
+    "prompt": "À six heures, je ___ prépare rapidement.",
+    "options": [
+     "me",
+     "te",
+     "se"
+    ],
+    "answer": 0,
+    "explanationFa": "ضمیر بازتابی با فاعل je برابر me است."
+   },
+   {
+    "id": "verbes-pronominaux.e2",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Vous vous souvenez de cette rue.",
+     "Vous se souvenez de cette rue.",
+     "Vous vous souvenez cette rue."
+    ],
+    "answer": 0,
+    "explanationFa": "se souvenir de با ضمیر هم‌شخص و حرف اضافهٔ de می‌آید."
+   },
+   {
+    "id": "verbes-pronominaux.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Elles se sont rencontrées au marché.",
+     "Elles ont se rencontrées au marché.",
+     "Elles se sont rencontré au marché."
+    ],
+    "answer": 0,
+    "explanationFa": "در فعل دوضمیره ضمیر پیش از être می‌آید و اینجا participe با فاعل مؤنث جمع هماهنگ است."
+   },
+   {
+    "id": "verbes-pronominaux.e4",
+    "type": "choice",
+    "prompt": "Transformez pour « nous » : « Tu te couches tôt. »",
+    "options": [
+     "Nous nous couchons tôt.",
+     "Nous vous couchons tôt.",
+     "Nous se couchons tôt."
+    ],
+    "answer": 0,
+    "explanationFa": "با nous، ضمیر بازتابی nous به کار می‌رود."
+   },
+   {
+    "id": "verbes-pronominaux.e5",
+    "type": "choice",
+    "prompt": "Complétez : Il va ___ habiller avant de sortir.",
+    "options": [
+     "s’",
+     "se",
+     "lui"
+    ],
+    "answer": 0,
+    "explanationFa": "پیش از مصدر، ضمیر بازتابی با فاعل هماهنگ است; se élide devant voyelle."
+   }
+  ],
+  "amener-apporter": [
+   {
+    "id": "amener-apporter.e1",
+    "type": "choice",
+    "prompt": "Tu peux ___ ta sœur à la gare ?",
+    "options": [
+     "apporter",
+     "amener",
+     "emporter"
+    ],
+    "answer": 1,
+    "explanationFa": "برای رساندن شخص به مقصد، amener به کار می‌رود."
+   },
+   {
+    "id": "amener-apporter.e2",
+    "type": "choice",
+    "prompt": "N'oublie pas d'___ ton ordinateur en voyage.",
+    "options": [
+     "emmener",
+     "apporter",
+     "emporter"
+    ],
+    "answer": 2,
+    "explanationFa": "برای بردن شیء با خود هنگام رفتن، emporter می‌آید."
+   },
+   {
+    "id": "amener-apporter.e3",
+    "type": "choice",
+    "prompt": "J'ai ___ un gâteau pour le dîner.",
+    "options": [
+     "apporté",
+     "amené",
+     "emmené"
+    ],
+    "answer": 0,
+    "explanationFa": "برای رساندن شیء به مقصد، apporter به کار می‌رود."
+   },
+   {
+    "id": "amener-apporter.e4",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Elle emmène une bouteille au pique-nique.",
+     "Elle emporte une bouteille au pique-nique.",
+     "Elle apporte son frère au pique-nique."
+    ],
+    "answer": 1,
+    "explanationFa": "شیء قابل‌حملی که همراه می‌بریم با emporter می‌آید."
+   },
+   {
+    "id": "amener-apporter.e5",
+    "type": "choice",
+    "prompt": "Le taxi va nous ___ chez nous.",
+    "options": [
+     "rapporter",
+     "ramener",
+     "apporter"
+    ],
+    "answer": 1,
+    "explanationFa": "برای برگرداندن اشخاص، ramener به کار می‌رود."
+   }
+  ],
+  "an-vs-annee": [
+   {
+    "id": "an-vs-annee.e1",
+    "type": "choice",
+    "prompt": "Complétez : Ma sœur a vingt ___.",
+    "options": [
+     "années",
+     "ans",
+     "année"
+    ],
+    "answer": 1,
+    "explanationFa": "برای شمردن سن از شکل کوتاه an/ans استفاده می‌شود."
+   },
+   {
+    "id": "an-vs-annee.e2",
+    "type": "choice",
+    "prompt": "Choisissez : Nous avons passé une ___ merveilleuse en Corse.",
+    "options": [
+     "an",
+     "année",
+     "ans"
+    ],
+    "answer": 1,
+    "explanationFa": "با صفتی که توصیف مدت می‌کند، شکل بلند année رایج است."
+   },
+   {
+    "id": "an-vs-annee.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Il a trois années de moins que moi.",
+     "Il a trois ans de moins que moi.",
+     "Il a trois an de moins que moi."
+    ],
+    "answer": 1,
+    "explanationFa": "بعد از عدد برای شمردن سال‌ها شکل کوتاه ans می‌آید."
+   },
+   {
+    "id": "an-vs-annee.e4",
+    "type": "choice",
+    "prompt": "Complétez : Après une longue ___ de travail, Léa se repose.",
+    "options": [
+     "jour",
+     "journée",
+     "jours"
+    ],
+    "answer": 1,
+    "explanationFa": "برای مدت توصیف‌شده با صفت، journée به کار می‌رود."
+   },
+   {
+    "id": "an-vs-annee.e5",
+    "type": "choice",
+    "prompt": "Choisissez : Bon ___, madame !",
+    "options": [
+     "soir",
+     "soirée",
+     "soirs"
+    ],
+    "answer": 1,
+    "explanationFa": "برای آرزوی خوش هنگام خداحافظی می‌گوییم bonne soirée."
+   }
+  ],
+  "bon-vs-bien": [
+   {
+    "id": "bon-vs-bien.e1",
+    "type": "choice",
+    "prompt": "Le nouveau café sert un ___ chocolat chaud.",
+    "options": [
+     "bon",
+     "bien",
+     "bonne"
+    ],
+    "answer": 0,
+    "explanationFa": "bon صفت است و اسم مذکر chocolat را توصیف می‌کند."
+   },
+   {
+    "id": "bon-vs-bien.e2",
+    "type": "choice",
+    "prompt": "Inès joue ___ du violon depuis l'enfance.",
+    "options": [
+     "bien",
+     "bonne",
+     "bon"
+    ],
+    "answer": 0,
+    "explanationFa": "برای توصیف چگونگی انجام فعل، قید تغییرناپذیر bien می‌آید."
+   },
+   {
+    "id": "bon-vs-bien.e3",
+    "type": "choice",
+    "prompt": "Ces tartes sont vraiment ___.",
+    "options": [
+     "bonnes",
+     "bien",
+     "bons"
+    ],
+    "answer": 0,
+    "explanationFa": "bon با اسم مؤنث جمع tartes هماهنگ می‌شود."
+   },
+   {
+    "id": "bon-vs-bien.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Mon cousin cuisine très bon. »",
+    "options": [
+     "Mon cousin cuisine très bien.",
+     "Mon cousin cuisine très bonne.",
+     "Mon cousin cuisine très bons."
+    ],
+    "answer": 0,
+    "explanationFa": "قید bien شیوهٔ آشپزی را توصیف می‌کند."
+   },
+   {
+    "id": "bon-vs-bien.e5",
+    "type": "choice",
+    "prompt": "Pour le trajet, ce vélo est ___ que l'ancien.",
+    "options": [
+     "meilleur",
+     "mieux",
+     "bonne"
+    ],
+    "answer": 0,
+    "explanationFa": "meilleur برای مقایسهٔ اسم مذکر vélo به کار می‌رود."
+   }
+  ],
+  "c-est-vs-il-est": [
+   {
+    "id": "c-est-vs-il-est.e1",
+    "type": "choice",
+    "prompt": "___ une collègue de Samira.",
+    "options": [
+     "C’est",
+     "Elle est",
+     "Il est"
+    ],
+    "answer": 0,
+    "explanationFa": "معرفی اسم با حرف تعریف معمولاً با c’est انجام می‌شود."
+   },
+   {
+    "id": "c-est-vs-il-est.e2",
+    "type": "choice",
+    "prompt": "Après la présentation : « Hugo ? ___ ingénieur. »",
+    "options": [
+     "Il est",
+     "C’est un",
+     "Elle est"
+    ],
+    "answer": 0,
+    "explanationFa": "il est پیش از شغل بدون حرف تعریف می‌آید."
+   },
+   {
+    "id": "c-est-vs-il-est.e3",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Cette exposition ? Elle est passionnante.",
+     "Cette exposition ? C’est passionnante.",
+     "Cette exposition ? Il est passionnant."
+    ],
+    "answer": 0,
+    "explanationFa": "برای توصیف اسم مؤنث شناخته‌شده، elle est و صفت مؤنث می‌آید."
+   },
+   {
+    "id": "c-est-vs-il-est.e4",
+    "type": "choice",
+    "prompt": "Complétez : ___ mes voisins, Léa et Karim.",
+    "options": [
+     "Ce sont",
+     "Ils est",
+     "C’est des"
+    ],
+    "answer": 0,
+    "explanationFa": "شکل معیار جمع c’est عبارت ce sont است."
+   },
+   {
+    "id": "c-est-vs-il-est.e5",
+    "type": "choice",
+    "prompt": "Transformez pour présenter le métier avec article : « Elle est avocate. »",
+    "options": [
+     "C’est une avocate.",
+     "Elle est une avocate.",
+     "C’est avocate."
+    ],
+    "answer": 0,
+    "explanationFa": "برای اسم شغل همراه حرف تعریف از c’est استفاده می‌شود."
+   }
+  ],
+  "deja-encore-toujours": [
+   {
+    "id": "deja-encore-toujours.e1",
+    "type": "choice",
+    "prompt": "Tu as ___ vu ce musée ?",
+    "options": [
+     "déjà",
+     "encore",
+     "plus"
+    ],
+    "answer": 0,
+    "explanationFa": "déjà در پرسش تجربه یعنی تا حالا."
+   },
+   {
+    "id": "deja-encore-toujours.e2",
+    "type": "choice",
+    "prompt": "Il n'a ___ répondu ; j'attends.",
+    "options": [
+     "déjà",
+     "pas encore",
+     "toujours"
+    ],
+    "answer": 1,
+    "explanationFa": "pas encore یعنی هنوز نه."
+   },
+   {
+    "id": "deja-encore-toujours.e3",
+    "type": "choice",
+    "prompt": "Depuis trois ans, Nora habite ___ à Lyon.",
+    "options": [
+     "encore",
+     "toujours",
+     "jamais"
+    ],
+    "answer": 1,
+    "explanationFa": "toujours می‌تواند ادامه داشتن وضعیت، یعنی هنوز، را برساند."
+   },
+   {
+    "id": "deja-encore-toujours.e4",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Je ne travaille pas plus ici.",
+     "Je ne travaille plus ici.",
+     "Je travaille ne plus ici."
+    ],
+    "answer": 1,
+    "explanationFa": "در ne…plus، ne پیش از فعل و plus پس از آن قرار می‌گیرد."
+   },
+   {
+    "id": "deja-encore-toujours.e5",
+    "type": "choice",
+    "prompt": "Il prend ___ un café, s'il vous plaît.",
+    "options": [
+     "encore",
+     "déjà",
+     "jamais"
+    ],
+    "answer": 0,
+    "explanationFa": "encore می‌تواند درخواست دوباره یا بیشتر را برساند."
+   }
+  ],
+  "depuis-pendant-il-y-a": [
+   {
+    "id": "depuis-pendant-il-y-a.e1",
+    "type": "choice",
+    "prompt": "Complétez : Nous ___ à Lille depuis 2022.",
+    "options": [
+     "habitons",
+     "avons habité",
+     "habitions"
+    ],
+    "answer": 0,
+    "explanationFa": "کاری که از گذشته شروع شده و هنوز ادامه دارد با présent و depuis می‌آید."
+   },
+   {
+    "id": "depuis-pendant-il-y-a.e2",
+    "type": "choice",
+    "prompt": "Choisissez : Ils ont marché ___ deux heures, puis ils se sont arrêtés.",
+    "options": [
+     "depuis",
+     "pendant",
+     "il y a"
+    ],
+    "answer": 1,
+    "explanationFa": "pendant مدتِ کار تمام‌شده را بیان می‌کند."
+   },
+   {
+    "id": "depuis-pendant-il-y-a.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte pour « دو روز پیش رسیدم ».",
+    "options": [
+     "Je suis arrivé depuis deux jours.",
+     "Je suis arrivé il y a deux jours.",
+     "J'arrive pendant deux jours."
+    ],
+    "answer": 1,
+    "explanationFa": "il y a همراه مدت، زمانِ گذشته نسبت به اکنون را می‌گوید."
+   },
+   {
+    "id": "depuis-pendant-il-y-a.e4",
+    "type": "choice",
+    "prompt": "Complétez : J'apprends le français ___ six mois et je continue.",
+    "options": [
+     "pendant",
+     "il y a",
+     "depuis"
+    ],
+    "answer": 2,
+    "explanationFa": "depuis با کاری می‌آید که هنوز ادامه دارد."
+   },
+   {
+    "id": "depuis-pendant-il-y-a.e5",
+    "type": "choice",
+    "prompt": "Choisissez : Le musée a été rénové ___ un an.",
+    "options": [
+     "pendant",
+     "depuis",
+     "il y a"
+    ],
+    "answer": 0,
+    "explanationFa": "pendant طولِ یک کار تمام‌شده را نشان می‌دهد؛ il y a یعنی یک سال پیش."
+   }
+  ],
+  "en-vs-dans": [
+   {
+    "id": "en-vs-dans.e1",
+    "type": "choice",
+    "prompt": "Le technicien a réparé la machine ___ trois heures.",
+    "options": [
+     "en",
+     "dans",
+     "à"
+    ],
+    "answer": 0,
+    "explanationFa": "en + مدت، زمان لازم برای انجام کار را بیان می‌کند."
+   },
+   {
+    "id": "en-vs-dans.e2",
+    "type": "choice",
+    "prompt": "Le spectacle commencera ___ vingt minutes.",
+    "options": [
+     "dans",
+     "en",
+     "depuis"
+    ],
+    "answer": 0,
+    "explanationFa": "dans + مدت، فاصله تا رویدادی در آینده را نشان می‌دهد."
+   },
+   {
+    "id": "en-vs-dans.e3",
+    "type": "choice",
+    "prompt": "Les passeports sont ___ le tiroir du bureau.",
+    "options": [
+     "dans",
+     "en",
+     "à"
+    ],
+    "answer": 0,
+    "explanationFa": "برای داخل یک مکان مشخص با حرف تعریف، از dans استفاده می‌کنیم."
+   },
+   {
+    "id": "en-vs-dans.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Nous passerons nos vacances dans Portugal. »",
+    "options": [
+     "Nous passerons nos vacances au Portugal.",
+     "Nous passerons nos vacances en Portugal.",
+     "Nous passerons nos vacances dans le Portugal."
+    ],
+    "answer": 0,
+    "explanationFa": "نام کشور مذکر Portugal معمولاً با au می‌آید."
+   },
+   {
+    "id": "en-vs-dans.e5",
+    "type": "choice",
+    "prompt": "Elle traverse la ville ___ tramway chaque matin.",
+    "options": [
+     "en",
+     "dans",
+     "à le"
+    ],
+    "answer": 0,
+    "explanationFa": "وسیلهٔ نقلیه در این کاربرد بدون حرف تعریف با en می‌آید."
+   }
+  ],
+  "passe-compose-vs-imparfait": [
+   {
+    "id": "passe-compose-vs-imparfait.e1",
+    "type": "choice",
+    "prompt": "Le soleil ___ quand le train est entré en gare.",
+    "options": [
+     "brillait",
+     "a brillé",
+     "brillera"
+    ],
+    "answer": 0,
+    "explanationFa": "imparfait توصیف زمینهٔ در جریان را می‌دهد."
+   },
+   {
+    "id": "passe-compose-vs-imparfait.e2",
+    "type": "choice",
+    "prompt": "Hier, nous ___ le vieux château puis nous sommes rentrés.",
+    "options": [
+     "avons visité",
+     "visitions",
+     "visiterions"
+    ],
+    "answer": 0,
+    "explanationFa": "رویداد کامل و مشخص در روایت با passé composé می‌آید."
+   },
+   {
+    "id": "passe-compose-vs-imparfait.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Je lisais quand le téléphone a sonné.",
+     "J’ai lu quand le téléphone sonnait.",
+     "Je lisais quand le téléphone sonnait soudain."
+    ],
+    "answer": 0,
+    "explanationFa": "کار در جریان با imparfait است و رخدادِ قطع‌کننده با passé composé."
+   },
+   {
+    "id": "passe-compose-vs-imparfait.e4",
+    "type": "choice",
+    "prompt": "Choisissez : Chaque été, ils ___ chez leur tante.",
+    "options": [
+     "allaient",
+     "sont allés",
+     "iront"
+    ],
+    "answer": 0,
+    "explanationFa": "عادت تکراری گذشته با imparfait بیان می‌شود."
+   },
+   {
+    "id": "passe-compose-vs-imparfait.e5",
+    "type": "choice",
+    "prompt": "Transformez en récit d’un événement terminé : « Pendant trois jours, elle (rester) à Nice. »",
+    "options": [
+     "elle est restée",
+     "elle restait",
+     "elle restera"
+    ],
+    "answer": 0,
+    "explanationFa": "مدت مشخص و تمام‌شده در روایت با passé composé می‌آید."
+   }
+  ],
+  "place-et-sens-adjectif": [
+   {
+    "id": "place-et-sens-adjectif.e1",
+    "type": "choice",
+    "prompt": "Mon ___ collègue a pris sa retraite il y a dix ans.",
+    "options": [
+     "ancien",
+     "collègue ancien",
+     "ancienne"
+    ],
+    "answer": 0,
+    "explanationFa": "ancien پیش از اسم یعنی سابق."
+   },
+   {
+    "id": "place-et-sens-adjectif.e2",
+    "type": "choice",
+    "prompt": "Cette maison est ___ ; nous ne pouvons pas l'acheter.",
+    "options": [
+     "chère",
+     "ma chère",
+     "cher"
+    ],
+    "answer": 0,
+    "explanationFa": "cher بعد از اسم یعنی گران و با maison هماهنگ می‌شود."
+   },
+   {
+    "id": "place-et-sens-adjectif.e3",
+    "type": "choice",
+    "prompt": "Un ___ homme a aidé le voyageur perdu.",
+    "options": [
+     "pauvre",
+     "homme pauvre",
+     "pauvres"
+    ],
+    "answer": 0,
+    "explanationFa": "pauvre پیش از اسم یعنی بیچاره."
+   },
+   {
+    "id": "place-et-sens-adjectif.e4",
+    "type": "choice",
+    "prompt": "La ___, j'ai passé une semaine à Lille.",
+    "options": [
+     "semaine dernière",
+     "dernière semaine",
+     "semaine derniers"
+    ],
+    "answer": 0,
+    "explanationFa": "dernier بعد از semaine در کاربرد زمانی یعنی هفتهٔ گذشته."
+   },
+   {
+    "id": "place-et-sens-adjectif.e5",
+    "type": "choice",
+    "prompt": "Quel homme est-il ? Il est très ___.",
+    "options": [
+     "grand homme",
+     "grand",
+     "grande"
+    ],
+    "answer": 1,
+    "explanationFa": "grand بعد از اسم شخص یعنی قدبلند؛ پیش از اسم یعنی برجسته."
+   }
+  ],
+  "qui-vs-que": [
+   {
+    "id": "qui-vs-que.e1",
+    "type": "choice",
+    "prompt": "Complétez : Le voisin ___ joue du saxophone est sympa.",
+    "options": [
+     "qui",
+     "que",
+     "où"
+    ],
+    "answer": 0,
+    "explanationFa": "ضمیر نسبی qui فاعلِ فعلِ پس از خودش است."
+   },
+   {
+    "id": "qui-vs-que.e2",
+    "type": "choice",
+    "prompt": "Choisissez : Voici le gâteau ___ Maya a préparé.",
+    "options": [
+     "qui",
+     "que",
+     "dont"
+    ],
+    "answer": 1,
+    "explanationFa": "پس از que فاعل دیگری آمده است؛ gâteau مفعول مستقیمِ préparer است."
+   },
+   {
+    "id": "qui-vs-que.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "La femme que habite ici est médecin.",
+     "La femme qui habite ici est médecin.",
+     "La femme où habite ici est médecin."
+    ],
+    "answer": 1,
+    "explanationFa": "زن فاعلِ فعل habite است، پس qui لازم است."
+   },
+   {
+    "id": "qui-vs-que.e4",
+    "type": "choice",
+    "prompt": "Complétez : Le film ___ nous regardons est drôle.",
+    "options": [
+     "qui",
+     "que",
+     "dont"
+    ],
+    "answer": 1,
+    "explanationFa": "nous فاعل جملهٔ بعدی است و film مفعولِ regarder؛ بنابراین que می‌آید."
+   },
+   {
+    "id": "qui-vs-que.e5",
+    "type": "choice",
+    "prompt": "Choisissez : J'ai retrouvé les clés ___ étaient sous le canapé.",
+    "options": [
+     "que",
+     "qui",
+     "dont"
+    ],
+    "answer": 1,
+    "explanationFa": "clés فاعلِ فعل étaient هستند، پس qui می‌آید."
+   }
+  ],
+  "savoir-vs-connaitre": [
+   {
+    "id": "savoir-vs-connaitre.e1",
+    "type": "choice",
+    "prompt": "Est-ce que tu ___ jouer aux échecs ?",
+    "options": [
+     "sais",
+     "connais",
+     "connaîs"
+    ],
+    "answer": 0,
+    "explanationFa": "برای بلد بودن یک مهارت، savoir + مصدر به کار می‌رود."
+   },
+   {
+    "id": "savoir-vs-connaitre.e2",
+    "type": "choice",
+    "prompt": "Mina ___ bien le quartier autour de la gare.",
+    "options": [
+     "connaît",
+     "sait",
+     "connaisse"
+    ],
+    "answer": 0,
+    "explanationFa": "برای آشنایی با مکان، connaître + اسم استفاده می‌شود."
+   },
+   {
+    "id": "savoir-vs-connaitre.e3",
+    "type": "choice",
+    "prompt": "Tu ___ pourquoi le magasin est fermé ?",
+    "options": [
+     "sais",
+     "connais",
+     "connaître"
+    ],
+    "answer": 0,
+    "explanationFa": "برای دانستن پاسخ یا اطلاعاتِ یک جمله، savoir می‌آید."
+   },
+   {
+    "id": "savoir-vs-connaitre.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Karim connaît conduire depuis dix ans. »",
+    "options": [
+     "Karim sait conduire depuis dix ans.",
+     "Karim connaît la conduire depuis dix ans.",
+     "Karim savoir conduire depuis dix ans."
+    ],
+    "answer": 0,
+    "explanationFa": "مهارت با savoir + مصدر بیان می‌شود."
+   },
+   {
+    "id": "savoir-vs-connaitre.e5",
+    "type": "choice",
+    "prompt": "Nous ___ cette chanteuse depuis son premier album.",
+    "options": [
+     "connaissons",
+     "savons",
+     "sachons"
+    ],
+    "answer": 0,
+    "explanationFa": "برای شناختن یک شخص، connaître صرف‌شده لازم است."
+   }
+  ],
+  "subjonctif-vs-indicatif": [
+   {
+    "id": "subjonctif-vs-indicatif.e1",
+    "type": "choice",
+    "prompt": "Je doute qu’Amina ___ disponible ce soir.",
+    "options": [
+     "soit",
+     "est",
+     "sera"
+    ],
+    "answer": 0,
+    "explanationFa": "پس از douter que وجه subjonctif می‌آید."
+   },
+   {
+    "id": "subjonctif-vs-indicatif.e2",
+    "type": "choice",
+    "prompt": "Nous savons que le musée ___ à neuf heures.",
+    "options": [
+     "ouvre",
+     "ouvré",
+     "ouvrét"
+    ],
+    "answer": 0,
+    "explanationFa": "دانستن و واقعیت قطعی با indicatif می‌آیند."
+   },
+   {
+    "id": "subjonctif-vs-indicatif.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Je ne crois pas qu’il puisse venir.",
+     "Je ne crois pas qu’il peut venir.",
+     "Je ne crois pas qu’il pourra venir."
+    ],
+    "answer": 0,
+    "explanationFa": "پس از نظر منفی، معمولاً subjonctif می‌آید."
+   },
+   {
+    "id": "subjonctif-vs-indicatif.e4",
+    "type": "choice",
+    "prompt": "Complétez : J’espère que vous ___ bien.",
+    "options": [
+     "allez",
+     "alliez",
+     "alliez-vous"
+    ],
+    "answer": 0,
+    "explanationFa": "espérer que در جملهٔ مثبت با indicatif می‌آید."
+   },
+   {
+    "id": "subjonctif-vs-indicatif.e5",
+    "type": "choice",
+    "prompt": "Choisissez : Il est possible que le vol ___.",
+    "options": [
+     "soit retardé",
+     "est retardé",
+     "sera retardé"
+    ],
+    "answer": 0,
+    "explanationFa": "il est possible que exige le subjonctif."
+   }
+  ],
+  "tu-vs-vous": [
+   {
+    "id": "tu-vs-vous.e1",
+    "type": "choice",
+    "prompt": "Tu parles à ta meilleure amie : ___ as déjà mangé ?",
+    "options": [
+     "Tu",
+     "Vous",
+     "Elles"
+    ],
+    "answer": 0,
+    "explanationFa": "برای یک دوست نزدیک از tu و صرف دوم‌شخص مفرد استفاده می‌شود."
+   },
+   {
+    "id": "tu-vs-vous.e2",
+    "type": "choice",
+    "prompt": "À une cliente inconnue : ___ désirez un reçu, madame ?",
+    "options": [
+     "Tu",
+     "Vous",
+     "On"
+    ],
+    "answer": 1,
+    "explanationFa": "برای خطاب رسمی به یک نفر از vous استفاده می‌شود."
+   },
+   {
+    "id": "tu-vs-vous.e3",
+    "type": "choice",
+    "prompt": "À deux collègues : ___ êtes prêts ?",
+    "options": [
+     "Tu",
+     "Vous",
+     "Il"
+    ],
+    "answer": 1,
+    "explanationFa": "برای خطاب به چند نفر همیشه vous می‌آید."
+   },
+   {
+    "id": "tu-vs-vous.e4",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte pour une cliente.",
+    "options": [
+     "Vous êtes prêt, madame ?",
+     "Vous êtes prête, madame ?",
+     "Vous êtes prêts, madame ?"
+    ],
+    "answer": 1,
+    "explanationFa": "با vous رسمی، فعل جمع است ولی صفت با یک مخاطب مؤنث مفرد هماهنگ می‌شود."
+   },
+   {
+    "id": "tu-vs-vous.e5",
+    "type": "choice",
+    "prompt": "À ton frère : « Je ___ téléphone ce soir. »",
+    "options": [
+     "vous",
+     "te",
+     "leur"
+    ],
+    "answer": 1,
+    "explanationFa": "ضمیر مفعولیِ tu شکل te دارد."
+   }
+  ],
+  "verbes-deux-prepositions": [
+   {
+    "id": "verbes-deux-prepositions.e1",
+    "type": "choice",
+    "prompt": "Complétez : À ton avis, que penses-tu ___ ce quartier ?",
+    "options": [
+     "à",
+     "de",
+     "pour"
+    ],
+    "answer": 1,
+    "explanationFa": "برای پرسیدن نظر دربارهٔ چیزی، penser با de می‌آید."
+   },
+   {
+    "id": "verbes-deux-prepositions.e2",
+    "type": "choice",
+    "prompt": "Choisissez : Farid joue ___ violon dans un orchestre.",
+    "options": [
+     "au",
+     "du",
+     "à le"
+    ],
+    "answer": 1,
+    "explanationFa": "برای نواختن ساز، jouer de به کار می‌رود و de + le به du تبدیل می‌شود."
+   },
+   {
+    "id": "verbes-deux-prepositions.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Je parle à mon projet.",
+     "Je parle de mon projet.",
+     "Je parle mon projet."
+    ],
+    "answer": 1,
+    "explanationFa": "حرف de موضوع صحبت را معرفی می‌کند."
+   },
+   {
+    "id": "verbes-deux-prepositions.e4",
+    "type": "choice",
+    "prompt": "Complétez : Le bébé manque ___ sa grand-mère.",
+    "options": [
+     "de",
+     "à",
+     "avec"
+    ],
+    "answer": 1,
+    "explanationFa": "manquer à برای بیان دلتنگیِ کسی به کار می‌رود."
+   },
+   {
+    "id": "verbes-deux-prepositions.e5",
+    "type": "choice",
+    "prompt": "Choisissez : Les enfants jouent ___ échecs après le dîner.",
+    "options": [
+     "du",
+     "aux",
+     "de"
+    ],
+    "answer": 1,
+    "explanationFa": "برای بازی، jouer à می‌آید و à + les به aux تبدیل می‌شود."
+   }
+  ],
+  "ce-qui-ce-que": [
+   {
+    "id": "ce-qui-ce-que.e1",
+    "type": "choice",
+    "prompt": "Je me demande ___ a laissé cette fenêtre ouverte.",
+    "options": [
+     "ce qui",
+     "ce que",
+     "ce dont"
+    ],
+    "answer": 0,
+    "explanationFa": "ضمیر موصولی نقش فاعلِ فعل a laissé را دارد، پس ce qui می‌آید."
+   },
+   {
+    "id": "ce-qui-ce-que.e2",
+    "type": "choice",
+    "prompt": "Dis-nous ___ vous avez choisi pour le dessert.",
+    "options": [
+     "ce que",
+     "ce qui",
+     "ce dont"
+    ],
+    "answer": 0,
+    "explanationFa": "چیزی که انتخاب شده مفعول مستقیم است، پس ce que می‌آید."
+   },
+   {
+    "id": "ce-qui-ce-que.e3",
+    "type": "choice",
+    "prompt": "Elle explique ___ elle a besoin pour son atelier.",
+    "options": [
+     "ce dont",
+     "ce qui",
+     "ce que"
+    ],
+    "answer": 0,
+    "explanationFa": "avoir besoin با de می‌آید؛ بنابراین ce dont جایگزین متمم است."
+   },
+   {
+    "id": "ce-qui-ce-que.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Je ne sais pas ce que s'est passé hier. »",
+    "options": [
+     "Je ne sais pas ce qui s'est passé hier.",
+     "Je ne sais pas ce dont s'est passé hier.",
+     "Je ne sais pas ce qui passé hier."
+    ],
+    "answer": 0,
+    "explanationFa": "در s'est passé، ضمیر نقش فاعل دارد و ce qui لازم است."
+   },
+   {
+    "id": "ce-qui-ce-que.e5",
+    "type": "choice",
+    "prompt": "Transforme : « Le plus important, c'est la confiance. »",
+    "options": [
+     "Ce qui est le plus important, c'est la confiance.",
+     "Ce que est le plus important, c'est la confiance.",
+     "Ce dont est le plus important, c'est la confiance."
+    ],
+    "answer": 0,
+    "explanationFa": "در ساخت تأکیدی، ce qui فاعلِ est می‌شود."
+   }
+  ],
+  "dont-et-ou": [
+   {
+    "id": "dont-et-ou.e1",
+    "type": "choice",
+    "prompt": "Le village ___ nous passons nos vacances est calme.",
+    "options": [
+     "où",
+     "dont",
+     "que"
+    ],
+    "answer": 0,
+    "explanationFa": "où جای مکان یا زمان را می‌گیرد."
+   },
+   {
+    "id": "dont-et-ou.e2",
+    "type": "choice",
+    "prompt": "Voici le dossier ___ j’ai besoin.",
+    "options": [
+     "dont",
+     "où",
+     "qui"
+    ],
+    "answer": 0,
+    "explanationFa": "dont جای de + اسم را پس از avoir besoin de می‌گیرد."
+   },
+   {
+    "id": "dont-et-ou.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "C’est une autrice dont je parle souvent.",
+     "C’est une autrice où je parle souvent.",
+     "C’est une autrice que je parle souvent."
+    ],
+    "answer": 0,
+    "explanationFa": "parler de چیزی با ضمیر موصولی dont بیان می‌شود."
+   },
+   {
+    "id": "dont-et-ou.e4",
+    "type": "choice",
+    "prompt": "Complétez : Le jour ___ ils se sont rencontrés, il neigeait.",
+    "options": [
+     "où",
+     "dont",
+     "à qui"
+    ],
+    "answer": 0,
+    "explanationFa": "برای زمانِ وقوع از où استفاده می‌شود."
+   },
+   {
+    "id": "dont-et-ou.e5",
+    "type": "choice",
+    "prompt": "Transformez « Elle se souvient de ce concert » : C’est le concert ___.",
+    "options": [
+     "dont elle se souvient",
+     "où elle se souvient",
+     "qu’elle se souvient"
+    ],
+    "answer": 0,
+    "explanationFa": "se souvenir de با dont جایگزین می‌شود."
+   }
+  ],
+  "pronom-en": [
+   {
+    "id": "pronom-en.e1",
+    "type": "choice",
+    "prompt": "Tu as des billets ? — Oui, j'___ ai deux.",
+    "options": [
+     "y",
+     "en",
+     "les"
+    ],
+    "answer": 1,
+    "explanationFa": "en جایگزین اسم با de یا مقدار نامعین می‌شود."
+   },
+   {
+    "id": "pronom-en.e2",
+    "type": "choice",
+    "prompt": "Elle parle de son projet ; elle ___ parle souvent.",
+    "options": [
+     "en",
+     "y",
+     "lui"
+    ],
+    "answer": 0,
+    "explanationFa": "گروه de + چیز با en جایگزین می‌شود."
+   },
+   {
+    "id": "pronom-en.e3",
+    "type": "choice",
+    "prompt": "Remplacez « du fromage » : Nous ___ mangeons.",
+    "options": [
+     "y",
+     "en",
+     "le"
+    ],
+    "answer": 1,
+    "explanationFa": "en جایگزین اسم با حرف تعریف مقداری du می‌شود."
+   },
+   {
+    "id": "pronom-en.e4",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "J'en veux un kilo.",
+     "Je veux en un kilo.",
+     "J'y veux un kilo."
+    ],
+    "answer": 0,
+    "explanationFa": "در ساخت مقدار، en پیش از فعل می‌آید و واحد مقدار باقی می‌ماند."
+   },
+   {
+    "id": "pronom-en.e5",
+    "type": "choice",
+    "prompt": "Ils sont allés à Nice ? — Oui, ils ___ reviennent.",
+    "options": [
+     "en",
+     "y",
+     "les"
+    ],
+    "answer": 0,
+    "explanationFa": "en با فعل‌های مبدأِ de، مانند revenir de، می‌آید."
+   }
+  ],
+  "pronom-on": [
+   {
+    "id": "pronom-on.e1",
+    "type": "choice",
+    "prompt": "Complétez : Ce soir, ___ va dîner chez Inès.",
+    "options": [
+     "on allons",
+     "on va",
+     "on vont"
+    ],
+    "answer": 1,
+    "explanationFa": "on همیشه فعل سوم‌شخص مفرد می‌گیرد، حتی وقتی معنی «ما» دارد."
+   },
+   {
+    "id": "pronom-on.e2",
+    "type": "choice",
+    "prompt": "Choisissez : En Suisse, ___ parle plusieurs langues.",
+    "options": [
+     "on parlent",
+     "on parlez",
+     "on parle"
+    ],
+    "answer": 2,
+    "explanationFa": "فاعل on با فعل مفرد صرف می‌شود."
+   },
+   {
+    "id": "pronom-on.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "On est en retard.",
+     "On sommes en retard.",
+     "On êtes en retard."
+    ],
+    "answer": 0,
+    "explanationFa": "فعل être با on به شکل مفرد est می‌آید."
+   },
+   {
+    "id": "pronom-on.e4",
+    "type": "choice",
+    "prompt": "Complétez : ___ a laissé un colis devant la porte.",
+    "options": [
+     "On ont",
+     "On a",
+     "On avons"
+    ],
+    "answer": 1,
+    "explanationFa": "در اینجا on به معنی شخص نامشخص است و فعل مفرد می‌گیرد."
+   },
+   {
+    "id": "pronom-on.e5",
+    "type": "choice",
+    "prompt": "Choisissez : Demain, ___ part tôt pour Marseille.",
+    "options": [
+     "on partons",
+     "on part",
+     "on partent"
+    ],
+    "answer": 1,
+    "explanationFa": "فعل بعد از on در سوم‌شخص مفرد است."
+   }
+  ],
+  "pronom-y": [
+   {
+    "id": "pronom-y.e1",
+    "type": "choice",
+    "prompt": "Tu retournes à la médiathèque ? Oui, j'___ retourne après le déjeuner.",
+    "options": [
+     "y",
+     "en",
+     "la"
+    ],
+    "answer": 0,
+    "explanationFa": "y جای مکانِ معرفی‌شده با à را می‌گیرد."
+   },
+   {
+    "id": "pronom-y.e2",
+    "type": "choice",
+    "prompt": "Ils pensent à leur projet ; ils ___ pensent souvent.",
+    "options": [
+     "y",
+     "le",
+     "en"
+    ],
+    "answer": 0,
+    "explanationFa": "y جای متممِ چیز با à را می‌گیرد، مانند penser à."
+   },
+   {
+    "id": "pronom-y.e3",
+    "type": "choice",
+    "prompt": "Choisis la reformulation de « Nous allons au marché samedi. »",
+    "options": [
+     "Nous y allons samedi.",
+     "Nous allons y samedi.",
+     "Nous en allons samedi."
+    ],
+    "answer": 0,
+    "explanationFa": "y پیش از فعل صرف‌شده قرار می‌گیرد."
+   },
+   {
+    "id": "pronom-y.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Tu veux visiter le fort ? Oui, je veux visiter y. »",
+    "options": [
+     "Tu veux visiter le fort ? Oui, je veux y aller.",
+     "Tu veux visiter le fort ? Oui, j'y veux aller.",
+     "Tu veux visiter le fort ? Oui, je le veux y."
+    ],
+    "answer": 0,
+    "explanationFa": "وقتی متمم مربوط به مصدر aller است، y پیش از مصدر می‌آید."
+   },
+   {
+    "id": "pronom-y.e5",
+    "type": "choice",
+    "prompt": "Le dossier est sur le bureau ? Oui, il ___ est.",
+    "options": [
+     "y",
+     "en",
+     "lui"
+    ],
+    "answer": 0,
+    "explanationFa": "y می‌تواند جای مکان یا سطحی را که چیزی روی آن است بگیرد."
+   }
+  ],
+  "pronoms-cod-coi": [
+   {
+    "id": "pronoms-cod-coi.e1",
+    "type": "choice",
+    "prompt": "Tu as vu les affiches ? Oui, je ___ ai vues.",
+    "options": [
+     "les",
+     "leur",
+     "en"
+    ],
+    "answer": 0,
+    "explanationFa": "مفعول مستقیم جمع با les جایگزین می‌شود و پیش از فعل کمکی می‌آید."
+   },
+   {
+    "id": "pronoms-cod-coi.e2",
+    "type": "choice",
+    "prompt": "J’écris à mes grands-parents : je ___ écris ce soir.",
+    "options": [
+     "leur",
+     "les",
+     "y"
+    ],
+    "answer": 0,
+    "explanationFa": "مفعول غیرمستقیم جمعِ شخص با leur جایگزین می‌شود."
+   },
+   {
+    "id": "pronoms-cod-coi.e3",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Nadia lui téléphone après le cours.",
+     "Nadia le téléphone après le cours.",
+     "Nadia y téléphone après le cours."
+    ],
+    "answer": 0,
+    "explanationFa": "téléphoner à quelqu’un با lui جایگزین می‌شود."
+   },
+   {
+    "id": "pronoms-cod-coi.e4",
+    "type": "choice",
+    "prompt": "Remplacez « cette chanson » : Nous ___ écoutons souvent.",
+    "options": [
+     "l’",
+     "lui",
+     "leur"
+    ],
+    "answer": 0,
+    "explanationFa": "مفعول مستقیم مفرد مؤنث با l’ جایگزین می‌شود."
+   },
+   {
+    "id": "pronoms-cod-coi.e5",
+    "type": "choice",
+    "prompt": "Complétez : J’ai acheté ces billets et je ___ ai rangés.",
+    "options": [
+     "les",
+     "leur",
+     "y"
+    ],
+    "answer": 0,
+    "explanationFa": "COD پیش از فعل کمکی می‌آید و با participe گذشته هماهنگ می‌شود."
+   }
+  ],
+  "pronoms-doubles": [
+   {
+    "id": "pronoms-doubles.e1",
+    "type": "choice",
+    "prompt": "Je donne le plan à Zoé. Je ___ ___ donne.",
+    "options": [
+     "le lui",
+     "lui le",
+     "la leur"
+    ],
+    "answer": 0,
+    "explanationFa": "ضمیر مفعول مستقیم پیش از ضمیر غیرمستقیم می‌آید."
+   },
+   {
+    "id": "pronoms-doubles.e2",
+    "type": "choice",
+    "prompt": "Il prête ses clés à ses voisins : il ___ ___ prête.",
+    "options": [
+     "les leur",
+     "leur les",
+     "les lui"
+    ],
+    "answer": 0,
+    "explanationFa": "ترتیب ضمیرها در این ترکیب COD سپس COI است."
+   },
+   {
+    "id": "pronoms-doubles.e3",
+    "type": "choice",
+    "prompt": "Remplacez « les fleurs à Paul » : Elle ___ ___ offre.",
+    "options": [
+     "lui les",
+     "les lui",
+     "leur en"
+    ],
+    "answer": 1,
+    "explanationFa": "ضمیر مستقیم les پیش از ضمیر غیرمستقیم lui قرار می‌گیرد."
+   },
+   {
+    "id": "pronoms-doubles.e4",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Je lui le montre.",
+     "Je le lui montre.",
+     "Je le montre lui."
+    ],
+    "answer": 1,
+    "explanationFa": "ضمیرهای مفعولی در فرانسه پیش از فعل می‌آیند؛ le پیش از lui است."
+   },
+   {
+    "id": "pronoms-doubles.e5",
+    "type": "choice",
+    "prompt": "Nous expliquons la règle aux enfants : nous ___ ___ expliquons.",
+    "options": [
+     "la leur",
+     "leur la",
+     "la lui"
+    ],
+    "answer": 0,
+    "explanationFa": "la جایگزین قاعده و leur جایگزین aux enfants می‌شود؛ ترتیب la سپس leur است."
+   }
+  ],
+  "pronoms-possessifs": [
+   {
+    "id": "pronoms-possessifs.e1",
+    "type": "choice",
+    "prompt": "Complétez : Ma valise est lourde ; ___ est légère.",
+    "options": [
+     "le mien",
+     "la mienne",
+     "les miens"
+    ],
+    "answer": 1,
+    "explanationFa": "ضمیر ملکی با اسم حذف‌شده valise، مؤنث مفرد، هماهنگ می‌شود."
+   },
+   {
+    "id": "pronoms-possessifs.e2",
+    "type": "choice",
+    "prompt": "Choisissez : Tu as tes billets ? Oui, voici ___.",
+    "options": [
+     "les tiens",
+     "la tienne",
+     "le tien"
+    ],
+    "answer": 0,
+    "explanationFa": "billets مذکر جمع است؛ ضمیر مناسب les tiens است."
+   },
+   {
+    "id": "pronoms-possessifs.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Cette place est la nôtre.",
+     "Cette place est le notre.",
+     "Cette place est notre."
+    ],
+    "answer": 0,
+    "explanationFa": "ضمیر ملکی با حرف تعریف می‌آید; place مؤنث مفرد است: la nôtre."
+   },
+   {
+    "id": "pronoms-possessifs.e4",
+    "type": "choice",
+    "prompt": "Remplacez « son manteau » : Mon manteau est ici, ___ est dans l'entrée.",
+    "options": [
+     "la sienne",
+     "le sien",
+     "les siens"
+    ],
+    "answer": 1,
+    "explanationFa": "manteau مذکر مفرد است؛ ضمیر ملکی le sien می‌شود."
+   },
+   {
+    "id": "pronoms-possessifs.e5",
+    "type": "choice",
+    "prompt": "Complétez : Nos idées sont différentes des ___.",
+    "options": [
+     "vôtres",
+     "votre",
+     "la vôtre"
+    ],
+    "answer": 0,
+    "explanationFa": "idées مؤنث جمع است؛ ضمیر ملکی جمع les vôtres (اینجا des vôtres) است."
+   }
+  ],
+  "pronoms-toniques": [
+   {
+    "id": "pronoms-toniques.e1",
+    "type": "choice",
+    "prompt": "Cette place est libre ; asseyez-vous près de ___.",
+    "options": [
+     "moi",
+     "je",
+     "me"
+    ],
+    "answer": 0,
+    "explanationFa": "بعد از حرف اضافه près de از ضمیر تأکیدی moi استفاده می‌شود."
+   },
+   {
+    "id": "pronoms-toniques.e2",
+    "type": "choice",
+    "prompt": "Qui a préparé le repas ? — C'est ___ !",
+    "options": [
+     "elle",
+     "la",
+     "lui"
+    ],
+    "answer": 0,
+    "explanationFa": "بعد از c'est ضمیر تأکیدی می‌آید؛ اینجا با elle هماهنگ است."
+   },
+   {
+    "id": "pronoms-toniques.e3",
+    "type": "choice",
+    "prompt": "___, je préfère prendre le train plutôt que la voiture.",
+    "options": [
+     "Moi",
+     "Me",
+     "Je moi"
+    ],
+    "answer": 0,
+    "explanationFa": "برای تأکید در آغاز جمله، ضمیر مستقل moi می‌آید."
+   },
+   {
+    "id": "pronoms-toniques.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Paul vient avec nous et je. »",
+    "options": [
+     "Paul vient avec nous et moi.",
+     "Paul vient avec nous et me.",
+     "Paul vient avec nous et je-même."
+    ],
+    "answer": 0,
+    "explanationFa": "ضمیر تأکیدی در پاسخ یا پس از حرف ربط، moi است."
+   },
+   {
+    "id": "pronoms-toniques.e5",
+    "type": "choice",
+    "prompt": "Lina et ___ visiterons l'exposition demain.",
+    "options": [
+     "toi",
+     "te",
+     "tu"
+    ],
+    "answer": 0,
+    "explanationFa": "ضمیر تأکیدی toi می‌تواند برای تأکید کنار فاعل بیاید."
+   }
+  ],
+  "relatifs-composes": [
+   {
+    "id": "relatifs-composes.e1",
+    "type": "choice",
+    "prompt": "Le bureau ___ je travaille est près du métro.",
+    "options": [
+     "dans lequel",
+     "auquel",
+     "duquel"
+    ],
+    "answer": 0,
+    "explanationFa": "حرف اضافهٔ مکان همراه lequel به‌کار می‌رود؛ bureau مذکر مفرد است."
+   },
+   {
+    "id": "relatifs-composes.e2",
+    "type": "choice",
+    "prompt": "C’est une association ___ nous participons chaque année.",
+    "options": [
+     "à laquelle",
+     "de laquelle",
+     "dans laquelle"
+    ],
+    "answer": 0,
+    "explanationFa": "participer à نیازمند à laquelle برای اسم مؤنث مفرد است."
+   },
+   {
+    "id": "relatifs-composes.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Les raisons pour lesquelles il part sont personnelles.",
+     "Les raisons auquel il part sont personnelles.",
+     "Les raisons duquel il part sont personnelles."
+    ],
+    "answer": 0,
+    "explanationFa": "برای اسم مؤنث جمع، lequel با pour به lesquelles تبدیل می‌شود."
+   },
+   {
+    "id": "relatifs-composes.e4",
+    "type": "choice",
+    "prompt": "Complétez : Le projet ___ elle s’intéresse avance bien.",
+    "options": [
+     "auquel",
+     "duquel",
+     "dans lequel"
+    ],
+    "answer": 0,
+    "explanationFa": "s’intéresser à prend auquel pour un nom masculin singulier."
+   },
+   {
+    "id": "relatifs-composes.e5",
+    "type": "choice",
+    "prompt": "Transformez : « le café près de ce café » → le café ___ nous habitons.",
+    "options": [
+     "près duquel",
+     "près auquel",
+     "près lequel"
+    ],
+    "answer": 0,
+    "explanationFa": "بعد از حرف اضافه مرکب près de، از lequel استفاده می‌کنیم."
+   }
+  ],
+  "absence-article": [
+   {
+    "id": "absence-article.e1",
+    "type": "choice",
+    "prompt": "Elle est ___ médecin à Toulouse.",
+    "options": [
+     "une",
+     "la",
+     "—"
+    ],
+    "answer": 2,
+    "explanationFa": "عنوان شغل بعد از être معمولاً بدون حرف تعریف می‌آید."
+   },
+   {
+    "id": "absence-article.e2",
+    "type": "choice",
+    "prompt": "Il boit du café ___ sucre.",
+    "options": [
+     "sans",
+     "de sans",
+     "un sans"
+    ],
+    "answer": 0,
+    "explanationFa": "پس از sans، اسم معمولاً بدون حرف تعریف می‌آید."
+   },
+   {
+    "id": "absence-article.e3",
+    "type": "choice",
+    "prompt": "Nous parlons ___ français en classe.",
+    "options": [
+     "le",
+     "du",
+     "—"
+    ],
+    "answer": 2,
+    "explanationFa": "نام زبان پس از parler معمولاً بدون حرف تعریف است."
+   },
+   {
+    "id": "absence-article.e4",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "J'aime le musique classique.",
+     "J'aime la musique classique.",
+     "J'aime musique classique."
+    ],
+    "answer": 1,
+    "explanationFa": "اسم معرفهٔ کلی پس از aimer حرف تعریف معین می‌گیرد."
+   },
+   {
+    "id": "absence-article.e5",
+    "type": "choice",
+    "prompt": "Ils rentrent ___ pied après le concert.",
+    "options": [
+     "à",
+     "en",
+     "le"
+    ],
+    "answer": 0,
+    "explanationFa": "در عبارت ثابت à pied حرف تعریف نمی‌آید."
+   }
+  ],
+  "accord-du-verbe": [
+   {
+    "id": "accord-du-verbe.e1",
+    "type": "choice",
+    "prompt": "Complétez : La plupart des candidates ___ déjà répondu.",
+    "options": [
+     "a",
+     "ont",
+     "est"
+    ],
+    "answer": 1,
+    "explanationFa": "با la plupart des، فعل با اسم جمع candidates و به صورت جمع می‌آید."
+   },
+   {
+    "id": "accord-du-verbe.e2",
+    "type": "choice",
+    "prompt": "Choisissez : Chacun ___ une fiche à remplir.",
+    "options": [
+     "reçoivent",
+     "recevez",
+     "reçoit"
+    ],
+    "answer": 2,
+    "explanationFa": "chacun از نظر دستوری مفرد است و فعل مفرد می‌گیرد."
+   },
+   {
+    "id": "accord-du-verbe.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Tout le monde sont installé.",
+     "Tout le monde est installé.",
+     "Tout le monde êtes installé."
+    ],
+    "answer": 1,
+    "explanationFa": "عبارت tout le monde با وجود معنی جمع، فعل مفرد می‌گیرد."
+   },
+   {
+    "id": "accord-du-verbe.e4",
+    "type": "choice",
+    "prompt": "Complétez : C'est moi qui ___ la réservation.",
+    "options": [
+     "fais",
+     "fait",
+     "font"
+    ],
+    "answer": 0,
+    "explanationFa": "بعد از c'est moi qui، فعل در اول‌شخص مفرد می‌آید."
+   },
+   {
+    "id": "accord-du-verbe.e5",
+    "type": "choice",
+    "prompt": "Choisissez : Beaucoup de voyageurs ___ le train tôt.",
+    "options": [
+     "prend",
+     "prends",
+     "prennent"
+    ],
+    "answer": 2,
+    "explanationFa": "beaucoup de با اسم جمع voyageurs، فعل جمع می‌گیرد."
+   }
+  ],
+  "avant-que": [
+   {
+    "id": "avant-que.e1",
+    "type": "choice",
+    "prompt": "Ferme les volets avant que la pluie ___ plus forte.",
+    "options": [
+     "ne devienne",
+     "devient",
+     "deviendra"
+    ],
+    "answer": 0,
+    "explanationFa": "بعد از avant que، subjonctif می‌آید؛ ne explétif ممکن است افزوده شود."
+   },
+   {
+    "id": "avant-que.e2",
+    "type": "choice",
+    "prompt": "Il faut prévenir Hugo avant qu'il ___ le bureau.",
+    "options": [
+     "parte",
+     "part",
+     "partira"
+    ],
+    "answer": 0,
+    "explanationFa": "avant que وجه subjonctif می‌خواهد؛ partir برای il به صورت parte است."
+   },
+   {
+    "id": "avant-que.e3",
+    "type": "choice",
+    "prompt": "Choisis la phrase correcte.",
+    "options": [
+     "Rangeons les chaises avant que les invités arrivent.",
+     "Rangeons les chaises avant que les invités arriveront.",
+     "Rangeons les chaises avant que les invités sont arrivés."
+    ],
+    "answer": 0,
+    "explanationFa": "بعد از avant que فعل در subjonctif présent می‌آید."
+   },
+   {
+    "id": "avant-que.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Écris-moi avant que tu pars. »",
+    "options": [
+     "Écris-moi avant que tu partes.",
+     "Écris-moi avant que tu partiras.",
+     "Écris-moi avant que tu es parti."
+    ],
+    "answer": 0,
+    "explanationFa": "پس از avant que، partir با فاعل tu به شکل subjonctif یعنی partes می‌آید."
+   },
+   {
+    "id": "avant-que.e5",
+    "type": "choice",
+    "prompt": "Transforme : « Elle a fermé la porte. Ensuite, le chat est sorti. »",
+    "options": [
+     "Elle a fermé la porte avant que le chat sorte.",
+     "Elle a fermé la porte avant que le chat sort.",
+     "Elle a fermé la porte avant le chat sorte."
+    ],
+    "answer": 0,
+    "explanationFa": "برای رخداد بعدی از avant que + subjonctif استفاده می‌شود."
+   }
+  ],
+  "bien-que": [
+   {
+    "id": "bien-que.e1",
+    "type": "choice",
+    "prompt": "___ le ciel soit gris, nous partons en vélo.",
+    "options": [
+     "Bien que",
+     "Parce que",
+     "Pendant que"
+    ],
+    "answer": 0,
+    "explanationFa": "bien que introduit une concession et se construit avec le subjonctif."
+   },
+   {
+    "id": "bien-que.e2",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Bien qu’elle ait peu de temps, elle aide tout le monde.",
+     "Bien qu’elle a peu de temps, elle aide tout le monde.",
+     "Bien que elle ait peu de temps, elle aide tout le monde."
+    ],
+    "answer": 0,
+    "explanationFa": "بعد از bien que، subjonctif می‌آید و que پیش از مصوت به qu’ تبدیل می‌شود."
+   },
+   {
+    "id": "bien-que.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Bien qu’ils soient jeunes, ils dirigent l’équipe.",
+     "Bien qu’ils sont jeunes, ils dirigent l’équipe.",
+     "Malgré qu’ils soient jeunes, ils dirigent l’équipe."
+    ],
+    "answer": 0,
+    "explanationFa": "bien que با subjonctif می‌آید؛ malgré پیش از اسم می‌آید."
+   },
+   {
+    "id": "bien-que.e4",
+    "type": "choice",
+    "prompt": "Transformez avec « bien que » : « Il est fatigué, mais il continue. »",
+    "options": [
+     "Bien qu’il soit fatigué, il continue.",
+     "Bien qu’il est fatigué, il continue.",
+     "Bien que fatigué est, il continue."
+    ],
+    "answer": 0,
+    "explanationFa": "بعد از bien que، être در subjonctif به soit تبدیل می‌شود."
+   },
+   {
+    "id": "bien-que.e5",
+    "type": "choice",
+    "prompt": "Complétez : ___ la pluie, le match a eu lieu.",
+    "options": [
+     "Malgré",
+     "Bien que",
+     "Puisque"
+    ],
+    "answer": 0,
+    "explanationFa": "malgré مستقیم پیش از اسم می‌آید؛ bien que نیازمند جملهٔ فعلی است."
+   }
+  ],
+  "cause-consequence": [
+   {
+    "id": "cause-consequence.e1",
+    "type": "choice",
+    "prompt": "Le match est annulé ___ la neige.",
+    "options": [
+     "grâce à",
+     "à cause de",
+     "donc"
+    ],
+    "answer": 1,
+    "explanationFa": "علت نامطلوب پیش از اسم با à cause de بیان می‌شود."
+   },
+   {
+    "id": "cause-consequence.e2",
+    "type": "choice",
+    "prompt": "Le bus est en retard, ___ nous prenons le métro.",
+    "options": [
+     "parce que",
+     "donc",
+     "à cause de"
+    ],
+    "answer": 1,
+    "explanationFa": "نتیجهٔ جمله با donc معرفی می‌شود."
+   },
+   {
+    "id": "cause-consequence.e3",
+    "type": "choice",
+    "prompt": "___ elle est malade, elle reste chez elle.",
+    "options": [
+     "Parce qu'",
+     "À cause de",
+     "Donc"
+    ],
+    "answer": 0,
+    "explanationFa": "علتِ جمله‌ای با parce que می‌آید."
+   },
+   {
+    "id": "cause-consequence.e4",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Grâce à son aide, j'ai fini à temps.",
+     "Grâce de son aide, j'ai fini à temps.",
+     "À cause son aide, j'ai fini à temps."
+    ],
+    "answer": 0,
+    "explanationFa": "علت مثبت با grâce à + اسم می‌آید."
+   },
+   {
+    "id": "cause-consequence.e5",
+    "type": "choice",
+    "prompt": "Il a raté le train ___ un embouteillage.",
+    "options": [
+     "parce qu'",
+     "à cause d'",
+     "donc"
+    ],
+    "answer": 1,
+    "explanationFa": "پیش از اسم، à cause de می‌آید و پیش از مصوت به d' کوتاه می‌شود."
+   }
+  ],
+  "comparaison-progressive": [
+   {
+    "id": "comparaison-progressive.e1",
+    "type": "choice",
+    "prompt": "Complétez : Le ciel devient ___ sombre.",
+    "options": [
+     "de plus en plus",
+     "plus en plus de",
+     "le plus en plus"
+    ],
+    "answer": 0,
+    "explanationFa": "افزایش تدریجی با de plus en plus پیش از صفت بیان می‌شود."
+   },
+   {
+    "id": "comparaison-progressive.e2",
+    "type": "choice",
+    "prompt": "Choisissez : ___ tu pratiques, ___ tu progresses.",
+    "options": [
+     "Le plus / le plus",
+     "Plus / plus",
+     "De plus / de plus"
+    ],
+    "answer": 1,
+    "explanationFa": "ساخت همبستهٔ «هرچه بیشتر…» از Plus… plus… استفاده می‌کند."
+   },
+   {
+    "id": "comparaison-progressive.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "De moins en moins de gens prennent l'avion.",
+     "De moins en moins des gens prennent l'avion.",
+     "Moins en moins de gens prennent l'avion."
+    ],
+    "answer": 0,
+    "explanationFa": "de moins en moins de برای کاهش تدریجی کمیت می‌آید."
+   },
+   {
+    "id": "comparaison-progressive.e4",
+    "type": "choice",
+    "prompt": "Complétez : Il agit comme si tout ___ facile.",
+    "options": [
+     "est",
+     "sera",
+     "était"
+    ],
+    "answer": 2,
+    "explanationFa": "بعد از comme si برای وضعیت غیرواقعی از imparfait استفاده می‌شود."
+   },
+   {
+    "id": "comparaison-progressive.e5",
+    "type": "choice",
+    "prompt": "Choisissez : Plus la nuit avance, ___ il fait froid.",
+    "options": [
+     "plus",
+     "le plus",
+     "de plus"
+    ],
+    "answer": 0,
+    "explanationFa": "دو تغییر موازی با ساخت Plus…, plus… بیان می‌شوند."
+   }
+  ],
+  "condition-sans-si": [
+   {
+    "id": "condition-sans-si.e1",
+    "type": "choice",
+    "prompt": "Tu peux emprunter mon vélo à condition que tu le ___ ce soir.",
+    "options": [
+     "ramènes",
+     "ramèneras",
+     "ramènerais"
+    ],
+    "answer": 0,
+    "explanationFa": "بعد از à condition que از subjonctif استفاده می‌شود."
+   },
+   {
+    "id": "condition-sans-si.e2",
+    "type": "choice",
+    "prompt": "Nous irons pique-niquer à moins qu'il ne ___.",
+    "options": [
+     "pleuve",
+     "pleut",
+     "pleuvra"
+    ],
+    "answer": 0,
+    "explanationFa": "à moins que به دنبال خود subjonctif می‌آورد."
+   },
+   {
+    "id": "condition-sans-si.e3",
+    "type": "choice",
+    "prompt": "Au cas où le dernier bus serait annulé, nous ___ un taxi.",
+    "options": [
+     "prendrions",
+     "prenons",
+     "prendrons"
+    ],
+    "answer": 0,
+    "explanationFa": "au cas où معمولاً با conditionnel همراه می‌شود."
+   },
+   {
+    "id": "condition-sans-si.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Garde mon numéro au cas où tu as besoin d'aide. »",
+    "options": [
+     "Garde mon numéro au cas où tu aurais besoin d'aide.",
+     "Garde mon numéro à condition que tu aurais besoin d'aide.",
+     "Garde mon numéro au cas où tu aies besoin d'aide."
+    ],
+    "answer": 0,
+    "explanationFa": "در کاربرد فرضی، au cas où با conditionnel می‌آید."
+   },
+   {
+    "id": "condition-sans-si.e5",
+    "type": "choice",
+    "prompt": "Complète : « Pourvu que le train ___ à l'heure ! »",
+    "options": [
+     "arrive",
+     "arrivera",
+     "arriverait"
+    ],
+    "answer": 0,
+    "explanationFa": "عبارت pourvu que برای آرزو به subjonctif نیاز دارد."
+   }
+  ],
+  "conjonctions-de-temps": [
+   {
+    "id": "conjonctions-de-temps.e1",
+    "type": "choice",
+    "prompt": "Restez ici jusqu’à ce que le médecin ___.",
+    "options": [
+     "arrive",
+     "arrivera",
+     "arrivé"
+    ],
+    "answer": 0,
+    "explanationFa": "jusqu’à ce que با subjonctif می‌آید."
+   },
+   {
+    "id": "conjonctions-de-temps.e2",
+    "type": "choice",
+    "prompt": "___ tu termines ton appel, je prépare le dîner.",
+    "options": [
+     "Pendant que",
+     "Avant que",
+     "Jusqu’à ce que"
+    ],
+    "answer": 0,
+    "explanationFa": "pendant que همزمانی را نشان می‌دهد و با indicatif می‌آید."
+   },
+   {
+    "id": "conjonctions-de-temps.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Dès qu’elle arrivera, nous commencerons.",
+     "Dès qu’elle arrivé, nous commencerons.",
+     "Dès qu’elle arriverait, nous commencerons."
+    ],
+    "answer": 0,
+    "explanationFa": "برای رویداد آینده، بعد از dès que معمولاً futur می‌آید."
+   },
+   {
+    "id": "conjonctions-de-temps.e4",
+    "type": "choice",
+    "prompt": "Complétez : Téléphone-moi ___ tu sois en route.",
+    "options": [
+     "avant que",
+     "depuis que",
+     "pendant que"
+    ],
+    "answer": 0,
+    "explanationFa": "avant que با subjonctif می‌آید."
+   },
+   {
+    "id": "conjonctions-de-temps.e5",
+    "type": "choice",
+    "prompt": "Choisissez : ___ il a changé de travail, il est plus serein.",
+    "options": [
+     "Depuis qu’",
+     "Jusqu’à ce qu’",
+     "Avant qu’"
+    ],
+    "answer": 0,
+    "explanationFa": "depuis que با indicatif و برای نقطهٔ شروع زمانی به کار می‌رود."
+   }
+  ],
+  "connecteurs-logiques": [
+   {
+    "id": "connecteurs-logiques.e1",
+    "type": "choice",
+    "prompt": "Il pleuvait ; ___, nous sommes sortis.",
+    "options": [
+     "pourtant",
+     "donc",
+     "parce que"
+    ],
+    "answer": 0,
+    "explanationFa": "برای نشان‌دادن تضاد با انتظار از pourtant استفاده می‌شود."
+   },
+   {
+    "id": "connecteurs-logiques.e2",
+    "type": "choice",
+    "prompt": "Elle adore lire. ___, elle visite souvent la bibliothèque.",
+    "options": [
+     "En effet",
+     "Par conséquent",
+     "En revanche"
+    ],
+    "answer": 1,
+    "explanationFa": "par conséquent معرفی‌کنندهٔ نتیجه است."
+   },
+   {
+    "id": "connecteurs-logiques.e3",
+    "type": "choice",
+    "prompt": "Je pensais qu'il était suisse ; ___, il est belge.",
+    "options": [
+     "en effet",
+     "en fait",
+     "enfin"
+    ],
+    "answer": 1,
+    "explanationFa": "en fait برای تصحیح تصور قبلی به کار می‌رود."
+   },
+   {
+    "id": "connecteurs-logiques.e4",
+    "type": "choice",
+    "prompt": "Choisissez le connecteur d'ajout : Il est calme ; ___, il est très patient.",
+    "options": [
+     "de plus",
+     "cependant",
+     "finalement"
+    ],
+    "answer": 0,
+    "explanationFa": "de plus اطلاعات افزوده می‌کند."
+   },
+   {
+    "id": "connecteurs-logiques.e5",
+    "type": "choice",
+    "prompt": "Nous avons hésité, puis ___ nous avons choisi le train.",
+    "options": [
+     "d'ailleurs",
+     "finalement",
+     "en effet"
+    ],
+    "answer": 1,
+    "explanationFa": "finalement نتیجهٔ نهایی یک روند را معرفی می‌کند."
+   }
+  ],
+  "discours-indirect": [
+   {
+    "id": "discours-indirect.e1",
+    "type": "choice",
+    "prompt": "Complétez : Paul dit : « Je suis prêt. » → Paul dit ___ il est prêt.",
+    "options": [
+     "que",
+     "si",
+     "de"
+    ],
+    "answer": 0,
+    "explanationFa": "جملهٔ خبری در نقل‌قول غیرمستقیم با que پیوند می‌خورد."
+   },
+   {
+    "id": "discours-indirect.e2",
+    "type": "choice",
+    "prompt": "Choisissez : Elle demande : « Tu viens ? » → Elle demande ___ je viens.",
+    "options": [
+     "que",
+     "si",
+     "ce que"
+    ],
+    "answer": 1,
+    "explanationFa": "سؤال بله/خیر در نقل غیرمستقیم با si می‌آید."
+   },
+   {
+    "id": "discours-indirect.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Il m'a demandé est-ce que j'avais faim.",
+     "Il m'a demandé si j'avais faim.",
+     "Il m'a demandé que j'avais faim."
+    ],
+    "answer": 1,
+    "explanationFa": "در سؤال غیرمستقیم بله/خیر از si استفاده می‌شود و est-ce que حذف می‌شود."
+   },
+   {
+    "id": "discours-indirect.e4",
+    "type": "choice",
+    "prompt": "Rapportez : « Fermez la fenêtre ! »",
+    "options": [
+     "Elle dit que fermer la fenêtre.",
+     "Elle demande de fermer la fenêtre.",
+     "Elle demande si fermer la fenêtre."
+    ],
+    "answer": 1,
+    "explanationFa": "دستورِ نقل‌شده با de suivi de l'infinitif ساخته می‌شود."
+   },
+   {
+    "id": "discours-indirect.e5",
+    "type": "choice",
+    "prompt": "Complétez : Il m'a demandé : « Qu'est-ce que tu fais ? » → Il m'a demandé ___ je faisais.",
+    "options": [
+     "ce que",
+     "ce qui",
+     "que"
+    ],
+    "answer": 0,
+    "explanationFa": "در سؤال غیرمستقیم، مفعول پرسشی چه چیزی با ce que می‌آید."
+   }
+  ],
+  "faire-causatif": [
+   {
+    "id": "faire-causatif.e1",
+    "type": "choice",
+    "prompt": "Pour la cérémonie, Clara fait ___ sa robe par une couturière.",
+    "options": [
+     "raccourcir",
+     "raccourcit",
+     "raccourcie"
+    ],
+    "answer": 0,
+    "explanationFa": "در ساخت سببی، مصدر پس از فعل faire می‌آید."
+   },
+   {
+    "id": "faire-causatif.e2",
+    "type": "choice",
+    "prompt": "Le réalisateur a fait ___ une scène au bord du lac.",
+    "options": [
+     "tourner",
+     "tourné",
+     "tourne"
+    ],
+    "answer": 0,
+    "explanationFa": "بعد از faire صرف‌شده، فعل کارِ واگذارشده مصدر است."
+   },
+   {
+    "id": "faire-causatif.e3",
+    "type": "choice",
+    "prompt": "Choisis la phrase qui signifie que quelqu'un coupe les cheveux de Noé.",
+    "options": [
+     "Noé se fait couper les cheveux.",
+     "Noé fait ses cheveux couper.",
+     "Noé se fait coupé les cheveux."
+    ],
+    "answer": 0,
+    "explanationFa": "se faire + مصدر بیان می‌کند کاری روی فاعل انجام می‌شود."
+   },
+   {
+    "id": "faire-causatif.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Cette blague m'a fait riree. »",
+    "options": [
+     "Cette blague m'a fait rire.",
+     "Cette blague m'a faite rire.",
+     "Cette blague m'a fait ri."
+    ],
+    "answer": 0,
+    "explanationFa": "بعد از faire causatif مصدر می‌آید و با مفعول هماهنگ نمی‌شود."
+   },
+   {
+    "id": "faire-causatif.e5",
+    "type": "choice",
+    "prompt": "Transforme : « Le chef demande à son équipe de préparer le repas. »",
+    "options": [
+     "Le chef fait préparer le repas à son équipe.",
+     "Le chef fait le repas préparer à son équipe.",
+     "Le chef fait préparé le repas à son équipe."
+    ],
+    "answer": 0,
+    "explanationFa": "در ساخت faire causatif، مصدر بلافاصله بعد از faire قرار می‌گیرد."
+   }
+  ],
+  "gerondif": [
+   {
+    "id": "gerondif.e1",
+    "type": "choice",
+    "prompt": "Elle apprend des mots ___ des podcasts.",
+    "options": [
+     "en écoutant",
+     "à écouter",
+     "écoutée"
+    ],
+    "answer": 0,
+    "explanationFa": "gérondif از en و شکل participe présent ساخته می‌شود."
+   },
+   {
+    "id": "gerondif.e2",
+    "type": "choice",
+    "prompt": "Choisissez : ___ au marché, Karim a croisé sa professeure.",
+    "options": [
+     "En allant",
+     "En aller",
+     "Allant en"
+    ],
+    "answer": 0,
+    "explanationFa": "برای همزمانیِ فاعل یکسان از en + participe présent استفاده می‌کنیم."
+   },
+   {
+    "id": "gerondif.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Il révise en prenant le tram.",
+     "Il révise en prend le tram.",
+     "Il révise à prenant le tram."
+    ],
+    "answer": 0,
+    "explanationFa": "پس از en می‌آید شکل ‎-ant فعل."
+   },
+   {
+    "id": "gerondif.e4",
+    "type": "choice",
+    "prompt": "Complétez : Elle s’est blessée ___ un meuble.",
+    "options": [
+     "en déplaçant",
+     "en déplacer",
+     "à déplacé"
+    ],
+    "answer": 0,
+    "explanationFa": "déplacer devient déplaçant dans le gérondif."
+   },
+   {
+    "id": "gerondif.e5",
+    "type": "choice",
+    "prompt": "Transformez « Il cuisine et il écoute la radio » : Il cuisine ___.",
+    "options": [
+     "en écoutant la radio",
+     "en écoute la radio",
+     "à écouter la radio"
+    ],
+    "answer": 0,
+    "explanationFa": "gérondif relie deux actions du même sujet."
+   }
+  ],
+  "intensite-consequence": [
+   {
+    "id": "intensite-consequence.e1",
+    "type": "choice",
+    "prompt": "Elle est ___ fatiguée qu'elle s'endort dans le train.",
+    "options": [
+     "si",
+     "tant de",
+     "assez de"
+    ],
+    "answer": 0,
+    "explanationFa": "si با صفت شدت را بیان می‌کند و پیش از نتیجه que می‌آید."
+   },
+   {
+    "id": "intensite-consequence.e2",
+    "type": "choice",
+    "prompt": "Ils ont ___ travaillé qu'ils ont oublié l'heure.",
+    "options": [
+     "si de",
+     "tant",
+     "trop de"
+    ],
+    "answer": 1,
+    "explanationFa": "tant با فعل برای شدتِ کار به کار می‌رود."
+   },
+   {
+    "id": "intensite-consequence.e3",
+    "type": "choice",
+    "prompt": "Il y avait ___ bruit qu'on ne s'entendait pas.",
+    "options": [
+     "si",
+     "tellement de",
+     "tant"
+    ],
+    "answer": 1,
+    "explanationFa": "برای مقدار اسم از tellement de یا tant de استفاده می‌شود."
+   },
+   {
+    "id": "intensite-consequence.e4",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Il parle tellement vite qu'on le comprend.",
+     "Il parle tellement vite que on le comprend.",
+     "Il parle tant vite qu'on le comprend."
+    ],
+    "answer": 0,
+    "explanationFa": "que پیش از مصوت به qu' کوتاه می‌شود و tellement با قید می‌آید."
+   },
+   {
+    "id": "intensite-consequence.e5",
+    "type": "choice",
+    "prompt": "Elle est ___ jeune pour conduire seule.",
+    "options": [
+     "assez",
+     "tant",
+     "si de"
+    ],
+    "answer": 0,
+    "explanationFa": "ساخت «به‌اندازهٔ کافی… برای» با assez + صفت + pour + مصدر است."
+   }
+  ],
+  "interrogation-avancee": [
+   {
+    "id": "interrogation-avancee.e1",
+    "type": "choice",
+    "prompt": "Complétez : ___ est-ce qui sonne à la porte ?",
+    "options": [
+     "Qui",
+     "Que",
+     "Quoi"
+    ],
+    "answer": 0,
+    "explanationFa": "برای پرسیدن دربارهٔ شخصِ فاعل از Qui est-ce qui استفاده می‌شود."
+   },
+   {
+    "id": "interrogation-avancee.e2",
+    "type": "choice",
+    "prompt": "Choisissez : ___ est-ce que tu as invité ?",
+    "options": [
+     "Qui",
+     "Qui est-ce qui",
+     "Qu'est-ce qui"
+    ],
+    "answer": 0,
+    "explanationFa": "در این سؤال شخص مفعول است؛ صورت پرسشی آن Qui est-ce que است."
+   },
+   {
+    "id": "interrogation-avancee.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Qu'est-ce que arrive ?",
+     "Qu'est-ce qui arrive ?",
+     "Qui est-ce que arrive ?"
+    ],
+    "answer": 1,
+    "explanationFa": "چیزِ مورد سؤال فاعلِ فعل arrive است، پس کلمهٔ پایانی qui می‌آید."
+   },
+   {
+    "id": "interrogation-avancee.e4",
+    "type": "choice",
+    "prompt": "Complétez : ___ de ces deux itinéraires préférez-vous ?",
+    "options": [
+     "Laquelle",
+     "Lequel",
+     "Lesquels"
+    ],
+    "answer": 1,
+    "explanationFa": "itinéraire مذکر مفرد است، پس lequel هماهنگ می‌شود."
+   },
+   {
+    "id": "interrogation-avancee.e5",
+    "type": "choice",
+    "prompt": "Choisissez : ___ parlez-vous ? — À Mme Laurent.",
+    "options": [
+     "À qui",
+     "À quoi",
+     "Qui à"
+    ],
+    "answer": 0,
+    "explanationFa": "حرف اضافه پیش از واژهٔ پرسشی می‌آید؛ برای شخص از qui استفاده می‌شود."
+   }
+  ],
+  "mise-en-relief": [
+   {
+    "id": "mise-en-relief.e1",
+    "type": "choice",
+    "prompt": "___ a retrouvé les clés, c'est Amira.",
+    "options": [
+     "C'est Amira qui",
+     "C'est Amira que",
+     "Ce qui Amira"
+    ],
+    "answer": 0,
+    "explanationFa": "در تأکید بر فاعل Amira، ساخت c'est ... qui می‌آید."
+   },
+   {
+    "id": "mise-en-relief.e2",
+    "type": "choice",
+    "prompt": "C'est ce tableau ___ le musée vient d'acheter.",
+    "options": [
+     "que",
+     "qui",
+     "dont"
+    ],
+    "answer": 0,
+    "explanationFa": "تابلو مفعول مستقیم acheter است، پس que به کار می‌رود."
+   },
+   {
+    "id": "mise-en-relief.e3",
+    "type": "choice",
+    "prompt": "___ nous avons dîné, c'est dans le petit restaurant du port.",
+    "options": [
+     "C'est là que",
+     "C'est là qui",
+     "Ce que là"
+    ],
+    "answer": 0,
+    "explanationFa": "برای تأکید بر مکانِ متمم، c'est ... que استفاده می‌شود."
+   },
+   {
+    "id": "mise-en-relief.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « C'est Léon que a organisé la sortie. »",
+    "options": [
+     "C'est Léon qui a organisé la sortie.",
+     "C'est Léon dont a organisé la sortie.",
+     "C'est Léon qui est organisé la sortie."
+    ],
+    "answer": 0,
+    "explanationFa": "فاعلِ جمله Léon است؛ پس پس از آن qui می‌آید."
+   },
+   {
+    "id": "mise-en-relief.e5",
+    "type": "choice",
+    "prompt": "Transforme en mettant l'accent sur Zoé : « Zoé a choisi le menu. »",
+    "options": [
+     "C'est Zoé qui a choisi le menu.",
+     "C'est Zoé que a choisi le menu.",
+     "Ce qui Zoé a choisi le menu."
+    ],
+    "answer": 0,
+    "explanationFa": "برای برجسته‌کردن فاعل، c'est + فاعل + qui ساخته می‌شود."
+   }
+  ],
+  "ne-expletif": [
+   {
+    "id": "ne-expletif.e1",
+    "type": "choice",
+    "prompt": "Nous rentrerons avant que la nuit ___ complètement.",
+    "options": [
+     "ne tombe",
+     "ne tombe pas",
+     "tombera"
+    ],
+    "answer": 0,
+    "explanationFa": "پس از avant que، ne seul peut être explétif et ne rend pas la phrase négative."
+   },
+   {
+    "id": "ne-expletif.e2",
+    "type": "choice",
+    "prompt": "Choisissez la phrase qui garde le sens « je crains qu’il vienne ».",
+    "options": [
+     "Je crains qu’il ne vienne.",
+     "Je crains qu’il ne vienne pas.",
+     "Je crains qu’il ne viendra."
+    ],
+    "answer": 0,
+    "explanationFa": "در ne explétif، تنها ne با subjonctif معنای منفی نمی‌دهد."
+   },
+   {
+    "id": "ne-expletif.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Elle est plus calme que je ne le pensais.",
+     "Elle est plus calme que je ne le pensais pas.",
+     "Elle est plus calme que je n’est pensais."
+    ],
+    "answer": 0,
+    "explanationFa": "در مقایسهٔ نابرابر، ne explétif اختیاری و بدون pas است."
+   },
+   {
+    "id": "ne-expletif.e4",
+    "type": "choice",
+    "prompt": "Complétez : Il a fermé la fenêtre de peur que le bébé ___ froid.",
+    "options": [
+     "n’ait",
+     "n’ait pas",
+     "aura"
+    ],
+    "answer": 0,
+    "explanationFa": "de peur que می‌تواند ne explétif پیش از subjonctif بگیرد."
+   },
+   {
+    "id": "ne-expletif.e5",
+    "type": "choice",
+    "prompt": "Choisissez : Nous partirons à moins qu’il ___ encore.",
+    "options": [
+     "neige",
+     "neige pas",
+     "neigera"
+    ],
+    "answer": 0,
+    "explanationFa": "à moins que با subjonctif می‌آید؛ ne explétif اختیاری است."
+   }
+  ],
+  "negation-avancee": [
+   {
+    "id": "negation-avancee.e1",
+    "type": "choice",
+    "prompt": "Il ne mange ___ viande ___ poisson.",
+    "options": [
+     "pas … ni",
+     "ni … ni",
+     "ni … pas"
+    ],
+    "answer": 1,
+    "explanationFa": "در ساخت ne…ni…ni، pas نمی‌آید."
+   },
+   {
+    "id": "negation-avancee.e2",
+    "type": "choice",
+    "prompt": "Je ___ bois ___ du thé ; rien d'autre.",
+    "options": [
+     "ne … que",
+     "ne … pas",
+     "ne … ni"
+    ],
+    "answer": 0,
+    "explanationFa": "ne…que یعنی فقط و que درست پیش از بخش محدودشده می‌آید."
+   },
+   {
+    "id": "negation-avancee.e3",
+    "type": "choice",
+    "prompt": "Elle est partie ___ dire au revoir.",
+    "options": [
+     "sans",
+     "ne pas",
+     "ni"
+    ],
+    "answer": 0,
+    "explanationFa": "برای «بدون انجام دادن» از sans + مصدر استفاده می‌شود."
+   },
+   {
+    "id": "negation-avancee.e4",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Nous ne trouvons pas nos clés nulle part.",
+     "Nous ne trouvons nos clés nulle part.",
+     "Nous trouvons ne nos clés nulle part."
+    ],
+    "answer": 1,
+    "explanationFa": "nulle part با ne نفی را می‌سازد و pas لازم نیست."
+   },
+   {
+    "id": "negation-avancee.e5",
+    "type": "choice",
+    "prompt": "Il n'a ___ appelé ; cela fait des mois.",
+    "options": [
+     "jamais plus",
+     "plus jamais",
+     "pas jamais"
+    ],
+    "answer": 1,
+    "explanationFa": "دو واژهٔ منفی مثل plus jamais بدون pas کنار هم می‌آیند."
+   }
+  ],
+  "nominalisation": [
+   {
+    "id": "nominalisation.e1",
+    "type": "choice",
+    "prompt": "Complétez : L'___ des prix inquiète les clients.",
+    "options": [
+     "augmenter",
+     "augmentation",
+     "augmenté"
+    ],
+    "answer": 1,
+    "explanationFa": "اسمِ ساخته‌شده از augmenter، augmentation است و با l' می‌آید."
+   },
+   {
+    "id": "nominalisation.e2",
+    "type": "choice",
+    "prompt": "Choisissez : La ___ du pont aura lieu en juin.",
+    "options": [
+     "construire",
+     "construction",
+     "constructif"
+    ],
+    "answer": 1,
+    "explanationFa": "construction اسمِ مؤنثِ ساخته‌شده از فعل construire است."
+   },
+   {
+    "id": "nominalisation.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Le décision sera annoncée demain.",
+     "La décision sera annoncée demain.",
+     "La décide sera annoncée demain."
+    ],
+    "answer": 1,
+    "explanationFa": "décision اسم مؤنث است و حرف تعریف la می‌گیرد."
+   },
+   {
+    "id": "nominalisation.e4",
+    "type": "choice",
+    "prompt": "Transformez en groupe nominal : « La ville a développé le réseau. »",
+    "options": [
+     "Le développement du réseau par la ville.",
+     "La développer le réseau de la ville.",
+     "Le développe du réseau."
+    ],
+    "answer": 0,
+    "explanationFa": "فعل développer به اسم مذکر développement تبدیل می‌شود."
+   },
+   {
+    "id": "nominalisation.e5",
+    "type": "choice",
+    "prompt": "Complétez : La ___ du nouveau centre est prévue lundi.",
+    "options": [
+     "ouvrir",
+     "ouverture",
+     "ouvert"
+    ],
+    "answer": 1,
+    "explanationFa": "ouverture از ouvrir ساخته شده و پسوند ‎-ure معمولاً اسم مؤنث می‌سازد."
+   }
+  ],
+  "opposition-concession": [
+   {
+    "id": "opposition-concession.e1",
+    "type": "choice",
+    "prompt": "Le ciel est couvert ; ___, les enfants jouent dehors.",
+    "options": [
+     "pourtant",
+     "malgré",
+     "alors que"
+    ],
+    "answer": 0,
+    "explanationFa": "pourtant تضاد میان دو جمله را نشان می‌دهد."
+   },
+   {
+    "id": "opposition-concession.e2",
+    "type": "choice",
+    "prompt": "___ le vent, les cyclistes ont continué la course.",
+    "options": [
+     "Malgré",
+     "Alors que",
+     "Pourtant que"
+    ],
+    "answer": 0,
+    "explanationFa": "malgré پیش از اسمِ مانع قرار می‌گیرد."
+   },
+   {
+    "id": "opposition-concession.e3",
+    "type": "choice",
+    "prompt": "Mon père préfère le thé, ___ ma mère commande toujours du café.",
+    "options": [
+     "alors que",
+     "malgré",
+     "pourtant que"
+    ],
+    "answer": 0,
+    "explanationFa": "alors que دو وضعیت متفاوت را با جمله‌های کامل مقایسه می‌کند."
+   },
+   {
+    "id": "opposition-concession.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Malgré elle était fatiguée, Salomé a terminé son exposé. »",
+    "options": [
+     "Bien qu'elle soit fatiguée, Salomé a terminé son exposé.",
+     "Malgré sa fatigue, Salomé a terminé son exposé.",
+     "Même si sa fatigue, Salomé a terminé son exposé."
+    ],
+    "answer": 1,
+    "explanationFa": "malgré باید پیش از اسم fatigue بیاید، نه جملهٔ کامل."
+   },
+   {
+    "id": "opposition-concession.e5",
+    "type": "choice",
+    "prompt": "Ils ont réservé tôt, ___ ils n'ont pas trouvé de place près de la fenêtre.",
+    "options": [
+     "mais",
+     "malgré",
+     "alors que de"
+    ],
+    "answer": 0,
+    "explanationFa": "mais دو جمله یا دو ایدهٔ متضاد را وصل می‌کند."
+   }
+  ],
+  "participe-present": [
+   {
+    "id": "participe-present.e1",
+    "type": "choice",
+    "prompt": "Les voyageurs ___ un billet peuvent monter.",
+    "options": [
+     "ayant",
+     "ayants",
+     "ont"
+    ],
+    "answer": 0,
+    "explanationFa": "participe présent ayant بی‌تغییر می‌ماند و با فاعل هماهنگ نمی‌شود."
+   },
+   {
+    "id": "participe-present.e2",
+    "type": "choice",
+    "prompt": "Choisissez la forme écrite : ___ la réponse, elle a souri.",
+    "options": [
+     "Connaissant",
+     "Connaissante",
+     "En connaissant"
+    ],
+    "answer": 0,
+    "explanationFa": "participe présent برای بیان علت بدون en به کار می‌رود."
+   },
+   {
+    "id": "participe-present.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Les élèves parlant italien aideront le groupe.",
+     "Les élèves parlants italien aideront le groupe.",
+     "Les élèves parlent italien aideront le groupe."
+    ],
+    "answer": 0,
+    "explanationFa": "participe présent با اسم جمع s نمی‌گیرد."
+   },
+   {
+    "id": "participe-present.e4",
+    "type": "choice",
+    "prompt": "Remplacez « qui cherchent un logement » : Les familles ___ un logement peuvent appeler ici.",
+    "options": [
+     "cherchant",
+     "cherchantes",
+     "en cherchant"
+    ],
+    "answer": 0,
+    "explanationFa": "participe présent sans en peut remplacer qui + verbe."
+   },
+   {
+    "id": "participe-present.e5",
+    "type": "choice",
+    "prompt": "Complétez : ___ malade, Hugo n’a pas participé à la course.",
+    "options": [
+     "Étant",
+     "Étant donné",
+     "Est"
+    ],
+    "answer": 0,
+    "explanationFa": "étant est la forme de participe présent de être pour exprimer la cause."
+   }
+  ],
+  "phrases-avec-si": [
+   {
+    "id": "phrases-avec-si.e1",
+    "type": "choice",
+    "prompt": "Si vous ___ tôt, nous prendrons le premier train.",
+    "options": [
+     "partirez",
+     "partez",
+     "partiez"
+    ],
+    "answer": 1,
+    "explanationFa": "در شرط واقعی، پس از si زمان حال می‌آید، نه آینده."
+   },
+   {
+    "id": "phrases-avec-si.e2",
+    "type": "choice",
+    "prompt": "Si j'avais plus de temps, je ___ le piano.",
+    "options": [
+     "pratiquerai",
+     "pratiquerais",
+     "pratiquais"
+    ],
+    "answer": 1,
+    "explanationFa": "فرض غیرواقعی حال با si + imparfait و conditionnel در نتیجه می‌آید."
+   },
+   {
+    "id": "phrases-avec-si.e3",
+    "type": "choice",
+    "prompt": "Si tu ___ le message, tu serais venu.",
+    "options": [
+     "avais lu",
+     "aurais lu",
+     "lis"
+    ],
+    "answer": 0,
+    "explanationFa": "فرض خلاف واقع گذشته پس از si با plus-que-parfait می‌آید."
+   },
+   {
+    "id": "phrases-avec-si.e4",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Si elle viendrait, on serait contents.",
+     "Si elle venait, on serait contents.",
+     "Si elle viendra, on serait contents."
+    ],
+    "answer": 1,
+    "explanationFa": "در شرط si، conditionnel یا futur در بند شرط قرار نمی‌گیرد."
+   },
+   {
+    "id": "phrases-avec-si.e5",
+    "type": "choice",
+    "prompt": "Je ne sais pas s'il ___ demain.",
+    "options": [
+     "viendrait",
+     "viendra",
+     "vient"
+    ],
+    "answer": 1,
+    "explanationFa": "si در پرسش غیرمستقیم به معنی آیاست و می‌تواند با آینده بیاید."
+   }
+  ],
+  "pour-que": [
+   {
+    "id": "pour-que.e1",
+    "type": "choice",
+    "prompt": "Complétez : Je répète lentement pour que vous ___.",
+    "options": [
+     "comprenez",
+     "comprendre",
+     "compreniez"
+    ],
+    "answer": 2,
+    "explanationFa": "بعد از pour que، فعل در subjonctif می‌آید: vous compreniez."
+   },
+   {
+    "id": "pour-que.e2",
+    "type": "choice",
+    "prompt": "Choisissez : Elle économise ___ acheter un vélo.",
+    "options": [
+     "pour",
+     "pour que",
+     "afin que de"
+    ],
+    "answer": 0,
+    "explanationFa": "وقتی فاعل دو بخش یکی است، pour با مصدر به کار می‌رود."
+   },
+   {
+    "id": "pour-que.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Nous partons tôt pour que nous évitons les bouchons.",
+     "Nous partons tôt pour éviter les bouchons.",
+     "Nous partons tôt pour que éviter les bouchons."
+    ],
+    "answer": 1,
+    "explanationFa": "فاعلِ هر دو بخش nous است؛ بنابراین pour + مصدر لازم است."
+   },
+   {
+    "id": "pour-que.e4",
+    "type": "choice",
+    "prompt": "Complétez : Karim ferme la porte pour que le bébé ___ tranquille.",
+    "options": [
+     "dort",
+     "dormir",
+     "dorme"
+    ],
+    "answer": 2,
+    "explanationFa": "فاعل‌ها متفاوت‌اند؛ پس pour que با subjonctif می‌آید."
+   },
+   {
+    "id": "pour-que.e5",
+    "type": "choice",
+    "prompt": "Choisissez : J'écris les étapes ___ tu puisses suivre la recette.",
+    "options": [
+     "pour",
+     "pour que",
+     "pour de"
+    ],
+    "answer": 1,
+    "explanationFa": "وقتی فاعل‌ها متفاوت‌اند، هدف با pour que + subjonctif بیان می‌شود."
+   }
+  ],
+  "subjonctif-emplois": [
+   {
+    "id": "subjonctif-emplois.e1",
+    "type": "choice",
+    "prompt": "Le médecin souhaite que Nora ___ davantage d'eau.",
+    "options": [
+     "boive",
+     "boit",
+     "boira"
+    ],
+    "answer": 0,
+    "explanationFa": "پس از خواستهٔ souhaite que، subjonctif می‌آید."
+   },
+   {
+    "id": "subjonctif-emplois.e2",
+    "type": "choice",
+    "prompt": "Il est nécessaire que vous ___ avant huit heures.",
+    "options": [
+     "partiez",
+     "partez",
+     "partirez"
+    ],
+    "answer": 0,
+    "explanationFa": "عبارت لزوم il est nécessaire que فعل subjonctif می‌خواهد."
+   },
+   {
+    "id": "subjonctif-emplois.e3",
+    "type": "choice",
+    "prompt": "Je doute que cette solution ___ vraiment.",
+    "options": [
+     "fonctionne",
+     "fonctionne pas",
+     "fonctionnera"
+    ],
+    "answer": 0,
+    "explanationFa": "douter que تردید را می‌رساند و با subjonctif می‌آید."
+   },
+   {
+    "id": "subjonctif-emplois.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Nous sommes ravis que tu viens nous voir. »",
+    "options": [
+     "Nous sommes ravis que tu viennes nous voir.",
+     "Nous sommes ravis que tu viendras nous voir.",
+     "Nous sommes ravis que tu venir nous voir."
+    ],
+    "answer": 0,
+    "explanationFa": "پس از احساس ravis que، venir به صورت subjonctif یعنی viennes می‌آید."
+   },
+   {
+    "id": "subjonctif-emplois.e5",
+    "type": "choice",
+    "prompt": "Transforme avec « il faut que » : « Vous finissez le rapport aujourd'hui. »",
+    "options": [
+     "Il faut que vous finissiez le rapport aujourd'hui.",
+     "Il faut que vous finissez le rapport aujourd'hui.",
+     "Il faut que vous finirez le rapport aujourd'hui."
+    ],
+    "answer": 0,
+    "explanationFa": "il faut que فعل جملهٔ پیرو را به subjonctif می‌برد."
+   }
+  ],
+  "verbes-a-de-infinitif": [
+   {
+    "id": "verbes-a-de-infinitif.e1",
+    "type": "choice",
+    "prompt": "Nous avons décidé ___ le train de nuit.",
+    "options": [
+     "de prendre",
+     "à prendre",
+     "prendre de"
+    ],
+    "answer": 0,
+    "explanationFa": "décider est suivi de de + infinitif."
+   },
+   {
+    "id": "verbes-a-de-infinitif.e2",
+    "type": "choice",
+    "prompt": "Elle commence ___ comprendre les consignes.",
+    "options": [
+     "à",
+     "de",
+     "—"
+    ],
+    "answer": 0,
+    "explanationFa": "commencer se construit avec à devant un infinitif."
+   },
+   {
+    "id": "verbes-a-de-infinitif.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Ils veulent visiter le vieux port.",
+     "Ils veulent à visiter le vieux port.",
+     "Ils veulent de visiter le vieux port."
+    ],
+    "answer": 0,
+    "explanationFa": "vouloir est suivi directement de l’infinitif."
+   },
+   {
+    "id": "verbes-a-de-infinitif.e4",
+    "type": "choice",
+    "prompt": "Complétez : J’ai réussi ___ réparer mon vélo.",
+    "options": [
+     "à",
+     "de",
+     "—"
+    ],
+    "answer": 0,
+    "explanationFa": "réussir à se construit avec à + infinitif."
+   },
+   {
+    "id": "verbes-a-de-infinitif.e5",
+    "type": "choice",
+    "prompt": "Transformez : « Il arrête. Il fume. » → Il décide ___.",
+    "options": [
+     "d’arrêter de fumer",
+     "à arrêter fumer",
+     "arrêter de fumer"
+    ],
+    "answer": 0,
+    "explanationFa": "arrêter de fumer demande de et décider de relie le premier infinitif."
+   }
+  ],
+  "verbes-impersonnels": [
+   {
+    "id": "verbes-impersonnels.e1",
+    "type": "choice",
+    "prompt": "___ beaucoup de monde devant le théâtre.",
+    "options": [
+     "Sont",
+     "Il y a",
+     "Ils ont"
+    ],
+    "answer": 1,
+    "explanationFa": "il y a ساخت غیرشخصی ثابت و مفرد است."
+   },
+   {
+    "id": "verbes-impersonnels.e2",
+    "type": "choice",
+    "prompt": "___ deux places près de la fenêtre.",
+    "options": [
+     "Il reste",
+     "Elles restent",
+     "Ils restent"
+    ],
+    "answer": 0,
+    "explanationFa": "فعل غیرشخصی il reste حتی پیش از اسم جمع مفرد می‌ماند."
+   },
+   {
+    "id": "verbes-impersonnels.e3",
+    "type": "choice",
+    "prompt": "Demain, ___ probablement.",
+    "options": [
+     "il neigeront",
+     "il neigera",
+     "ils neigeront"
+    ],
+    "answer": 1,
+    "explanationFa": "فعل‌های هوا با il غیرشخصی و سوم‌شخص مفرد می‌آیند."
+   },
+   {
+    "id": "verbes-impersonnels.e4",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Ce documentaire s'agit de la mer.",
+     "Il s'agit d'un documentaire sur la mer.",
+     "Ils s'agit d'un documentaire."
+    ],
+    "answer": 1,
+    "explanationFa": "s'agir de ساخت غیرشخصی است و فاعلش il می‌ماند."
+   },
+   {
+    "id": "verbes-impersonnels.e5",
+    "type": "choice",
+    "prompt": "___ partir avant six heures.",
+    "options": [
+     "Il faut",
+     "Ils faut",
+     "Il doivent"
+    ],
+    "answer": 0,
+    "explanationFa": "il faut با مصدر می‌آید و فعل همیشه مفرد است."
+   }
+  ],
+  "voix-passive": [
+   {
+    "id": "voix-passive.e1",
+    "type": "choice",
+    "prompt": "Complétez : La salle ___ nettoyée chaque matin.",
+    "options": [
+     "est",
+     "a",
+     "fait"
+    ],
+    "answer": 0,
+    "explanationFa": "مجهول با être و participe passé ساخته می‌شود."
+   },
+   {
+    "id": "voix-passive.e2",
+    "type": "choice",
+    "prompt": "Choisissez : Les invitations ont été ___ par l'équipe.",
+    "options": [
+     "envoyé",
+     "envoyée",
+     "envoyées"
+    ],
+    "answer": 2,
+    "explanationFa": "در مجهول، participe passé با فاعل مؤنث جمع invitations هماهنگ است."
+   },
+   {
+    "id": "voix-passive.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Le tableau a été peint par Nora.",
+     "Le tableau a peint par Nora.",
+     "Le tableau est peindre par Nora."
+    ],
+    "answer": 0,
+    "explanationFa": "ساخت مجهول به être صرف‌شده و participe passé نیاز دارد."
+   },
+   {
+    "id": "voix-passive.e4",
+    "type": "choice",
+    "prompt": "Transformez : « Le chef prépare le repas. »",
+    "options": [
+     "Le repas est préparé par le chef.",
+     "Le repas prépare le chef.",
+     "Le repas a préparer par le chef."
+    ],
+    "answer": 0,
+    "explanationFa": "مفعولِ معلوم فاعل مجهول می‌شود و فعل با être ساخته می‌شود."
+   },
+   {
+    "id": "voix-passive.e5",
+    "type": "choice",
+    "prompt": "Complétez : Ces bâtiments ___ construits au XIXe siècle.",
+    "options": [
+     "ont",
+     "sont",
+     "étaient"
+    ],
+    "answer": 1,
+    "explanationFa": "مجهول حال با sont + participe passé جمع ساخته می‌شود."
+   }
+  ],
+  "accord-participe-passe": [
+   {
+    "id": "accord-participe-passe.e1",
+    "type": "choice",
+    "prompt": "Les musiciennes sont ___ sur scène à l'heure.",
+    "options": [
+     "arrivées",
+     "arrivé",
+     "arrivée"
+    ],
+    "answer": 0,
+    "explanationFa": "با être، participe passé با فاعل مؤنث جمع هماهنگ می‌شود."
+   },
+   {
+    "id": "accord-participe-passe.e2",
+    "type": "choice",
+    "prompt": "Les affiches que Malik a ___ sont sur la porte.",
+    "options": [
+     "collées",
+     "collé",
+     "collée"
+    ],
+    "answer": 0,
+    "explanationFa": "مفعول مستقیم مؤنث جمع پیش از فعل avoir آمده، پس participe هماهنگ می‌شود."
+   },
+   {
+    "id": "accord-participe-passe.e3",
+    "type": "choice",
+    "prompt": "Choisis la phrase correcte.",
+    "options": [
+     "Mes voisins ont vendu leur appartement.",
+     "Mes voisins ont vendus leur appartement.",
+     "Mes voisins sont vendu leur appartement."
+    ],
+    "answer": 0,
+    "explanationFa": "با avoir و مفعولی که بعد از فعل است، participe هماهنگ نمی‌شود."
+   },
+   {
+    "id": "accord-participe-passe.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Les lettres, je les ai écrit hier soir. »",
+    "options": [
+     "Les lettres, je les ai écrites hier soir.",
+     "Les lettres, je les ai écrite hier soir.",
+     "Les lettres, je les ai écrits hier soir."
+    ],
+    "answer": 0,
+    "explanationFa": "ضمیر les جای مفعول مؤنث جمعِ پیش از avoir است؛ participe پسوند es می‌گیرد."
+   },
+   {
+    "id": "accord-participe-passe.e5",
+    "type": "choice",
+    "prompt": "Accorde : « La porte s'est ___ brusquement. »",
+    "options": [
+     "fermée",
+     "fermé",
+     "fermés"
+    ],
+    "answer": 0,
+    "explanationFa": "در این فعل ضمیری، participe passé با فاعل مؤنث مفرد هماهنگ است."
+   }
+  ],
+  "conditionnel-passe": [
+   {
+    "id": "conditionnel-passe.e1",
+    "type": "choice",
+    "prompt": "Avec plus d’informations, nous ___ le bon itinéraire.",
+    "options": [
+     "aurions choisi",
+     "avions choisi",
+     "serions choisir"
+    ],
+    "answer": 0,
+    "explanationFa": "conditionnel passé se forme avec l’auxiliaire au conditionnel et le participe passé."
+   },
+   {
+    "id": "conditionnel-passe.e2",
+    "type": "choice",
+    "prompt": "Elle ___ plus tôt si elle avait su pour la réunion.",
+    "options": [
+     "serait venue",
+     "aurait venue",
+     "serait venir"
+    ],
+    "answer": 0,
+    "explanationFa": "venir se conjugue avec être et le participe passé s’accorde avec elle."
+   },
+   {
+    "id": "conditionnel-passe.e3",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "J’aurais dû réserver une table.",
+     "J’aurai dû réserver une table.",
+     "J’aurais du réserver une table."
+    ],
+    "answer": 0,
+    "explanationFa": "conditionnel passé de devoir est aurais dû."
+   },
+   {
+    "id": "conditionnel-passe.e4",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Si nous avions eu le plan, nous ne nous serions pas perdus.",
+     "Si nous aurions eu le plan, nous nous serions perdus.",
+     "Si nous avions le plan, nous nous serions perdus."
+    ],
+    "answer": 0,
+    "explanationFa": "dans l’hypothèse passée, si prend le plus-que-parfait et la conséquence le conditionnel passé."
+   },
+   {
+    "id": "conditionnel-passe.e5",
+    "type": "choice",
+    "prompt": "Complétez : Ils ___ le musée, mais il était fermé.",
+    "options": [
+     "auraient visité",
+     "seraient visiter",
+     "avaient visités"
+    ],
+    "answer": 0,
+    "explanationFa": "visiter se conjugue avec avoir au conditionnel passé."
+   }
+  ],
+  "conditionnel-present": [
+   {
+    "id": "conditionnel-present.e1",
+    "type": "choice",
+    "prompt": "Je ___ un thé, s'il vous plaît.",
+    "options": [
+     "voudrais",
+     "veux",
+     "voudrai"
+    ],
+    "answer": 0,
+    "explanationFa": "conditionnel vouloir برای درخواست مؤدبانه به کار می‌رود."
+   },
+   {
+    "id": "conditionnel-present.e2",
+    "type": "choice",
+    "prompt": "À ta place, tu ___ davantage.",
+    "options": [
+     "dors",
+     "dormiras",
+     "dormirais"
+    ],
+    "answer": 2,
+    "explanationFa": "توصیهٔ فرضی با conditionnel بیان می‌شود."
+   },
+   {
+    "id": "conditionnel-present.e3",
+    "type": "choice",
+    "prompt": "Nous ___ visiter le Québec un jour.",
+    "options": [
+     "aimerions",
+     "aimons",
+     "aimerons"
+    ],
+    "answer": 0,
+    "explanationFa": "آرزو و تمایل می‌تواند با conditionnel présent بیاید."
+   },
+   {
+    "id": "conditionnel-present.e4",
+    "type": "choice",
+    "prompt": "Choisissez la forme correcte : elle a dit qu'elle ___ le lendemain.",
+    "options": [
+     "viendra",
+     "viendrait",
+     "vient"
+    ],
+    "answer": 1,
+    "explanationFa": "conditionnel برای آینده در گذشته به کار می‌رود."
+   },
+   {
+    "id": "conditionnel-present.e5",
+    "type": "choice",
+    "prompt": "Si j'étais libre, je ___ avec vous.",
+    "options": [
+     "viendrai",
+     "viendrais",
+     "venais"
+    ],
+    "answer": 1,
+    "explanationFa": "نتیجهٔ فرض si + imparfait با conditionnel می‌آید."
+   }
+  ],
+  "futur": [
+   {
+    "id": "futur.e1",
+    "type": "choice",
+    "prompt": "Complétez : Ce soir, je ___ appeler ma tante.",
+    "options": [
+     "vais",
+     "va",
+     "irai de"
+    ],
+    "answer": 0,
+    "explanationFa": "futur proche از aller در حال به‌علاوهٔ مصدر ساخته می‌شود."
+   },
+   {
+    "id": "futur.e2",
+    "type": "choice",
+    "prompt": "Choisissez : Quand tu ___ à Lyon, appelle-moi.",
+    "options": [
+     "arriveras",
+     "arrives",
+     "arriver"
+    ],
+    "answer": 0,
+    "explanationFa": "برای رویداد آینده پس از quand، futur simple می‌آید."
+   },
+   {
+    "id": "futur.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Nous prendrons le métro demain.",
+     "Nous prendrerons le métro demain.",
+     "Nous prendreons le métro demain."
+    ],
+    "answer": 0,
+    "explanationFa": "در futur simple، prendre ریشهٔ prendr- می‌گیرد و پایانه مستقیماً اضافه می‌شود."
+   },
+   {
+    "id": "futur.e4",
+    "type": "choice",
+    "prompt": "Transformez au futur proche : « Elles visitent le musée. »",
+    "options": [
+     "Elles vont visiter le musée.",
+     "Elles vont visitent le musée.",
+     "Elles visiteront vont le musée."
+    ],
+    "answer": 0,
+    "explanationFa": "پس از aller صرف‌شده، فعل اصلی به صورت مصدر می‌آید."
+   },
+   {
+    "id": "futur.e5",
+    "type": "choice",
+    "prompt": "Complétez : Un jour, vous ___ parler couramment français.",
+    "options": [
+     "serez",
+     "êtes",
+     "être"
+    ],
+    "answer": 0,
+    "explanationFa": "futur simple فعل être برای vous برابر serez است."
+   }
+  ],
+  "futur-anterieur": [
+   {
+    "id": "futur-anterieur.e1",
+    "type": "choice",
+    "prompt": "Quand le public entrera, les techniciens ___ les micros.",
+    "options": [
+     "auront testés",
+     "testeront",
+     "ont testé"
+    ],
+    "answer": 0,
+    "explanationFa": "futur antérieur کاری را نشان می‌دهد که پیش از لحظهٔ آینده تمام می‌شود."
+   },
+   {
+    "id": "futur-anterieur.e2",
+    "type": "choice",
+    "prompt": "Dès que Léa ___ rentrée, nous commencerons le repas.",
+    "options": [
+     "sera",
+     "aura",
+     "est"
+    ],
+    "answer": 0,
+    "explanationFa": "برای futur antérieur فعلِ حرکت با être در futur simple می‌آید."
+   },
+   {
+    "id": "futur-anterieur.e3",
+    "type": "choice",
+    "prompt": "À midi, j'___ déjà ___ les formulaires.",
+    "options": [
+     "aurai / envoyé",
+     "enverrai / envoyer",
+     "ai / envoyés"
+    ],
+    "answer": 0,
+    "explanationFa": "futur antérieur با futurِ avoir و participe passé ساخته می‌شود."
+   },
+   {
+    "id": "futur-anterieur.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Quand ils arriveront, nous aurons préparer le salon. »",
+    "options": [
+     "Quand ils arriveront, nous aurons préparé le salon.",
+     "Quand ils arriveront, nous aurons préparerons le salon.",
+     "Quand ils arriveront, nous avons préparé le salon."
+    ],
+    "answer": 0,
+    "explanationFa": "بعد از فعل کمکی در futur antérieur، participe passé می‌آید."
+   },
+   {
+    "id": "futur-anterieur.e5",
+    "type": "choice",
+    "prompt": "Transforme « Elle termine le rapport avant votre retour » au futur antérieur.",
+    "options": [
+     "Elle aura terminé le rapport avant votre retour.",
+     "Elle terminera le rapport avant votre retour.",
+     "Elle serait terminé le rapport avant votre retour."
+    ],
+    "answer": 0,
+    "explanationFa": "کاری که تا زمان آینده تمام شده باشد با futur antérieur بیان می‌شود."
+   }
+  ],
+  "imparfait": [
+   {
+    "id": "imparfait.e1",
+    "type": "choice",
+    "prompt": "Tous les hivers, vous ___ dans les Alpes.",
+    "options": [
+     "skiiez",
+     "skiez",
+     "skieriez"
+    ],
+    "answer": 0,
+    "explanationFa": "imparfait de vous prend la terminaison -iez."
+   },
+   {
+    "id": "imparfait.e2",
+    "type": "choice",
+    "prompt": "Quand Inès était petite, elle ___ près du canal.",
+    "options": [
+     "jouait",
+     "jouais",
+     "jouerait"
+    ],
+    "answer": 0,
+    "explanationFa": "imparfait à la troisième personne du singulier prend -ait."
+   },
+   {
+    "id": "imparfait.e3",
+    "type": "choice",
+    "prompt": "Repérez la forme correcte.",
+    "options": [
+     "Nous mangions souvent ensemble.",
+     "Nous mangeaient souvent ensemble.",
+     "Nous mangions souvent ensemble hier une fois."
+    ],
+    "answer": 0,
+    "explanationFa": "imparfait avec nous prend -ions; le e de manger disparaît devant i."
+   },
+   {
+    "id": "imparfait.e4",
+    "type": "choice",
+    "prompt": "Complétez : À cette époque, la ville ___ beaucoup plus calme.",
+    "options": [
+     "était",
+     "a été",
+     "sera"
+    ],
+    "answer": 0,
+    "explanationFa": "être à l’imparfait décrit une situation passée."
+   },
+   {
+    "id": "imparfait.e5",
+    "type": "choice",
+    "prompt": "Transformez avec « je » : « Nous commencions le cours à huit heures. »",
+    "options": [
+     "Je commençais le cours à huit heures.",
+     "Je commencait le cours à huit heures.",
+     "Je commence le cours à huit heures."
+    ],
+    "answer": 0,
+    "explanationFa": "imparfait de commencer garde ç devant la terminaison en a."
+   }
+  ],
+  "imperatif": [
+   {
+    "id": "imperatif.e1",
+    "type": "choice",
+    "prompt": "À ton ami : ___ la fenêtre, s'il te plaît !",
+    "options": [
+     "Ouvre",
+     "Ouvres",
+     "Tu ouvres"
+    ],
+    "answer": 0,
+    "explanationFa": "امر فعل -er برای tu بدون s نوشته می‌شود."
+   },
+   {
+    "id": "imperatif.e2",
+    "type": "choice",
+    "prompt": "À vos invités : ___ ici, s'il vous plaît.",
+    "options": [
+     "Asseyez-vous",
+     "Vous asseyez",
+     "Assieds-vous"
+    ],
+    "answer": 0,
+    "explanationFa": "امر مثبت vous بدون ضمیر فاعلی می‌آید."
+   },
+   {
+    "id": "imperatif.e3",
+    "type": "choice",
+    "prompt": "___ patients avec les nouveaux élèves ! (être, vous)",
+    "options": [
+     "Soyez",
+     "Êtes",
+     "Sois"
+    ],
+    "answer": 0,
+    "explanationFa": "être در امرِ vous به صورت soyez صرف می‌شود."
+   },
+   {
+    "id": "imperatif.e4",
+    "type": "choice",
+    "prompt": "Choisissez la forme négative correcte.",
+    "options": [
+     "Ne parle pas si fort.",
+     "Ne pas parle si fort.",
+     "Parle ne pas si fort."
+    ],
+    "answer": 0,
+    "explanationFa": "در امر منفی، ne و pas دو سوی فعل قرار می‌گیرند."
+   },
+   {
+    "id": "imperatif.e5",
+    "type": "choice",
+    "prompt": "À un ami : ___-y tout de suite !",
+    "options": [
+     "Va",
+     "Vas",
+     "Aller"
+    ],
+    "answer": 1,
+    "explanationFa": "پیش از y، s در امر tuِ aller برمی‌گردد: vas-y."
+   }
+  ],
+  "passe-compose": [
+   {
+    "id": "passe-compose.e1",
+    "type": "choice",
+    "prompt": "Complétez : Hier, nous ___ un documentaire.",
+    "options": [
+     "avons regardé",
+     "sommes regardé",
+     "regardons"
+    ],
+    "answer": 0,
+    "explanationFa": "passé composé با avoir یا être صرف‌شده و participe passé ساخته می‌شود."
+   },
+   {
+    "id": "passe-compose.e2",
+    "type": "choice",
+    "prompt": "Choisissez : Clara ___ à huit heures.",
+    "options": [
+     "a arrivé",
+     "est arrivée",
+     "est arrivé"
+    ],
+    "answer": 1,
+    "explanationFa": "arriver با être می‌آید و participe passé با فاعل مؤنث هماهنگ می‌شود."
+   },
+   {
+    "id": "passe-compose.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Ils ont partis tôt.",
+     "Ils sont partis tôt.",
+     "Ils sont parti tôt."
+    ],
+    "answer": 1,
+    "explanationFa": "partir با être صرف می‌شود و participe passé با فاعل جمع مذکر هماهنگ است."
+   },
+   {
+    "id": "passe-compose.e4",
+    "type": "choice",
+    "prompt": "Transformez au passé composé : « Je finis le rapport. »",
+    "options": [
+     "J'ai fini le rapport.",
+     "Je suis fini le rapport.",
+     "J'ai finir le rapport."
+    ],
+    "answer": 0,
+    "explanationFa": "finir با avoir و participe passé fini ساخته می‌شود."
+   },
+   {
+    "id": "passe-compose.e5",
+    "type": "choice",
+    "prompt": "Complétez : Les filles se ___ rapidement.",
+    "options": [
+     "sont préparées",
+     "ont préparé",
+     "sont préparé"
+    ],
+    "answer": 0,
+    "explanationFa": "فعل دوضمیره با être می‌آید و participe passé با فاعل مؤنث جمع هماهنگ می‌شود."
+   }
+  ],
+  "passe-recent": [
+   {
+    "id": "passe-recent.e1",
+    "type": "choice",
+    "prompt": "Le boulanger ___ de sortir une nouvelle fournée.",
+    "options": [
+     "vient",
+     "va",
+     "est"
+    ],
+    "answer": 0,
+    "explanationFa": "passé récent با venir صرف‌شده + de + مصدر ساخته می‌شود."
+   },
+   {
+    "id": "passe-recent.e2",
+    "type": "choice",
+    "prompt": "Nous ___ de recevoir votre message.",
+    "options": [
+     "venons",
+     "sommes",
+     "allons"
+    ],
+    "answer": 0,
+    "explanationFa": "در passé récent، venir با فاعل nous به صورت venons صرف می‌شود."
+   },
+   {
+    "id": "passe-recent.e3",
+    "type": "choice",
+    "prompt": "Choisis la phrase qui indique une action tout juste terminée.",
+    "options": [
+     "Le bus vient de partir.",
+     "Le bus est en train de partir.",
+     "Le bus va partir."
+    ],
+    "answer": 0,
+    "explanationFa": "venir de + مصدر رخداد تازه‌تمام‌شده را نشان می‌دهد."
+   },
+   {
+    "id": "passe-recent.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Je viens de rangé les dossiers. »",
+    "options": [
+     "Je viens de ranger les dossiers.",
+     "Je viens ranger les dossiers.",
+     "Je suis venu de ranger les dossiers."
+    ],
+    "answer": 0,
+    "explanationFa": "بعد از venir de، فعل اصلی باید به صورت مصدر باشد."
+   },
+   {
+    "id": "passe-recent.e5",
+    "type": "choice",
+    "prompt": "Transforme « Ils arrivent à l'instant » avec venir de.",
+    "options": [
+     "Ils viennent d'arriver.",
+     "Ils viennent d'arrivés.",
+     "Ils sont venir d'arriver."
+    ],
+    "answer": 0,
+    "explanationFa": "پس از venons/viennent de، مصدر arriver بدون تغییر می‌آید."
+   }
+  ],
+  "passe-simple": [
+   {
+    "id": "passe-simple.e1",
+    "type": "choice",
+    "prompt": "Dans le récit, le voyageur ___ la porte et entra.",
+    "options": [
+     "ouvrit",
+     "ouvre",
+     "a ouvert"
+    ],
+    "answer": 0,
+    "explanationFa": "passé simple sert aux événements dans un récit écrit."
+   },
+   {
+    "id": "passe-simple.e2",
+    "type": "choice",
+    "prompt": "Choisissez : La reine ___ la nouvelle avec calme.",
+    "options": [
+     "reçut",
+     "receva",
+     "a reçu"
+    ],
+    "answer": 0,
+    "explanationFa": "recevoir prend la terminaison du passé simple en -ut à la troisième personne."
+   },
+   {
+    "id": "passe-simple.e3",
+    "type": "choice",
+    "prompt": "Repérez la forme correcte.",
+    "options": [
+     "Ils vinrent au château avant l’aube.",
+     "Ils venèrent au château avant l’aube.",
+     "Ils sont venus au château avant l’aube."
+    ],
+    "answer": 0,
+    "explanationFa": "venir fait vinrent au passé simple, forme fréquente du récit écrit."
+   },
+   {
+    "id": "passe-simple.e4",
+    "type": "choice",
+    "prompt": "Complétez : Le capitaine ___ la carte, puis partit.",
+    "options": [
+     "prit",
+     "prendit",
+     "a pris"
+    ],
+    "answer": 0,
+    "explanationFa": "prendre fait prit au passé simple."
+   },
+   {
+    "id": "passe-simple.e5",
+    "type": "choice",
+    "prompt": "Transformez au passé simple : « Elle raconte son histoire. »",
+    "options": [
+     "Elle raconta son histoire.",
+     "Elle racontait son histoire.",
+     "Elle racontat son histoire."
+    ],
+    "answer": 0,
+    "explanationFa": "les verbes en -er prennent -a à la troisième personne du passé simple."
+   }
+  ],
+  "plus-que-parfait": [
+   {
+    "id": "plus-que-parfait.e1",
+    "type": "choice",
+    "prompt": "Quand Léo est arrivé, nous ___ déjà ___.",
+    "options": [
+     "avons … dîné",
+     "avions … dîné",
+     "étions … dîné"
+    ],
+    "answer": 1,
+    "explanationFa": "ماضی بعید با imparfait فعل کمکی و participe passé ساخته می‌شود."
+   },
+   {
+    "id": "plus-que-parfait.e2",
+    "type": "choice",
+    "prompt": "Maya ___ avant notre appel.",
+    "options": [
+     "était sortie",
+     "avait sorti",
+     "est sortie"
+    ],
+    "answer": 0,
+    "explanationFa": "فعل خروج با être می‌آید و participe passé با فاعل مؤنث هماهنگ است."
+   },
+   {
+    "id": "plus-que-parfait.e3",
+    "type": "choice",
+    "prompt": "Ils ___ leurs billets, alors ils sont entrés directement.",
+    "options": [
+     "avaient réservé",
+     "ont réservé",
+     "étaient réserver"
+    ],
+    "answer": 0,
+    "explanationFa": "کارِ تمام‌شده پیش از رویداد گذشته با plus-que-parfait می‌آید."
+   },
+   {
+    "id": "plus-que-parfait.e4",
+    "type": "choice",
+    "prompt": "Choisissez la phrase correcte.",
+    "options": [
+     "Je n'avais pas compris la question.",
+     "Je n'ai pas avais compris la question.",
+     "Je ne compris pas avais la question."
+    ],
+    "answer": 0,
+    "explanationFa": "نفی دور فعل کمکیِ صرف‌شده در plus-que-parfait می‌آید."
+   },
+   {
+    "id": "plus-que-parfait.e5",
+    "type": "choice",
+    "prompt": "Si nous ___ plus tôt, nous aurions vu le début.",
+    "options": [
+     "partions",
+     "serions partis",
+     "étions partis"
+    ],
+    "answer": 2,
+    "explanationFa": "در شرط خلاف واقع گذشته، پس از si plus-que-parfait می‌آید."
+   }
+  ],
+  "present": [
+   {
+    "id": "present.e1",
+    "type": "choice",
+    "prompt": "Complétez : Tous les matins, Karim ___ le bus.",
+    "options": [
+     "prends",
+     "prend",
+     "prendre"
+    ],
+    "answer": 1,
+    "explanationFa": "فاعل سوم‌شخص مفرد il/elle به شکل prend صرف می‌شود."
+   },
+   {
+    "id": "present.e2",
+    "type": "choice",
+    "prompt": "Choisissez : Nous ___ dans un petit café.",
+    "options": [
+     "mangeons",
+     "mangons",
+     "mangent"
+    ],
+    "answer": 0,
+    "explanationFa": "فعل ‎-ger در شکل nous یک e نگه می‌دارد: mangeons."
+   },
+   {
+    "id": "present.e3",
+    "type": "choice",
+    "prompt": "Repérez la phrase correcte.",
+    "options": [
+     "Elles choisit une robe bleue.",
+     "Elles choisissent une robe bleue.",
+     "Elles choisissez une robe bleue."
+    ],
+    "answer": 1,
+    "explanationFa": "فاعل elles با فعل ‎-ir در سوم‌شخص جمع به ‎-issent ختم می‌شود."
+   },
+   {
+    "id": "present.e4",
+    "type": "choice",
+    "prompt": "Complétez : Tu ___ souvent des photos de voyage.",
+    "options": [
+     "prend",
+     "prends",
+     "prenez"
+    ],
+    "answer": 1,
+    "explanationFa": "با فاعل tu، prendre به شکل prends می‌آید."
+   },
+   {
+    "id": "present.e5",
+    "type": "choice",
+    "prompt": "Choisissez : Mes voisins ___ le dimanche.",
+    "options": [
+     "travaille",
+     "travailles",
+     "travaillent"
+    ],
+    "answer": 2,
+    "explanationFa": "فعل ‎-er با فاعل جمع ils/elles به ‎-ent ختم می‌شود."
+   }
+  ],
+  "subjonctif-passe": [
+   {
+    "id": "subjonctif-passe.e1",
+    "type": "choice",
+    "prompt": "Je suis soulagée que vous ___ le dernier train.",
+    "options": [
+     "ayez attrapé",
+     "avez attrapé",
+     "aurez attrapé"
+    ],
+    "answer": 0,
+    "explanationFa": "احساس دربارهٔ کاری تمام‌شده، subjonctif passé می‌خواهد."
+   },
+   {
+    "id": "subjonctif-passe.e2",
+    "type": "choice",
+    "prompt": "Bien qu'il ___ toute la nuit, il est resté concentré.",
+    "options": [
+     "ait travaillé",
+     "a travaillé",
+     "aura travaillé"
+    ],
+    "answer": 0,
+    "explanationFa": "بعد از bien que، subjonctif passé برای کار تمام‌شده می‌آید."
+   },
+   {
+    "id": "subjonctif-passe.e3",
+    "type": "choice",
+    "prompt": "Ils regrettent que leurs amis ___ si tôt.",
+    "options": [
+     "soient partis",
+     "sont partis",
+     "seront partis"
+    ],
+    "answer": 0,
+    "explanationFa": "partir با être در subjonctif passé صرف می‌شود: soient + participe."
+   },
+   {
+    "id": "subjonctif-passe.e4",
+    "type": "choice",
+    "prompt": "Repère l'erreur : « Je doute qu'elle a compris la consigne. »",
+    "options": [
+     "Je doute qu'elle ait compris la consigne.",
+     "Je doute qu'elle aura compris la consigne.",
+     "Je doute qu'elle aie comprendre la consigne."
+    ],
+    "answer": 0,
+    "explanationFa": "پس از doute que، subjonctif passé با ait + participe لازم است."
+   },
+   {
+    "id": "subjonctif-passe.e5",
+    "type": "choice",
+    "prompt": "Transforme au subjonctif passé : « Il est content : tu as réussi l'examen. »",
+    "options": [
+     "Il est content que tu aies réussi l'examen.",
+     "Il est content que tu as réussi l'examen.",
+     "Il est content que tu sois réussi l'examen."
+    ],
+    "answer": 0,
+    "explanationFa": "احساس در جملهٔ اصلی و رخداد کامل‌شده در جملهٔ پیرو، subjonctif passé می‌خواهند."
+   }
+  ]
+ }
+}

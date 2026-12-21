@@ -350,7 +350,8 @@ private fun groupTitle(group: String): StringResource = when (group) {
 fun GrammarNoteScreen(
     id: String, notes: List<GrammarNote>?, showPersian: Boolean, preferences: GrammarPrefs,
     onBack: () -> Unit, onOpenNote: (String) -> Unit,
-    studyIndex: List<GrammarIndexSection> = emptyList(), onOpenAdjacent: (String) -> Unit = onOpenNote, languageCode: String = ""
+    studyIndex: List<GrammarIndexSection> = emptyList(), onOpenAdjacent: (String) -> Unit = onOpenNote, languageCode: String = "",
+    exercises: List<GrammarExercise> = emptyList()
 ) {
     val neighbors = remember(studyIndex, notes, id) { grammarNoteNeighbors(studyIndex, notes.orEmpty(), id) }
     val note = notes?.firstOrNull { it.id == id }
@@ -470,6 +471,46 @@ fun GrammarNoteScreen(
                             GrammarAdjacentButton(next, Res.string.grammar_next_lesson, showPersian) { onOpenAdjacent(next.id) }
                         }
                     }
+                }
+                if (exercises.isNotEmpty()) item(key = "grammar-exercises") { GrammarExercisesSection(exercises) }
+            }
+        }
+    }
+}
+
+@Composable
+fun GrammarExercisesSection(exercises: List<GrammarExercise>) {
+    if (exercises.isEmpty()) return
+    var questionIndex by remember(exercises) { mutableStateOf(0) }
+    var selected by remember(exercises, questionIndex) { mutableStateOf<Int?>(null) }
+    var score by remember(exercises) { mutableStateOf(0) }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        GrammarSectionHeader(Res.string.grammar_exercises)
+        if (questionIndex >= exercises.size) {
+            Text(stringResource(Res.string.grammar_exercise_score, score, exercises.size), style = MaterialTheme.typography.titleMedium)
+            androidx.compose.material3.Button(onClick = { questionIndex = 0; score = 0 }) { Text(stringResource(Res.string.grammar_exercise_try_again)) }
+        } else {
+            val exercise = exercises[questionIndex]
+            GrammarText(GrammarCell(exercise.prompt), rtl = isRtlText(exercise.prompt))
+            exercise.options.forEachIndexed { index, option ->
+                val chosen = selected
+                val correct = chosen != null && isCorrectGrammarAnswer(exercise, index)
+                val wrong = chosen == index && !isCorrectGrammarAnswer(exercise, index)
+                androidx.compose.material3.OutlinedButton(
+                    onClick = { if (chosen == null) { selected = index; if (isCorrectGrammarAnswer(exercise, index)) score++ } },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = chosen == null,
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = if (correct) MaterialTheme.colorScheme.primaryContainer else if (wrong) MaterialTheme.colorScheme.errorContainer else Color.Transparent
+                    )
+                ) { GrammarText(GrammarCell(option), rtl = isRtlText(option)) }
+            }
+            selected?.let { chosen ->
+                val correct = isCorrectGrammarAnswer(exercise, chosen)
+                Text(stringResource(if (correct) Res.string.grammar_exercise_correct else Res.string.grammar_exercise_incorrect), color = if (correct) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                GrammarText(GrammarCell(exercise.explanationFa), rtl = true, secondary = true)
+                androidx.compose.material3.Button(onClick = { questionIndex++; selected = null }) {
+                    Text(stringResource(if (questionIndex == exercises.lastIndex) Res.string.grammar_exercise_show_score else Res.string.grammar_exercise_continue))
                 }
             }
         }

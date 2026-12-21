@@ -521,4 +521,11 @@
     <string name="pronunciation_next">ویدیوی بعدی</string>
     <string name="pronunciation_suggestions">ویدیو برای عبارت‌ها</string>
     <string name="pronunciation_watch_full">دیدن ادامه‌ی ویدیو</string>
+    <string name="grammar_exercises">تمرین</string>
+    <string name="grammar_exercise_correct">درست</string>
+    <string name="grammar_exercise_incorrect">پاسخ درست نیست</string>
+    <string name="grammar_exercise_continue">ادامه</string>
+    <string name="grammar_exercise_show_score">دیدن نتیجه</string>
+    <string name="grammar_exercise_score">امتیاز: %1$d از %2$d</string>
+    <string name="grammar_exercise_try_again">دوباره تمرین کن</string>
 </resources>
