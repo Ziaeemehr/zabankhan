@@ -171,7 +171,9 @@ class ValidateDialoguesTest(unittest.TestCase):
 
     def test_grammar_note_ids_must_exist(self):
         tip = {"noteId": "articles", "tipFa": "t", "examplesFr": ["Un café."]}
-        validate_bundle(self.with_grammar(grammarNoteIds=["articles"], grammarTips=[tip]), files_root=FILES)
+        # Keep the lesson's own notes: its sample grammar questions reference them.
+        own = self.bundle["lessons"][0].get("grammarNoteIds", [])
+        validate_bundle(self.with_grammar(grammarNoteIds=own + ["articles"], grammarTips=[tip]), files_root=FILES)
         for bad in (dict(grammarNoteIds=["nope"]), dict(grammarNoteId="nope"),
                     dict(grammarTips=[{**tip, "noteId": "nope"}])):
             with self.assertRaises(ValueError):
