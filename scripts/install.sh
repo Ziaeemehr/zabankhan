@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Build and install zabankhan on a device.
-# Usage: scripts/install.sh <android|ipad|mac> <debug|release> [play]
+# Usage: scripts/install.sh <android|ipad|mac> <debug|release|latest> [play]
+#   ipad latest: download the newest GitHub release IPA, re-sign it with the local profiles, install (no build).
 #   android: flavor defaults to play. Pick the phone with ANDROID_SERIAL if several are connected.
 #   ipad:    DEVICE_ID overrides the iPad id.
 #   mac:     runs the iPad app on this Apple Silicon Mac (Designed for iPad), installed in ~/Applications.
@@ -11,7 +12,7 @@ set -euo pipefail
 
 usage() {
   cat >&2 <<'HELP'
-Usage: scripts/install.sh <android|ipad|mac> <debug|release> [play]
+Usage: scripts/install.sh <android|ipad|mac> <debug|release|latest> [play]
 
 Targets:
   android   Install on the connected Android phone (adb).
@@ -21,6 +22,9 @@ Targets:
 Builds:
   debug     Package com.ziaee.zabankhan.debug (iOS: .dev). Separate app and data.
   release   Package com.ziaee.zabankhan, minified, signed with the release key.
+  latest    iPad only. Download the newest published release IPA from GitHub,
+            re-sign it with this Mac's development profiles and install. No build.
+            Needs valid profiles: run 'ipad release' once if they expired.
 
 Android flavors (ignored for ipad and mac):
   play      Default. Uses Google Play services (Google Drive backup).
@@ -36,6 +40,7 @@ Environment:
 Examples:
   scripts/install.sh android debug
   scripts/install.sh ipad release
+  scripts/install.sh ipad latest
   scripts/install.sh mac debug
 HELP
   exit 1
@@ -43,7 +48,7 @@ HELP
 [[ ${1:-} == -h || ${1:-} == --help ]] && usage
 [[ $# -ge 2 ]] || usage
 TARGET=$1 BUILD=$2 FLAVOR=${3:-play}
-[[ $BUILD == debug || $BUILD == release ]] || usage
+[[ $BUILD == debug || $BUILD == release || ($BUILD == latest && $TARGET == ipad) ]] || usage
 [[ $FLAVOR == play ]] || usage
 
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17
@@ -121,6 +126,39 @@ case $TARGET in
     ;;
   ipad)
     DEVICE_ID="${DEVICE_ID:-00008122-0019308201B9801C}"
+    if [[ $BUILD == latest ]]; then
+      WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
+      cd "$WORK"
+      TAG=$(gh release view -R "$(cd "$ROOT" && gh repo view --json nameWithOwner -q .nameWithOwner)" --json tagName -q .tagName)
+      gh release download "$TAG" -R "$(cd "$ROOT" && gh repo view --json nameWithOwner -q .nameWithOwner)" -p '*ios-unsigned.ipa' -p SHA256SUMS
+      grep ios-unsigned.ipa SHA256SUMS | shasum -a 256 -c -
+      unzip -q ./*ios-unsigned.ipa
+      APP=Payload/Zabankhan.app
+      IDENTITY=$(security find-identity -v -p codesigning | awk '/Apple Development/{print $2; exit}')
+      [[ -n $IDENTITY ]] || { echo "No Apple Development signing identity found." >&2; exit 1; }
+      # Find a non-expired local profile for a bundle id, copy it in and sign with its entitlements.
+      resign() {
+        local bundle=$1 id prof found=""
+        id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$bundle/Info.plist")
+        for prof in ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/*.mobileprovision(N) ~/Library/MobileDevice/Provisioning\ Profiles/*.mobileprovision(N); do
+          security cms -D -i "$prof" > p.plist 2>/dev/null || continue
+          [[ $(/usr/libexec/PlistBuddy -c 'Print Entitlements:application-identifier' p.plist) == *.$id ]] || continue
+          [[ $(date -j -f '%a %b %d %T %Z %Y' "$(/usr/libexec/PlistBuddy -c 'Print ExpirationDate' p.plist)" +%s) -gt $(date +%s) ]] || continue
+          found=$prof; break
+        done
+        [[ -n $found ]] || { echo "No valid profile for $id. Run: $0 ipad release" >&2; exit 1; }
+        cp "$found" "$bundle/embedded.mobileprovision"
+        /usr/libexec/PlistBuddy -x -c 'Print Entitlements' p.plist > ent.plist
+        codesign -f -s "$IDENTITY" --entitlements ent.plist "$bundle"
+      }
+      find "$APP" \( -name '*.framework' -o -name '*.dylib' \) -print0 | xargs -0 -r -n1 codesign -f -s "$IDENTITY"
+      for ext in "$APP"/PlugIns/*.appex(N); do resign "$ext"; done
+      resign "$APP"
+      codesign -v --deep "$APP"
+      xcrun devicectl device install app --device "$DEVICE_ID" "$APP"
+      echo "Installed $TAG. Profiles expire: re-run before $(/usr/libexec/PlistBuddy -c 'Print ExpirationDate' p.plist)"
+      exit 0
+    fi
     CONFIG=${(C)BUILD}
     cd "$ROOT/iosApp"
     xcodegen generate
