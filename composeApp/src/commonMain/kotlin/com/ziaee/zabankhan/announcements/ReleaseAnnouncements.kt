@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.ziaee.zabankhan.resources.Res
+import com.ziaee.zabankhan.resources.release_announcement_190_body
+import com.ziaee.zabankhan.resources.release_announcement_190_title
 import com.ziaee.zabankhan.resources.release_announcement_180_body
 import com.ziaee.zabankhan.resources.release_announcement_180_title
 import com.ziaee.zabankhan.resources.release_announcement_170_body
@@ -25,6 +27,7 @@ import kotlinx.coroutines.flow.map
 internal data class ReleaseAnnouncement(val id: String, val release: String, val title: StringResource, val body: StringResource, val icon: ImageVector = Icons.Default.Campaign)
 
 internal val releaseAnnouncements = listOf(
+    ReleaseAnnouncement("release-1.9.0-interactive-lessons", "1.9.0", Res.string.release_announcement_190_title, Res.string.release_announcement_190_body),
     ReleaseAnnouncement("release-1.8.0-english", "1.8.0", Res.string.release_announcement_180_title, Res.string.release_announcement_180_body),
     ReleaseAnnouncement("release-1.7.0-anki-import", "1.7.0", Res.string.release_announcement_170_title, Res.string.release_announcement_170_body),
     ReleaseAnnouncement("release-1.6.0-card-images", "1.6.0", Res.string.release_announcement_160_title, Res.string.release_announcement_160_body, Icons.Default.Image),

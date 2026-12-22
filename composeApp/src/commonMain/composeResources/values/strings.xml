@@ -511,6 +511,8 @@
     <string name="release_announcement_delete">Delete</string>
     <string name="release_announcements_empty">No announcements.</string>
     <string name="release_announcement_dismiss">Dismiss announcement</string>
+    <string name="release_announcement_190_title">Interactive lessons, grammar practice and an AI assistant</string>
+    <string name="release_announcement_190_body">Every lesson level now has an interactive, step-by-step flow with dictation, repeat-after-me and retelling. Each grammar note ends with short exercises, and grammar posters open from the notes. A new experimental AI assistant explains grammar and texts and gives feedback on your writing: use your own cloud key, or download a free offline model (2.6 GB, phones with 6 GB RAM or more).</string>
     <string name="release_announcement_180_title">English learning and a new first screen</string>
     <string name="release_announcement_180_body">English is now a learning language with an offline dictionary and Persian-to-English search. The first screen is just two taps: pick the app language, then a learning language. The home menu can add and remove languages (your saved data is kept), and Home may suggest a video to watch.</string>
     <string name="release_announcement_170_title">Import Anki decks</string>

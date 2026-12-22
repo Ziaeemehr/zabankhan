@@ -507,6 +507,8 @@
     <string name="release_announcement_delete">Supprimer</string>
     <string name="release_announcements_empty">Aucune annonce.</string>
     <string name="release_announcement_dismiss">Masquer l’annonce</string>
+    <string name="release_announcement_190_title">Leçons interactives, exercices de grammaire et assistant IA</string>
+    <string name="release_announcement_190_body">Chaque niveau propose désormais des leçons interactives pas à pas, avec dictée, répétition et reformulation. Chaque fiche de grammaire se termine par de courts exercices, et les affiches de grammaire s’ouvrent depuis les fiches. Un nouvel assistant IA expérimental explique la grammaire et les textes et commente vos écrits : avec votre propre clé cloud, ou un modèle hors ligne gratuit (2,6 Go, téléphones avec 6 Go de RAM ou plus).</string>
     <string name="release_announcement_180_title">Apprendre l'anglais et un nouvel écran d'accueil</string>
     <string name="release_announcement_180_body">L'anglais devient une langue d'apprentissage, avec un dictionnaire hors ligne et la recherche persan vers anglais. Le premier écran se résume à deux choix : la langue de l'app, puis la langue à apprendre. Le menu d'accueil permet d'ajouter ou de retirer une langue (vos données sont conservées), et l'accueil peut proposer une vidéo à regarder.</string>
     <string name="release_announcement_170_title">Importer des paquets Anki</string>

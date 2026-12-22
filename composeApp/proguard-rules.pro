@@ -25,3 +25,6 @@
 
 # JNA (Vosk) references desktop AWT classes that do not exist on Android.
 -dontwarn java.awt.**
+
+# LiteRT-LM (offline assistant) is driven from native code; keep its classes and members.
+-keep class com.google.ai.edge.litertlm.** { *; }

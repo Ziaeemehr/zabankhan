@@ -2,6 +2,15 @@
 
 User-visible changes per release. Release notes on GitHub carry the same text in English and Persian.
 
+## 1.9.0
+
+- Learn: interactive step-by-step lessons for every level (A1 to B2), with dictation, repeat-after-me with recording, retelling with AI feedback and weak-topic practice. Dialogue lines appear with their audio; "Next lesson" stays interactive. The next stage unlocks at 70% correct.
+- Grammar: short exercises at the end of each note, grammar posters (A1 to B2) with zoom and share, English grammar notes.
+- AI assistant (experimental): ask about the current lesson, text, PDF page, grammar note or word; feedback on writing and speech. Choose your own cloud key or a free offline model (Gemma 4 E2B, 2.6 GB, 6 GB RAM). Chat history, voice input (Persian too) and read-aloud.
+- Reader and PDF: the selection menu has the same order and icons in both; the dictionary is always on the right.
+- Flashcards: speakers on both sides of a card sit on the same side; the unused video button left the top bar.
+- Home fits on one screen without scrolling.
+
 ## 1.8.0
 
 - English as a learning language: offline English dictionary (UK IPA, antonyms, word families) and Persian-to-English search.
