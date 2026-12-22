@@ -68,5 +68,15 @@ class AssistantChatStore(private val path: String, private val now: () -> Long) 
     suspend fun clear(threadKey: String) { update { upsertChatThread(it, threadKey, emptyList(), now()) } }
 
     /** For dismiss: the sheet scope is already cancelled then, so write from the store's own scope. */
-    fun saveInBackground(threadKey: String, messages: List<StoredChatMessage>) { scope.launch { save(threadKey, messages) } }
+    fun saveInBackground(threadKey: String, messages: List<StoredChatMessage>) {
+        // Launches can run out of order; a numbered snapshot never overwrites a newer one.
+        val number = (requested[threadKey] ?: 0L) + 1
+        requested[threadKey] = number
+        scope.launch { update { threads ->
+            if (number < (written[threadKey] ?: 0L)) threads
+            else { written[threadKey] = number; upsertChatThread(threads, threadKey, messages, now()) }
+        } }
+    }
+    private val requested = mutableMapOf<String, Long>() // only touched on the main thread
+    private val written = mutableMapOf<String, Long>() // only touched under lock
 }

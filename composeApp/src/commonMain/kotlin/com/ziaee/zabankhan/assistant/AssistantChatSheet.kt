@@ -24,6 +24,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.togetherWith
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -44,7 +46,8 @@ import org.jetbrains.compose.resources.stringResource
 
 /** [selection] is what the learner tapped (word or phrase); it is shown above the chat. Page text alone stays hidden. */
 data class AssistantContext(val title: String, val text: String, val languageCode: String, val selection: String? = null, val threadKey: String? = null)
-private data class ChatMessage(val user: Boolean, var text: String, val providerLabel: String = "", val cloud: Boolean = false, var error: String? = null)
+private var nextMessageId = 0L // main thread only; a stable list key so reused positions still animate in
+private data class ChatMessage(val user: Boolean, var text: String, val providerLabel: String = "", val cloud: Boolean = false, var error: String? = null, val id: Long = nextMessageId++)
 
 fun buildChatUserPrompt(context: AssistantContext?, history: List<Pair<Boolean, String>>, question: String, budget: Int): String = buildString {
     context?.let {
@@ -62,7 +65,7 @@ fun buildChatUserPrompt(context: AssistantContext?, history: List<Pair<Boolean, 
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = null, onDismiss: () -> Unit) {
+fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
     val container = LocalAppContainer.current
     val service = container.assistantService
     val offline = service.offline
@@ -93,9 +96,9 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
     var dictMenu by remember { mutableStateOf(false) }
     DisposableEffect(recognizer) { onDispose { recognizer.stop() } }
     fun persist() { threadKey?.let { key -> if (loaded) container.assistantChats.saveInBackground(key, messages.map { StoredChatMessage(it.user, it.text, it.providerLabel, it.cloud, it.error) }) } }
-    val keyboard = LocalSoftwareKeyboardController.current
+    val hideKeyboard = remember { arrayOf<() -> Unit>({}) } // set from inside the sheet window below
     fun send(question: String) {
-        keyboard?.hide()
+        hideKeyboard[0]()
         val cfg = currentSettings ?: return
         val provider = service.chosenProvider(cfg) ?: return
         if (question.isBlank() || streaming != null) return
@@ -107,8 +110,11 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
         val job = scope.launch {
             try {
                 val lang = context?.languageCode?.let(Languages::byCode)?.englishName ?: "the target language"
-                val history = newList.dropLast(2).map { it.user to it.text }
-                val prompt = buildChatUserPrompt(context, history, question, 6000)
+                // Only question + answer pairs that worked; failed answers and lone questions stay out.
+                val history = newList.dropLast(2).zipWithNext().filter { (q, a) -> q.user && !a.user && a.error == null && a.text.isNotBlank() }
+                    .flatMap { (q, a) -> listOf(q.user to q.text, a.user to a.text) }
+                // Offline engine holds 4096 tokens for prompt and answer together.
+                val prompt = buildChatUserPrompt(context, history, question, if (cloud) 6000 else 3500)
                 service.ask(provider, assistantSystemPrompt(cfg.meaningLang, lang), prompt).collect { chunk ->
                     val last = messages.lastIndex
                     if (last >= 0) messages = messages.toMutableList().also { it[last] = it[last].copy(text = it[last].text + chunk) }
@@ -117,7 +123,16 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
             catch (error: Exception) {
                 val last = messages.lastIndex
                 if (last >= 0) messages = messages.toMutableList().also { it[last] = it[last].copy(error = error.message ?: error::class.simpleName) }
-            } finally { if (streaming === coroutineContext[Job]) streaming = null; persist() }
+            } finally {
+                // Stop before the first chunk leaves an empty answer bubble: drop it.
+                val last = messages.lastOrNull()
+                if (last != null && !last.user && last.text.isBlank() && last.error == null) {
+                    if (input.isBlank()) input = question
+                    messages = messages.dropLast(2)
+                }
+                if (streaming === coroutineContext[Job]) streaming = null
+                persist()
+            }
         }
         streaming = job
     }
@@ -127,13 +142,16 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
             if (messages.isEmpty()) messages = old
             loaded = true
         }
-        initialQuestion?.takeIf(String::isNotBlank)?.let { input = it; send(it) }
     }
     val latestPersist by rememberUpdatedState(::persist)
     DisposableEffect(Unit) { onDispose { latestPersist() } }
     LaunchedEffect(messages.size, streaming) { if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().fillMaxHeight().imePadding().navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // The sheet is its own window: its keyboard controller, not the screen's, closes the IME.
+            val keyboard = LocalSoftwareKeyboardController.current
+            val focus = androidx.compose.ui.platform.LocalFocusManager.current
+            hideKeyboard[0] = { keyboard?.hide(); focus.clearFocus() }
             // One compact header row; provider choice lives in a menu so the messages get the screen.
             val activeModel = offline.activeModel.collectAsState().value
             val cloudReady = currentSettings?.let(service::cloudConfigured) == true
@@ -201,16 +219,32 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
                 if (threadKey != null) IconButton(onClick = {
                     streaming?.cancel()
                     messages = emptyList()
-                    scope.launch { container.assistantChats.clear(threadKey) }
+                    // Through the ordered save path, so a late background save cannot restore the old chat.
+                    container.assistantChats.saveInBackground(threadKey, emptyList())
                 }) { Icon(Icons.Default.Add, stringResource(Res.string.assistant_new_chat)) }
                 IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, stringResource(Res.string.assistant_close)) }
             }
             context?.selection?.let { Text(stringResource(Res.string.assistant_context_chip, it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             if (!offline.isSupported && activeModel == null && !cloudReady) Text(stringResource(Res.string.assistant_not_enough_ram), style = MaterialTheme.typography.bodySmall)
+            // No model yet: offer the download right here instead of sending the learner to Settings.
+            if (activeModel == null && offline.isSupported && selected != AssistantProvider.CLOUD) {
+                Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(Res.string.assistant_download_prompt), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(Res.string.assistant_voice_tip), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        if (modelState is AssistantState.Downloading) {
+                            TextButton(onClick = { offline.cancelDownload() }) { Text(stringResource(Res.string.cancel)) }
+                        } else {
+                            Button(onClick = { offline.download() }) { Text(stringResource(Res.string.assistant_download)) }
+                            (modelState as? AssistantState.Error)?.let { Text(it.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                        }
+                    }
+                }
+            }
             if (modelState is AssistantState.Downloading) LinearProgressIndicator({ (modelState as AssistantState.Downloading).progress }, Modifier.fillMaxWidth())
             LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (messages.isEmpty()) item { Text(stringResource(Res.string.assistant_chat_hint), style = MaterialTheme.typography.bodyMedium) }
-                itemsIndexed(messages) { _, message ->
+                itemsIndexed(messages, key = { _, message -> message.id }) { _, message -> SpringIn {
                     if (message.user) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { Surface(Modifier.fillMaxWidth(.88f), color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium) { AssistantSelectable { AssistantMarkdown(message.text, context?.languageCode, Modifier.padding(12.dp)) } } }
                     else Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.medium) {
                         Column(Modifier.padding(12.dp)) {
@@ -223,7 +257,7 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
                             if (!message.cloud && message.text.isNotEmpty()) Text(stringResource(Res.string.assistant_offline_disclaimer), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                }
+                } }
             }
             if (listening) Text(stringResource(Res.string.assistant_voice_listening), style = MaterialTheme.typography.labelMedium)
             errorText?.let { Text(stringResource(Res.string.assistant_voice_error, it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error) }
@@ -258,11 +292,23 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
                 }
                 }) else null,
                 trailingIcon = {
-                    if (canDictate && input.isBlank() && streaming == null) {
+                    // Motion: mic and send morph into each other (spring scale + fade).
+                    androidx.compose.animation.AnimatedContent(
+                        canDictate && input.isBlank() && streaming == null,
+                        transitionSpec = {
+                            (androidx.compose.animation.scaleIn(androidx.compose.animation.core.spring(dampingRatio = .55f, stiffness = 600f), initialScale = .4f) +
+                                androidx.compose.animation.fadeIn()) togetherWith
+                                (androidx.compose.animation.scaleOut(targetScale = .4f) + androidx.compose.animation.fadeOut())
+                        },
+                        label = "composer action",
+                    ) { micMode ->
+                    if (micMode) {
                     IconButton(onClick = {
                     errorText = null
                     // The device recognizer is often on-device only and has no Persian model; use the online system screen.
-                    if (dictChoice == "fa" && systemDictation != null) systemDictation("fa-IR")
+                    // The outgoing mic stays tappable for a moment while it morphs into send.
+                    if (streaming != null || input.isNotBlank()) Unit
+                    else if (dictChoice == "fa" && systemDictation != null) systemDictation("fa-IR")
                     else if (listening) recognizer.stop()
                     else if (!permission.granted) permission.request()
                     else scope.launch {
@@ -302,9 +348,25 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
                     } else {
                         IconButton(onClick = { streaming?.cancel() ?: send(input) }, enabled = streaming != null || (input.isNotBlank() && selected != null)) { Icon(if (streaming != null) Icons.Default.Stop else Icons.Default.Send, stringResource(if (streaming != null) Res.string.assistant_stop else Res.string.assistant_send)) }
                     }
+                    }
                 },
             )
             }
         }
     }
+}
+
+/** Motion: a message slides up and fades in once; scrolling back to it does not replay. */
+@Composable
+private fun SpringIn(content: @Composable () -> Unit) {
+    var shown by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val shift = remember { androidx.compose.animation.core.Animatable(if (shown) 0f else 1f) }
+    LaunchedEffect(Unit) {
+        shift.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = .7f, stiffness = 380f))
+        shown = true
+    }
+    Box(Modifier.graphicsLayer {
+        translationY = shift.value * 40.dp.toPx()
+        alpha = 1f - shift.value.coerceIn(0f, 1f)
+    }) { content() }
 }

@@ -1,6 +1,5 @@
 package com.ziaee.zabankhan.assistant
 
-import com.ziaee.zabankhan.lang.LanguageSpec
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -21,8 +20,6 @@ interface OfflineAssistant {
     fun cancelDownload() = models.firstOrNull()?.let { cancelDownload(it.id) } ?: Unit
     fun delete() = models.firstOrNull()?.let { delete(it.id) } ?: Unit
     fun ask(prompt: String): Flow<String>
-    fun explainGrammar(sentence: String, language: LanguageSpec, meaningLang: String): Flow<String> =
-        ask(buildGrammarPrompt(sentence, language, meaningLang))
 }
 
 sealed interface AssistantState {
@@ -34,17 +31,3 @@ sealed interface AssistantState {
 
 expect fun createOfflineAssistant(): OfflineAssistant
 
-fun buildGrammarPrompt(
-    sentence: String,
-    language: LanguageSpec,
-    meaningLanguageName: String = "Persian",
-): String = """Explain grammar in $meaningLanguageName only. The target language is ${language.englishName}. Keep every target-language word or phrase inside backticks or on its own line. Use a short title, then 3–5 concise bullets with one point each. Use at most about 150 words.
-
-## Grammar explanation
-- Explain the sentence structure.
-- Explain key forms and their role.
-- Mention word order when useful.
-- Keep the explanation clear and concise.
-
-مثال
-`${sentence}`"""

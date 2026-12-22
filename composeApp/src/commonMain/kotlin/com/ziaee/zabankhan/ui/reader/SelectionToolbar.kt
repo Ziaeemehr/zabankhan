@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.geometry.Rect
@@ -153,15 +154,15 @@ fun SelectionToolbarContent(
     onHighlight: () -> Unit,
     onChooseHighlightColor: () -> Unit,
     onDeleteHighlight: (() -> Unit)?,
-    onMore: () -> Unit,
+    onMore: (() -> Unit)?,
     onTranslate: (() -> Unit)? = null,
     showReadingActions: Boolean = true,
     showListen: Boolean = showReadingActions,
     onExtend: (() -> Unit)? = null,
     onDefine: (() -> Unit)? = null
 ) {
+    // Same order in every reader: the dictionary is always the rightmost button, everything else to its left.
     val actions = buildList {
-        onDefine?.let { add(ToolbarItem(Icons.Default.MenuBook, stringResource(Res.string.selection_action_define), it)) }
         if (showReadingActions) {
             add(ToolbarItem(Icons.Default.FormatColorFill, stringResource(Res.string.selection_action_highlight), onHighlight))
             add(ToolbarItem(Icons.Default.Palette, stringResource(Res.string.highlight_choose_color), onChooseHighlightColor))
@@ -173,15 +174,29 @@ fun SelectionToolbarContent(
         if (onDefine == null) add(ToolbarItem(Icons.Default.BookmarkAdd, stringResource(Res.string.selection_action_save), onSave))
         if (showListen) add(ToolbarItem(Icons.Default.VolumeUp, stringResource(Res.string.selection_action_listen), onListen))
         onTranslate?.let { add(ToolbarItem(Icons.Default.Translate, stringResource(Res.string.pdf_translate), it)) }
-        if (showReadingActions) add(ToolbarItem(Icons.Default.MoreVert, stringResource(Res.string.selection_action_more), onMore))
+        if (showReadingActions && onMore != null) add(ToolbarItem(Icons.Default.MoreVert, stringResource(Res.string.selection_action_more), onMore))
+        onDefine?.let { add(ToolbarItem(Icons.Default.MenuBook, stringResource(Res.string.selection_action_define), it)) }
     }
     // Icon-only buttons on one continuous half ring whose open side faces the selection,
     // so no selected text is covered.
     androidx.compose.ui.layout.Layout(content = {
+        // Motion: the ring springs open from its base, then the buttons pop in one after another.
+        val ring = remember { androidx.compose.animation.core.Animatable(0.6f) }
+        androidx.compose.runtime.LaunchedEffect(Unit) { ring.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = .6f, stiffness = 600f)) }
         Surface(shape = HalfRingShape, tonalElevation = 2.dp, shadowElevation = 3.dp,
-            color = MaterialTheme.colorScheme.surface) {}
-        actions.forEach { action ->
-            IconButton(onClick = action.onClick, modifier = Modifier.size(40.dp).semantics { contentDescription = action.label }) {
+            color = MaterialTheme.colorScheme.surface, modifier = Modifier.graphicsLayer {
+                scaleX = ring.value; scaleY = ring.value
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(.5f, 1f)
+            }) {}
+        actions.forEachIndexed { index, action ->
+            val pop = remember { androidx.compose.animation.core.Animatable(0f) }
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                kotlinx.coroutines.delay(30L * index)
+                pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = .5f, stiffness = 500f))
+            }
+            IconButton(onClick = action.onClick, modifier = Modifier.size(40.dp).graphicsLayer {
+                scaleX = pop.value; scaleY = pop.value; alpha = pop.value.coerceIn(0f, 1f)
+            }.semantics { contentDescription = action.label }) {
                 Icon(action.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             }
         }

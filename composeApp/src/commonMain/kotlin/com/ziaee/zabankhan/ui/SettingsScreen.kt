@@ -169,7 +169,7 @@ fun SettingsScreen(
         snackbarHost = { SnackbarHost(speechSettingsSnackbar) },
         topBar = {
             EditorialTopAppBar(
-                title = stringResource(if (selectedTab < 0) Res.string.nav_settings else tabTitles[selectedTab]),
+                title = stringResource(tabTitles.getOrNull(selectedTab) ?: Res.string.nav_settings),
                 back = if (selectedTab >= 0 && !openReviewSection) ({ selectedTab = -1 }) else onBack,
                 backLabel = stringResource(Res.string.accessibility_back),
                 windowInsets = TopAppBarDefaults.windowInsets,
@@ -358,7 +358,7 @@ fun SettingsScreen(
                                     TtsCacheSettings(vm.container, settings, speechSettingsScope, speechSettingsSnackbar)
                                 }
                             }
-                            !in 0..6 -> if (tabTitles[selectedTab] == Res.string.assistant_settings_title) {
+                            !in 0..6 -> if (tabTitles.getOrNull(selectedTab) == Res.string.assistant_settings_title) {
                                 SettingsGroup(title = stringResource(Res.string.assistant_settings_title)) {
                                     Text(stringResource(Res.string.assistant_settings_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text(stringResource(Res.string.assistant_wifi_advice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -373,7 +373,7 @@ fun SettingsScreen(
                                         val rowModifier = if (enoughRam) Modifier else Modifier.alpha(.5f)
                                         Column(rowModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                             Text(model.displayName, style = MaterialTheme.typography.titleSmall)
-                                            Text("2.6 GB · ${stringResource(Res.string.assistant_needs_ram, "6")}", style = MaterialTheme.typography.bodySmall)
+                                            Text("${model.sizeBytes / 100_000_000 / 10.0} GB · ${stringResource(Res.string.assistant_needs_ram, (model.minRamBytes shr 30).toString())}", style = MaterialTheme.typography.bodySmall)
                                             if (!enoughRam) Text(stringResource(Res.string.assistant_not_enough_ram), style = MaterialTheme.typography.bodySmall)
                                             when (state) {
                                                 AssistantState.NotInstalled -> OutlinedButton(enabled = enoughRam, onClick = { offlineAssistant.download(model.id) }) { Text(stringResource(Res.string.assistant_download)) }

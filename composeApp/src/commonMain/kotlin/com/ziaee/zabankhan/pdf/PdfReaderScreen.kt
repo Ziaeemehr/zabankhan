@@ -603,7 +603,8 @@ private data class PdfTextNoteEditor(
                         vm.action { found.forEach { vm.container.database.pdfHighlights().delete(it.id) } }
                         range = null; highlightColors = false
                     } },
-                    onMore = { highlightColors = true },
+                    onMore = null, // the palette button already opens the colours
+                    onDefine = { selection = ReaderSelection(selected.text, sentence, 0..0, selected.first != selected.last); range = null },
                     onTranslate = { translate(selected.text, sentence) },
                     showReadingActions = true, showListen = true)
                 EditorialActionMenu(highlightColors, { highlightColors = false }) {

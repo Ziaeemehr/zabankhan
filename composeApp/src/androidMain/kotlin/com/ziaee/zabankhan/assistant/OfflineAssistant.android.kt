@@ -16,6 +16,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -59,12 +60,15 @@ private class AndroidOfflineAssistant(private val context: Context) : OfflineAss
     }.stateIn(scope, SharingStarted.Eagerly, models.firstOrNull()?.let { modelStates.value[it.id] } ?: AssistantState.NotInstalled)
 
     private fun update(model: OfflineModel, state: AssistantState) {
-        mutableStates.value = mutableStates.value + (model.id to state)
-        activeMutable.value = models.firstOrNull { (mutableStates.value[it.id] ?: AssistantState.NotInstalled) == AssistantState.Ready }
+        // Called from the download thread, cancel and delete at once: keep the map update atomic.
+        val states = mutableStates.updateAndGet { it + (model.id to state) }
+        activeMutable.value = models.firstOrNull { (states[it.id] ?: AssistantState.NotInstalled) == AssistantState.Ready }
     }
     override fun download(modelId: String) {
         val model = models.firstOrNull { it.id == modelId } ?: return
-        if (deviceRamBytes < model.minRamBytes || jobs[modelId]?.isActive == true) return
+        if (deviceRamBytes < model.minRamBytes) return
+        synchronized(jobs) {
+        if (jobs[modelId]?.isActive == true) return
         jobs[modelId] = scope.launch {
             update(model, AssistantState.Downloading((partFile(model).length().toFloat() / model.sizeBytes).coerceIn(0f, 1f)))
             try {
@@ -76,6 +80,7 @@ private class AndroidOfflineAssistant(private val context: Context) : OfflineAss
                 throw e
             } catch (e: Exception) { update(model, AssistantState.Error(e.message ?: "Model download failed")) }
         }
+        }
     }
     private suspend fun downloadModel(model: OfflineModel) {
         directory.mkdirs()
@@ -84,33 +89,47 @@ private class AndroidOfflineAssistant(private val context: Context) : OfflineAss
         var offset = part.length()
         val connection = (URL(model.url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000; readTimeout = 60_000
+            // Byte offsets and the exact-size check need the raw file, not a gzip stream.
+            setRequestProperty("Accept-Encoding", "identity")
             if (offset > 0) setRequestProperty("Range", "bytes=$offset-")
         }
         try {
             connection.connect()
+            // 416: the part file is already full size or larger than the file; start over.
+            if (offset > 0 && connection.responseCode == 416) {
+                connection.disconnect()
+                check(part.delete() || !part.exists()) { "Unable to reset partial download" }
+                return downloadModel(model)
+            }
             if (offset > 0 && connection.responseCode != HttpURLConnection.HTTP_PARTIAL) offset = 0
             check(connection.responseCode in 200..299) { "HTTP ${connection.responseCode}" }
-            val expected = if (connection.contentLengthLong > 0) offset + connection.contentLengthLong else model.sizeBytes
+            val known = connection.contentLengthLong > 0
+            val expected = if (known) offset + connection.contentLengthLong else model.sizeBytes
             connection.inputStream.use { input ->
                 RandomAccessFile(part, "rw").use { output ->
                     if (offset == 0L) output.setLength(0) else output.seek(offset)
-                    val buffer = ByteArray(128 * 1024); var total = offset
+                    val buffer = ByteArray(128 * 1024); var total = offset; var shown = -1
                     while (true) {
                         kotlinx.coroutines.currentCoroutineContext().ensureActive()
                         val count = input.read(buffer); if (count < 0) break
                         output.write(buffer, 0, count); total += count
-                        update(model, AssistantState.Downloading((total.toFloat() / expected).coerceIn(0f, 1f)))
+                        kotlinx.coroutines.currentCoroutineContext().ensureActive() // no progress after cancel/delete
+                        val progress = (total.toFloat() / expected).coerceIn(0f, 1f)
+                        if ((progress * 1000).toInt() != shown) { shown = (progress * 1000).toInt(); update(model, AssistantState.Downloading(progress)) }
                     }
                 }
             }
-            check(part.length() > model.sizeBytes * 77 / 100) { "Downloaded model is too small" }
+            // A dropped connection can end the stream early without an error.
+            check(if (known) part.length() == expected else part.length() > model.sizeBytes * 77 / 100) { "Downloaded model is incomplete" }
             check(part.renameTo(file)) { "Unable to install model file" }
         } finally { connection.disconnect() }
     }
-    override fun cancelDownload(modelId: String) { jobs.remove(modelId)?.cancel() }
+    override fun cancelDownload(modelId: String) { synchronized(jobs) { jobs.remove(modelId) }?.cancel() }
     override fun delete(modelId: String) {
         val model = models.firstOrNull { it.id == modelId } ?: return
         cancelDownload(modelId)
+        // Show it as removed now; the file goes once a running answer releases the engine.
+        update(model, AssistantState.NotInstalled)
         scope.launch { engineMutex.withLock {
             if (engineModelId == modelId) closeEngine()
             locks.getValue(modelId).withLock { modelFile(model).delete(); partFile(model).delete(); update(model, AssistantState.NotInstalled) }

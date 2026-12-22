@@ -59,7 +59,6 @@ import com.ziaee.zabankhan.assistant.AssistantChatSheet
 import com.ziaee.zabankhan.assistant.AssistantContext
 import com.ziaee.zabankhan.assistant.AssistantProvider
 import com.ziaee.zabankhan.assistant.assistantSystemPrompt
-import com.ziaee.zabankhan.assistant.buildGrammarPrompt
 import com.ziaee.zabankhan.translate.llm.LlmError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collect

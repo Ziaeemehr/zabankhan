@@ -24,7 +24,7 @@ fun isRtlText(s: String): Boolean = s.any { it.code in 0x0600..0x06FF || it.code
 
 // Only lines written entirely in the target language get audio; mixed Persian lines are never spoken.
 fun speakableSegments(markdown: String): List<String> = markdown.lines().flatMap { raw ->
-    val plain = raw.trim().replace(Regex("^(#+\\s*|[-*]\\s*)"), "").replace("**", "").replace("*", "").replace("`", "").trim()
+    val plain = raw.trim().replace(Regex("^(#+\\s*|[-*]\\s+)"), "").replace("**", "").replace(Regex("\\*(\\S(?:[^*]*\\S)?)\\*"), "$1").replace("`", "").trim()
     if (plain.isNotBlank() && plain.any(Char::isLetter) && !isRtlText(plain)) listOf(plain) else emptyList()
 }
 
@@ -32,8 +32,8 @@ fun speakableSegments(markdown: String): List<String> = markdown.lines().flatMap
 fun AssistantMarkdown(text: String, languageCode: String?, modifier: Modifier = Modifier) {
     val container = LocalAppContainer.current
     val settings by container.settings.settings.collectAsState(null)
+    // Shared app engine: do not stop it on dispose, or scrolling a bubble away stops other audio.
     val tts = remember { createTts() }
-    DisposableEffect(tts) { onDispose { tts.stop() } }
     val canSpeakBlocks = languageCode != null && settings?.meaningLang == "fa"
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         text.lines().forEach { raw ->
@@ -68,7 +68,9 @@ private fun markdownInline(input: String, languageCode: String?, tts: com.ziaee.
         val delim = when { input.startsWith("**", i) -> "**"; input[i] == '*' -> "*"; input[i] == '`' -> "`"; else -> null }
         if (delim == null) { builder.append(input[i++]); continue }
         val end = input.indexOf(delim, i + delim.length)
-        if (end <= i + delim.length) { builder.append(delim); i += delim.length; continue }
+        // "a * b": a star next to a space is a plain character, not emphasis.
+        val loose = delim == "*" && end > 0 && (input[i + 1].isWhitespace() || input[end - 1].isWhitespace())
+        if (end <= i + delim.length || loose) { builder.append(delim); i += delim.length; continue }
         val inner = input.substring(i + delim.length, end)
         val start = builder.length
         builder.append(inner)

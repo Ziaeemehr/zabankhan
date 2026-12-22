@@ -7,6 +7,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import com.ziaee.zabankhan.app.LocalAppContainer
 import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.resources.assistant_ask_fab
@@ -27,8 +29,16 @@ fun AssistantFab(modifier: Modifier = Modifier, toolbar: Boolean = false, contex
     val onClick: () -> Unit = { scope.launch { open = context(); shown = true } }
     // toolbar = true: a plain icon in a top bar, for screens (PDF) where a floating button would cover the page.
     if (toolbar) IconButton(onClick = onClick, modifier = modifier) { Icon(AssistantIcon, stringResource(Res.string.assistant_ask_fab), Modifier.size(20.dp)) }
-    else SmallFloatingActionButton(onClick = onClick, modifier = modifier) {
+    else {
+        // Motion: the button tilts while pressed and springs back.
+        val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val pressed by press.collectIsPressedAsState()
+        val tilt by androidx.compose.animation.core.animateFloatAsState(if (pressed) -12f else 0f,
+            androidx.compose.animation.core.spring(dampingRatio = .4f, stiffness = 500f), label = "fab tilt")
+        SmallFloatingActionButton(onClick = onClick, interactionSource = press,
+            modifier = modifier.graphicsLayer { rotationZ = tilt; scaleX = 1f + tilt / -120f; scaleY = 1f + tilt / -120f }) {
         Icon(AssistantIcon, stringResource(Res.string.assistant_ask_fab))
+        }
     }
     if (shown) AssistantChatSheet(open) { shown = false }
 }
