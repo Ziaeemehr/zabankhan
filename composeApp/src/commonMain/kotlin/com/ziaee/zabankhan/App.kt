@@ -245,6 +245,10 @@ private fun NavHostController.navigateToTab(route: String) {
                     openLessonDocument(lesson, false)
                 }
             }
+            // "Next lesson" from a lesson or recap: interactive lessons stay interactive, others open as text.
+            val openNextLesson: (DialoguePreviewLesson) -> Unit = { lesson ->
+                if (lesson.isInteractive()) { popStudyScreens(); openDialogueLesson(lesson) } else openLessonDocument(lesson, true)
+            }
             val saveLessonWords: (DialoguePreviewLesson) -> Unit = { lesson ->
                 vm.action {
                     val deckName = org.jetbrains.compose.resources.getString(Res.string.learn_vocabulary_deck_name, lesson.level)
@@ -393,7 +397,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             vm = vm, settings = prefs,
                             back = { nav.popBackStack() },
                             openGrammarNote = { noteId -> nav.navigate("grammar/note/$noteId") },
-                            openLesson = { openLessonDocument(it, true) },
+                            openLesson = openNextLesson,
                             // Push the reader on top so Back returns to the interactive lesson.
                             openLessonText = { openLessonDocument(it, false) },
                             openRecap = { unit -> popStudyScreens(); nav.navigate("learn/recap/${unit.level}/${unit.id}") },
@@ -418,7 +422,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             meaningLocale = LESSON_MEANING_LOCALE,
                             vm = vm, settings = prefs,
                             back = { nav.popBackStack() },
-                            openLesson = { openLessonDocument(it, true) },
+                            openLesson = openNextLesson,
                             openRecap = {},
                         )
                     }

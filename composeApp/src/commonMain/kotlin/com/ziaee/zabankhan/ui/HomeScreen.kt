@@ -156,8 +156,9 @@ import com.ziaee.zabankhan.watch.WatchHistory
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = spacing.small, vertical = spacing.small),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                // Tight spacing so the shortcut tiles fit above the bottom bar without scrolling on a ~6.5" phone.
+                contentPadding = PaddingValues(start = spacing.small, end = spacing.small, top = spacing.small, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 item(key = "release-announcement") { com.ziaee.zabankhan.announcements.HomeReleaseAnnouncement(vm, releaseAnnouncements) }
                 if (feedback != null) item(key = "feedback") {

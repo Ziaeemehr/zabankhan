@@ -237,9 +237,9 @@ internal fun HomeShortcuts(
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 row.forEach { entry ->
                     EditorialCard(Modifier.weight(1f).fillMaxHeight(), onClick = entry.onClick) {
-                        Column(Modifier.fillMaxWidth().heightIn(min = 70.dp).semantics {
+                        Column(Modifier.fillMaxWidth().heightIn(min = 60.dp).semantics {
                             contentDescription = entry.details
-                        }.padding(horizontal = 4.dp, vertical = 7.dp),
+                        }.padding(horizontal = 4.dp, vertical = 5.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
                             Box(Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(entry.tint.copy(alpha = .13f)),

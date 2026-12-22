@@ -220,6 +220,8 @@ internal fun InteractiveLessonScreen(
     val player = remember(lesson.id) { createAudioPlayer() }
     val tts = remember(lesson.id) { createTts() }
     var audioRequest by remember(stepIndex) { mutableStateOf<Pair<String?, Int>?>(null) }
+    // Dialogue lines appear one at a time, each as its audio starts.
+    var revealedTurns by remember(stepIndex) { mutableIntStateOf((step as? LessonStep.Dialogue)?.from ?: 0) }
     fun playTurn(turnId: String) {
         audioRequest = turnId to ((audioRequest?.second ?: 0) + 1)
     }
@@ -244,9 +246,16 @@ internal fun InteractiveLessonScreen(
             step is LessonStep.RepeatSentence && checked == null -> listOf(step.turn.id)
             else -> emptyList()
         }
+        val dialogue = step as? LessonStep.Dialogue
+        // A tapped line or Stop interrupts the sequence: show every line of the step.
+        if (dialogue != null && request != null) revealedTurns = dialogue.to
         try {
             if (request == null && turnIds.isNotEmpty() && motion) delay(300)
             for (id in turnIds) {
+                if (dialogue != null && request == null) {
+                    revealedTurns = maxOf(revealedTurns, lesson.turns.indexOfFirst { it.id == id } + 1)
+                    if (motion) delay(250) // let the bubble start sliding in before its voice
+                }
                 try {
                     playStudyTurns(
                         lesson, listOf(id),
@@ -262,6 +271,7 @@ internal fun InteractiveLessonScreen(
             }
         } finally {
             player.stop()
+            if (dialogue != null) revealedTurns = dialogue.to
         }
     }
 
@@ -313,6 +323,7 @@ internal fun InteractiveLessonScreen(
             when (displayed) {
                 is LessonStep.Dialogue -> LessonDialogue(
                     lesson, displayed, meaningLocale, motion, colors, active, ::playTurn,
+                    visibleTo = if (active) revealedTurns.coerceIn(displayed.from, displayed.to) else displayed.to,
                 )
                 is LessonStep.Exercise, is LessonStep.Comprehension -> {
                     val displayedTask = if (active) task else interactiveTask(displayed, lesson, questions, meaningLocale)
@@ -684,10 +695,11 @@ private fun LessonDialogue(
     colors: InteractiveLessonColors,
     active: Boolean,
     play: (String) -> Unit,
+    visibleTo: Int = step.to,
 ) {
     val scroll = rememberScrollState()
-    LaunchedEffect(step, motion) {
-        if (step.from > 0) {
+    LaunchedEffect(step, motion, visibleTo) {
+        if (step.from > 0 || visibleTo > 1) {
             val bottom = snapshotFlow { scroll.maxValue }.first { it != Int.MAX_VALUE }
             if (motion) scroll.animateScrollTo(bottom, tween(300)) else scroll.scrollTo(bottom)
         }
@@ -703,7 +715,7 @@ private fun LessonDialogue(
         if (step.from == 0) {
             LessonScene(lesson.cover, motion)
         }
-        for (index in 0 until step.to) {
+        for (index in 0 until visibleTo) {
             val turn = lesson.turns[index]
             val reply = turn.speaker != lesson.turns.first().speaker
             val offset = if (reply == (LocalLayoutDirection.current == LayoutDirection.Ltr)) 40.dp else (-40).dp
@@ -711,8 +723,8 @@ private fun LessonDialogue(
             val entrance = if (animate) {
                 val amount = remember { Animatable(0f) }
                 LaunchedEffect(Unit) {
-                    // wait for the step cross-fade, then let the reply follow the first line
-                    delay(if (reply) 750L else 200L)
+                    // The line is added when its audio is about to start, so it enters right away.
+                    if (index == step.from) delay(200L)
                     amount.animateTo(1f, tween(750, easing = lessonEasing))
                 }
                 amount.value
