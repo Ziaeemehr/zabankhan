@@ -323,7 +323,7 @@ fun watchRoute(videoId: String = "", path: String = "", subs: String = "", shado
                         items(group, key = { it.channelId }) { channel ->
                             Surface(shape = MaterialTheme.shapes.small,
                                 color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                                Column(Modifier.fillMaxWidth().clickable { selectedChannel = channel.channelId }.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                                Column(Modifier.fillMaxWidth().clickable { query = ""; selectedChannel = channel.channelId }.padding(horizontal = 12.dp, vertical = 10.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         Text(channel.title, Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
                                             style = MaterialTheme.typography.titleSmall.merge(contentStyle(channel.title)))
