@@ -2,7 +2,6 @@ package com.ziaee.zabankhan.assistant
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
@@ -35,7 +34,7 @@ fun AssistantAnswerSheet(title: String, text: String, loading: Boolean, error: S
             }
             HorizontalDivider()
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SelectionContainer { AssistantMarkdown(text, languageCode, Modifier.fillMaxWidth()) }
+                AssistantSelectable { AssistantMarkdown(text, languageCode, Modifier.fillMaxWidth()) }
                 if (loading && text.isEmpty()) CircularProgressIndicator(Modifier.size(24.dp))
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }

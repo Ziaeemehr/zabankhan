@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -40,8 +39,8 @@ enum class FeedbackKind { WRITING, RETELL, SPEECH }
 
 fun buildFeedbackSystemPrompt(kind: FeedbackKind, targetLanguageName: String, meaningLangCode: String, extra: String = ""): String =
     assistantSystemPrompt(meaningLangCode, targetLanguageName) + "\n\n" + when (kind) {
-        FeedbackKind.WRITING -> "Give short Markdown feedback in the meaning language. Put corrections in $targetLanguageName inside backticks. Include a corrected version and 1–2 practical tips."
-        FeedbackKind.RETELL -> "Give short Markdown feedback in the meaning language. Put corrections in $targetLanguageName inside backticks. Include a corrected version and 1–2 practical tips."
+        FeedbackKind.WRITING -> "This is a correction task, so the length limit above does not apply. List each mistake as one bullet: the wrong part in backticks, an arrow, the $targetLanguageName correction in backticks, then a short reason in the meaning language. Do not rewrite the whole text. At most 12 bullets, most important first. End with one practical tip. If there are no mistakes, say so in one sentence."
+        FeedbackKind.RETELL -> "This is a correction task, so the length limit above does not apply. List each mistake as one bullet: the wrong part in backticks, an arrow, the $targetLanguageName correction in backticks, then a short reason in the meaning language. Do not rewrite the whole text. At most 12 bullets, most important first. End with one practical tip. If there are no mistakes, say so in one sentence."
         FeedbackKind.SPEECH -> "Give short Markdown feedback in the meaning language. Compare the expected sentence with the recognized transcript. Point out missing or wrong words, likely pronunciation issues, and grammar. Put target-language text inside backticks. Include a corrected version and 1–2 tips. Do not complain about punctuation or casing because the transcript comes from speech recognition."
     } + extra.let { if (it.isBlank()) "" else "\n\n$it" }
 
@@ -96,7 +95,7 @@ fun AssistantFeedbackPanel(system: String, user: String, languageCode: String?, 
                     Text("  " + if (cloud) stringResource(Res.string.assistant_provider_cloud, service.cloudProviderName(settings)) else stringResource(Res.string.assistant_provider_offline))
                 }
             }
-            if (result.isNotBlank()) SelectionContainer { AssistantMarkdown(result, languageCode, Modifier.fillMaxWidth()) }
+            if (result.isNotBlank()) AssistantSelectable { AssistantMarkdown(result, languageCode, Modifier.fillMaxWidth()) }
         }
         failure?.let { Text(stringResource(Res.string.assistant_failed, it), color = MaterialTheme.colorScheme.error) }
     }

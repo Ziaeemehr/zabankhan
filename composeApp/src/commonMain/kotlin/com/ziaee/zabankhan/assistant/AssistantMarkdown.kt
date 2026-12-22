@@ -78,3 +78,20 @@ private fun markdownInline(input: String, languageCode: String?, tts: com.ziaee.
     }
     return builder.toAnnotatedString()
 }
+
+/** Use the platform text selection menu. The reader overrides the menu providers with its own
+ * controller anchored in the reader window; inside a sheet (another window) that controller
+ * crashes with "layouts are not part of the same hierarchy", so reset them here. */
+@androidx.compose.runtime.Composable
+fun PlatformTextMenu(content: @androidx.compose.runtime.Composable () -> Unit) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.foundation.text.contextmenu.provider.LocalTextContextMenuToolbarProvider provides null,
+        androidx.compose.foundation.text.contextmenu.provider.LocalTextContextMenuDropdownProvider provides null,
+        content = content,
+    )
+}
+
+@androidx.compose.runtime.Composable
+fun AssistantSelectable(content: @androidx.compose.runtime.Composable () -> Unit) {
+    PlatformTextMenu { androidx.compose.foundation.text.selection.SelectionContainer(content = content) }
+}

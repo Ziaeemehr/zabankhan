@@ -139,7 +139,7 @@ private class AndroidOfflineAssistant(private val context: Context) : OfflineAss
     private fun scheduleEngineClose() { idleJob?.cancel(); idleJob = scope.launch { delay(3 * 60 * 1000L); engineMutex.withLock { closeEngine() } } }
     private fun closeEngine() { idleJob?.cancel(); idleJob = null; engine?.close(); engine = null; engineModelId = null }
     private fun createEngine(model: OfflineModel, backend: Backend): Engine {
-        val candidate = Engine(EngineConfig(modelPath = modelFile(model).absolutePath, backend = backend, cacheDir = context.cacheDir.absolutePath, maxNumTokens = 2048))
+        val candidate = Engine(EngineConfig(modelPath = modelFile(model).absolutePath, backend = backend, cacheDir = context.cacheDir.absolutePath, maxNumTokens = 4096))
         return try { candidate.initialize(); candidate } catch (e: Exception) { candidate.close(); throw e }
     }
 }

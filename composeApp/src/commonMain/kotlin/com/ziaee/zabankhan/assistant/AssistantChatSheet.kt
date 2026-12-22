@@ -10,7 +10,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -27,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -93,7 +93,9 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
     var dictMenu by remember { mutableStateOf(false) }
     DisposableEffect(recognizer) { onDispose { recognizer.stop() } }
     fun persist() { threadKey?.let { key -> if (loaded) container.assistantChats.saveInBackground(key, messages.map { StoredChatMessage(it.user, it.text, it.providerLabel, it.cloud, it.error) }) } }
+    val keyboard = LocalSoftwareKeyboardController.current
     fun send(question: String) {
+        keyboard?.hide()
         val cfg = currentSettings ?: return
         val provider = service.chosenProvider(cfg) ?: return
         if (question.isBlank() || streaming != null) return
@@ -106,7 +108,7 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
             try {
                 val lang = context?.languageCode?.let(Languages::byCode)?.englishName ?: "the target language"
                 val history = newList.dropLast(2).map { it.user to it.text }
-                val prompt = buildChatUserPrompt(context, history, question, if (cloud) 6000 else 2500)
+                val prompt = buildChatUserPrompt(context, history, question, 6000)
                 service.ask(provider, assistantSystemPrompt(cfg.meaningLang, lang), prompt).collect { chunk ->
                     val last = messages.lastIndex
                     if (last >= 0) messages = messages.toMutableList().also { it[last] = it[last].copy(text = it[last].text + chunk) }
@@ -209,14 +211,14 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
             LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (messages.isEmpty()) item { Text(stringResource(Res.string.assistant_chat_hint), style = MaterialTheme.typography.bodyMedium) }
                 itemsIndexed(messages) { _, message ->
-                    if (message.user) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { Surface(Modifier.fillMaxWidth(.88f), color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium) { SelectionContainer { AssistantMarkdown(message.text, context?.languageCode, Modifier.padding(12.dp)) } } }
+                    if (message.user) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { Surface(Modifier.fillMaxWidth(.88f), color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium) { AssistantSelectable { AssistantMarkdown(message.text, context?.languageCode, Modifier.padding(12.dp)) } } }
                     else Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.medium) {
                         Column(Modifier.padding(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(if (message.cloud) stringResource(Res.string.assistant_provider_cloud_short, message.providerLabel.substringAfter("· ")) else stringResource(Res.string.assistant_badge_offline, message.providerLabel.substringAfter("· ")), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = if (message.cloud) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant)
                                 IconButton(onClick = { clipboard.setText(AnnotatedString(message.text)) }, enabled = message.text.isNotEmpty()) { Icon(Icons.Default.ContentCopy, stringResource(Res.string.assistant_copy)) }
                             }
-                            SelectionContainer { AssistantMarkdown(message.text, context?.languageCode) }
+                            AssistantSelectable { AssistantMarkdown(message.text, context?.languageCode) }
                             message.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                             if (!message.cloud && message.text.isNotEmpty()) Text(stringResource(Res.string.assistant_offline_disclaimer), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -226,6 +228,7 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
             if (listening) Text(stringResource(Res.string.assistant_voice_listening), style = MaterialTheme.typography.labelMedium)
             errorText?.let { Text(stringResource(Res.string.assistant_voice_error, it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error) }
             // Full-width field: language + mic live inside it, mic turns into send once there is text.
+            PlatformTextMenu {
             OutlinedTextField(
                 input, { input = it }, Modifier.fillMaxWidth(),
                 placeholder = { Text(stringResource(Res.string.assistant_chat_input_hint)) },
@@ -301,6 +304,7 @@ fun AssistantChatSheet(context: AssistantContext?, initialQuestion: String? = nu
                     }
                 },
             )
+            }
         }
     }
 }
