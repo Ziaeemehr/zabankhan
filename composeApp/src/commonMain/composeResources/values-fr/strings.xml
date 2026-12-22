@@ -133,7 +133,6 @@
     <string name="watch_fullscreen">Regarder en plein écran</string>
     <string name="watch_fullscreen_close">Quitter le plein écran</string>
     <string name="watch_loading_captions">Chargement des sous-titres…</string>
-    <string name="watch_caption_ready">Sous-titres prêts</string>
     <string name="watch_correct_captions">Améliorer les sous-titres automatiques</string>
     <string name="watch_correct_confirm">Le texte des sous-titres est envoyé au modèle cloud configuré. Le fournisseur peut facturer cette requête.</string>
     <string name="watch_correct_confirm_preserve">Les sous-titres d’origine et leur minutage sont conservés. La version améliorée est enregistrée pour cette vidéo.</string>

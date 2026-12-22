@@ -133,7 +133,6 @@
     <string name="watch_fullscreen">تماشای تمام‌صفحه</string>
     <string name="watch_fullscreen_close">بستن حالت تمام‌صفحه</string>
     <string name="watch_loading_captions">در حال بارگیری زیرنویس…</string>
-    <string name="watch_caption_ready">زیرنویس آماده است</string>
     <string name="watch_correct_captions">اصلاح زیرنویس خودکار</string>
     <string name="watch_correct_confirm">متن زیرنویس به مدل ابری تنظیم‌شده فرستاده می‌شود. ارائه‌دهنده ممکن است برای این درخواست هزینه بگیرد.</string>
     <string name="watch_correct_confirm_preserve">متن اصلی و زمان‌بندی حفظ می‌شوند. نسخهٔ اصلاح‌شده برای همین ویدیو ذخیره می‌شود.</string>

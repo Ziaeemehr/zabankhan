@@ -133,7 +133,6 @@
     <string name="watch_fullscreen">Watch fullscreen</string>
     <string name="watch_fullscreen_close">Close fullscreen</string>
     <string name="watch_loading_captions">Loading subtitles…</string>
-    <string name="watch_caption_ready">Subtitles ready</string>
     <string name="watch_correct_captions">Improve automatic captions</string>
     <string name="watch_correct_confirm">The caption text is sent to your configured cloud model. The provider may charge for this request.</string>
     <string name="watch_correct_confirm_preserve">The original captions and timing are preserved. The improved version is saved for this video.</string>
