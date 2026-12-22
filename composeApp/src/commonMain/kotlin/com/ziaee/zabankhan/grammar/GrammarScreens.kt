@@ -78,6 +78,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
@@ -502,8 +504,10 @@ fun GrammarExercisesSection(exercises: List<GrammarExercise>) {
                 val correct = chosen != null && isCorrectGrammarAnswer(exercise, index)
                 val wrong = chosen == index && !isCorrectGrammarAnswer(exercise, index)
                 val dimmed = chosen != null && !correct && !wrong
-                val success = MaterialTheme.colorScheme.tertiaryContainer
-                val successInk = MaterialTheme.colorScheme.onTertiaryContainer
+                // Correct is green in both themes; the theme's tertiary reads as yellow.
+                val dark = MaterialTheme.colorScheme.surface.luminance() < .5f
+                val success = if (dark) Color(0xFF1E4D2B) else Color(0xFFD7F0DC)
+                val successInk = if (dark) Color(0xFFB6E8C0) else Color(0xFF1B5E20)
                 val error = MaterialTheme.colorScheme.errorContainer
                 val errorInk = MaterialTheme.colorScheme.onErrorContainer
                 val neutral = MaterialTheme.colorScheme.surfaceVariant
@@ -518,7 +522,7 @@ fun GrammarExercisesSection(exercises: List<GrammarExercise>) {
                         disabledContentColor = when { correct -> successInk; wrong -> errorInk; dimmed -> MaterialTheme.colorScheme.onSurfaceVariant; else -> MaterialTheme.colorScheme.onSurface }
                     ),
                     border = androidx.compose.foundation.BorderStroke(1.dp, when {
-                        correct -> MaterialTheme.colorScheme.tertiary
+                        correct -> successInk
                         wrong -> MaterialTheme.colorScheme.error
                         dimmed -> MaterialTheme.colorScheme.outlineVariant
                         else -> MaterialTheme.colorScheme.outline
@@ -533,10 +537,16 @@ fun GrammarExercisesSection(exercises: List<GrammarExercise>) {
             }
             selected?.let { chosen ->
                 val correct = isCorrectGrammarAnswer(exercise, chosen)
-                Text(stringResource(if (correct) Res.string.grammar_exercise_correct else Res.string.grammar_exercise_incorrect), color = if (correct) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
-                GrammarText(GrammarCell(exercise.explanationFa), rtl = true, secondary = true)
-                androidx.compose.material3.Button(onClick = { questionIndex++; selected = null }) {
-                    Text(stringResource(if (questionIndex == exercises.lastIndex) Res.string.grammar_exercise_show_score else Res.string.grammar_exercise_continue))
+                // Bring the feedback and Continue on screen so the learner does not have to scroll for them.
+                val feedback = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+                LaunchedEffect(chosen) { kotlinx.coroutines.delay(60); feedback.bringIntoView() }
+                Column(Modifier.bringIntoViewRequester(feedback).padding(bottom = 72.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(stringResource(if (correct) Res.string.grammar_exercise_correct else Res.string.grammar_exercise_incorrect),
+                        color = if (correct) (if (MaterialTheme.colorScheme.surface.luminance() < .5f) Color(0xFF8FD6A0) else Color(0xFF2E7D32)) else MaterialTheme.colorScheme.error)
+                    GrammarText(GrammarCell(exercise.explanationFa), rtl = true, secondary = true)
+                    androidx.compose.material3.Button(onClick = { questionIndex++; selected = null }) {
+                        Text(stringResource(if (questionIndex == exercises.lastIndex) Res.string.grammar_exercise_show_score else Res.string.grammar_exercise_continue))
+                    }
                 }
             }
         }
