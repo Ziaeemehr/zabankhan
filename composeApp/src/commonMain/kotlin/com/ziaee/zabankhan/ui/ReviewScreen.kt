@@ -465,9 +465,6 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
                 backLabel = stringResource(Res.string.accessibility_back),
                 windowInsets = TopAppBarDefaults.windowInsets,
                 actions = {
-                    if (vm.stage == ReviewStage.REVIEW) IconToggleButton(checked = settings.videoSuggestionsEnabled, onCheckedChange = { on -> appVm.action { container.settings.setVideoSuggestionsEnabled(on) } }) {
-                        Icon(Icons.Default.Videocam, stringResource(Res.string.pronunciation_suggestions))
-                    }
                     if (vm.stage == ReviewStage.REVIEW) IconToggleButton(checked = vm.pronunciationEnabled, onCheckedChange = { if (it) enablePractice() else vm.setPronunciation(false) }) {
                         Icon(Icons.Default.Mic, stringResource(Res.string.review_pronunciation_practice))
                     }
@@ -884,15 +881,19 @@ internal fun EntryFlashcard(
         interactive = interactive,
         modifier = modifier,
         front = {
-            Text(entry.word, style = wordStyle)
-            WordAudioButton(interactive, onPlayWord)
+            CardAudioRow(cardLanguage) {
+                Spacer(Modifier.size(48.dp)) // balances the speaker so the word stays centred on the card
+                Text(entry.word, style = wordStyle, modifier = Modifier.weight(1f))
+                WordAudioButton(interactive, onPlayWord)
+            }
             Spacer(Modifier.height(12.dp))
             Text(stringResource(Res.string.review_tap_to_reveal), style = MaterialTheme.typography.labelSmall)
         },
         back = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                WordAudioButton(interactive, onPlayWord)
+            CardAudioRow(cardLanguage) {
+                Spacer(Modifier.size(48.dp))
                 SelectableCardText(entry.word, wordStyle, cardLanguage, lookup, modifier = Modifier.weight(1f))
+                WordAudioButton(interactive, onPlayWord)
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             FlashcardImage(entry.imageBase64, Modifier.padding(bottom = 12.dp), entry.lang, entry.word, large = true)
@@ -919,7 +920,7 @@ internal fun EntryFlashcard(
                 Spacer(Modifier.height(8.dp))
             }
             if (entry.sentence.isNotBlank()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                CardAudioRow(cardLanguage) {
                     SelectableCardText(entry.sentence, centeredContent(LocalTextStyle.current).copy(fontStyle = FontStyle.Italic), cardLanguage, lookup, modifier = Modifier.weight(1f))
                     IconButton(onClick = onPlaySentence, enabled = interactive) {
                         Icon(Icons.AutoMirrored.Filled.VolumeUp, stringResource(Res.string.accessibility_play_sentence))
@@ -991,6 +992,16 @@ private fun SelectableCardText(text: String, style: TextStyle, language: Languag
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center, propagateMinConstraints = true) { inner() }
         },
     )
+}
+
+/** Text plus speaker laid out in the card language's direction, so every speaker on both faces
+ * sits on the same side (end of the line) whatever the app language. */
+@Composable
+private fun CardAudioRow(language: LanguageSpec, content: @Composable RowScope.() -> Unit) {
+    val direction = if (learningSpeechLanguage(language.code).direction == TextDir.RTL) LayoutDirection.Rtl else LayoutDirection.Ltr
+    CompositionLocalProvider(LocalLayoutDirection provides direction) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, content = content)
+    }
 }
 
 @Composable
