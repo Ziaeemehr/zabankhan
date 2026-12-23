@@ -194,6 +194,7 @@
     <string name="api_key_saved">•••• — Clé enregistrée</string>
     <string name="api_key_remove">Supprimer la clé API</string>
     <string name="api_key_storage">Votre clé est stockée de façon sécurisée sur cet appareil et exclue des sauvegardes. Saisissez-la à nouveau après une restauration.</string>
+    <string name="watch_transcript_beside">Transcription à côté de la vidéo</string>
     <string name="watch_compact_player">Lecteur compact</string>
     <string name="watch_full_player">Lecteur complet</string>
     <string name="watch_subtitle_size">Taille des sous-titres</string>

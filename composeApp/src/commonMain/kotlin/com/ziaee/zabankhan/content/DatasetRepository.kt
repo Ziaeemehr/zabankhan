@@ -34,6 +34,10 @@ data class DatasetStatus(
     val stories: Map<String, DatasetPackStatus>
 )
 
+/** Cache entry that records which published files a deck was installed from. */
+internal val DatasetDeckPack.installedKey get() = "dataset:installed:$key"
+internal val DatasetDeckPack.signature get() = "$sizeBytes:$audioSha256:$imageSha256"
+
 data class DatasetInstallResult(val added: Int, val skipped: Int, val updated: Int = 0)
 
 class DatasetRepository(
@@ -368,9 +372,24 @@ class DatasetRepository(
         downloadFile(pack.source, pack.file, pack.key, progress, pack.sizeBytes)
     }
 
+    /** Synced decks arrive as cards only; fetch the recordings and pictures published with them. */
+    suspend fun downloadMissingDeckMedia(cache: com.ziaee.zabankhan.translate.KeyValueCache) = withContext(Dispatchers.IO) {
+        val decks = db.vocab().observeLists(language.code).first().filterNot { it.archived }
+        for (pack in loadManifest().decks) {
+            if (pack.source !is DatasetSource.Remote || decks.findDatasetDeck(pack) == null) continue
+            val key = "dataset:media:${pack.key}"
+            val signature = "${pack.audioSha256}:${pack.imageSha256}"
+            if (cache.get(key) == signature || cache.get(pack.installedKey) == pack.signature) continue
+            val audio = downloadDeckAudio(pack) { _, _ -> }
+            val images = downloadDeckImages(pack) { _, _ -> }
+            if (images) BundledSentenceTranslations.downloadsVersion++
+            if (audio && images) cache.put(key, signature)
+        }
+    }
+
     // Audio is optional: any failure leaves the deck installed and playback falls back to TTS.
-    private suspend fun downloadDeckAudio(pack: DatasetDeckPack, progress: (Long, Long?) -> Unit) {
-        val file = pack.audioFile ?: return
+    private suspend fun downloadDeckAudio(pack: DatasetDeckPack, progress: (Long, Long?) -> Unit): Boolean {
+        val file = pack.audioFile ?: return true
         try {
             validateDatasetFile(file)
             val response = http.get(fileUrl(pack.source, file))
@@ -390,12 +409,13 @@ class DatasetRepository(
             pack.audioBytes?.let { require(bytes.size.toLong() == it) { "Deck audio size mismatch" } }
             pack.audioSha256?.let { require(bytes.toByteString().sha256().hex() == it) { "Deck audio hash mismatch" } }
             extractDeckAudio(bytes, deckAudioDir(pack.source.language))
-        } catch (e: CancellationException) { throw e } catch (_: Exception) { }
+            return true
+        } catch (e: CancellationException) { throw e } catch (_: Exception) { return false }
     }
 
     // Images are optional: any failure leaves the deck installed without pictures.
-    private suspend fun downloadDeckImages(pack: DatasetDeckPack, progress: (Long, Long?) -> Unit) {
-        val file = pack.imageFile ?: return
+    private suspend fun downloadDeckImages(pack: DatasetDeckPack, progress: (Long, Long?) -> Unit): Boolean {
+        val file = pack.imageFile ?: return true
         try {
             validateDatasetFile(file)
             val response = http.get(fileUrl(pack.source, file))
@@ -415,7 +435,8 @@ class DatasetRepository(
             pack.imageBytes?.let { require(bytes.size.toLong() == it) { "Deck image size mismatch" } }
             pack.imageSha256?.let { require(bytes.toByteString().sha256().hex() == it) { "Deck image hash mismatch" } }
             extractDeckImages(bytes, deckImagesDir(pack.source.language))
-        } catch (e: CancellationException) { throw e } catch (_: Exception) { }
+            return true
+        } catch (e: CancellationException) { throw e } catch (_: Exception) { return false }
     }
 
     suspend fun download(pack: DatasetStoryPack, progress: (Long, Long?) -> Unit = { _, _ -> }) {

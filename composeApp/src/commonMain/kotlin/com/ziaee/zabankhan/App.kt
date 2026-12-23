@@ -1,6 +1,8 @@
 package com.ziaee.zabankhan
 
 import androidx.compose.foundation.layout.*
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.filled.*
@@ -163,6 +165,19 @@ private fun NavHostController.navigateToTab(route: String) {
                         container.database, container.cache)
                 } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
                 catch (_: Exception) { /* The catalog remains available for a retry from Words. */ }
+            }
+            if (LocalDesktopLayout.current) LaunchedEffect(prefs.learningLang) {
+                val language = com.ziaee.zabankhan.lang.Languages.byCode(prefs.learningLang.orEmpty()) ?: return@LaunchedEffect
+                // Runs again whenever a sync brings another deck, without interrupting a running download.
+                container.database.vocab().observeLists(language.code)
+                    .map { decks -> decks.filterNot { it.archived }.mapNotNullTo(mutableSetOf()) { it.datasetPackKey } }
+                    .distinctUntilChanged().collect { packs ->
+                        if (packs.isNotEmpty()) try {
+                            com.ziaee.zabankhan.content.DatasetRepository(container.database, language, prefs.meaningLang, container.http)
+                                .downloadMissingDeckMedia(container.cache)
+                        } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                        catch (_: Exception) { /* Cards still speak with the chosen voice; retried on the next start. */ }
+                    }
             }
             val entry by nav.currentBackStackEntryAsState()
             val route = entry?.destination?.route

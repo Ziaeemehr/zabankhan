@@ -60,6 +60,11 @@ private fun runDesktop(args: Array<String>, inbox: File) {
     ComposeFoundationFlags.isSmartSelectionEnabled = false
     val paths = Channel<File>(Channel.UNLIMITED)
     args.map(::File).forEach { paths.trySend(it) }
+    // CI starts the installed app with this flag to prove that the video browser loads on each system.
+    if (System.getProperty("zabankhan.smoke") != null) kotlin.concurrent.thread(isDaemon = true) {
+        runCatching { kotlinx.coroutines.runBlocking { ChromiumRuntime.get() } }
+            .onSuccess { println("SMOKE browser ${it.version}") }.onFailure(Throwable::printStackTrace)
+    }
     val desktop = if (Desktop.isDesktopSupported()) Desktop.getDesktop() else null
     if (desktop?.isSupported(Desktop.Action.APP_OPEN_FILE) == true) {
         desktop.setOpenFileHandler { event -> event.files.forEach { paths.trySend(it) } }

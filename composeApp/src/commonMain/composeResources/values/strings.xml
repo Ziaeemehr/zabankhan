@@ -194,6 +194,7 @@
     <string name="api_key_saved">•••• — Key saved</string>
     <string name="api_key_remove">Remove API key</string>
     <string name="api_key_storage">Your key is stored securely on this device and excluded from backups. Re-enter it after restoring.</string>
+    <string name="watch_transcript_beside">Transcript beside video</string>
     <string name="watch_compact_player">Compact player</string>
     <string name="watch_full_player">Full player</string>
     <string name="watch_subtitle_size">Subtitle size</string>

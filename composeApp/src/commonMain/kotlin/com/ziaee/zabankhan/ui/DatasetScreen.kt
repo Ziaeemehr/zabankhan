@@ -56,6 +56,8 @@ import com.ziaee.zabankhan.content.displayName
 import com.ziaee.zabankhan.content.DatasetInstallResult
 import com.ziaee.zabankhan.content.DatasetManifest
 import com.ziaee.zabankhan.content.DatasetPackStatus
+import com.ziaee.zabankhan.content.installedKey
+import com.ziaee.zabankhan.content.signature
 import com.ziaee.zabankhan.content.DatasetRepository
 import com.ziaee.zabankhan.content.DatasetStatus
 import com.ziaee.zabankhan.content.DatasetStoryPack
@@ -96,10 +98,8 @@ class DatasetViewModel(
     var updatable by mutableStateOf<Set<String>>(emptySet())
         private set
 
-    private fun installedKey(pack: DatasetDeckPack) = "dataset:installed:${pack.key}"
-    private fun signature(pack: DatasetDeckPack) = "${pack.sizeBytes}:${pack.audioSha256}:${pack.imageSha256}"
     private suspend fun refreshUpdatable(current: DatasetManifest) {
-        updatable = current.decks.filter { it.source is DatasetSource.Remote && cache.get(installedKey(it)) != signature(it) }
+        updatable = current.decks.filter { it.source is DatasetSource.Remote && cache.get(it.installedKey) != it.signature }
             .mapTo(mutableSetOf()) { it.key }
     }
 
@@ -135,7 +135,7 @@ class DatasetViewModel(
 
     fun addDeck(pack: DatasetDeckPack) = run(pack.key) {
         repository.installDeck(pack) { done, total -> progress = done to total }.also {
-            cache.put(installedKey(pack), signature(pack))
+            cache.put(pack.installedKey, pack.signature)
             updatable = updatable - pack.key
         }
     }

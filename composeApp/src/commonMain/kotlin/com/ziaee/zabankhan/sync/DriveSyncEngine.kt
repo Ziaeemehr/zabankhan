@@ -39,7 +39,7 @@ class DriveSyncEngine(
 
     suspend fun syncOnce(
         token: String,
-        beforeApply: suspend (isInitialSync: Boolean) -> Unit = {},
+        beforeApply: suspend (needsBackup: Boolean) -> Unit = {},
     ): SyncResult = mutex.withLock {
         val accountId = drive.accountId(token)
         val syncDao = database.sync()
@@ -66,7 +66,8 @@ class DriveSyncEngine(
         val initial = syncDao.getMetadata("first_sync_completed") != "1"
         val remoteOperations = remoteFiles.flatMap { it.second.operations }
             .sortedWith(compareBy<SyncOperation>({ it.deviceId }, { it.sequence }, { it.operationId }))
-        if (restorePending) beforeApply(true) else if (initial || remoteOperations.isNotEmpty()) beforeApply(initial)
+        val needsBackup = restorePending || initial || remotelyDeletedEntities(remoteOperations).let { (cards, lists) -> cards.isNotEmpty() || lists.isNotEmpty() }
+        if (needsBackup || remoteOperations.isNotEmpty()) beforeApply(needsBackup)
 
         var appliedCount = 0
         val skippedDeletes = mutableSetOf<String>()
@@ -124,6 +125,7 @@ class DriveSyncEngine(
                 }
                 sync.clearMetadata("restore_pending")
             }
+            deletedParents += settleRemoteDeletes(remoteOperations, sync)
             for (parent in deletedParents) database.vocab().removeEmptyOrphanedDatasetLessons(parent)
             sync.setMetadata(SyncMetadataEntry("first_sync_completed", "1"))
             sync.unresolvedConflicts().size
@@ -142,6 +144,47 @@ class DriveSyncEngine(
         val successAt = Clock.System.now().toEpochMilliseconds()
         syncDao.setMetadata(SyncMetadataEntry("last_successful_sync_ms", successAt.toString()))
         SyncResult(ownOperations.size, appliedCount, unresolvedCount, successAt)
+    }
+
+    /** Cards and lists still present here that another device deleted and this device never edited. */
+    private suspend fun remotelyDeletedEntities(remote: List<SyncOperation>): Pair<Set<String>, List<VocabList>> {
+        val vocab = database.vocab()
+        val edited = database.sync().locallyEditedEntities().toSet()
+        val deleted = settledDeletes(remote).filterNot { it.second in edited }
+        val present = vocab.cardSyncIds().toSet()
+        val cards = deleted.filter { it.first == "card" && it.second in present }.mapTo(mutableSetOf()) { it.second }
+        val lists = vocab.allLists()
+        suspend fun emptied(list: VocabList) = vocab.getByListId(list.id).all { it.syncId in cards }
+        val deletedLists = deleted.filter { it.first == "list" }.mapTo(mutableSetOf()) { it.second }
+        var removable = lists.filter { it.syncId in deletedLists && emptied(it) }
+        // Dataset decks have fixed IDs: one that still holds cards or decks was imported again or is in use here.
+        // Generated lesson decks do not count; they go with their parent once they are empty.
+        while (true) {
+            val removed = removable.mapTo(mutableSetOf()) { it.syncId }
+            val next = removable.filter { parent -> lists.none { child ->
+                child.parentSyncId == parent.syncId && child.syncId !in removed &&
+                    !(child.datasetLesson?.let { datasetLessonSyncId(parent.syncId, it) } == child.syncId && emptied(child))
+            } }
+            if (next.size == removable.size) return cards to next
+            removable = next
+        }
+    }
+
+    /**
+     * Devices replay in device order, so an edit by one device can hide a deletion by another. With no edit
+     * of our own there is nothing to ask the user: follow the deletion, whatever order it arrived in.
+     */
+    private suspend fun settleRemoteDeletes(remote: List<SyncOperation>, sync: SyncDao): Set<String> {
+        val vocab = database.vocab()
+        val (cards, lists) = remotelyDeletedEntities(remote)
+        cards.forEach { id -> vocab.getBySyncId(id)?.let { vocab.deleteRaw(it) } }
+        lists.forEach { vocab.deleteListRaw(it) }
+        val removedLists = lists.mapTo(mutableSetOf()) { it.syncId }
+        val settled = cards + removedLists
+        val now = Clock.System.now().toEpochMilliseconds()
+        if (settled.isNotEmpty()) sync.unresolvedConflicts().filter { it.entitySyncId in settled }
+            .forEach { sync.markConflictResolved(it.conflictId, now) }
+        return removedLists
     }
 
     private suspend fun applyOperation(operation: SyncOperation, sync: SyncDao): Boolean = when (operation.entityType) {
@@ -464,6 +507,18 @@ internal fun sameCardContent(a: VocabEntry, b: VocabEntry): Boolean =
     a.lang == b.lang && a.word == b.word && a.sentence == b.sentence && a.meaning == b.meaning &&
         a.dictionaryUrl == b.dictionaryUrl && a.meaningLang == b.meaningLang &&
         a.imageBase64 == b.imageBase64 && a.syncRevision == b.syncRevision
+
+/** Deletions that stand: the deleting device did not add the entity back, and nobody still chooses to keep it. */
+internal fun settledDeletes(remote: List<SyncOperation>): Set<Pair<String, String>> {
+    val deletes = setOf("delete", "resolve_delete")
+    return remote.filter { (it.entityType == "card" || it.entityType == "list") && it.operationType != "review_state" }
+        .groupBy { it.entityType to it.entitySyncId }
+        .filterValues { operations ->
+            val (deleters, others) = operations.groupBy { it.deviceId }.values
+                .partition { own -> own.maxBy { it.sequence }.operationType in deletes }
+            deleters.isNotEmpty() && others.none { own -> own.any { it.operationType == "resolve_upsert" } }
+        }.keys
+}
 
 internal fun opsToSkipAfterRestore(
     remote: List<SyncOperation>,

@@ -858,7 +858,7 @@ private data class PdfTextNoteEditor(
                 while (true) {
                     val down = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull {
                         it.pressed && !it.previousPressed && (it.type == PointerType.Stylus ||
-                            it.type == PointerType.Eraser || (fingerInk && it.type == PointerType.Touch && !it.isConsumed))
+                            it.type == PointerType.Eraser || it.type == PointerType.Mouse || (fingerInk && it.type == PointerType.Touch && !it.isConsumed))
                     } ?: continue
                     down.consume()
                     val erase = eraser || down.type == PointerType.Eraser
@@ -941,6 +941,24 @@ private data class PdfTextNoteEditor(
                         }
                     }
                 })
+        }
+        .pointerInput(areaMode, penMode, words, viewport) {
+            // A mouse selects by dragging, without the long press a finger needs to tell it from scrolling.
+            if (!areaMode && !penMode) awaitEachGesture {
+                val down = awaitFirstDown()
+                if (down.type != PointerType.Mouse) return@awaitEachGesture
+                val start = normalized(down.position)
+                val first = hitTestWord(words, start.x, start.y, .012f)?.let(words::indexOf) ?: return@awaitEachGesture
+                val begin = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() } ?: return@awaitEachGesture
+                fun extend(point: Offset) {
+                    val n = normalized(point)
+                    hitTestWord(words, n.x, n.y, .02f)?.let { select(first, words.indexOf(it)) }
+                }
+                try {
+                    extend(begin.position)
+                    drag(begin.id) { change -> change.consume(); extend(change.position) }
+                } finally { onRangeEnd() }
+            }
         }
         .pointerInput(areaMode, words, viewport) {
             var anchor: Int? = null

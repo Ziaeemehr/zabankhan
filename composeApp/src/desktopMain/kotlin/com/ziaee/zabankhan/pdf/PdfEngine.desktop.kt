@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.ziaee.zabankhan.data.DesktopDirs
+import com.ziaee.zabankhan.data.DesktopOs
 import com.ziaee.zabankhan.data.desktopExecutable
 import com.ziaee.zabankhan.files.FileKind
 import com.ziaee.zabankhan.files.rememberFilePicker
@@ -90,11 +91,39 @@ private class DesktopPdf(file: File) : PdfDocumentHandle {
     }
 }
 
+/** macOS reads scans with its own Vision framework, like the iPhone app: same words, so synced highlights line up. */
+private val visionScript = """
+    ObjC.import('Vision'); ObjC.import('AppKit');
+    function run(argv) {
+      const handler = $.VNImageRequestHandler.alloc.initWithURLOptions($.NSURL.fileURLWithPath(argv[0]), $());
+      const request = $.VNRecognizeTextRequest.alloc.init;
+      request.recognitionLanguages = $([argv[2]]);
+      request.usesLanguageCorrection = true;
+      const error = Ref();
+      if (!handler.performRequestsError($([request]), error)) throw new Error(ObjC.unwrap(error[0].localizedDescription));
+      const clamp = value => Math.min(1, Math.max(0, value));
+      const lines = [];
+      for (let i = 0; i < request.results.count; i++) {
+        const candidates = request.results.objectAtIndex(i).topCandidates(1);
+        if (candidates.count == 0) continue;
+        const candidate = candidates.objectAtIndex(0);
+        for (const match of ObjC.unwrap(candidate.string).matchAll(/\S+/g)) {
+          const found = candidate.boundingBoxForRangeError($.NSMakeRange(match.index, match[0].length), null);
+          if (found.isNil()) continue;
+          const o = found.boundingBox.origin, s = found.boundingBox.size;
+          lines.push([o.x, 1 - o.y - s.height, o.x + s.width, 1 - o.y].map(clamp).concat(match[0]).join('\t'));
+        }
+      }
+      if (!$(lines.join('\n')).writeToFileAtomicallyEncodingError(argv[1], true, $.NSUTF8StringEncoding, null)) throw new Error('Cannot write OCR result');
+    }
+""".trimIndent()
+
 actual fun createOcrEngine(): OcrEngine = object : OcrEngine {
     override suspend fun recognizeWords(image: ImageBitmap, langCode: String): List<PdfWord> = runInterruptible(Dispatchers.IO) {
-        val executable = desktopExecutable("tesseract")
-            ?: throw UnsupportedOperationException("OCR requires the Tesseract executable on PATH.")
         val language = requireNotNull(Languages.byCode(langCode))
+        val mac = DesktopOs.current == DesktopOs.MAC
+        val executable = if (mac) File("/usr/bin/osascript") else desktopExecutable("tesseract")
+            ?: throw UnsupportedOperationException("OCR requires the Tesseract executable on PATH.")
         val locale = Locale.forLanguageTag(language.sttLocale).getISO3Language()
         val directory = Files.createTempDirectory(DesktopDirs.cache.toPath(), "ocr-").toFile()
         try {
@@ -104,12 +133,15 @@ actual fun createOcrEngine(): OcrEngine = object : OcrEngine {
             }
             val output = directory.resolve("words")
             val errors = directory.resolve("errors.txt")
-            val process = ProcessBuilder(executable.absolutePath, input.absolutePath, output.absolutePath, "-l", locale, "tsv")
+            val command = if (mac) listOf("-l", "JavaScript", "-e", visionScript, input.absolutePath, output.absolutePath, language.sttLocale)
+                else listOf(input.absolutePath, output.absolutePath, "-l", locale, "tsv")
+            val process = ProcessBuilder(listOf(executable.absolutePath) + command)
                 .redirectError(errors).redirectOutput(ProcessBuilder.Redirect.DISCARD).start()
             try {
-                check(process.waitFor(90, TimeUnit.SECONDS)) { "Tesseract OCR timed out." }
-                check(process.exitValue() == 0) { "Tesseract OCR failed: ${errors.readText().trim()}" }
+                check(process.waitFor(90, TimeUnit.SECONDS)) { "OCR timed out." }
+                check(process.exitValue() == 0) { "OCR failed: ${errors.readText().trim()}" }
             } finally { if (process.isAlive) process.destroyForcibly() }
+            if (mac) return@runInterruptible decodePdfWords(output.readText())
             output.resolveSibling("words.tsv").useLines { lines ->
                 lines.drop(1).mapNotNull { line ->
                     val parts = line.split('\t', limit = 12)

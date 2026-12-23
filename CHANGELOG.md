@@ -7,6 +7,10 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 - Desktop app for macOS, Windows and Linux: side menu, word meanings in a panel next to the text, click a word instead of tapping it, keyboard shortcuts.
 - Desktop: offline assistant with larger models (Gemma 4 E2B to 31B). The app recommends one for the computer's RAM.
 - Desktop: Google sign-in and Drive sync with the same data as the phone app.
+- Desktop: subtitles and their translation appear under the video; the full transcript beside it is optional.
+- Desktop PDF: click words on scanned pages (macOS), select text by dragging for highlights and notes, draw with the mouse pen.
+- Desktop: recordings and pictures of synced decks download by themselves. Intel Macs are supported (macOS 13 or newer).
+- Sync: a card or deck deleted on one device no longer stays on another because a third device had edited it. The app makes a backup first.
 
 ## 1.9.0
 

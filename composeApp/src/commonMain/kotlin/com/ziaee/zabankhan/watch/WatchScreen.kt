@@ -110,19 +110,24 @@ import kotlin.time.TimeSource
     val history = remember { WatchHistory(vm.container.cache) }
     val cueList = captions?.cues.orEmpty()
     val list = rememberLazyListState()
-    val viewportSize by remember { derivedStateOf { list.layoutInfo.viewportSize } }
+    val wideDesktop = isWideDesktop()
+    // Subtitles sit under the video; the scrolling transcript beside it is optional.
+    val captionBelow = wideDesktop && !shadowMode && !settings.watchTranscriptBeside
+    var captionArea by remember { mutableStateOf(IntSize.Zero) }
+    val listViewport by remember { derivedStateOf { list.layoutInfo.viewportSize } }
+    val viewportSize = if (captionBelow) captionArea else listViewport
     val viewport = viewportSize.height
     val density = LocalDensity.current
     val padding = with(density) { transcriptEdgePadding(viewport, 8.dp.roundToPx()).toDp() }
     val sizes = remember { listOf(85, 100, 115, 130, 150, 175) }
     val percent = settings.watchSubtitleSizePercent
-    val scale = percent / 100f
+    val scale = percent / 100f * if (captionBelow) 1.3f else 1f
     val subtitleStyle = MaterialTheme.typography.bodyLarge.let { it.copy(fontSize = it.fontSize * scale, lineHeight = it.lineHeight * scale, textDirection = TextDirection.Content) }
     val translationStyle = MaterialTheme.typography.bodyMedium.let { it.copy(fontSize = it.fontSize * scale, lineHeight = it.lineHeight * scale) }
     val textMeasurer = rememberTextMeasurer()
     val subtitleWidth = with(density) { (viewportSize.width - 24.dp.roundToPx()).coerceAtLeast(0) }
     // Leaves room for the card padding, its divider and the faded list edges.
-    val usableCaptionHeight = (viewport - with(density) { 100.dp.roundToPx() }).coerceAtLeast(0)
+    val usableCaptionHeight = (viewport - with(density) { (if (captionBelow) 24.dp else 100.dp).roundToPx() }).coerceAtLeast(0)
     val translationWidth = (subtitleWidth - with(density) { 24.dp.roundToPx() }).coerceAtLeast(0)
     val translationOn = settings.watchTranslationEnabled
     val activeTranslationStyle = translationStyle.copy(fontWeight = FontWeight.Medium)
@@ -384,9 +389,9 @@ import kotlin.time.TimeSource
         val last = layout.getLineForOffset(range.last.coerceIn(0, lastOffset))
         layout.getLineTop(first).toInt() to layout.getLineBottom(last).toInt()
     }
-    LaunchedEffect(sentenceIndex, activeLines, following, gestureActive, viewport, heights[sentenceIndex], percent,
+    LaunchedEffect(captionBelow, sentenceIndex, activeLines, following, gestureActive, viewport, heights[sentenceIndex], percent,
         settings.watchTranslationEnabled, translations.states[sentences.getOrNull(sentenceIndex)?.text], selection) {
-        if (following && !gestureActive && selection == null && sentenceIndex in sentences.indices && viewport > 0) {
+        if (!captionBelow && following && !gestureActive && selection == null && sentenceIndex in sentences.indices && viewport > 0) {
             withFrameNanos { }
             if (list.layoutInfo.visibleItemsInfo.none { it.index == sentenceIndex }) list.animateScrollToItem(sentenceIndex)
             val info = snapshotFlow { list.layoutInfo }.first { layout -> layout.visibleItemsInfo.any { it.index == sentenceIndex } }
@@ -418,7 +423,6 @@ import kotlin.time.TimeSource
         resumeAfterDictionary = false
     }
     val desktop = LocalDesktopLayout.current
-    val wideDesktop = isWideDesktop()
     if (desktop && videoFullscreen) {
         val reportFullscreen by rememberUpdatedState(onFullscreenChanged)
         DisposableEffect(Unit) {
@@ -614,6 +618,9 @@ import kotlin.time.TimeSource
                         if (shadowIndex != null) WatchActionButton(Icons.Default.PauseCircle, stringResource(Res.string.watch_shadow_auto_pause), autoPauseShadow, true) {
                             autoPauseShadow = !autoPauseShadow
                         }
+                        if (wideDesktop) WatchActionButton(Icons.Default.ViewSidebar, stringResource(Res.string.watch_transcript_beside), settings.watchTranscriptBeside, true) {
+                            scope.launch { vm.container.settings.setWatchTranscriptBeside(!settings.watchTranscriptBeside) }
+                        }
                         WatchActionButton(Icons.Default.IosShare, stringResource(Res.string.watch_toolbar_export), false, cueList.isNotEmpty()) { exportOpen = true }
                 }
                 if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -623,6 +630,77 @@ import kotlin.time.TimeSource
                     TextButton(onClick = { attempt++ }) { Text(stringResource(Res.string.retry)) }
                 }
                 playerError?.let { Text(stringResource(Res.string.watch_player_error, it), Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.error) }
+            }
+            val pauseGuard = Modifier.pointerInput(identity) {
+                                awaitEachGesture {
+                                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                    playingBeforeTouch = latestPlaying && freeze.cueTimeMs == null && shadowIndex == null
+                                    gestureActive = true; lastTouch = now()
+                                    try {
+                                        do { val event = awaitPointerEvent(PointerEventPass.Initial); lastTouch = now() } while (event.changes.any { it.pressed })
+                                    } finally { lastTouch = now(); gestureActive = false }
+                                }
+                            }
+            val sentenceBody: @Composable (Int, SubtitleCue, Boolean, TextAlign?) -> Unit = { index, sentence, current, align ->
+                fun lookup(query: String) {
+                    resumeAfterDictionary = playingBeforeTouch; playingBeforeTouch = false
+                    controller?.pause()
+                    selection = ReaderSelection(query, sentence.text, offsets[index] until offsets[index] + sentence.text.length, false)
+                }
+                TranscriptSentence(sentence.text, lang, highlighter, idiomMatcher, align?.let { subtitleStyle.copy(textAlign = it) } ?: subtitleStyle, current,
+                    if (current) highlightedRange else null, onLayout = { sentenceLayouts[index] = it }, onLookup = ::lookup,
+                    onCopy = if (!current) null else ({
+                        clipboard.setText(AnnotatedString(sentence.text))
+                        if (playingBeforeTouch && shadowIndex == null) { freeze = freeze.resume(); gestureActive = false; controller?.play() }
+                        playingBeforeTouch = false
+                    }))
+                if (current && settings.watchTranslationEnabled) {
+                    val state = translations.states[sentence.text]
+                    val sourceHeight = sentenceLayouts[index]?.size?.height ?: 0
+                    // contentStyle carries the ambient font size, so the subtitle size must be merged over it.
+                    val base = contentStyle(state?.text.orEmpty()).merge(align?.let { activeTranslationStyle.copy(textAlign = it) } ?: activeTranslationStyle)
+                    val fittedStyle = remember(state?.text, sourceHeight, usableCaptionHeight, translationWidth, base) {
+                        val text = state?.text.orEmpty()
+                        // One long cue cannot be split without word timings, so its translation shrinks a little instead.
+                        val options = listOf(1f, .92f, .85f).map { base.copy(fontSize = base.fontSize * it, lineHeight = base.lineHeight * it) }
+                        options.firstOrNull {
+                            textMeasurer.measure(text, style = it.copy(fontWeight = FontWeight.Bold), constraints = Constraints(maxWidth = translationWidth)).size.height <= usableCaptionHeight - sourceHeight
+                        } ?: options.last()
+                    }
+                    if (align != null) Spacer(Modifier.height(6.dp))
+                    else HorizontalDivider(Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = .15f))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (state?.text != null) {
+                            if (!state.corrected) TranslationSourceIcon(state.provenance)
+                            val ink = MaterialTheme.colorScheme.onSurface
+                            val spoken = spokenRange?.let { translationRange(sentence.text, it, state.text) }
+                            val shown = remember(state.text, spoken, ink) {
+                                buildAnnotatedString {
+                                    append(state.text)
+                                    spoken?.let { addStyle(SpanStyle(color = ink, fontWeight = FontWeight.Bold), it.first, it.last + 1) }
+                                }
+                            }
+                            Text(shown, Modifier.weight(1f).pointerInput(sentence.text) {
+                                detectTapGestures(onLongPress = { controller?.pause(); editingTranslation = sentence.text })
+                            }, style = fittedStyle, color = if (spoken == null) ink else ink.copy(alpha = .7f))
+                        } else if (state?.failed == true) TextButton(onClick = { scope.launch { translations.load(sentence.text, retry = true) } }) {
+                            Text(stringResource(Res.string.retry))
+                        }
+                        if (state?.loading == true) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    }
+                }
+            }
+            val caption: @Composable (Modifier) -> Unit = { modifier ->
+                Box(modifier.padding(horizontal = 24.dp).onSizeChanged { captionArea = it }.then(pauseGuard), contentAlignment = Alignment.TopCenter) {
+                    val index = sentenceIndex.takeIf { it in sentences.indices }
+                    if (index != null) key(index) {
+                        val scroll = rememberScrollState()
+                        LaunchedEffect(activeLines) { activeLines?.let { scroll.animateScrollTo(it.first) } }
+                        Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(vertical = 8.dp)) {
+                            sentenceBody(index, sentences[index], true, TextAlign.Center)
+                        }
+                    } else if (sentences.isEmpty() && !loading) Text(stringResource(Res.string.watch_no_captions))
+                }
             }
             val transcript: @Composable (Modifier) -> Unit = { modifier ->
                 Box(modifier) {
@@ -669,26 +747,12 @@ import kotlin.time.TimeSource
                                 val edge = minOf(32.dp.toPx(), size.height / 2f)
                                 if (size.height > 0) drawRect(Brush.verticalGradient(0f to Color.Transparent, edge / size.height to Color.Black,
                                     1f - edge / size.height to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
-                            }.pointerInput(identity) {
-                                awaitEachGesture {
-                                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                                    playingBeforeTouch = latestPlaying && freeze.cueTimeMs == null && shadowIndex == null
-                                    gestureActive = true; lastTouch = now()
-                                    try {
-                                        do { val event = awaitPointerEvent(PointerEventPass.Initial); lastTouch = now() } while (event.changes.any { it.pressed })
-                                    } finally { lastTouch = now(); gestureActive = false }
-                                }
-                            }) {
+                            }.then(pauseGuard)) {
                         if (sentences.isEmpty()) item {
                             Text(stringResource(Res.string.watch_no_captions))
                         }
                         itemsIndexed(sentences) { index, sentence ->
                             val current = index == sentenceIndex
-                            fun lookup(query: String) {
-                                resumeAfterDictionary = playingBeforeTouch; playingBeforeTouch = false
-                                controller?.pause()
-                                selection = ReaderSelection(query, sentence.text, offsets[index] until offsets[index] + sentence.text.length, false)
-                            }
                             Column(
                                 Modifier.fillMaxWidth()
                                     .then(if (current) Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
@@ -697,47 +761,7 @@ import kotlin.time.TimeSource
                             ) {
                                 if (!current) Text(videoTime(sentence.startMs), Modifier.clickable { seekToLine(index, startPlayback = true) }.padding(vertical = 2.dp),
                                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .6f))
-                                TranscriptSentence(sentence.text, lang, highlighter, idiomMatcher, subtitleStyle, current,
-                                    if (current) highlightedRange else null, onLayout = { sentenceLayouts[index] = it }, onLookup = ::lookup,
-                                    onCopy = if (!current) null else ({
-                                        clipboard.setText(AnnotatedString(sentence.text))
-                                        if (playingBeforeTouch && shadowIndex == null) { freeze = freeze.resume(); gestureActive = false; controller?.play() }
-                                        playingBeforeTouch = false
-                                    }))
-                                if (current && settings.watchTranslationEnabled) {
-                                    val state = translations.states[sentence.text]
-                                    val sourceHeight = sentenceLayouts[index]?.size?.height ?: 0
-                                    // contentStyle carries the ambient font size, so the subtitle size must be merged over it.
-                                    val base = contentStyle(state?.text.orEmpty()).merge(activeTranslationStyle)
-                                    val fittedStyle = remember(state?.text, sourceHeight, usableCaptionHeight, translationWidth, base) {
-                                        val text = state?.text.orEmpty()
-                                        // One long cue cannot be split without word timings, so its translation shrinks a little instead.
-                                        val options = listOf(1f, .92f, .85f).map { base.copy(fontSize = base.fontSize * it, lineHeight = base.lineHeight * it) }
-                                        options.firstOrNull {
-                                            textMeasurer.measure(text, style = it.copy(fontWeight = FontWeight.Bold), constraints = Constraints(maxWidth = translationWidth)).size.height <= usableCaptionHeight - sourceHeight
-                                        } ?: options.last()
-                                    }
-                                    HorizontalDivider(Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = .15f))
-                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        if (state?.text != null) {
-                                            if (!state.corrected) TranslationSourceIcon(state.provenance)
-                                            val ink = MaterialTheme.colorScheme.onSurface
-                                            val spoken = spokenRange?.let { translationRange(sentence.text, it, state.text) }
-                                            val shown = remember(state.text, spoken, ink) {
-                                                buildAnnotatedString {
-                                                    append(state.text)
-                                                    spoken?.let { addStyle(SpanStyle(color = ink, fontWeight = FontWeight.Bold), it.first, it.last + 1) }
-                                                }
-                                            }
-                                            Text(shown, Modifier.weight(1f).pointerInput(sentence.text) {
-                                                detectTapGestures(onLongPress = { controller?.pause(); editingTranslation = sentence.text })
-                                            }, style = fittedStyle, color = if (spoken == null) ink else ink.copy(alpha = .7f))
-                                        } else if (state?.failed == true) TextButton(onClick = { scope.launch { translations.load(sentence.text, retry = true) } }) {
-                                            Text(stringResource(Res.string.retry))
-                                        }
-                                        if (state?.loading == true) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                                    }
-                                }
+                                sentenceBody(index, sentence, current, null)
                             }
                         }
                     }
@@ -773,6 +797,18 @@ import kotlin.time.TimeSource
                     forward = { skip(5_000) }, next = { seekToLine(sentenceIndex + 1) })
             }
             when {
+                captionBelow && !videoFullscreen -> Row(Modifier.fillMaxSize()) {
+                    Column(Modifier.weight(.64f).fillMaxHeight()) {
+                        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { player() }
+                        caption(Modifier.fillMaxWidth().height(168.dp * maxOf(1f, percent / 100f)))
+                        controls()
+                        actions()
+                    }
+                    if (selection != null) {
+                        VerticalDivider()
+                        Surface(Modifier.weight(.36f).fillMaxHeight()) { dictionary() }
+                    }
+                }
                 wideDesktop && !videoFullscreen -> Row(Modifier.fillMaxSize()) {
                     Column(Modifier.weight(.6f).fillMaxHeight()) {
                         player()

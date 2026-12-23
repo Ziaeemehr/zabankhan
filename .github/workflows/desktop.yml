@@ -20,6 +20,7 @@ jobs:
       matrix:
         include:
           - { os: macos-15, name: macos-arm64, task: packageDmg }
+          - { os: macos-15-intel, name: macos-intel, task: packageDmg }
           - { os: windows-2022, name: windows-x64, task: packageMsi }
           # The oldest image keeps the glibc requirement low.
           - { os: ubuntu-22.04, name: linux-x64, task: packageDeb }
@@ -49,21 +50,38 @@ jobs:
           $run ./gradlew :composeApp:desktopTest --console=plain
       - name: Package
         run: ./gradlew :composeApp:createDistributable :composeApp:${{ matrix.task }} --console=plain
-      - name: Start the packaged app
+      - name: Install the package and start the installed app
         run: |
           set -euo pipefail
           mkdir -p smoke
-          app=composeApp/build/compose/binaries/main/app
-          export JAVA_TOOL_OPTIONS="-Dzabankhan.home=$RUNNER_TEMP/zabankhan-home"
+          out=composeApp/build/compose/binaries/main
+          case "$RUNNER_OS" in
+            Linux)
+              sudo apt-get install -y "$PWD"/$(ls $out/deb/*.deb)
+              app=$(dirname "$(dirname "$(dpkg -L zabankhan | grep 'bin/Zabankhan$\|bin/zabankhan$' | head -1)")")
+              llama=$(find "$app" -name llama-server) ;;
+            Windows)
+              powershell -Command "\$p = Start-Process msiexec -Wait -PassThru -ArgumentList '/i', (Get-ChildItem $out/msi/*.msi).FullName, '/qn', '/l*', 'smoke\\install.log'; exit \$p.ExitCode"
+              app="/c/Program Files/Zabankhan"
+              llama=$(find "$app" -name llama-server.exe) ;;
+            macOS)
+              hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/dmg" $out/dmg/*.dmg
+              cp -R "$RUNNER_TEMP/dmg/Zabankhan.app" "$RUNNER_TEMP/"
+              app="$RUNNER_TEMP/Zabankhan.app"
+              llama=$(find "$app" -name llama-server) ;;
+          esac
+          # Intel Macs have no offline assistant.
+          if [[ -n "$llama" ]]; then "$llama" --version; else test "${{ matrix.name }}" = macos-intel; fi
+          export JAVA_TOOL_OPTIONS="-Dzabankhan.home=$RUNNER_TEMP/zabankhan-home -Dzabankhan.smoke=1"
           case "$RUNNER_OS" in
             Linux)
               Xvfb :99 -screen 0 1440x900x24 & sleep 2; export DISPLAY=:99
-              "$app/Zabankhan/bin/Zabankhan" > smoke/app.log 2>&1 & ;;
-            macOS) "$app/Zabankhan.app/Contents/MacOS/Zabankhan" > smoke/app.log 2>&1 & ;;
-            Windows) "$app/Zabankhan/Zabankhan.exe" > smoke/app.log 2>&1 & ;;
+              "$(ls "$app"/bin/[Zz]abankhan)" > smoke/app.log 2>&1 & ;;
+            macOS) "$app/Contents/MacOS/Zabankhan" > smoke/app.log 2>&1 & ;;
+            Windows) "$app/Zabankhan.exe" > smoke/app.log 2>&1 & ;;
           esac
           pid=$!
-          sleep 45
+          sleep 60
           case "$RUNNER_OS" in
             Linux) import -window root smoke/screen.png || true ;;
             macOS) screencapture -x smoke/screen.png || true ;;
@@ -73,6 +91,7 @@ jobs:
           kill -0 "$pid"
           # The database exists only once startup got past the browser and credential setup.
           test -s "$RUNNER_TEMP/zabankhan-home/data/zabankhan.db"
+          grep "SMOKE browser" smoke/app.log
           # Virtual displays have no GPU; Skiko logs RenderException and falls back to software.
           if grep -E "Exception|UnsatisfiedLinkError" smoke/app.log | grep -v RenderException; then exit 1; fi
           kill "$pid"

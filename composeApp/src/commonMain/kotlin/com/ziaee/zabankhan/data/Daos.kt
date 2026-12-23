@@ -117,6 +117,9 @@ interface VocabDao {
     @Update suspend fun updateRaw(entry: VocabEntry)
     @Delete suspend fun deleteRaw(entry: VocabEntry)
 
+    @Query("SELECT syncId FROM vocab")
+    suspend fun cardSyncIds(): List<String>
+
     @Query("SELECT * FROM vocab WHERE id IN (:ids)")
     suspend fun getByIds(ids: List<Long>): List<VocabEntry>
 
@@ -496,6 +499,9 @@ interface SyncDao {
 
     @Query("UPDATE sync_journal SET deviceId = :deviceId WHERE deviceId = 'local'")
     suspend fun assignUnattributedOperations(deviceId: String)
+
+    @Query("SELECT DISTINCT entitySyncId FROM sync_journal")
+    suspend fun locallyEditedEntities(): List<String>
 
     @Query("SELECT * FROM sync_journal WHERE deviceId = :deviceId ORDER BY sequence")
     suspend fun operationsForDevice(deviceId: String): List<SyncJournalEntry>

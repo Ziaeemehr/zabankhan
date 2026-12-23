@@ -194,6 +194,7 @@
     <string name="api_key_saved">•••• — کلید ذخیره شده</string>
     <string name="api_key_remove">حذف کلید API</string>
     <string name="api_key_storage">کلید به‌صورت امن در این دستگاه ذخیره می‌شود و در پشتیبان نیست. پس از بازیابی دوباره آن را وارد کنید.</string>
+    <string name="watch_transcript_beside">متن کامل کنار ویدیو</string>
     <string name="watch_compact_player">پخش‌کنندهٔ کوچک</string>
     <string name="watch_full_player">پخش‌کنندهٔ کامل</string>
     <string name="watch_subtitle_size">اندازهٔ زیرنویس</string>

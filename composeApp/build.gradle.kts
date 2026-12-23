@@ -420,6 +420,8 @@ compose.desktop.application {
         fileAssociation("text/markdown", "md", "Markdown document")
         macOS {
             bundleID = "com.ziaee.zabankhan"
+            // Chromium, which plays the videos, needs macOS 13.
+            minimumSystemVersion = "13.0"
             iconFile.set(project.file("desktop-icons/zabankhan.icns"))
             infoPlist {
                 extraKeysRawXml = """
