@@ -450,3 +450,18 @@ tasks.matching { it.name == "createDistributable" }.configureEach {
             .filterNot { it.name == "LICENSE" }.forEach { it.setExecutable(true, false) }
     }
 }
+// jpackage builds the deb from its own copy of the resources, so the bit is restored inside the package.
+tasks.matching { it.name == "packageDeb" }.configureEach {
+    doLast {
+        fun run(vararg command: String) =
+            check(ProcessBuilder(*command).inheritIO().start().waitFor() == 0) { "Failed: ${command.joinToString(" ")}" }
+        fileTree(layout.buildDirectory.dir("compose/binaries/main/deb")) { include("*.deb") }.forEach { deb ->
+            val root = temporaryDir.resolve("deb").apply { deleteRecursively() }
+            run("dpkg-deb", "-R", deb.path, root.path)
+            val server = root.walkTopDown().single { it.name == "llama-server" }
+            check(server.setExecutable(true, false)) { "Could not make llama-server executable" }
+            run("dpkg-deb", "--root-owner-group", "-b", root.path, deb.path)
+            root.deleteRecursively()
+        }
+    }
+}
