@@ -22,4 +22,14 @@
     <string name="speech_for_all_languages">برای همهٔ زبان‌ها</string>
     <string name="speech_language_intro">صدا و مدل‌های هر زبان جدا ذخیره می‌شود.</string>
     <string name="speech_section_voice_language">صدا · %1$s</string>
+    <string name="pdf_search_text">جست‌وجو در متن</string>
+    <string name="pdf_search_none">چیزی پیدا نشد</string>
+    <string name="pdf_search_count">تعداد نتیجه‌ها: %1$s</string>
+    <string name="pdf_search_position">%1$d از %2$s</string>
+    <string name="pdf_search_next">نتیجهٔ بعد</string>
+    <string name="pdf_search_previous">نتیجهٔ قبل</string>
+    <string name="pdf_search_scans">صفحه‌های بدون متن خواندنی (مثل اسکن): %1$d. صفحهٔ اسکن‌شده بعد از تشخیص متن قابل جست‌وجو می‌شود.</string>
+    <string name="pdf_page_number">صفحهٔ %1$d</string>
+    <string name="pdf_contents">فهرست فصل‌ها</string>
+    <string name="pdf_contents_none">این پی‌دی‌اف فهرست ندارد.</string>
 </resources>

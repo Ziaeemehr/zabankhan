@@ -19,6 +19,7 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 - Desktop: the side menu also opens Videos, Shadowing, News, Grammar, Collections, Exams and Progress, and adds study time.
 - Desktop video: all subtitles can be shown or hidden (key T) at the right, at the left or below the video, also in full screen. The dictionary goes right, left or into a floating window; both can be open together, and the panel width is dragged with the mouse.
 - Desktop PDF: page number, slider, zoom and whole-page view under the document, a scrollbar with page number, page thumbnails, and a way back after a jump.
+- PDF reader: search in the text (Ctrl/Cmd+F on desktop; accents and case do not matter) and the table of contents of the file.
 - Desktop PDF on macOS: when the accurate text recognition of the system fails, the fast one reads the page.
 - PDF pen: undo and redo buttons on the toolbar; undo also brings back erased strokes.
 - Speech settings show one learning language at a time, with the voices and models that language has. Each language keeps its own voice engine.

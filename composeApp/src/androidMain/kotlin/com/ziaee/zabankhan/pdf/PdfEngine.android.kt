@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem
 import com.tom_roush.pdfbox.text.PDFTextStripper
 import com.tom_roush.pdfbox.text.TextPosition
 import com.google.mlkit.vision.common.InputImage
@@ -101,6 +102,22 @@ private class AndroidPdf(private val path: String) : PdfDocumentHandle {
             }
         }
     }
+    override suspend fun outline(): List<PdfOutlineItem> = withContext(Dispatchers.IO) { textLock.withLock {
+            check(!closed)
+            val doc = textDocument()
+            val result = mutableListOf<PdfOutlineItem>()
+            fun add(items: Iterable<PDOutlineItem>, level: Int) {
+                for (item in items) {
+                    // A damaged file can link entries in a circle.
+                    if (result.size >= PDF_OUTLINE_LIMIT || level > 12) return
+                    val page = runCatching { item.findDestinationPage(doc) }.getOrNull()?.let(doc.pages::indexOf)?.takeIf { it >= 0 }
+                    result += PdfOutlineItem(item.title?.trim().orEmpty().ifEmpty { "–" }, page, level)
+                    add(item.children(), level + 1)
+                }
+            }
+            runCatching { doc.documentCatalog.documentOutline?.let { add(it.children(), 0) } }
+            result
+    } }
     override suspend fun pageText(index: Int) = words(index).joinToString(" ") { it.text }
     override fun close() {
         // All access, including disposal, shares the same mutex. Wait off the UI thread in caller.

@@ -96,6 +96,22 @@ private class IosPdf(path: String): PdfDocumentHandle {
             groupPdfCharacters(chars)
         }
     }
+    override suspend fun outline(): List<PdfOutlineItem> = withContext(Dispatchers.Default) { mutex.withLock {
+        val pdf = document ?: return@withLock emptyList()
+        val result = mutableListOf<PdfOutlineItem>()
+        fun add(parent: PDFOutline, level: Int) {
+            for (i in 0uL until parent.numberOfChildren) {
+                if (result.size >= PDF_OUTLINE_LIMIT || level > 12) return
+                val item = parent.childAtIndex(i) ?: continue
+                val target = (item.destination ?: (item.action as? PDFActionGoTo)?.destination)?.page
+                val page = target?.let { pdf.indexForPage(it).toLong() }?.takeIf { it in 0 until pageCount }?.toInt()
+                result += PdfOutlineItem(item.label?.trim().orEmpty().ifEmpty { "–" }, page, level)
+                add(item, level + 1)
+            }
+        }
+        pdf.outlineRoot?.let { add(it, 0) }
+        result
+    } }
     override suspend fun pageText(index: Int): String = withContext(Dispatchers.Default) { mutex.withLock { page(index).string.orEmpty() } }
     override fun close() { runBlocking(Dispatchers.Default) { mutex.withLock { document = null } } }
 }

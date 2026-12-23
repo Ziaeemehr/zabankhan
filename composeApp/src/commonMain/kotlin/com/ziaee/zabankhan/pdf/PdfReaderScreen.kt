@@ -92,6 +92,9 @@ private data class PdfRange(val page: Int, val first: Int, val last: Int, val wo
     val selected get() = words.subList(minOf(first, last), maxOf(first, last) + 1)
     val text get() = selected.joinToString(" ") { it.text }
 }
+private enum class PdfPanel(val label: org.jetbrains.compose.resources.StringResource) {
+    THUMBNAILS(Res.string.pdf_thumbnails), CONTENTS(Res.string.pdf_contents), SEARCH(Res.string.pdf_search_text)
+}
 private data class PdfTextNoteEditor(
     val page: Int,
     val startWord: Int,
@@ -365,31 +368,6 @@ private data class PdfTextNoteEditor(
         saveInk(index, strokes)
         if (list.layoutInfo.visibleItemsInfo.none { it.index == index }) goToPage(index)
     }
-    DesktopShortcuts { event ->
-        if (event.isAltPressed || areaMode || (penMode && fingerInk)) return@DesktopShortcuts false
-        if (event.commandPressed) {
-            if (penMode && event.key == Key.Z || event.key == Key.Y) {
-                if (!penMode) return@DesktopShortcuts false
-                restoreInk(if (event.key == Key.Y || event.isShiftPressed) inkHistory.redo() else inkHistory.undo())
-                return@DesktopShortcuts true
-            }
-            val factor = when (event.key) {
-                Key.Plus, Key.Equals, Key.NumPadAdd -> 1.25f
-                Key.Minus, Key.NumPadSubtract -> 1f / 1.25f
-                else -> return@DesktopShortcuts false
-            }
-            zoomBy(factor, Offset(viewportWidth / 2f, viewportHeight / 2f))
-        } else {
-            when (event.key) {
-                Key.DirectionLeft, Key.PageUp -> turnPage(-1)
-                Key.DirectionRight, Key.PageDown -> turnPage(1)
-                Key.MoveHome -> goToPage(0)
-                Key.MoveEnd -> goToPage(handle.pageCount - 1)
-                else -> return@DesktopShortcuts false
-            }
-        }
-        true
-    }
     val wheelZoom = if (LocalDesktopLayout.current && !areaMode) {
         val textInputActive = desktopTextInputActive()
         Modifier.pointerInput(path) {
@@ -406,7 +384,69 @@ private data class PdfTextNoteEditor(
             }
         }
     } else Modifier
-    var thumbnails by rememberSaveable(path) { mutableStateOf(false) }
+    var sidePanel by rememberSaveable(path) { mutableStateOf<PdfPanel?>(null) }
+    val search = remember(path) { PdfSearchState() }
+    var searchFocus by remember(path) { mutableIntStateOf(0) }
+    PdfSearchEffect(search, layout, handle.pageCount)
+    var outline by remember(handle) { mutableStateOf<List<PdfOutlineItem>?>(null) }
+    if (sidePanel == PdfPanel.CONTENTS) LaunchedEffect(handle) {
+        if (outline == null) outline = try { handle.outline() } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() }
+    }
+    fun openSearch() { sidePanel = PdfPanel.SEARCH; searchFocus++ }
+    fun closePanel() {
+        if (sidePanel == PdfPanel.SEARCH) search.clear()
+        sidePanel = null
+    }
+    var hitJump by remember { mutableStateOf<Job?>(null) }
+    fun openHit(index: Int) {
+        val hit = search.hits.getOrNull(index) ?: return
+        search.current = index
+        if (hit.page != page && backPage == null) backPage = page
+        if (!desktop) sidePanel = null
+        hitJump?.cancel()
+        hitJump = scope.launch {
+            val rect = try { layout.get(hit.page).getOrNull(hit.first)?.rect }
+                catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+            val pageWidth = viewportWidth * pageWidthScale
+            // Puts the word in the upper third of the window, also when the page is enlarged.
+            val top = (rect?.top ?: 0f) * pageWidth * (layout.aspects[hit.page] ?: 1.414f) - viewportHeight / (3f * zoom)
+            panY = 0f
+            if (rect != null) panX = clampPan(zoom, Offset(viewportWidth / 2f - (rect.left * pageWidth + (viewportWidth - pageWidth) / 2f) * zoom, 0f),
+                Size(viewportWidth.toFloat(), viewportHeight.toFloat())).x
+            list.scrollToItem(hit.page, top.toInt())
+            // Near the end of the document the list cannot scroll that far; an enlarged page then moves by panning.
+            val item = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == hit.page } ?: return@launch
+            val y = (item.offset - list.layoutInfo.viewportStartOffset + top) * zoom
+            panY = clampPan(zoom, Offset(0f, -y), Size(viewportWidth.toFloat(), viewportHeight.toFloat())).y
+        }
+    }
+    DesktopShortcuts { event ->
+        if (event.isAltPressed || areaMode || (penMode && fingerInk)) return@DesktopShortcuts false
+        if (event.commandPressed) {
+            if (event.key == Key.F) { openSearch(); return@DesktopShortcuts true }
+            if (penMode && event.key == Key.Z || event.key == Key.Y) {
+                if (!penMode) return@DesktopShortcuts false
+                restoreInk(if (event.key == Key.Y || event.isShiftPressed) inkHistory.redo() else inkHistory.undo())
+                return@DesktopShortcuts true
+            }
+            val factor = when (event.key) {
+                Key.Plus, Key.Equals, Key.NumPadAdd -> 1.25f
+                Key.Minus, Key.NumPadSubtract -> 1f / 1.25f
+                else -> return@DesktopShortcuts false
+            }
+            zoomBy(factor, Offset(viewportWidth / 2f, viewportHeight / 2f))
+        } else {
+            when (event.key) {
+                Key.DirectionLeft, Key.PageUp -> turnPage(-1)
+                Key.DirectionRight, Key.PageDown -> turnPage(1)
+                Key.MoveHome -> goToPage(0)
+                Key.Escape -> if (sidePanel == PdfPanel.SEARCH) closePanel() else return@DesktopShortcuts false
+                Key.MoveEnd -> goToPage(handle.pageCount - 1)
+                else -> return@DesktopShortcuts false
+            }
+        }
+        true
+    }
     val contentDirection = LocalLayoutDirection.current
     Column(Modifier.fillMaxSize()) {
         // Slim bar: the file name added nothing; only the page counter and a few actions remain.
@@ -416,9 +456,15 @@ private data class PdfTextNoteEditor(
                 IconButton(onClick = back, modifier = Modifier.size(40.dp)) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back), Modifier.size(20.dp))
                 }
-                if (desktop) IconToggleButton(checked = thumbnails, onCheckedChange = { thumbnails = it }, modifier = Modifier.size(40.dp)) {
-                    Icon(Icons.Default.ViewSidebar, stringResource(Res.string.pdf_thumbnails), Modifier.size(20.dp),
-                        tint = if (thumbnails) MaterialTheme.colorScheme.primary else LocalContentColor.current)
+                if (desktop) PdfPanel.entries.forEach { panel ->
+                    IconToggleButton(checked = sidePanel == panel, onCheckedChange = { open ->
+                        closePanel()
+                        if (open) { if (panel == PdfPanel.SEARCH) openSearch() else sidePanel = panel }
+                    }, modifier = Modifier.size(40.dp)) {
+                        Icon(when (panel) { PdfPanel.THUMBNAILS -> Icons.Default.ViewSidebar; PdfPanel.CONTENTS -> Icons.Default.Toc; PdfPanel.SEARCH -> Icons.Default.Search },
+                            stringResource(panel.label), Modifier.size(20.dp),
+                            tint = if (sidePanel == panel) MaterialTheme.colorScheme.primary else LocalContentColor.current)
+                    }
                 } else handle.let { pages ->
                     val indicator = stringResource(Res.string.pdf_page_indicator, (page + 1).coerceAtMost(pages.pageCount), pages.pageCount)
                     FilledTonalButton(onClick = { goToPageOpen = true }, modifier = Modifier.height(32.dp)
@@ -481,6 +527,12 @@ private data class PdfTextNoteEditor(
                 Box {
                     IconButton(onClick = { overflow = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.MoreVert, stringResource(Res.string.selection_action_more), Modifier.size(20.dp)) }
                     EditorialActionMenu(expanded = overflow, onDismissRequest = { overflow = false }) {
+                        if (!desktop) {
+                            DropdownMenuItem(text = { Text(stringResource(Res.string.pdf_search_text)) },
+                                leadingIcon = { Icon(Icons.Default.Search, null) }, onClick = { overflow = false; openSearch() })
+                            DropdownMenuItem(text = { Text(stringResource(Res.string.pdf_contents)) },
+                                leadingIcon = { Icon(Icons.Default.Toc, null) }, onClick = { overflow = false; sidePanel = PdfPanel.CONTENTS })
+                        }
                         DropdownMenuItem(text = { Text(stringResource(Res.string.pdf_share)) },
                             leadingIcon = { Icon(Icons.Default.Share, null) }, onClick = {
                             overflow = false
@@ -509,8 +561,14 @@ private data class PdfTextNoteEditor(
         // Pages, thumbnails and scrollbar keep their places in a right-to-left interface; the page content keeps its own direction.
         CompositionLocalProvider(LocalLayoutDirection provides if (desktop) LayoutDirection.Ltr else contentDirection) {
         Row(Modifier.weight(1f).fillMaxWidth()) {
-        if (thumbnails && desktop) {
-            PdfThumbnails(handle, layout, page, ::goToPage)
+        if (desktop && sidePanel != null) {
+            if (sidePanel == PdfPanel.THUMBNAILS) PdfThumbnails(handle, layout, page, ::goToPage)
+            else CompositionLocalProvider(LocalLayoutDirection provides contentDirection) {
+                Surface(Modifier.width(280.dp).fillMaxHeight(), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    if (sidePanel == PdfPanel.CONTENTS) PdfOutlinePanel(outline, page, ::goToPage)
+                    else PdfSearchPanel(search, handle.pageCount, page, searchFocus, ::openHit, ::closePanel)
+                }
+            }
             VerticalDivider()
         }
         CompositionLocalProvider(LocalLayoutDirection provides contentDirection) {
@@ -578,6 +636,7 @@ private data class PdfTextNoteEditor(
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items((0 until handle.pageCount).toList(), key = { it }) { index ->
                         PdfPage(handle, layout, index, renderZoom, zoom, areaMode, range?.takeIf { it.page == index }, highlights.filter { it.page == index },
+                            found = remember(search.hits, index) { search.hits.filter { it.page == index } }, currentHit = search.hits.getOrNull(search.current),
                             notes = notesByPage[index].orEmpty(), notesRtl = notesRtl, onOpenNote = ::openPdfNote,
                             listState = list,
                             penMode = penMode, penColor = activeInkColor, penWidth = if (highlighter) highlighterWidth else penWidth, highlighter = highlighter,
@@ -679,6 +738,7 @@ private data class PdfTextNoteEditor(
         }
         if (desktop) PdfScrollbar(list, page, handle.pageCount)
         }
+        if (!desktop && search.current >= 0 && sidePanel == null) PdfSearchBar(search, page, ::openHit) { sidePanel = PdfPanel.SEARCH }
         if (desktop) PdfPageBar(page, handle.pageCount, percent = (pageWidthScale * zoom * 100).roundToInt(),
             fitsPage = pageScale == 0f && zoom == 1f, backPage = backPage, onPage = ::goToPage,
             onZoom = { zoomBy(it, Offset(viewportWidth / 2f, viewportHeight / 2f)) },
@@ -749,6 +809,13 @@ private data class PdfTextNoteEditor(
                     })
                 }
             }
+        }
+    }
+    if (!desktop && sidePanel != null) EditorialBottomSheet(onDismissRequest = { if (search.current < 0) search.clear(); sidePanel = null },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Box(Modifier.fillMaxWidth().fillMaxHeight(.9f).imePadding()) {
+            if (sidePanel == PdfPanel.CONTENTS) PdfOutlinePanel(outline, page) { sidePanel = null; goToPage(it) }
+            else PdfSearchPanel(search, handle.pageCount, page, searchFocus, ::openHit, ::closePanel)
         }
     }
     noteEditor?.let { editor ->
@@ -839,7 +906,7 @@ private data class PdfTextNoteEditor(
 }
 
 @Composable private fun PdfPage(handle: PdfDocumentHandle, layout: PdfPageWords, index: Int, renderZoom: Float, displayZoom: Float, areaMode: Boolean,
-    selection: PdfRange?, highlights: List<PdfHighlight>, notes: List<PdfTextNote>, notesRtl: Boolean,
+    selection: PdfRange?, highlights: List<PdfHighlight>, found: List<PdfHit>, currentHit: PdfHit?, notes: List<PdfTextNote>, notesRtl: Boolean,
     onOpenNote: (PdfTextNote) -> Unit,
     listState: LazyListState,
     penMode: Boolean, penColor: String, penWidth: Float, highlighter: Boolean, eraser: Boolean, eraserSize: Float, partialEraser: Boolean, fingerInk: Boolean, smoothPen: Boolean,
@@ -1111,6 +1178,9 @@ private data class PdfTextNoteEditor(
                     }
                     if (points.size > 4) lineTo(points[points.size - 2] * size.width, points.last() * size.height)
                 }, color, style = Stroke(radius * 2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+            found.forEach { hit ->
+                for (i in hit.first..minOf(hit.last, words.lastIndex)) rectangle(words[i].rect, Color(0xFFFFB300).copy(alpha = if (hit == currentHit) .6f else .3f))
             }
             selection?.selected?.forEach { rectangle(it.rect, primary.copy(alpha = .3f)) }
             box?.let { rectangle(it, primary.copy(alpha = .25f)) }

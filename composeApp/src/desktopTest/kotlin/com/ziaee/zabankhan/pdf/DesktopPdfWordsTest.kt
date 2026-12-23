@@ -3,6 +3,10 @@ package com.ziaee.zabankhan.pdf
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import com.ziaee.zabankhan.data.DesktopOs
 import java.io.File
+import org.apache.pdfbox.pdmodel.PDDocument
+import org.apache.pdfbox.pdmodel.PDPage
+import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDDocumentOutline
+import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,6 +34,27 @@ class DesktopPdfWordsTest {
         val words = createOcrEngine().recognizeWords(scan.toComposeImageBitmap(), "fr")
         assertEquals(listOf("Bonjour", "tout", "le", "monde"), words.map { it.text })
         assertEquals(words, centers.map { hitTestWord(words, it / 900, 100f / 200) }, "$centers")
+    }
+
+    @Test fun readsNestedTableOfContents() = runTest {
+        val file = File.createTempFile("zabankhan-outline-", ".pdf")
+        try {
+            PDDocument().use { pdf ->
+                repeat(3) { pdf.addPage(PDPage()) }
+                fun item(name: String, page: Int?) = PDOutlineItem().apply { title = name; page?.let { setDestination(pdf.getPage(it)) } }
+                val outline = PDDocumentOutline().also { pdf.documentCatalog.documentOutline = it }
+                val part = item("Partie", 0).also(outline::addLast)
+                part.addLast(item("Chapitre 1", 1)); part.addLast(item("Sans page", null))
+                outline.addLast(item("Fin", 2))
+                pdf.save(file)
+            }
+            val document = openPdf(file.absolutePath)
+            try {
+                assertEquals(listOf(PdfOutlineItem("Partie", 0, 0), PdfOutlineItem("Chapitre 1", 1, 1),
+                    PdfOutlineItem("Sans page", null, 1), PdfOutlineItem("Fin", 2, 0)), document.outline())
+            } finally { document.close() }
+        } finally { file.delete() }
+        Unit
     }
 
     @Test fun extractsWordsWithNormalizedBoxes() = runTest {

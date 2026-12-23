@@ -19,6 +19,8 @@ interface PdfDocumentHandle {
     suspend fun renderPage(index: Int, widthPx: Int): ImageBitmap
     suspend fun words(index: Int): List<PdfWord>
     suspend fun pageText(index: Int): String
+    /** The table of contents stored in the file; empty when it has none. */
+    suspend fun outline(): List<PdfOutlineItem>
     fun close()
 }
 expect fun openPdf(path: String): PdfDocumentHandle
@@ -98,14 +100,20 @@ class PdfPageWords(private val path: String, private val document: PdfDocumentHa
         memory[page] = words
         return words
     }
+    private fun ocrFile(page: Int) =
+        ("${AppFiles.cacheDir}/pdf-ocr/${(path + ":" + lang).encodeUtf8().sha256().hex()}-$page.tsv").toPath()
+    private fun savedOcr(page: Int) = runCatching { FileSystem.SYSTEM.read(ocrFile(page)) { readUtf8() } }.getOrNull()
+        ?.let(::decodePdfWords)?.takeIf { it.isNotEmpty() }
+    /** The words of [get] without starting recognition, which takes seconds for each scanned page; null when it is needed. */
+    suspend fun readable(page: Int): List<PdfWord>? = withContext(Dispatchers.IO) {
+        document.words(page).ifEmpty { savedOcr(page) }
+    }
     suspend fun get(page: Int): List<PdfWord> = withContext(Dispatchers.IO) { mutex.withLock {
         memory[page]?.let { return@withLock it }
         val text = document.words(page)
         if (text.isNotEmpty()) return@withLock remember(page, text)
-        val key = (path + ":" + lang).encodeUtf8().sha256().hex()
-        val file = ("${AppFiles.cacheDir}/pdf-ocr/$key-$page.tsv").toPath()
-        val cached = runCatching { FileSystem.SYSTEM.read(file) { readUtf8() } }.getOrNull()
-            ?.let(::decodePdfWords)?.takeIf { it.isNotEmpty() }
+        val file = ocrFile(page)
+        val cached = savedOcr(page)
         if (cached != null) return@withLock remember(page, cached)
         val words = ocr.recognizeWords(document.renderPage(page, 1800), lang)
         if (words.isNotEmpty()) {

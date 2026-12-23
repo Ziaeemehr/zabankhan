@@ -22,4 +22,14 @@
     <string name="speech_for_all_languages">Pour toutes les langues</string>
     <string name="speech_language_intro">Chaque langue garde sa voix et ses modèles.</string>
     <string name="speech_section_voice_language">Voix · %1$s</string>
+    <string name="pdf_search_text">Rechercher dans le texte</string>
+    <string name="pdf_search_none">Aucun résultat</string>
+    <string name="pdf_search_count">Résultats : %1$s</string>
+    <string name="pdf_search_position">%1$d sur %2$s</string>
+    <string name="pdf_search_next">Résultat suivant</string>
+    <string name="pdf_search_previous">Résultat précédent</string>
+    <string name="pdf_search_scans">Pages sans texte lisible (par exemple numérisées) : %1$d. Une page numérisée devient consultable une fois son texte reconnu.</string>
+    <string name="pdf_page_number">Page %1$d</string>
+    <string name="pdf_contents">Sommaire</string>
+    <string name="pdf_contents_none">Ce PDF n’a pas de sommaire.</string>
 </resources>
