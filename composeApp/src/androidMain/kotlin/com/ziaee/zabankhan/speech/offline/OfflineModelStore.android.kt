@@ -72,7 +72,7 @@ class OfflineModelStore private constructor(context: Context, code: String, val 
             check(hash == model.sha256) { "Model checksum mismatch" }
             val staging = File(modelDir, "${model.dirName}.extracting").apply { deleteRecursively(); mkdirs() }
             statusFlow.value = OfflineModelStatus.EXTRACTING
-            TarArchiveInputStream(BZip2CompressorInputStream(archive.inputStream())).use { tar ->
+            TarArchiveInputStream(BZip2CompressorInputStream(archive.inputStream().buffered())).use { tar ->
                 while (true) {
                     val entry = tar.nextTarEntry ?: break
                     val name = entry.name.replace('\\', '/')
