@@ -26,8 +26,28 @@ fun activityStreak(rows: List<ActivityLogEntry>, today: LocalDate, reviews: List
     return count
 }
 
-data class ActivityMinutes(val reading: Double, val listening: Double, val watching: Double) {
-    val total get() = reading + listening + watching
+data class ActivityMinutes(val reading: Double, val listening: Double, val watching: Double, val review: Double = 0.0) {
+    val total get() = reading + listening + watching + review
+}
+
+private const val REVIEW_GAP_MS = 60_000L
+private const val FIRST_ANSWER_MS = 10_000L
+
+/**
+ * Review minutes per ISO date, from the time between answers. The first answer after a pause counts ten seconds.
+ * Derived from the synced review log, so it also covers earlier reviews and other devices.
+ */
+fun reviewMinutesByDate(reviews: List<ReviewLogEntry>, zone: TimeZone = TimeZone.currentSystemDefault()): Map<String, Double> {
+    val result = mutableMapOf<String, Double>()
+    var previous: Long? = null
+    for (at in reviews.map { it.timestampMs }.sorted()) {
+        val gap = previous?.let { at - it }
+        val spent = if (gap != null && gap <= REVIEW_GAP_MS) gap else FIRST_ANSWER_MS
+        val date = Instant.fromEpochMilliseconds(at).toLocalDateTime(zone).date.toString()
+        result[date] = (result[date] ?: 0.0) + spent / 60_000.0
+        previous = at
+    }
+    return result
 }
 fun activityMinutes(rows: List<ActivityLogEntry>, today: LocalDate, days: Int): ActivityMinutes {
     require(days > 0)
@@ -83,6 +103,7 @@ fun combinedStudyDays(
     sessions: List<StudySession>,
     start: LocalDate,
     end: LocalDate,
+    reviewMinutes: Map<String, Double> = emptyMap(),
 ): List<StudyDayActivity> {
     require(start <= end)
     val automaticByDate = rows.asSequence()
@@ -100,6 +121,7 @@ fun combinedStudyDays(
                 reading = automatic.sumOf { it.readingMs } / 60_000.0,
                 listening = automatic.sumOf { it.listeningMs } / 60_000.0,
                 watching = automatic.sumOf { it.watchingMs } / 60_000.0,
+                review = reviewMinutes[date.toString()] ?: 0.0,
             ),
             manualMinutes = manualByDate[date].orEmpty().sumOf { it.durationMin },
         )

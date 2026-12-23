@@ -15,6 +15,9 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 - Desktop: selecting an area of a PDF page recognizes its text again; the pen menu has no touch options.
 - Desktop: Esc goes back one step at a time (inner page, panel or full screen first), as the Back button does on the phone.
 - Desktop video: the picture keeps its proportions after full screen, YouTube's own subtitles no longer cover the app's, and an unavailable video says so in plain words.
+- Desktop video: subtitles and translation also appear in full screen; clicking a word opens the dictionary beside the video.
+- An unavailable video no longer stays in "continue watching".
+- Flashcard review time counts toward today's minutes and the study charts.
 - Desktop: help describes the mouse instead of touch; the license page lists the desktop components.
 - English lessons: A1 and A2 with recordings and pictures, B1 with generated voice; 57 grammar notes with posters and exercises.
 - Online voice: a short retry when the service is busy, instead of switching to the robotic device voice.

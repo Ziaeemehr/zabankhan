@@ -51,6 +51,7 @@ import com.ziaee.zabankhan.srs.*
 import com.ziaee.zabankhan.ui.*
 import com.ziaee.zabankhan.speech.*
 import com.ziaee.zabankhan.ui.reader.*
+import com.ziaee.zabankhan.ui.theme.DarkColors
 import com.ziaee.zabankhan.translate.TranslationOverrides
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
@@ -112,7 +113,9 @@ import kotlin.time.TimeSource
     val list = rememberLazyListState()
     val wideDesktop = isWideDesktop()
     // Subtitles sit under the video; the scrolling transcript beside it is optional.
-    val captionBelow = wideDesktop && !shadowMode && !settings.watchTranscriptBeside
+    val desktop = LocalDesktopLayout.current
+    val desktopFullscreen = desktop && videoFullscreen
+    val captionBelow = !shadowMode && (desktopFullscreen || wideDesktop && !settings.watchTranscriptBeside)
     var captionArea by remember { mutableStateOf(IntSize.Zero) }
     val listViewport by remember { derivedStateOf { list.layoutInfo.viewportSize } }
     val viewportSize = if (captionBelow) captionArea else listViewport
@@ -159,6 +162,8 @@ import kotlin.time.TimeSource
     val latestPlaying by rememberUpdatedState(playing)
     com.ziaee.zabankhan.statistics.TrackActivity(vm.container, identity, lang.code, com.ziaee.zabankhan.statistics.ActivityKind.WATCHING, playing)
     val playerError by ((controller as? VideoStatus)?.error ?: remember { kotlinx.coroutines.flow.MutableStateFlow<String?>(null) }).collectAsState()
+    val unavailable = playerError in setOf("100", "101", "150")
+    val latestUnavailable by rememberUpdatedState(unavailable)
     var rate by remember(identity) { mutableFloatStateOf(1f) }
     var freeze by remember(identity) { mutableStateOf(PlaybackFreeze()) }
     var gestureActive by remember(identity) { mutableStateOf(false) }
@@ -327,13 +332,16 @@ import kotlin.time.TimeSource
             openedShadow = true
         }
         while (true) {
-            captions?.let { c ->
+            if (!latestUnavailable) captions?.let { c ->
                 val entry = RecentVideo(videoId, c.title, c.channel, player.positionMs.value, path.takeIf { it.isNotBlank() }, subtitlePath.takeIf { it.isNotBlank() })
                 history.record(lang, entry)
                 if (practiced) history.recordShadow(lang, entry.copy(positionMs = practicePosition))
             }
             delay(5_000)
         }
+    }
+    LaunchedEffect(unavailable, identity, lang) {
+        if (unavailable) history.removeUnplayable(lang, RecentVideo(videoId, "", "", 0L, path.takeIf { it.isNotBlank() }))
     }
     val latestCaptions by rememberUpdatedState(captions)
     val latestSubtitles by rememberUpdatedState(subtitlePath)
@@ -359,7 +367,7 @@ import kotlin.time.TimeSource
             player?.pause()
             createTts().stop()
             val c = latestCaptions; val currentSubs = latestSubtitles
-            if (player != null && c != null) vm.action {
+            if (player != null && c != null && !latestUnavailable) vm.action {
                 val entry = RecentVideo(videoId, c.title, c.channel, player.positionMs.value, path.takeIf { it.isNotBlank() }, currentSubs.takeIf { it.isNotBlank() })
                 history.record(lang, entry)
                 if (latestPracticed) history.recordShadow(lang, entry.copy(positionMs = latestPracticePosition))
@@ -422,8 +430,7 @@ import kotlin.time.TimeSource
         if (resumeAfterDictionary && shadowIndex == null) { freeze = freeze.resume(); gestureActive = false; controller?.play() }
         resumeAfterDictionary = false
     }
-    val desktop = LocalDesktopLayout.current
-    if (desktop && videoFullscreen) {
+    if (desktopFullscreen) {
         val reportFullscreen by rememberUpdatedState(onFullscreenChanged)
         DisposableEffect(Unit) {
             reportFullscreen(true)
@@ -443,8 +450,8 @@ import kotlin.time.TimeSource
             Key.DirectionRight -> skip(5_000)
             Key.F -> if (identity.isNotBlank()) videoFullscreen = !videoFullscreen
             Key.Escape -> when {
-                videoFullscreen -> videoFullscreen = false
                 selection != null -> closeDictionary()
+                videoFullscreen -> videoFullscreen = false
                 shadowIndex != null && !shadowMode -> { controller?.pause(); shadowIndex = null }
                 else -> back()
             }
@@ -452,8 +459,8 @@ import kotlin.time.TimeSource
         }
         true
     }
-    BackHandler(enabled = selection != null) { closeDictionary() }
     BackHandler(enabled = videoFullscreen) { videoFullscreen = false }
+    BackHandler(enabled = selection != null) { closeDictionary() }
     FullscreenEffect(videoFullscreen)
     val clipboard = LocalClipboardManager.current
     val playerView: @Composable (Modifier) -> Unit = { size ->
@@ -630,7 +637,7 @@ import kotlin.time.TimeSource
                     Text(stringResource(Res.string.watch_caption_error), Modifier.weight(1f))
                     TextButton(onClick = { attempt++ }) { Text(stringResource(Res.string.retry)) }
                 }
-                playerError?.let { Text(if (it in setOf("100", "101", "150")) stringResource(Res.string.watch_video_unavailable) else stringResource(Res.string.watch_player_error, it), Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.error) }
+                playerError?.let { Text(if (unavailable) stringResource(Res.string.watch_video_unavailable) else stringResource(Res.string.watch_player_error, it), Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.error) }
             }
             val pauseGuard = Modifier.pointerInput(identity) {
                                 awaitEachGesture {
@@ -798,7 +805,17 @@ import kotlin.time.TimeSource
                     forward = { skip(5_000) }, next = { seekToLine(sentenceIndex + 1) })
             }
             when {
-                captionBelow && !videoFullscreen -> Row(Modifier.fillMaxSize()) {
+                desktopFullscreen -> Row(Modifier.fillMaxSize().background(Color.Black)) {
+                    Column(Modifier.weight(.64f).fillMaxHeight()) {
+                        Box(Modifier.weight(1f).fillMaxWidth()) { player() }
+                        // The words use the dark palette because they sit on black.
+                        if (sentences.isNotEmpty() && !shadowMode) MaterialTheme(colorScheme = DarkColors) {
+                            caption(Modifier.fillMaxWidth().height(132.dp * maxOf(1f, percent / 100f)))
+                        }
+                    }
+                    if (selection != null && wideDesktop) Surface(Modifier.weight(.36f).fillMaxHeight()) { dictionary() }
+                }
+                captionBelow -> Row(Modifier.fillMaxSize()) {
                     Column(Modifier.weight(.64f).fillMaxHeight()) {
                         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { player() }
                         caption(Modifier.fillMaxWidth().height(168.dp * maxOf(1f, percent / 100f)))
@@ -810,7 +827,7 @@ import kotlin.time.TimeSource
                         Surface(Modifier.weight(.36f).fillMaxHeight()) { dictionary() }
                     }
                 }
-                wideDesktop && !videoFullscreen -> Row(Modifier.fillMaxSize()) {
+                wideDesktop -> Row(Modifier.fillMaxSize()) {
                     Column(Modifier.weight(.6f).fillMaxHeight()) {
                         player()
                         controls()
@@ -832,7 +849,7 @@ import kotlin.time.TimeSource
                 }
             }
         }
-        if (!wideDesktop) androidx.compose.animation.AnimatedVisibility(visible = selection != null && (!desktop || !videoFullscreen), enter = slideInVertically { it / 6 } + fadeIn(), exit = slideOutVertically { it / 6 } + fadeOut(), modifier = Modifier.fillMaxSize()) {
+        if (!wideDesktop) androidx.compose.animation.AnimatedVisibility(visible = selection != null, enter = slideInVertically { it / 6 } + fadeIn(), exit = slideOutVertically { it / 6 } + fadeOut(), modifier = Modifier.fillMaxSize()) {
             Surface(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures {} }, color = MaterialTheme.colorScheme.surface) {
                 dictionary()
             }

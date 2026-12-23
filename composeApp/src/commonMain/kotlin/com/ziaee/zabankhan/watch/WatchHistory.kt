@@ -35,4 +35,12 @@ class WatchHistory(private val cache: KeyValueCache) {
     suspend fun remove(lang: LanguageSpec, entry: RecentVideo): List<RecentVideo> = mutex.withLock {
         read(lang).filterNot { it.videoId == entry.videoId && it.path == entry.path }.also { cache.put(key(lang), json.encodeToString(it)) }
     }
+    /** For a video that cannot play any more: also drops the offer to continue shadowing it. */
+    suspend fun removeUnplayable(lang: LanguageSpec, entry: RecentVideo) {
+        remove(lang, entry)
+        mutex.withLock {
+            // The cache has no delete; an empty value reads as "nothing saved".
+            if (readShadow(lang)?.let { it.videoId == entry.videoId && it.path == entry.path } == true) cache.put(shadowKey(lang), "")
+        }
+    }
 }

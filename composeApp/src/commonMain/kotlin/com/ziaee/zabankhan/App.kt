@@ -123,7 +123,6 @@ private fun NavHostController.navigateToTab(route: String) {
             val tts = remember { com.ziaee.zabankhan.speech.createTts() }
             val speaking by tts.isSpeaking.collectAsState()
             val spokenLang by com.ziaee.zabankhan.speech.SpeechActivity.language.collectAsState()
-            spokenLang?.let { lang -> com.ziaee.zabankhan.statistics.TrackActivity(container, "tts", lang, com.ziaee.zabankhan.statistics.ActivityKind.LISTENING, speaking) }
             val nav = rememberNavController()
             val reminderOpen by com.ziaee.zabankhan.reminder.ReviewReminderNavigation.pending.collectAsState()
             LaunchedEffect(reminderOpen) {
@@ -188,6 +187,9 @@ private fun NavHostController.navigateToTab(route: String) {
             )
             var reviewingCards by remember { mutableStateOf(false) }
             var scopedReviewIds by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<LongArray?>(null) }
+            // Card audio belongs to the review time, which is counted from the answers.
+            val reviewRoute = route == "review" || route?.startsWith("review-scope") == true
+            spokenLang?.let { lang -> com.ziaee.zabankhan.statistics.TrackActivity(container, "tts", lang, com.ziaee.zabankhan.statistics.ActivityKind.LISTENING, speaking && !reviewRoute) }
             val labels = listOf(Res.string.nav_home, Res.string.nav_library, Res.string.learn_title, Res.string.nav_dictionary, Res.string.nav_review)
             val routes = listOf("home", "library", "learn", "dictionary", "review")
             val icons = listOf(Icons.Default.Home, Icons.AutoMirrored.Filled.LibraryBooks, Icons.Default.School, Icons.Default.Translate, Icons.Default.Style)

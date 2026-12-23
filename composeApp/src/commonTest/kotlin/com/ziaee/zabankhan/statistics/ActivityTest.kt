@@ -82,4 +82,18 @@ class ActivityTest {
         assertEquals(1, activityStreak(rows, today, lang = "fr", writingDays = setOf(tomorrow)))
         assertEquals(1.0, activityMinutes(rows, today, 7).total)
     }
+
+    @Test fun reviewMinutesComeFromTheTimeBetweenAnswers() {
+        fun review(at: String, lang: String = "fr") = ReviewLogEntry(entryId = 1, lang = lang, timestampMs = Instant.parse(at).toEpochMilliseconds(), knew = true, boxBefore = 1, boxAfter = 2)
+        val minutes = reviewMinutesByDate(listOf(
+            review("2026-10-26T10:00:50Z"), review("2026-10-26T10:00:00Z"), // 10 s for the first, 50 s for the second
+            review("2026-10-26T18:00:00Z"), // a new session, not eight hours
+            review("2026-10-27T09:00:00Z"),
+        ), TimeZone.UTC)
+        assertEquals(setOf("2026-10-26", "2026-10-27"), minutes.keys)
+        assertEquals(70 / 60.0, minutes.getValue("2026-10-26"), 1e-9)
+        assertEquals(10 / 60.0, minutes.getValue("2026-10-27"), 1e-9)
+        val day = LocalDate(2026, 10, 26)
+        assertEquals(70 / 60.0, combinedStudyDays("fr", emptyList(), emptyList(), day, day, minutes).single().totalMinutes, 1e-9)
+    }
 }

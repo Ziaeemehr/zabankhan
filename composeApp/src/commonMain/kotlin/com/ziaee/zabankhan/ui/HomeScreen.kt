@@ -64,6 +64,7 @@ import com.ziaee.zabankhan.watch.WatchHistory
     }
     com.ziaee.zabankhan.watch.VideoSuggestionDialog(vm, settings, spec) { id -> watchVideo(id, "", "") }
     val reviews = reviewState.orEmpty()
+    val reviewMinutes = remember(reviewState) { com.ziaee.zabankhan.statistics.reviewMinutesByDate(reviewState.orEmpty()) }
     val allWords = wordsState.orEmpty()
     val activity = activityState.orEmpty()
     val today = localToday()
@@ -167,7 +168,7 @@ import com.ziaee.zabankhan.watch.WatchHistory
                 if (statsReady) item {
                     ProgressCard(
                         HomeProgress(activityStreak(activity, today, reviews, attemptsState.orEmpty()), allWords.count { it.createdAtMs >= com.ziaee.zabankhan.data.nowMs() - 7 * 86_400_000L },
-                            allWords.count { it.srsState().status() == VocabStatus.LEARNED }, activityMinutes(activity, today, 1).total.roundToInt(), settings.dailyGoalMinutes),
+                            allWords.count { it.srsState().status() == VocabStatus.LEARNED }, (activityMinutes(activity, today, 1).total + (reviewMinutes[today.toString()] ?: 0.0)).roundToInt(), settings.dailyGoalMinutes),
                         onOpen = progress, onSavedWords = words, motivation = motivation, onAchievements = achievements,
                     )
                 }

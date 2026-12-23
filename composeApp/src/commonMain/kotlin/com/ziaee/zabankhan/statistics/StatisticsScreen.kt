@@ -68,10 +68,11 @@ import kotlinx.datetime.atStartOfDayIn
             Spacer(Modifier.width(8.dp))
             Text(stringResource(Res.string.study_log_title) + " · " + stringResource(Res.string.study_log_add_time))
         }
+        val reviewMinutes = remember(reviews) { reviewMinutesByDate(reviews) }
         val streak = activityStreak(rows, today, reviews, attempts, manualSessions = studyState.allSessions, lang = lang, writingDays = writing.keys)
         val knownWords = wordStatusCounts(words).known
-        val weekMinutes = studyPeriodMinutes(rows, studyState.allSessions, today, 7)
-        val priorWeekMinutes = studyPeriodMinutes(rows, studyState.allSessions, today.minus(7, DateTimeUnit.DAY), 7)
+        val weekMinutes = studyPeriodMinutes(rows, studyState.allSessions, reviewMinutes, today, 7)
+        val priorWeekMinutes = studyPeriodMinutes(rows, studyState.allSessions, reviewMinutes, today.minus(7, DateTimeUnit.DAY), 7)
         val priorStreak = activityStreak(rows, today.minus(7, DateTimeUnit.DAY), reviews, attempts, manualSessions = studyState.allSessions, lang = lang, writingDays = writing.keys)
         val recentKnown = countNewlyKnown(words, today.minus(6, DateTimeUnit.DAY), today)
         val previousKnown = countNewlyKnown(words, today.minus(13, DateTimeUnit.DAY), today.minus(7, DateTimeUnit.DAY))
@@ -79,7 +80,7 @@ import kotlinx.datetime.atStartOfDayIn
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     HeroMetric(stringResource(Res.string.stats_streak), streak, trendDelta(streak.toDouble(), priorStreak.toDouble()), Modifier.weight(1f), MaterialTheme.colorScheme.primary)
-                    DailyGoalCard(settings, rows, today, studyState.allSessions, Modifier.weight(1f))
+                    DailyGoalCard(settings, rows, today, studyState.allSessions, reviewMinutes, Modifier.weight(1f))
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     HeroMetric(stringResource(Res.string.stats_minutes_week), weekMinutes.roundToInt(), trendDelta(weekMinutes, priorWeekMinutes), Modifier.weight(1f), MaterialTheme.colorScheme.primary)
@@ -101,7 +102,7 @@ import kotlinx.datetime.atStartOfDayIn
             }
         }
         var chartPeriod by remember { mutableStateOf(ChartPeriod.WEEK) }
-        val studyValues = remember(chartPeriod, today, rows, studyState.allSessions) { studyChartValues(rows, studyState.allSessions, today, chartPeriod) }
+        val studyValues = remember(chartPeriod, today, rows, studyState.allSessions, reviewMinutes) { studyChartValues(rows, studyState.allSessions, reviewMinutes, today, chartPeriod) }
         val studyLabels = remember(chartPeriod, today, studyValues.size) { chartLabels(chartPeriod, today, studyValues.size) }
         EditorialCard {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -116,8 +117,8 @@ import kotlinx.datetime.atStartOfDayIn
         var heatmapYear by remember { mutableIntStateOf(today.year) }
         val yearStart = LocalDate(heatmapYear, 1, 1)
         val yearEnd = if (heatmapYear == today.year) today else LocalDate(heatmapYear, 12, 31)
-        val combined = remember(rows, studyState.allSessions, lang, yearStart, yearEnd) {
-            combinedStudyDays(lang, rows, studyState.allSessions, yearStart, yearEnd)
+        val combined = remember(rows, studyState.allSessions, reviewMinutes, lang, yearStart, yearEnd) {
+            combinedStudyDays(lang, rows, studyState.allSessions, yearStart, yearEnd, reviewMinutes)
         }
         EditorialCard {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -302,8 +303,8 @@ private fun StudyTooltip(title: String, detail: String, lines: List<String> = em
 @Composable private fun formatStudyMinutes(minutes: Int): String =
     if (minutes >= 60) stringResource(Res.string.stats_duration_h_min, minutes / 60, minutes % 60) else stringResource(Res.string.stats_duration_min, minutes)
 
-@Composable fun DailyGoalCard(settings: AppSettings, rows: List<ActivityLogEntry>, today: LocalDate, manualSessions: List<StudySession> = emptyList(), modifier: Modifier = Modifier) {
-    val minutes = activityMinutes(rows, today, 1).total + manualSessions.filter { it.date == today.toEpochDays().toLong() }.sumOf { it.durationMin }
+@Composable fun DailyGoalCard(settings: AppSettings, rows: List<ActivityLogEntry>, today: LocalDate, manualSessions: List<StudySession> = emptyList(), reviewMinutes: Map<String, Double> = emptyMap(), modifier: Modifier = Modifier) {
+    val minutes = activityMinutes(rows, today, 1).total + (reviewMinutes[today.toString()] ?: 0.0) + manualSessions.filter { it.date == today.toEpochDays().toLong() }.sumOf { it.durationMin }
     val label = stringResource(Res.string.h2_goal_progress, minutes.roundToInt(), settings.dailyGoalMinutes)
     val progress = (minutes / settings.dailyGoalMinutes.coerceAtLeast(1)).toFloat().coerceIn(0f, 1f)
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -322,11 +323,12 @@ private enum class ChartPeriod {
     val label get() = when (this) { WEEK -> Res.string.stats_period_week; MONTH -> Res.string.stats_period_month; YEAR -> Res.string.stats_period_year }
 }
 
-private fun studyPeriodMinutes(rows: List<ActivityLogEntry>, sessions: List<StudySession>, end: LocalDate, days: Int): Double {
+private fun studyPeriodMinutes(rows: List<ActivityLogEntry>, sessions: List<StudySession>, reviewMinutes: Map<String, Double>, end: LocalDate, days: Int): Double {
     val startEpoch = end.minus(days - 1, DateTimeUnit.DAY).toEpochDays().toLong()
     val endEpoch = end.toEpochDays().toLong()
     return rows.filter { it.date >= end.minus(days - 1, DateTimeUnit.DAY).toString() && it.date <= end.toString() }.sumOf { it.totalMs() } / 60_000.0 +
-        sessions.filter { it.date in startEpoch..endEpoch }.sumOf { it.durationMin }.toDouble()
+        sessions.filter { it.date in startEpoch..endEpoch }.sumOf { it.durationMin }.toDouble() +
+        lastDays(end, days).sumOf { reviewMinutes[it.toString()] ?: 0.0 }
 }
 
 private fun countNewlyKnown(words: List<VocabEntry>, start: LocalDate, end: LocalDate): Int {
@@ -339,19 +341,20 @@ private fun countNewlyKnown(words: List<VocabEntry>, start: LocalDate, end: Loca
     }
 }
 
-private fun studyChartValues(rows: List<ActivityLogEntry>, sessions: List<StudySession>, today: LocalDate, period: ChartPeriod): List<Double> = when (period) {
+private fun studyChartValues(rows: List<ActivityLogEntry>, sessions: List<StudySession>, reviewMinutes: Map<String, Double>, today: LocalDate, period: ChartPeriod): List<Double> = when (period) {
     ChartPeriod.WEEK -> lastDays(today, 7).map { date ->
-        rows.filter { it.date == date.toString() }.sumOf { it.totalMs() } / 60_000.0 + sessions.filter { it.date == date.toEpochDays().toLong() }.sumOf { it.durationMin }
+        rows.filter { it.date == date.toString() }.sumOf { it.totalMs() } / 60_000.0 + sessions.filter { it.date == date.toEpochDays().toLong() }.sumOf { it.durationMin } + (reviewMinutes[date.toString()] ?: 0.0)
     }
     ChartPeriod.MONTH -> lastDays(today, 30).map { date ->
-        rows.filter { it.date == date.toString() }.sumOf { it.totalMs() } / 60_000.0 + sessions.filter { it.date == date.toEpochDays().toLong() }.sumOf { it.durationMin }
+        rows.filter { it.date == date.toString() }.sumOf { it.totalMs() } / 60_000.0 + sessions.filter { it.date == date.toEpochDays().toLong() }.sumOf { it.durationMin } + (reviewMinutes[date.toString()] ?: 0.0)
     }
     ChartPeriod.YEAR -> (11 downTo 0).map { offset ->
         val monthIndex = today.monthNumber - 1 - offset
         val year = today.year + kotlin.math.floor(monthIndex / 12.0).toInt()
         val month = ((monthIndex % 12) + 12) % 12 + 1
         val prefix = year.toString().padStart(4, '0') + "-" + month.toString().padStart(2, '0')
-        rows.filter { it.date.startsWith(prefix) }.sumOf { it.totalMs() } / 60_000.0 + sessions.filter { LocalDate.fromEpochDays(it.date).let { d -> d.year == year && d.monthNumber == month } }.sumOf { it.durationMin }
+        rows.filter { it.date.startsWith(prefix) }.sumOf { it.totalMs() } / 60_000.0 + sessions.filter { LocalDate.fromEpochDays(it.date).let { d -> d.year == year && d.monthNumber == month } }.sumOf { it.durationMin } +
+            reviewMinutes.filterKeys { it.startsWith(prefix) }.values.sum()
     }
 }
 
