@@ -107,6 +107,15 @@ Bis<00:00:06.500><c> bald</c>
         self.assertEqual(build_pack.word_sentences(build_pack.parse_word_times(vtt)), [
             (360, 2160, "Das ist gut."), (2160, 5110, "Am 3. Oktober geht's los."), (6000, 7000, "Bis bald")])
 
+    def test_waits_when_youtube_throttles(self):
+        from types import SimpleNamespace as R
+        from unittest import mock
+        answers = [R(returncode=1, stderr="ERROR: HTTP Error 429: Too Many Requests"), R(returncode=0, stderr="")]
+        with mock.patch.object(build_pack, "_run", side_effect=answers), mock.patch.object(build_pack.time, "sleep") as sleep, \
+                mock.patch("builtins.print"):
+            self.assertEqual(build_pack._run_politely([]).returncode, 0)
+            sleep.assert_called_once_with(build_pack.THROTTLE_PAUSE_S)
+
 
 if __name__ == "__main__":
     unittest.main()

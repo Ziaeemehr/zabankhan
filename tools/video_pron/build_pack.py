@@ -54,6 +54,26 @@ def _run(args):
     return subprocess.run(args, capture_output=True, text=True, timeout=120, check=False)
 
 
+THROTTLED = re.compile(r"HTTP Error 429|rate-limit|not a bot", re.IGNORECASE)
+THROTTLE_PAUSE_S = 900
+
+
+class Throttled(Exception):
+    """YouTube still refuses after long pauses; the cache is kept, so run the script again later."""
+
+
+def _run_politely(args):
+    """Runs yt-dlp and, when YouTube throttles, stops asking for a while instead of failing every remaining video."""
+    for attempt in range(4):
+        result = _run(args)
+        if not result.returncode or not THROTTLED.search(result.stderr):
+            return result
+        if attempt < 3:
+            print("throttled at", datetime.now().strftime("%H:%M"), result.stderr.strip().splitlines()[-1][:160], flush=True)
+            time.sleep(THROTTLE_PAUSE_S)
+    raise Throttled()
+
+
 def list_videos(channel_id, limit=12):
     result = _run(["yt-dlp", "--flat-playlist", "--playlist-end", str(limit), "--print",
                    "%(id)s\t%(title)s\t%(duration)s", "https://www.youtube.com/channel/" + channel_id + "/videos"])
@@ -78,7 +98,7 @@ def fetch_captions(video_id, lang, cache):
         return
     def download(kind, langs):
         """Whether yt-dlp ran without an error; the caption files it found are in the cache."""
-        result = _run(["yt-dlp", kind, "--skip-download", "--sub-langs", langs, "--sub-format", "vtt",
+        result = _run_politely(["yt-dlp", kind, "--skip-download", "--sub-langs", langs, "--sub-format", "vtt",
                        "-o", str(cache / "%(id)s"), "https://www.youtube.com/watch?v=" + video_id])
         time.sleep(random.uniform(1, 2))
         return result.returncode == 0
