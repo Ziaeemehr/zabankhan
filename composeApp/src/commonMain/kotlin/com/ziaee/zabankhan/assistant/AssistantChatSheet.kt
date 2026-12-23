@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.assistant
 
+import com.ziaee.zabankhan.ui.CoversVideo
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -146,6 +147,7 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
     val latestPersist by rememberUpdatedState(::persist)
     DisposableEffect(Unit) { onDispose { latestPersist() } }
     LaunchedEffect(messages.size, streaming) { if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex) }
+    CoversVideo()
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().fillMaxHeight().imePadding().navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // The sheet is its own window: its keyboard controller, not the screen's, closes the IME.

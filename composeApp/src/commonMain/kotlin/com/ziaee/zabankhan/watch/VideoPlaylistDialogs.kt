@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.watch
 
+import com.ziaee.zabankhan.ui.CoversVideo
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -56,6 +57,7 @@ internal fun VideoPlaylistMembershipDialog(repository: VideoPlaylistRepository, 
     var create by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
+    CoversVideo()
     AlertDialog(onDismissRequest = dismiss, title = { Text(stringResource(Res.string.video_playlist_choose)) },
         text = { Column {
             LazyColumn(Modifier.heightIn(max = 320.dp)) {

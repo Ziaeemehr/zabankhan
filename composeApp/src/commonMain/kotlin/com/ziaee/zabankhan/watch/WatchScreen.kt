@@ -249,6 +249,7 @@ import kotlin.time.TimeSource
             }
         }
     }
+    if (confirmCorrection || showCorrectionReport) CoversVideo()
     if (confirmCorrection) AlertDialog(
         onDismissRequest = { confirmCorrection = false },
         title = { Text(stringResource(Res.string.watch_correct_captions)) },
@@ -613,11 +614,10 @@ import kotlin.time.TimeSource
                         settings.watchCompactPlayer -> Modifier.size(playerWidth, playerHeight)
                         else -> Modifier.size(playerWidth, playerHeight).clip(RoundedCornerShape(16.dp))
                     }
-                    stablePlayer(playerSize)
-                    if (videoFullscreen) {
+                    val fullscreenButtons: @Composable (Modifier) -> Unit = { place ->
                         val buttonColors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.6f), contentColor = Color.White)
                         // The left corner holds the title that YouTube draws over the picture.
-                        Row(Modifier.align(if (desktop) AbsoluteAlignment.TopRight else Alignment.TopStart).safeDrawingPadding().then(if (desktop) Modifier.padding(8.dp) else Modifier), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(place.safeDrawingPadding().then(if (desktop) Modifier.padding(8.dp) else Modifier), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             IconButton(onClick = { videoFullscreen = false }, colors = buttonColors) {
                                 Icon(Icons.Default.FullscreenExit, stringResource(Res.string.watch_fullscreen_close))
                             }
@@ -635,6 +635,14 @@ import kotlin.time.TimeSource
                                 }
                             }
                         }
+                    }
+                    // Nothing can be drawn over a native video, so its buttons get a bar of their own.
+                    if (videoFullscreen && path.isBlank() && LocalNativeVideo.current) Column(Modifier.fillMaxSize()) {
+                        fullscreenButtons(Modifier.align(AbsoluteAlignment.Right))
+                        stablePlayer(Modifier.weight(1f).fillMaxWidth())
+                    } else {
+                        stablePlayer(playerSize)
+                        if (videoFullscreen) fullscreenButtons(Modifier.align(if (desktop) AbsoluteAlignment.TopRight else Alignment.TopStart))
                     }
                 }
             }
@@ -937,6 +945,7 @@ import kotlin.time.TimeSource
             }
         }
         if (!wideDesktop) androidx.compose.animation.AnimatedVisibility(visible = selection != null, enter = slideInVertically { it / 6 } + fadeIn(), exit = slideOutVertically { it / 6 } + fadeOut(), modifier = Modifier.fillMaxSize()) {
+            CoversVideo()
             Surface(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures {} }, color = MaterialTheme.colorScheme.surface) {
                 dictionary()
             }

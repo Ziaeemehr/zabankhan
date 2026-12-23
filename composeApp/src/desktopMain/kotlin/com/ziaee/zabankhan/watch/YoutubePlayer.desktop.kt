@@ -9,11 +9,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import com.ziaee.zabankhan.web.ChromiumView
+import com.ziaee.zabankhan.web.ChromiumWindow
+import com.ziaee.zabankhan.web.LocalBrowserHost
 import com.ziaee.zabankhan.web.rememberChromiumBrowser
+import org.cef.CefClient
 import org.cef.browser.CefBrowser
 import org.cef.browser.CefFrame
 import org.cef.browser.CefMessageRouter
-import org.cef.browser.ComposeCefBrowser
 import org.cef.callback.CefCallback
 import org.cef.callback.CefQueryCallback
 import org.cef.callback.CefResourceReadCallback
@@ -53,18 +55,15 @@ actual fun YoutubePlayer(videoId: String, onController: (VideoController) -> Uni
         val controller = remember { IframeController() }
         LaunchedEffect(controller) { onController(controller) }
         PauseOnMinimize(controller)
-        val state = rememberChromiumBrowser(
-            PLAYER_URL,
-            onFailure = { controller.error.value = it.message ?: "Chromium initialization failed" },
-            beforeDispose = controller::close,
-        ) { client, browser ->
+        val onFailure: (Throwable) -> Unit = { controller.error.value = it.message ?: "Chromium initialization failed" }
+        fun configure(client: CefClient, browser: CefBrowser, disposed: () -> Boolean) {
             val html = youtubePlayerHtml(videoId, interactive).replace("</head>", "$WATCH_BRIDGE</head>").encodeToByteArray()
             val playerDocument = object : CefResourceRequestHandlerAdapter() {
                 override fun getResourceHandler(browser: CefBrowser?, frame: CefFrame?, request: CefRequest): CefResourceHandler? =
                     if (request.url == PLAYER_URL) PlayerDocument(html) else null
             }
             fun reportFailure(message: String) = EventQueue.invokeLater {
-                if (!browser.disposed) controller.error.value = message
+                if (!disposed()) controller.error.value = message
             }
             client.addRequestHandler(object : CefRequestHandlerAdapter() {
                 override fun onBeforeBrowse(browser: CefBrowser, frame: CefFrame, request: CefRequest, gesture: Boolean, redirect: Boolean) =
@@ -86,10 +85,17 @@ actual fun YoutubePlayer(videoId: String, onController: (VideoController) -> Uni
                     if (frame.isMain && url == PLAYER_URL) reportFailure(text.ifBlank { code.name })
                 }
             })
-            client.addMessageRouter(CefMessageRouter.create(WatchQueries(browser, controller)))
+            client.addMessageRouter(CefMessageRouter.create(WatchQueries(browser, disposed, controller)))
             controller.evaluate = { browser.executeJavaScript(it, PLAYER_URL, 0) }
         }
-        ChromiumView(state, modifier, interactive)
+        val host = LocalBrowserHost.current
+        if (host != null) ChromiumWindow(host, PLAYER_URL, onFailure, controller::close, modifier, ::configure)
+        else {
+            val state = rememberChromiumBrowser(PLAYER_URL, onFailure, controller::close) { client, browser ->
+                configure(client, browser) { browser.disposed }
+            }
+            ChromiumView(state, modifier, interactive)
+        }
     }
 }
 
@@ -117,7 +123,8 @@ private fun PauseOnMinimize(controller: IframeController) {
 }
 
 private class WatchQueries(
-    private val player: ComposeCefBrowser,
+    private val player: CefBrowser,
+    private val disposed: () -> Boolean,
     private val controller: IframeController,
 ) : CefMessageRouterHandlerAdapter() {
     override fun onQuery(
@@ -139,7 +146,7 @@ private class WatchQueries(
             else -> return false
         }
         callback.success("")
-        EventQueue.invokeLater { if (!player.disposed) action() }
+        EventQueue.invokeLater { if (!disposed()) action() }
         return true
     }
 }

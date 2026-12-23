@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.watch
 
+import com.ziaee.zabankhan.ui.ParentCoversVideo
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.draggable
@@ -81,6 +82,7 @@ internal fun BoxWithConstraintsScope.WatchFloatingPanel(startAtLeft: Boolean, co
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column {
+            ParentCoversVideo()
             Box(Modifier.fillMaxWidth().height(22.dp).pointerHoverIcon(PointerIcon.Hand).pointerInput(Unit) {
                 detectDragGestures { change, delta ->
                     change.consume()

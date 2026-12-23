@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.ui.reader
 
+import com.ziaee.zabankhan.ui.CoversVideo
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.ziaee.zabankhan.ui.TranslationSourceIcon
 import com.ziaee.zabankhan.ui.EditorialActionMenu
@@ -625,6 +626,7 @@ private fun ReferenceDictionaryPane(
     }
     if (showNewListDialog) {
         var newListName by remember { mutableStateOf("") }
+        CoversVideo()
         AlertDialog(
             onDismissRequest = { showNewListDialog = false },
             title = { Text(stringResource(Res.string.vocab_list_new)) },
@@ -649,6 +651,7 @@ private fun ReferenceDictionaryPane(
         )
     }
     if (showAssistantDownloadDialog) {
+        CoversVideo()
         AlertDialog(
             onDismissRequest = { showAssistantDownloadDialog = false },
             title = { Text(stringResource(Res.string.assistant_settings_title)) },
