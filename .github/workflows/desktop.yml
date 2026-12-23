@@ -112,11 +112,16 @@ jobs:
           path: |
             smoke
             composeApp/build/reports/tests/desktopTest
+      # The app looks for these names in a release (AppUpdates.desktop.kt).
+      - name: Name the package as in a release
+        run: |
+          version=$(sed -n 's/^APP_VERSION_NAME=//p' gradle.properties | tr -d '\r')
+          mkdir dist
+          for file in composeApp/build/compose/binaries/main/{dmg,msi,deb}/*.{dmg,msi,deb}; do
+            if [[ -f $file ]]; then cp "$file" "dist/zabankhan-$version-${{ matrix.name }}.${file##*.}"; fi
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: zabankhan-${{ matrix.name }}
-          path: |
-            composeApp/build/compose/binaries/main/dmg/*.dmg
-            composeApp/build/compose/binaries/main/msi/*.msi
-            composeApp/build/compose/binaries/main/deb/*.deb
+          path: dist/*
           if-no-files-found: error
