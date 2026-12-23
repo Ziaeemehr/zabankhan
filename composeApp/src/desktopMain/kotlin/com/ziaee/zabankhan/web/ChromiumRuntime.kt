@@ -71,6 +71,10 @@ internal object ChromiumRuntime {
             stopped = true
             app.also { app = null }
         }
-        started?.dispose()
+        started ?: return
+        started.dispose()
+        // Chromium shuts down asynchronously; the process must not exit before it saved its profile.
+        val deadline = System.nanoTime() + 5_000_000_000
+        while (CefApp.getState() != CefApp.CefAppState.TERMINATED && System.nanoTime() < deadline) Thread.sleep(20)
     }
 }

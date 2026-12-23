@@ -29,6 +29,7 @@ import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardOpenOption
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
+import kotlin.system.exitProcess
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toComposeImageBitmap
@@ -38,6 +39,13 @@ import org.jetbrains.skia.Image
 internal val LocalDesktopWindowState = compositionLocalOf<WindowState?> { null }
 
 fun main(args: Array<String>) {
+    // Libraries leave non-daemon threads behind (the Linux keyring's D-Bus sender), which would keep a
+    // windowless process alive after closing, so the process ends explicitly.
+    val status = try { start(args); 0 } catch (error: Throwable) { error.printStackTrace(); 1 }
+    exitProcess(status)
+}
+
+private fun start(args: Array<String>) {
     FileChannel.open(DesktopDirs.data.resolve("instance.lock").toPath(),
         StandardOpenOption.CREATE, StandardOpenOption.WRITE).use { channel ->
         val inbox = DesktopDirs.data.resolve("open-requests")
