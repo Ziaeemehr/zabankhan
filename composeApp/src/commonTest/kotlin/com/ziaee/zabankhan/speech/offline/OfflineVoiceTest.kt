@@ -14,7 +14,7 @@ class OfflineVoiceTest {
         fs.deleteRecursively(base, mustExist = false)
         val model = Languages.FRENCH.offlineTtsModel!!
         val p = OfflineVoiceModel.paths(base, model)
-        assertTrue(p.model.toString().endsWith("${model.dirName}/${model.modelFile}"))
+        assertEquals(listOf(model.dirName, model.modelFile), p.model.segments.takeLast(2))
         fs.createDirectories(p.root)
         fs.write(p.model) { writeUtf8("m") }
         fs.write(p.tokens) { writeUtf8("t") }

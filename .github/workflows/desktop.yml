@@ -71,7 +71,10 @@ jobs:
           esac
           cat smoke/app.log
           kill -0 "$pid"
-          ! grep -E "Exception|UnsatisfiedLinkError" smoke/app.log
+          # The database exists only once startup got past the browser and credential setup.
+          test -s "$RUNNER_TEMP/zabankhan-home/data/zabankhan.db"
+          # Virtual displays have no GPU; Skiko logs RenderException and falls back to software.
+          if grep -E "Exception|UnsatisfiedLinkError" smoke/app.log | grep -v RenderException; then exit 1; fi
           kill "$pid"
       - uses: actions/upload-artifact@v4
         if: always()

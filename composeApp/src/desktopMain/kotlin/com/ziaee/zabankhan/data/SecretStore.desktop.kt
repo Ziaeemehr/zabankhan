@@ -18,13 +18,19 @@ import java.nio.file.attribute.PosixFilePermissions
 import java.util.EnumSet
 import java.util.Properties
 
+private const val SECRETS_FILE = "desktop-secrets.properties"
 private const val service = "com.ziaee.zabankhan"
 private val storeLock = Any()
-private val desktopSecrets by lazy { desktopSecretStore(DesktopDirs.data.toPath()) { Keyring.create() } }
+// shortcut: macOS ties Keychain items to the app signature, and unsigned builds change it every release, so each
+// update would block startup with one password prompt per item. Use the Keychain once builds have a Developer ID.
+private val desktopSecrets by lazy {
+    if (DesktopOs.current == DesktopOs.MAC) FileSecretStore(DesktopDirs.data.resolve(SECRETS_FILE).toPath())
+    else desktopSecretStore(DesktopDirs.data.toPath()) { Keyring.create() }
+}
 actual fun createSecretStore(): SecretStore = desktopSecrets
 
 internal fun desktopSecretStore(directory: Path, openKeyring: () -> Keyring): SecretStore {
-    val fallback = directory.resolve("desktop-secrets.properties")
+    val fallback = directory.resolve(SECRETS_FILE)
     // Once a profile falls back, keep its credentials in one store across restarts.
     if (Files.exists(fallback, NOFOLLOW_LINKS)) return FileSecretStore(fallback)
     val keyring = try { openKeyring() }
