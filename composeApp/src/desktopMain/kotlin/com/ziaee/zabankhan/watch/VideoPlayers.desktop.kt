@@ -16,6 +16,7 @@ import io.github.kdroidfilter.composemediaplayer.rememberVideoPlayerState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.File
+import javax.swing.Timer
 
 @Composable
 actual fun FullscreenEffect(active: Boolean) {
@@ -24,15 +25,19 @@ actual fun FullscreenEffect(active: Boolean) {
     val window = LocalBrowserHost.current
     DisposableEffect(state, active) {
         val prior = state.placement
-        if (active) state.placement = WindowPlacement.Fullscreen
+        if (active) {
+            window?.isResizable = true // The pause below may still be running.
+            state.placement = WindowPlacement.Fullscreen
+        }
         onDispose {
             if (active) {
                 // On leaving, Java asks once more for the size of the screen, which GNOME takes as a wish for
                 // full screen. It does not do so for a window of fixed size, and then restores the earlier bounds.
+                // Without a pause, a maximized window would lose that state.
                 window?.apply {
                     isResizable = false
                     graphicsConfiguration.device.fullScreenWindow = null
-                    isResizable = true
+                    Timer(250) { isResizable = true }.apply { isRepeats = false }.start()
                 }
                 state.placement = prior
             }
