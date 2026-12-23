@@ -26,7 +26,10 @@ class VideoCatalogTest {
     @Test fun catalogsAreLanguageSpecificAndNeverPersian() {
         assertTrue(VideoCatalog.channels(Languages.FRENCH).size > 20)
         assertEquals(26, VideoCatalog.channels(Languages.ENGLISH).size)
-        assertTrue(VideoCatalog.channels(Languages.GERMAN).isEmpty())
+        val german = VideoCatalog.channels(Languages.GERMAN)
+        assertEquals(55, german.size)
+        assertEquals(VideoCatalog.categories.toSet(), german.map { it.category }.toSet())
+        assertTrue(german.all { it.level != null && it.description.keys == setOf("en", "fr", "fa") })
         assertTrue(VideoCatalog.channels(Languages.PERSIAN).isEmpty())
         for (lang in Languages.learnable) {
             val channels = VideoCatalog.channels(lang)
