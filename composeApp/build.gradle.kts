@@ -460,6 +460,25 @@ tasks.matching { it.name == "packageDeb" }.configureEach {
             run("dpkg-deb", "-R", deb.path, root.path)
             val server = root.walkTopDown().single { it.name == "llama-server" }
             check(server.setExecutable(true, false)) { "Could not make llama-server executable" }
+            // jpackage's script calls xdg-desktop-menu, which fails on systems without a legacy menu folder and
+            // aborts the whole installation. The menu entry is shipped as a normal file instead.
+            root.walkTopDown().single { it.name == "zabankhan-Zabankhan.desktop" }
+                .copyTo(root.resolve("usr/share/applications/zabankhan-Zabankhan.desktop"))
+            listOf("postinst", "prerm").map { root.resolve("DEBIAN/$it") }.forEach { script ->
+                val lines = script.readLines()
+                check(lines.any { it.startsWith("xdg-desktop-menu ") }) { "Unexpected ${script.name}" }
+                script.writeText(lines.filterNot { it.startsWith("xdg-desktop-menu ") }
+                    .joinToString("\n", postfix = "\n") { if (it.startsWith("xdg-mime ")) "$it || true" else it })
+            }
+            // The built-in browser is downloaded on first start, so jpackage cannot see which libraries it needs.
+            // Ubuntu 24.04 also offers an incomplete substitute under the name libasound2; the version rules it out.
+            val control = root.resolve("DEBIAN/control")
+            val browser = "libatk-bridge2.0-0, libatk1.0-0, libcairo2, libcups2, libdbus-1-3, libdrm2, libgbm1, libglib2.0-0, " +
+                "libgtk-3-0, libnspr4, libnss3, libpango-1.0-0, libxcomposite1, libxdamage1, libxfixes3, libxkbcommon0, libxrandr2"
+            check(control.readLines().any { it.startsWith("Depends:") && "libasound2," in it }) { "Unexpected dependencies" }
+            control.writeText(control.readLines().joinToString("\n", postfix = "\n") {
+                if (it.startsWith("Depends:")) it.trim().replace("libasound2,", "libasound2t64 | libasound2 (>= 1.0.17),") + ", $browser" else it
+            })
             run("dpkg-deb", "--root-owner-group", "-b", root.path, deb.path)
             root.deleteRecursively()
         }
