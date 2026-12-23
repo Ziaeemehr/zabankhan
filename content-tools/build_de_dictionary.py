@@ -2,6 +2,7 @@
 """Build a case-preserving German v2 dictionary from English Wiktionary JSONL."""
 import argparse
 from collections import Counter, defaultdict
+from contextlib import closing
 import gzip
 import json
 from math import log10
@@ -92,6 +93,15 @@ def is_agent(sense):
     return "agent" in sense.get("tags", []) and bool(AGENT_GLOSS.match(" ".join(sense.get("glosses", []))))
 
 
+def has_own_meaning(record, sense):
+    """Marked as a form of another word but a learner's main sense: legen (causative of liegen: to lay) or
+    mir (dative of ich: me). Plain inflection rows ("accusative of X") stay links only."""
+    if sense.get("alt_of"):
+        return False
+    return ("causative" in sense.get("tags", []) or record["pos"] == "pron"
+            and bool(re.match(r"(?!inflection)[^:;]* of [^:;]*[:;]\s*\S", gloss(sense), re.IGNORECASE)))
+
+
 def proper_topic(sense):
     for category in sense.get("categories", []):
         name = category["name"]
@@ -113,7 +123,9 @@ def senses_of(record):
             continue
         # A contraction gloss explains both constituents; alt_of lists only the first.
         is_contraction = record["pos"] == "contraction" and "contraction" in tags
-        is_form = (tags & {"form-of", "alt-of"} or sense.get("form_of") or sense.get("alt_of")) and not is_agent(sense)
+        is_form = (tags & {"form-of", "alt-of"} or sense.get("form_of") or sense.get("alt_of")) and not is_agent(sense) and not has_own_meaning(record, sense)
+        if gloss(sense).startswith("(obsolete)"):  # not always tagged, e.g. ihn
+            continue
         if not tags & (BAD | {"no-gloss"}) and (is_contraction or not is_form) and gloss(sense):
             yield sense
 
@@ -604,6 +616,15 @@ def publish(out, wires, reds, source):
     return index, sizes
 
 
+def apply_manual_persian(db_path, path=HERE / "data/de-fa-manual.tsv"):
+    """Hand-written meanings of core words (word, pos, English gloss, Persian); they win over the model's."""
+    rows = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines() if line]
+    with closing(sqlite3.connect(db_path)) as db, db:
+        for word, pos, gloss_text, fa in rows:
+            db.execute("UPDATE sense_fa SET fa=?, source='manual', status='passed' WHERE word=? AND pos=? AND gloss=?",
+                       (fa, word, pos, gloss_text))
+
+
 def export_persian(out):
     db_path = out / "de_work.sqlite"
     if not db_path.is_file():
@@ -677,6 +698,7 @@ def main():
                 missed.append(query)
         return bool(missed)
     if a.with_persian:
+        apply_manual_persian(a.out / "de_work.sqlite")
         index, sizes = export_persian(a.out)
         print(f"Exported {index['persian']:,} Persian senses in {len(sizes)} shards")
         return 0

@@ -152,6 +152,17 @@ class SenseFilterTest(unittest.TestCase):
         self.assertEqual([], list(de.explicit_links(fahrer)))
         self.assertEqual([], list(de.senses_of(row("Alt", "noun", [sense("x", "obsolete")]))))
 
+    def test_core_meanings_marked_as_forms_are_kept(self):
+        kept = [("legen", "verb", "causative of liegen: to lay", ("form-of", "causative")),
+                ("mir", "pron", "dative of ich: me, to me", ("form-of", "personal"))]
+        links_only = [("sein", "pron", "genitive of er", ("form-of",)),
+                      ("alle", "pron", "inflection of all: nominative plural", ("form-of",)),
+                      ("ihn", "pron", "(obsolete) dative of sie; them", ("personal",))]
+        for word, pos, text, tags in kept:
+            self.assertEqual([text], [de.gloss(s) for s in de.senses_of(row(word, pos, [sense(text, *tags)]))])
+        for word, pos, text, tags in links_only:
+            self.assertEqual([], list(de.senses_of(row(word, pos, [sense(text, *tags)]))))
+
 
 if __name__ == "__main__":
     unittest.main()
