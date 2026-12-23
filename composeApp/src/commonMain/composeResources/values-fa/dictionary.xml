@@ -13,5 +13,9 @@
     <string name="pos_prefix">پیشوند</string>
     <string name="pos_suffix">پسوند</string>
     <string name="pos_particle">ادات</string>
+    <string name="pos_proper_noun">اسم خاص</string>
+    <string name="pos_contraction">ادغام</string>
+    <string name="pos_postposition">حرف اضافهٔ پسین</string>
+    <string name="pos_circumposition">حرف اضافهٔ دوسویه</string>
     <string name="pos_numeral">عدد</string>
 </resources>

@@ -191,12 +191,13 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val allowed = Languages.enabledLearning.map { it.code }.toSet()
         val storedLangs = p[K.langs]?.split(',')?.filter { it.isNotBlank() }.orEmpty()
         val storedActive = p[K.lang]
-        // Keep the original values intact for a future language release, but restore active
-        // English installations to French while English learning is temporarily unavailable.
+        // Keep the stored choices intact so they can be restored in a build that supports them.
         val active = when {
             storedActive != null && storedActive in allowed -> storedActive
+            storedActive == Languages.GERMAN.code -> storedLangs.firstOrNull { it in allowed } ?: Languages.FRENCH.code
             storedActive == Languages.ENGLISH.code || Languages.ENGLISH.code in storedLangs -> Languages.FRENCH.code
             else -> storedLangs.firstOrNull { it in allowed }
+                ?: Languages.FRENCH.code.takeIf { Languages.GERMAN.code in storedLangs }
         }
         val langs = (storedLangs.filter { it in allowed } + listOfNotNull(active)).distinct()
         AppSettings(
@@ -205,7 +206,9 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             meaningLang = p[K.meaning]?.takeIf {
                 it == Languages.PERSIAN.code || (it == Languages.ENGLISH.code && it != active)
             } ?: Languages.PERSIAN.code,
-            dictionaryMeaningLang = p[K.dictionaryMeaning]?.takeIf { it.isBlank() || Languages.byCode(it) != null }.orEmpty(),
+            dictionaryMeaningLang = p[K.dictionaryMeaning]?.takeIf { code ->
+                Languages.byCode(code)?.let { it != Languages.GERMAN || it.code in allowed } == true
+            }.orEmpty(),
             uiLang = parseUiLang(p[K.ui]),
             themeMode = p[K.theme] ?: "SYSTEM",
             dailyNewCards = p[K.newCards] ?: 10,

@@ -323,7 +323,9 @@ private fun NavHostController.navigateToTab(route: String) {
                             openDailyWriting = if (language == com.ziaee.zabankhan.lang.Languages.FRENCH.code) {
                                 { nav.navigate("learn/daily-writing") }
                             } else null,
-                            openExams = if (LanguageDataPacks.available(language)) ({ nav.navigate("exams") }) else null,
+                            openExams = if (language != Languages.GERMAN.code && LanguageDataPacks.available(language)) {
+                                { nav.navigate("exams") }
+                            } else null,
                             openResources = { nav.navigate("learn/resources") },
                             openDownloads = { nav.navigate("learn/downloads") },
                             openLevel = { nav.navigate("learn/dialogues?level=$it") },

@@ -61,9 +61,14 @@ class TranslationServiceTest {
         finally { http.close() }
     }
     @Test fun detectionSkipsTargetLanguageAndCancellationNeverFallsBack() = runTest {
-        val http = HttpClient(MockEngine { respond("""[[["different","original"]],null,"fa-IR"]""") })
-        try { assertNull(TranslationService(http).translateUnlessSameLanguage("original", "fa", "auto")) }
-        finally { http.close() }
+        for ((target, detected) in listOf("fa" to "fa-IR", "de" to "de-DE")) {
+            val http = HttpClient(MockEngine {
+                assertEquals(target, it.url.parameters["tl"])
+                respond("""[[["different","original"]],null,"$detected"]""")
+            })
+            try { assertNull(TranslationService(http).translateUnlessSameLanguage("original", target, "auto")) }
+            finally { http.close() }
+        }
         var count = 0
         val cancelled = HttpClient(MockEngine { count++; throw CancellationException("cancel") })
         try { assertFailsWith<CancellationException> { TranslationService(cancelled).translate("text", "en", "es") }; assertEquals(1, count) }

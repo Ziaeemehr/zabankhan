@@ -131,7 +131,7 @@ fun SettingsScreen(
     var voices by remember(settings.voiceEngine) { mutableStateOf(emptyMap<String, List<TtsVoice>>()) }
     LaunchedEffect(tts, speaking, settings.voiceEngine) {
         repeat(10) {
-            voices = Languages.learnable.associate { it.code to tts.voices(it.code) }
+            voices = Languages.visibleLearning.associate { it.code to tts.voices(it.code) }
             if (voices.values.any { it.isNotEmpty() }) return@LaunchedEffect
             kotlinx.coroutines.delay(300)
         }
@@ -210,7 +210,7 @@ fun SettingsScreen(
                                 SettingsGroup {
                                     Text(stringResource(Res.string.learning_languages), style = MaterialTheme.typography.titleMedium)
                                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Languages.learnable.forEach { lang ->
+                                        Languages.visibleLearning.forEach { lang ->
                                             val selected = lang.code in settings.learningLangs
                                             FilterChip(selected, enabled = lang in Languages.enabledLearning, onClick = { if (!selected || settings.learningLangs.size > 1) vm.action {
                                                 if (selected && settings.learningLangs.size > 1) repository.removeLearningLang(lang.code)
@@ -285,7 +285,7 @@ fun SettingsScreen(
 
                             }
                             2 -> {
-                                val activeLanguages = Languages.learnable.filter { it.code in settings.learningLangs }
+                                val activeLanguages = Languages.visibleLearning.filter { it.code in settings.learningLangs }
                                 val offlineAvailable = SpeechEngine.offlineTtsAvailable && learningLanguage.offlineTtsModel != null
                                 val engine = when {
                                     settings.voiceEngine == "offline" && !offlineAvailable -> "online"

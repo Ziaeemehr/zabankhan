@@ -19,5 +19,9 @@ internal fun partOfSpeechResource(value: String): StringResource? = when (value.
     "suffix" -> Res.string.pos_suffix
     "particle" -> Res.string.pos_particle
     "numeral" -> Res.string.pos_numeral
+    "proper noun" -> Res.string.pos_proper_noun
+    "contraction" -> Res.string.pos_contraction
+    "postposition" -> Res.string.pos_postposition
+    "circumposition" -> Res.string.pos_circumposition
     else -> null
 }

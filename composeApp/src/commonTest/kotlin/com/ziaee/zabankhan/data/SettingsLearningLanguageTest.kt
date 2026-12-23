@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.ziaee.zabankhan.lang.DebugPilot
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.srs.excludeSuspendedLessons
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -128,6 +129,31 @@ class SettingsLearningLanguageTest {
         assertTrue(Languages.ENGLISH in Languages.learnable)
         assertFalse(Languages.ENGLISH in Languages.enabledLearning)
         assertEquals(listOf(Languages.FRENCH), Languages.enabledLearning)
+    }
+
+    @Test fun restoredGermanLearningLanguageFallsBackAndCanBeRestoredInDebug() = runTest {
+        val oldGermanEnabled = DebugPilot.germanEnabled
+        val activeKey = stringPreferencesKey("learning_lang")
+        val listKey = stringPreferencesKey("learning_langs")
+        val german = Languages.GERMAN.code
+        val french = Languages.FRENCH.code
+        val store = MemoryStore(preferencesOf(activeKey to german, listKey to german))
+        val repo = SettingsRepository(store, secrets = FakeSecretStore())
+        try {
+            DebugPilot.germanEnabled = false
+            assertEquals(french, repo.current().learningLang)
+            assertEquals(listOf(french), repo.current().learningLangs)
+            assertFailsWith<IllegalArgumentException> { repo.addLearningLang(german) }
+            assertFailsWith<IllegalArgumentException> { repo.setLearningLang(german) }
+            assertEquals(german, store.data.value[activeKey])
+            assertEquals(german, store.data.value[listKey])
+
+            DebugPilot.germanEnabled = true
+            assertEquals(german, repo.current().learningLang)
+            assertEquals(listOf(german), repo.current().learningLangs)
+        } finally {
+            DebugPilot.germanEnabled = oldGermanEnabled
+        }
     }
 
 }

@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.grammar.*
 import com.ziaee.zabankhan.exams.*
+import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.*
 import com.ziaee.zabankhan.ui.theme.*
@@ -42,6 +43,13 @@ private const val TCF_EXAM_PREFIX = "tcf:"
 /** Answers and self-ratings persist in exam_attempts (one row per question), so they survive restarts and are backed up. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable fun TcfPracticeScreen(lang: String, attempts: com.ziaee.zabankhan.data.ExamAttemptDao, back: () -> Unit) {
+    if (lang == Languages.GERMAN.code) {
+        Page {
+            EditorialTopAppBar(stringResource(Res.string.exams_title), back)
+            Text(stringResource(Res.string.learn_catalog_empty))
+        }
+        return
+    }
     var pack by remember(lang) { mutableStateOf<LanguageDataPack?>(null) }
     var failed by remember(lang) { mutableStateOf(false) }
     LaunchedEffect(lang) { try { pack = LanguageDataPacks.load(lang) } catch (e: CancellationException) { throw e } catch (_: Exception) { failed = true } }

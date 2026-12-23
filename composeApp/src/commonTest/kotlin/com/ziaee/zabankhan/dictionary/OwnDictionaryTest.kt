@@ -375,6 +375,101 @@ class OwnDictionaryTest {
         assertEquals("la ", noun.copy(word = "lecture").wordFamilyArticle(lang))
     }
 
+    @Test fun germanLookupAndSearchPreferExactCaseAndKeepTheOtherHeadword() = runTest {
+        withGermanDictionary(mapOf(
+            "si" to """{"entries":[[1,"sie","pronoun",5],[2,"Sie","pronoun",4]]}""",
+            "es" to """{"entries":[[3,"Essen","noun",5],[4,"essen","verb",4]]}""",
+            "mo" to """{"entries":[[5,"Morgen","noun",5],[6,"morgen","adverb",4]]}""",
+            "he" to """{"entries":[[7,"heute","adverb",5]]}""",
+            "ih" to """{"form_labels":["dat"],"targets":{"1":["sie","pronoun"],"2":["Sie","pronoun"]},
+                "redirects":{"ihnen":[[1,0]],"Ihnen":[[2,0]]}}""",
+        )) { dictionary ->
+            val lang = Languages.GERMAN
+            for ((query, expected) in mapOf(
+                "Sie" to listOf("Sie", "sie"), "sie" to listOf("sie", "Sie"),
+                "Essen" to listOf("Essen", "essen"), "essen" to listOf("essen", "Essen"),
+                "Morgen" to listOf("Morgen", "morgen"), "morgen" to listOf("morgen", "Morgen"),
+                "Heute" to listOf("heute"),
+                "Ihnen" to listOf("Sie", "sie"), "ihnen" to listOf("sie", "Sie"),
+            )) {
+                assertEquals(expected, dictionary.lookup(query, lang).entries.map { it.word }, query)
+                assertEquals(expected, dictionary.search(query, lang).map { it.word }, query)
+            }
+        }
+    }
+
+    @Test fun germanTypedFormBeatsAHeadwordThatOnlyMatchesWithoutUmlaut() = runTest {
+        withGermanDictionary(mapOf(
+            "wa" to """{"entries":[[1,"Ware","noun",5]],"form_labels":["subjunctive_ii"],"targets":{"2":["sein","verb"]},
+                "redirects":{"wäre":[[2,0]]}}""",
+            "se" to """{"entries":[[2,"sein","verb",5]]}""",
+        )) { dictionary ->
+            for ((query, expected) in mapOf("wäre" to listOf("sein", "Ware"), "Ware" to listOf("Ware", "sein"))) {
+                assertEquals(expected, dictionary.lookup(query, Languages.GERMAN).entries.map { it.word }, query)
+                assertEquals(expected, dictionary.search(query, Languages.GERMAN).map { it.word }, query)
+            }
+        }
+    }
+
+    @Test fun germanLookupUsesPackKeysAndExplicitTypingRedirects() = runTest {
+        withGermanDictionary(mapOf(
+            "stra_e" to """{"entries":[[1,"Straße","noun",5]]}""",
+            "strass" to """{"form_labels":["alt"],"targets":{"1":["Straße","noun"]},"redirects":{"Strasse":[[1,0]]}}""",
+            "gro_" to """{"entries":[[2,"groß","adjective",5]]}""",
+            "gros" to """{"form_labels":["alt"],"targets":{"2":["groß","adjective"]},"redirects":{"gross":[[2,0]]}}""",
+            "ap" to """{"entries":[[3,"Apfel","noun",5]],"form_labels":["pl"],"targets":{"3":["Apfel","noun"]},"redirects":{"Äpfel":[[3,0]]}}""",
+            "ae" to """{"form_labels":["pl"],"targets":{"3":["Apfel","noun"]},"redirects":{"Aepfel":[[3,0]]}}""",
+            "ub" to """{"entries":[[4,"über","preposition",5]]}""",
+            "ue" to """{"form_labels":["alt"],"targets":{"4":["über","preposition"]},"redirects":{"ueber":[[4,0]]}}""",
+            "op" to """{"entries":[[5,"ÖPNV","noun",4]]}""",
+            "oe" to """{"form_labels":["alt"],"targets":{"5":["ÖPNV","noun"]},"redirects":{"OePNV":[[5,0]]}}""",
+        ), split = """{"st":2,"str":2,"stra":2,"stra_":1,"stras":1,"gr":2,"gro":2}""") { dictionary ->
+            val lang = Languages.GERMAN
+            assertEquals("straße groß apfel uber opnv", normalizeDictionaryQuery("Straße groß Äpfel über ÖPNV"))
+            for ((query, headword) in mapOf(
+                "Straße" to "Straße", "Strasse" to "Straße", "groß" to "groß", "gross" to "groß",
+                "Äpfel" to "Apfel", "Äpfel" to "Apfel", "Aepfel" to "Apfel",
+                "über" to "über", "ueber" to "über", "ÖPNV" to "ÖPNV", "OePNV" to "ÖPNV",
+            )) {
+                assertEquals(headword, dictionary.lookup(query, lang).entries.single().word, query)
+                assertEquals(headword, dictionary.search(query, lang).first().word, query)
+            }
+        }
+    }
+
+    private suspend fun withGermanDictionary(
+        shards: Map<String, String>,
+        split: String = "{}",
+        verify: suspend (OwnDictionary) -> Unit,
+    ) {
+        val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "dictionary-german-${Random.nextLong()}"
+        val shardNames = shards.keys.joinToString(",") { "\"$it\"" }
+        val http = HttpClient(MockEngine { request ->
+            val path = request.url.encodedPath
+            assertTrue(path.contains("/de/v2/"), path)
+            val key = path.substringAfterLast('/').removeSuffix(".json")
+            respond(if (key == "index") {
+                """{"lang":"de","format":2,"version":1,"shards":[$shardNames],"split":$split}"""
+            } else shards.getValue(key))
+        })
+        try {
+            verify(OwnDictionary(http, InMemoryKeyValueCache(), root))
+        } finally {
+            http.close()
+            FileSystem.SYSTEM.deleteRecursively(root, mustExist = false)
+        }
+    }
+
+    @Test fun germanFamilyNounArticlesIncludeNeuterAndNeverElide() {
+        val noun = decodeDictionaryEntry(Json.parseToJsonElement("""[1,"Haus","noun",4,"","n"]"""))
+        val lang = Languages.GERMAN
+        assertEquals("der ", noun.copy(word = "Mann", gender = "m").wordFamilyArticle(lang))
+        assertEquals("die ", noun.copy(word = "Frau", gender = "f").wordFamilyArticle(lang))
+        assertEquals("das ", noun.wordFamilyArticle(lang))
+        assertEquals("die ", noun.copy(word = "Äpfel", gender = "p").wordFamilyArticle(lang))
+        assertEquals("der/die ", noun.copy(word = "Bekannte", gender = "m/f").wordFamilyArticle(lang))
+    }
+
     @Test fun shardsComeFromSiblingAppOnlyWhenItsIndexVersionMatches() = runTest {
         val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "dictionary-peer-${Random.nextLong()}"
         val fs = FileSystem.SYSTEM

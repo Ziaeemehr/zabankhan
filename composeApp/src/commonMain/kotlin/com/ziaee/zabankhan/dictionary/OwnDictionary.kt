@@ -37,6 +37,7 @@ private val accents = buildMap<Char, Char> {
         "ýÿŷ" to 'y', "źżž" to 'z').forEach { (letters, plain) -> letters.forEach { put(it, plain) } }
 }
 
+// Keep ß in v2 keys. The German pack handles ss and ae/oe/ue spellings with redirects.
 fun normalizeDictionaryQuery(value: String): String = buildString {
     value.lowercase().forEach { c ->
         if (c.category != CharCategory.NON_SPACING_MARK && c.category != CharCategory.COMBINING_SPACING_MARK &&
@@ -49,10 +50,10 @@ fun dictionaryLookupCandidates(value: String, lang: LanguageSpec): List<String> 
     dictionarySpellings(value, lang).map(::normalizeDictionaryQuery).distinct()
 
 private fun dictionarySpelling(value: String): String =
-    value.lowercase().replace('’', '\'').trim().split(dictionaryWhitespace).joinToString(" ")
+    value.replace('’', '\'').trim().split(dictionaryWhitespace).joinToString(" ")
 
 private fun dictionarySpellings(value: String, lang: LanguageSpec): List<String> {
-    var rest = dictionarySpelling(value)
+    var rest = dictionarySpelling(if (lang.code == Languages.GERMAN.code) value else value.lowercase())
     if (rest.isEmpty()) return emptyList()
     val candidates = mutableListOf(rest)
     val articles = lang.dictionaryLeadingArticles.map(::normalizeDictionaryQuery).sortedByDescending { it.length }
@@ -161,8 +162,29 @@ data class DictionaryShard(val entries: List<Entry>, val redirects: Map<String, 
     internal fun redirectsFor(query: String): List<DictionaryRedirect> = redirectForms.exact(query).flatMap { it.value }
 }
 
-private fun List<DictionaryRedirect>.preferSpelling(spelling: String): List<DictionaryRedirect> =
-    filter { dictionarySpelling(it.form) == spelling }.ifEmpty { this }
+private fun List<DictionaryRedirect>.preferSpelling(spelling: String, preferCase: Boolean): List<DictionaryRedirect> {
+    val matches = filter { dictionarySpelling(it.form).lowercase() == spelling.lowercase() }.ifEmpty { this }
+    return if (preferCase) matches.sortedByDescending { dictionarySpelling(it.form) == spelling } else matches
+}
+
+private fun headwordSpellingOrder(spellings: List<String>, preferCase: Boolean): Comparator<Entry> {
+    val folded = spellings.map { it.lowercase() }.toSet()
+    return compareByDescending<Entry> {
+        val spelling = dictionarySpelling(it.word)
+        when {
+            preferCase && spelling in spellings -> 2
+            spelling.lowercase() in folded -> 1
+            else -> 0
+        }
+    }
+}
+
+/** German only: a folded headword (Ware for "wäre") must not outrank the form that was typed (sein). */
+private fun List<Entry>.typedSpellingsFirst(spellings: List<String>, redirects: List<DictionaryRedirect>): List<Entry> {
+    val folded = spellings.map { it.lowercase() }.toSet()
+    val typedForms = redirects.filter { dictionarySpelling(it.form).lowercase() in folded }.map { it.entryId }.toSet()
+    return sortedByDescending { dictionarySpelling(it.word).lowercase() in folded || it.id in typedForms }
+}
 
 private fun List<MonolingualEntry>.excludeOtherSpellings(
     allRedirects: List<DictionaryRedirect>, chosenRedirects: List<DictionaryRedirect>,
@@ -647,6 +669,7 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
             val index = index(lang)
             val splitParents = index.split.keys
             val spellings = dictionarySpellings(word, lang)
+            val preferCase = lang.code == Languages.GERMAN.code
             val candidates = spellings.map(::normalizeDictionaryQuery).distinct()
             val exact = mutableListOf<Entry>()
             val redirects = mutableListOf<DictionaryRedirect>()
@@ -658,7 +681,7 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
                 exact += queryShard?.headwords?.exact(query).orEmpty()
                 val matches = queryShard?.redirectsFor(query).orEmpty()
                 allRedirects += matches
-                redirects += matches.preferSpelling(spelling)
+                redirects += matches.preferSpelling(spelling, preferCase)
             }
             val resolved = redirects.distinctBy { it.entryId to it.pos }.mapNotNull { redirect ->
                 val key = dictionaryShardKey(redirect.lemma, splitParents)
@@ -666,11 +689,12 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
                 targetShard?.entriesById?.get(redirect.entryId)?.firstOrNull { it.pos == redirect.pos }
             }.distinctBy { it.id }
             // Same headword, several POS: the more frequent POS leads (pendant: preposition before noun), then the richer entry.
-            val direct = exact.distinctBy { it.id }.sortedWith(compareByDescending<Entry> { dictionarySpelling(it.word) in spellings }
+            val direct = exact.distinctBy { it.id }.sortedWith(headwordSpellingOrder(spellings, preferCase)
                 .thenByDescending { it.freq }.thenByDescending { it.senses.size })
             val queriedDefinitions = monolingualEntries(lang, candidates)
             val supplemental = queriedDefinitions.excludeOtherSpellings(allRedirects, redirects).missingHeadwords(direct + resolved)
             val bases = (direct + supplemental + resolved).distinctBy { it.id }
+                .let { if (preferCase) it.typedSpellingsFirst(spellings, redirects) else it }
                 .filter { exactEntry == null || (it.word == exactEntry.word && it.pos == exactEntry.pos) }
             val idiomWords = sentence?.let(::dictionaryWords).orEmpty()
             val idiomNames = bases.flatMap { it.expressions }.filter { dictionaryIdiomMatches(it, sentence.orEmpty()) }.distinct()
@@ -768,6 +792,7 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
         mutex.withLock {
             val index = index(lang)
             val spellings = dictionarySpellings(prefix, lang)
+            val preferCase = lang.code == Languages.GERMAN.code
             val loadedShards = mutableMapOf<String, DictionaryShard>()
             suspend fun load(key: String) = loadedShards[key] ?: shard(lang, index, key).also { loadedShards[key] = it }
             val exact = mutableListOf<Entry>()
@@ -786,7 +811,7 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
                 exact += shard?.headwords?.exact(query).orEmpty()
                 val matches = shard?.redirectsFor(query).orEmpty()
                 allRedirects += matches
-                val chosen = matches.preferSpelling(spelling)
+                val chosen = matches.preferSpelling(spelling, preferCase)
                 chosenRedirects += chosen
                 chosen.mapNotNullTo(exactRedirects) { resolve(it) }
                 for (prefixKey in index.prefixShardKeys(query)) {
@@ -801,9 +826,11 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
             val candidates = spellings.map(::normalizeDictionaryQuery).distinct()
             val supplemental = monolingualEntries(lang, candidates).excludeOtherSpellings(allRedirects, chosenRedirects)
                 .missingHeadwords(exact + exactRedirects + prefixMatches)
-            val direct = exact.sortedWith(compareByDescending<Entry> { dictionarySpelling(it.word) in spellings }.thenBy { it.rank })
-            (direct + supplemental + exactRedirects.sortedBy { it.rank } + prefixMatches.sortedBy { it.rank })
-                .distinctBy { it.id }.take(limit)
+            val direct = exact.sortedWith(headwordSpellingOrder(spellings, preferCase).thenBy { it.rank })
+            val redirected = if (preferCase) exactRedirects else exactRedirects.sortedBy { it.rank }
+            val matches = (direct + supplemental + redirected).distinctBy { it.id }
+                .let { if (preferCase) it.typedSpellingsFirst(spellings, chosenRedirects) else it }
+            (matches + prefixMatches.sortedBy { it.rank }).distinctBy { it.id }.take(limit)
         }
     }
     suspend fun senseMeanings(entry: Entry, target: String, translations: TranslationRepository): List<SenseMeaning> = entry.senses.map { sense ->

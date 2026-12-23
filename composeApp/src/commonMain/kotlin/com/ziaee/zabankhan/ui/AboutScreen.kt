@@ -149,6 +149,9 @@ fun AboutScreen(
                     CreditText(stringResource(Res.string.about_wiktionary_credit))
                 }
                 if (learningLang.code == Languages.ENGLISH.code) CreditText(stringResource(Res.string.about_english_dictionary_credit))
+                if (learningLang.code == Languages.GERMAN.code && Languages.GERMAN in Languages.visibleLearning) {
+                    CreditText(stringResource(Res.string.about_german_dictionary_credit))
+                }
             }
 
             Text(

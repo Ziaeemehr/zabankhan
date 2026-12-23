@@ -77,12 +77,23 @@ class IdiomMatcher(private val idioms: InMemoryIdiomLexicon, private val lang: L
         else -> word == token.surface || word in token.lemmas
     }
 
-    private fun isGap(token: Token): Boolean = if (lang.code == Languages.FRENCH.code) token.surface in gapWords || token.lemmas.any { it == "avoir" || it == "etre" } else token.surface in setOf("not", "never", "really", "already", "always", "still", "very")
+    private fun isGap(token: Token): Boolean = when (lang.code) {
+        Languages.FRENCH.code -> token.surface in gapWords || token.lemmas.any { it == "avoir" || it == "etre" }
+        Languages.GERMAN.code -> token.surface in germanGapWords || token.lemmas.any { it in germanAuxiliaries }
+        Languages.ENGLISH.code -> token.surface in englishGapWords
+        else -> false
+    }
 
     private companion object {
         val reflexives = setOf("me", "m'", "te", "t'", "se", "s'", "nous", "vous")
         val gapWords = reflexives + setOf("le", "la", "les", "l'", "lui", "leur", "en", "y", "ne", "n'", "pas", "plus", "jamais", "rien",
             "bien", "deja", "vraiment", "toujours", "encore", "trop", "tres")
+        private val englishGapWords = setOf("not", "never", "really", "already", "always", "still", "very")
+        private val germanGapWords = setOf(
+            "mich", "mir", "dich", "dir", "sich", "uns", "euch", "ihm", "ihr", "ihnen",
+            "nicht", "nie", "schon", "immer", "noch", "sehr", "wirklich", "zu",
+        )
+        private val germanAuxiliaries = setOf("sein", "haben", "werden")
     }
 }
 

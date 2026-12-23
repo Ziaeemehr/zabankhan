@@ -65,6 +65,7 @@ import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.exams.ExamQuestionSet
 import com.ziaee.zabankhan.grammar.grammarIsRtlText
 import com.ziaee.zabankhan.grammar.isolateGrammarText
+import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.EditorialCard
 import com.ziaee.zabankhan.ui.EditorialTopAppBar
@@ -91,6 +92,13 @@ private enum class WritingMode(val label: StringResource) {
 @OptIn(ExperimentalResourceApi::class)
 @Composable
 internal fun DailyWritingScreen(vm: AppViewModel, language: String, back: () -> Unit) {
+    if (language == Languages.GERMAN.code) {
+        Column(Modifier.fillMaxSize()) {
+            EditorialTopAppBar(stringResource(Res.string.learn_daily_writing), back)
+            Text(stringResource(Res.string.learn_catalog_empty), Modifier.padding(24.dp))
+        }
+        return
+    }
     val practice = vm.container.settings.learningPractice
     var mode by rememberSaveable { mutableStateOf(WritingMode.DAILY) }
     var level by rememberSaveable { mutableStateOf(dailyWritingLevels.first()) }

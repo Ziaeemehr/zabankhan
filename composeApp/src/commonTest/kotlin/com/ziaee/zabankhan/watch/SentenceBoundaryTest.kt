@@ -12,6 +12,13 @@ class SentenceBoundaryTest {
         }
     }
 
+    @Test fun germanAbbreviationsAndDatesStayInsideSentence() {
+        assertFalse(isSentenceEnd("Am 3.", "Oktober geht es los.", Languages.GERMAN))
+        assertFalse(isSentenceEnd("Herr Dr.", "Müller kommt.", Languages.GERMAN))
+        assertFalse(isSentenceEnd("Das gilt z.B.", "für den Anfang.", Languages.GERMAN))
+        assertTrue(isSentenceEnd("Das war gut.", "Danach gingen wir.", Languages.GERMAN))
+    }
+
     @Test fun etcUsesFollowingToken() {
         assertFalse(isSentenceEnd("etc.", "puis on continue", Languages.FRENCH))
         assertFalse(isSentenceEnd("etc.", "2 personnes", Languages.FRENCH))

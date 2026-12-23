@@ -21,7 +21,13 @@ fun isSentenceEnd(text: String, nextText: String, lang: LanguageSpec): Boolean {
     if (token.equals("etc.", ignoreCase = true)) {
         return next == null || (!next.isLowerCase() && !next.isDigit())
     }
-    if (token.lowercase() in (if (lang.code == Languages.FRENCH.code) frenchAbbreviations else englishAbbreviations) || capitalInitial.matches(token)) return false
+    val abbreviations = when (lang.code) {
+        Languages.FRENCH.code -> frenchAbbreviations
+        Languages.ENGLISH.code -> englishAbbreviations
+        else -> emptySet()
+    }
+    if (token.lowercase() in abbreviations || capitalInitial.matches(token)) return false
+    if (lang.code == Languages.GERMAN.code && germanPeriodContinues(end, end.lastIndex, nextText.trimStart(), 0)) return false
     // A timestamped segment can end between the decimal/grouping dot and its digits.
     if (end.getOrNull(end.lastIndex - 1)?.isDigit() == true && next?.isDigit() == true) return false
     return true

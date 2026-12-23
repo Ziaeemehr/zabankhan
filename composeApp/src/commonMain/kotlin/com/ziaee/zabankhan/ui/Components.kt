@@ -14,11 +14,13 @@ import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.resources.*
 import org.jetbrains.compose.resources.stringResource
 
-@Composable fun languageName(lang: LanguageSpec): String = stringResource(when (lang.code) {
-    Languages.PERSIAN.code -> Res.string.language_persian
-    Languages.ENGLISH.code -> Res.string.language_english
-    else -> Res.string.language_french
-})
+@Composable fun languageName(lang: LanguageSpec): String = when (lang.code) {
+    Languages.PERSIAN.code -> stringResource(Res.string.language_persian)
+    Languages.ENGLISH.code -> stringResource(Res.string.language_english)
+    Languages.FRENCH.code -> stringResource(Res.string.language_french)
+    Languages.GERMAN.code -> stringResource(Res.string.language_german)
+    else -> lang.nativeName
+}
 // Inherit the theme style (Vazirmatn); a bare TextStyle would fall back to the system font.
 @Composable
 fun contentStyle(text: String): TextStyle {

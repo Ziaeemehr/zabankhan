@@ -11,7 +11,6 @@ internal fun languageName(code: String): String {
     val base = TranslationService.baseLanguage(code)
     Languages.byCode(base)?.let { return if (it.code == Languages.PERSIAN.code) "Persian (Farsi)" else it.englishName }
     return mapOf(
-    "de" to "German",
     "es" to "Spanish", "it" to "Italian", "ar" to "Arabic", "zh" to "Chinese",
     "ja" to "Japanese", "ko" to "Korean", "ru" to "Russian", "pt" to "Portuguese",
     "tr" to "Turkish", "hi" to "Hindi", "ur" to "Urdu", "nl" to "Dutch", "uk" to "Ukrainian"

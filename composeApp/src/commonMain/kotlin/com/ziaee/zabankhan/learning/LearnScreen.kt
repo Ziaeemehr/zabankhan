@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.data.TextDocument
+import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.EditorialCard
 import com.ziaee.zabankhan.ui.EditorialListRow
@@ -129,6 +130,10 @@ internal fun LearnScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            if (language == Languages.GERMAN.code && levelRows.isEmpty()) {
+                item { ResourceMessage(stringResource(Res.string.learn_catalog_empty)) }
+                return@LazyColumn
+            }
             item { StudyGuideCard() }
             openDailyWriting?.let { open ->
                 item {

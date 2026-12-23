@@ -1,6 +1,7 @@
 package com.ziaee.zabankhan.speech.local
 
 import android.util.Base64
+import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.net.LocalServerFinder
 import com.ziaee.zabankhan.net.LocalServerPrefs
 import com.ziaee.zabankhan.speech.*
@@ -35,7 +36,10 @@ internal class LocalTts(private val context: android.content.Context, private va
         if (speakersCache.isEmpty() && speakersFetch?.isActive != true) {
             speakersFetch = scope.launch {
                 val speakers = runCatching { withContext(Dispatchers.IO) { speakers() } }.getOrDefault(emptyList())
-                if (speakers.isNotEmpty()) { updateSpeakers(speakers); selectDefaultSpeaker(speakers, langCode) }
+                if (speakers.isNotEmpty()) {
+                    updateSpeakers(speakers)
+                    if (langCode != Languages.GERMAN.code) selectDefaultSpeaker(speakers, langCode)
+                }
             }
         }
         return speakersCache.map { TtsVoice(it, it) }
@@ -97,7 +101,9 @@ internal class LocalTts(private val context: android.content.Context, private va
         val base = (if (usePair) pairPrefs.ttsUrl().orEmpty() else prefs.serverUrl(context)).trim().trimEnd('/')
         require(base.isNotBlank()) { "Set a local TTS server address or pair a computer first" }
         val speaker = requestedSpeaker?.takeIf { it.isNotBlank() && it != "local" }
-            ?: prefs.speaker(context).takeIf(String::isNotBlank)
+            ?: prefs.speaker(context).takeIf {
+                it.isNotBlank() && (langCode != Languages.GERMAN.code || speakerMatchesLanguage(it, langCode))
+            }
             ?: selectDefaultSpeaker(speakersCache.ifEmpty { speakers() }, langCode).orEmpty()
         require(speaker.isNotBlank()) { "Local TTS server has no speakers" }
         val cacheKey = "$base|$langCode|$speaker|$rate|$text"
@@ -124,6 +130,7 @@ internal class LocalTts(private val context: android.content.Context, private va
 
     private fun selectDefaultSpeaker(speakers: List<String>, langCode: String): String? {
         if (speakers.isEmpty()) return null
+        if (langCode == Languages.GERMAN.code) return speakers.firstOrNull { speakerMatchesLanguage(it, langCode) }
         val saved = LocalTtsPrefs.speaker(context).takeIf(String::isNotBlank)
         val selected = saved?.takeIf { it in speakers } ?: speakers.firstOrNull { speakerMatchesLanguage(it, langCode) } ?: speakers.first()
         selectedSpeaker = selected
@@ -140,7 +147,7 @@ internal class LocalTts(private val context: android.content.Context, private va
             "fr" -> listOf("french", "français", "francais")
             "en" -> listOf("english")
             "es" -> listOf("spanish", "español", "espanol")
-            "de" -> listOf("german", "deutsch")
+            "de" -> listOf("german", "deutsch", "thorsten", "de-de", "de-at", "de-ch", "de_de", "de_at", "de_ch")
             "it" -> listOf("italian", "italiano")
             "ar" -> listOf("arabic", "العربية")
             else -> listOf(language)

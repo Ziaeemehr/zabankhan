@@ -90,6 +90,7 @@
     <string name="github">Code sur GitHub</string>
     <string name="language_english">Anglais</string>
     <string name="language_french">Français</string>
+    <string name="language_german">Allemand</string>
     <string name="language_persian">Persan</string>
     <string name="error_missing_key">Ajoutez une clé API dans les réglages.</string>
     <string name="error_key">La clé API a été refusée.</string>

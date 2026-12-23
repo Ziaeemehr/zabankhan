@@ -227,7 +227,7 @@ internal fun HomeShortcuts(
             colors.primary, stringResource(Res.string.grammar_entry_description, languageLabel), grammar))
         add(HomeShortcut(Icons.Default.CollectionsBookmark, stringResource(Res.string.home_shortcut_datasets),
             tone(0xFF80552D, 0xFFEDC698), stringResource(Res.string.dataset_home_count, packs), datasets))
-        if (com.ziaee.zabankhan.datapack.LanguageDataPacks.available(language.code)) {
+        if (language != Languages.GERMAN && com.ziaee.zabankhan.datapack.LanguageDataPacks.available(language.code)) {
             add(HomeShortcut(Icons.Default.School, stringResource(Res.string.exams_title),
                 tone(0xFF963F60, 0xFFFFC0D9), stringResource(Res.string.exams_entry_description), exams))
         }

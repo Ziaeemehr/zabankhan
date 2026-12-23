@@ -485,19 +485,19 @@ def persian_stage(order, by_key, fa_wikt, shirin):
 
 
 # ------------------------------------------------------------------ export
-def build_shards(items, build_payload, width=2, split=None, out=None):
+def build_shards(items, build_payload, width=2, split=None, out=None, *, key_for=shard_key):
     """items: list of (word, obj). Recursive split by key width when a shard exceeds MAX_SHARD."""
     split = {} if split is None else split
     out = {} if out is None else out
     groups = defaultdict(list)
     for w, o in items:
-        groups[shard_key(w, width)].append((w, o))
+        groups[key_for(w, width)].append((w, o))
     for key, g in sorted(groups.items()):
         payload = build_payload([o for _, o in g])
         if len(dumps(payload).encode()) > MAX_SHARD and any(len(normalize(w).split()[0]) > width for w, _ in g):
-            children = {shard_key(w, width + 1) for w, _ in g}
+            children = {key_for(w, width + 1) for w, _ in g}
             split[key] = sorted(children)
-            build_shards(g, build_payload, width + 1, split, out)
+            build_shards(g, build_payload, width + 1, split, out, key_for=key_for)
         else:
             out[key] = payload
     return out, split
@@ -509,14 +509,13 @@ def v2_payload(model):
     def payload_for(objs):
         entries = [o for o in objs if o[0] == "e"]
         reds = [o for o in objs if o[0] == "r"]
-        labels, redirects, targets = [], {}, {}
+        labels, redirects, targets = {}, {}, {}
         for _, form, lemma, pos, label in reds:
-            if label not in labels:
-                labels.append(label)
+            label_index = labels.setdefault(label, len(labels))
             eid = ids[(lemma, pos)]
             targets[str(eid)] = [lemma, pos]
-            redirects.setdefault(form, []).append([eid, labels.index(label)])
-        return {"entries": [o[1] for o in entries], "redirects": redirects, "targets": targets, "form_labels": labels}
+            redirects.setdefault(form, []).append([eid, label_index])
+        return {"entries": [o[1] for o in entries], "redirects": redirects, "targets": targets, "form_labels": list(labels)}
     return payload_for
 
 

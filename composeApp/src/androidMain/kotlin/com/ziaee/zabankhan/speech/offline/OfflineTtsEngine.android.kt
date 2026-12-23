@@ -6,6 +6,7 @@ import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
 import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.lang.splitSentences
 import com.ziaee.zabankhan.speech.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,7 +44,9 @@ class OfflineTtsEngine(private val context: Context, private val scope: Coroutin
         job = scope.launch {
             speaking.value = true
             try {
-                val sentences = splitSentences(text)
+                val sentences = if (offlineTtsBaseCode(langCode) == Languages.GERMAN.code) {
+                    splitSentences(text, Languages.GERMAN)
+                } else splitSentences(text)
                 require(sentences.isNotEmpty()) { "No text to speak" }
                 val tts = withContext(Dispatchers.Default) { load(langCode) }
                 cacheDir.mkdirs()

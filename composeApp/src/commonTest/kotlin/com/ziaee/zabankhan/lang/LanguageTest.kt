@@ -30,6 +30,17 @@ class LanguageTest {
         assertEquals(4, splitSentences(english, Languages.ENGLISH).size)
         assertEquals(IntRange.EMPTY, sentenceAround("", 0, Languages.ENGLISH))
     }
+    @Test fun germanWordsAbbreviationsAndDatesStayIntact() {
+        val text = "Am 3. Oktober trifft Dr. Müller ein. Die Straße ist groß."
+        assertEquals(listOf("Am", "Oktober", "trifft", "Dr", "Müller", "ein", "Die", "Straße", "ist", "groß"),
+            tokenizeSurface(text, Languages.GERMAN).map { it.text })
+        assertEquals(listOf("Am 3. Oktober trifft Dr. Müller ein.", "Die Straße ist groß."),
+            splitSentences(text, Languages.GERMAN).map { text.substring(it) })
+        assertEquals("strasse gross", normalizeForMatch("Straße groß", Languages.GERMAN))
+        val abbreviations = "Wir fahren z. B. nach Köln, d.h. Am 3. Mai geht es los. Der Bus kostet 3. Dann gehen wir."
+        assertEquals(listOf("Wir fahren z. B. nach Köln, d.h. Am 3. Mai geht es los.", "Der Bus kostet 3.", "Dann gehen wir."),
+            splitSentences(abbreviations, Languages.GERMAN).map { abbreviations.substring(it) })
+    }
     @Test fun dictionaryWordsAreEncodedAsUtf8() {
         assertEquals("a%20b%2F%C3%A9", percentEncode("a b/é"))
         assertTrue(Languages.PERSIAN.dictionaryLinks.first().urlFor("کتاب").contains("%"))

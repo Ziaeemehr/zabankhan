@@ -28,6 +28,8 @@ private fun foldChar(c: Char, lang: LanguageSpec): String {
         else -> c.lowercase()
     }
     val lower = c.lowercase()
+    // Text matching folds ß. V2 dictionary lookups use the pack's own normalization.
+    if (lang.code == Languages.GERMAN.code && lower == "ß") return "ss"
     return latinFolds[lower.singleOrNull()] ?: when (c) {
         '’', '‘', 'ʼ', '`' -> "'"
         else -> lower

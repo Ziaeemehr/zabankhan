@@ -137,4 +137,17 @@ class GrammarDataTest {
         assertEquals(listOf("a an the"), parsed.aliasesLearning)
         assertEquals("An apple", (parsed.blocks.last() as GrammarBlock.Examples).items.single().learning.text)
     }
+
+    @Test fun germanGrammarReadsDeSuffixedPackFields() {
+        val noteJson = """{"version":1,"notes":[{"id":"articles","group":"basics","level":"A1","titleDe":"Artikel","titleFa":"حرف تعریف","aliasesDe":["der die das"],"aliasesFa":[],"related":[],"blocks":[{"type":"summary","markdown":[]},{"type":"usage","markdown":[]},{"type":"structure","patterns":[],"text":[]},{"type":"examples","items":[{"id":"one","de":"Das Haus","fa":"خانه","highlights":[[0,3]]}]}]}]}"""
+        val note = parseGrammarNotes(noteJson, Languages.GERMAN).single()
+        assertEquals("Artikel", note.titleLearning)
+        assertEquals(listOf("der die das"), note.aliasesLearning)
+        assertEquals("Das Haus", (note.blocks.last() as GrammarBlock.Examples).items.single().learning.text)
+
+        val index = """{"version":1,"sections":[{"id":"basics","titleDe":"Grundlagen","titleFa":"پایه","notes":["articles"],"aliases":[]}]}"""
+        assertEquals("Grundlagen", parseGrammarIndex(index, Languages.GERMAN, listOf(note)).single().titleLearning)
+        val posters = parseGrammarPosters("""{"version":1,"posters":[{"id":"articles","titleDe":"Artikel","titleFa":"حرف تعریف","file":"articles.webp","notes":["articles"]}]}""", Languages.GERMAN)
+        assertEquals("Artikel", posters.single().titleLearning)
+    }
 }

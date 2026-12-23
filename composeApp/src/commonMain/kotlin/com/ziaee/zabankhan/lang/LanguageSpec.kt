@@ -130,6 +130,43 @@ object Languages {
         ownDictionaryAvailable = true,
         learnerPackId = "en/learner",
     )
+    val GERMAN = LanguageSpec(
+        "de", "German", "Deutsch", Script.LATIN, TextDir.LTR, emptyList(), "de-DE", "de-DE", listOf(
+            DictionaryLink("B-amooz", "https://dic.b-amooz.com/de/dictionary/w?word={word}", setOf("fa")),
+            DictionaryLink("Glosbe", "https://glosbe.com/de/fa/{word}", setOf("fa")),
+            DictionaryLink("Duden", "https://www.duden.de/rechtschreibung/{word}"),
+            DictionaryLink("DWDS", "https://www.dwds.de/wb/{word}"),
+            DictionaryLink("PONS", "https://en.pons.com/translate/german-english/{word}", setOf("en")),
+            DictionaryLink("Collins", "https://www.collinsdictionary.com/dictionary/german-english/{word}", setOf("en")),
+            DictionaryLink("Verbformen", "https://www.verbformen.de/konjugation/?w={word}"),
+            DictionaryLink("Wiktionary", "https://de.wiktionary.org/wiki/{word}"),
+        ),
+        onlineVoices = listOf(
+            "de-DE-KatjaNeural", "de-DE-ConradNeural",
+            "de-DE-SeraphinaMultilingualNeural", "de-DE-FlorianMultilingualNeural",
+            "de-AT-IngridNeural", "de-AT-JonasNeural", "de-CH-LeniNeural", "de-CH-JanNeural",
+        ),
+        offlineSpeechModel = OfflineSpeechModel(
+            "vosk-model-small-de-0.15", "https://alphacephei.com/vosk/models/vosk-model-small-de-0.15.zip", 46,
+        ),
+        offlineTtsModel = OfflineTtsModel(
+            dirName = "vits-piper-de_DE-thorsten-medium",
+            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-de_DE-thorsten-medium.tar.bz2",
+            sha256 = "50487d9c95fdf2191f31d2588569381063ba1591dcd4c7d4bdd30f12b2191714",
+            sizeBytes = 67214254L,
+            modelFile = "de_DE-thorsten-medium.onnx",
+            voiceId = "thorsten",
+            voiceLabel = "Thorsten (de)",
+        ),
+        voicePreview = "Hallo! So klingt diese Stimme beim Vorlesen.",
+        grammarSearchStopWords = setOf("und", "oder", "vs", "der", "die", "das", "den", "dem", "des", "ein", "eine", "von"),
+        grammarAlternativeSeparator = " oder ",
+        dictionaryLeadingArticles = setOf(
+            "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "eines", "einer",
+        ),
+        ownDictionaryAvailable = true,
+        dictionaryNounArticles = mapOf("m" to "der", "f" to "die", "n" to "das", "p" to "die"),
+    )
     val PERSIAN = LanguageSpec(
         "fa", "Persian", "فارسی", Script.ARABIC, TextDir.RTL, emptyList(), "fa-IR", "fa-IR", listOf(
             DictionaryLink("Dehkhoda / Vajehyab", "https://vajehyab.com/?q={word}"),
@@ -137,12 +174,13 @@ object Languages {
             DictionaryLink("Abadis", "https://abadis.ir/fatofa/{word}/"),
         ),
     )
-    val all: List<LanguageSpec> = listOf(FRENCH, ENGLISH, PERSIAN)
+    val all: List<LanguageSpec> = listOf(FRENCH, ENGLISH, GERMAN, PERSIAN)
 
     /** Supported learning content, including temporarily unavailable language choices. */
-    val learnable: List<LanguageSpec> = listOf(FRENCH, ENGLISH)
+    val learnable: List<LanguageSpec> = listOf(FRENCH, ENGLISH, GERMAN)
+    val visibleLearning: List<LanguageSpec> get() = learnable.filter { it != GERMAN || DebugPilot.germanEnabled }
     /** Languages currently selectable in onboarding and settings. */
-    val enabledLearning: List<LanguageSpec> get() = if (DebugPilot.assets != null) listOf(FRENCH, ENGLISH) else listOf(FRENCH)
+    val enabledLearning: List<LanguageSpec> get() = visibleLearning.filter { it != ENGLISH || DebugPilot.assets != null }
     fun byCode(code: String): LanguageSpec? = all.firstOrNull { it.code == code.lowercase() }
 }
 

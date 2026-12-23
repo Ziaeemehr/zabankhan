@@ -2,6 +2,7 @@ package com.ziaee.zabankhan.ui
 
 import com.ziaee.zabankhan.data.VocabEntry
 import com.ziaee.zabankhan.lang.LanguageSpec
+import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.lang.normalizeForMatch
 import com.ziaee.zabankhan.srs.VocabStatus
 import com.ziaee.zabankhan.srs.status
@@ -27,14 +28,20 @@ internal fun vocabularyCompletions(words: List<VocabEntry>, query: String, langu
 
 /** Spreadsheet examples follow the active pack's language, including English learning screens. */
 internal fun wordsCsvSample(language: String): String = when (language) {
-    "fr" -> """word,meaning,sentence,deck
+    Languages.GERMAN.code -> """word,meaning,sentence,deck
+Hallo,hello / سلام,"Hallo, wie geht es dir?",Grundlagen
+danke,thank you / مرسی,Vielen Dank!,Grundlagen
+der Bahnhof,train station / ایستگاه قطار,Ich gehe zum Bahnhof.,Reisen
+"""
+    Languages.FRENCH.code -> """word,meaning,sentence,deck
 bonjour,hello / سلام,"Bonjour, comment ça va ?",Basics
 merci,thank you / مرسی,Merci beaucoup !,Basics
 la gare,train station / ایستگاه قطار,Je vais à la gare.,Voyage
 """
-    else -> """word,meaning,sentence,deck
+    Languages.ENGLISH.code -> """word,meaning,sentence,deck
 hello,سلام,"Hello, how are you?",Basics
 thank you,متشکرم,Thank you very much!,Basics
 the station,ایستگاه,I am going to the station.,Travel
 """
+    else -> "word,meaning,sentence,deck\n"
 }

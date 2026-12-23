@@ -87,7 +87,7 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
     val selected = currentSettings?.let(service::chosenProvider)
     val cloudName = currentSettings?.let(service::cloudProviderName).orEmpty()
     val dictLang = context?.languageCode ?: settings?.learningLang
-    val canDictate = dictLang != null && Languages.learnable.any { it.code == dictLang }
+    val canDictate = dictLang != null && Languages.visibleLearning.any { it.code == dictLang }
     var dictChoice by remember(dictLang) { mutableStateOf(dictLang) }
     val systemDictation = rememberSystemDictation { result ->
         result.onSuccess { text -> if (text.isNotBlank()) input = input + (if (input.isBlank()) "" else " ") + text }

@@ -2,6 +2,7 @@ package com.ziaee.zabankhan.assistant
 
 import com.ziaee.zabankhan.data.AppSettings
 import com.ziaee.zabankhan.data.SettingsRepository
+import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.translate.llm.LlmClient
 import com.ziaee.zabankhan.translate.llm.LlmError
 import com.ziaee.zabankhan.translate.llm.LlmPrompt
@@ -54,7 +55,7 @@ class AssistantService(
 }
 
 fun assistantSystemPrompt(meaningLangCode: String, targetLanguageName: String): String {
-    val meaningLanguage = when (meaningLangCode) { "fa" -> "Persian"; "en" -> "English"; "fr" -> "French"; else -> "the user's meaning language" }
+    val meaningLanguage = Languages.byCode(meaningLangCode)?.englishName ?: "the user's meaning language"
     return "You are a $targetLanguageName tutor. Reply in $meaningLanguage. " +
         "Answer the learner's question directly in the first sentence. No greeting, no self-introduction, no summary of what you will do, no closing offer. " +
         "A reference text may be attached: use it only when the question is about it; if the question is about something else, just answer it. " +

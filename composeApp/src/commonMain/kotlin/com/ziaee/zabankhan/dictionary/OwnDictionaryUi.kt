@@ -150,10 +150,27 @@ private fun OwnDictionaryBlockContent(lookup: DictionaryLookup, lang: LanguageSp
             onExpandChange = { DictionarySectionMemory.set("word-family", it) })
     }
     if (lookup.via.isNotEmpty()) {
-        val names = formCodeNames()
-        Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) { Text(lookup.via.joinToString(" · ") { redirect ->
-            "${redirect.form} → ${redirect.lemma} · ${formLabelText(redirect.labels.joinToString(";")) { names[it] ?: it }}"
-        }, Modifier.fillMaxWidth().padding(12.dp), style = MaterialTheme.typography.bodyMedium.merge(contentStyle(lookup.query))) }
+        val german = lang.code == Languages.GERMAN.code
+        val names = formCodeNames(lang)
+        fun labels(redirect: DictionaryRedirect) =
+            formLabelText(redirect.labels.joinToString(";")) { names[it] ?: it }
+        Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) {
+            if (german) {
+                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    lookup.via.forEach { redirect ->
+                        val words = "${redirect.form} → ${redirect.lemma}"
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(words, style = contentStyle(words))
+                            val label = labels(redirect)
+                            Text(label, Modifier.weight(1f), style = contentStyle(label))
+                        }
+                    }
+                }
+            } else {
+                Text(lookup.via.joinToString(" · ") { "${it.form} → ${it.lemma} · ${labels(it)}" },
+                    Modifier.fillMaxWidth().padding(12.dp), style = MaterialTheme.typography.bodyMedium.merge(contentStyle(lookup.query)))
+            }
+        }
     }
     if (monolingualSelected) {
         val uri = LocalUriHandler.current
@@ -284,8 +301,39 @@ private fun DictionaryMachineFallback(
     }
 }
 
+private val germanPronouns = listOf("ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie")
+private val germanTenseResources = linkedMapOf(
+    "pres" to Res.string.own_form_pres,
+    "preterite" to Res.string.own_de_preterite,
+    "perfect" to Res.string.own_de_perfect,
+    "pluperfect" to Res.string.own_de_pluperfect,
+    "fut" to Res.string.own_de_future_i,
+    "future_ii" to Res.string.own_de_future_ii,
+    "subjunctive_i" to Res.string.own_de_subjunctive_i,
+    "subjunctive_ii" to Res.string.own_de_subjunctive_ii,
+    "subjunctive_present" to Res.string.own_de_subjunctive_present,
+    "subjunctive_preterite" to Res.string.own_de_subjunctive_preterite,
+    "subjunctive_perfect" to Res.string.own_de_subjunctive_perfect,
+    "subjunctive_pluperfect" to Res.string.own_de_subjunctive_pluperfect,
+    "subjunctive_future" to Res.string.own_de_subjunctive_future_i,
+    "subjunctive_future_ii" to Res.string.own_de_subjunctive_future_ii,
+    "imperative" to Res.string.own_form_imp,
+)
+
+private fun germanTenseKey(code: String): String = when (code.removeSuffix("_subordinate")) {
+    "present" -> "pres"
+    "future" -> "fut"
+    else -> code.removeSuffix("_subordinate")
+}
+
+internal fun germanConjugationTenses(forms: Map<String, List<String>>): List<String> =
+    forms.keys.filter { germanTenseKey(it) in germanTenseResources && forms.getValue(it).any(String::isNotBlank) }
+        .sortedBy { germanTenseResources.keys.indexOf(germanTenseKey(it)) }
+
+
 @Composable
-private fun formCodeNames(): Map<String, String> = mapOf(
+private fun formCodeNames(lang: LanguageSpec): Map<String, String> {
+    val common = mapOf(
     "ind" to stringResource(Res.string.own_form_ind), "subj" to stringResource(Res.string.own_form_subj),
     "cond" to stringResource(Res.string.own_form_cond), "imp" to stringResource(Res.string.own_form_imp),
     "pres" to stringResource(Res.string.own_form_pres), "impf" to stringResource(Res.string.own_form_impf),
@@ -298,7 +346,33 @@ private fun formCodeNames(): Map<String, String> = mapOf(
     "f" to stringResource(Res.string.own_form_f), "sg" to stringResource(Res.string.own_form_sg),
     "pl" to stringResource(Res.string.own_form_pl), "refl" to stringResource(Res.string.own_form_refl),
     "form" to stringResource(Res.string.own_form_form)
-)
+    )
+    if (lang.code != Languages.GERMAN.code) return common
+    val tenses = germanTenseResources.mapValues { (_, name) -> stringResource(name) }
+    return common + tenses + mapOf(
+        "past" to tenses.getValue("preterite"),
+        "genitive" to stringResource(Res.string.own_de_genitive),
+        "nom" to stringResource(Res.string.own_de_nominative),
+        "acc" to stringResource(Res.string.own_de_accusative),
+        "dat" to stringResource(Res.string.own_de_dative),
+        "n" to stringResource(Res.string.own_de_neuter),
+        "comparative" to stringResource(Res.string.own_de_comparative),
+        "superlative" to stringResource(Res.string.own_de_superlative),
+        "aux" to stringResource(Res.string.own_de_auxiliary),
+        "separable" to stringResource(Res.string.own_de_separable),
+        "third_person" to germanPronouns[2],
+        "zu_infinitive" to stringResource(Res.string.own_de_zu_infinitive),
+        "zu" to "zu",
+        "i" to "I",
+        "ii" to "II",
+        "alt" to stringResource(Res.string.own_de_alternative),
+        "gen" to stringResource(Res.string.own_de_genitive),
+        "plural" to common.getValue("pl"),
+        "comp" to stringResource(Res.string.own_de_comparative),
+        "sup" to stringResource(Res.string.own_de_superlative),
+        "future" to tenses.getValue("fut"),
+    ) + listOf("1s", "2s", "3s", "1p", "2p", "3p").zip(germanPronouns)
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -385,12 +459,10 @@ private fun LearnerTags(label: String, values: List<String>, onLookup: (String) 
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-internal fun OwnDictionaryEntryCard(entry: Entry, meanings: List<SenseMeaning>, target: String,
+internal fun OwnDictionaryEntryCard(entry: Entry, meanings: List<SenseMeaning>, target: String, lang: LanguageSpec,
     speak: (String) -> Unit, onLookup: (String) -> Unit) {
     var expressionExpanded by remember(entry.id) { mutableStateOf(true) }
     var sensesExpanded by remember(entry.id) { mutableStateOf(true) }
-    var tense by remember(entry.id) { mutableStateOf("pres") }
-    var tenseMenu by remember(entry.id) { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth().padding(vertical = ZabankhanDesign.spacing.xSmall), shape = MaterialTheme.shapes.large, elevation = CardDefaults.cardElevation(defaultElevation = ZabankhanDesign.elevations.card)) {
         Column(Modifier.fillMaxWidth().padding(ZabankhanDesign.spacing.small), verticalArrangement = Arrangement.spacedBy(ZabankhanDesign.spacing.xSmall)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -454,50 +526,75 @@ internal fun OwnDictionaryEntryCard(entry: Entry, meanings: List<SenseMeaning>, 
                 }
                 if (entry.expressions.size > 6) TextButton(onClick = { expressionExpanded = !expressionExpanded }) { Text(stringResource(if (expressionExpanded) Res.string.own_show_less else Res.string.own_show_more)) } }
             }
-            if (entry.forms.isNotEmpty()) {
-                Text(stringResource(Res.string.own_dictionary_forms), style = MaterialTheme.typography.titleSmall)
-                if (entry.pos.contains("verb", true) || entry.forms.keys.any { it in setOf("ind", "subj", "cond", "imp") }) {
-                    Box {
-                        TextButton(onClick = { tenseMenu = true }) {
-                            Text(stringResource(when (tense) {
-                                "impf" -> Res.string.own_form_impf
-                                "fut" -> Res.string.own_form_fut
-                                "cond" -> Res.string.own_form_cond
-                                "subj" -> Res.string.own_form_subj
-                                else -> Res.string.own_form_pres
-                            }))
-                        }
-                        EditorialActionMenu(
-                            expanded = tenseMenu,
-                            onDismissRequest = { tenseMenu = false }
-                        ) {
-                            listOf("pres", "impf", "fut", "cond", "subj").forEach { code ->
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(stringResource(when (code) {
-                                            "impf" -> Res.string.own_form_impf
-                                            "fut" -> Res.string.own_form_fut
-                                            "cond" -> Res.string.own_form_cond
-                                            "subj" -> Res.string.own_form_subj
-                                            else -> Res.string.own_form_pres
-                                        }))
-                                    },
-                                    onClick = { tense = code; tenseMenu = false }
-                                )
-                            }
-                        }
-                    }
-                    val forms = entry.forms[tense].orEmpty()
-                    val pronouns = listOf("je", "tu", "il", "nous", "vous", "ils")
-                    Surface(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f), shape = MaterialTheme.shapes.medium) {
-                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            forms.take(6).forEachIndexed { i, form -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text(pronouns[i], color = MaterialTheme.colorScheme.onSurfaceVariant); Text(form, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(form))) } }
-                        }
-                    }
-                    listOf("pp", "ppr", "inf", "aux").forEach { key -> entry.forms[key]?.firstOrNull()?.let { Text("${formCodeNames()[key] ?: key}: $it", style = MaterialTheme.typography.bodySmall.merge(contentStyle(it))) } }
-                } else { val codeNames = formCodeNames(); Text(entry.forms.entries.joinToString(" · ") { (key, values) -> "${codeNames[key] ?: key}: ${values.joinToString(", ")}" }, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(entry.word))) }
+            if (entry.forms.isNotEmpty()) OwnDictionaryForms(entry, lang)
+        }
+    }
+}
+
+@Composable
+internal fun OwnDictionaryForms(entry: Entry, lang: LanguageSpec) {
+    val german = lang.code == Languages.GERMAN.code
+    val names = formCodeNames(lang)
+    val tenses = if (german) germanConjugationTenses(entry.forms)
+        else if (entry.pos.contains("verb", true) || entry.forms.keys.any { it in setOf("ind", "subj", "cond", "imp") })
+            listOf("pres", "impf", "fut", "cond", "subj")
+        else emptyList()
+    Text(stringResource(Res.string.own_dictionary_forms), style = MaterialTheme.typography.titleSmall)
+    if (tenses.isNotEmpty()) {
+        val pronouns = if (german) germanPronouns else listOf("je", "tu", "il", "nous", "vous", "ils")
+        var tense by remember(entry.id, tenses) { mutableStateOf(tenses.first()) }
+        var expanded by remember(entry.id) { mutableStateOf(false) }
+        val subordinate = if (german) stringResource(Res.string.own_de_subordinate) else ""
+        fun tenseName(code: String): String {
+            val label = names[if (german) germanTenseKey(code) else code] ?: code
+            return if (code.endsWith("_subordinate")) "$label ($subordinate)" else label
+        }
+        Box {
+            TextButton(onClick = { expanded = true }) { Text(tenseName(tense)) }
+            EditorialActionMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                tenses.forEach { code ->
+                    DropdownMenuItem(text = { Text(tenseName(code)) }, onClick = { tense = code; expanded = false })
+                }
             }
         }
+        Surface(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f), shape = MaterialTheme.shapes.medium) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                entry.forms[tense].orEmpty().take(6).forEachIndexed { index, form ->
+                    if (!german || form.isNotBlank()) {
+                        val pronoun = pronouns[index]
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(pronoun, color = MaterialTheme.colorScheme.onSurfaceVariant, style = contentStyle(pronoun))
+                            Text(form, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(form)))
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (german) {
+        entry.forms.filterKeys { germanTenseKey(it) !in germanTenseResources }.forEach { (key, forms) ->
+            val values = forms.filter(String::isNotBlank)
+            if (values.isNotEmpty()) {
+                val label = names[key] ?: key
+                if (key == "separable") {
+                    Text(if (values.first() == "true") label else stringResource(Res.string.own_de_inseparable),
+                        style = MaterialTheme.typography.bodySmall)
+                } else {
+                    val text = values.joinToString(", ")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(label, style = MaterialTheme.typography.bodySmall.merge(contentStyle(label)))
+                        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall.merge(contentStyle(text)))
+                    }
+                }
+            }
+        }
+    } else if (tenses.isNotEmpty()) {
+        listOf("pp", "ppr", "inf", "aux").forEach { key ->
+            entry.forms[key]?.firstOrNull()?.let { Text("${names[key] ?: key}: $it", style = MaterialTheme.typography.bodySmall.merge(contentStyle(it))) }
+        }
+    } else {
+        Text(entry.forms.entries.joinToString(" · ") { (key, values) -> "${names[key] ?: key}: ${values.joinToString(", ")}" },
+            style = MaterialTheme.typography.bodyMedium.merge(contentStyle(entry.word)))
     }
 }
 
@@ -647,7 +744,7 @@ fun OwnDictionarySettings(vm: AppViewModel, settings: AppSettings, openSearch: (
             }
         }
     }
-    Languages.learnable.filter { it.ownDictionaryAvailable && it.code in settings.learningLangs }.forEach { lang ->
+    Languages.visibleLearning.filter { it.ownDictionaryAvailable && it.code in settings.learningLangs }.forEach { lang ->
         key(lang.code) {
             Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 DictionaryDownloadBlock(

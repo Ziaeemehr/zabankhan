@@ -70,3 +70,6 @@ iosApp/*.xcodeproj/project.xcworkspace/xcuserdata/
 content-tools/out/
 .codex-tmp/
 .claude/worktrees/
+
+# Unpublished German posters, copied in by zabankhan-learn/tools/merge_de_grammar.py
+composeApp/src/androidDebug/assets/pilot/images/

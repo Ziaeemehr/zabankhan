@@ -1,6 +1,7 @@
 package com.ziaee.zabankhan.discover
 
 import com.ziaee.zabankhan.lang.LanguageSpec
+import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.lang.percentEncode
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -9,8 +10,12 @@ import io.ktor.client.statement.bodyAsText
 
 sealed interface ContentSource { val id: String; val name: String }
 data class NewsSource(override val id: String, override val name: String, val feedUrl: String, val categories: List<String> = listOf("all")) : ContentSource
-data class WikiSource(override val id: String, override val name: String, val host: String) : ContentSource {
-    val api: String get() = "https://$host/w/api.php"
+data class WikiSource(
+    override val id: String,
+    override val name: String,
+    val host: String,
+    val api: String = "https://$host/w/api.php",
+) : ContentSource {
     fun articleUrl(title: String): String = "https://$host/wiki/" + percentEncode(title.replace(' ', '_'))
 }
 
@@ -29,6 +34,12 @@ object ContentSources {
             NewsSource("storynory", "Storynory", "https://www.storynory.com/feeds/stories", listOf("all", "culture")),
             WikiSource("simple_wikipedia", "Simple English Wikipedia", "simple.wikipedia.org"),
             WikiSource("wikisource", "Wikisource", "en.wikisource.org"),
+        ),
+        Languages.GERMAN.code to listOf(
+            NewsSource("dw", "Deutsche Welle", "https://rss.dw.com/xml/rss-de-all", listOf("all", "world", "europe", "politics", "culture", "science", "society", "economy")),
+            NewsSource("tagesschau", "tagesschau", "https://www.tagesschau.de/infoservices/alle-meldungen-100~rss2.xml", listOf("all", "world", "europe", "politics", "culture", "science", "society", "economy", "sports")),
+            WikiSource("klexikon", "Klexikon", "klexikon.zum.de", api = "https://klexikon.zum.de/api.php"),
+            WikiSource("wikisource", "Wikisource", "de.wikisource.org"),
         ),
     )
     fun forLanguage(spec: LanguageSpec): List<ContentSource> = byLanguage[spec.code].orEmpty()

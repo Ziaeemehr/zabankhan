@@ -13,5 +13,9 @@
     <string name="pos_prefix">Préfixe</string>
     <string name="pos_suffix">Suffixe</string>
     <string name="pos_particle">Particule</string>
+    <string name="pos_proper_noun">Nom propre</string>
+    <string name="pos_contraction">Contraction</string>
+    <string name="pos_postposition">Postposition</string>
+    <string name="pos_circumposition">Circonposition</string>
     <string name="pos_numeral">Numéral</string>
 </resources>

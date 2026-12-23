@@ -41,6 +41,7 @@ import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.data.VocabEntry
 import com.ziaee.zabankhan.data.VocabList
 import com.ziaee.zabankhan.lang.LanguageSpec
+import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.lang.isRtlText
 import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.resources.own_listen
@@ -76,7 +77,7 @@ internal fun CompactEntryCard(
             if (!initiallyExpanded) {
                 Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { DictionarySectionMemory.set("entry", !open) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     val pos = partOfSpeechResource(entry.pos)?.let { stringResource(it) } ?: entry.pos
-                    val summary = listOf(entry.word, pos).filter(String::isNotBlank).joinToString(" · ")
+                    val summary = listOf(entry.displayDictionaryHeadword(lang), pos).filter(String::isNotBlank).joinToString(" · ")
                     Text(summary, Modifier.weight(1f), maxLines = 2, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(summary)))
                     Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, modifier = Modifier.rotate(if (open) 180f else 0f))
                 }
@@ -98,14 +99,16 @@ private fun CompactEntryContents(
     wordFamily: @Composable () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(entry.word, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge.merge(contentStyle(entry.word)), maxLines = 1)
+        val headword = entry.displayDictionaryHeadword(lang)
+        Text(headword, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge.merge(contentStyle(headword)), maxLines = 1)
         val ipaLine = if (entry.ipaUk.isNotBlank() && entry.ipaUk != entry.ipa) "US ${entry.ipa}  UK ${entry.ipaUk}".trim() else entry.ipa
         if (ipaLine.isNotBlank()) Text(ipaLine, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(ipaLine)), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         IconButton(onClick = { speak(entry.word) }) { Icon(Icons.Default.VolumeUp, stringResource(Res.string.own_listen)) }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         val pos = partOfSpeechResource(entry.pos)?.let { stringResource(it) } ?: entry.pos
-        val posGender = listOf(pos, entry.gender).filter(String::isNotBlank).joinToString(" · ")
+        val german = lang.code == Languages.GERMAN.code
+        val posGender = if (german) pos else listOf(pos, entry.gender).filter(String::isNotBlank).joinToString(" · ")
         if (posGender.isNotBlank()) Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small) { Text(posGender, Modifier.padding(horizontal = 8.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall.merge(contentStyle(posGender))) }
         if (entry.freq > 0) Text(stringResource(if (entry.freq >= 4) Res.string.own_frequency_very_common else Res.string.own_frequency_common), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -168,7 +171,11 @@ private fun CompactEntryContents(
         Column { entry.expressions.forEach { TextButton(onClick = { onLookup(it) }) { Text(it, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium.merge(contentStyle(it))) } } }
     }
     if (entry.forms.isNotEmpty()) ExpandableSection(stringResource(if (entry.pos.contains("verb", true)) Res.string.own_compact_conjugation else Res.string.own_compact_forms, entry.forms.values.sumOf { it.size }), entry.forms.values.sumOf { it.size }, entry.id, "forms", icon = Icons.Outlined.TableChart) {
-        OwnDictionaryEntryCard(entry, meanings, target, speak, onLookup)
+        if (lang.code == Languages.GERMAN.code) {
+            Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                OwnDictionaryForms(entry, lang)
+            }
+        } else OwnDictionaryEntryCard(entry, meanings, target, lang, speak, onLookup)
     }
         }
       }
@@ -278,7 +285,14 @@ private fun FamilyPairRow(
     }
 }
 
+private fun Entry.displayDictionaryHeadword(lang: LanguageSpec): String =
+    if (lang.code == Languages.GERMAN.code) wordFamilyArticle(lang).orEmpty() + word else word
+
 internal fun Entry.wordFamilyArticle(lang: LanguageSpec): String? {
+    if (lang.code == Languages.GERMAN.code && pos in setOf("noun", "proper noun")) {
+        val articles = gender.split('/').mapNotNull(lang.dictionaryNounArticles::get).distinct()
+        return articles.takeIf { it.isNotEmpty() }?.joinToString("/", postfix = " ")
+    }
     if (pos != "noun") return null
     val article = lang.dictionaryNounArticles[gender] ?: return null
     val elided = lang.elisionPrefixes.firstOrNull { it.length == 2 && it.first() == article.first() }
