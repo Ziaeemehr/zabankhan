@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.pdf
 
+import kotlinx.coroutines.test.runTest
 import kotlin.test.*
 import kotlin.test.Test
 
@@ -41,5 +42,24 @@ class OcrRegionFilterTest {
         assertEquals(1..2, OcrRegionFilter.wordRange(words, polygon) { it == 0 })
         // A middle word is never dropped, even if flagged.
         assertEquals(0..2, OcrRegionFilter.wordRange(words, polygon) { it == 1 })
+    }
+
+    private fun word(text: String, left: Float, top: Float, right: Float, bottom: Float) = PdfWord(text, PdfRect(left, top, right, bottom), 0)
+
+    @Test fun regionReadDropsWordsFromTheMargin() = runTest {
+        val rect = PdfRect(.4f, .4f, .6f, .6f)
+        val words = recognizeRegion(rect, listOf(1000), read = {
+            listOf(word("above", .4f, 0f, .6f, .08f), word("inside", .4f, .45f, .6f, .55f))
+        }, pageWords = { error("Not needed") })
+        assertEquals(listOf("inside"), words.map { it.text })
+    }
+
+    @Test fun emptyReadTriesTheNextWidthThenThePageWords() = runTest {
+        val rect = PdfRect(.4f, .4f, .6f, .6f)
+        val widths = mutableListOf<Int>()
+        val words = recognizeRegion(rect, listOf(4000, 2500), read = { widths += it; emptyList() },
+            pageWords = { listOf(word("in", .45f, .45f, .5f, .5f), word("out", .1f, .1f, .2f, .2f)) })
+        assertEquals(listOf(4000, 2500), widths)
+        assertEquals(listOf("in"), words.map { it.text })
     }
 }

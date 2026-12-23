@@ -10,9 +10,9 @@ actual fun createVoiceRecorder(): SpeechRecognizer = DesktopVoiceRecorder()
 actual fun recognitionSupport(language: LanguageSpec): RecognitionSupport =
     RecognitionSupport(downloadableModels = true, systemAvailable = false, onDeviceAvailable = language.offlineSpeechModel != null)
 
-actual fun createLocalTts(): Tts? = null
-actual val localTtsSupported: Boolean = false
-@Composable actual fun LocalTtsSettings(language: LanguageSpec) = Unit
+actual fun createLocalTts(): Tts? = com.ziaee.zabankhan.speech.local.DesktopLocalTts()
+actual val localTtsSupported: Boolean = true
+@Composable actual fun LocalTtsSettings(language: LanguageSpec) = com.ziaee.zabankhan.speech.local.XttsSettingsUi(language)
 @Composable actual fun rememberSystemDictation(onResult: (Result<String>) -> Unit): ((String) -> Unit)? = null
 @Composable actual fun rememberMicPermission(): MicPermission = rememberVoiceRecordingPermission()
 @Composable actual fun rememberVoiceRecordingPermission(onResult: (Boolean) -> Unit): MicPermission {

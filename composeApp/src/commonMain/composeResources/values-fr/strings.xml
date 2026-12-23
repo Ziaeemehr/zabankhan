@@ -246,7 +246,7 @@
     <string name="grammar_search_no_results">Aucune note ne correspond à votre recherche.</string>
     <string name="grammar_filter_clear">Afficher tous les niveaux</string>
     <string name="grammar_favourites">Favoris</string>
-    <string name="grammar_favourites_empty">Aucun favori. Touchez l’étoile d’une note pour l’ajouter.</string>
+    <string name="grammar_favourites_empty">Aucun favori. Appuyez sur l’étoile d’une note pour l’ajouter.</string>
     <string name="grammar_recent_empty">Vous n’avez encore ouvert aucune note.</string>
     <string name="grammar_posters">Infographies</string>
     <string name="grammar_posters_empty">Les affiches de synthèse de chaque sujet apparaîtront ici.</string>
@@ -299,6 +299,8 @@
     <string name="font_scale_medium">Moyenne</string>
     <string name="font_scale_small">Petite</string>
     <string name="font_scale_xlarge">Très grande</string>
+    <string name="gesture_guide_title_desktop">Guide de la souris</string>
+    <string name="gesture_reading_row_2_desktop">Glisser sur les mots → sélectionner du texte</string>
     <string name="gesture_guide_title">Guide des gestes</string>
     <string name="highlight_blue">Bleu</string>
     <string name="highlight_choose_color">Choisir une couleur</string>
@@ -523,7 +525,7 @@
     <string name="grammar_review_path">Parcours de révision conseillé</string>
     <string name="grammar_review_start">Commencer ici</string>
     <string name="grammar_study_index">Parcours de grammaire</string>
-    <string name="grammar_study_index_hint">Suivez les branches dans l’ordre ; touchez une leçon pour la lire.</string>
+    <string name="grammar_study_index_hint">Suivez les branches dans l’ordre ; ouvrez une leçon pour la lire.</string>
     <string name="grammar_index_expanded">Développé</string>
     <string name="grammar_index_collapsed">Réduit</string>
     <string name="grammar_previous_lesson">Leçon précédente</string>
@@ -548,4 +550,24 @@
     <string name="assistant_stop">Arrêter</string>
     <string name="assistant_send">Envoyer</string>
     <string name="assistant_close">Fermer</string>
+    <string name="assistant_wifi_advice_desktop">Les modèles pèsent plusieurs gigaoctets. Ensuite, les explications fonctionnent hors ligne et sont gratuites.</string>
+    <string name="assistant_model_active">Prêt · utilisé</string>
+    <string name="translation_local_model">Modèle sur cet ordinateur (Gemma)</string>
+    <string name="translation_local_model_hint">Traduit sur cet ordinateur, sans internet. Si le modèle échoue, la traduction Google est utilisée. Un modèle plus grand traduit mieux mais plus lentement. Le plus grand modèle installé est utilisé. La première traduction est lente, le temps de charger le modèle.</string>
+    <string name="xtts_title">Voix XTTS</string>
+    <string name="xtts_this_computer">Cet ordinateur</string>
+    <string name="xtts_server_address">Adresse du serveur</string>
+    <string name="xtts_unsupported">Cet ordinateur ne peut pas exécuter XTTS. Utilisez une adresse de serveur.</string>
+    <string name="xtts_install_agreement">L’installation télécharge de 3 à 5 Go. La licence Coqui CPML autorise uniquement un usage non commercial. En sélectionnant « Installer », vous acceptez cette licence.</string>
+    <string name="xtts_not_installed">XTTS n’est pas installé</string>
+    <string name="xtts_ready">XTTS est installé</string>
+    <string name="xtts_install_error">Échec de la configuration de XTTS (%1$s)</string>
+    <string name="xtts_step_download">Téléchargement de uv…</string>
+    <string name="xtts_step_python">Préparation de Python…</string>
+    <string name="xtts_step_packages">Installation de XTTS et de ses dépendances…</string>
+    <string name="xtts_step_model">Téléchargement et test du modèle vocal (1,9 Go)…</string>
+    <string name="xtts_step_remove">Désinstallation de XTTS…</string>
+    <string name="xtts_install">Installer</string>
+    <string name="xtts_uninstall">Désinstaller</string>
+    <string name="xtts_save_failed">Impossible d’enregistrer les paramètres XTTS</string>
 </resources>

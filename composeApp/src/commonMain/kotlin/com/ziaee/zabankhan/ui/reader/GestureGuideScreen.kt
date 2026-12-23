@@ -47,17 +47,19 @@ private fun GestureGuideRow(kind: GestureKind, text: String) {
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun GestureGuideScreen(lang: LanguageSpec, section: String = "reading", onBack: () -> Unit) {
+    val desktop = LocalDesktopLayout.current
     val sections = listOf(
         GestureSection("reading", Res.string.gesture_reading_title, listOf(
             GestureRow(GestureKind.TAP, Res.string.gesture_reading_row_1),
-            GestureRow(GestureKind.LONG_PRESS, Res.string.gesture_reading_row_2),
+            if (desktop) GestureRow(GestureKind.DRAG, Res.string.gesture_reading_row_2_desktop)
+            else GestureRow(GestureKind.LONG_PRESS, Res.string.gesture_reading_row_2),
             GestureRow(GestureKind.TAP, Res.string.gesture_reading_row_4)
         ))
     )
     val sectionIndex = sections.indexOfFirst { it.key == section }
-    val state = rememberLazyListState(initialFirstVisibleItemIndex = if (sectionIndex >= 0) sectionIndex + 1 else 0)
+    val state = rememberLazyListState(initialFirstVisibleItemIndex = if (sectionIndex >= 0 && !desktop) sectionIndex + 1 else 0)
     Scaffold(topBar = {
-        TopAppBar(title = { Text(stringResource(Res.string.gesture_guide_title)) }, navigationIcon = {
+        TopAppBar(title = { Text(stringResource(if (desktop) Res.string.gesture_guide_title_desktop else Res.string.gesture_guide_title)) }, navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.accessibility_back))
             }
@@ -65,7 +67,7 @@ internal fun GestureGuideScreen(lang: LanguageSpec, section: String = "reading",
     }) { padding ->
         LazyColumn(state = state, modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            item(key = "legend") {
+            if (!desktop) item(key = "legend") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     GestureKind.entries.forEach { kind ->

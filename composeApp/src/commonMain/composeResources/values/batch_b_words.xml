@@ -59,7 +59,7 @@
     <string name="b_words_vocab_edit_sentence">Sentence</string>
     <string name="b_words_vocab_edit_title">Edit card</string>
     <string name="b_words_vocab_edit_word">Word</string>
-    <string name="b_words_vocab_empty_hint">No words saved yet. Tap a word on the Reading screen to open the dictionary.</string>
+    <string name="b_words_vocab_empty_hint">No words saved yet. Choose a word on the Reading screen to open the dictionary.</string>
     <string name="b_words_vocab_list_all">All</string>
     <string name="b_words_vocab_list_name_field">List name</string>
     <string name="b_words_vocab_list_new">New list</string>

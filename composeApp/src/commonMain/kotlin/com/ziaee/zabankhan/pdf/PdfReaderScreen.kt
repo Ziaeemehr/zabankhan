@@ -542,8 +542,11 @@ private data class PdfTextNoteEditor(
                                         // Area mode disables new scrolling; also wait out any existing fling.
                                         if (handle.deferWorkWhileScrolling) snapshotFlow { list.isScrollInProgress }.first { !it }
                                         val recognized = withContext(Dispatchers.Default) {
-                                            val highResolution = handle.renderPage(index, OcrRegionFilter.renderWidth(rect, handle.pageAspect(index), image.width))
-                                            createOcrEngine().recognizeWords(cropPdfImage(highResolution, rect), text.lang)
+                                            val region = OcrRegionFilter.expanded(rect)
+                                            val width = OcrRegionFilter.renderWidth(rect, handle.pageAspect(index), image.width)
+                                            recognizeRegion(rect, listOf(width, width * 5 / 8), read = { size ->
+                                                createOcrEngine().recognizeWords(cropPdfImage(handle.renderPage(index, size), region), text.lang)
+                                            }, pageWords = { layout.get(index) })
                                         }
                                         areaText = PdfTextCleaner.clean(recognized.joinToString(" ") { it.text })
                                     } catch (e: CancellationException) { throw e }

@@ -16,7 +16,7 @@
     <string name="review_autoplay_back">Back</string>
     <string name="review_autoplay_both">Both</string>
     <string name="shadowing_model_prompt_title">Download %1$s speech model?</string>
-    <string name="shadowing_model_prompt_body">Offline recognition needs a one-time download of about %1$d MB. Your voice never leaves the phone.</string>
+    <string name="shadowing_model_prompt_body">Offline recognition needs a one-time download of about %1$d MB. Your voice never leaves this device.</string>
     <string name="shadowing_model_download">Download</string>
     <string name="shadowing_use_android_engine">Use Android recognizer</string>
     <string name="shadowing_model_downloading">Downloading speech model… %1$d%</string>

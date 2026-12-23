@@ -57,7 +57,10 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
     }
     fun configure(value: AppSettings) {
         // configure runs on every App recomposition; only an engine switch invalidates the voice id.
-        if (value.voiceEngine != settings.voiceEngine) { stop(); voice = null }
+        if (value.voiceEngine != settings.voiceEngine) {
+            stop(); voice = null
+            if (value.voiceEngine == "local") local?.readyOrWarmUp()
+        }
         settings = value
     }
     override fun voices(langCode: String) = if (settings.voiceEngine == "offline") {
@@ -124,11 +127,13 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
                 if (choice.engine == VoiceEngine.LOCAL) {
                     // After a failure, skip the server for a minute so each sentence doesn't wait on a timeout again.
                     val serverDown = com.ziaee.zabankhan.data.nowMs() < localDownUntil
-                    if (!serverDown) completed = try { play(local ?: device, 0, requestedVoice) }
+                    // A voice that is still loading must not keep the learner waiting; a preview is of this very voice, so it waits.
+                    val loading = !serverDown && !preview && internetAvailable() && local?.readyOrWarmUp() == false
+                    if (!serverDown && !loading) completed = try { play(local ?: device, 0, requestedVoice) }
                         catch (error: CancellationException) { throw error } catch (_: Exception) { false }
                     if (!completed) {
                         // The Wi-Fi voice server is unreachable: say so once and continue with the online/offline chain.
-                        if (!serverDown) {
+                        if (!serverDown && !loading) {
                             localDownUntil = com.ziaee.zabankhan.data.nowMs() + 60_000
                             SpeechEngine.localUnavailableNotice.tryEmit(Unit)
                         }

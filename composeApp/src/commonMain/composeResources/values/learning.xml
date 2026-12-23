@@ -283,8 +283,8 @@
     <string name="learn_lesson_dictation_answer">Your answer</string>
     <string name="learn_lesson_dictation_hint">Écrivez en français…</string>
     <string name="learn_lesson_repeat_prompt">Listen and repeat the sentence aloud</string>
-    <string name="learn_lesson_repeat_record">Tap to record yourself</string>
-    <string name="learn_lesson_repeat_stop">Recording… Tap to stop</string>
+    <string name="learn_lesson_repeat_record">Press to record yourself</string>
+    <string name="learn_lesson_repeat_stop">Recording… Press to stop</string>
     <string name="learn_lesson_repeat_saving">Finishing recording…</string>
     <string name="learn_lesson_repeat_compare">Listen to both recordings and compare</string>
     <string name="learn_lesson_repeat_original">Original audio</string>

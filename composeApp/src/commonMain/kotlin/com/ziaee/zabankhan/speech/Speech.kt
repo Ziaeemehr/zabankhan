@@ -34,6 +34,8 @@ interface Tts {
     fun setVoice(id: String?)
     /** Warm caches for text likely spoken next (online voice); no-op for device voices. */
     fun prefetch(text: String, langCode: String, rate: Float) {}
+    /** False while this voice is still loading (the call starts the loading); another voice should speak meanwhile. */
+    fun readyOrWarmUp(): Boolean = true
 }
 expect fun createDeviceTts(): Tts
 expect fun createLocalTts(): Tts?

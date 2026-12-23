@@ -152,7 +152,8 @@ internal fun PdfInkToolbar(
                             } else if (!highlighter) {
                                 PdfInkSettingSwitch(Icons.Default.Gesture, stringResource(Res.string.pdf_smooth_pen), smoothPen, onSmoothPen)
                             }
-                            PdfInkSettingSwitch(Icons.Default.TouchApp, stringResource(Res.string.pdf_pen_finger), fingerInk, onFinger)
+                            // A mouse or pen always draws; the finger choice is for phones and tablets.
+                            if (!com.ziaee.zabankhan.ui.LocalDesktopLayout.current) PdfInkSettingSwitch(Icons.Default.TouchApp, stringResource(Res.string.pdf_pen_finger), fingerInk, onFinger)
                         }
                         HorizontalDivider(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), color = colors.outlineVariant)
                         DropdownMenuItem(

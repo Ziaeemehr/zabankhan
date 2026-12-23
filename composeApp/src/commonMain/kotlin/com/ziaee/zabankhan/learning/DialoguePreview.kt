@@ -273,15 +273,11 @@ internal data class DialoguePreviewLesson(
         require(level in learningLevels && order > 0 && unitId.isNotBlank())
         require(id.isNotBlank() && targetLanguage.isNotBlank())
         require(titleFr.isNotBlank() && objectiveFr.isNotBlank())
-        require(turns.size in 6..10 && turns.map { it.id }.toSet().size == turns.size)
+        require(turns.size in 6..MAX_LESSON_TURNS && turns.map { it.id }.toSet().size == turns.size)
         require(turns.all { it.speaker.isNotBlank() && it.french.isNotBlank() && it.persian.isNotBlank() })
         require(vocabulary.size >= 4 && vocabulary.all { it.french.isNotBlank() && it.persian.isNotBlank() })
         require(usageNoteFa.isNotBlank() && questions.size >= 2)
         require(validMeaningTranslations(usageNoteI18n))
-        questions.forEach { question ->
-            val sentence = question.reorder?.sentence ?: question.choice.blankFilled()
-            require(sentence == null || turns.any { sentence in it.french })
-        }
         require(generation == "llm" && status == "draft")
         require(grammarTips.size <= MAX_GRAMMAR_TIPS && grammarNoteIds.all { it.isNotBlank() } && grammarNoteId?.isNotBlank() != false)
         require(practiceMode == null || practiceMode.isNotBlank())
@@ -304,11 +300,11 @@ internal data class DialoguePreviewLesson(
         }
         appendLine("# $titleFr")
         appendLine()
-        appendLine(LessonSection.OBJECTIVE.markdownHeading())
+        appendLine(LessonSection.OBJECTIVE.markdownHeading(targetLanguage))
         appendLine()
         appendLine("*$objectiveFr*")
         appendLine()
-        appendLine(LessonSection.DIALOGUE.markdownHeading())
+        appendLine(LessonSection.DIALOGUE.markdownHeading(targetLanguage))
         appendLine()
         turns.forEach { turn ->
             appendLine(turn.markdown())
@@ -318,12 +314,12 @@ internal data class DialoguePreviewLesson(
                 appendLine()
             }
         }
-        appendLine(LessonSection.VOCABULARY.markdownHeading())
+        appendLine(LessonSection.VOCABULARY.markdownHeading(targetLanguage))
         appendLine()
         vocabulary.forEach { appendLine(it.markdown()) }
         appendLine()
         if (grammarTips.isNotEmpty()) {
-            appendLine(LessonSection.GRAMMAR.markdownHeading(locale))
+            appendLine(LessonSection.GRAMMAR.markdownHeading(targetLanguage, locale))
             appendLine()
             grammarTips.forEach { tip ->
                 val explanation = meaningText(tip.tipFa, tip.tipI18n, locale)
@@ -333,7 +329,7 @@ internal data class DialoguePreviewLesson(
                 appendLine()
             }
         }
-        appendLine(LessonSection.TAKEAWAY.markdownHeading(locale))
+        appendLine(LessonSection.TAKEAWAY.markdownHeading(targetLanguage, locale))
         appendLine()
         val takeaway = meaningText(usageNoteFa, usageNoteI18n, locale)
         appendLine(lessonNoteMarkdown(takeaway))
@@ -347,7 +343,7 @@ internal data class DialoguePreviewLesson(
         return buildString {
             append(body)
             append("\n\n")
-            appendLine(LessonSection.VOCABULARY.markdownHeading())
+            appendLine(LessonSection.VOCABULARY.markdownHeading(targetLanguage))
             appendLine()
             missing.forEach { appendLine(it) }
         }
@@ -454,12 +450,7 @@ internal data class VocabularyPair(
 /** Marks the gap in a fill-in-the-blank stimulus (a choice exercise whose options complete the line). */
 internal const val BLANK_MARK = "___"
 
-/** The stimulus with the correct option put in the gap, or null when this is not a fill-in-the-blank. */
-internal fun LearningReadingExercise?.blankFilled(): String? {
-    if (this == null || BLANK_MARK !in stimulus) return null
-    val answer = options.entries.first { evaluate(it.key)?.isCorrect == true }.value
-    return stimulus.replace(BLANK_MARK, answer)
-}
+private const val MAX_LESSON_TURNS = 14
 
 internal const val SKILL_COMPREHENSION = "comprehension"
 internal const val SKILL_GRAMMAR = "grammar"
@@ -471,13 +462,13 @@ internal data class DialogueQuestion(
     val exercise: LearningReadingExercise? = null,
     val reorder: ReorderExercise? = null,
     val skill: String = SKILL_COMPREHENSION,
-    /** Grammar note this question practises; only choice questions with [SKILL_GRAMMAR] may set it. */
+    /** Grammar note this question practises; only questions with [SKILL_GRAMMAR] may set it. */
     val noteId: String? = null,
 ) {
     init {
         require(id.isNotBlank() && (exercise == null) != (reorder == null) && id == (exercise?.id ?: reorder?.id))
-        require(skill == SKILL_COMPREHENSION || skill == SKILL_GRAMMAR)
-        require(noteId == null || noteId.isNotBlank() && skill == SKILL_GRAMMAR && exercise != null)
+        require(skill.isNotBlank())
+        require(noteId == null || noteId.isNotBlank() && skill == SKILL_GRAMMAR)
     }
 
     val isGrammar get() = skill == SKILL_GRAMMAR

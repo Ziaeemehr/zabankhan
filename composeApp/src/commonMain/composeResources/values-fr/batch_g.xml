@@ -16,7 +16,7 @@
     <string name="review_autoplay_back">Verso</string>
     <string name="review_autoplay_both">Les deux</string>
     <string name="shadowing_model_prompt_title">Télécharger le modèle vocal %1$s ?</string>
-    <string name="shadowing_model_prompt_body">La reconnaissance hors ligne nécessite un téléchargement unique d’environ %1$d Mo. Votre voix ne quitte jamais le téléphone.</string>
+    <string name="shadowing_model_prompt_body">La reconnaissance hors ligne nécessite un téléchargement unique d’environ %1$d Mo. Votre voix ne quitte jamais cet appareil.</string>
     <string name="shadowing_model_download">Télécharger</string>
     <string name="shadowing_use_android_engine">Utiliser la reconnaissance Android</string>
     <string name="shadowing_model_downloading">Téléchargement du modèle vocal… %1$d%</string>

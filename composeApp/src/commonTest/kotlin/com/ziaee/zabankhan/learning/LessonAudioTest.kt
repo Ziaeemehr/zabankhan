@@ -96,11 +96,11 @@ class LessonAudioTest {
             }) { expectSuccess = true }
             try {
                 val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY
-                if (expected.size == 2 || status == HttpStatusCode.OK) {
-                    downloadLevelAudio(http, root, language, "A1", emptyList()) {}
+                if (status != HttpStatusCode.ServiceUnavailable) {
+                    downloadLevelAudio(http, root, language, "A1", emptyList(), "https://ziaeemehr.github.io/zabankhan-learn/audio") {}
                 } else {
                     assertFailsWith<IllegalStateException> {
-                        downloadLevelAudio(http, root, language, "A1", emptyList()) {}
+                        downloadLevelAudio(http, root, language, "A1", emptyList(), "https://ziaeemehr.github.io/zabankhan-learn/audio") {}
                     }
                 }
                 assertEquals(expected, requests)
@@ -108,6 +108,16 @@ class LessonAudioTest {
                 http.close()
             }
         }
+    }
+
+    @Test fun missingManifestIsAFaultForFrenchOnly() = runTest {
+        val http = HttpClient(MockEngine { respond("", HttpStatusCode.NotFound) })
+        try {
+            suspend fun download(language: String) = downloadLevelAudio(http, FileSystem.SYSTEM_TEMPORARY_DIRECTORY, language, "B1",
+                emptyList(), "https://example.org/audio") {}
+            download("en")
+            assertFailsWith<IllegalStateException> { download("fr") }
+        } finally { http.close() }
     }
 
     @Test fun unsafeClipFilenameIsRejected() {

@@ -123,7 +123,6 @@ fun SettingsScreen(
 ) {
     val repository = vm.container.settings
     val offlineAssistant = vm.container.offlineAssistant
-    val offlineAssistantStates by offlineAssistant.modelStates.collectAsState()
     val speechSettingsScope = rememberCoroutineScope()
     val speechSettingsSnackbar = remember { SnackbarHostState() }
     val tts = remember { createTts() }
@@ -258,7 +257,7 @@ fun SettingsScreen(
                             }
                             1 -> {
                                 OutlinedButton(onClick = grammar, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.pack_grammar)) }
-                                if (com.ziaee.zabankhan.datapack.LanguageDataPacks.available(settings.learningLang.orEmpty())) {
+                                if (com.ziaee.zabankhan.datapack.LanguageDataPacks.hasExams(settings.learningLang.orEmpty())) {
                                     OutlinedButton(onClick = exams, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.pack_tcf)) }
                                 }
 
@@ -300,7 +299,7 @@ fun SettingsScreen(
                                         "online" -> Res.string.edge_online_description
                                         "offline" -> Res.string.offline_french_engine_description
                                             .takeIf { learningLanguage.offlineTtsModel != null }
-                                        "local" -> Res.string.local_tts_engine_description
+                                        "local" -> if (LocalDesktopLayout.current) Res.string.local_tts_engine_description_desktop else Res.string.local_tts_engine_description
                                         else -> Res.string.edge_device_description
                                     }
                                     if (engineDescription != null) {
@@ -361,42 +360,13 @@ fun SettingsScreen(
                             !in 0..6 -> if (tabTitles.getOrNull(selectedTab) == Res.string.assistant_settings_title) {
                                 SettingsGroup(title = stringResource(Res.string.assistant_settings_title)) {
                                     Text(stringResource(Res.string.assistant_settings_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text(stringResource(Res.string.assistant_wifi_advice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text(
+                                    Text(desktopStringResource(Res.string.assistant_wifi_advice, Res.string.assistant_wifi_advice_desktop), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    if (!LocalDesktopLayout.current) Text(
                                         stringResource(Res.string.assistant_voice_tip),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
-                                    offlineAssistant.models.forEach { model ->
-                                        val state = offlineAssistantStates[model.id] ?: AssistantState.NotInstalled
-                                        val enoughRam = offlineAssistant.deviceRamBytes >= model.minRamBytes
-                                        val rowModifier = if (enoughRam) Modifier else Modifier.alpha(.5f)
-                                        Column(rowModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                            Text(model.displayName, style = MaterialTheme.typography.titleSmall)
-                                            Text("${model.sizeGb} GB · ${stringResource(Res.string.assistant_needs_ram, (model.minRamBytes shr 30).toString())}", style = MaterialTheme.typography.bodySmall)
-                                            if (offlineAssistant.models.size > 1 && model == offlineAssistant.recommendedModel) Text(
-                                                stringResource(Res.string.assistant_recommended),
-                                                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
-                                            )
-                                            if (!enoughRam) Text(stringResource(Res.string.assistant_not_enough_ram), style = MaterialTheme.typography.bodySmall)
-                                            when (state) {
-                                                AssistantState.NotInstalled -> OutlinedButton(enabled = enoughRam, onClick = { offlineAssistant.download(model.id) }) { Text(stringResource(Res.string.assistant_download)) }
-                                                is AssistantState.Downloading -> {
-                                                    LinearProgressIndicator(progress = { state.progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
-                                                    Text("${(state.progress.coerceIn(0f, 1f) * 100).toInt()}%", style = MaterialTheme.typography.labelMedium)
-                                                    FlowRow { TextButton(enabled = enoughRam, onClick = { offlineAssistant.cancelDownload(model.id) }) { Text(stringResource(Res.string.cancel)) } }
-                                                }
-                                                AssistantState.Ready -> FlowRow { Text(stringResource(Res.string.assistant_model_ready)); TextButton(onClick = { offlineAssistant.delete(model.id) }) { Text(stringResource(Res.string.delete)) } }
-                                                is AssistantState.Error -> {
-                                                    Text(state.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                        OutlinedButton(enabled = enoughRam, onClick = { offlineAssistant.download(model.id) }) { Text(stringResource(Res.string.assistant_download)) }
-                                                        TextButton(onClick = { offlineAssistant.delete(model.id) }) { Text(stringResource(Res.string.delete)) }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
+                                    OfflineModelList(offlineAssistant)
                                     Text(stringResource(Res.string.assistant_provider_section), style = MaterialTheme.typography.titleSmall)
                                     Text(stringResource(Res.string.assistant_provider_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }

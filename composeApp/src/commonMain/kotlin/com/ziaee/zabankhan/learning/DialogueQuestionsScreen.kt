@@ -14,6 +14,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.key
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import com.ziaee.zabankhan.ui.LocalDesktopLayout
 import com.ziaee.zabankhan.ui.EditorialProgressIndicator
 import com.ziaee.zabankhan.ui.reader.formatReaderNumber
 import androidx.compose.foundation.selection.selectableGroup
@@ -252,7 +253,7 @@ internal fun DialogueQuestionsContent(
                         )
                         if (practice != null && cover != null) {
                             LessonCoverImage(cover,
-                                Modifier.fillMaxWidth().height(132.dp).clip(MaterialTheme.shapes.large).graphicsLayer {
+                                Modifier.fillMaxWidth().height(if (LocalDesktopLayout.current) 250.dp else 132.dp).clip(MaterialTheme.shapes.large).graphicsLayer {
                                     val lift = if (correctAnswer) feedbackLift(effects.progress) else 0f
                                     scaleX = 1f + .065f * lift
                                     scaleY = scaleX

@@ -19,7 +19,7 @@ import okio.ByteString.Companion.toByteString
 import okio.FileSystem
 
 class LearningPackRepositoryTest {
-    private class MemoryStorage : LearningPackStorage {
+    internal class MemoryStorage : LearningPackStorage {
         val files = mutableMapOf<String, ByteArray>()
         override fun exists(path: String) = path in files
         override fun read(path: String) = files.getValue(path)
@@ -144,7 +144,7 @@ class LearningPackRepositoryTest {
         storage.write("a1-v1.json.audio", byteArrayOf())
         storage.write("a2-v10.json", payload)
         storage.write("en-a1-v9.json", payload)
-        val repository = LearningPackRepository(http, storage, root)
+        val repository = LearningPackRepository(http, storage, root, englishCatalog = { null })
         try {
             assertEquals(catalog, repository.fetchCatalog())
             assertEquals(listOf("catalog.json"), requests)

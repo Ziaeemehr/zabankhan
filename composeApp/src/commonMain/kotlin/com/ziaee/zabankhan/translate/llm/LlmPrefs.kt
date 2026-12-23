@@ -2,6 +2,15 @@ package com.ziaee.zabankhan.translate.llm
 
 enum class TranslationEngine { GOOGLE, COMPUTER, ONLINE }
 
+/** Stored in place of a provider when translation runs on a model installed on this computer. */
+const val LOCAL_LLM = "LOCAL"
+
+internal fun translationEngine(storedProvider: String) = when (storedProvider) {
+    "" -> TranslationEngine.GOOGLE
+    LOCAL_LLM -> TranslationEngine.COMPUTER
+    else -> TranslationEngine.ONLINE
+}
+
 data class LlmPrefs(
     val engine: TranslationEngine = TranslationEngine.GOOGLE,
     val computerManual: Boolean = false,

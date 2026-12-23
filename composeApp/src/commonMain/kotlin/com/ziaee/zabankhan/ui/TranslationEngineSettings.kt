@@ -31,8 +31,8 @@ import org.jetbrains.compose.resources.stringResource
 internal fun TranslationEngineSettings(container: AppContainer, settings: AppSettings) {
     val scope = rememberCoroutineScope()
     var prefs by remember { mutableStateOf(settings.cloudModelPrefs ?: LlmPrefs(
-        engine = if (settings.llmProvider.isBlank()) TranslationEngine.GOOGLE else TranslationEngine.ONLINE,
-        onlineProvider = LlmProvider.entries.firstOrNull { it.name == settings.llmProvider } ?: if (settings.llmProvider.isBlank()) LlmProvider.OPENROUTER else LlmProvider.CUSTOM,
+        engine = translationEngine(settings.llmProvider),
+        onlineProvider = LlmProvider.entries.firstOrNull { it.name == settings.llmProvider } ?: if (settings.llmProvider.startsWith("https://")) LlmProvider.CUSTOM else LlmProvider.OPENROUTER,
         customBaseUrl = settings.llmProvider.takeIf { it.startsWith("https://") }.orEmpty(),
         onlineModel = settings.llmModel.ifBlank { LlmProvider.OPENROUTER.defaultModel }
     )) }
@@ -77,13 +77,25 @@ internal fun TranslationEngineSettings(container: AppContainer, settings: AppSet
         }
     }
     Text(stringResource(Res.string.cloud_sources), style = MaterialTheme.typography.titleMedium)
-    CompactChoiceColumn(listOf(TranslationEngine.GOOGLE, TranslationEngine.ONLINE), prefs.engine, {
-        stringResource(if (it == TranslationEngine.GOOGLE) Res.string.cloud_google else Res.string.llm_settings)
+    val assistant = container.offlineAssistant
+    val localModel by assistant.activeModel.collectAsState()
+    // Phones keep their one small model for the assistant; a computer can run one good enough to translate.
+    val engines = if (LocalDesktopLayout.current && assistant.isSupported) TranslationEngine.entries else listOf(TranslationEngine.GOOGLE, TranslationEngine.ONLINE)
+    CompactChoiceColumn(engines, prefs.engine, {
+        stringResource(when (it) {
+            TranslationEngine.GOOGLE -> Res.string.cloud_google
+            TranslationEngine.COMPUTER -> Res.string.translation_local_model
+            TranslationEngine.ONLINE -> Res.string.llm_settings
+        })
     }) { selected ->
         if (!busy && ready) {
             prefs = prefs.copy(engine = selected)
-            if (selected == TranslationEngine.GOOGLE) save()
+            if (selected != TranslationEngine.ONLINE) save()
         }
+    }
+    if (prefs.engine == TranslationEngine.COMPUTER) {
+        Text(stringResource(Res.string.translation_local_model_hint), style = MaterialTheme.typography.bodySmall)
+        OfflineModelList(assistant)
     }
     if (prefs.engine == TranslationEngine.ONLINE) {
         Text(stringResource(Res.string.cloud_notice), style = MaterialTheme.typography.bodySmall)
@@ -146,15 +158,22 @@ internal fun TranslationEngineSettings(container: AppContainer, settings: AppSet
         Text(stringResource(Res.string.api_key_storage), style = MaterialTheme.typography.bodySmall)
         FilledTonalButton(onClick = { save() }, enabled = valid && !busy) { Text(stringResource(Res.string.save)) }
     }
-    Button(enabled = ready && !busy && (prefs.engine == TranslationEngine.GOOGLE || valid), modifier = Modifier.fillMaxWidth(), onClick = {
+    Button(enabled = ready && !busy && when (prefs.engine) {
+        TranslationEngine.GOOGLE -> true
+        TranslationEngine.COMPUTER -> localModel != null
+        TranslationEngine.ONLINE -> valid
+    }, modifier = Modifier.fillMaxWidth(), onClick = {
         busy = true
         scope.launch {
             try {
                 persist()
                 val language = Languages.byCode(settings.learningLang.orEmpty()) ?: Languages.learnable.first()
                 val sample = language.voicePreview
+                val installed = localModel
                 val translation = if (prefs.engine == TranslationEngine.GOOGLE) {
                     TranslationService(container.http).translate(sample, settings.meaningLang, language.code)
+                } else if (prefs.engine == TranslationEngine.COMPUTER && installed != null) {
+                    localTranslator(assistant, installed).translateLines(listOf(sample), null, null, settings.meaningLang, language.code).single()
                 } else {
                     val token = saved.get(providerId)?.takeIf { it.isNotBlank() } ?: throw LlmError(LlmError.Kind.MISSING_KEY)
                     val url = if (provider == LlmProvider.CUSTOM) providerId else provider.baseUrl

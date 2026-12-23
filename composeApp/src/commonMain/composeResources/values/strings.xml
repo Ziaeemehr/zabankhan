@@ -251,7 +251,7 @@
         <item quantity="other">%d results</item>
     </plurals>
     <string name="grammar_favourites">Favourites</string>
-    <string name="grammar_favourites_empty">No favourites yet. Tap the star on a note to add it.</string>
+    <string name="grammar_favourites_empty">No favourites yet. Press the star on a note to add it.</string>
     <string name="grammar_recent_empty">You have not opened any note yet.</string>
     <string name="grammar_posters">Infographics</string>
     <string name="grammar_posters_empty">Summary posters for each topic will appear here.</string>
@@ -303,6 +303,8 @@
     <string name="font_scale_medium">Medium</string>
     <string name="font_scale_small">Small</string>
     <string name="font_scale_xlarge">Extra large</string>
+    <string name="gesture_guide_title_desktop">Mouse guide</string>
+    <string name="gesture_reading_row_2_desktop">Drag over words → select text</string>
     <string name="gesture_guide_title">Gesture guide</string>
     <string name="highlight_blue">Blue</string>
     <string name="highlight_choose_color">Choose color</string>
@@ -527,7 +529,7 @@
     <string name="grammar_review_path">Suggested review path</string>
     <string name="grammar_review_start">Start here</string>
     <string name="grammar_study_index">Grammar roadmap</string>
-    <string name="grammar_study_index_hint">Follow the branches in order; tap a lesson to read it.</string>
+    <string name="grammar_study_index_hint">Follow the branches in order; open a lesson to read it.</string>
     <string name="grammar_index_expanded">Expanded</string>
     <string name="grammar_index_collapsed">Collapsed</string>
     <string name="grammar_previous_lesson">Previous lesson</string>
@@ -560,4 +562,24 @@
     <string name="assistant_stop">Stop</string>
     <string name="assistant_send">Send</string>
     <string name="assistant_close">Close</string>
+    <string name="assistant_wifi_advice_desktop">Models are large downloads of several gigabytes. After that, grammar explanations work without internet and are free.</string>
+    <string name="assistant_model_active">Ready · in use</string>
+    <string name="translation_local_model">Model on this computer (Gemma)</string>
+    <string name="translation_local_model_hint">Translates on this computer, without internet. If the model fails, Google translation is used. Larger models translate better but are slower. The largest installed one is used. The first translation is slow while the model loads.</string>
+    <string name="xtts_title">XTTS voice</string>
+    <string name="xtts_this_computer">This computer</string>
+    <string name="xtts_server_address">Server address</string>
+    <string name="xtts_unsupported">This computer cannot run XTTS. Use a server address.</string>
+    <string name="xtts_install_agreement">Installation downloads 3 to 5 GB. The Coqui CPML license permits non-commercial use only. By selecting Install, you accept this license.</string>
+    <string name="xtts_not_installed">XTTS is not installed</string>
+    <string name="xtts_ready">XTTS is installed</string>
+    <string name="xtts_install_error">XTTS setup failed (%1$s)</string>
+    <string name="xtts_step_download">Downloading uv…</string>
+    <string name="xtts_step_python">Setting up Python…</string>
+    <string name="xtts_step_packages">Installing XTTS and its dependencies…</string>
+    <string name="xtts_step_model">Downloading and testing the voice model (1.9 GB)…</string>
+    <string name="xtts_step_remove">Removing XTTS…</string>
+    <string name="xtts_install">Install</string>
+    <string name="xtts_uninstall">Uninstall</string>
+    <string name="xtts_save_failed">Could not save XTTS settings</string>
 </resources>

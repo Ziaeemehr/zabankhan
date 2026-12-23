@@ -10,6 +10,12 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 - Desktop: subtitles and their translation appear under the video; the full transcript beside it is optional.
 - Desktop PDF: click words on scanned pages (macOS), select text by dragging for highlights and notes, draw with the mouse pen.
 - Desktop: recordings and pictures of synced decks download by themselves. Intel Macs are supported (macOS 13 or newer).
+- Desktop: XTTS voices made on your own computer (3 to 5 GB download, non-commercial license), or from a server address. The online voice reads while XTTS loads.
+- Desktop: translate with a Gemma 4 model on your own computer, without internet.
+- Desktop: selecting an area of a PDF page recognizes its text again; the pen menu has no touch options.
+- English lessons: A1 and A2 with recordings and pictures, B1 with generated voice; 57 grammar notes with posters and exercises.
+- Online voice: a short retry when the service is busy, instead of switching to the robotic device voice.
+- News preview shows the article picture.
 - Sync: a card or deck deleted on one device no longer stays on another because a third device had edited it. The app makes a backup first.
 
 ## 1.9.0

@@ -39,7 +39,7 @@ internal fun voiceEngineOptions(language: LanguageSpec): List<Pair<String, Strin
         add("offline" to stringResource(Res.string.offline_french_engine, language.nativeName))
     }
     add("device" to stringResource(Res.string.edge_device))
-    if (localTtsSupported) add("local" to stringResource(Res.string.local_tts_engine))
+    if (localTtsSupported) add("local" to desktopStringResource(Res.string.local_tts_engine, Res.string.local_tts_engine_desktop))
 }
 
 @Composable

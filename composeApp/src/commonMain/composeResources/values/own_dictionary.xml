@@ -6,7 +6,7 @@
     <string name="own_dictionary_online">Online (cached lookups remain available)</string>
     <string name="own_dictionary_offline">Available offline</string>
     <string name="own_dictionary_size">Cached size: %1$s</string>
-    <string name="own_dictionary_download_failed">Download failed. Tap download to resume.</string>
+    <string name="own_dictionary_download_failed">Download failed. Press download to resume.</string>
     <string name="own_dictionary_machine_translation">Machine translation</string>
     <string name="own_dictionary_forms">Forms</string>
     <string name="own_compact_all_meanings">All meanings (%1$d)</string>

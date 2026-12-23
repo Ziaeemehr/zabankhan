@@ -396,6 +396,7 @@ internal suspend fun downloadDesktopModel(
 internal fun streamDesktopAnswer(client: HttpClient, endpoint: URI, key: String, prompt: String): Flow<String> = flow {
     val payload = buildJsonObject {
         put("stream", true)
+        put("temperature", 0.3)
         putJsonArray("messages") {
             addJsonObject {
                 put("role", "user")

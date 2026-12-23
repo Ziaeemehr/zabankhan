@@ -99,8 +99,9 @@ private val visionScript = """
       const request = $.VNRecognizeTextRequest.alloc.init;
       request.recognitionLanguages = $([argv[2]]);
       request.usesLanguageCorrection = true;
-      const error = Ref();
-      if (!handler.performRequestsError($([request]), error)) throw new Error(ObjC.unwrap(error[0].localizedDescription));
+      // Reading the NSError through Ref() crashes osascript. Try twice: the first run may fail while macOS prepares its model.
+      const perform = () => handler.performRequestsError($([request]), null);
+      if (!perform() && !perform()) throw new Error('macOS could not read the text in this image');
       const clamp = value => Math.min(1, Math.max(0, value));
       const lines = [];
       for (let i = 0; i < request.results.count; i++) {

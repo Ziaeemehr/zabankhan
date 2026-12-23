@@ -303,6 +303,8 @@
     <string name="font_scale_medium">متوسط</string>
     <string name="font_scale_small">کوچک</string>
     <string name="font_scale_xlarge">خیلی‌بزرگ</string>
+    <string name="gesture_guide_title_desktop">راهنمای ماوس</string>
+    <string name="gesture_reading_row_2_desktop">کشیدن روی واژه‌ها ← انتخاب متن</string>
     <string name="gesture_guide_title">راهنمای حرکت‌های لمسی</string>
     <string name="highlight_blue">آبی</string>
     <string name="highlight_choose_color">انتخاب رنگ</string>
@@ -560,4 +562,24 @@
     <string name="assistant_stop">توقف</string>
     <string name="assistant_send">ارسال</string>
     <string name="assistant_close">بستن</string>
+    <string name="assistant_wifi_advice_desktop">حجم مدل‌ها چند گیگابایت است. بعد از دانلود، توضیح دستور زبان رایگان است و بدون اینترنت کار می‌کند.</string>
+    <string name="assistant_model_active">آماده · در حال استفاده</string>
+    <string name="translation_local_model">مدل روی همین رایانه (Gemma)</string>
+    <string name="translation_local_model_hint">روی همین رایانه و بدون اینترنت ترجمه می‌کند. اگر مدل خطا بدهد، از ترجمهٔ گوگل استفاده می‌شود. مدل بزرگ‌تر بهتر ترجمه می‌کند ولی کندتر است. از بزرگ‌ترین مدل نصب‌شده استفاده می‌شود. ترجمهٔ اول به خاطر بار شدن مدل کند است.</string>
+    <string name="xtts_title">صدای XTTS</string>
+    <string name="xtts_this_computer">این رایانه</string>
+    <string name="xtts_server_address">نشانی سرور</string>
+    <string name="xtts_unsupported">اجرای XTTS روی این رایانه ممکن نیست. از نشانی سرور استفاده کنید.</string>
+    <string name="xtts_install_agreement">برای نصب، ۳ تا ۵ گیگابایت دانلود می‌شود. مجوز Coqui CPML فقط استفادهٔ غیرتجاری را مجاز می‌داند. با انتخاب «نصب»، این مجوز را می‌پذیرید.</string>
+    <string name="xtts_not_installed">موتور XTTS نصب نشده است</string>
+    <string name="xtts_ready">موتور XTTS نصب شده است</string>
+    <string name="xtts_install_error">راه‌اندازی XTTS ناموفق بود (%1$s)</string>
+    <string name="xtts_step_download">در حال دریافت uv…</string>
+    <string name="xtts_step_python">در حال آماده‌سازی پایتون…</string>
+    <string name="xtts_step_packages">در حال نصب XTTS و وابستگی‌های آن…</string>
+    <string name="xtts_step_model">در حال دانلود و آزمایش مدل صدا (۱٫۹ گیگابایت)…</string>
+    <string name="xtts_step_remove">در حال حذف XTTS…</string>
+    <string name="xtts_install">نصب</string>
+    <string name="xtts_uninstall">حذف نصب</string>
+    <string name="xtts_save_failed">ذخیرهٔ تنظیمات XTTS ممکن نشد</string>
 </resources>

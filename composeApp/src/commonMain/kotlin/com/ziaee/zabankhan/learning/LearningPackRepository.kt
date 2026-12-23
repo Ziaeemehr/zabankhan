@@ -1,8 +1,8 @@
 package com.ziaee.zabankhan.learning
 
-import com.ziaee.zabankhan.lang.DebugPilot
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.pdf.AppFiles
+import com.ziaee.zabankhan.resources.Res
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsBytes
@@ -14,6 +14,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
 import okio.ByteString.Companion.toByteString
 import okio.FileSystem
@@ -22,6 +23,9 @@ import okio.Path.Companion.toPath
 
 private const val CATALOG_URL = "https://ziaeemehr.github.io/zabankhan-learn/catalog.json"
 private const val CATALOG_BASE = "https://ziaeemehr.github.io/zabankhan-learn/"
+/** English content is reviewed but not on the published site yet, so its files are read from this fixed commit. */
+internal const val ENGLISH_CONTENT_BASE =
+    "https://raw.githubusercontent.com/Ziaeemehr/zabankhan-learn/58639c3373cd31f433c8c931f5ab227f23c1d269/"
 internal val learningPackLanguageCode = Regex("[a-z]{2,8}(-[a-z0-9]{1,8})*")
 
 @Serializable
@@ -44,6 +48,7 @@ internal data class LearningPackEntry(
     val lessons: Int,
     val audioBytes: Long = 0,
     val language: String,
+    @Transient val base: String = CATALOG_BASE,
 ) {
     init {
         require(level.uppercase() in learningLevels && version > 0 && bytes > 0 && units > 0 && lessons > 0)
@@ -109,7 +114,8 @@ internal class LearningPackRepository(
     private val http: HttpClient,
     private val storage: LearningPackStorage,
     private val audioRoot: Path,
-    private val json: Json = strictJson,
+    private val json: Json = packJson,
+    private val englishCatalog: suspend () -> ByteArray? = { Res.readBytes("files/en/learning/catalog.json") },
 ) {
     private val writes = Mutex()
 
@@ -117,8 +123,8 @@ internal class LearningPackRepository(
         val response = http.get(CATALOG_URL)
         require(response.status == HttpStatusCode.OK) { "Learning catalog request failed" }
         val remote = json.decodeFromString<LearningPackCatalog>(response.bodyAsBytes().decodeToString())
-        val pilot = DebugPilot.read("pilot/catalog-en.json") ?: return remote
-        return remote.copy(packs = remote.packs + json.decodeFromString<LearningPackCatalog>(pilot.decodeToString()).packs)
+        val english = englishCatalog()?.let { json.decodeFromString<LearningPackCatalog>(it.decodeToString()).packs }.orEmpty()
+        return remote.copy(packs = remote.packs + english.map { it.copy(base = ENGLISH_CONTENT_BASE) })
     }
 
     suspend fun downloadLevel(
@@ -131,8 +137,6 @@ internal class LearningPackRepository(
             val entry = requireNotNull((catalog ?: fetchCatalog()).newestFor(language, level))
             val installed = installedLearningPackFiles(language, level, storage).firstOrNull()
             if (installed != null && installed.version > entry.version) return@withLock
-            // Debug pilot pack: bundled bytes, still sha256/size verified below; no audio exists yet.
-            val pilotPack = DebugPilot.read("pilot/${entry.file.substringAfterLast('/')}")
             val cached = installed?.takeIf { it.version == entry.version }?.let {
                 runCatching { verifiedLearningPack(storage.read(it.name), entry, json) }.getOrNull()
             }
@@ -143,7 +147,7 @@ internal class LearningPackRepository(
             }
             val bundle = cached ?: run {
                 storage.delete(audioMarker(target))
-                val payload = pilotPack ?: http.get(CATALOG_BASE + entry.file).let {
+                val payload = http.get(entry.base + entry.file).let {
                     require(it.status == HttpStatusCode.OK) { "Learning pack request failed" }
                     it.bodyAsBytes()
                 }
@@ -158,7 +162,7 @@ internal class LearningPackRepository(
                 verified
             }
             if (!storage.exists(audioMarker(target))) {
-                if (pilotPack == null) downloadLevelAudio(http, audioRoot, language, level, bundle.lessons, onAudioProgress)
+                downloadLevelAudio(http, audioRoot, language, level, bundle.lessons, entry.base + "audio", onAudioProgress)
                 storage.write(audioMarker(target), byteArrayOf())
             }
         }
@@ -213,11 +217,23 @@ private fun installedLearningPackFiles(language: String, level: String, storage:
     }.sortedWith(compareByDescending<InstalledLearningPackFile> { it.version }.thenBy { it.legacy })
 }
 
-internal fun verifiedLearningPack(bytes: ByteArray, entry: LearningPackEntry, json: Json = strictJson): DialoguePreviewBundle {
+// shortcut: the pinned English content has no B1 pictures yet; drop this when ENGLISH_CONTENT_BASE moves to a commit that has them.
+private const val MISSING_COVERS = "images/en/b1/"
+private fun String?.drawn() = this?.takeUnless { it.startsWith(MISSING_COVERS) }
+
+private fun LearningPackBody.asBundle() = DialoguePreviewBundle(
+    units.map { it.asDialogueUnit() }.map { it.copy(cover = it.cover.drawn()) },
+    lessons.map { it.copy(cover = it.cover.drawn()) },
+)
+
+/** Downloaded packs may carry authoring fields this version does not read. */
+internal val packJson = Json { ignoreUnknownKeys = true }
+
+internal fun verifiedLearningPack(bytes: ByteArray, entry: LearningPackEntry, json: Json = packJson): DialoguePreviewBundle {
     require(bytes.size.toLong() == entry.bytes)
     require(bytes.toByteString().sha256().hex() == entry.sha256)
     val body = json.decodeFromString<LearningPackBody>(bytes.decodeToString())
-    val bundle = DialoguePreviewBundle(body.units.map { it.asDialogueUnit() }, body.lessons)
+    val bundle = body.asBundle()
     require(bundle.units.size == entry.units && bundle.lessons.size == entry.lessons)
     require(bundle.matchesPack(entry.language, entry.level))
     return bundle
@@ -242,8 +258,8 @@ internal fun decodeInstalledLearningPack(language: String, level: String, storag
     }
 
 private fun readPackFile(storage: LearningPackStorage, name: String, language: String, level: String): DialoguePreviewBundle? = runCatching {
-    val body = strictJson.decodeFromString<LearningPackBody>(storage.read(name).decodeToString())
-    DialoguePreviewBundle(body.units.map { it.asDialogueUnit() }, body.lessons)
+    val body = packJson.decodeFromString<LearningPackBody>(storage.read(name).decodeToString())
+    body.asBundle()
         .takeIf { it.matchesPack(language, level) }
 }.getOrNull()
 

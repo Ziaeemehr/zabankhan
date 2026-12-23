@@ -289,9 +289,13 @@ private fun NavHostController.navigateToTab(route: String) {
                 !it.startsWith("reader/") && !it.startsWith("pdf/") &&
                     !it.startsWith("watch?") && it != "achievements"
             } ?: false
-            val lessonSurface = route?.startsWith("learn/resources") == true || route == "learn/questions/{level}/{id}" || route == "learn/recap/{level}/{id}" || route == "grammar"
+            val lessonSurface = route?.startsWith("learn/resources") == true || route == "learn/questions/{level}/{id}" || route == "learn/recap/{level}/{id}"
             Scaffold(
-                containerColor = if (lessonSurface) com.ziaee.zabankhan.learning.interactiveLessonColors().page else MaterialTheme.colorScheme.background,
+                containerColor = when {
+                    lessonSurface -> com.ziaee.zabankhan.learning.interactiveLessonColors().page
+                    route == "home" -> homeLibraryColors(MaterialTheme.colorScheme).background
+                    else -> MaterialTheme.colorScheme.background
+                },
                 snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
                 if (!wide && route in routes && !(route == "review" && (if (desktop) hideRail else reviewingCards))) {
                     val baseColors = MaterialTheme.colorScheme
@@ -390,7 +394,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             openDailyWriting = if (language == com.ziaee.zabankhan.lang.Languages.FRENCH.code) {
                                 { nav.navigate("learn/daily-writing") }
                             } else null,
-                            openExams = if (LanguageDataPacks.available(language)) ({ nav.navigate("exams") }) else null,
+                            openExams = if (LanguageDataPacks.hasExams(language)) ({ nav.navigate("exams") }) else null,
                             openResources = { nav.navigate("learn/resources") },
                             openDownloads = { nav.navigate("learn/downloads") },
                             openLevel = { nav.navigate("learn/dialogues?level=$it") },

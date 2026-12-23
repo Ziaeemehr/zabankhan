@@ -2,10 +2,12 @@
     <string name="edge_engine">Moteur vocal</string>
     <string name="edge_online">Voix naturelle en ligne</string>
     <string name="edge_online_description">Voix naturelle Microsoft. Nécessite Internet ; sans connexion, l’app passe à la voix hors ligne.</string>
-    <string name="edge_device">Voix système du téléphone</string>
-    <string name="edge_device_description">La synthèse vocale intégrée du téléphone. Toujours disponible, mais robotique.</string>
+    <string name="edge_device">Voix du système</string>
+    <string name="edge_device_description">La synthèse vocale intégrée de l’appareil. Toujours disponible, mais robotique.</string>
     <string name="local_tts_engine">Voix de l’ordinateur local (Wi-Fi)</string>
     <string name="local_tts_engine_description">Un serveur vocal sur un ordinateur de votre Wi-Fi. S’il est injoignable, l’app passe à une autre voix.</string>
+    <string name="local_tts_engine_desktop">XTTS (cet ordinateur ou un serveur)</string>
+    <string name="local_tts_engine_description_desktop">Des voix naturelles créées sur cet ordinateur. Nécessite un téléchargement unique de 3 à 5 Go. Si XTTS n’est pas prêt, l’app utilise les voix en ligne.</string>
     <string name="local_tts_title">Ordinateur local</string>
     <string name="local_tts_manual_setup">Configuration manuelle</string>
     <string name="edge_fallback">Voix en ligne indisponible, utilisation de la voix de l’appareil</string>

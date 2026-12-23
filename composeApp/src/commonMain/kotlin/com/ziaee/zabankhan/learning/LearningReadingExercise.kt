@@ -26,11 +26,11 @@ internal class LearningReadingExercise private constructor(
             !translations["fa"].isNullOrBlank() &&
                 translations.all { (locale, text) -> locale.isNotBlank() && text.isNotBlank() }
         })
-        require(evidence.isNotBlank() && evidence in stimulus)
+        require(evidence.isNotBlank())
         require(options.size >= 2 && options.all { (key, text) -> key.isNotBlank() && text.isNotBlank() })
         require(options.values.toSet().size == options.size)
         require(acceptedOptionIds.size == 1 && acceptedOptionIds.single() in options)
-        require(distractorFeedback.keys == options.keys - acceptedOptionIds.single())
+        require(distractorFeedback.keys.containsAll(options.keys - acceptedOptionIds.single()) && distractorFeedback.keys.all { it in options })
         require(distractorFeedback.values.none { it.isBlank() })
         require(distractorFeedbackI18n.all { (optionId, translations) ->
             optionId in distractorFeedback && validMeaningTranslations(translations)

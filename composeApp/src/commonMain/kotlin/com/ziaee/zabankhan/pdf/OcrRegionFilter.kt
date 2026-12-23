@@ -2,8 +2,8 @@ package com.ziaee.zabankhan.pdf
 
 /** All coordinates use the same space (normally normalized full-page coordinates). */
 object OcrRegionFilter {
-    fun expanded(box: PdfRect) = PdfRect((box.left - .01f).coerceAtLeast(0f),
-        (box.top - .025f).coerceAtLeast(0f), (box.right + .01f).coerceAtMost(1f),
+    fun expanded(box: PdfRect) = PdfRect((box.left - .06f).coerceAtLeast(0f),
+        (box.top - .025f).coerceAtLeast(0f), (box.right + .06f).coerceAtMost(1f),
         (box.bottom + .025f).coerceAtMost(1f))
 
     fun renderWidth(box: PdfRect, pageAspect: Float, screenWidth: Int): Int {
@@ -61,4 +61,29 @@ object OcrRegionFilter {
         while (last >= first && excluded(last)) last--
         return first..last
     }
+}
+
+/**
+ * Reads the words whose centre is inside [rect]. The image given to OCR has a margin around the region, because
+ * Apple Vision can return nothing for a tight, very enlarged crop. For the same reason the next [widths] entry is tried
+ * when one finds nothing, and the words already known for the page come last.
+ */
+internal suspend fun recognizeRegion(
+    rect: PdfRect,
+    widths: List<Int>,
+    read: suspend (width: Int) -> List<PdfWord>,
+    pageWords: suspend () -> List<PdfWord>,
+): List<PdfWord> {
+    val region = OcrRegionFilter.expanded(rect)
+    val scaleX = region.right - region.left
+    val scaleY = region.bottom - region.top
+    fun inside(box: PdfRect) = (box.left + box.right) / 2 in rect.left..rect.right && (box.top + box.bottom) / 2 in rect.top..rect.bottom
+    for (width in widths) {
+        val words = read(width).filter {
+            inside(PdfRect(region.left + it.rect.left * scaleX, region.top + it.rect.top * scaleY,
+                region.left + it.rect.right * scaleX, region.top + it.rect.bottom * scaleY))
+        }
+        if (words.isNotEmpty()) return words
+    }
+    return pageWords().filter { inside(it.rect) }
 }

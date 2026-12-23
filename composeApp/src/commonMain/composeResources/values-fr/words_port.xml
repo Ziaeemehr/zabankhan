@@ -4,7 +4,7 @@
   <string name="accessibility_play_word">Écouter le mot</string>
   <string name="action_edit">Modifier</string>
   <string name="close">Fermer</string>
-  <string name="review_tap_to_reveal">Touchez pour révéler le sens</string>
+  <string name="review_tap_to_reveal">Appuyez sur la carte pour révéler le sens</string>
   <string name="vocab_bulk_delete">Supprimer les mots sélectionnés</string>
   <string name="vocab_bulk_move">Déplacer les mots sélectionnés vers une liste</string>
   <string name="vocab_due_now">À réviser maintenant : %1$d</string>

@@ -116,6 +116,36 @@ class EdgePlaybackTest {
             assertEquals("Hello.", piper.spoken)
         } finally { http.close(); FileSystem.SYSTEM.deleteRecursively(dir, mustExist = false) }
     }
+    @Test fun onlineVoiceSpeaksWhileTheLocalVoiceIsLoading() = runTest {
+        val dir = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "edge-warm-${Random.nextLong()}"
+        val http = HttpClient(MockEngine { error("Not used") })
+        try {
+            var requests = 0
+            val client = object : EdgeTtsClient(http) {
+                override suspend fun synthesize(text: String, voice: String, locale: String, ratePercent: Int): EdgeSpeech {
+                    requests++; return EdgeSpeech(byteArrayOf(1), emptyList())
+                }
+            }
+            var ready = false
+            val localVoice = Device()
+            val local = object : Tts by localVoice { override fun readyOrWarmUp() = ready }
+            val selected = SelectedTts(EdgeTts(client, TtsCache(dir.toString()), Player().apply { finish.complete(Unit) }, this),
+                Device(), this, local = local)
+            selected.configure(AppSettings(voiceEngine = "local"))
+            suspend fun say(text: String) {
+                val done = CompletableDeferred<Unit>()
+                selected.speak(text, Languages.FRENCH.code, 1f) { done.complete(Unit) }
+                done.await()
+            }
+            say("Bonjour.")
+            assertNull(localVoice.spoken)
+            assertEquals(1, requests)
+            ready = true
+            say("Merci.")
+            assertEquals("Merci.", localVoice.spoken)
+            assertEquals(1, requests)
+        } finally { http.close(); FileSystem.SYSTEM.deleteRecursively(dir, mustExist = false) }
+    }
     @Test fun previewUsesRequestedEngineAndVoiceEvenIfNetworkIsReportedOffline() = runTest {
         val dir = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "edge-preview-${Random.nextLong()}"
         val http = HttpClient(MockEngine { error("Not used") })

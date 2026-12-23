@@ -16,7 +16,7 @@
     <string name="review_autoplay_back">پشت</string>
     <string name="review_autoplay_both">هر دو</string>
     <string name="shadowing_model_prompt_title">مدل گفتار %1$s دانلود شود؟</string>
-    <string name="shadowing_model_prompt_body">تشخیص آفلاین به یک دانلود یک‌باره حدود %1$d مگابایت نیاز دارد. صدای شما هرگز از گوشی خارج نمی‌شود.</string>
+    <string name="shadowing_model_prompt_body">تشخیص آفلاین به یک دانلود یک‌باره حدود %1$d مگابایت نیاز دارد. صدای شما هرگز از این دستگاه خارج نمی‌شود.</string>
     <string name="shadowing_model_download">دانلود</string>
     <string name="shadowing_use_android_engine">استفاده از تشخیص‌دهنده اندروید</string>
     <string name="shadowing_model_downloading">در حال دانلود مدل گفتار… %1$d%</string>

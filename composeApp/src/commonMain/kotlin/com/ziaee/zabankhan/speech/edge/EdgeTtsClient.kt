@@ -4,15 +4,38 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.*
 import io.ktor.client.request.*
 import io.ktor.websocket.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import okio.Buffer
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 import kotlin.uuid.ExperimentalUuidApi
 
+/** The service often answers "429 Too Many Requests" for a few seconds; without a retry the robotic device voice takes over. */
+private val retryDelaysMs = listOf(700L, 1_500L, 3_000L)
+
+private fun isOffline(error: Throwable): Boolean = generateSequence(error) { it.cause }.take(5).any {
+    val name = it::class.simpleName.orEmpty()
+    listOf("UnknownHost", "UnresolvedAddress", "ConnectException", "NoRouteToHost").any { it in name } || "Code=-1009" in it.message.orEmpty()
+}
+
 open class EdgeTtsClient(private val http: HttpClient) {
-    @OptIn(ExperimentalUuidApi::class)
     open suspend fun synthesize(text: String, voice: String, locale: String, ratePercent: Int): EdgeSpeech = withTimeout(60_000) {
+        for (wait in retryDelaysMs) {
+            try {
+                return@withTimeout request(text, voice, locale, ratePercent)
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) {
+                if (isOffline(error)) throw error
+                delay(wait)
+            }
+        }
+        request(text, voice, locale, ratePercent)
+    }
+
+    @OptIn(ExperimentalUuidApi::class)
+    internal open suspend fun request(text: String, voice: String, locale: String, ratePercent: Int): EdgeSpeech {
         fun id() = Uuid.random().toString().replace("-", "")
         val now = Clock.System.now()
         val url = "${EdgeProtocol.ENDPOINT}?Ocp-Apim-Subscription-Key=${EdgeProtocol.TOKEN}" +
@@ -49,6 +72,6 @@ open class EdgeTtsClient(private val http: HttpClient) {
             }
         }
         check(ended && audio.size > 0 && boundaries.isNotEmpty()) { "Incomplete online speech response" }
-        EdgeSpeech(audio.readByteArray(), boundaries)
+        return EdgeSpeech(audio.readByteArray(), boundaries)
     }
 }

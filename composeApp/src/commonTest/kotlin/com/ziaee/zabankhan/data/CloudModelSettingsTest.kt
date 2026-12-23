@@ -51,4 +51,15 @@ class CloudModelSettingsTest {
         repository.saveCloud("OPENROUTER", token.orEmpty(), LlmPrefs())
         assertEquals(token, repository.cloudSecrets("OPENROUTER").get("OPENROUTER"))
     }
+
+    @Test fun localModelChoiceSurvivesReloadAndTurnsModelTranslationOn() = runTest {
+        val store = Store()
+        val repository = SettingsRepository(store, secrets = FakeSecretStore())
+        repository.setCloudTranslationEnabled(false)
+        repository.saveCloud("OPENROUTER", "", LlmPrefs(engine = TranslationEngine.COMPUTER))
+        val restored = repository.current()
+        assertEquals(LOCAL_LLM, restored.llmProvider)
+        assertEquals(TranslationEngine.COMPUTER, restored.cloudModelPrefs?.engine)
+        assertTrue(restored.cloudTranslationEnabled)
+    }
 }

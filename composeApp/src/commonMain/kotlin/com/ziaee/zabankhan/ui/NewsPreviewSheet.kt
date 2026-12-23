@@ -21,13 +21,13 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewsPreviewSheet(
-    headline: Headline, isImporting: Boolean, hasError: Boolean, isAlreadyDownloaded: Boolean,
+    headline: Headline, image: androidx.compose.ui.graphics.ImageBitmap?, isImporting: Boolean, hasError: Boolean, isAlreadyDownloaded: Boolean,
     onDownloadOrOpen: () -> Unit, onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     EditorialBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding()) {
-            NewsCardImage(headline, Modifier.fillMaxWidth().height(180.dp))
+            NewsCardImage(image, Modifier.fillMaxWidth().height(180.dp))
             Spacer(Modifier.height(16.dp))
             // Source content: direction follows the text, not the interface.
             Text(headline.item.title, Modifier.fillMaxWidth(), style = editorialStyle(headline.item.title, EditorialRole.SectionTitle))

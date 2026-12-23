@@ -7,6 +7,8 @@ import com.ziaee.zabankhan.translate.llm.LlmPrefs
 import com.ziaee.zabankhan.translate.llm.LlmProvider
 import com.ziaee.zabankhan.translate.llm.LlmSecrets
 import com.ziaee.zabankhan.translate.llm.TranslationEngine
+import com.ziaee.zabankhan.translate.llm.LOCAL_LLM
+import com.ziaee.zabankhan.translate.llm.translationEngine
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
@@ -193,13 +195,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val allowed = Languages.enabledLearning.map { it.code }.toSet()
         val storedLangs = p[K.langs]?.split(',')?.filter { it.isNotBlank() }.orEmpty()
         val storedActive = p[K.lang]
-        // Keep the original values intact for a future language release, but restore active
-        // English installations to French while English learning is temporarily unavailable.
-        val active = when {
-            storedActive != null && storedActive in allowed -> storedActive
-            storedActive == Languages.ENGLISH.code || Languages.ENGLISH.code in storedLangs -> Languages.FRENCH.code
-            else -> storedLangs.firstOrNull { it in allowed }
-        }
+        val active = storedActive?.takeIf { it in allowed } ?: storedLangs.firstOrNull { it in allowed }
         val langs = (storedLangs.filter { it in allowed } + listOfNotNull(active)).distinct()
         AppSettings(
             learningLang = active,
@@ -261,7 +257,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
                 val provider = LlmProvider.entries.firstOrNull { it.name == name }
                     ?: LlmProvider.OPENROUTER
                 LlmPrefs(
-                    engine = if (p[K.llmProvider].isNullOrBlank()) TranslationEngine.GOOGLE else TranslationEngine.ONLINE,
+                    engine = translationEngine(p[K.llmProvider].orEmpty().trim()),
                     onlineProvider = provider,
                     customBaseUrl = p[stringPreferencesKey("cloud_url")].orEmpty(),
                     onlineModel = p[stringPreferencesKey("cloud_model")] ?: provider.defaultModel
@@ -448,7 +444,13 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         if (key.isBlank()) secrets.remove(LLM_API_KEY) else secrets.set(LLM_API_KEY, key)
         store.edit {
             it.remove(K.llmKey)
-            it[K.llmProvider] = if (prefs.engine == TranslationEngine.ONLINE) provider else ""
+            it[K.llmProvider] = when (prefs.engine) {
+                TranslationEngine.ONLINE -> provider
+                TranslationEngine.COMPUTER -> LOCAL_LLM
+                TranslationEngine.GOOGLE -> ""
+            }
+            // Choosing a model means using it, even if its button was off for an earlier one.
+            if (prefs.engine == TranslationEngine.COMPUTER) it[K.cloudTranslation] = true
             it[K.llmModel] = prefs.onlineModel.trim()
             it[stringPreferencesKey("cloud_provider")] = prefs.onlineProvider.name
             it[stringPreferencesKey("cloud_url")] = prefs.customBaseUrl.trim()
