@@ -37,7 +37,8 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
     val offlineSwitchedNotice = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private var activeEngine: Tts? = null
     private var localDownUntil = 0L
-    private val selected get() = when (settings.voiceEngine) {
+    private val selected get() = engine(settings.voiceEngine)
+    private fun engine(name: String): Tts = when (name) {
         "online" -> online
         "local" -> local ?: device
         else -> device
@@ -46,35 +47,35 @@ class SelectedTts(private val online: EdgeTts, private val device: Tts, private 
     override val synthesisProgress get() = activeEngine?.synthesisProgress ?: selected.synthesisProgress
     override fun seekBy(deltaMs: Long): Boolean =
         if (playingRecording) recordingPlayer.seekBy(deltaMs)
-        else settings.voiceEngine == "online" && online.seekBy(deltaMs)
-    override fun setAudioDocument(owner: String?) { if (settings.voiceEngine == "online") online.setAudioDocument(owner) }
+        else online.seekBy(deltaMs)
+    override fun setAudioDocument(owner: String?) = online.setAudioDocument(owner)
     override fun releaseAudioDocument(owner: String) = online.releaseAudioDocument(owner)
-    override fun setAudioPinned(pinned: Boolean) { if (settings.voiceEngine == "online") online.setAudioPinned(pinned) }
+    override fun setAudioPinned(pinned: Boolean) = online.setAudioPinned(pinned)
     override suspend fun prepare(text: String, langCode: String, rate: Float): Result<Unit> {
-        if (settings.voiceEngine != "online") return Result.failure(IllegalStateException("This voice engine has no downloadable audio"))
+        if (settings.voiceEngineFor(langCode) != "online") return Result.failure(IllegalStateException("This voice engine has no downloadable audio"))
         online.setVoice(voice)
         return online.prepare(text, langCode, rate)
     }
     fun configure(value: AppSettings) {
         // configure runs on every App recomposition; only an engine switch invalidates the voice id.
-        if (value.voiceEngine != settings.voiceEngine) {
+        if (value.voiceEngine != settings.voiceEngine || value.voiceEngines != settings.voiceEngines) {
             stop(); voice = null
             if (value.voiceEngine == "local") local?.readyOrWarmUp()
         }
         settings = value
     }
-    override fun voices(langCode: String) = if (settings.voiceEngine == "offline") {
+    override fun voices(langCode: String) = if (settings.voiceEngineFor(langCode) == "offline") {
         if (offline != null && OfflineVoicePolicy.supportsLanguage(langCode)) offline.voices(langCode)
         else online.voices(langCode)
-    } else selected.voices(langCode)
+    } else engine(settings.voiceEngineFor(langCode)).voices(langCode)
     override fun setVoice(id: String?) { voice = id }
     override fun prefetch(text: String, langCode: String, rate: Float) {
-        if (settings.voiceEngine == "online") { online.setVoice(voice); online.prefetch(text, langCode, rate) }
+        if (settings.voiceEngineFor(langCode) == "online") { online.setVoice(voice); online.prefetch(text, langCode, rate) }
     }
     override fun speak(text: String, langCode: String, rate: Float, onError: () -> Unit, onDone: () -> Unit) {
         val clip = runCatching { "${AppFiles.filesDir}/dataset_packs/$langCode/audio/${deckClipName(text)}" }.getOrNull()
         if (clip != null && FileSystem.SYSTEM.exists(clip.toPath()) && playRecording(clip, langCode, rate, onError, onDone)) return
-        speakWithEngine(text, langCode, rate, settings.voiceEngine, voice, preview = false, onError, onDone)
+        speakWithEngine(text, langCode, rate, settings.voiceEngineFor(langCode), voice, preview = false, onError, onDone)
     }
 
     internal fun preview(text: String, langCode: String, rate: Float, engine: String, voiceId: String?) {

@@ -53,6 +53,16 @@ class SecretMigrationTest {
         assertEquals("online", repo.current().voiceEngine)
     }
 
+    @Test fun eachLearningLanguageKeepsItsOwnVoiceEngine() = runTest {
+        val repo = SettingsRepository(MemoryStore(preferencesOf(stringPreferencesKey("voice_engine") to "device")), secrets = FakeSecretStore())
+        repo.addLearningLang("fr"); repo.addLearningLang("en")
+        repo.setVoiceEngine("local", "fr")
+        val settings = repo.current()
+        assertEquals("local", settings.voiceEngineFor("fr"))
+        assertEquals("device", settings.voiceEngineFor("en"))
+        assertEquals(settings.voiceEngineFor(requireNotNull(settings.learningLang)), settings.voiceEngine)
+    }
+
     @Test fun existingSecureKeyWinsOverLegacyValue() = runTest {
         val prefs = MemoryStore(preferencesOf(key to "old"))
         val secrets = FakeSecretStore().apply { set(LLM_API_KEY, "new") }

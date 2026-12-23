@@ -167,6 +167,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     }
     if (text.pdfPath != null) { com.ziaee.zabankhan.pdf.PdfReaderScreen(vm, settings, text, onBack); return }
     val lang = requireNotNull(Languages.byCode(text.lang))
+    val voiceEngine = settings.voiceEngineFor(lang.code)
     val isDialogue = text.externalKey?.startsWith("learning:dialogue:") == true
     val lessonProgress = if (isDialogue) dialogueReadingPercent(text) else null
     val currentLesson = lesson?.takeIf { it.externalKey == text.externalKey }
@@ -212,7 +213,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     LaunchedEffect(speechRouter) { speechRouter?.offlineSwitchedNotice?.collect { offlineNotice = true; delay(2200); offlineNotice = false } }
     val showOfflinePrompt = remember(textId, lang.code) { mutableStateOf(false) }
     val startOfflineDownload = remember(textId, lang.code) { mutableStateOf(false) }
-    val shouldPromptOffline = settings.voiceEngine == "online" &&
+    val shouldPromptOffline = voiceEngine == "online" &&
         OfflineVoicePolicy.supportsLanguage(lang.code) &&
         shouldOfferOfflineDownload(
             SpeechEngine.offlineTtsAvailable,
@@ -221,7 +222,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
             settings.offlineTtsPromptLaterCount[lang.code] ?: 0,
         )
     fun startReaderPlayback(start: () -> Unit) { if (shouldPromptOffline) showOfflinePrompt.value = true else start() }
-    val playback = remember(textId, speechParts, lang, settings.voiceEngine) {
+    val playback = remember(textId, speechParts, lang, voiceEngine) {
         ReaderPlayback(tts, speechParts, lang, textId, skipFailedItems = isDialogue)
     }
     val speaking by playback.isSpeaking.collectAsState()
@@ -285,8 +286,8 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                 (part.sourceOffsets.getOrElse(range.first) { part.offset }..part.sourceOffsets.getOrElse(range.last) { part.offset })
         }
     } }
-    var voices by remember(tts, lang, settings.voiceEngine) { mutableStateOf(emptyList<TtsVoice>()) }
-    LaunchedEffect(voiceMenuExpanded, tts, lang, settings.voiceEngine) {
+    var voices by remember(tts, lang, voiceEngine) { mutableStateOf(emptyList<TtsVoice>()) }
+    LaunchedEffect(voiceMenuExpanded, tts, lang, voiceEngine) {
         if (!voiceMenuExpanded) return@LaunchedEffect
         repeat(10) {
             voices = tts.voices(lang.code)
@@ -587,7 +588,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     }
     val canSeek = speaking && (
         currentParagraph?.let { speechParts[it].audioPath } != null ||
-            (audioStatus == SpeechAudioStatus.READY && settings.voiceEngine == "online")
+            (audioStatus == SpeechAudioStatus.READY && voiceEngine == "online")
     )
     DesktopShortcuts { event ->
         when {
@@ -744,7 +745,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                                 }
                             }, onClick = { moreMenuExpanded = false; vm.action { vm.container.texts.setPinned(textId, !text.pinned) } })
                             // Full-document synthesis is available with the cached online engine.
-                            if (settings.voiceEngine == "online") DropdownMenuItem(text = { Text(stringResource(if (text.externalKey?.startsWith("learning:dialogue:") == true) Res.string.learn_dialogue_download_audio else Res.string.settings_synthesize_full_document)) },
+                            if (voiceEngine == "online") DropdownMenuItem(text = { Text(stringResource(if (text.externalKey?.startsWith("learning:dialogue:") == true) Res.string.learn_dialogue_download_audio else Res.string.settings_synthesize_full_document)) },
                                 leadingIcon = { Icon(Icons.Default.CloudDownload, null) }, enabled = synthesisProgress == null,
                                 onClick = { moreMenuExpanded = false; scope.launch { playback.prepareAll(rate, settings.ttsVoices[lang.code]) } })
                             DropdownMenuItem(text = { Text(stringResource(Res.string.accessibility_source_info)) }, leadingIcon = { Icon(Icons.Default.Info, null) },
@@ -757,10 +758,10 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                             voiceEngineOptions(lang).forEach { (engine, label) ->
                                 DropdownMenuItem(
                                     text = { Text(label) },
-                                    leadingIcon = { if (settings.voiceEngine == engine) Icon(Icons.Default.Check, null) },
+                                    leadingIcon = { if (voiceEngine == engine) Icon(Icons.Default.Check, null) },
                                     onClick = {
                                         voiceEngineMenuExpanded = false
-                                        if (settings.voiceEngine != engine) vm.action { vm.container.settings.setVoiceEngine(engine) }
+                                        if (voiceEngine != engine) vm.action { vm.container.settings.setVoiceEngine(engine, lang.code) }
                                     }
                                 )
                             }

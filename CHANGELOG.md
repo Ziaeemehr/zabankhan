@@ -16,6 +16,12 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 - Desktop: Esc goes back one step at a time (inner page, panel or full screen first), as the Back button does on the phone.
 - Desktop video: the picture keeps its proportions after full screen, YouTube's own subtitles no longer cover the app's, and an unavailable video says so in plain words.
 - Desktop video: subtitles and translation also appear in full screen; clicking a word opens the dictionary beside the video.
+- Desktop: the side menu also opens Videos, Shadowing, News, Grammar, Collections, Exams and Progress, and adds study time.
+- Desktop video: all subtitles can be shown or hidden (key T) at the right, at the left or below the video, also in full screen. The dictionary goes right, left or into a floating window; both can be open together, and the panel width is dragged with the mouse.
+- Desktop PDF: page number, slider, zoom and whole-page view under the document, a scrollbar with page number, page thumbnails, and a way back after a jump.
+- Desktop PDF on macOS: when the accurate text recognition of the system fails, the fast one reads the page.
+- PDF pen: undo and redo buttons on the toolbar; undo also brings back erased strokes.
+- Speech settings show one learning language at a time, with the voices and models that language has. Each language keeps its own voice engine.
 - An unavailable video no longer stays in "continue watching".
 - Flashcard review time counts toward today's minutes and the study charts.
 - Desktop: help describes the mouse instead of touch; the license page lists the desktop components.

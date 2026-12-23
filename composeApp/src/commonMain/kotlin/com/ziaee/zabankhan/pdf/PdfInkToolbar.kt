@@ -13,6 +13,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -47,7 +48,7 @@ internal fun PdfInkToolbar(
     onColor: (String) -> Unit, onSaveColor: (String) -> Unit, onWidth: (Float) -> Unit, onWidthFinished: () -> Unit, onEraser: (Boolean) -> Unit,
     onHighlighter: (Boolean) -> Unit, onFinger: (Boolean) -> Unit, onSmoothPen: (Boolean) -> Unit,
     onToggleEraser: () -> Unit,
-    onUndo: () -> Unit, canUndo: Boolean,
+    onUndo: () -> Unit, canUndo: Boolean, onRedo: () -> Unit, canRedo: Boolean,
 ) {
     var paletteOpen by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
@@ -155,14 +156,15 @@ internal fun PdfInkToolbar(
                             // A mouse or pen always draws; the finger choice is for phones and tablets.
                             if (!com.ziaee.zabankhan.ui.LocalDesktopLayout.current) PdfInkSettingSwitch(Icons.Default.TouchApp, stringResource(Res.string.pdf_pen_finger), fingerInk, onFinger)
                         }
-                        HorizontalDivider(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), color = colors.outlineVariant)
-                        DropdownMenuItem(
-                            text = { Text(stringResource(Res.string.pdf_pen_undo)) },
-                            leadingIcon = { Icon(Icons.AutoMirrored.Filled.Undo, null, Modifier.size(20.dp)) },
-                            enabled = canUndo,
-                            onClick = onUndo,
-                        )
                     }
+                }
+            }
+            PdfInkToolbarGroup(vertical, colors.surfaceContainerLow) {
+                IconButton(onUndo, Modifier.size(42.dp), enabled = canUndo) {
+                    Icon(Icons.AutoMirrored.Filled.Undo, stringResource(Res.string.pdf_ink_undo), Modifier.size(20.dp))
+                }
+                IconButton(onRedo, Modifier.size(42.dp), enabled = canRedo) {
+                    Icon(Icons.AutoMirrored.Filled.Redo, stringResource(Res.string.pdf_ink_redo), Modifier.size(20.dp))
                 }
             }
             PdfInkToolbarGroup(vertical, Color.Transparent) {

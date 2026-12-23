@@ -127,8 +127,9 @@ fun SettingsScreen(
     val speechSettingsSnackbar = remember { SnackbarHostState() }
     val tts = remember { createTts() }
     val speaking by tts.isSpeaking.collectAsState()
-    var voices by remember(settings.voiceEngine) { mutableStateOf(emptyMap<String, List<TtsVoice>>()) }
-    LaunchedEffect(tts, speaking, settings.voiceEngine) {
+    val voiceEngines = settings.voiceEngines to settings.voiceEngine
+    var voices by remember(voiceEngines) { mutableStateOf(emptyMap<String, List<TtsVoice>>()) }
+    LaunchedEffect(tts, speaking, voiceEngines) {
         repeat(10) {
             voices = Languages.learnable.associate { it.code to tts.voices(it.code) }
             if (voices.values.any { it.isNotEmpty() }) return@LaunchedEffect
@@ -284,55 +285,9 @@ fun SettingsScreen(
 
                             }
                             2 -> {
-                                val activeLanguages = Languages.learnable.filter { it.code in settings.learningLangs }
-                                val offlineAvailable = SpeechEngine.offlineTtsAvailable && learningLanguage.offlineTtsModel != null
-                                val engine = when {
-                                    settings.voiceEngine == "offline" && !offlineAvailable -> "online"
-                                    settings.voiceEngine == "local" && !localTtsSupported -> "device"
-                                    else -> settings.voiceEngine
-                                }
-                                SettingsGroup(title = stringResource(Res.string.speech_section_voice)) {
-                                    SettingsChoice(stringResource(Res.string.edge_engine), engine, voiceEngineOptions(learningLanguage)) {
-                                        vm.action { repository.setVoiceEngine(it) }
-                                    }
-                                    val engineDescription = when (engine) {
-                                        "online" -> Res.string.edge_online_description
-                                        "offline" -> Res.string.offline_french_engine_description
-                                            .takeIf { learningLanguage.offlineTtsModel != null }
-                                        "local" -> if (LocalDesktopLayout.current) Res.string.local_tts_engine_description_desktop else Res.string.local_tts_engine_description
-                                        else -> Res.string.edge_device_description
-                                    }
-                                    if (engineDescription != null) {
-                                        Text(
-                                            stringResource(engineDescription, learningLanguage.nativeName),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                    if (offlineAvailable) OfflineTtsSettings(learningLanguage.code, speechSettingsScope)
-                                    if (engine == "local") LocalTtsSettings(learningLanguage)
-                                    activeLanguages.forEach { lang ->
-                                        key(lang.code) {
-                                            val canSelectVoice = engine != "offline" || !OfflineVoicePolicy.supportsLanguage(lang.code)
-                                            VoiceSettingsRow(
-                                                language = lang,
-                                                showLanguage = activeLanguages.size > 1,
-                                                voices = if (canSelectVoice) voices[lang.code].orEmpty() else emptyList(),
-                                                selectedId = settings.ttsVoices[lang.code],
-                                                useSystemDefault = engine == "device",
-                                                onSelect = { id -> vm.action { repository.setTtsVoice(lang.code, id) } },
-                                                onPreview = {
-                                                    if (tts is SelectedTts) {
-                                                        tts.preview(lang.voicePreview, lang.code, settings.speechRate, engine, settings.ttsVoices[lang.code])
-                                                    } else {
-                                                        tts.pronounce(lang.voicePreview, lang.code, settings)
-                                                    }
-                                                },
-                                            )
-                                        }
-                                    }
-                                }
+                                SpeechLanguageSettings(vm.container, settings, tts, voices, speechSettingsScope, speechSettingsSnackbar) { action -> vm.action(action) }
                                 SettingsGroup(title = stringResource(Res.string.speech_section_playback)) {
+                                    Text(stringResource(Res.string.speech_for_all_languages), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                                     Text(
                                         stringResource(Res.string.speech_playback_description),
                                         style = MaterialTheme.typography.bodySmall,
@@ -344,13 +299,6 @@ fun SettingsScreen(
                                     }
                                     SettingsChoice(stringResource(Res.string.speech_repeat), settings.speechRepeat, (1..3).map { it to it.toString() }) {
                                         vm.action { repository.setSpeechRepeat(it) }
-                                    }
-                                }
-                                activeLanguages.forEach { lang ->
-                                    key(lang.code) {
-                                        SettingsGroup(title = stringResource(Res.string.speech_section_recognition, languageName(lang))) {
-                                            ShadowingSettings(vm.container, settings, lang, speechSettingsScope, speechSettingsSnackbar)
-                                        }
                                     }
                                 }
                                 SettingsGroup(title = stringResource(Res.string.settings_section_tts_cache)) {
@@ -468,7 +416,7 @@ private fun SettingsMenu(tabTitles: List<StringResource>, onSelect: (Int) -> Uni
 }
 
 @Composable
-private fun SettingsGroup(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
+internal fun SettingsGroup(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
     EditorialCard {
         Column(
             Modifier.fillMaxWidth().padding(16.dp),

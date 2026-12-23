@@ -1,0 +1,25 @@
+<resources>
+    <string name="rail_add_study_time">ثبت زمان</string>
+    <string name="pdf_ink_undo">واگرد</string>
+    <string name="pdf_ink_redo">ازنو</string>
+    <string name="pdf_previous_page">صفحهٔ قبل</string>
+    <string name="pdf_next_page">صفحهٔ بعد</string>
+    <string name="pdf_back_to_page">برگشت به صفحهٔ %1$d</string>
+    <string name="pdf_zoom_in">بزرگ‌تر</string>
+    <string name="pdf_zoom_out">کوچک‌تر</string>
+    <string name="pdf_fit_page">نمایش کل صفحه</string>
+    <string name="pdf_fit_width">هم‌عرض پنجره</string>
+    <string name="pdf_thumbnails">تصویر کوچک صفحه‌ها</string>
+    <string name="watch_layout_menu">چیدمان پنل‌ها</string>
+    <string name="watch_layout_transcript">همهٔ زیرنویس‌ها</string>
+    <string name="watch_layout_dictionary">دیکشنری</string>
+    <string name="watch_layout_hidden">پنهان</string>
+    <string name="watch_layout_right">راست</string>
+    <string name="watch_layout_left">چپ</string>
+    <string name="watch_layout_below">زیر ویدیو</string>
+    <string name="watch_layout_floating">پنجرهٔ شناور</string>
+    <string name="watch_layout_move">جابه‌جا کردن پنجره</string>
+    <string name="speech_for_all_languages">برای همهٔ زبان‌ها</string>
+    <string name="speech_language_intro">صدا و مدل‌های هر زبان جدا ذخیره می‌شود.</string>
+    <string name="speech_section_voice_language">صدا · %1$s</string>
+</resources>

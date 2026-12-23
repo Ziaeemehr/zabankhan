@@ -28,6 +28,9 @@ import kotlinx.serialization.json.Json
 import okio.Path.Companion.toPath
 
 const val PREFS_FILE = "zabankhan.preferences_pb"
+/** Where a panel sits around the video in a wide window. */
+enum class WatchPlace { RIGHT, LEFT, BELOW, FLOATING }
+
 private val voiceEngines = setOf("online", "device", "local", "offline")
 
 fun createPrefsStore(path: String, scope: CoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())): DataStore<Preferences> =
@@ -63,11 +66,17 @@ data class AppSettings(
     val watchSubtitleSizePercent: Int = 100,
     val watchCompactPlayer: Boolean = false,
     val watchTranscriptBeside: Boolean = false,
+    val watchTranscriptPlace: WatchPlace = WatchPlace.RIGHT,
+    val watchDictionaryPlace: WatchPlace = WatchPlace.RIGHT,
+    val watchSideFraction: Float = com.ziaee.zabankhan.watch.WATCH_SIDE_DEFAULT,
     val videoSuggestionCardOff: Boolean = false,
     val speechRate: Float = 1f,
     // How many times reader playback speaks each sentence before moving on.
     val speechRepeat: Int = 1,
+    /** The engine of the current learning language; [voiceEngineFor] gives the one of any language. */
     val voiceEngine: String = "online",
+    val defaultVoiceEngine: String = voiceEngine,
+    val voiceEngines: Map<String, String> = emptyMap(),
     val offlineTtsPromptLaterCount: Map<String, Int> = emptyMap(),
     val reviewAudioAutoplay: AudioAutoplay = AudioAutoplay.OFF,
     val speechRecognitionEngine: String = "offline",
@@ -96,9 +105,15 @@ data class AppSettings(
     val pdfHighlighterColor: String = "primary",
     /** Suspended lesson numbers per deck sync ID. A local review preference. */
     val suspendedReviewLessons: Map<String, Set<Int>> = emptyMap(),
-)
+) {
+    fun voiceEngineFor(lang: String): String = voiceEngines[lang] ?: defaultVoiceEngine
+}
 
 class SettingsRepository(private val store: DataStore<Preferences>, private val scope: CoroutineScope? = null, private val secrets: SecretStore = createSecretStore()) {
+    private fun defaultEngine(p: Preferences) = p[K.engine]?.takeIf { it in voiceEngines } ?: "online"
+    private fun languageEngines(p: Preferences): Map<String, String> =
+        runCatching { kotlinx.serialization.json.Json.decodeFromString<Map<String, String>>(p[K.languageEngines] ?: "{}") }
+            .getOrDefault(emptyMap()).filterValues { it in voiceEngines }
     suspend fun closeForRestore() {
         secrets.remove(LLM_API_KEY)
         scope?.coroutineContext?.get(Job)?.cancelAndJoin()
@@ -156,6 +171,10 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val watchSize = intPreferencesKey("watch_subtitle_size_percent")
         val videoSuggestionCardOff = androidx.datastore.preferences.core.booleanPreferencesKey("video_suggestion_card_off")
         val watchTranscriptBeside = androidx.datastore.preferences.core.booleanPreferencesKey("watch_transcript_beside")
+        val watchTranscriptPlace = stringPreferencesKey("watch_transcript_place")
+        val watchDictionaryPlace = stringPreferencesKey("watch_dictionary_place")
+        val watchSideFraction = androidx.datastore.preferences.core.floatPreferencesKey("watch_side_fraction")
+        val languageEngines = stringPreferencesKey("voice_engines")
         val watchCompact = androidx.datastore.preferences.core.booleanPreferencesKey("watch_compact_player")
         val speechRate = androidx.datastore.preferences.core.floatPreferencesKey("speech_rate")
         val speechRepeat = intPreferencesKey("speech_repeat")
@@ -232,10 +251,15 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             watchSubtitleSizePercent = (p[K.watchSize] ?: 100).takeIf { it in listOf(85, 100, 115, 130, 150, 175) } ?: 100,
             watchCompactPlayer = p[K.watchCompact] ?: false,
             watchTranscriptBeside = p[K.watchTranscriptBeside] ?: false,
+            watchTranscriptPlace = WatchPlace.entries.firstOrNull { it.name == p[K.watchTranscriptPlace] && it != WatchPlace.FLOATING } ?: WatchPlace.RIGHT,
+            watchDictionaryPlace = WatchPlace.entries.firstOrNull { it.name == p[K.watchDictionaryPlace] && it != WatchPlace.BELOW } ?: WatchPlace.RIGHT,
+            watchSideFraction = p[K.watchSideFraction] ?: com.ziaee.zabankhan.watch.WATCH_SIDE_DEFAULT,
             videoSuggestionCardOff = p[K.videoSuggestionCardOff] ?: false,
             speechRate = p[K.speechRate] ?: 1f,
             speechRepeat = (p[K.speechRepeat] ?: 1).coerceIn(1, 3),
-            voiceEngine = p[K.engine]?.takeIf { it in voiceEngines } ?: "online",
+            voiceEngine = languageEngines(p)[active] ?: defaultEngine(p),
+            defaultVoiceEngine = defaultEngine(p),
+            voiceEngines = languageEngines(p),
             offlineTtsPromptLaterCount = K.offlineTtsPromptLaterCounts.mapValues { (_, key) ->
                 (p[key] ?: 0).coerceIn(0, 2)
             },
@@ -399,6 +423,13 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     suspend fun setCloudTranslationEnabled(enabled: Boolean) = store.edit { it[K.cloudTranslation] = enabled }
     suspend fun setVideoSuggestionCardOff(off: Boolean) = store.edit { it[K.videoSuggestionCardOff] = off }
     suspend fun setWatchTranscriptBeside(beside: Boolean) = store.edit { it[K.watchTranscriptBeside] = beside }
+    /** Choosing a place also shows the transcript. */
+    suspend fun setWatchTranscriptPlace(place: WatchPlace) = store.edit {
+        it[K.watchTranscriptPlace] = place.name
+        it[K.watchTranscriptBeside] = true
+    }
+    suspend fun setWatchDictionaryPlace(place: WatchPlace) = store.edit { it[K.watchDictionaryPlace] = place.name }
+    suspend fun setWatchSideFraction(fraction: Float) = store.edit { it[K.watchSideFraction] = fraction }
     suspend fun setWatchCompactPlayer(compact: Boolean) = store.edit { it[K.watchCompact] = compact }
     suspend fun setWatchSubtitleSizePercent(percent: Int) = store.edit {
         require(percent in listOf(85, 100, 115, 130, 150, 175))
@@ -414,9 +445,11 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     suspend fun setCardPronunciationPractice(enabled: Boolean) = store.edit { it[K.cardPractice] = enabled }
     suspend fun setTtsCacheMaxSizeMb(value: Int) = store.edit { it[K.cacheSize] = value.coerceIn(50, 5000) }
     suspend fun setTtsCacheMaxAgeDays(value: Int) = store.edit { it[K.cacheAge] = value.coerceIn(1, 365) }
-    suspend fun setVoiceEngine(engine: String) = store.edit {
+    /** Without [lang] this is the engine of every language that has none of its own. */
+    suspend fun setVoiceEngine(engine: String, lang: String? = null) = store.edit {
         require(engine in voiceEngines)
-        it[K.engine] = engine
+        if (lang == null) it[K.engine] = engine
+        else it[K.languageEngines] = kotlinx.serialization.json.Json.encodeToString(languageEngines(it) + (lang to engine))
         it.remove(K.legacyOfflineFrenchAlwaysUse)
     }
     suspend fun incrementOfflineTtsPromptLaterCount(code: String) = store.edit { prefs ->

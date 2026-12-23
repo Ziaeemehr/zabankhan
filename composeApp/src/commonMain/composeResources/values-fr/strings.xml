@@ -165,12 +165,10 @@
     <string name="speech_rate">Vitesse de lecture</string>
     <string name="speech_repeat">Nombre de lectures par phrase</string>
     <string name="speech_voice">Voix</string>
-    <string name="speech_section_voice">Voix</string>
     <string name="speech_section_playback">Lecture audio</string>
     <string name="speech_playback_description">Réglez les paramètres par défaut de la lecture à voix haute.</string>
     <string name="speech_section_recognition">Reconnaissance vocale · %1$s</string>
     <string name="speech_default">Voix du système</string>
-    <string name="speech_voice_for_language">Voix · %1$s</string>
     <string name="speech_voice_default">Voix par défaut</string>
     <string name="speech_preview_language">Écouter un extrait en %1$s</string>
     <string name="speech_auto_cards">Prononcer les cartes automatiquement</string>

@@ -283,8 +283,9 @@ private fun NavHostController.navigateToTab(route: String) {
             val desktop = LocalDesktopLayout.current
             val wide = isWideDesktop()
             var lastTab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("home") }
-            if (desktop && route in routes) SideEffect { lastTab = requireNotNull(route) }
-            val selectedTab = route?.takeIf { it in routes } ?: lastTab
+            val railRoute = if (desktop) railRouteOf(route, routes) else route?.takeIf { it in routes }
+            if (desktop && railRoute != null) SideEffect { lastTab = railRoute }
+            val selectedTab = railRoute ?: lastTab
             var fullscreenWatch by remember { mutableStateOf<NavBackStackEntry?>(null) }
             var activeReview by remember { mutableStateOf<NavBackStackEntry?>(null) }
             val hideRail = entry != null && (entry === fullscreenWatch || entry === activeReview)
@@ -334,24 +335,17 @@ private fun NavHostController.navigateToTab(route: String) {
                         if (!hideRail) {
                             val baseColors = MaterialTheme.colorScheme
                             val colors = if (selectedTab == "home") homeLibraryColors(baseColors) else baseColors
-                            NavigationRail(containerColor = colors.surface) {
-                                routes.forEachIndexed { index, target ->
-                                    NavigationRailItem(
-                                        selected = selectedTab == target,
-                                        onClick = { nav.navigateToTab(target) },
-                                        icon = { Icon(icons[index], null) },
-                                        label = { EditorialNavigationLabel(stringResource(labels[index])) },
-                                        colors = NavigationRailItemDefaults.colors(
-                                            selectedIconColor = colors.onPrimaryContainer,
-                                            selectedTextColor = colors.primary,
-                                            unselectedIconColor = colors.onSurfaceVariant,
-                                            unselectedTextColor = colors.onSurfaceVariant,
-                                            indicatorColor = colors.primaryContainer,
-                                        ),
-                                    )
+                            DesktopRail(
+                                tabs = routes.mapIndexed { index, target -> RailEntry(target, labels[index], icons[index]) },
+                                language = prefs.learningLang.orEmpty(), selected = selectedTab, colors = colors,
+                            ) { target ->
+                                when {
+                                    target == RAIL_ADD_STUDY_TIME -> nav.navigate(target) { launchSingleTop = true }
+                                    target == "review" -> nav.navigateToTab(target)
+                                    // A section already below the current screen is returned to, not opened a second time.
+                                    target != route && !nav.popBackStack(target, inclusive = false) -> nav.navigateToTab(target)
                                 }
                             }
-                            VerticalDivider(color = colors.outlineVariant)
                         }
                     },
                 ) { navModifier ->

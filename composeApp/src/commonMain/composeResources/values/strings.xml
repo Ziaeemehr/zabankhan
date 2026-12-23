@@ -165,12 +165,10 @@
     <string name="speech_rate">Playback speed</string>
     <string name="speech_repeat">Plays per sentence</string>
     <string name="speech_voice">Voice</string>
-    <string name="speech_section_voice">Voice</string>
     <string name="speech_section_playback">Playback</string>
     <string name="speech_playback_description">Set the defaults for reading aloud.</string>
     <string name="speech_section_recognition">Speech recognition · %1$s</string>
     <string name="speech_default">System default</string>
-    <string name="speech_voice_for_language">Voice · %1$s</string>
     <string name="speech_voice_default">Default voice</string>
     <string name="speech_preview_language">Preview voice in %1$s</string>
     <string name="speech_auto_cards">Pronounce cards automatically</string>

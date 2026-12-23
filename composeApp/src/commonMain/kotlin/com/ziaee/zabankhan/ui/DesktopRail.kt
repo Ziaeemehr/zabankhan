@@ -1,0 +1,102 @@
+package com.ziaee.zabankhan.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.ziaee.zabankhan.datapack.LanguageDataPacks
+import com.ziaee.zabankhan.resources.*
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+
+internal class RailEntry(val route: String, val label: StringResource, val icon: ImageVector)
+
+internal const val RAIL_ADD_STUDY_TIME = "study-log/entry"
+
+/** Sections that phones reach from the home tiles; a wide window has room for them beside every screen. */
+internal fun railTools(language: String): List<RailEntry> = buildList {
+    add(RailEntry("videos", Res.string.home_shortcut_videos, Icons.Default.PlayCircle))
+    add(RailEntry("shadow", Res.string.home_shortcut_shadow, Icons.Default.Mic))
+    add(RailEntry("news", Res.string.home_shortcut_news, Icons.Default.Newspaper))
+    add(RailEntry("grammar", Res.string.home_shortcut_grammar, Icons.Default.Spellcheck))
+    add(RailEntry("datasets", Res.string.home_shortcut_datasets, Icons.Default.CollectionsBookmark))
+    if (LanguageDataPacks.hasExams(language)) add(RailEntry("exams", Res.string.exams_title, Icons.Default.Quiz))
+}
+
+internal val railProgress = RailEntry("statistics", Res.string.h2_progress, Icons.Default.Insights)
+
+/** The rail entry a screen belongs to, or null when it can be opened from several places. */
+internal fun railRouteOf(route: String?, tabs: List<String>): String? = when {
+    route == null || route == RAIL_ADD_STUDY_TIME -> null
+    route in tabs -> route
+    route == "shadow-videos" -> "shadow"
+    route.startsWith("grammar") -> "grammar"
+    route.startsWith("study-log") -> railProgress.route
+    route in setOf("videos", "shadow", "news", "datasets", "exams", railProgress.route) -> route
+    else -> null
+}
+
+@Composable
+internal fun DesktopRail(tabs: List<RailEntry>, language: String, selected: String, colors: ColorScheme, open: (String) -> Unit) {
+    NavigationRail(containerColor = colors.surface) {
+        // A low window cannot hold every entry, so the rail scrolls instead of cutting the last ones off.
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+            tabs.forEach { entry ->
+                NavigationRailItem(
+                    selected = selected == entry.route,
+                    onClick = { open(entry.route) },
+                    icon = { Icon(entry.icon, null) },
+                    label = { EditorialNavigationLabel(stringResource(entry.label)) },
+                    colors = NavigationRailItemDefaults.colors(
+                        selectedIconColor = colors.onPrimaryContainer,
+                        selectedTextColor = colors.primary,
+                        unselectedIconColor = colors.onSurfaceVariant,
+                        unselectedTextColor = colors.onSurfaceVariant,
+                        indicatorColor = colors.primaryContainer,
+                    ),
+                )
+            }
+            RailDivider(colors)
+            railTools(language).forEach { RailTool(it, selected == it.route, colors, open) }
+            RailDivider(colors)
+            RailTool(railProgress, selected == railProgress.route, colors, open)
+            RailTool(RailEntry(RAIL_ADD_STUDY_TIME, Res.string.rail_add_study_time, Icons.Default.MoreTime), false, colors, open)
+        }
+    }
+    VerticalDivider(color = colors.outlineVariant)
+}
+
+@Composable
+private fun RailDivider(colors: ColorScheme) =
+    HorizontalDivider(Modifier.width(44.dp).padding(vertical = 6.dp), color = colors.outlineVariant)
+
+@Composable
+private fun RailTool(entry: RailEntry, selected: Boolean, colors: ColorScheme, open: (String) -> Unit) {
+    Column(
+        Modifier.width(80.dp).selectable(selected, role = Role.Tab) { open(entry.route) }.padding(vertical = 3.dp, horizontal = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier.size(width = 44.dp, height = 24.dp).clip(CircleShape)
+                .background(if (selected) colors.primaryContainer else colors.surface),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(entry.icon, null, Modifier.size(19.dp), tint = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant)
+        }
+        ProvideTextStyle(MaterialTheme.typography.labelSmall.copy(color = if (selected) colors.primary else colors.onSurfaceVariant)) {
+            EditorialNavigationLabel(stringResource(entry.label))
+        }
+    }
+}

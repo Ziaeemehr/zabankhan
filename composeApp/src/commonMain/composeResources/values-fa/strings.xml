@@ -165,12 +165,10 @@
     <string name="speech_rate">سرعت پخش</string>
     <string name="speech_repeat">تعداد دفعات پخش هر جمله</string>
     <string name="speech_voice">صدا</string>
-    <string name="speech_section_voice">صدا</string>
     <string name="speech_section_playback">پخش صدا</string>
     <string name="speech_playback_description">تنظیمات پیش‌فرض خواندن متن با صدا.</string>
     <string name="speech_section_recognition">تشخیص گفتار · %1$s</string>
     <string name="speech_default">پیش‌فرض سیستم</string>
-    <string name="speech_voice_for_language">صدا · %1$s</string>
     <string name="speech_voice_default">صدای پیش‌فرض</string>
     <string name="speech_preview_language">پخش نمونهٔ صدای %1$s</string>
     <string name="speech_auto_cards">تلفظ خودکار کارت‌ها</string>

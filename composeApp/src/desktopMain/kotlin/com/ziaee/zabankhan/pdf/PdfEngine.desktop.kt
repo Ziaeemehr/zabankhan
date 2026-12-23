@@ -101,7 +101,11 @@ private val visionScript = """
       request.usesLanguageCorrection = true;
       // Reading the NSError through Ref() crashes osascript. Try twice: the first run may fail while macOS prepares its model.
       const perform = () => handler.performRequestsError($([request]), null);
-      if (!perform() && !perform()) throw new Error('macOS could not read the text in this image');
+      if (!perform() && !perform()) {
+        // The accurate model can stay unavailable for hours (Neural Engine errors); the fast one does not need it.
+        request.recognitionLevel = $.VNRequestTextRecognitionLevelFast;
+        if (!perform()) throw new Error('macOS could not read the text in this image');
+      }
       const clamp = value => Math.min(1, Math.max(0, value));
       const lines = [];
       for (let i = 0; i < request.results.count; i++) {
