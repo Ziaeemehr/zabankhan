@@ -12,5 +12,5 @@
 - Test on the emulator (`fr_test` AVD) with the `.debug` package; never touch `com.ziaee.frenchreader` on any device.
 
 ## Codex limits
-- Model `gpt-6-luna`, reasoning effort `low` or `medium` only (set in `.codex/config.toml` and `scripts/codex-run.sh`).
+- Model `gpt-6.2-sol`, reasoning effort `low` or `medium` only (set in `.codex/config.toml` and `scripts/codex-run.sh`).
 - Do only the task in the prompt. No commits. Report changed files and test result.

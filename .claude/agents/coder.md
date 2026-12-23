@@ -1,6 +1,6 @@
 ---
 name: coder
-description: Implements a well-defined code change in zabankhan by delegating to Codex (gpt-6-luna), then checks the diff and build. Use for routine features and fixes with clear scope.
+description: Implements a well-defined code change in zabankhan by delegating to Codex (gpt-6.2-sol), then checks the diff and build. Use for routine features and fixes with clear scope.
 model: sonnet
 effort: low
 tools: Read, Grep, Glob, Bash
