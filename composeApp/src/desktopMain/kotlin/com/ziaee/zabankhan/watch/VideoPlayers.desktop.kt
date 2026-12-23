@@ -7,6 +7,7 @@ import com.ziaee.zabankhan.LocalDesktopWindowState
 import com.ziaee.zabankhan.data.DesktopOs
 import com.ziaee.zabankhan.files.FileKind
 import com.ziaee.zabankhan.files.rememberFilePicker
+import com.ziaee.zabankhan.web.LocalBrowserHost
 import io.github.kdroidfilter.composemediaplayer.InitialPlayerState
 import io.github.kdroidfilter.composemediaplayer.VideoPlayerError
 import io.github.kdroidfilter.composemediaplayer.VideoPlayerState
@@ -19,10 +20,23 @@ import java.io.File
 @Composable
 actual fun FullscreenEffect(active: Boolean) {
     val state = LocalDesktopWindowState.current ?: return
+    // Present on Linux only.
+    val window = LocalBrowserHost.current
     DisposableEffect(state, active) {
         val prior = state.placement
         if (active) state.placement = WindowPlacement.Fullscreen
-        onDispose { if (active) state.placement = prior }
+        onDispose {
+            if (active) {
+                // On leaving, Java asks once more for the size of the screen, which GNOME takes as a wish for
+                // full screen. It does not do so for a window of fixed size, and then restores the earlier bounds.
+                window?.apply {
+                    isResizable = false
+                    graphicsConfiguration.device.fullScreenWindow = null
+                    isResizable = true
+                }
+                state.placement = prior
+            }
+        }
     }
 }
 
