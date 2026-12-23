@@ -21,6 +21,7 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 - Desktop PDF: page number, slider, zoom and whole-page view under the document, a scrollbar with page number, page thumbnails, and a way back after a jump.
 - Desktop on Linux: the .deb package installs on systems without a legacy menu folder, and brings the libraries that the built-in browser needs.
 - PDF reader: search in the text (Ctrl/Cmd+F on desktop; accents and case do not matter) and the table of contents of the file.
+- Reading view on desktop and iOS: Persian text and translations always use Vazirmatn, also when the app language is English or French. Persian translations are no longer slanted.
 - Desktop PDF on macOS: when the accurate text recognition of the system fails, the fast one reads the page.
 - PDF pen: undo and redo buttons on the toolbar; undo also brings back erased strokes.
 - Speech settings show one learning language at a time, with the voices and models that language has. Each language keeps its own voice engine.

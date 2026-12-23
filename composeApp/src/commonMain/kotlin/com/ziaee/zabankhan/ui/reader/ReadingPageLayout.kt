@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.ui.reader
 
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -16,7 +17,10 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ziaee.zabankhan.ui.theme.EditorialScript
+import com.ziaee.zabankhan.ui.theme.editorialScript
 import com.ziaee.zabankhan.ui.theme.readerHeadlineFamily
+import com.ziaee.zabankhan.ui.theme.readerPlatformFontFamily
 import com.ziaee.zabankhan.lang.isRtlText
 import com.ziaee.zabankhan.ui.theme.ZabankhanDesign
 import kotlinx.coroutines.yield
@@ -65,7 +69,9 @@ internal fun rememberReadingPages(
     val textMeasurer = rememberTextMeasurer(cacheSize = 32)
     val mediumSpacing = ZabankhanDesign.spacing.medium
     val largeSpacing = ZabankhanDesign.spacing.large
-    val headingFontFamily = readerHeadlineFamily(chunks.firstOrNull { it.block.type == BlockType.HEADER }?.text.orEmpty())
+    val headingFontFamily = readerHeadlineFamily("")
+    val inheritedFontFamily = LocalTextStyle.current.fontFamily
+    val persianFontFamily = readerPlatformFontFamily(com.ziaee.zabankhan.lang.Languages.PERSIAN.code, serif = false)
     val lessonTitleStyle = lessonHeadingStyle(fontScale)
     val speakerStyle = lessonSpeakerStyle(fontScale)
     val snapshot = chunks.toList()
@@ -87,6 +93,8 @@ internal fun rememberReadingPages(
         mediumSpacing,
         largeSpacing,
         headingFontFamily,
+        persianFontFamily,
+        inheritedFontFamily,
         lessonTitleStyle,
         speakerStyle,
     ) {
@@ -155,6 +163,7 @@ internal fun rememberReadingPages(
                     val layout = textMeasurer.measure(
                         text = text,
                         style = style.copy(
+                            fontFamily = if (hasPersian(displayText)) persianFontFamily else style.fontFamily,
                             hyphens = Hyphens.None,
                             textDirection = if (!chunk.lessonNote) TextDirection.Content
                                 else if (com.ziaee.zabankhan.grammar.grammarIsRtlText(text)) TextDirection.Rtl else TextDirection.Ltr,
@@ -208,7 +217,8 @@ internal fun rememberReadingPages(
                             style = TextStyle(
                                 fontSize = (14f * fontScale).sp,
                                 lineHeight = (21f * fontScale).sp,
-                                fontStyle = if (chunk.lessonVocabulary) FontStyle.Normal else FontStyle.Italic,
+                                fontStyle = translationFontStyle(chunk),
+                                fontFamily = if (hasPersian(it)) persianFontFamily else inheritedFontFamily,
                                 textDirection = TextDirection.Content,
                             ),
                             constraints = Constraints(maxWidth = contentWidth),
@@ -252,6 +262,12 @@ internal fun rememberReadingPages(
         value = paginateMeasuredChunks(measured, pageHeightPx)
     }
 }
+
+private fun hasPersian(text: String) = editorialScript(text) == EditorialScript.ARABIC
+
+/** Persian has no italic; slanting it by machine distorts the letters. */
+internal fun translationFontStyle(chunk: ChunkState): FontStyle =
+    if (chunk.lessonVocabulary || hasPersian(chunk.translation.orEmpty())) FontStyle.Normal else FontStyle.Italic
 
 private fun headerFontSizeForPage(level: Int, scale: Float) = (when (level) {
     1 -> 30f

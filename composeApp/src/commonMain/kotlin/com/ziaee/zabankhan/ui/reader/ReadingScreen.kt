@@ -628,7 +628,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                     Column(Modifier.fillMaxWidth()) {
                         // Titles taken from a Markdown first line may still carry heading markers.
                         Text(text.title.trimStart('#').trim(), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            style = MaterialTheme.typography.titleMedium, fontFamily = readerPersianFamily(text.title), fontWeight = FontWeight.SemiBold)
                         if (lessonProgress != null) Text(
                             stringResource(Res.string.learn_dialogue_progress, formatReaderNumber(lessonProgress)),
                             style = MaterialTheme.typography.labelSmall, color = palette.inkFaded,
@@ -1350,9 +1350,10 @@ private fun ChunkParagraph(
                             it,
                             fontSize = (14f * fontScale).sp,
                             lineHeight = (21f * fontScale).sp,
-                            fontStyle = if (chunk.lessonVocabulary) FontStyle.Normal else FontStyle.Italic,
+                            fontStyle = translationFontStyle(chunk),
                             color = palette.inkFaded,
-                            style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
+                            style = contentStyle(it),
+                            letterSpacing = 0.sp,
                             modifier = Modifier.fillMaxWidth()
                         )
                         if (!lessonLayout) TranslationSourceIcon(chunk.translationSource)
@@ -1403,7 +1404,7 @@ private fun EpubImage(
                 .border(1.dp, palette.divider, MaterialTheme.shapes.medium))
         block.imageAlt.takeIf { it.isNotBlank() }?.let { alt ->
             Text(alt, Modifier.padding(top = 8.dp), fontSize = (13f * fontScale).sp,
-                lineHeight = (19f * fontScale).sp, color = palette.inkFaded, textAlign = TextAlign.Center)
+                lineHeight = (19f * fontScale).sp, color = palette.inkFaded, style = contentStyle(alt), textAlign = TextAlign.Center)
         }
     }
 }
@@ -1470,13 +1471,17 @@ private fun TableBlock(
     val cellPadding = 10.dp
     val density = androidx.compose.ui.platform.LocalDensity.current
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    val headerFontFamily = readerHeadlineFamily(chunk.text)
+    // Each cell is drawn in the font of its own script, so it is measured that way too.
+    val fontFamilies = rows.map { row -> row.map { cell ->
+        val cellText = block.plainText.substring(cell.start, cell.end)
+        if (row === rows.first()) readerHeadlineFamily(cellText) else readerPersianFamily(cellText)
+    } }
     // Clicking a cell plays the table from its start: the TTS sentences don't map to cells.
     val tableSentence = chunk.sentences.firstOrNull()
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val available = maxWidth
-        val columnWidths = remember(block, fontScale, available) {
+        val columnWidths = remember(block, fontScale, available, fontFamilies) {
             val natural = (0 until columns).map { col ->
                 val widest = rows.withIndex().maxOf { (rowIndex, row) ->
                     val cell = row[col]
@@ -1487,7 +1492,7 @@ private fun TableBlock(
                             letterSpacing = 0.1.sp,
                             // Same font SentenceFlowText draws the bold header row with.
                             fontWeight = if (rowIndex == 0) FontWeight.SemiBold else null,
-                            fontFamily = if (rowIndex == 0) headerFontFamily else null
+                            fontFamily = fontFamilies[rowIndex][col]
                         )
                     ).size.width
                 }
@@ -1804,13 +1809,14 @@ internal fun SentenceFlowText(
     // justifyBySpaceWidening): Compose 1.7's TextAlign.Justify draws stretched lines but
     // reports unstretched glyph positions, so selection, handles and hit-testing drifted
     // off the visible characters.
-    val baseStyle = (style ?: TextStyle(
+    val persianFamily = readerPersianFamily(chunk.text)
+    val baseStyle = (style?.let { it.copy(fontFamily = persianFamily ?: it.fontFamily) } ?: TextStyle(
         fontSize = fontSize,
         lineHeight = lineHeight,
         letterSpacing = BASE_LETTER_SPACING,
         fontWeight = fontWeight,
         fontFamily = if (chunk.block.type == BlockType.HEADER || (fontWeight != null && !chunk.lessonVocabulary))
-            headingFontFamily else null,
+            headingFontFamily else persianFamily,
     )).copy(
         color = color,
         textAlign = TextAlign.Start,
@@ -2268,7 +2274,7 @@ private fun ContentsSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(chunk.text, fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Medium)
+                        Text(chunk.text, fontFamily = readerPersianFamily(chunk.text), fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Medium)
                         Text(
                             stringResource(Res.string.reading_position, index + 1, totalChunks),
                             style = MaterialTheme.typography.labelSmall,
@@ -2333,6 +2339,7 @@ private fun SourceInfoSheet(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         doc.sourceName ?: stringResource(Res.string.source_default_label),
+                        fontFamily = readerPersianFamily(doc.sourceName.orEmpty()),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.weight(1f)
                     )
@@ -2342,8 +2349,8 @@ private fun SourceInfoSheet(
                         }
                     }
                 }
-                doc.author?.let { Text(stringResource(Res.string.source_author_label, it), style = MaterialTheme.typography.bodyLarge) }
-                doc.license?.let { Text(stringResource(Res.string.source_license_label, it), style = MaterialTheme.typography.bodyLarge) }
+                doc.author?.let { Text(stringResource(Res.string.source_author_label, it), fontFamily = readerPersianFamily(it), style = MaterialTheme.typography.bodyLarge) }
+                doc.license?.let { Text(stringResource(Res.string.source_license_label, it), fontFamily = readerPersianFamily(it), style = MaterialTheme.typography.bodyLarge) }
                 doc.publishedAt?.let {
                     Text(stringResource(Res.string.source_published_label, formatReaderDate(it)), style = MaterialTheme.typography.bodyLarge)
                 }

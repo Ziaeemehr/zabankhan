@@ -24,7 +24,7 @@ import org.jetbrains.compose.resources.stringResource
 fun contentStyle(text: String): TextStyle {
     val base = LocalTextStyle.current.merge(TextStyle(textDirection = TextDirection.Content, textAlign = TextAlign.Start))
     // Reader themes on iOS use the system font for non-Persian UIs; Persian content always gets Vazirmatn.
-    return if (isRtlText(text)) base.copy(fontFamily = com.ziaee.zabankhan.ui.theme.appFontFamily()) else base
+    return if (com.ziaee.zabankhan.ui.theme.editorialScript(text) == com.ziaee.zabankhan.ui.theme.EditorialScript.ARABIC) base.copy(fontFamily = com.ziaee.zabankhan.ui.theme.appFontFamily()) else base
 }
 
 @Composable fun <T> Choice(

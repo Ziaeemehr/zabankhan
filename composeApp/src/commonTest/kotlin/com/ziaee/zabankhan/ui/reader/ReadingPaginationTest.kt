@@ -119,4 +119,11 @@ class ReadingPaginationTest {
         spacingAfterPx = spacing,
         keepWithNextPx = keepWithNextPx
     )
+
+    @Test
+    fun onlyLatinTranslationsAreItalic() {
+        val chunk = ChunkState(paragraphs("Le chat.").single().block)
+        assertEquals(androidx.compose.ui.text.font.FontStyle.Italic, translationFontStyle(chunk.copy(translation = "The cat.")))
+        assertEquals(androidx.compose.ui.text.font.FontStyle.Normal, translationFontStyle(chunk.copy(translation = "Paris پایتخت است.")))
+    }
 }
