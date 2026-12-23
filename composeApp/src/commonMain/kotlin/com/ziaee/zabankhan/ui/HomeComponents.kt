@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.ui
 
+import okio.Path.Companion.toPath
 import kotlinx.coroutines.IO
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -262,8 +263,9 @@ internal fun DocumentThumbnail(doc: TextDocument, modifier: Modifier = Modifier,
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             doc.imagePath?.let { saved ->
                 runCatching {
-                    val path = if (saved.startsWith("/")) saved else "${com.ziaee.zabankhan.pdf.AppFiles.filesDir}/$saved"
-                    loadImportImage(path)
+                    val path = saved.toPath()
+                    val local = if (path.isAbsolute) path else com.ziaee.zabankhan.pdf.AppFiles.filesDir.toPath() / path
+                    loadImportImage(local.toString())
                 }.getOrNull()
             }
         }

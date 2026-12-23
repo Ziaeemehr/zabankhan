@@ -23,6 +23,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.ziaee.zabankhan.ui.LocalDesktopDestination
+import com.ziaee.zabankhan.ui.LocalSidePanel
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
@@ -93,6 +96,25 @@ private fun ReferenceDictionarySheet(
     words: List<VocabEntry>, highlights: List<HighlightEntry>, dismiss: () -> Unit,
     listen: (() -> Unit)? = null, listenFromHere: (() -> Unit)? = null, shadow: (() -> Unit)? = null
 ) {
+    val destination = LocalDesktopDestination.current
+    if (destination != null && LocalLifecycleOwner.current !== destination) return
+    val host = LocalSidePanel.current
+    if (host != null) {
+        val locals = currentCompositionLocalContext
+        val currentDismiss by rememberUpdatedState(dismiss)
+        val pane by rememberUpdatedState<@Composable () -> Unit> {
+            CompositionLocalProvider(locals) {
+                ReferenceDictionaryPane(vm, settings, text, selection, words, highlights,
+                    dismiss, listen, listenFromHere, shadow, Modifier.fillMaxSize())
+            }
+        }
+        DisposableEffect(host, destination) {
+            val owner = Any()
+            host.show(owner, destination, dismiss = { currentDismiss() }) { pane() }
+            onDispose { host.clear(owner) }
+        }
+        return
+    }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     EditorialBottomSheet(
         onDismissRequest = dismiss,
@@ -632,7 +654,7 @@ private fun ReferenceDictionaryPane(
             title = { Text(stringResource(Res.string.assistant_settings_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(Res.string.assistant_download_prompt))
+                    Text(stringResource(Res.string.assistant_download_prompt, (assistant.recommendedModel ?: assistant.models.firstOrNull())?.sizeGb.orEmpty()))
                     Text(
                         stringResource(Res.string.assistant_voice_tip),
                         style = MaterialTheme.typography.labelSmall,

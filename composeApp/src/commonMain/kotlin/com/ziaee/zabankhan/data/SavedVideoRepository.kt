@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.data
 
+import okio.Path.Companion.toPath
 import androidx.room.immediateTransaction
 import androidx.room.useWriterConnection
 import okio.ByteString.Companion.encodeUtf8
@@ -12,18 +13,21 @@ fun savedVideoStableKey(lang: String, videoId: String, path: String): String {
 }
 
 private fun canonicalSavedVideoPath(path: String): String {
-    val managed = path.lastIndexOf("/videos/")
-    if (managed >= 0) return path.substring(managed)
-    if (path.startsWith("videos/")) return "/$path"
+    val portable = path.replace('\\', '/')
+    val managed = portable.lastIndexOf("/videos/")
+    if (managed >= 0) return portable.substring(managed)
+    if (portable.startsWith("videos/")) return "/$portable"
     return path
 }
 
 /** iOS reinstalls change the app container path; saved video and subtitle paths are re-anchored here. */
 fun rebaseSavedVideoPath(saved: String, filesDir: String): String {
     if (saved.isEmpty()) return saved
-    if (!saved.startsWith("/")) return if (saved.startsWith("videos/")) "$filesDir/$saved" else saved
-    val at = saved.lastIndexOf("/videos/")
-    return if (at < 0) saved else filesDir.trimEnd('/') + saved.substring(at)
+    val path = saved.toPath()
+    val portable = saved.replace('\\', '/')
+    if (!path.isAbsolute) return if (portable.startsWith("videos/")) (filesDir.toPath() / path).toString() else saved
+    val at = portable.lastIndexOf("/videos/")
+    return if (at < 0) path.toString() else (filesDir.toPath() / portable.substring(at + 1)).toString()
 }
 
 internal fun isValidYoutubeVideoId(videoId: String) = videoId.length == 11 && videoId.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '_' || it == '-' }

@@ -1,8 +1,5 @@
 package com.ziaee.zabankhan.speech.offline
 
-import android.content.Context
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.lang.OfflineTtsModel
 import kotlinx.coroutines.Dispatchers
@@ -26,24 +23,24 @@ sealed interface OfflineModelStatus {
     data class ERROR(val message: String) : OfflineModelStatus
 }
 
-class OfflineModelStore private constructor(context: Context, code: String, val model: OfflineTtsModel) {
+class OfflineModelStore private constructor(baseDir: File, code: String, val model: OfflineTtsModel) {
     companion object {
-        private val stores = mutableMapOf<String, OfflineModelStore>()
+        private val stores = mutableMapOf<Pair<File, String>, OfflineModelStore>()
 
-        fun get(context: Context, langCode: String): OfflineModelStore {
+        fun get(baseDir: File, langCode: String): OfflineModelStore {
             val code = offlineTtsBaseCode(langCode)
             return synchronized(stores) {
-                stores.getOrPut(code) {
+                stores.getOrPut(baseDir.absoluteFile to code) {
                     val model = requireNotNull(Languages.byCode(code)?.offlineTtsModel) {
                         "No offline voice model for language $langCode"
                     }
-                    OfflineModelStore(context.applicationContext, code, model)
+                    OfflineModelStore(baseDir, code, model)
                 }
             }
         }
     }
 
-    val modelDir = File(context.filesDir, if (code == Languages.FRENCH.code) "offline_tts" else "offline_tts_$code")
+    val modelDir = File(baseDir, if (code == Languages.FRENCH.code) "offline_tts" else "offline_tts_$code")
     private val statusFlow = MutableStateFlow<OfflineModelStatus>(
         if (OfflineVoiceModel.isComplete(modelDir.absolutePath.toPath(), model)) OfflineModelStatus.READY
         else OfflineModelStatus.MISSING
@@ -93,11 +90,4 @@ class OfflineModelStore private constructor(context: Context, code: String, val 
     }
 
     fun delete() { modelDir.deleteRecursively(); statusFlow.value = OfflineModelStatus.MISSING }
-}
-
-fun isOnWifi(context: Context): Boolean {
-    val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-    val network = manager.activeNetwork ?: return false
-    val caps = manager.getNetworkCapabilities(network) ?: return false
-    return caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
 }

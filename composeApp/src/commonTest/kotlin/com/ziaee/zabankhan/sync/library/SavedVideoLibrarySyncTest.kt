@@ -1,6 +1,8 @@
 package com.ziaee.zabankhan.sync.library
 
 import com.ziaee.zabankhan.data.AppDatabase
+import com.ziaee.zabankhan.data.CacheEntry
+import com.ziaee.zabankhan.data.TextDocument
 import com.ziaee.zabankhan.data.SavedVideoRepository
 import com.ziaee.zabankhan.data.savedVideoStableKey
 import com.ziaee.zabankhan.data.rebaseSavedVideoPath
@@ -9,6 +11,7 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import okio.FileSystem
 import okio.Path.Companion.toPath
 import kotlin.random.Random
+import kotlinx.serialization.json.Json
 import kotlin.test.*
 import kotlinx.coroutines.flow.first
 import com.ziaee.zabankhan.data.VideoPlaylistRepository
@@ -67,16 +70,23 @@ internal suspend fun assertSavedVideoLibraryRoundTrip(buildTestDatabase: (String
 }
 
 internal suspend fun assertSavedVideoBackupRebase(buildTestDatabase: (String) -> AppDatabase) {
+    assertBackupRebase("/old/container/files", "/", buildTestDatabase)
+    assertBackupRebase("C:\\Users\\me\\AppData\\Roaming\\Zabankhan", "\\", buildTestDatabase)
+}
+
+private suspend fun assertBackupRebase(previousRoot: String, separator: String, buildTestDatabase: (String) -> AppDatabase) {
     val path = (FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "favorite-rebase-${Random.nextLong()}.db").toString()
-    val previousRoot = "/old/container/files"
     val newRoot = "/new/container/files"
-    val oldVideo = "$previousRoot/videos/abc123.mp4"
-    val oldSubs = "$previousRoot/videos/captions.srt"
+    val oldVideo = listOf(previousRoot, "videos", "abc123.mp4").joinToString(separator)
+    val oldSubs = listOf(previousRoot, "videos", "captions.srt").joinToString(separator)
     val key = savedVideoStableKey("fr", "", oldVideo)
     try {
         val original = buildTestDatabase(path)
         try {
             SavedVideoRepository(original).setFavorite("fr", "", oldVideo, oldSubs, "Local", "Channel", true, 1)
+            original.texts().insert(TextDocument(lang = "fr", title = "a\\b", body = "",
+                pdfPath = listOf(previousRoot, "pdfs", "sub", "x.pdf").joinToString(separator)))
+            original.cache().put(CacheEntry("watch:history:x", Json.encodeToString(mapOf("path" to oldVideo))))
         } finally { original.close() }
         BundledSQLiteDriver().open(path).use { rebaseBackupPaths(it, previousRoot, newRoot) }
         val restored = buildTestDatabase(path)
@@ -87,6 +97,9 @@ internal suspend fun assertSavedVideoBackupRebase(buildTestDatabase: (String) ->
             assertEquals(savedVideoStableKey("fr", "", "$newRoot/videos/abc123.mp4"), favorite.stableKey)
             assertEquals("$newRoot/videos/abc123.mp4", favorite.path)
             assertEquals("$newRoot/videos/captions.srt", favorite.subtitlePath)
+            assertEquals(listOf("$newRoot/pdfs/sub/x.pdf"), restored.texts().pdfPaths())
+            assertEquals(mapOf("path" to "$newRoot/videos/abc123.mp4"),
+                Json.decodeFromString<Map<String, String>>(checkNotNull(restored.cache().get("watch:history:x"))))
         } finally { restored.close() }
     } finally {
         FileSystem.SYSTEM.delete(path.toPath(), mustExist = false)

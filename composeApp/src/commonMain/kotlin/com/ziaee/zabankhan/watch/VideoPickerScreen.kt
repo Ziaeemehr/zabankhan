@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.watch
 
+import okio.Path.Companion.toPath
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -270,7 +271,7 @@ fun watchRoute(videoId: String = "", path: String = "", subs: String = "", shado
             if (showingFavorites) {
                 val matches = savedVideos.filter { it.title.contains(query.trim(), ignoreCase = true) }
                 items(matches, key = { it.stableKey }) { video ->
-                    VideoRow(video.title.ifBlank { video.path.substringAfterLast('/').ifBlank { video.videoId } }, video.channel, vm.container.videoThumbnails, video.videoId,
+                    VideoRow(video.title.ifBlank { video.path.takeIf(String::isNotBlank)?.toPath()?.name.orEmpty().ifBlank { video.videoId } }, video.channel, vm.container.videoThumbnails, video.videoId,
                         isFavorite = true, favoriteLabel = stringResource(Res.string.videos_favorite_remove, video.title),
                         onToggleFavorite = { toggleFavorite(video.videoId, video.path, video.subtitlePath, video.title, video.channel) },
                         onPlaylist = { playlistMembershipVideo = video.stableKey },
@@ -425,7 +426,7 @@ private fun FlowRowScope.VideoControl(
 @Composable
 private fun RecentVideoRow(video: RecentVideo, thumbnails: VideoThumbnailLoader, favorite: Boolean, favoriteLabel: String, favoriteEnabled: Boolean, onToggleFavorite: () -> Unit, onWatch: () -> Unit, onRemove: () -> Unit, onPlaylist: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
-    val title = video.title.ifBlank { video.path.orEmpty().substringAfterLast('/').ifBlank { video.videoId } }
+    val title = video.title.ifBlank { video.path?.takeIf(String::isNotBlank)?.toPath()?.name.orEmpty().ifBlank { video.videoId } }
     OutlinedCard(
         onClick = onWatch,
         modifier = Modifier.fillMaxWidth(),

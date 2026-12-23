@@ -63,6 +63,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.input.key.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.foundation.gestures.scrollBy
@@ -102,6 +103,10 @@ import kotlinx.coroutines.isActive
 
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.ActionMenuDivider
+import com.ziaee.zabankhan.ui.DesktopShortcuts
+import com.ziaee.zabankhan.ui.LocalSidePanel
+import com.ziaee.zabankhan.ui.commandPressed
+import com.ziaee.zabankhan.ui.desktopStringResource
 import com.ziaee.zabankhan.ui.EditorialActionMenu
 import com.ziaee.zabankhan.ui.EditorialBottomSheet
 import com.ziaee.zabankhan.ui.theme.*
@@ -507,6 +512,12 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
         lastHighlightColorKey = key
         clearSelection()
     }
+    val sidePanelAvailable = LocalSidePanel.current != null
+    fun openDefinition(target: ReaderSelection) {
+        if (!sidePanelAvailable) playback.pause()
+        dictionaryTarget = target
+        clearSelection()
+    }
     fun select(word: String, sentence: String, range: TextRange, openDictionary: Boolean) {
         val anchor = extensionAnchor
         if (anchor != null) {
@@ -522,7 +533,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
         val around = sentenceAround(text.body, range.min, lang)
         val selected = ReaderSelection(word, sentence, range.min until range.max,
             tokenizeSurface(word, lang).size > 1, around)
-        if (openDictionary) { playback.pause(); dictionaryTarget = selected; clearSelection() }
+        if (openDictionary) openDefinition(selected)
         else {
             selection = selected
             extendedSelection = false
@@ -563,6 +574,38 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     if (showGestureGuide) { GestureGuideScreen(lang) { showGestureGuide = false }; return }
     val videoPhrases by produceState<com.ziaee.zabankhan.watch.PronunciationPhrases?>(null, settings.videoSuggestionsEnabled, lang) {
         value = if (settings.videoSuggestionsEnabled) runCatching { vm.container.videoPronunciation.phrases(lang) }.getOrNull() else null
+    }
+    fun playbackChunk() = if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex
+    fun previousSentence() = playback.previousSentence(playbackChunk(), rate, settings.ttsVoices[lang.code], settings.speechRepeat)
+    fun nextSentence() = playback.nextSentence(playbackChunk(), rate, settings.ttsVoices[lang.code], settings.speechRepeat)
+    fun togglePlayback() {
+        if (speaking) playback.pause()
+        else startReaderPlayback {
+            lastFollowedChunk = -1
+            playback.resume(playbackChunk(), rate, settings.ttsVoices[lang.code], settings.speechRepeat)
+        }
+    }
+    val canSeek = speaking && (
+        currentParagraph?.let { speechParts[it].audioPath } != null ||
+            (audioStatus == SpeechAudioStatus.READY && settings.voiceEngine == "online")
+    )
+    DesktopShortcuts { event ->
+        when {
+            event.commandPressed && event.key == Key.F -> {
+                findOpen = true
+                findFocusRequest = true
+            }
+            event.commandPressed || event.isAltPressed -> return@DesktopShortcuts false
+            event.key == Key.Spacebar -> togglePlayback()
+            event.key == Key.Escape && findOpen -> { findOpen = false; findQuery = "" }
+            event.key == Key.Escape && textSelectionActive -> clearSelection()
+            (speaking || pageNavigation == PageNavigation.SCROLL) && event.key == Key.DirectionLeft ->
+                if (canSeek) playback.seekBy(-5_000) else previousSentence()
+            (speaking || pageNavigation == PageNavigation.SCROLL) && event.key == Key.DirectionRight ->
+                if (canSeek) playback.seekBy(5_000) else nextSentence()
+            else -> return@DesktopShortcuts false
+        }
+        true
     }
     CompositionLocalProvider(LocalVideoPhrases provides videoPhrases, LocalReaderLanguage provides lang, LocalReadingViewport provides readingViewport,
         LocalSelectionLayoutRegistry provides selectionLayouts,
@@ -762,13 +805,9 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                 }
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     PlaybackControls(palette, speaking, audioStatus == SpeechAudioStatus.PREPARING || synthesisProgress != null, rate,
-                        previous = { playback.previousSentence(if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex, rate, settings.ttsVoices[lang.code], settings.speechRepeat) },
-                        next = { playback.nextSentence(if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex, rate, settings.ttsVoices[lang.code], settings.speechRepeat) },
-                        seek = { playback.seekBy(it) }, canSeek = speaking && (
-                            currentParagraph?.let { speechParts[it].audioPath } != null ||
-                                (audioStatus == SpeechAudioStatus.READY && settings.voiceEngine == "online")
-                        ),
-                        toggle = { if (speaking) playback.pause() else startReaderPlayback { lastFollowedChunk = -1; playback.resume(if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex, rate, settings.ttsVoices[lang.code], settings.speechRepeat) } },
+                        previous = ::previousSentence, next = ::nextSentence,
+                        seek = { playback.seekBy(it) }, canSeek = canSeek,
+                        toggle = ::togglePlayback,
                         changeRate = { rate = it; vm.action { vm.container.settings.setSpeechRate(it) }
                             if (speaking) playback.startAt(spokenSentence?.first ?: parts.getOrNull(listState.firstVisibleItemIndex)?.offset ?: 0,
                                 rate, settings.ttsVoices[lang.code], settings.speechRepeat) },
@@ -909,6 +948,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                         requestedAnchor = requestedPageAnchor,
                         onAnchorConsumed = { requestedPageAnchor = null },
                         userScrollEnabled = !textSelectionActive,
+                        arrowKeysTurnPages = !speaking,
                         onUserNavigate = { scope.launch { positionSaver.reset() } },
                         onVisiblePage = { page ->
                             visiblePage = page
@@ -1003,7 +1043,8 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                     onClick = { playback.startAt(if (pageNavigation == PageNavigation.SCROLL) readingViewport.offsets.values.minOrNull() ?: parts.getOrNull(visibleIndex)?.offset ?: 0
                         else parts.getOrNull(visibleIndex)?.let { part -> part.sourceOffsets.getOrElse(visiblePageAnchor.characterOffset) { part.offset } } ?: 0,
                         rate, settings.ttsVoices[lang.code], settings.speechRepeat) },
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = 4.dp, end = 16.dp).height(32.dp),
+                    // Leaves room for the assistant button in the same corner.
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = 4.dp, end = 72.dp).height(32.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)) {
                     Icon(Icons.Default.PlayArrow, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp))
                     Text(stringResource(if (pageNavigation == PageNavigation.SCROLL) Res.string.reading_play_from_here else Res.string.reading_play_from_page), style = MaterialTheme.typography.labelMedium)
@@ -1018,7 +1059,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                 properties = androidx.compose.ui.window.PopupProperties(dismissOnClickOutside = false)) {
                 Surface(shape = RoundedCornerShape(8.dp), tonalElevation = 6.dp, shadowElevation = 6.dp) {
                     Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-                        Text(stringResource(Res.string.selection_extend_hint))
+                        Text(desktopStringResource(Res.string.selection_extend_hint, Res.string.selection_extend_hint_desktop))
                         TextButton(onClick = ::clearSelection) { Text(stringResource(Res.string.cancel)) }
                     }
                 }
@@ -1037,9 +1078,9 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                         ProcessTextAppsPopupContent(apps, { it.invoke(); clearSelection() }, { processTextTarget = null })
                     }
                     else -> SelectionToolbarContent(
-                        onDefine = { playback.pause(); dictionaryTarget = selected; clearSelection() },
+                        onDefine = { openDefinition(selected) },
                         onCopy = { clipboard.setText(AnnotatedString(selected.word)); clearSelection() },
-                        onSave = { playback.pause(); dictionaryTarget = selected; clearSelection() },
+                        onSave = { openDefinition(selected) },
                         onListen = { playback.sentenceOnly(selected.word, selected.range.first, rate, settings.ttsVoices[lang.code]); clearSelection() },
                         onHighlight = { applyHighlight(lastHighlightColorKey) }, onChooseHighlightColor = { showHighlightPalette = true },
                         onDeleteHighlight = delete, onMore = { processTextTarget = selected.word }, onExtend = ::extendSelection)

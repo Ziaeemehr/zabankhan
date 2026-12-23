@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.ui
 
+import androidx.compose.ui.input.key.*
 import com.ziaee.zabankhan.ui.TranslationSourceIcon
 import com.ziaee.zabankhan.translate.ExampleTranslation
 
@@ -363,7 +364,7 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
     val tts = remember { createTts() }
     val cardAudio = rememberCardAudio(tts)
     var revealedSlot by remember { mutableStateOf<CardSlot?>(null) }
-    var dictionaryWord by remember { mutableStateOf<String?>(null) }
+    var dictionaryWord by remember(if (LocalDesktopLayout.current) vm.slot else null) { mutableStateOf<String?>(null) }
     var clipsWord by remember { mutableStateOf<String?>(null) }
     val appVm = viewModel(key = "review-dictionary:${container.hashCode()}") { com.ziaee.zabankhan.app.AppViewModel(container) }
     // Entries whose word has clips; looked up once per card, only while the setting is on.
@@ -409,6 +410,32 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
     var menuExpanded by remember(vm.stage, vm.slot, vm.busy) { mutableStateOf(false) }
     var confirmDelete by remember(vm.stage, vm.slot, vm.busy) { mutableStateOf(false) }
     val currentRevealed = vm.slot != null && vm.slot === revealedSlot
+    DesktopShortcuts { event ->
+        if (event.commandPressed || event.isAltPressed) return@DesktopShortcuts false
+        if (event.key == Key.Escape) {
+            if (vm.stage == ReviewStage.OVERVIEW) onBack() else vm.backToOverview()
+            return@DesktopShortcuts true
+        }
+        val slot = vm.slot?.takeIf { vm.stage == ReviewStage.REVIEW && !vm.busy } ?: return@DesktopShortcuts false
+        val answer = when (event.key) {
+            Key.Spacebar, Key.Enter, Key.NumPadEnter -> {
+                if (currentRevealed) return@DesktopShortcuts false
+                revealedSlot = slot
+                return@DesktopShortcuts true
+            }
+            Key.One, Key.NumPad1 -> VocabAnswer.FORGOT
+            Key.Two, Key.NumPad2 -> {
+                if (!vm.hasHardAnswer(slot.entry, nowMs())) return@DesktopShortcuts false
+                VocabAnswer.HARD
+            }
+            Key.Three, Key.Four, Key.NumPad3, Key.NumPad4 -> VocabAnswer.KNEW
+            else -> return@DesktopShortcuts false
+        }
+        if (!currentRevealed) return@DesktopShortcuts false
+        dictionaryWord = null
+        vm.answer(answer)
+        true
+    }
     LaunchedEffect(settings.meaningLang) { vm.selectMeaningTarget(meaningTarget(requireNotNull(settings.learningLang), settings)) }
     LaunchedEffect(currentRevealed, vm.slot, vm.current?.word, vm.current?.sentence, vm.meaningTarget) {
         if (currentRevealed) vm.loadMeaningOptions()
@@ -796,11 +823,11 @@ private fun ReviewCard(
             val thisSession = stringResource(Res.string.interval_this_session)
             val state = entry.srsState()
             val now = nowMs()
-            val learningStep = !vm.isLearnedReview && VocabSrs.isLearningStep(state, now)
+            val hasHardAnswer = vm.hasHardAnswer(entry, now)
             val againHint = if (vm.isLearnedReview) stringResource(Res.string.review_box_label, 1) else thisSession
             ReviewAnswerButton(stringResource(Res.string.vocab_answer_again), againHint, Modifier.weight(1f), MaterialTheme.colorScheme.error, interactive) { vm.answer(VocabAnswer.FORGOT) }
             // A card still being learned has no "hard": plain Leitner, right or wrong.
-            if (!learningStep) ReviewAnswerButton(stringResource(Res.string.vocab_answer_hard), if (vm.isLearnedReview) null else intervalLabel(VocabSrs.previewIntervalDays(state, VocabAnswer.HARD, vm.intervals, now)), Modifier.weight(1f), enabled = interactive) { vm.answer(VocabAnswer.HARD) }
+            if (hasHardAnswer) ReviewAnswerButton(stringResource(Res.string.vocab_answer_hard), if (vm.isLearnedReview) null else intervalLabel(VocabSrs.previewIntervalDays(state, VocabAnswer.HARD, vm.intervals, now)), Modifier.weight(1f), enabled = interactive) { vm.answer(VocabAnswer.HARD) }
             val goodHint = when {
                 vm.isLearnedReview -> null
                 entry.afterReview(VocabAnswer.KNEW, now, vm.intervals).learned ->
@@ -811,6 +838,9 @@ private fun ReviewCard(
         }
     }
 }
+
+private fun ReviewViewModel.hasHardAnswer(entry: VocabEntry, now: Long) =
+    isLearnedReview || !VocabSrs.isLearningStep(entry.srsState(), now)
 
 /** Required fix over FrenchReader: the card takes the remaining height and scrolls inside; [answers] stay pinned on screen. */
 @Composable

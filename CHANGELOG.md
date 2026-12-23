@@ -2,6 +2,12 @@
 
 User-visible changes per release. Release notes on GitHub carry the same text in English and Persian.
 
+## Unreleased
+
+- Desktop app for macOS, Windows and Linux: side menu, word meanings in a panel next to the text, click a word instead of tapping it, keyboard shortcuts.
+- Desktop: offline assistant with larger models (Gemma 4 E2B to 31B). The app recommends one for the computer's RAM.
+- Desktop: Google sign-in and Drive sync with the same data as the phone app.
+
 ## 1.9.0
 
 - Learn: interactive step-by-step lessons for every level (A1 to B2), with dictation, repeat-after-me with recording, retelling with AI feedback and weak-topic practice. Dialogue lines appear with their audio; "Next lesson" stays interactive. The next stage unlocks at 70% correct.

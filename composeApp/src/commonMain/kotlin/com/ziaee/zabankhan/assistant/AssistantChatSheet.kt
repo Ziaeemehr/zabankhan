@@ -230,7 +230,7 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
             if (activeModel == null && offline.isSupported && selected != AssistantProvider.CLOUD) {
                 Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) {
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(Res.string.assistant_download_prompt), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(Res.string.assistant_download_prompt, (offline.recommendedModel ?: offline.models.firstOrNull())?.sizeGb.orEmpty()), style = MaterialTheme.typography.bodyMedium)
                         Text(stringResource(Res.string.assistant_voice_tip), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
                         if (modelState is AssistantState.Downloading) {
                             TextButton(onClick = { offline.cancelDownload() }) { Text(stringResource(Res.string.cancel)) }

@@ -79,16 +79,16 @@ internal suspend fun createLocalBackupLocked(container: AppContainer, automatic:
             for (directory in listOf("videos", "text_bodies", "text_images")) {
                 val root = base / directory
                 if (fs.exists(root)) fs.listRecursively(root).forEach { file ->
-                    if (fs.metadata(file).isRegularFile) sources["$directory/${file.relativeTo(root)}"] = file
+                    if (fs.metadata(file).isRegularFile) sources["$directory/${file.relativeTo(root).segments.joinToString("/")}"] = file
                 }
             }
             run {
                 val root = base / "pdfs"
                 // Skip orphan PDFs left behind by deleted texts.
-                val used = container.texts.pdfPaths().map { it.substringAfterLast('/') }.toSet()
+                val used = container.texts.pdfPaths().map { it.toPath().name }.toSet()
                 if (fs.exists(root)) fs.listRecursively(root).filter { fs.metadata(it).isRegularFile && it.name in used }.forEach { file ->
                     val hash = sha256Hex(file)
-                    pdfRefs += BackupPdfRef(file.relativeTo(root).toString(), fs.metadata(file).size ?: 0L, hash)
+                    pdfRefs += BackupPdfRef(file.relativeTo(root).segments.joinToString("/"), fs.metadata(file).size ?: 0L, hash)
                 }
             }
             entries["manifest.json"] = json.encodeToString(BackupManifest(appVersion(), BACKUP_SCHEMA_VERSION, filesRoot = paths.files, includesPdfs = pdfRefs.isNotEmpty(), pdfs = pdfRefs)).encodeToByteArray()
@@ -293,31 +293,45 @@ internal fun mergeBackupPdfs(stageDir: Path, targetDir: Path, added: MutableList
 
 internal fun rebaseBackupPaths(db: SQLiteConnection, previousRoot: String, newRoot: String) {
     require(previousRoot.isNotBlank() && newRoot.isNotBlank())
-    listOf("UPDATE texts SET pdfPath = replace(pdfPath, ?, ?), externalKey = replace(externalKey, ?, ?), imagePath = replace(imagePath, ?, ?), bodyPath = replace(bodyPath, ?, ?)",
-        "UPDATE kv_cache SET value = replace(value, ?, ?) WHERE key LIKE 'watch:history:%' OR key LIKE 'watch:shadow:%'").forEachIndexed { index, sql ->
+    val previousPath = previousRoot.toPath()
+    val windows = previousPath.volumeLetter != null || previousRoot.startsWith("\\\\")
+    val oldRoots = if (windows) listOf(previousRoot.trimEnd('/', '\\') + "\\", previousRoot.trimEnd('/', '\\') + "/")
+        else listOf(previousRoot.trimEnd('/') + "/")
+    val target = newRoot.trimEnd('/', '\\') + "/"
+    fun rebase(sql: String, columns: Int, from: String, to: String) {
         db.prepare(sql).use { statement ->
-            statement.bindText(1, previousRoot.trimEnd('/') + "/")
-            statement.bindText(2, newRoot.trimEnd('/') + "/")
-            if (index == 0) {
-                for (i in listOf(3, 5, 7)) {
-                    statement.bindText(i, previousRoot.trimEnd('/') + "/")
-                    statement.bindText(i + 1, newRoot.trimEnd('/') + "/")
-                }
+            repeat(columns) { column ->
+                statement.bindText(column * 2 + 1, from)
+                statement.bindText(column * 2 + 2, to)
             }
             statement.step()
         }
     }
-    db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'saved_videos'").use { statement ->
-        if (statement.step()) {
-            db.prepare("UPDATE saved_videos SET path = replace(path, ?, ?), subtitlePath = replace(subtitlePath, ?, ?)").use { statement ->
-                statement.bindText(1, previousRoot.trimEnd('/') + "/videos/")
-                statement.bindText(2, newRoot.trimEnd('/') + "/videos/")
-                statement.bindText(3, previousRoot.trimEnd('/') + "/videos/")
-                statement.bindText(4, newRoot.trimEnd('/') + "/videos/")
-                statement.step()
-            }
+    fun jsonString(value: String) = json.encodeToString(value).drop(1).dropLast(1)
+    val hasVideos = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'saved_videos'")
+        .use { it.step() }
+    for (oldRoot in oldRoots) {
+        rebase("UPDATE texts SET pdfPath = replace(pdfPath, ?, ?), externalKey = replace(externalKey, ?, ?), " +
+            "imagePath = replace(imagePath, ?, ?), bodyPath = replace(bodyPath, ?, ?)", 4, oldRoot, target)
+        rebase("UPDATE kv_cache SET value = replace(value, ?, ?) WHERE key LIKE 'watch:history:%' OR key LIKE 'watch:shadow:%'",
+            1, jsonString(oldRoot), jsonString(target))
+        if (hasVideos) {
+            val separator = oldRoot.last()
+            rebase("UPDATE saved_videos SET path = replace(path, ?, ?), subtitlePath = replace(subtitlePath, ?, ?)",
+                2, "${oldRoot}videos$separator", "${target}videos/")
         }
     }
+    if (!windows || '\\' in newRoot) return
+    // Moving from Windows: the part below the root still has backslashes.
+    fun slashes(table: String, column: String, separator: String, where: String = "1") =
+        db.prepare("UPDATE $table SET $column = replace($column, ?, '/') WHERE instr($column, ?) > 0 AND $where").use {
+            it.bindText(1, separator)
+            it.bindText(2, target)
+            it.step()
+        }
+    listOf("pdfPath", "externalKey", "imagePath", "bodyPath").forEach { slashes("texts", it, "\\") }
+    slashes("kv_cache", "value", "\\\\", "(key LIKE 'watch:history:%' OR key LIKE 'watch:shadow:%')")
+    if (hasVideos) listOf("path", "subtitlePath").forEach { slashes("saved_videos", it, "\\") }
 }
 
 suspend fun automaticBackupIfDue(container: AppContainer) = AutoBackup.backUpIfChanged(container)

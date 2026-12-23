@@ -70,3 +70,7 @@ iosApp/*.xcodeproj/project.xcworkspace/xcuserdata/
 content-tools/out/
 .codex-tmp/
 .claude/worktrees/
+
+# Downloaded desktop native runtime
+/composeApp/libs/sherpa-onnx-jvm-*.jar
+/composeApp/libs/sherpa-onnx-native-lib-*.jar

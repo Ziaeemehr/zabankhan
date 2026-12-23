@@ -1,0 +1,75 @@
+package com.ziaee.zabankhan.web
+
+import com.ziaee.zabankhan.data.DesktopDirs
+import com.ziaee.zabankhan.data.DesktopOs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import me.friwi.jcefmaven.CefAppBuilder
+import org.cef.CefApp
+
+internal object ChromiumRuntime {
+    private val initialization = Mutex()
+    private val lifecycle = Any()
+    private var app: CefApp? = null
+    private var stopped = false
+    private var preloadFailure: Throwable? = null
+
+    private fun builder() = CefAppBuilder().apply {
+        setInstallDir(DesktopDirs.data.resolve("chromium"))
+        setMirrors(emptyList()) // Require the packaged platform natives.
+    }
+
+    /**
+     * macOS only; call before anything opens SQLite. Loading Chromium replaces the process's default
+     * malloc zone, and SQLite then reads size 0 for blocks it allocated earlier: queries fail with
+     * "out of memory" (code 7) and buffers can be undersized. Loading it first avoids the switch.
+     */
+    fun preload() {
+        if (DesktopOs.current != DesktopOs.MAC) return
+        try {
+            builder().install()
+            val name = "Chromium Embedded Framework"
+            System.load(DesktopDirs.data.resolve("chromium/$name.framework/$name").absolutePath)
+        } catch (error: Exception) {
+            preloadFailure = error
+        } catch (error: LinkageError) {
+            preloadFailure = error
+        }
+    }
+
+    suspend fun get(): CefApp = initialization.withLock {
+        synchronized(lifecycle) {
+            check(!stopped) { "Chromium has shut down" }
+            // Loading it now, after SQLite, would corrupt the open database connection.
+            preloadFailure?.let { throw IllegalStateException("Chromium could not be loaded at startup", it) }
+            app
+        } ?: withContext(Dispatchers.IO) {
+            // A failed build leaves this builder's internal building flag set.
+            val started = builder().apply {
+                cefSettings.windowless_rendering_enabled = true
+                cefSettings.cache_path = DesktopDirs.cache.resolve("chromium").absolutePath
+                cefSettings.root_cache_path = cefSettings.cache_path
+                addJcefArgs("--autoplay-policy=no-user-gesture-required")
+            }.build()
+            synchronized(lifecycle) {
+                if (!stopped) {
+                    app = started
+                    return@withContext started
+                }
+            }
+            started.dispose()
+            error("Chromium has shut down")
+        }
+    }
+
+    // CefAppBuilder also registers a JVM shutdown hook after a successful build.
+    internal fun shutdown() {
+        val started = synchronized(lifecycle) {
+            stopped = true
+            app.also { app = null }
+        }
+        started?.dispose()
+    }
+}

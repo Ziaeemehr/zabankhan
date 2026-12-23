@@ -16,6 +16,7 @@ import org.jetbrains.compose.resources.StringResource
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.lang.LanguageSpec
+import com.ziaee.zabankhan.ui.LocalDesktopLayout
 import com.ziaee.zabankhan.ui.languageName
 
 private enum class GestureKind(val icon: ImageVector, val label: StringResource) {
@@ -28,12 +29,16 @@ private enum class GestureKind(val icon: ImageVector, val label: StringResource)
 
 private data class GestureRow(val kind: GestureKind, val text: StringResource)
 
+@Composable
+private fun gestureLabel(kind: GestureKind): StringResource =
+    if (kind == GestureKind.TAP && LocalDesktopLayout.current) Res.string.gesture_kind_tap_desktop else kind.label
+
 private data class GestureSection(val key: String, val title: StringResource, val rows: List<GestureRow>)
 
 @Composable
 private fun GestureGuideRow(kind: GestureKind, text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-        Icon(kind.icon, stringResource(kind.label), modifier = Modifier.size(24.dp),
+        Icon(kind.icon, stringResource(gestureLabel(kind)), modifier = Modifier.size(24.dp),
             tint = MaterialTheme.colorScheme.primary)
         Text(text, style = MaterialTheme.typography.bodyLarge)
     }
@@ -64,7 +69,7 @@ internal fun GestureGuideScreen(lang: LanguageSpec, section: String = "reading",
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     GestureKind.entries.forEach { kind ->
-                        GestureGuideRow(kind, stringResource(kind.label))
+                        GestureGuideRow(kind, stringResource(gestureLabel(kind)))
                     }
                 }
             }

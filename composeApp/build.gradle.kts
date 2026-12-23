@@ -1,3 +1,8 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.Locale
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.gradle.api.attributes.Usage
@@ -33,9 +38,164 @@ val downloadSherpaAar by tasks.registering {
 }
 tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(downloadSherpaAar) }
 
+val desktopOsName = System.getProperty("os.name").lowercase(Locale.ROOT)
+val desktopArm = System.getProperty("os.arch") in setOf("aarch64", "arm64")
+val desktopMac = desktopOsName.startsWith("mac")
+val desktopWindows = desktopOsName.startsWith("win")
+val desktopArchitecture = if (desktopArm) "arm64" else "x64"
+val desktopPlatform = when {
+    desktopMac -> "macos"
+    desktopWindows && !desktopArm -> "windows"
+    desktopOsName.startsWith("linux") -> "linux"
+    else -> error("Unsupported desktop build host: " + System.getProperty("os.name") + " " + System.getProperty("os.arch"))
+}
+val cefPlatform = (if (desktopMac) "macosx" else desktopPlatform) + "-" + if (desktopArm) "arm64" else "amd64"
+val sherpaNativePlatform = when (desktopPlatform) {
+    "macos" -> if (desktopArm) "osx-aarch64" else "osx-x64"
+    "windows" -> "win-x64"
+    else -> if (desktopArm) "linux-aarch64" else "linux-x64"
+}
+val sherpaNativeHash = when (sherpaNativePlatform) {
+    "osx-aarch64" -> "42e272180c8836127f024f3335d7afcdfb30fe0164b78330d5d449034e34ce34"
+    "osx-x64" -> "9190c28951d85efdbd376bae6b6dff12993311ad605945289e8459bf9c886a96"
+    "linux-x64" -> "30c93b59381113f9c20aedbbf9fc1ad399158f6bc03dddc0f8934a6e28e069ba"
+    "linux-aarch64" -> "5123d2e48ae1a7ce82ba89ce153906c651bf418a63db2f7dff82265e6d49c104"
+    else -> "33fbdbd5410e9ba9bdda94aa164ec8f7825bb49246420d8ce9bdd88219d97039"
+}
+
+fun downloadVerified(url: String, destination: File, expectedHash: String) {
+    fun verify(file: File) {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        check(digest.digest().joinToString("") { "%02x".format(it) } == expectedHash) {
+            "SHA-256 mismatch for ${destination.name}"
+        }
+    }
+    if (destination.isFile) {
+        verify(destination)
+        return
+    }
+    destination.parentFile.mkdirs()
+    val part = destination.resolveSibling(destination.name + ".part")
+    try {
+        URI(url).toURL().openConnection().apply {
+            connectTimeout = 30_000
+            readTimeout = 60_000
+        }.getInputStream().use { input -> part.outputStream().use(input::copyTo) }
+        verify(part)
+        Files.move(part.toPath(), destination.toPath())
+    } finally { part.delete() }
+}
+
+val sherpaJvmFiles = mapOf(
+    "sherpa-onnx-jvm-1.13.8.jar" to "77b7b047fade4eadada96b568eb92615049aaf1dc317c7244e46c1ea38b9a63b",
+    "sherpa-onnx-native-lib-$sherpaNativePlatform-1.13.8.jar" to sherpaNativeHash,
+).mapKeys { (name, _) -> layout.projectDirectory.file("libs/$name").asFile }
+val downloadSherpaJvm by tasks.registering {
+    outputs.files(sherpaJvmFiles.keys)
+    doLast {
+        sherpaJvmFiles.forEach { (file, hash) ->
+            downloadVerified("https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/${file.name}", file, hash)
+        }
+    }
+}
+val desktopResources = layout.buildDirectory.dir("desktopResources")
+val llamaDirectory = desktopResources.map { it.dir("$desktopPlatform-$desktopArchitecture/llama") }
+val downloadDesktopLlama by tasks.registering {
+    // llama.cpp publishes no Intel Mac build; there the app hides the offline assistant.
+    onlyIf { !desktopMac || desktopArm }
+    outputs.dir(llamaDirectory)
+    doLast {
+        val (archive, hash) = when {
+            desktopMac && desktopArm -> "macos-arm64.tar.gz" to "39eb218b6bc096a6697427407d19c45969eb9e2f7eb4e1d1bb767f7807746c0a"
+            desktopWindows -> "win-vulkan-x64.zip" to "3fcf65cb3fcf67e4d8f5aef195891af0b5f789bd2da34deddda16f36cd773b05"
+            desktopArm -> "ubuntu-vulkan-arm64.tar.gz" to "eee926fc11d1ca41446ff7be91ed1aabf872b8d7d5ab72085a4e0c582c5c8b55"
+            else -> "ubuntu-vulkan-x64.tar.gz" to "e5cccb60b9e434a8a45cd838684c584ea2aa761d6d855e194241283645d9095d"
+        }
+        val name = "llama-b13638-bin-$archive"
+        val downloaded = layout.buildDirectory.file("desktopDownloads/$name").get().asFile
+        downloadVerified("https://github.com/ggml-org/llama.cpp/releases/download/b13638/$name", downloaded, hash)
+        val stage = temporaryDir.resolve("unpacked").apply { deleteRecursively(); mkdirs() }
+        if (desktopWindows) copy { from(zipTree(downloaded)); into(stage) }
+        else {
+            // Let the host tar retain executable modes and resolve versioned libraries.
+            val extract = ProcessBuilder("tar", "-xzf", downloaded.absolutePath, "-C", stage.absolutePath)
+                .inheritIO().start()
+            check(extract.waitFor() == 0) { "Could not unpack $name" }
+        }
+        val target = llamaDirectory.get().asFile
+        target.deleteRecursively()
+        target.mkdirs()
+        stage.walkTopDown().filter { it.isFile }.forEach { input ->
+            val output = target.resolve(input.name)
+            check(!output.exists()) { "Duplicate llama.cpp resource: ${input.name}" }
+            // Compose's resource copier does not guarantee that link targets survive.
+            Files.copy(input.toPath().toRealPath(), output.toPath(), StandardCopyOption.COPY_ATTRIBUTES)
+        }
+        check(target.resolve(if (desktopWindows) "llama-server.exe" else "llama-server").isFile) {
+            "llama-server is missing from $name"
+        }
+    }
+}
+
+val desktopMetadata = layout.buildDirectory.dir("generated/desktopMetadata")
+val googleClientJson = providers.environmentVariable("ZABANKHAN_DESKTOP_GOOGLE_CLIENT_JSON")
+val googleClientFile = file(System.getProperty("user.home")).resolve(".config/zabankhan/google-desktop-client.json")
+val desktopVersion = providers.gradleProperty("APP_VERSION_NAME")
+val runtimeIcon = layout.projectDirectory.file("desktop-icons/zabankhan.png")
+val grammarFont = layout.projectDirectory.file("src/commonMain/composeResources/font/vazirmatn_regular.ttf")
+val generateDesktopMetadata by tasks.registering {
+    outputs.dir(desktopMetadata)
+    inputs.property("appVersion", desktopVersion)
+    inputs.files(runtimeIcon, grammarFont)
+    // Keep the OAuth JSON out of Gradle's input history and cache.
+    outputs.upToDateWhen { false }
+    doLast {
+        val directory = desktopMetadata.get().asFile.apply { mkdirs() }
+        directory.resolve("desktop-version.txt").writeText(desktopVersion.get())
+        runtimeIcon.asFile.copyTo(directory.resolve("desktop-icon.png"), overwrite = true)
+        grammarFont.asFile.copyTo(directory.resolve("desktop-grammar.ttf"), overwrite = true)
+        val json = googleClientJson.orNull ?: googleClientFile.takeIf(File::isFile)?.readText()
+        val properties = Properties()
+        if (json != null) {
+            val client = runCatching {
+                val root = groovy.json.JsonSlurper().parseText(json) as Map<*, *>
+                root["installed"] as Map<*, *>
+            }.getOrNull()
+            val id = client?.get("client_id") as? String
+            val secret = client?.get("client_secret") as? String
+            require(!id.isNullOrBlank() && !secret.isNullOrBlank()) { "Invalid Google desktop OAuth client JSON" }
+            properties.setProperty("client_id", id)
+            properties.setProperty("client_secret", secret)
+        }
+        directory.resolve("google-oauth.properties").outputStream().use { if (json != null) properties.store(it, null) }
+    }
+}
+
 kotlin {
     androidTarget {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+    }
+
+    jvm("desktop") {
+        compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+    }
+
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    applyDefaultHierarchyTemplate {
+        common {
+            group("jvmShared") {
+                withAndroidTarget()
+                withJvm()
+            }
+        }
     }
 
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
@@ -86,6 +246,28 @@ kotlin {
             implementation(libs.mlkit.text.recognition)
             implementation(libs.kotlinx.coroutines.android)
             implementation(libs.ktor.client.okhttp)
+        }
+        named("desktopMain") {
+            resources.srcDir(generateDesktopMetadata)
+            dependencies {
+                implementation(compose.desktop.currentOs)
+                implementation(libs.ktor.client.okhttp)
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.2")
+                implementation("io.github.kdroidfilter:composemediaplayer:0.8.7")
+                implementation("org.apache.pdfbox:pdfbox:2.0.33")
+                implementation("com.alphacephei:vosk:0.3.45")
+                implementation("javazoom:jlayer:1.0.1")
+                implementation("com.github.javakeyring:java-keyring:1.0.4")
+                implementation("org.apache.commons:commons-compress:1.28.0")
+                implementation("me.friwi:jcefmaven:152.0.6")
+                runtimeOnly("me.friwi:jcef-natives-$cefPlatform:jcef-17e805a+cef-152.0.6+g708dc14+chromium-152.0.7977.83")
+                implementation(files(sherpaJvmFiles.keys).builtBy(downloadSherpaJvm))
+            }
+        }
+        named("desktopTest") {
+            resources.srcDir("src/iosTest/resources")
+            dependencies {
+            }
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
@@ -181,7 +363,7 @@ room {
 }
 
 dependencies {
-    listOf("kspAndroid", "kspIosArm64", "kspIosSimulatorArm64").forEach { add(it, libs.room.compiler) }
+    listOf("kspAndroid", "kspIosArm64", "kspIosSimulatorArm64", "kspDesktop").forEach { add(it, libs.room.compiler) }
     // Google sign-in for Drive backup ships only in the Play flavour.
     add("playImplementation", "com.google.android.gms:play-services-auth:21.4.0")
 }
@@ -213,3 +395,49 @@ tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimu
     environment("SIMCTL_CHILD_PDF_FIXTURE", file("src/iosTest/resources/fr-sample.pdf").absolutePath)
 }
 
+
+compose.desktop.application {
+    mainClass = "com.ziaee.zabankhan.DesktopMainKt"
+    buildTypes.release.proguard.isEnabled.set(false)
+    jvmArgs(
+        "--add-opens=java.desktop/sun.awt=ALL-UNNAMED",
+        "--add-opens=java.desktop/java.awt.peer=ALL-UNNAMED",
+    )
+    if (desktopMac) jvmArgs(
+        "--add-opens=java.desktop/sun.lwawt=ALL-UNNAMED",
+        "--add-opens=java.desktop/sun.lwawt.macosx=ALL-UNNAMED",
+    )
+    nativeDistributions {
+        targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
+        packageName = "Zabankhan"
+        packageVersion = desktopVersion.get()
+        vendor = "Abolfazl Ziaee Mehr"
+        includeAllModules = true
+        appResourcesRootDir.set(desktopResources)
+        fileAssociation("application/pdf", "pdf", "PDF document")
+        fileAssociation("application/epub+zip", "epub", "EPUB book")
+        fileAssociation("text/plain", "txt", "Text document")
+        fileAssociation("text/markdown", "md", "Markdown document")
+        macOS {
+            bundleID = "com.ziaee.zabankhan"
+            iconFile.set(project.file("desktop-icons/zabankhan.icns"))
+            infoPlist {
+                extraKeysRawXml = """
+                    <key>NSMicrophoneUsageDescription</key>
+                    <string>Zabankhan uses the microphone for pronunciation practice and dictation.</string>
+                """.trimIndent()
+            }
+        }
+        windows {
+            iconFile.set(project.file("desktop-icons/zabankhan.ico"))
+            menu = true
+            shortcut = true
+            upgradeUuid = "54de4cb3-87be-45e9-8a8c-495da573a79b"
+        }
+        linux {
+            iconFile.set(project.file("desktop-icons/zabankhan.png"))
+            packageName = "zabankhan"
+        }
+    }
+}
+tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(downloadDesktopLlama) }

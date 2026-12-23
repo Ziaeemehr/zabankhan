@@ -25,7 +25,7 @@ import org.jetbrains.compose.resources.stringResource
         if (path != null) vm.action {
             val title = withContext(Dispatchers.IO) {
                 runCatching { FileSystem.SYSTEM.read((path + ".title").toPath()) { readUtf8() } }.getOrNull()
-                    ?.takeIf { it.isNotBlank() } ?: path.substringAfterLast('/').substringBeforeLast('.')
+                    ?.takeIf { it.isNotBlank() } ?: path.toPath().name.substringBeforeLast('.')
             }
             open(vm.container.texts.insert(TextDocument(lang = requireNotNull(settings.learningLang), title = title, body = "", pdfPath = path)))
         }

@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.savedstate.read
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -261,11 +262,23 @@ private fun NavHostController.navigateToTab(route: String) {
                     scope.launch { snackbar.showSnackbar(message) }
                 }
             }
+            val desktop = LocalDesktopLayout.current
+            val wide = isWideDesktop()
+            var lastTab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("home") }
+            if (desktop && route in routes) SideEffect { lastTab = requireNotNull(route) }
+            val selectedTab = route?.takeIf { it in routes } ?: lastTab
+            var fullscreenWatch by remember { mutableStateOf<NavBackStackEntry?>(null) }
+            var activeReview by remember { mutableStateOf<NavBackStackEntry?>(null) }
+            val hideRail = entry != null && (entry === fullscreenWatch || entry === activeReview)
+            val limitContentWidth = route?.let {
+                !it.startsWith("reader/") && !it.startsWith("pdf/") &&
+                    !it.startsWith("watch?") && it != "achievements"
+            } ?: false
             val lessonSurface = route?.startsWith("learn/resources") == true || route == "learn/questions/{level}/{id}" || route == "learn/recap/{level}/{id}" || route == "grammar"
             Scaffold(
                 containerColor = if (lessonSurface) com.ziaee.zabankhan.learning.interactiveLessonColors().page else MaterialTheme.colorScheme.background,
                 snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
-                if (route in routes && !(route == "review" && reviewingCards)) {
+                if (!wide && route in routes && !(route == "review" && (if (desktop) hideRail else reviewingCards))) {
                     val baseColors = MaterialTheme.colorScheme
                     val colors = if (route == "home") homeLibraryColors(baseColors) else baseColors
                     Column {
@@ -290,7 +303,41 @@ private fun NavHostController.navigateToTab(route: String) {
                     }
                 }
             }) { padding ->
-                NavHost(nav, "home", Modifier.padding(padding).consumeWindowInsets(padding)) {
+                DesktopWorkspace(
+                    destination = entry,
+                    wide = wide,
+                    limitContentWidth = limitContentWidth,
+                    onBack = {
+                        if (route == "add") sharedText = ""
+                        nav.previousBackStackEntry != null && nav.popBackStack()
+                    },
+                    modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+                    rail = {
+                        if (!hideRail) {
+                            val baseColors = MaterialTheme.colorScheme
+                            val colors = if (selectedTab == "home") homeLibraryColors(baseColors) else baseColors
+                            NavigationRail(containerColor = colors.surface) {
+                                routes.forEachIndexed { index, target ->
+                                    NavigationRailItem(
+                                        selected = selectedTab == target,
+                                        onClick = { nav.navigateToTab(target) },
+                                        icon = { Icon(icons[index], null) },
+                                        label = { EditorialNavigationLabel(stringResource(labels[index])) },
+                                        colors = NavigationRailItemDefaults.colors(
+                                            selectedIconColor = colors.onPrimaryContainer,
+                                            selectedTextColor = colors.primary,
+                                            unselectedIconColor = colors.onSurfaceVariant,
+                                            unselectedTextColor = colors.onSurfaceVariant,
+                                            indicatorColor = colors.primaryContainer,
+                                        ),
+                                    )
+                                }
+                            }
+                            VerticalDivider(color = colors.outlineVariant)
+                        }
+                    },
+                ) { navModifier ->
+                NavHost(nav, "home", navModifier) {
                     composable("home") { HomeScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("review") }, { nav.navigate("videos") }, { nav.navigate("statistics") }, { nav.navigate("discover") }, { nav.navigate("grammar") }, { nav.navigate("exams") }, { nav.navigate("settings") }, { nav.navigate("words") { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }, { nav.navigate("news") }, datasets = { nav.navigate("datasets") }, achievements = { nav.navigate("achievements") }, watchVideo = { video, path, subs -> nav.navigate(watchRoute(video, path, subs)) }, shadow = { nav.navigate("shadow") }, feedback = openFeedback, openDictionary = { nav.navigate("dictionary") }, releaseAnnouncements = { nav.navigate("release-announcements") }) }
                     composable("library") { LibraryScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("videos") }, { nav.navigate("discover") }, openAt = { id, query ->
                         nav.navigate(readerRoute(id, query))
@@ -299,7 +346,12 @@ private fun NavHostController.navigateToTab(route: String) {
                     composable("shadow") { ShadowEntryScreen(vm, prefs, { nav.popBackStack() }, { nav.navigate("shadow-videos") }) { video -> nav.navigate(watchRoute(video.videoId, video.path.orEmpty(), video.subs.orEmpty(), true)) } }
                     composable("shadow-videos") { VideoPickerScreen(vm, prefs, { nav.popBackStack() }, shadow = true) { video, path, subs -> nav.navigate(watchRoute(video, path, subs, true)) } }
                     composable("watch?videoId={videoId}&path={path}&subs={subs}&shadow={shadow}&startMs={startMs}", arguments = listOf("videoId", "path", "subs").map { name -> navArgument(name) { type = NavType.StringType; defaultValue = "" } } + navArgument("shadow") { type = NavType.BoolType; defaultValue = false } + navArgument("startMs") { type = NavType.LongType; defaultValue = 0L }) { entry ->
-                        WatchScreen(vm, prefs, entry.arguments?.read { getString("videoId") }.orEmpty(), entry.arguments?.read { getString("path") }.orEmpty(), entry.arguments?.read { getString("subs") }.orEmpty(), entry.arguments?.read { getBoolean("shadow") } ?: false, startMs = entry.arguments?.read { getLong("startMs") } ?: 0L) { nav.popBackStack() }
+                        WatchScreen(vm, prefs, entry.arguments?.read { getString("videoId") }.orEmpty(), entry.arguments?.read { getString("path") }.orEmpty(), entry.arguments?.read { getString("subs") }.orEmpty(), entry.arguments?.read { getBoolean("shadow") } ?: false, startMs = entry.arguments?.read { getLong("startMs") } ?: 0L,
+                            onFullscreenChanged = { fullscreen ->
+                                if (fullscreen) fullscreenWatch = entry
+                                else if (fullscreenWatch === entry) fullscreenWatch = null
+                            },
+                        ) { nav.popBackStack() }
                     }
                     composable("news") { NewsScreen(vm, prefs, { nav.popBackStack() }) { id -> nav.navigate("reader/$id") } }
                     composable("achievements") { com.ziaee.zabankhan.progress.AchievementsScreen(vm, prefs) { nav.popBackStack() } }
@@ -460,24 +512,32 @@ private fun NavHostController.navigateToTab(route: String) {
                     composable("review-scope/{listId}?filtered={filtered}", arguments = listOf(
                         navArgument("listId") { type = NavType.LongType },
                         navArgument("filtered") { type = NavType.BoolType; defaultValue = false },
-                    )) {
-                        SideEffect { reviewingCards = false }
-                        val filtered = it.arguments?.read { getBoolean("filtered") } ?: false
+                    )) { reviewEntry ->
+                        if (!desktop) SideEffect { reviewingCards = false }
+                        val filtered = reviewEntry.arguments?.read { getBoolean("filtered") } ?: false
                         ReviewScreen(container, prefs,
                             onBack = { if (filtered) scopedReviewIds = null; nav.popBackStack() },
                             onOpenSettings = { nav.navigate("review-settings") },
-                            listScope = requireNotNull(it.arguments?.read { getLong("listId") }),
+                            listScope = requireNotNull(reviewEntry.arguments?.read { getLong("listId") }),
                             reviewEntryIds = if (filtered) remember(scopedReviewIds) { scopedReviewIds?.toSet().orEmpty() } else null,
                             onOpenDatasets = { nav.navigate("datasets") },
-                            onReviewingCardsChanged = { reviewingCards = it })
+                            onReviewingCardsChanged = {
+                                if (!desktop) reviewingCards = it
+                                else if (it) activeReview = reviewEntry
+                                else if (activeReview === reviewEntry) activeReview = null
+                            })
                     }
                     composable("datasets") { DatasetScreen(vm, prefs) { nav.popBackStack() } }
-                    composable("review") {
+                    composable("review") { reviewEntry ->
                         ReviewScreen(container, prefs,
                             onBack = { nav.popBackStack() },
                             onOpenSettings = { nav.navigate("review-settings") },
                             onOpenDatasets = { nav.navigate("datasets") },
-                            onReviewingCardsChanged = { reviewingCards = it },
+                            onReviewingCardsChanged = {
+                                if (!desktop) reviewingCards = it
+                                else if (it) activeReview = reviewEntry
+                                else if (activeReview === reviewEntry) activeReview = null
+                            },
                             onBrowseCards = { nav.navigate("browse-cards") },
                             onManageDecks = { nav.navigate("words") })
                     }
@@ -566,6 +626,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             },
                         )
                     }
+                }
                 }
             }
         }

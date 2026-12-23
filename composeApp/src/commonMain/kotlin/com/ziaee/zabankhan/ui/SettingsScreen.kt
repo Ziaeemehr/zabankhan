@@ -373,7 +373,11 @@ fun SettingsScreen(
                                         val rowModifier = if (enoughRam) Modifier else Modifier.alpha(.5f)
                                         Column(rowModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                             Text(model.displayName, style = MaterialTheme.typography.titleSmall)
-                                            Text("${model.sizeBytes / 100_000_000 / 10.0} GB · ${stringResource(Res.string.assistant_needs_ram, (model.minRamBytes shr 30).toString())}", style = MaterialTheme.typography.bodySmall)
+                                            Text("${model.sizeGb} GB · ${stringResource(Res.string.assistant_needs_ram, (model.minRamBytes shr 30).toString())}", style = MaterialTheme.typography.bodySmall)
+                                            if (offlineAssistant.models.size > 1 && model == offlineAssistant.recommendedModel) Text(
+                                                stringResource(Res.string.assistant_recommended),
+                                                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+                                            )
                                             if (!enoughRam) Text(stringResource(Res.string.assistant_not_enough_ram), style = MaterialTheme.typography.bodySmall)
                                             when (state) {
                                                 AssistantState.NotInstalled -> OutlinedButton(enabled = enoughRam, onClick = { offlineAssistant.download(model.id) }) { Text(stringResource(Res.string.assistant_download)) }

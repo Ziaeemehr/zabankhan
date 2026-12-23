@@ -7,7 +7,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -23,8 +22,7 @@ import org.jetbrains.compose.resources.stringResource
 import com.ziaee.zabankhan.resources.*
 
 @Composable actual fun OfflineTtsSettings(langCode: String, downloadScope: CoroutineScope) {
-    val context = LocalContext.current
-    val store = remember(context, langCode) { OfflineModelStore.get(context, langCode) }
+    val store = remember(langCode) { OfflineModelStore.get(offlineTtsFilesDir(), langCode) }
     val status = store.status.collectAsState().value
     var wifiWarning by remember(store) { mutableStateOf(false) }
     val downloadSizeMb = store.model.downloadMb
@@ -87,7 +85,7 @@ import com.ziaee.zabankhan.resources.*
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Button(onClick = {
-                            if (!isOnWifi(context)) wifiWarning = true else download(store, downloadScope)
+                            if (!isOnWifi()) wifiWarning = true else download(store, downloadScope)
                         }) { Text(stringResource(Res.string.offline_french_download)) }
                         if (status is OfflineModelStatus.ERROR) {
                             TextButton(onClick = { store.delete() }) { Text(stringResource(Res.string.offline_french_delete)) }
@@ -111,12 +109,13 @@ private val promptDownloadScope = CoroutineScope(SupervisorJob() + Dispatchers.I
 
 @Composable
 actual fun OfflineTtsPromptDownload(langCode: String, onStarted: () -> Unit) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val store = remember(context, langCode) { OfflineModelStore.get(context, langCode) }
+    val store = remember(langCode) { OfflineModelStore.get(offlineTtsFilesDir(), langCode) }
     var show by remember(store) { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(store) { if (!isOnWifi(context)) show = true else { download(store, promptDownloadScope); onStarted() } }
+    androidx.compose.runtime.LaunchedEffect(store) { if (!isOnWifi()) show = true else { download(store, promptDownloadScope); onStarted() } }
     if (show) AlertDialog(onDismissRequest = { show = false }, title = { Text(stringResource(Res.string.offline_french_wifi_title)) },
         text = { Text(stringResource(Res.string.offline_french_wifi_message, store.model.downloadMb)) },
         confirmButton = { TextButton(onClick = { show = false; download(store, promptDownloadScope); onStarted() }) { Text(stringResource(Res.string.offline_french_download_anyway)) } },
         dismissButton = { TextButton(onClick = { show = false; onStarted() }) { Text(stringResource(Res.string.cancel)) } })
 }
+
+internal expect fun offlineTtsFilesDir(): java.io.File

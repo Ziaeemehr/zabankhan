@@ -1,5 +1,8 @@
 package com.ziaee.zabankhan.pdf
 
+import androidx.compose.ui.input.key.*
+import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isMetaPressed
 import com.ziaee.zabankhan.ui.TranslationSourceIcon
 import com.ziaee.zabankhan.translate.ExampleTranslation
 import com.ziaee.zabankhan.assistant.AssistantContext
@@ -312,6 +315,44 @@ private data class PdfTextNoteEditor(
             return Offset(0f, (panY - before) / zoom)
         }
     } }
+    fun turnPage(step: Int) {
+        val target = (page + step).coerceIn(0, handle.pageCount - 1)
+        if (target != page) scope.launch { list.scrollToItem(target) }
+    }
+    DesktopShortcuts { event ->
+        if (event.isAltPressed || areaMode || (penMode && fingerInk)) return@DesktopShortcuts false
+        if (event.commandPressed) {
+            val factor = when (event.key) {
+                Key.Plus, Key.Equals, Key.NumPadAdd -> 1.25f
+                Key.Minus, Key.NumPadSubtract -> 1f / 1.25f
+                else -> return@DesktopShortcuts false
+            }
+            zoomAtPoint(zoom * factor, Offset(viewportWidth / 2f, viewportHeight / 2f))
+        } else {
+            when (event.key) {
+                Key.DirectionLeft, Key.PageUp -> turnPage(-1)
+                Key.DirectionRight, Key.PageDown -> turnPage(1)
+                else -> return@DesktopShortcuts false
+            }
+        }
+        true
+    }
+    val wheelZoom = if (LocalDesktopLayout.current && !areaMode) {
+        val textInputActive = desktopTextInputActive()
+        Modifier.pointerInput(path) {
+            awaitPointerEventScope {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    if (event.type != PointerEventType.Scroll || textInputActive() ||
+                        !(event.keyboardModifiers.isCtrlPressed || event.keyboardModifiers.isMetaPressed)) continue
+                    val change = event.changes.firstOrNull { !it.isConsumed && it.scrollDelta.y != 0f } ?: continue
+                    val factor = if (change.scrollDelta.y < 0f) 1.1f else 1f / 1.1f
+                    zoomAtPoint(latestZoom * factor, change.position)
+                    event.changes.forEach { it.consume() }
+                }
+            }
+        }
+    } else Modifier
     Column(Modifier.fillMaxSize()) {
         // Slim bar: the file name added nothing; only the page counter and a few actions remain.
         Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
@@ -363,7 +404,7 @@ private data class PdfTextNoteEditor(
                 }
                 IconToggleButton(checked = dictionaryOnTap, onCheckedChange = { dictionaryOnTap = it },
                     modifier = Modifier.size(40.dp)) {
-                    Icon(if (dictionaryOnTap) Icons.Filled.TouchApp else Icons.Filled.DoNotTouch, stringResource(Res.string.pdf_dictionary_on_tap), Modifier.size(20.dp),
+                    Icon(if (dictionaryOnTap) Icons.Filled.TouchApp else Icons.Filled.DoNotTouch, desktopStringResource(Res.string.pdf_dictionary_on_tap, Res.string.pdf_dictionary_on_tap_desktop), Modifier.size(20.dp),
                         tint = if (dictionaryOnTap) MaterialTheme.colorScheme.primary else LocalContentColor.current)
                 }
                 IconButton(enabled = !recognizing, modifier = Modifier.size(40.dp), onClick = {
@@ -407,7 +448,7 @@ private data class PdfTextNoteEditor(
             TextButton(onClick = { failed = false }) { Text(stringResource(Res.string.pdf_done)) }
         }
         // Pinch coordinates belong to the untransformed viewport, as in French Reader.
-        Box(Modifier.weight(1f).fillMaxWidth().onSizeChanged {
+        Box(Modifier.weight(1f).fillMaxWidth().then(wheelZoom).onSizeChanged {
             viewportWidth = it.width; viewportHeight = it.height
         }.pointerInput(areaMode, penMode) {
             if (areaMode) return@pointerInput

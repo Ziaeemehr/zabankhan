@@ -25,9 +25,11 @@ expect fun openPdf(path: String): PdfDocumentHandle
 
 /** iOS reinstalls change the app container path; saved paths are re-anchored on the current files dir. */
 fun rebasePdfPath(saved: String, filesDir: String): String {
-    if (!saved.startsWith("/")) return "$filesDir/$saved"
-    val at = saved.lastIndexOf("/pdfs/")
-    return if (at < 0) saved else filesDir.trimEnd('/') + saved.substring(at)
+    val path = saved.toPath()
+    if (!path.isAbsolute) return "$filesDir/$saved"
+    val portable = path.toString().replace('\\', '/')
+    val at = portable.lastIndexOf("/pdfs/")
+    return if (at < 0) path.toString() else (filesDir.toPath() / portable.substring(at + 1)).toString()
 }
 interface OcrEngine {
     suspend fun recognizeWords(image: ImageBitmap, langCode: String): List<PdfWord>
