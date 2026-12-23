@@ -30,6 +30,6 @@
   <string name="guide_save">ذخیرهٔ فایل</string>
   <string name="guide_share">اشتراک‌گذاری با برنامهٔ هوش مصنوعی</string>
   <string name="guide_share_prompt">لطفاً کمکم کن این راهنما را گام‌به‌گام اجرا کنم.</string>
-  <string name="help_gestures_description">با حرکت‌های لمسی برای خواندن، تماشای ویدیو و بخش‌های دیگر آشنا شوید.</string>
+  <string name="help_gestures_description">با روش کار هنگام خواندن، تماشای ویدیو و بخش‌های دیگر آشنا شوید.</string>
   <string name="help_guides_title">راهنما و آموزش‌ها</string>
 </resources>

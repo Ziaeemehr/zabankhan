@@ -129,6 +129,7 @@
     <string name="watch_back_current">Back to current</string>
     <string name="watch_caption_error">Could not load subtitles. You can import SRT / VTT.</string>
     <string name="watch_player_error">Playback error: %1$s</string>
+    <string name="watch_video_unavailable">YouTube does not allow this video to play here, or it was removed.</string>
     <string name="watch_no_captions">No separate subtitle file. Subtitles may be part of the picture. Transcript, word lookup and translation are unavailable.</string>
     <string name="watch_fullscreen">Watch fullscreen</string>
     <string name="watch_fullscreen_close">Close fullscreen</string>

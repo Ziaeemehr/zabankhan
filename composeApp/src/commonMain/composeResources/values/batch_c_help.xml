@@ -30,6 +30,6 @@
   <string name="guide_save">Save file</string>
   <string name="guide_share">Share with an AI app</string>
   <string name="guide_share_prompt">Please help me use this guide, step by step.</string>
-  <string name="help_gestures_description">Learn the gestures for reading, watching and more.</string>
+  <string name="help_gestures_description">Learn the controls for reading, watching and more.</string>
   <string name="help_guides_title">Help &amp; guides</string>
 </resources>

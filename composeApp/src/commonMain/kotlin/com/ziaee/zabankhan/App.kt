@@ -105,6 +105,7 @@ private fun NavHostController.navigateToTab(route: String) {
     }
 }
 
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable private fun AppContent(
     vm: AppViewModel,
     settings: AppSettings?,
@@ -326,10 +327,6 @@ private fun NavHostController.navigateToTab(route: String) {
                     destination = entry,
                     wide = wide,
                     limitContentWidth = limitContentWidth,
-                    onBack = {
-                        if (route == "add") sharedText = ""
-                        nav.previousBackStackEntry != null && nav.popBackStack()
-                    },
                     modifier = Modifier.padding(padding).consumeWindowInsets(padding),
                     rail = {
                         if (!hideRail) {
@@ -573,7 +570,7 @@ private fun NavHostController.navigateToTab(route: String) {
                         composable("feedback") { FeedbackScreen(client) { nav.popBackStack() } }
                     }
                     composable("licenses") { com.ziaee.zabankhan.ui.OpenSourceLicensesScreen { nav.popBackStack() } }
-                    composable("add") { AddTextScreen(vm, prefs, { sharedText = ""; nav.popBackStack() }, { id -> sharedText = ""; nav.navigate("reader/$id") { popUpTo("add") { inclusive = true } } }, initialText = sharedText) }
+                    composable("add") { androidx.compose.ui.backhandler.BackHandler { sharedText = ""; nav.popBackStack() }; AddTextScreen(vm, prefs, { sharedText = ""; nav.popBackStack() }, { id -> sharedText = ""; nav.navigate("reader/$id") { popUpTo("add") { inclusive = true } } }, initialText = sharedText) }
                     composable("pdf/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
                         ReaderScreen(vm, prefs, requireNotNull(it.arguments?.read { getLong("id") }), onOpenVocab = { nav.navigate("words") }, back = { nav.popBackStack() })
                     }

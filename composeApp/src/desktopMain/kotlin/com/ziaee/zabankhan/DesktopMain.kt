@@ -14,7 +14,7 @@ import com.ziaee.zabankhan.files.FileKind
 import com.ziaee.zabankhan.files.copyPickedFile
 import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.resources.app_name
-import com.ziaee.zabankhan.ui.LocalDesktopLayout
+import com.ziaee.zabankhan.ui.DesktopEnvironment
 import com.ziaee.zabankhan.web.ChromiumRuntime
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -182,10 +182,10 @@ private fun runDesktop(args: Array<String>, inbox: File) {
                         }
                     }
                 }
-                CompositionLocalProvider(LocalDesktopWindowState provides state, LocalDesktopLayout provides true) {
+                CompositionLocalProvider(LocalDesktopWindowState provides state) { DesktopEnvironment {
                     val request = requests.firstOrNull()
                     App(container, request, onRequestHandled = { if (request != null) requests.remove(request) })
-                }
+                } }
             }
         }
     } finally {

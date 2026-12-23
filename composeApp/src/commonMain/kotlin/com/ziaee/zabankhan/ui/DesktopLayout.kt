@@ -24,6 +24,8 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 val LocalDesktopLayout = staticCompositionLocalOf { false }
+/** Lets the open screen handle Esc one step at a time, like the phone back button. */
+val LocalDesktopBack = staticCompositionLocalOf<() -> Boolean> { { false } }
 val LocalSidePanel = staticCompositionLocalOf<SidePanelHost?> { null }
 
 class SidePanelHost {
@@ -89,7 +91,6 @@ internal fun DesktopWorkspace(
     destination: LifecycleOwner?,
     wide: Boolean,
     limitContentWidth: Boolean,
-    onBack: () -> Boolean,
     modifier: Modifier,
     rail: @Composable () -> Unit,
     content: @Composable (Modifier) -> Unit,
@@ -106,6 +107,7 @@ internal fun DesktopWorkspace(
         host.clear(slot.owner)
         slot.dismiss()
     }
+    val back = LocalDesktopBack.current
     val input = remember { DesktopInput() }
     val interceptor = remember(input) {
         PlatformTextInputInterceptor { request, next ->
@@ -132,7 +134,7 @@ internal fun DesktopWorkspace(
                             return@onPreviewKeyEvent true
                         }
                         input.shortcuts.values.toList().any { (owner, handle) -> owner === destination && handle(event) } ||
-                            (event.key == Key.Escape && onBack())
+                            (event.key == Key.Escape && back())
                     }
                     .onFocusChanged { hasFocus = it.hasFocus }
                     .focusRequester(focus)

@@ -30,6 +30,6 @@
   <string name="guide_save">Enregistrer le fichier</string>
   <string name="guide_share">Partager avec une application d’IA</string>
   <string name="guide_share_prompt">Aidez-moi à suivre ce guide, étape par étape.</string>
-  <string name="help_gestures_description">Découvrez les gestes pour lire, regarder des vidéos et plus encore.</string>
+  <string name="help_gestures_description">Découvrez les commandes pour lire, regarder des vidéos et plus encore.</string>
   <string name="help_guides_title">Aide et guides</string>
 </resources>

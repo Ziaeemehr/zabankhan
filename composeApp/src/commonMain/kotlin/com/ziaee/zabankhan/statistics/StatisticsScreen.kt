@@ -62,8 +62,7 @@ import kotlinx.datetime.atStartOfDayIn
     var today by remember { mutableStateOf(localToday()) }
     var reviews by remember(lang) { mutableStateOf(emptyList<ReviewLogEntry>()) }
     LaunchedEffect(lang) { while (true) { today = localToday(); reviews = vm.container.vocab.reviewLogSince(lang, 0); delay(30_000) } }
-    Page {
-        EditorialTopAppBar(stringResource(Res.string.h2_progress), back)
+    Page(topBar = { EditorialTopAppBar(stringResource(Res.string.h2_progress), back) }) {
         FilledTonalButton(onClick = openStudyLog, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
             Icon(Icons.Default.Add, contentDescription = null)
             Spacer(Modifier.width(8.dp))

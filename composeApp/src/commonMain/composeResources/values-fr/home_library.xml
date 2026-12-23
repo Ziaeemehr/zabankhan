@@ -21,7 +21,7 @@
     <string name="home_news_description">Lisez les dernières actualités (%1$s)</string>
     <string name="grammar_entry_description">Notes avec exemples et explications (%1$s)</string>
     <string name="exams_title">Examens</string>
-    <string name="exams_entry_description">Formats, durées et règles du TCF, avec les sources officielles</string>
+    <string name="exams_entry_description">Entraînement aux épreuves écrites et orales du TCF</string>
     <string name="videos_title">Regarder des vidéos (%1$s)</string>
     <string name="videos_home_support">YouTube avec sous-titres interactifs, dictionnaire et répétition en écho</string>
     <string name="home_continue_reading">Reprendre la lecture</string>

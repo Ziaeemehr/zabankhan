@@ -44,8 +44,11 @@ fun contentStyle(text: String): TextStyle {
         }
     }
 }
-@Composable fun Page(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
+@Composable fun Page(topBar: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+        topBar()
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
+    }
 }
 @Composable fun Heading(text: String) { Text(text, style = MaterialTheme.typography.headlineSmall) }
 @Composable fun NameDialog(title: String, initial: String = "", onDismiss: () -> Unit, onSave: (String) -> Unit) {

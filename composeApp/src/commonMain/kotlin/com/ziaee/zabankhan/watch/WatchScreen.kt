@@ -445,6 +445,7 @@ import kotlin.time.TimeSource
             Key.Escape -> when {
                 videoFullscreen -> videoFullscreen = false
                 selection != null -> closeDictionary()
+                shadowIndex != null && !shadowMode -> { controller?.pause(); shadowIndex = null }
                 else -> back()
             }
             else -> return@DesktopShortcuts false
@@ -629,7 +630,7 @@ import kotlin.time.TimeSource
                     Text(stringResource(Res.string.watch_caption_error), Modifier.weight(1f))
                     TextButton(onClick = { attempt++ }) { Text(stringResource(Res.string.retry)) }
                 }
-                playerError?.let { Text(stringResource(Res.string.watch_player_error, it), Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.error) }
+                playerError?.let { Text(if (it in setOf("100", "101", "150")) stringResource(Res.string.watch_video_unavailable) else stringResource(Res.string.watch_player_error, it), Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.error) }
             }
             val pauseGuard = Modifier.pointerInput(identity) {
                                 awaitEachGesture {

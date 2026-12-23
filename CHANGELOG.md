@@ -13,6 +13,9 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 - Desktop: XTTS voices made on your own computer (3 to 5 GB download, non-commercial license), or from a server address. The online voice reads while XTTS loads.
 - Desktop: translate with a Gemma 4 model on your own computer, without internet.
 - Desktop: selecting an area of a PDF page recognizes its text again; the pen menu has no touch options.
+- Desktop: Esc goes back one step at a time (inner page, panel or full screen first), as the Back button does on the phone.
+- Desktop video: the picture keeps its proportions after full screen, YouTube's own subtitles no longer cover the app's, and an unavailable video says so in plain words.
+- Desktop: help describes the mouse instead of touch; the license page lists the desktop components.
 - English lessons: A1 and A2 with recordings and pictures, B1 with generated voice; 57 grammar notes with posters and exercises.
 - Online voice: a short retry when the service is busy, instead of switching to the robotic device voice.
 - News preview shows the article picture.

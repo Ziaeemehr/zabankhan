@@ -22,7 +22,7 @@ fun HelpGuidesScreen(
     GuideScaffold(Res.string.help_guides_title, onBack) {
         EditorialCard(onClick = onOpenGestures) {
             ListItem(
-                headlineContent = { Text(stringResource(Res.string.gesture_guide_title)) },
+                headlineContent = { Text(desktopStringResource(Res.string.gesture_guide_title, Res.string.gesture_guide_title_desktop)) },
                 supportingContent = { Text(stringResource(Res.string.help_gestures_description)) },
                 leadingContent = { Icon(Icons.Default.HelpOutline, contentDescription = null) }
             )
@@ -31,13 +31,6 @@ fun HelpGuidesScreen(
             ListItem(
                 headlineContent = { Text(stringResource(Res.string.help_optional_drive_title)) },
                 supportingContent = { Text(stringResource(Res.string.help_optional_drive_body)) },
-                leadingContent = { Icon(Icons.Default.HelpOutline, contentDescription = null) }
-            )
-        }
-        EditorialCard {
-            ListItem(
-                headlineContent = { Text(stringResource(Res.string.help_french_only_title)) },
-                supportingContent = { Text(stringResource(Res.string.help_french_only_body)) },
                 leadingContent = { Icon(Icons.Default.HelpOutline, contentDescription = null) }
             )
         }

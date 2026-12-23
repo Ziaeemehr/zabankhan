@@ -192,6 +192,7 @@
     <string name="learn_retell_guide_show">How to get feedback</string>
     <string name="learn_retell_guide_hide">Hide guide</string>
     <string name="learn_retell_guide">Tap Copy prompt and paste it into a voice-capable chat AI app (ChatGPT, Gemini, or Claude voice mode). Speak your retelling to get feedback, or type it / use the keyboard mic below for in-app feedback.</string>
+    <string name="learn_retell_guide_desktop">Tap Copy prompt and paste it into a voice-capable chat AI app (ChatGPT, Gemini, or Claude voice mode). Speak your retelling to get feedback, or type it below for in-app feedback.</string>
     <string name="learn_retell_copy_prompt">Copy prompt</string>
     <string name="learn_retell_copied">Copied</string>
     <string name="learn_retell_your_answer">Your retelling</string>

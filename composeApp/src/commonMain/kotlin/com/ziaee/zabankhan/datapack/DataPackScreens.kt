@@ -17,6 +17,7 @@ import com.ziaee.zabankhan.ui.*
 import com.ziaee.zabankhan.ui.theme.*
 import com.ziaee.zabankhan.data.ExamAttempt
 import kotlinx.coroutines.CancellationException
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlin.time.Clock
@@ -62,8 +63,7 @@ private const val TCF_EXAM_PREFIX = "tcf:"
     val tasks = pack?.questions?.tasks.orEmpty()
     val task = tasks.firstOrNull { it.id == taskId } ?: tasks.firstOrNull()
     val question = task?.items?.getOrNull(index)
-    Page {
-        EditorialTopAppBar(stringResource(Res.string.pack_tcf), back)
+    Page(topBar = { EditorialTopAppBar(stringResource(Res.string.pack_tcf), back) }) {
         if (failed) Text(stringResource(Res.string.error_save), color = MaterialTheme.colorScheme.error)
         else if (pack == null && LanguageDataPacks.available(lang)) CircularProgressIndicator()
         Text(stringResource(Res.string.pack_self_score_hint))
@@ -103,7 +103,7 @@ private const val TCF_EXAM_PREFIX = "tcf:"
                 textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(answer)),
             )
             Text(stringResource(Res.string.pack_self_score, scores[question.id] ?: 0))
-            Slider((scores[question.id] ?: 0).toFloat(), { scores[question.id] = it.toInt() }, valueRange = 0f..5f, steps = 4)
+            Slider((scores[question.id] ?: 0).toFloat(), { scores[question.id] = it.roundToInt() }, valueRange = 0f..5f, steps = 4)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(enabled = index > 0, onClick = { index-- }) { Text(stringResource(Res.string.pack_previous)) }
                 Button(enabled = index < task.items.lastIndex, onClick = { index++ }) { Text(stringResource(Res.string.pack_next)) }

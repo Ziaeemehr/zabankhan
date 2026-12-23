@@ -31,6 +31,8 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.function.Consumer
 import javax.swing.JComponent
+import javax.swing.Timer
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 internal class ComposeCefBrowser(
@@ -67,6 +69,8 @@ internal class ComposeCefBrowser(
     private var requested = false
     private var created = false
     private var focused = false
+    private var resizeChecks = 0
+    private val resizeCheck = Timer(150) { checkResized() }
 
     init {
         if (parent == null) client.addLifeSpanHandler(object : CefLifeSpanHandlerAdapter() {
@@ -123,6 +127,7 @@ internal class ComposeCefBrowser(
         if (disposed) return
         beforeDispose()
         disposed = true
+        resizeCheck.stop()
         synchronized(pixelsLock) {
             view.close()
             popup.close()
@@ -149,6 +154,22 @@ internal class ComposeCefBrowser(
         if (!requested) createImmediately()
         if (created && (old.width != next.width || old.height != next.height || old.scale != scale)) {
             wasResized(next.width, next.height)
+            resizeChecks = 0
+            resizeCheck.restart()
+        }
+    }
+
+    /** Chromium can drop the repaint after a resize when the page is idle, which leaves a stretched frame. */
+    private fun checkResized() {
+        val size = geometry
+        val image = synchronized(pixelsLock) { view.image?.let { it.width to it.height } }
+        val settled = image == null ||
+            (abs(image.first - size.width * size.scale) <= 2 && abs(image.second - size.height * size.scale) <= 2)
+        if (disposed || settled || ++resizeChecks > 20) {
+            resizeCheck.stop()
+        } else {
+            wasResized(size.width, size.height)
+            invalidate()
         }
     }
 

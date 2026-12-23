@@ -864,6 +864,7 @@ private fun FlipCard(revealed: Boolean, onFlip: () -> Unit, interactive: Boolean
     val density = LocalDensity.current.density
     Card(
         modifier.graphicsLayer { rotationY = rotation; cameraDistance = 12f * density }
+            .clip(CardDefaults.shape) // keeps the mouse-over tint inside the rounded corners
             .clickable(enabled = interactive && !revealed, role = Role.Button, onClick = onFlip)
     ) {
         if (rotation <= 90f) CardFace(Modifier, front)
@@ -1061,7 +1062,7 @@ private fun WordAudioButton(interactive: Boolean, onPlay: () -> Unit) {
         SummaryLine(stringResource(Res.string.review_summary_forward), vm.dayTotals.movedForward.toString())
         SummaryLine(stringResource(Res.string.review_summary_returned), vm.dayTotals.returnedToBoxOne.toString())
         vm.pronunciationAccuracy?.let { SummaryLine(stringResource(Res.string.review_summary_pronunciation), "$it%") }
-        SummaryLine(stringResource(Res.string.review_summary_time), formatDuration(vm.studyTimeMs))
+        SummaryLine(stringResource(Res.string.review_summary_time), stringResource(Res.string.stats_duration_min, ((vm.studyTimeMs + 59_999) / 60_000).toInt()))
         SummaryLine(stringResource(Res.string.review_summary_next), vm.nextScheduledAtMs?.let { dateLabel(it) } ?: "—")
         Button(onClick = onClose, modifier = Modifier.fillMaxWidth().padding(top = 20.dp)) { Text(stringResource(Res.string.action_close)) }
     }
@@ -1074,4 +1075,3 @@ private fun WordAudioButton(interactive: Boolean, onPlay: () -> Unit) {
     val days = localToday(zone).daysUntil(Instant.fromEpochMilliseconds(ms).toLocalDateTime(zone).date).coerceAtLeast(0)
     return intervalLabel(days.toLong())
 }
-internal fun formatDuration(ms: Long): String { val seconds = ms / 1000; return if (seconds < 60) "${seconds}s" else "${seconds / 60}m ${seconds % 60}s" }
