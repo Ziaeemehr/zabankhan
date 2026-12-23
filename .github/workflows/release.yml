@@ -199,10 +199,16 @@ jobs:
           path: release-assets/*
           if-no-files-found: error
 
+  desktop:
+    needs: prepare
+    uses: ./.github/workflows/desktop.yml
+    secrets:
+      ZABANKHAN_DESKTOP_GOOGLE_CLIENT_JSON: ${{ secrets.ZABANKHAN_DESKTOP_GOOGLE_CLIENT_JSON }}
+
   publish:
-    needs: [prepare, android, ios]
+    needs: [prepare, android, ios, desktop]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     permissions:
       contents: write
     steps:

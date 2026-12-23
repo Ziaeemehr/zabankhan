@@ -5,12 +5,18 @@ on:
     branches: [main, feat/desktop]
     paths-ignore: ['**/*.md', 'iosApp/**']
   workflow_dispatch:
+  # The Release workflow builds its desktop packages here.
+  workflow_call:
+    secrets:
+      ZABANKHAN_DESKTOP_GOOGLE_CLIENT_JSON:
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: desktop-${{ github.ref }}
+  # In a release this is the caller's name, so a later push cannot cancel the packages of a release.
+  group: desktop-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -122,6 +128,6 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: zabankhan-${{ matrix.name }}
+          name: desktop-${{ matrix.name }}-release
           path: dist/*
           if-no-files-found: error
