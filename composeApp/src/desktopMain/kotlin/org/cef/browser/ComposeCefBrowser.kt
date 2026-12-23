@@ -2,6 +2,7 @@ package org.cef.browser
 
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import com.ziaee.zabankhan.web.ChromiumRuntime
 import org.cef.CefBrowserSettings
 import org.cef.CefClient
 import org.cef.callback.CefDragData
@@ -118,7 +119,7 @@ internal class ComposeCefBrowser(
             dispose()
             if (parent == null) {
                 context?.dispose()
-                client.dispose()
+                ChromiumRuntime.release(client)
             }
         }
     }
@@ -137,7 +138,7 @@ internal class ComposeCefBrowser(
             close(true)
         } else if (!requested && parent == null) {
             context?.dispose()
-            client.dispose()
+            ChromiumRuntime.release(client)
         }
         // If creation is pending, onAfterCreated closes the browser before releasing the client.
     }

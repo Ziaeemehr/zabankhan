@@ -85,7 +85,7 @@ internal fun rememberChromiumBrowser(
             if (browser == null) {
                 beforeDispose()
                 context?.dispose()
-                client?.dispose()
+                client?.let(ChromiumRuntime::release)
             } else {
                 browser.dispose()
             }

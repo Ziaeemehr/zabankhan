@@ -8,6 +8,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import me.friwi.jcefmaven.CefAppBuilder
 import org.cef.CefApp
+import org.cef.CefClient
+import java.awt.EventQueue
 
 internal object ChromiumRuntime {
     private val initialization = Mutex()
@@ -65,6 +67,14 @@ internal object ChromiumRuntime {
         }
     }
 
+    /**
+     * Call on the event thread. During shutdown CefApp disposes the clients itself, and disposing one a
+     * second time then shuts Chromium down twice, which crashes the process.
+     */
+    fun release(client: CefClient) {
+        if (CefApp.getState() < CefApp.CefAppState.SHUTTING_DOWN) client.dispose()
+    }
+
     // CefAppBuilder also registers a JVM shutdown hook after a successful build.
     internal fun shutdown() {
         val started = synchronized(lifecycle) {
@@ -72,7 +82,8 @@ internal object ChromiumRuntime {
             app.also { app = null }
         }
         started ?: return
-        started.dispose()
+        // On the event thread, so that it cannot overlap with release().
+        EventQueue.invokeAndWait { started.dispose() }
         // Chromium shuts down asynchronously; the process must not exit before it saved its profile.
         val deadline = System.nanoTime() + 5_000_000_000
         while (CefApp.getState() != CefApp.CefAppState.TERMINATED && System.nanoTime() < deadline) Thread.sleep(20)
