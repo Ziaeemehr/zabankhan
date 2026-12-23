@@ -2,6 +2,40 @@
 
 User-visible changes per release. Release notes on GitHub carry the same text in English and Persian.
 
+## Unreleased
+
+- Desktop app for macOS, Windows and Linux: side menu, word meanings in a panel next to the text, click a word instead of tapping it, keyboard shortcuts.
+- Desktop: offline assistant with larger models (Gemma 4 E2B to 31B). The app recommends one for the computer's RAM.
+- Desktop: Google sign-in and Drive sync with the same data as the phone app.
+- Desktop: subtitles and their translation appear under the video; the full transcript beside it is optional.
+- Desktop PDF: click words on scanned pages (macOS), select text by dragging for highlights and notes, draw with the mouse pen.
+- Desktop: recordings and pictures of synced decks download by themselves. Intel Macs are supported (macOS 13 or newer).
+- Desktop: XTTS voices made on your own computer (3 to 5 GB download, non-commercial license), or from a server address. The online voice reads while XTTS loads.
+- Desktop: translate with a Gemma 4 model on your own computer, without internet.
+- Desktop: selecting an area of a PDF page recognizes its text again; the pen menu has no touch options.
+- Desktop: Esc goes back one step at a time (inner page, panel or full screen first), as the Back button does on the phone.
+- Desktop video: the picture keeps its proportions after full screen, YouTube's own subtitles no longer cover the app's, and an unavailable video says so in plain words.
+- Desktop video: subtitles and translation also appear in full screen; clicking a word opens the dictionary beside the video.
+- Desktop: the side menu also opens Videos, Shadowing, News, Grammar, Collections, Exams and Progress, and adds study time.
+- Desktop video: all subtitles can be shown or hidden (key T) at the right, at the left or below the video, also in full screen. The dictionary goes right, left or into a floating window; both can be open together, and the panel width is dragged with the mouse.
+- Desktop PDF: page number, slider, zoom and whole-page view under the document, a scrollbar with page number, page thumbnails, and a way back after a jump.
+- Desktop on Linux: the .deb package installs on systems without a legacy menu folder, brings the libraries that the built-in browser needs, and supports Ubuntu 20.04 (offline assistant without GPU there).
+- Desktop on Linux: videos play on the first start; the browser's own terms of service window no longer appears.
+- Desktop: a daily check for a new version, and a button for it in the settings. It opens the download page.
+- PDF reader: search in the text (Ctrl/Cmd+F on desktop; accents and case do not matter) and the table of contents of the file.
+- Reading view on desktop and iOS: Persian text and translations always use Vazirmatn, also when the app language is English or French. Persian translations are no longer slanted.
+- Desktop PDF on macOS: when the accurate text recognition of the system fails, the fast one reads the page.
+- PDF pen: undo and redo buttons on the toolbar; undo also brings back erased strokes.
+- Speech settings show one learning language at a time, with the voices and models that language has. Each language keeps its own voice engine.
+- An unavailable video no longer stays in "continue watching".
+- Flashcard review time counts toward today's minutes and the study charts.
+- Desktop: help describes the mouse instead of touch; the license page lists the desktop components.
+- German (experimental) can be chosen as a learning language: offline dictionary with Persian meanings, 71 grammar notes with posters and exercises, voices, YouTube channels and pronunciation clips. It has no lessons yet.
+- English lessons: A1 and A2 with recordings and pictures, B1 with generated voice; 57 grammar notes with posters and exercises.
+- Online voice: a short retry when the service is busy, instead of switching to the robotic device voice.
+- News preview shows the article picture.
+- Sync: a card or deck deleted on one device no longer stays on another because a third device had edited it. The app makes a backup first.
+
 ## 1.9.0
 
 - Learn: interactive step-by-step lessons for every level (A1 to B2), with dictation, repeat-after-me with recording, retelling with AI feedback and weak-topic practice. Dialogue lines appear with their audio; "Next lesson" stays interactive. The next stage unlocks at 70% correct.

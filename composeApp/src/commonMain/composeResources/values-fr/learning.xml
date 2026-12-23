@@ -191,6 +191,7 @@
     <string name="learn_retell_guide_show">Comment obtenir un retour</string>
     <string name="learn_retell_guide_hide">Masquer le guide</string>
     <string name="learn_retell_guide">Appuie sur Copier le prompt et colle-le dans une application d’IA avec mode vocal (ChatGPT, Gemini ou Claude). Raconte ton résumé à voix haute pour obtenir un retour, ou écris-le / utilise le micro du clavier ci-dessous pour un retour dans l’application.</string>
+    <string name="learn_retell_guide_desktop">Appuie sur Copier le prompt et colle-le dans une application d’IA avec mode vocal (ChatGPT, Gemini ou Claude). Raconte ton résumé à voix haute pour obtenir un retour, ou écris-le ci-dessous pour un retour dans l’application.</string>
     <string name="learn_retell_copy_prompt">Copier le prompt</string>
     <string name="learn_retell_copied">Copié</string>
     <string name="learn_retell_your_answer">Ton résumé</string>
@@ -282,8 +283,8 @@
     <string name="learn_lesson_dictation_answer">Votre réponse</string>
     <string name="learn_lesson_dictation_hint">Écrivez en français…</string>
     <string name="learn_lesson_repeat_prompt">Écoutez et répétez la phrase à voix haute</string>
-    <string name="learn_lesson_repeat_record">Touchez pour vous enregistrer</string>
-    <string name="learn_lesson_repeat_stop">Enregistrement… Touchez pour arrêter</string>
+    <string name="learn_lesson_repeat_record">Appuyez pour vous enregistrer</string>
+    <string name="learn_lesson_repeat_stop">Enregistrement… Appuyez pour arrêter</string>
     <string name="learn_lesson_repeat_saving">Finalisation de l’enregistrement…</string>
     <string name="learn_lesson_repeat_compare">Écoutez les deux enregistrements et comparez-les</string>
     <string name="learn_lesson_repeat_original">Audio original</string>

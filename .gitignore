@@ -71,5 +71,6 @@ content-tools/out/
 .codex-tmp/
 .claude/worktrees/
 
-# Unpublished German posters, copied in by zabankhan-learn/tools/merge_de_grammar.py
-composeApp/src/androidDebug/assets/pilot/images/
+# Downloaded desktop native runtime
+/composeApp/libs/sherpa-onnx-jvm-*.jar
+/composeApp/libs/sherpa-onnx-native-lib-*.jar

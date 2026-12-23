@@ -155,7 +155,7 @@ fun NewsScreen(vm: AppViewModel, settings: AppSettings, onBack: () -> Unit, onOp
     }
     selected?.let { headline ->
         NewsPreviewSheet(
-            headline = headline, isImporting = importing, hasError = previewError, isAlreadyDownloaded = existingId != null,
+            headline = headline, image = rememberNewsImage(headline, http), isImporting = importing, hasError = previewError, isAlreadyDownloaded = existingId != null,
             onDownloadOrOpen = {
                 scope.launch {
                     importing = true; previewError = false
@@ -187,10 +187,9 @@ fun NewsScreen(vm: AppViewModel, settings: AppSettings, onBack: () -> Unit, onOp
 
 private val newsTints = listOf(Color(0xFF2E5A88), Color(0xFFB5562F), Color(0xFF3F7D5C), Color(0xFF7A4E9C), Color(0xFFA8325E))
 
-/** Card with the feed thumbnail; a colored source tile stands in when the feed has no image or it fails to load. */
+/** The feed image, or null while it loads, when the feed has none, or when it cannot be loaded. */
 @Composable
-private fun NewsHeadlineCard(headline: Headline, http: io.ktor.client.HttpClient, onClick: () -> Unit) {
-    val tint = newsTints[(headline.source.id.hashCode() and Int.MAX_VALUE) % newsTints.size]
+internal fun rememberNewsImage(headline: Headline, http: io.ktor.client.HttpClient): ImageBitmap? {
     val image by produceState<ImageBitmap?>(null, headline.item.imageUrl) {
         val url = headline.item.imageUrl ?: return@produceState
         value = withContext(Dispatchers.IO) {
@@ -202,6 +201,14 @@ private fun NewsHeadlineCard(headline: Headline, http: io.ktor.client.HttpClient
             } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
         }
     }
+    return image
+}
+
+/** Card with the feed thumbnail; a colored source tile stands in when the feed has no image or it fails to load. */
+@Composable
+private fun NewsHeadlineCard(headline: Headline, http: io.ktor.client.HttpClient, onClick: () -> Unit) {
+    val tint = newsTints[(headline.source.id.hashCode() and Int.MAX_VALUE) % newsTints.size]
+    val image = rememberNewsImage(headline, http)
     ElevatedCard(onClick = onClick, shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {

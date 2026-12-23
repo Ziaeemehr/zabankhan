@@ -15,7 +15,7 @@
     <string name="review_new_cap_reached">La limite de nouvelles cartes du jour est atteinte — d’autres mots attendent, augmentez la limite dans les Réglages ou revenez demain</string>
     <string name="review_no_cards_due">Aucune carte à réviser pour l’instant — revenez plus tard</string>
     <string name="review_start">Commencer la révision</string>
-    <string name="review_box_tap_hint">Touchez une boîte pour ne réviser que ses cartes</string>
+    <string name="review_box_tap_hint">Choisissez une boîte pour ne réviser que ses cartes</string>
     <string name="review_learned_progress">%1$d sur %2$d révisés</string>
     <string name="review_learned_start">Réviser les mots appris</string>
     <string name="review_box_label">Boîte %1$d</string>

@@ -1,5 +1,8 @@
 package com.ziaee.zabankhan.pdf
 
+import androidx.compose.ui.input.key.*
+import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isMetaPressed
 import com.ziaee.zabankhan.ui.TranslationSourceIcon
 import com.ziaee.zabankhan.translate.ExampleTranslation
 import com.ziaee.zabankhan.assistant.AssistantContext
@@ -76,7 +79,11 @@ import com.ziaee.zabankhan.ui.reader.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlin.math.roundToInt
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.jetbrains.compose.resources.stringResource
@@ -84,6 +91,9 @@ import org.jetbrains.compose.resources.stringResource
 private data class PdfRange(val page: Int, val first: Int, val last: Int, val words: List<PdfWord>, val anchor: Rect) {
     val selected get() = words.subList(minOf(first, last), maxOf(first, last) + 1)
     val text get() = selected.joinToString(" ") { it.text }
+}
+private enum class PdfPanel(val label: org.jetbrains.compose.resources.StringResource) {
+    THUMBNAILS(Res.string.pdf_thumbnails), CONTENTS(Res.string.pdf_contents), SEARCH(Res.string.pdf_search_text)
 }
 private data class PdfTextNoteEditor(
     val page: Int,
@@ -201,11 +211,9 @@ private data class PdfTextNoteEditor(
             pdfTextNoteDao.delete(text.id, note.page, note.startWord, note.endWord)
         } }
     }
-    // Undo follows the page last drawn on, which is not always the centre page.
-    var lastInkPage by remember(text.id) { mutableStateOf<Int?>(null) }
+    val inkHistory = remember(text.id) { PdfInkHistory() }
     fun saveInk(index: Int, strokes: List<InkStroke>) {
         ink[index] = strokes
-        lastInkPage = index
         vm.action {
             inkWriteLock.withLock {
                 if (strokes.isEmpty()) inkDao.delete(text.id, index)
@@ -281,6 +289,30 @@ private data class PdfTextNoteEditor(
     }
     var highlightColors by remember(path) { mutableStateOf(false) }
     LaunchedEffect(list.isScrollInProgress) { if (list.isScrollInProgress) range = null }
+    val desktop = LocalDesktopLayout.current
+    // Page width on a computer as a part of the window: null = a comfortable width, 0 = the whole page. Kept for each document.
+    var pageScale by rememberSaveable(path) { mutableStateOf<Float?>(null) }
+    var pageScaleReady by rememberSaveable(path) { mutableStateOf(!desktop) }
+    if (desktop) LaunchedEffect(text.id) {
+        val key = "pdf:page-scale:${text.id}"
+        if (!pageScaleReady) { pageScale = vm.container.cache.get(key)?.toFloatOrNull(); pageScaleReady = true }
+        snapshotFlow { pageScale }.drop(1).collectLatest { vm.container.cache.put(key, it?.toString().orEmpty()) }
+    }
+    val pageWidthScale = when (val scale = pageScale) {
+        null -> if (!desktop || viewportWidth == 0) 1f else (with(density) { 960.dp.toPx() } / viewportWidth).coerceAtMost(1f)
+        0f -> fitPageScale(Size(viewportWidth.toFloat(), viewportHeight.toFloat()), layout.aspects[0] ?: 1.414f)
+        else -> scale
+    }
+    /** Resizes the pages in the list and keeps the text at height [y] of the window where it is. */
+    fun resizePages(to: Float, y: Float) {
+        // The list is laid out before the zoom transform.
+        val listY = (y - panY) / zoom
+        val item = list.layoutInfo.visibleItemsInfo.let { items -> items.firstOrNull { listY < it.offset + it.size } ?: items.lastOrNull() }
+        if (item != null) list.requestScrollToItem(item.index, ((listY - item.offset) * to / pageWidthScale - y).toInt())
+        pageScale = to
+        zoom = 1f; panX = 0f; panY = 0f
+        range = null
+    }
     fun changeView(factor: Float, centroid: Offset, move: Offset) {
         val (view, overflowY) = pinchView(PdfView(zoom, Offset(panX, panY)), factor, centroid, move,
             Size(viewportWidth.toFloat(), viewportHeight.toFloat()))
@@ -292,6 +324,13 @@ private data class PdfTextNoteEditor(
     }
     val pinchByLatest by rememberUpdatedState<(Float, Offset, Offset) -> Unit> { factor, centroid, move ->
         changeView(factor, centroid, move)
+    }
+    val zoomBy by rememberUpdatedState<(Float, Offset) -> Unit> { step, point ->
+        val (pageWidth, factor) = if (desktop) splitZoom(pageWidthScale, zoom, step) else 1f to step
+        if (pageWidth != pageWidthScale) resizePages(pageWidth, point.y)
+        // Narrower pages always mean the drawing zoom is already used up.
+        if (factor > 1f || pageWidth == 1f && factor != 1f) changeView(factor, point, Offset.Zero)
+        renderZoom = zoom
     }
     val endPinch by rememberUpdatedState({ renderZoom = zoom })
     val zoomAtPoint by rememberUpdatedState<(Float, Offset) -> Unit> { target, point ->
@@ -312,6 +351,103 @@ private data class PdfTextNoteEditor(
             return Offset(0f, (panY - before) / zoom)
         }
     } }
+    var backPage by rememberSaveable(path) { mutableStateOf<Int?>(null) }
+    fun goToPage(index: Int) {
+        val target = index.coerceIn(0, handle.pageCount - 1)
+        // A long jump can be taken back; turning pages one by one is not worth remembering.
+        if (target == backPage) backPage = null
+        else if (kotlin.math.abs(target - page) > 1) backPage = page
+        scope.launch { list.scrollToItem(target) }
+    }
+    fun turnPage(step: Int) {
+        val target = (page + step).coerceIn(0, handle.pageCount - 1)
+        if (target != page) goToPage(target)
+    }
+    fun restoreInk(edit: Pair<Int, List<InkStroke>>?) {
+        val (index, strokes) = edit ?: return
+        saveInk(index, strokes)
+        if (list.layoutInfo.visibleItemsInfo.none { it.index == index }) goToPage(index)
+    }
+    val wheelZoom = if (LocalDesktopLayout.current && !areaMode) {
+        val textInputActive = desktopTextInputActive()
+        Modifier.pointerInput(path) {
+            awaitPointerEventScope {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    if (event.type != PointerEventType.Scroll || textInputActive() ||
+                        !(event.keyboardModifiers.isCtrlPressed || event.keyboardModifiers.isMetaPressed)) continue
+                    val change = event.changes.firstOrNull { !it.isConsumed && it.scrollDelta.y != 0f } ?: continue
+                    val factor = if (change.scrollDelta.y < 0f) 1.1f else 1f / 1.1f
+                    zoomBy(factor, change.position)
+                    event.changes.forEach { it.consume() }
+                }
+            }
+        }
+    } else Modifier
+    var sidePanel by rememberSaveable(path) { mutableStateOf<PdfPanel?>(null) }
+    val search = remember(path) { PdfSearchState() }
+    var searchFocus by remember(path) { mutableIntStateOf(0) }
+    PdfSearchEffect(search, layout, handle.pageCount)
+    var outline by remember(handle) { mutableStateOf<List<PdfOutlineItem>?>(null) }
+    if (sidePanel == PdfPanel.CONTENTS) LaunchedEffect(handle) {
+        if (outline == null) outline = try { handle.outline() } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() }
+    }
+    fun openSearch() { sidePanel = PdfPanel.SEARCH; searchFocus++ }
+    fun closePanel() {
+        if (sidePanel == PdfPanel.SEARCH) search.clear()
+        sidePanel = null
+    }
+    var hitJump by remember { mutableStateOf<Job?>(null) }
+    fun openHit(index: Int) {
+        val hit = search.hits.getOrNull(index) ?: return
+        search.current = index
+        if (hit.page != page && backPage == null) backPage = page
+        if (!desktop) sidePanel = null
+        hitJump?.cancel()
+        hitJump = scope.launch {
+            val rect = try { layout.get(hit.page).getOrNull(hit.first)?.rect }
+                catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+            val pageWidth = viewportWidth * pageWidthScale
+            // Puts the word in the upper third of the window, also when the page is enlarged.
+            val top = (rect?.top ?: 0f) * pageWidth * (layout.aspects[hit.page] ?: 1.414f) - viewportHeight / (3f * zoom)
+            panY = 0f
+            if (rect != null) panX = clampPan(zoom, Offset(viewportWidth / 2f - (rect.left * pageWidth + (viewportWidth - pageWidth) / 2f) * zoom, 0f),
+                Size(viewportWidth.toFloat(), viewportHeight.toFloat())).x
+            list.scrollToItem(hit.page, top.toInt())
+            // Near the end of the document the list cannot scroll that far; an enlarged page then moves by panning.
+            val item = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == hit.page } ?: return@launch
+            val y = (item.offset - list.layoutInfo.viewportStartOffset + top) * zoom
+            panY = clampPan(zoom, Offset(0f, -y), Size(viewportWidth.toFloat(), viewportHeight.toFloat())).y
+        }
+    }
+    DesktopShortcuts { event ->
+        if (event.isAltPressed || areaMode || (penMode && fingerInk)) return@DesktopShortcuts false
+        if (event.commandPressed) {
+            if (event.key == Key.F) { openSearch(); return@DesktopShortcuts true }
+            if (penMode && event.key == Key.Z || event.key == Key.Y) {
+                if (!penMode) return@DesktopShortcuts false
+                restoreInk(if (event.key == Key.Y || event.isShiftPressed) inkHistory.redo() else inkHistory.undo())
+                return@DesktopShortcuts true
+            }
+            val factor = when (event.key) {
+                Key.Plus, Key.Equals, Key.NumPadAdd -> 1.25f
+                Key.Minus, Key.NumPadSubtract -> 1f / 1.25f
+                else -> return@DesktopShortcuts false
+            }
+            zoomBy(factor, Offset(viewportWidth / 2f, viewportHeight / 2f))
+        } else {
+            when (event.key) {
+                Key.DirectionLeft, Key.PageUp -> turnPage(-1)
+                Key.DirectionRight, Key.PageDown -> turnPage(1)
+                Key.MoveHome -> goToPage(0)
+                Key.Escape -> if (sidePanel == PdfPanel.SEARCH) closePanel() else return@DesktopShortcuts false
+                Key.MoveEnd -> goToPage(handle.pageCount - 1)
+                else -> return@DesktopShortcuts false
+            }
+        }
+        true
+    }
+    val contentDirection = LocalLayoutDirection.current
     Column(Modifier.fillMaxSize()) {
         // Slim bar: the file name added nothing; only the page counter and a few actions remain.
         Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
@@ -320,7 +456,16 @@ private data class PdfTextNoteEditor(
                 IconButton(onClick = back, modifier = Modifier.size(40.dp)) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back), Modifier.size(20.dp))
                 }
-                handle.let { pages ->
+                if (desktop) PdfPanel.entries.forEach { panel ->
+                    IconToggleButton(checked = sidePanel == panel, onCheckedChange = { open ->
+                        closePanel()
+                        if (open) { if (panel == PdfPanel.SEARCH) openSearch() else sidePanel = panel }
+                    }, modifier = Modifier.size(40.dp)) {
+                        Icon(when (panel) { PdfPanel.THUMBNAILS -> Icons.Default.ViewSidebar; PdfPanel.CONTENTS -> Icons.Default.Toc; PdfPanel.SEARCH -> Icons.Default.Search },
+                            stringResource(panel.label), Modifier.size(20.dp),
+                            tint = if (sidePanel == panel) MaterialTheme.colorScheme.primary else LocalContentColor.current)
+                    }
+                } else handle.let { pages ->
                     val indicator = stringResource(Res.string.pdf_page_indicator, (page + 1).coerceAtMost(pages.pageCount), pages.pageCount)
                     FilledTonalButton(onClick = { goToPageOpen = true }, modifier = Modifier.height(32.dp)
                         .semantics { contentDescription = indicator },
@@ -363,7 +508,7 @@ private data class PdfTextNoteEditor(
                 }
                 IconToggleButton(checked = dictionaryOnTap, onCheckedChange = { dictionaryOnTap = it },
                     modifier = Modifier.size(40.dp)) {
-                    Icon(if (dictionaryOnTap) Icons.Filled.TouchApp else Icons.Filled.DoNotTouch, stringResource(Res.string.pdf_dictionary_on_tap), Modifier.size(20.dp),
+                    Icon(if (dictionaryOnTap) Icons.Filled.TouchApp else Icons.Filled.DoNotTouch, desktopStringResource(Res.string.pdf_dictionary_on_tap, Res.string.pdf_dictionary_on_tap_desktop), Modifier.size(20.dp),
                         tint = if (dictionaryOnTap) MaterialTheme.colorScheme.primary else LocalContentColor.current)
                 }
                 IconButton(enabled = !recognizing, modifier = Modifier.size(40.dp), onClick = {
@@ -382,6 +527,12 @@ private data class PdfTextNoteEditor(
                 Box {
                     IconButton(onClick = { overflow = true }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.MoreVert, stringResource(Res.string.selection_action_more), Modifier.size(20.dp)) }
                     EditorialActionMenu(expanded = overflow, onDismissRequest = { overflow = false }) {
+                        if (!desktop) {
+                            DropdownMenuItem(text = { Text(stringResource(Res.string.pdf_search_text)) },
+                                leadingIcon = { Icon(Icons.Default.Search, null) }, onClick = { overflow = false; openSearch() })
+                            DropdownMenuItem(text = { Text(stringResource(Res.string.pdf_contents)) },
+                                leadingIcon = { Icon(Icons.Default.Toc, null) }, onClick = { overflow = false; sidePanel = PdfPanel.CONTENTS })
+                        }
                         DropdownMenuItem(text = { Text(stringResource(Res.string.pdf_share)) },
                             leadingIcon = { Icon(Icons.Default.Share, null) }, onClick = {
                             overflow = false
@@ -407,7 +558,21 @@ private data class PdfTextNoteEditor(
             TextButton(onClick = { failed = false }) { Text(stringResource(Res.string.pdf_done)) }
         }
         // Pinch coordinates belong to the untransformed viewport, as in French Reader.
-        Box(Modifier.weight(1f).fillMaxWidth().onSizeChanged {
+        // Pages, thumbnails and scrollbar keep their places in a right-to-left interface; the page content keeps its own direction.
+        CompositionLocalProvider(LocalLayoutDirection provides if (desktop) LayoutDirection.Ltr else contentDirection) {
+        Row(Modifier.weight(1f).fillMaxWidth()) {
+        if (desktop && sidePanel != null) {
+            if (sidePanel == PdfPanel.THUMBNAILS) PdfThumbnails(handle, layout, page, ::goToPage)
+            else CompositionLocalProvider(LocalLayoutDirection provides contentDirection) {
+                Surface(Modifier.width(280.dp).fillMaxHeight(), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    if (sidePanel == PdfPanel.CONTENTS) PdfOutlinePanel(outline, page, ::goToPage)
+                    else PdfSearchPanel(search, handle.pageCount, page, searchFocus, ::openHit, ::closePanel)
+                }
+            }
+            VerticalDivider()
+        }
+        CompositionLocalProvider(LocalLayoutDirection provides contentDirection) {
+        Box(Modifier.weight(1f).fillMaxHeight().then(wheelZoom).onSizeChanged {
             viewportWidth = it.width; viewportHeight = it.height
         }.pointerInput(areaMode, penMode) {
             if (areaMode) return@pointerInput
@@ -467,15 +632,17 @@ private data class PdfTextNoteEditor(
                         scaleX = zoom; scaleY = zoom
                         translationX = panX; translationY = panY
                         transformOrigin = TransformOrigin(0f, 0f)
-                    }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    }, contentPadding = PaddingValues(horizontal = this@BoxWithConstraints.maxWidth * ((1f - pageWidthScale) / 2f)),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items((0 until handle.pageCount).toList(), key = { it }) { index ->
                         PdfPage(handle, layout, index, renderZoom, zoom, areaMode, range?.takeIf { it.page == index }, highlights.filter { it.page == index },
+                            found = remember(search.hits, index) { search.hits.filter { it.page == index } }, currentHit = search.hits.getOrNull(search.current),
                             notes = notesByPage[index].orEmpty(), notesRtl = notesRtl, onOpenNote = ::openPdfNote,
                             listState = list,
                             penMode = penMode, penColor = activeInkColor, penWidth = if (highlighter) highlighterWidth else penWidth, highlighter = highlighter,
                             eraser = eraser, eraserSize = eraserSize, partialEraser = partialEraser, fingerInk = fingerInk, smoothPen = smoothPen,
                             ink = pageInk(index),
-                            onInk = { saveInk(index, it) },
+                            onInk = { inkHistory.record(index, pageInk(index), it); saveInk(index, it) },
                             onError = { failed = true },
                             dictionaryOnTap = dictionaryOnTap,
                             onTap = { words, word ->
@@ -492,7 +659,7 @@ private data class PdfTextNoteEditor(
                             onDoubleTap = { point ->
                                 val item = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
                                 if (item != null) zoomAtPoint(if (latestZoom > 1f) 1f else 2.5f,
-                                    Offset(point.x * latestZoom + panX, (point.y + item.offset) * latestZoom + panY))
+                                    Offset((point.x + viewportWidth * (1f - pageWidthScale) / 2f) * latestZoom + panX, (point.y + item.offset) * latestZoom + panY))
                             },
                             onArea = { image, rect ->
                                 scope.launch {
@@ -501,8 +668,11 @@ private data class PdfTextNoteEditor(
                                         // Area mode disables new scrolling; also wait out any existing fling.
                                         if (handle.deferWorkWhileScrolling) snapshotFlow { list.isScrollInProgress }.first { !it }
                                         val recognized = withContext(Dispatchers.Default) {
-                                            val highResolution = handle.renderPage(index, OcrRegionFilter.renderWidth(rect, handle.pageAspect(index), image.width))
-                                            createOcrEngine().recognizeWords(cropPdfImage(highResolution, rect), text.lang)
+                                            val region = OcrRegionFilter.expanded(rect)
+                                            val width = OcrRegionFilter.renderWidth(rect, handle.pageAspect(index), image.width)
+                                            recognizeRegion(rect, listOf(width, width * 5 / 8), read = { size ->
+                                                createOcrEngine().recognizeWords(cropPdfImage(handle.renderPage(index, size), region), text.lang)
+                                            }, pageWords = { layout.get(index) })
                                         }
                                         areaText = PdfTextCleaner.clean(recognized.joinToString(" ") { it.text })
                                     } catch (e: CancellationException) { throw e }
@@ -515,7 +685,6 @@ private data class PdfTextNoteEditor(
                 }
             }
             if (penMode) {
-                val undoPage = lastInkPage ?: page
                 PencilDoubleTapEffect(enabled = penMode, onToggle = {
                     if (eraser) { eraser = false; highlighter = lastInkToolHighlighter }
                     else { eraser = true; highlighter = false }
@@ -561,10 +730,23 @@ private data class PdfTextNoteEditor(
                     onHighlighter = { highlighter = it; if (it) { eraser = false; lastInkToolHighlighter = true } else lastInkToolHighlighter = false }, onFinger = { fingerInk = it },
                     onSmoothPen = { smoothPen = it },
                     onToggleEraser = { if (eraser) { eraser = false; highlighter = lastInkToolHighlighter } else { if (!highlighter) lastInkToolHighlighter = false; eraser = true; highlighter = false } },
-                    onUndo = { if (pageInk(undoPage).isNotEmpty()) saveInk(undoPage, pageInk(undoPage).dropLast(1)) },
-                    canUndo = pageInk(undoPage).isNotEmpty()
+                    onUndo = { restoreInk(inkHistory.undo()) }, canUndo = inkHistory.canUndo,
+                    onRedo = { restoreInk(inkHistory.redo()) }, canRedo = inkHistory.canRedo,
                 )
             }
+        }
+        }
+        if (desktop) PdfScrollbar(list, page, handle.pageCount)
+        }
+        if (!desktop && search.current >= 0 && sidePanel == null) PdfSearchBar(search, page, ::openHit) { sidePanel = PdfPanel.SEARCH }
+        if (desktop) PdfPageBar(page, handle.pageCount, percent = (pageWidthScale * zoom * 100).roundToInt(),
+            fitsPage = pageScale == 0f && zoom == 1f, backPage = backPage, onPage = ::goToPage,
+            onZoom = { zoomBy(it, Offset(viewportWidth / 2f, viewportHeight / 2f)) },
+            onFit = { wholePage ->
+                zoom = 1f; renderZoom = 1f; panX = 0f; panY = 0f
+                pageScale = if (wholePage) 0f else 1f
+                scope.launch { list.scrollToItem(page) }
+            })
         }
     }
     range?.takeUnless { selecting }?.let { selected ->
@@ -627,6 +809,13 @@ private data class PdfTextNoteEditor(
                     })
                 }
             }
+        }
+    }
+    if (!desktop && sidePanel != null) EditorialBottomSheet(onDismissRequest = { if (search.current < 0) search.clear(); sidePanel = null },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Box(Modifier.fillMaxWidth().fillMaxHeight(.9f).imePadding()) {
+            if (sidePanel == PdfPanel.CONTENTS) PdfOutlinePanel(outline, page) { sidePanel = null; goToPage(it) }
+            else PdfSearchPanel(search, handle.pageCount, page, searchFocus, ::openHit, ::closePanel)
         }
     }
     noteEditor?.let { editor ->
@@ -717,7 +906,7 @@ private data class PdfTextNoteEditor(
 }
 
 @Composable private fun PdfPage(handle: PdfDocumentHandle, layout: PdfPageWords, index: Int, renderZoom: Float, displayZoom: Float, areaMode: Boolean,
-    selection: PdfRange?, highlights: List<PdfHighlight>, notes: List<PdfTextNote>, notesRtl: Boolean,
+    selection: PdfRange?, highlights: List<PdfHighlight>, found: List<PdfHit>, currentHit: PdfHit?, notes: List<PdfTextNote>, notesRtl: Boolean,
     onOpenNote: (PdfTextNote) -> Unit,
     listState: LazyListState,
     penMode: Boolean, penColor: String, penWidth: Float, highlighter: Boolean, eraser: Boolean, eraserSize: Float, partialEraser: Boolean, fingerInk: Boolean, smoothPen: Boolean,
@@ -817,7 +1006,7 @@ private data class PdfTextNoteEditor(
                 while (true) {
                     val down = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull {
                         it.pressed && !it.previousPressed && (it.type == PointerType.Stylus ||
-                            it.type == PointerType.Eraser || (fingerInk && it.type == PointerType.Touch && !it.isConsumed))
+                            it.type == PointerType.Eraser || it.type == PointerType.Mouse || (fingerInk && it.type == PointerType.Touch && !it.isConsumed))
                     } ?: continue
                     down.consume()
                     val erase = eraser || down.type == PointerType.Eraser
@@ -901,6 +1090,24 @@ private data class PdfTextNoteEditor(
                     }
                 })
         }
+        .pointerInput(areaMode, penMode, words, viewport) {
+            // A mouse selects by dragging, without the long press a finger needs to tell it from scrolling.
+            if (!areaMode && !penMode) awaitEachGesture {
+                val down = awaitFirstDown()
+                if (down.type != PointerType.Mouse) return@awaitEachGesture
+                val start = normalized(down.position)
+                val first = hitTestWord(words, start.x, start.y, .012f)?.let(words::indexOf) ?: return@awaitEachGesture
+                val begin = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() } ?: return@awaitEachGesture
+                fun extend(point: Offset) {
+                    val n = normalized(point)
+                    hitTestWord(words, n.x, n.y, .02f)?.let { select(first, words.indexOf(it)) }
+                }
+                try {
+                    extend(begin.position)
+                    drag(begin.id) { change -> change.consume(); extend(change.position) }
+                } finally { onRangeEnd() }
+            }
+        }
         .pointerInput(areaMode, words, viewport) {
             var anchor: Int? = null
             if (!areaMode) detectDragGesturesAfterLongPress(
@@ -971,6 +1178,9 @@ private data class PdfTextNoteEditor(
                     }
                     if (points.size > 4) lineTo(points[points.size - 2] * size.width, points.last() * size.height)
                 }, color, style = Stroke(radius * 2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+            found.forEach { hit ->
+                for (i in hit.first..minOf(hit.last, words.lastIndex)) rectangle(words[i].rect, Color(0xFFFFB300).copy(alpha = if (hit == currentHit) .6f else .3f))
             }
             selection?.selected?.forEach { rectangle(it.rect, primary.copy(alpha = .3f)) }
             box?.let { rectangle(it, primary.copy(alpha = .25f)) }

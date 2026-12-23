@@ -58,7 +58,7 @@
     <string name="b_words_vocab_edit_sentence">Phrase</string>
     <string name="b_words_vocab_edit_title">Modifier la carte</string>
     <string name="b_words_vocab_edit_word">Mot</string>
-    <string name="b_words_vocab_empty_hint">Aucun mot enregistré. Touchez un mot dans l’écran de lecture pour ouvrir le dictionnaire.</string>
+    <string name="b_words_vocab_empty_hint">Aucun mot enregistré. Choisissez un mot dans l’écran de lecture pour ouvrir le dictionnaire.</string>
     <string name="b_words_vocab_list_all">Tous</string>
     <string name="b_words_vocab_list_name_field">Nom de la liste</string>
     <string name="b_words_vocab_list_new">Nouvelle liste</string>

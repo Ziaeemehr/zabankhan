@@ -10,17 +10,20 @@ enum class BlockType { HEADER, LIST_ITEM, PARAGRAPH, IMAGE, TABLE }
 enum class LessonSection(
     id: String,
     internal val legacyTitle: String,
+    private val englishTitle: String,
     internal val persianTitle: String? = null,
 ) {
-    OBJECTIVE("objective", "Objectif"),
-    DIALOGUE("dialogue", "Dialogue"),
-    VOCABULARY("vocabulary", "Vocabulaire et expressions"),
-    GRAMMAR("grammar", "Grammaire", "نکته‌های دستور زبان"),
-    TAKEAWAY("takeaway", "À retenir", "نکته‌ای برای یادآوری");
+    OBJECTIVE("objective", "Objectif", "Objective"),
+    DIALOGUE("dialogue", "Dialogue", "Dialogue"),
+    VOCABULARY("vocabulary", "Vocabulaire et expressions", "Words and expressions"),
+    GRAMMAR("grammar", "Grammaire", "Grammar", "نکته‌های دستور زبان"),
+    TAKEAWAY("takeaway", "À retenir", "Remember", "نکته‌ای برای یادآوری");
 
     internal val marker = " {#lesson-$id}"
-    internal fun markdownHeading(locale: String? = null): String {
-        val title = if (locale?.substringBefore('-') == "fa") persianTitle ?: legacyTitle else legacyTitle
+    /** [language] is the lesson's own language; [locale] is set only for sections written in the meaning language. */
+    internal fun markdownHeading(language: String, locale: String? = null): String {
+        val own = if (language == com.ziaee.zabankhan.lang.Languages.FRENCH.code) legacyTitle else englishTitle
+        val title = if (locale?.substringBefore('-') == "fa") persianTitle ?: own else own
         return "## $title$marker"
     }
 }

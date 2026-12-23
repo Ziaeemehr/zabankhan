@@ -46,8 +46,7 @@ private data class Preview(val title: String, val snippet: String, val url: Stri
             finally { busy = false }
         }
     }
-    Page {
-        EditorialTopAppBar(stringResource(Res.string.discover_title), back)
+    Page(topBar = { EditorialTopAppBar(stringResource(Res.string.discover_title), back) }) {
         Choice(stringResource(Res.string.discover_source), sourceId, sources.map { it.id to it.name }) { sourceId = it }
         if (source is WikiSource) {
             EditorialSearchEntry(query, { query = it })

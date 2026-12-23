@@ -548,6 +548,7 @@ private fun VocabRow(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
+                .desktopSecondaryClick(onLongClick)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick),
             verticalAlignment = Alignment.CenterVertically
         ) {

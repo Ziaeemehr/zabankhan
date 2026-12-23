@@ -5,7 +5,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.ziaee.zabankhan.lang.DebugPilot
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.srs.excludeSuspendedLessons
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,7 +15,7 @@ class SettingsLearningLanguageTest {
     @Test fun restoredMeaningLanguageMustBeSupportedAndDifferentFromLearningLanguage() = runTest {
         for ((learning, meaning, expected) in listOf(
             Triple(Languages.FRENCH.code, "unsupported", Languages.PERSIAN.code),
-            Triple(Languages.ENGLISH.code, Languages.ENGLISH.code, Languages.ENGLISH.code),
+            Triple(Languages.ENGLISH.code, Languages.ENGLISH.code, Languages.PERSIAN.code),
             Triple(Languages.FRENCH.code, Languages.ENGLISH.code, Languages.ENGLISH.code),
         )) {
             val repository = SettingsRepository(MemoryStore(preferencesOf(
@@ -60,23 +59,13 @@ class SettingsLearningLanguageTest {
             transform(data.value).also { data.value = it }
     }
 
-    @Test fun restoredEnglishLearningLanguageFallsBackToFrenchWithoutDeletingEnglishPreferences() = runTest {
-        val store = MemoryStore(preferencesOf(
+    @Test fun restoredEnglishLearningLanguageStaysActive() = runTest {
+        val repository = SettingsRepository(MemoryStore(preferencesOf(
             stringPreferencesKey("learning_lang") to Languages.ENGLISH.code,
             stringPreferencesKey("learning_langs") to "${Languages.FRENCH.code},${Languages.ENGLISH.code}",
-        ))
-        val repository = SettingsRepository(store,
-            secrets = FakeSecretStore())
-        assertEquals(Languages.FRENCH.code, repository.current().learningLang)
-        assertEquals(listOf(Languages.FRENCH.code), repository.current().learningLangs)
-        assertEquals(Languages.ENGLISH.code, store.data.value[stringPreferencesKey("learning_lang")])
-        assertEquals("fr,en", store.data.value[stringPreferencesKey("learning_langs")])
-    }
-
-    @Test fun englishLearningCannotBeAddedOrSelectedWhileTemporarilyDisabled() = runTest {
-        val repository = SettingsRepository(MemoryStore(), secrets = FakeSecretStore())
-        assertFailsWith<IllegalArgumentException> { repository.addLearningLang(Languages.ENGLISH.code) }
-        assertFailsWith<IllegalArgumentException> { repository.setLearningLang(Languages.ENGLISH.code) }
+        )), secrets = FakeSecretStore())
+        assertEquals(Languages.ENGLISH.code, repository.current().learningLang)
+        assertEquals(listOf(Languages.FRENCH.code, Languages.ENGLISH.code), repository.current().learningLangs)
     }
 
     @Test fun englishRemainsAvailableAsMeaningLanguageForFrench() = runTest {
@@ -87,13 +76,13 @@ class SettingsLearningLanguageTest {
         assertEquals(Languages.ENGLISH.code, repository.current().meaningLang)
     }
 
-    @Test fun restoredPersianWithEnglishPreferencesReturnsToFrench() = runTest {
+    @Test fun restoredPersianWithEnglishPreferencesUsesEnglish() = runTest {
         val repository = SettingsRepository(MemoryStore(preferencesOf(
             stringPreferencesKey("learning_lang") to Languages.PERSIAN.code,
             stringPreferencesKey("learning_langs") to "${Languages.PERSIAN.code},${Languages.ENGLISH.code}",
         )), secrets = FakeSecretStore())
-        assertEquals(Languages.FRENCH.code, repository.current().learningLang)
-        assertEquals(listOf(Languages.FRENCH.code), repository.current().learningLangs)
+        assertEquals(Languages.ENGLISH.code, repository.current().learningLang)
+        assertEquals(listOf(Languages.ENGLISH.code), repository.current().learningLangs)
     }
 
     @Test fun restoredPersianOnlyPreferencesReturnToOnboarding() = runTest {
@@ -125,35 +114,15 @@ class SettingsLearningLanguageTest {
         assertTrue(repository.current().learningLangs.isEmpty())
     }
 
-    @Test fun englishContentRemainsSupportedWhileLearningChoiceIsDisabled() {
-        assertTrue(Languages.ENGLISH in Languages.learnable)
-        assertFalse(Languages.ENGLISH in Languages.enabledLearning)
-        assertEquals(listOf(Languages.FRENCH), Languages.enabledLearning)
+    @Test fun englishCanBeAddedAsLearningLanguage() = runTest {
+        val repository = SettingsRepository(MemoryStore(), secrets = FakeSecretStore())
+        repository.addLearningLang(Languages.ENGLISH.code)
+        assertEquals(Languages.ENGLISH.code, repository.current().learningLang)
     }
 
-    @Test fun restoredGermanLearningLanguageFallsBackAndCanBeRestoredInDebug() = runTest {
-        val oldGermanEnabled = DebugPilot.germanEnabled
-        val activeKey = stringPreferencesKey("learning_lang")
-        val listKey = stringPreferencesKey("learning_langs")
-        val german = Languages.GERMAN.code
-        val french = Languages.FRENCH.code
-        val store = MemoryStore(preferencesOf(activeKey to german, listKey to german))
-        val repo = SettingsRepository(store, secrets = FakeSecretStore())
-        try {
-            DebugPilot.germanEnabled = false
-            assertEquals(french, repo.current().learningLang)
-            assertEquals(listOf(french), repo.current().learningLangs)
-            assertFailsWith<IllegalArgumentException> { repo.addLearningLang(german) }
-            assertFailsWith<IllegalArgumentException> { repo.setLearningLang(german) }
-            assertEquals(german, store.data.value[activeKey])
-            assertEquals(german, store.data.value[listKey])
-
-            DebugPilot.germanEnabled = true
-            assertEquals(german, repo.current().learningLang)
-            assertEquals(listOf(german), repo.current().learningLangs)
-        } finally {
-            DebugPilot.germanEnabled = oldGermanEnabled
-        }
+    @Test fun germanCanBeAddedAsLearningLanguage() = runTest {
+        val repository = SettingsRepository(MemoryStore(), secrets = FakeSecretStore())
+        repository.addLearningLang(Languages.GERMAN.code)
+        assertEquals(Languages.GERMAN.code, repository.current().learningLang)
     }
-
 }

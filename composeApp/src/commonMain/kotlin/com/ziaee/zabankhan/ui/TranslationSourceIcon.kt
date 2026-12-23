@@ -31,7 +31,8 @@ fun TranslationSourceIcon(source: ExampleSource, engine: String? = null) {
         ExampleSource.EDITED -> return
     }
     val description = when (source) {
-        ExampleSource.MODEL -> engine?.let { stringResource(Res.string.translation_source_model_named, it) }
+        ExampleSource.MODEL -> if (engine?.startsWith("local:") == true) stringResource(Res.string.translation_local_model)
+            else engine?.let { stringResource(Res.string.translation_source_model_named, it) }
             ?: stringResource(Res.string.own_dictionary_machine_translation)
         ExampleSource.GOOGLE -> if (engine == "mymemory") "MyMemory" else stringResource(Res.string.translation_source_google)
         ExampleSource.BUNDLED -> stringResource(Res.string.translation_source_bundled)

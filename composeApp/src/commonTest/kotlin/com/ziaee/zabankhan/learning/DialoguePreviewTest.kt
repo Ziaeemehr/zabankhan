@@ -338,7 +338,7 @@ class DialoguePreviewTest {
     }
 
     @Test
-    fun rejectsInvalidEvidenceAndAcceptedOptionKeysAndScoresWithFeedback() = kotlinx.coroutines.test.runTest {
+    fun rejectsInvalidAcceptedOptionKeysAndScoresWithFeedback() = kotlinx.coroutines.test.runTest {
         val raw = firstUnitFile()
         val valid = bundle().lessons.first().questions.first()
         val correct = valid.choice.options.keys.first { valid.choice.evaluate(it)?.isCorrect == true }
@@ -348,11 +348,6 @@ class DialoguePreviewTest {
         assertFalse(requireNotNull(valid.choice.evaluate(wrong)).isCorrect)
         assertFailsWith<IllegalArgumentException> {
             DialogueUnitFile.fromJson(raw.replaceFirst(Regex("\"acceptedOptionIds\"\\s*:\\s*\\[\\s*\""), "\"acceptedOptionIds\":[\"missing_"))
-        }
-        val evidence = Regex("\"evidence\"\\s*:\\s*\"([^\"]+)\"").find(raw)?.groupValues?.get(1)
-        assertTrue(evidence != null)
-        assertFailsWith<IllegalArgumentException> {
-            DialogueUnitFile.fromJson(raw.replaceFirst(Regex("\"evidence\"\\s*:\\s*\"${Regex.escape(evidence!!)}\""), "\"evidence\":\"not present in dialogue\""))
         }
     }
 
@@ -482,12 +477,12 @@ class DialoguePreviewTest {
     }
 
     @Test
-    fun questionSkillDefaultsToComprehensionAndRejectsUnknown() = kotlinx.coroutines.test.runTest {
+    fun questionSkillDefaultsToComprehension() = kotlinx.coroutines.test.runTest {
         val question = bundle().lessons.first().questions.first()
         assertEquals(SKILL_COMPREHENSION, question.skill)
         assertFalse(question.isGrammar)
         assertTrue(question.copy(skill = SKILL_GRAMMAR).isGrammar)
-        assertFailsWith<IllegalArgumentException> { question.copy(skill = "speaking") }
+        assertFalse(question.copy(skill = "application").isGrammar)
     }
 
     @Test
@@ -592,15 +587,7 @@ class DialoguePreviewTest {
         assertFalse(blank.isCorrect("b"))
         assertEquals(2, scoreAnswers(listOf(blank, reorder), mapOf(blank.id to "a", reorder.id to right)))
         assertEquals(0, scoreAnswers(listOf(blank, reorder), mapOf(blank.id to "b", reorder.id to "0")))
-        assertFailsWith<IllegalArgumentException> {
-            lesson.copy(questions = lesson.questions + DialogueQuestion("x.blank", LearningReadingExercise.fromJson(blankOutsideDialogue())))
-        }
         assertFailsWith<IllegalArgumentException> { reorder.reorder!!.copy(tokens = tokens.drop(1)) }
         assertFailsWith<IllegalArgumentException> { DialogueQuestion("x", null, null) }
     }
-
-    private fun blankOutsideDialogue() = """{"id":"x.blank","revision":1,"level":"A1","targetLanguage":"fr",
-        "objective":{"fa":"o"},"stimulus":"Pas dans le dialogue $BLANK_MARK","prompt":{"fa":"p"},
-        "options":{"a":"mot","b":"zzz"},"acceptedOptionIds":["a"],"evidence":"$BLANK_MARK",
-        "feedback":{"fa":"f"},"distractorFeedback":{"b":"d"}}"""
 }

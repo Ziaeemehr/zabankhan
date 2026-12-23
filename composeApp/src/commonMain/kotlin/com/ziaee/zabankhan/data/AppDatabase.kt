@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.data
 
+import okio.Path.Companion.toPath
 import androidx.room.ConstructedBy
 import androidx.room.AutoMigration
 import androidx.room.Database
@@ -100,7 +101,7 @@ internal fun deterministicSyncId(seed: String, taken: MutableSet<String>): Strin
 }
 
 internal fun textSyncSeed(lang: String, title: String, createdAtMs: Long, pdfOrBodyPath: String?) =
-    "$lang|$title|$createdAtMs|${pdfOrBodyPath.orEmpty().substringAfterLast('/')}"
+    "$lang|$title|$createdAtMs|${pdfOrBodyPath?.toPath()?.name.orEmpty()}"
 
 private fun backfillLibrarySyncIds(c: SQLiteConnection) {
     fun fill(table: String, columns: String, seed: (SQLiteStatement) -> String) {

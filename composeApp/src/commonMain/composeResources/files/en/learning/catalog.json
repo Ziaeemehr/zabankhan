@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "packs": [
+    {
+      "level": "A1",
+      "version": 1,
+      "file": "packs/en/a1-v1.json",
+      "sha256": "035529b3376a5baa2a2dcdbe301cc0e17ff4272e1fd3839a52d69141449db3dd",
+      "bytes": 40654,
+      "units": 2,
+      "lessons": 4,
+      "language": "en"
+    },
+    {
+      "level": "A1",
+      "version": 2,
+      "file": "packs/en/a1-v2.json",
+      "sha256": "3b54766845e3feca1c52e5a1a64346477516e03a074c893457fa09a2d3c28adf",
+      "bytes": 40649,
+      "units": 2,
+      "lessons": 4,
+      "language": "en"
+    },
+    {
+      "level": "A1",
+      "version": 4,
+      "file": "packs/en/a1-v4.json",
+      "sha256": "49e51b2b0d60125f05d5a26f0c5c3b84b5e01f726710420b884426293d51c9d7",
+      "bytes": 318251,
+      "units": 15,
+      "lessons": 30,
+      "language": "en"
+    },
+    {
+      "level": "A1",
+      "version": 5,
+      "file": "packs/en/a1-v5.json",
+      "sha256": "49e51b2b0d60125f05d5a26f0c5c3b84b5e01f726710420b884426293d51c9d7",
+      "bytes": 318251,
+      "units": 15,
+      "lessons": 30,
+      "language": "en"
+    },
+    {
+      "level": "A1",
+      "version": 6,
+      "file": "packs/en/a1-v6.json",
+      "sha256": "fca46b56ab73a4eb98c40d6df89a7806b4953decc59a86edb22e86b0aa146ba8",
+      "bytes": 319264,
+      "units": 15,
+      "lessons": 30,
+      "language": "en"
+    },
+    {
+      "level": "A2",
+      "version": 1,
+      "file": "packs/en/a2-v1.json",
+      "sha256": "ba8dc743cd4faf627bc2a4aba884d0601587c4dbeeb93eb575661a316a82fefe",
+      "bytes": 542006,
+      "units": 20,
+      "lessons": 40,
+      "language": "en"
+    },
+    {
+      "level": "A2",
+      "version": 2,
+      "file": "packs/en/a2-v2.json",
+      "sha256": "ba8dc743cd4faf627bc2a4aba884d0601587c4dbeeb93eb575661a316a82fefe",
+      "bytes": 542006,
+      "units": 20,
+      "lessons": 40,
+      "language": "en",
+      "audioBytes": 10133208
+    },
+    {
+      "level": "A1",
+      "version": 7,
+      "file": "packs/en/a1-v7.json",
+      "sha256": "27e21c3705d6a4e2e886b7512e5c730efc1efd7e34ca1b522ac75f774a68bce4",
+      "bytes": 456172,
+      "units": 15,
+      "lessons": 30,
+      "language": "en"
+    },
+    {
+      "level": "A2",
+      "version": 3,
+      "file": "packs/en/a2-v3.json",
+      "sha256": "355280db9772acffda5443d5cce775da2583c27dbd5dfd425c19308139a515a4",
+      "bytes": 715660,
+      "units": 20,
+      "lessons": 40,
+      "language": "en",
+      "audioBytes": 10133208
+    },
+    {
+      "level": "B1",
+      "version": 1,
+      "file": "packs/en/b1-v1.json",
+      "sha256": "69e2f3993e7c9c9eb222bd9022a736b68d6e5b6c976e814f6ee45c713fc39679",
+      "bytes": 863943,
+      "units": 20,
+      "lessons": 40,
+      "language": "en"
+    }
+  ]
+}

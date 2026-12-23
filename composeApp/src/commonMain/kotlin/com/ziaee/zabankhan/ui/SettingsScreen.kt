@@ -84,7 +84,7 @@ import kotlinx.coroutines.launch
                         Row(Modifier.padding(horizontal = 16.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(lang.nativeName, style = MaterialTheme.typography.titleLarge)
-                                Text(languageName(lang), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                                Text(learningLanguageLabel(lang), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                             }
                             Icon(Icons.Default.ChevronRight, null, tint = colors.onSurfaceVariant)
                         }
@@ -123,15 +123,15 @@ fun SettingsScreen(
 ) {
     val repository = vm.container.settings
     val offlineAssistant = vm.container.offlineAssistant
-    val offlineAssistantStates by offlineAssistant.modelStates.collectAsState()
     val speechSettingsScope = rememberCoroutineScope()
     val speechSettingsSnackbar = remember { SnackbarHostState() }
     val tts = remember { createTts() }
     val speaking by tts.isSpeaking.collectAsState()
-    var voices by remember(settings.voiceEngine) { mutableStateOf(emptyMap<String, List<TtsVoice>>()) }
-    LaunchedEffect(tts, speaking, settings.voiceEngine) {
+    val voiceEngines = settings.voiceEngines to settings.voiceEngine
+    var voices by remember(voiceEngines) { mutableStateOf(emptyMap<String, List<TtsVoice>>()) }
+    LaunchedEffect(tts, speaking, voiceEngines) {
         repeat(10) {
-            voices = Languages.visibleLearning.associate { it.code to tts.voices(it.code) }
+            voices = Languages.enabledLearning.associate { it.code to tts.voices(it.code) }
             if (voices.values.any { it.isNotEmpty() }) return@LaunchedEffect
             kotlinx.coroutines.delay(300)
         }
@@ -210,14 +210,14 @@ fun SettingsScreen(
                                 SettingsGroup {
                                     Text(stringResource(Res.string.learning_languages), style = MaterialTheme.typography.titleMedium)
                                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Languages.visibleLearning.forEach { lang ->
+                                        Languages.enabledLearning.forEach { lang ->
                                             val selected = lang.code in settings.learningLangs
-                                            FilterChip(selected, enabled = lang in Languages.enabledLearning, onClick = { if (!selected || settings.learningLangs.size > 1) vm.action {
+                                            FilterChip(selected, onClick = { if (!selected || settings.learningLangs.size > 1) vm.action {
                                                 if (selected && settings.learningLangs.size > 1) repository.removeLearningLang(lang.code)
                                                 else if (!selected) repository.addLearningLang(lang.code)
                                                 val active = repository.current().learningLang
                                                 if (active == settings.meaningLang) repository.setMeaningLang(if (active == Languages.PERSIAN.code) Languages.ENGLISH.code else Languages.PERSIAN.code)
-                                            } }, label = { Text(if (lang in Languages.enabledLearning) languageName(lang) else "${languageName(lang)} · ${stringResource(Res.string.language_temporarily_unavailable)}") },
+                                            } }, label = { Text(learningLanguageLabel(lang)) },
                                                 leadingIcon = if (selected) ({ Icon(Icons.Default.Check, stringResource(Res.string.learning_languages), Modifier.size(18.dp)) }) else null,
                                                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer, selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer, selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer))
                                         }
@@ -258,7 +258,7 @@ fun SettingsScreen(
                             }
                             1 -> {
                                 OutlinedButton(onClick = grammar, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.pack_grammar)) }
-                                if (com.ziaee.zabankhan.datapack.LanguageDataPacks.available(settings.learningLang.orEmpty())) {
+                                if (com.ziaee.zabankhan.datapack.LanguageDataPacks.hasExams(settings.learningLang.orEmpty())) {
                                     OutlinedButton(onClick = exams, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.pack_tcf)) }
                                 }
 
@@ -285,55 +285,9 @@ fun SettingsScreen(
 
                             }
                             2 -> {
-                                val activeLanguages = Languages.visibleLearning.filter { it.code in settings.learningLangs }
-                                val offlineAvailable = SpeechEngine.offlineTtsAvailable && learningLanguage.offlineTtsModel != null
-                                val engine = when {
-                                    settings.voiceEngine == "offline" && !offlineAvailable -> "online"
-                                    settings.voiceEngine == "local" && !localTtsSupported -> "device"
-                                    else -> settings.voiceEngine
-                                }
-                                SettingsGroup(title = stringResource(Res.string.speech_section_voice)) {
-                                    SettingsChoice(stringResource(Res.string.edge_engine), engine, voiceEngineOptions(learningLanguage)) {
-                                        vm.action { repository.setVoiceEngine(it) }
-                                    }
-                                    val engineDescription = when (engine) {
-                                        "online" -> Res.string.edge_online_description
-                                        "offline" -> Res.string.offline_french_engine_description
-                                            .takeIf { learningLanguage.offlineTtsModel != null }
-                                        "local" -> Res.string.local_tts_engine_description
-                                        else -> Res.string.edge_device_description
-                                    }
-                                    if (engineDescription != null) {
-                                        Text(
-                                            stringResource(engineDescription, learningLanguage.nativeName),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                    if (offlineAvailable) OfflineTtsSettings(learningLanguage.code, speechSettingsScope)
-                                    if (engine == "local") LocalTtsSettings(learningLanguage)
-                                    activeLanguages.forEach { lang ->
-                                        key(lang.code) {
-                                            val canSelectVoice = engine != "offline" || !OfflineVoicePolicy.supportsLanguage(lang.code)
-                                            VoiceSettingsRow(
-                                                language = lang,
-                                                showLanguage = activeLanguages.size > 1,
-                                                voices = if (canSelectVoice) voices[lang.code].orEmpty() else emptyList(),
-                                                selectedId = settings.ttsVoices[lang.code],
-                                                useSystemDefault = engine == "device",
-                                                onSelect = { id -> vm.action { repository.setTtsVoice(lang.code, id) } },
-                                                onPreview = {
-                                                    if (tts is SelectedTts) {
-                                                        tts.preview(lang.voicePreview, lang.code, settings.speechRate, engine, settings.ttsVoices[lang.code])
-                                                    } else {
-                                                        tts.pronounce(lang.voicePreview, lang.code, settings)
-                                                    }
-                                                },
-                                            )
-                                        }
-                                    }
-                                }
+                                SpeechLanguageSettings(vm.container, settings, tts, voices, speechSettingsScope, speechSettingsSnackbar) { action -> vm.action(action) }
                                 SettingsGroup(title = stringResource(Res.string.speech_section_playback)) {
+                                    Text(stringResource(Res.string.speech_for_all_languages), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                                     Text(
                                         stringResource(Res.string.speech_playback_description),
                                         style = MaterialTheme.typography.bodySmall,
@@ -347,13 +301,6 @@ fun SettingsScreen(
                                         vm.action { repository.setSpeechRepeat(it) }
                                     }
                                 }
-                                activeLanguages.forEach { lang ->
-                                    key(lang.code) {
-                                        SettingsGroup(title = stringResource(Res.string.speech_section_recognition, languageName(lang))) {
-                                            ShadowingSettings(vm.container, settings, lang, speechSettingsScope, speechSettingsSnackbar)
-                                        }
-                                    }
-                                }
                                 SettingsGroup(title = stringResource(Res.string.settings_section_tts_cache)) {
                                     TtsCacheSettings(vm.container, settings, speechSettingsScope, speechSettingsSnackbar)
                                 }
@@ -361,38 +308,13 @@ fun SettingsScreen(
                             !in 0..6 -> if (tabTitles.getOrNull(selectedTab) == Res.string.assistant_settings_title) {
                                 SettingsGroup(title = stringResource(Res.string.assistant_settings_title)) {
                                     Text(stringResource(Res.string.assistant_settings_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text(stringResource(Res.string.assistant_wifi_advice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text(
+                                    Text(desktopStringResource(Res.string.assistant_wifi_advice, Res.string.assistant_wifi_advice_desktop), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    if (!LocalDesktopLayout.current) Text(
                                         stringResource(Res.string.assistant_voice_tip),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
-                                    offlineAssistant.models.forEach { model ->
-                                        val state = offlineAssistantStates[model.id] ?: AssistantState.NotInstalled
-                                        val enoughRam = offlineAssistant.deviceRamBytes >= model.minRamBytes
-                                        val rowModifier = if (enoughRam) Modifier else Modifier.alpha(.5f)
-                                        Column(rowModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                            Text(model.displayName, style = MaterialTheme.typography.titleSmall)
-                                            Text("${model.sizeBytes / 100_000_000 / 10.0} GB · ${stringResource(Res.string.assistant_needs_ram, (model.minRamBytes shr 30).toString())}", style = MaterialTheme.typography.bodySmall)
-                                            if (!enoughRam) Text(stringResource(Res.string.assistant_not_enough_ram), style = MaterialTheme.typography.bodySmall)
-                                            when (state) {
-                                                AssistantState.NotInstalled -> OutlinedButton(enabled = enoughRam, onClick = { offlineAssistant.download(model.id) }) { Text(stringResource(Res.string.assistant_download)) }
-                                                is AssistantState.Downloading -> {
-                                                    LinearProgressIndicator(progress = { state.progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
-                                                    Text("${(state.progress.coerceIn(0f, 1f) * 100).toInt()}%", style = MaterialTheme.typography.labelMedium)
-                                                    FlowRow { TextButton(enabled = enoughRam, onClick = { offlineAssistant.cancelDownload(model.id) }) { Text(stringResource(Res.string.cancel)) } }
-                                                }
-                                                AssistantState.Ready -> FlowRow { Text(stringResource(Res.string.assistant_model_ready)); TextButton(onClick = { offlineAssistant.delete(model.id) }) { Text(stringResource(Res.string.delete)) } }
-                                                is AssistantState.Error -> {
-                                                    Text(state.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                        OutlinedButton(enabled = enoughRam, onClick = { offlineAssistant.download(model.id) }) { Text(stringResource(Res.string.assistant_download)) }
-                                                        TextButton(onClick = { offlineAssistant.delete(model.id) }) { Text(stringResource(Res.string.delete)) }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
+                                    OfflineModelList(offlineAssistant)
                                     Text(stringResource(Res.string.assistant_provider_section), style = MaterialTheme.typography.titleSmall)
                                     Text(stringResource(Res.string.assistant_provider_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
@@ -494,7 +416,7 @@ private fun SettingsMenu(tabTitles: List<StringResource>, onSelect: (Int) -> Uni
 }
 
 @Composable
-private fun SettingsGroup(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
+internal fun SettingsGroup(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
     EditorialCard {
         Column(
             Modifier.fillMaxWidth().padding(16.dp),

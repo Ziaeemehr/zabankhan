@@ -6,26 +6,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class GermanLanguageTest {
-    @Test fun germanIsVisibleAndSelectableOnlyWhenTheDebugFlagIsSet() {
-        val oldAssets = DebugPilot.assets
-        val oldGermanEnabled = DebugPilot.germanEnabled
-        try {
-            DebugPilot.assets = { null }
-            DebugPilot.germanEnabled = false
-            assertTrue(Languages.GERMAN in Languages.all)
-            assertTrue(Languages.GERMAN in Languages.learnable)
-            assertEquals(listOf(Languages.FRENCH, Languages.ENGLISH), Languages.visibleLearning)
-            assertEquals(Languages.visibleLearning, Languages.enabledLearning)
-
-            DebugPilot.germanEnabled = true
-            assertTrue(Languages.GERMAN in Languages.visibleLearning)
-            assertTrue(Languages.GERMAN in Languages.enabledLearning)
-            DebugPilot.assets = null
-            assertEquals(listOf(Languages.FRENCH, Languages.GERMAN), Languages.enabledLearning)
-        } finally {
-            DebugPilot.assets = oldAssets
-            DebugPilot.germanEnabled = oldGermanEnabled
-        }
+    @Test fun germanIsSelectableAndMarkedExperimental() {
+        assertEquals(listOf(Languages.FRENCH, Languages.ENGLISH, Languages.GERMAN), Languages.enabledLearning)
+        assertEquals(listOf(Languages.GERMAN), Languages.enabledLearning.filter { it.experimental })
     }
 
     @Test fun germanSpecUsesGermanLocalesAndSpeechModels() {

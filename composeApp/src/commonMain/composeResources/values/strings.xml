@@ -130,11 +130,11 @@
     <string name="watch_back_current">Back to current</string>
     <string name="watch_caption_error">Could not load subtitles. You can import SRT / VTT.</string>
     <string name="watch_player_error">Playback error: %1$s</string>
+    <string name="watch_video_unavailable">YouTube does not allow this video to play here, or it was removed.</string>
     <string name="watch_no_captions">No separate subtitle file. Subtitles may be part of the picture. Transcript, word lookup and translation are unavailable.</string>
     <string name="watch_fullscreen">Watch fullscreen</string>
     <string name="watch_fullscreen_close">Close fullscreen</string>
     <string name="watch_loading_captions">Loading subtitles…</string>
-    <string name="watch_caption_ready">Subtitles ready</string>
     <string name="watch_correct_captions">Improve automatic captions</string>
     <string name="watch_correct_confirm">The caption text is sent to your configured cloud model. The provider may charge for this request.</string>
     <string name="watch_correct_confirm_preserve">The original captions and timing are preserved. The improved version is saved for this video.</string>
@@ -166,12 +166,10 @@
     <string name="speech_rate">Playback speed</string>
     <string name="speech_repeat">Plays per sentence</string>
     <string name="speech_voice">Voice</string>
-    <string name="speech_section_voice">Voice</string>
     <string name="speech_section_playback">Playback</string>
     <string name="speech_playback_description">Set the defaults for reading aloud.</string>
     <string name="speech_section_recognition">Speech recognition · %1$s</string>
     <string name="speech_default">System default</string>
-    <string name="speech_voice_for_language">Voice · %1$s</string>
     <string name="speech_voice_default">Default voice</string>
     <string name="speech_preview_language">Preview voice in %1$s</string>
     <string name="speech_auto_cards">Pronounce cards automatically</string>
@@ -196,6 +194,7 @@
     <string name="api_key_saved">•••• — Key saved</string>
     <string name="api_key_remove">Remove API key</string>
     <string name="api_key_storage">Your key is stored securely on this device and excluded from backups. Re-enter it after restoring.</string>
+    <string name="watch_transcript_beside">Transcript beside video</string>
     <string name="watch_compact_player">Compact player</string>
     <string name="watch_full_player">Full player</string>
     <string name="watch_subtitle_size">Subtitle size</string>
@@ -252,7 +251,7 @@
         <item quantity="other">%d results</item>
     </plurals>
     <string name="grammar_favourites">Favourites</string>
-    <string name="grammar_favourites_empty">No favourites yet. Tap the star on a note to add it.</string>
+    <string name="grammar_favourites_empty">No favourites yet. Press the star on a note to add it.</string>
     <string name="grammar_recent_empty">You have not opened any note yet.</string>
     <string name="grammar_posters">Infographics</string>
     <string name="grammar_posters_empty">Summary posters for each topic will appear here.</string>
@@ -304,6 +303,8 @@
     <string name="font_scale_medium">Medium</string>
     <string name="font_scale_small">Small</string>
     <string name="font_scale_xlarge">Extra large</string>
+    <string name="gesture_guide_title_desktop">Mouse guide</string>
+    <string name="gesture_reading_row_2_desktop">Drag over words → select text</string>
     <string name="gesture_guide_title">Gesture guide</string>
     <string name="highlight_blue">Blue</string>
     <string name="highlight_choose_color">Choose color</string>
@@ -394,6 +395,7 @@
     <string name="gesture_kind_horizontal_swipe">Horizontal swipe</string>
     <string name="gesture_kind_long_press">Long-press</string>
     <string name="gesture_kind_tap">Tap</string>
+    <string name="gesture_kind_tap_desktop">Click</string>
     <string name="gesture_kind_vertical_swipe">Vertical swipe / scroll</string>
     <string name="gesture_reading_row_1">French word → dictionary</string>
     <string name="gesture_reading_title">Reading</string>
@@ -401,6 +403,7 @@
     <string name="pdf_full_dictionary">Full dictionary</string>
     <string name="pdf_open_dictionary_search">Open dictionary search</string>
     <string name="pdf_dictionary_on_tap">Open dictionary on tap</string>
+    <string name="pdf_dictionary_on_tap_desktop">Open dictionary on click</string>
     <string name="pdf_translation_engine">Translation engine</string>
     <string name="pdf_vocab_save_failed">Could not save. Please try again.</string>
 
@@ -419,9 +422,10 @@
     <string name="highlight_hue">Hue</string>
     <string name="selection_extend">Extend selection</string>
     <string name="selection_extend_hint">Tap a word to extend the selection</string>
+    <string name="selection_extend_hint_desktop">Click a word to extend the selection</string>
     <string name="library_select_folder">Select folder</string>
     <string name="library_folder_selection_count">%1$d folders selected</string>
-    <string name="assistant_not_enough_ram">Not enough RAM on this phone</string>
+    <string name="assistant_not_enough_ram">Not enough RAM on this device</string>
     <string name="assistant_needs_ram">Needs %1$s GB RAM</string>
     <string name="assistant_model_ready">Ready</string>
     <string name="assistant_provider_offline">On-device · free</string>
@@ -431,10 +435,10 @@
     <string name="assistant_provider_section">Assistant provider</string>
     <string name="assistant_provider_hint">Choose the provider in the chat.</string>
     <string name="assistant_settings_title">Offline assistant (experimental)</string>
-    <string name="assistant_settings_description">Download the 2.6 GB model over Wi-Fi for offline grammar explanations.</string>
-    <string name="assistant_model_size">2.6 GB</string>
-    <string name="assistant_wifi_advice">Use Wi-Fi for the 2.6 GB download. Grammar explanations work without internet and are free.</string>
-    <string name="assistant_download_prompt">To use this, download the offline assistant (2.6 GB, works without internet, free). Download now?</string>
+    <string name="assistant_settings_description">Download a model once for offline grammar explanations.</string>
+    <string name="assistant_recommended">Recommended for this device</string>
+    <string name="assistant_wifi_advice">Models are large, so use Wi-Fi. Grammar explanations work without internet and are free.</string>
+    <string name="assistant_download_prompt">To use this, download the offline assistant (%1$s GB, works without internet, free). Download now?</string>
     <string name="assistant_download">Download assistant</string>
     <string name="assistant_explain_grammar">Explain grammar</string>
     <string name="assistant_generating">Generating explanation…</string>
@@ -525,7 +529,7 @@
     <string name="grammar_review_path">Suggested review path</string>
     <string name="grammar_review_start">Start here</string>
     <string name="grammar_study_index">Grammar roadmap</string>
-    <string name="grammar_study_index_hint">Follow the branches in order; tap a lesson to read it.</string>
+    <string name="grammar_study_index_hint">Follow the branches in order; open a lesson to read it.</string>
     <string name="grammar_index_expanded">Expanded</string>
     <string name="grammar_index_collapsed">Collapsed</string>
     <string name="grammar_previous_lesson">Previous lesson</string>
@@ -558,4 +562,24 @@
     <string name="assistant_stop">Stop</string>
     <string name="assistant_send">Send</string>
     <string name="assistant_close">Close</string>
+    <string name="assistant_wifi_advice_desktop">Models are large downloads of several gigabytes. After that, grammar explanations work without internet and are free.</string>
+    <string name="assistant_model_active">Ready · in use</string>
+    <string name="translation_local_model">Model on this computer (Gemma)</string>
+    <string name="translation_local_model_hint">Translates on this computer, without internet. If the model fails, Google translation is used. Larger models translate better but are slower. The largest installed one is used. The first translation is slow while the model loads.</string>
+    <string name="xtts_title">XTTS voice</string>
+    <string name="xtts_this_computer">This computer</string>
+    <string name="xtts_server_address">Server address</string>
+    <string name="xtts_unsupported">This computer cannot run XTTS. Use a server address.</string>
+    <string name="xtts_install_agreement">Installation downloads 3 to 5 GB. The Coqui CPML license permits non-commercial use only. By selecting Install, you accept this license.</string>
+    <string name="xtts_not_installed">XTTS is not installed</string>
+    <string name="xtts_ready">XTTS is installed</string>
+    <string name="xtts_install_error">XTTS setup failed (%1$s)</string>
+    <string name="xtts_step_download">Downloading uv…</string>
+    <string name="xtts_step_python">Setting up Python…</string>
+    <string name="xtts_step_packages">Installing XTTS and its dependencies…</string>
+    <string name="xtts_step_model">Downloading and testing the voice model (1.9 GB)…</string>
+    <string name="xtts_step_remove">Removing XTTS…</string>
+    <string name="xtts_install">Install</string>
+    <string name="xtts_uninstall">Uninstall</string>
+    <string name="xtts_save_failed">Could not save XTTS settings</string>
 </resources>

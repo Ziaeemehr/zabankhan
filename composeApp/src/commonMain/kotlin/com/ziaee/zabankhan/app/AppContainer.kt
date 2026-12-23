@@ -134,12 +134,13 @@ class AppContainer(
         } else null
     }
     fun translations(settings: AppSettings): TranslationRepository {
-        val config = listOf(settings.llmProvider, settings.llmApiKey, settings.llmModel)
+        val local = offlineAssistant.activeModel.value.takeIf { settings.llmProvider == LOCAL_LLM }
+        val config = listOf(settings.llmProvider, settings.llmApiKey, settings.llmModel, local?.id.orEmpty())
         if (config != translationConfig || repository == null) {
             val provider = LlmProvider.entries.firstOrNull { it.name == settings.llmProvider }
             val url = provider?.baseUrl ?: settings.llmProvider.takeIf { it.startsWith("https://") }.orEmpty()
             val model = settings.llmModel.ifBlank { provider?.defaultModel.orEmpty() }
-            val llm = llmClient(settings)?.let { LlmTranslator(it, "$url:$model") }
+            val llm = local?.let { localTranslator(offlineAssistant, it) } ?: llmClient(settings)?.let { LlmTranslator(it, "$url:$model") }
             repository = TranslationRepository(http, cache, llm)
             translationConfig = config
         }

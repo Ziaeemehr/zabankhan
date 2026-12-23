@@ -24,6 +24,7 @@ class IosPdfRenderingTest {
             }
             override suspend fun words(index: Int) = emptyList<PdfWord>()
             override suspend fun pageText(index: Int) = ""
+            override suspend fun outline() = emptyList<PdfOutlineItem>()
             override fun close() = Unit
         }
         val cache = PdfPageWords("render-test", document, "en")

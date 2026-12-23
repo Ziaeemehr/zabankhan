@@ -21,12 +21,17 @@ import org.jetbrains.compose.resources.stringResource
     Languages.GERMAN.code -> stringResource(Res.string.language_german)
     else -> lang.nativeName
 }
+
+/** Name for the places where a learning language is chosen. */
+@Composable fun learningLanguageLabel(lang: LanguageSpec): String =
+    if (lang.experimental) "${languageName(lang)} · ${stringResource(Res.string.language_experimental)}" else languageName(lang)
+
 // Inherit the theme style (Vazirmatn); a bare TextStyle would fall back to the system font.
 @Composable
 fun contentStyle(text: String): TextStyle {
     val base = LocalTextStyle.current.merge(TextStyle(textDirection = TextDirection.Content, textAlign = TextAlign.Start))
     // Reader themes on iOS use the system font for non-Persian UIs; Persian content always gets Vazirmatn.
-    return if (isRtlText(text)) base.copy(fontFamily = com.ziaee.zabankhan.ui.theme.appFontFamily()) else base
+    return if (com.ziaee.zabankhan.ui.theme.editorialScript(text) == com.ziaee.zabankhan.ui.theme.EditorialScript.ARABIC) base.copy(fontFamily = com.ziaee.zabankhan.ui.theme.appFontFamily()) else base
 }
 
 @Composable fun <T> Choice(
@@ -46,8 +51,11 @@ fun contentStyle(text: String): TextStyle {
         }
     }
 }
-@Composable fun Page(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
+@Composable fun Page(topBar: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+        topBar()
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
+    }
 }
 @Composable fun Heading(text: String) { Text(text, style = MaterialTheme.typography.headlineSmall) }
 @Composable fun NameDialog(title: String, initial: String = "", onDismiss: () -> Unit, onSave: (String) -> Unit) {

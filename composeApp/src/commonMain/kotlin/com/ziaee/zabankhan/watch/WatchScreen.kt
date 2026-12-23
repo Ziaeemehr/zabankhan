@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,6 +32,7 @@ import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.input.key.*
 import androidx.compose.ui.input.pointer.*
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -50,6 +52,7 @@ import com.ziaee.zabankhan.srs.*
 import com.ziaee.zabankhan.ui.*
 import com.ziaee.zabankhan.speech.*
 import com.ziaee.zabankhan.ui.reader.*
+import com.ziaee.zabankhan.ui.theme.DarkColors
 import com.ziaee.zabankhan.translate.TranslationOverrides
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
@@ -59,7 +62,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.TimeSource
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
-@Composable fun WatchScreen(vm: AppViewModel, settings: AppSettings, videoId: String, path: String, subs: String, shadowMode: Boolean = false, startMs: Long = 0L, back: () -> Unit) {
+@Composable fun WatchScreen(vm: AppViewModel, settings: AppSettings, videoId: String, path: String, subs: String, shadowMode: Boolean = false, startMs: Long = 0L, onFullscreenChanged: (Boolean) -> Unit = {}, back: () -> Unit) {
     val lang = Languages.learnable.firstOrNull { it.code == settings.learningLang } ?: return
     val identity = path.ifBlank { videoId }
     var videoFullscreen by rememberSaveable(identity) { mutableStateOf(false) }
@@ -109,38 +112,50 @@ import kotlin.time.TimeSource
     val history = remember { WatchHistory(vm.container.cache) }
     val cueList = captions?.cues.orEmpty()
     val list = rememberLazyListState()
-    val viewportSize by remember { derivedStateOf { list.layoutInfo.viewportSize } }
+    val wideDesktop = isWideDesktop()
+    val desktop = LocalDesktopLayout.current
+    val desktopFullscreen = desktop && videoFullscreen
+    // Around the video there is room for the full transcript and the dictionary, each where the learner wants it.
+    val panels = !shadowMode && (desktopFullscreen || wideDesktop)
+    val transcriptShown = panels && wideDesktop && settings.watchTranscriptBeside
+    val transcriptBelow = transcriptShown && settings.watchTranscriptPlace == WatchPlace.BELOW
+    val captionBelow = panels && !transcriptBelow
+    var captionArea by remember { mutableStateOf(IntSize.Zero) }
+    val listViewport by remember { derivedStateOf { list.layoutInfo.viewportSize } }
+    val viewportSize = if (captionBelow) captionArea else listViewport
     val viewport = viewportSize.height
     val density = LocalDensity.current
-    val padding = with(density) { transcriptEdgePadding(viewport, 8.dp.roundToPx()).toDp() }
+    val padding = with(density) { transcriptEdgePadding(listViewport.height, 8.dp.roundToPx()).toDp() }
     val sizes = remember { listOf(85, 100, 115, 130, 150, 175) }
     val percent = settings.watchSubtitleSizePercent
-    val scale = percent / 100f
+    val scale = percent / 100f * if (captionBelow) 1.3f else 1f
     val subtitleStyle = MaterialTheme.typography.bodyLarge.let { it.copy(fontSize = it.fontSize * scale, lineHeight = it.lineHeight * scale, textDirection = TextDirection.Content) }
-    val translationStyle = MaterialTheme.typography.bodySmall.let { it.copy(fontSize = it.fontSize * scale, lineHeight = it.lineHeight * scale) }
+    val translationStyle = MaterialTheme.typography.bodyMedium.let { it.copy(fontSize = it.fontSize * scale, lineHeight = it.lineHeight * scale) }
+    // The list beside the enlarged caption keeps the normal text size.
+    val listScale = if (captionBelow) 1 / 1.3f else 1f
+    fun TextStyle.forList() = copy(fontSize = fontSize * listScale, lineHeight = lineHeight * listScale)
     val textMeasurer = rememberTextMeasurer()
     val subtitleWidth = with(density) { (viewportSize.width - 24.dp.roundToPx()).coerceAtLeast(0) }
-    val sourceLineHeight = with(density) { subtitleStyle.lineHeight.toPx().coerceAtLeast(1f) }
-    val translationLineHeight = with(density) { translationStyle.lineHeight.toPx().coerceAtLeast(1f) }
-    val usableCaptionHeight = viewport - with(density) { 36.dp.roundToPx() }
-    val sourceLines = if (viewport == 0) 4 else {
-        val translationSpace = if (settings.watchTranslationEnabled) 3 * translationLineHeight else 0f
-        ((usableCaptionHeight - translationSpace) / sourceLineHeight).toInt()
-            .coerceIn(1, if (settings.watchTranslationEnabled) 4 else 6)
-    }
+    // Leaves room for the card padding, its divider and the faded list edges.
+    val usableCaptionHeight = (viewport - with(density) { (if (captionBelow) 24.dp else 100.dp).roundToPx() }).coerceAtLeast(0)
+    val translationWidth = (subtitleWidth - with(density) { 24.dp.roundToPx() }).coerceAtLeast(0)
+    val translationOn = settings.watchTranslationEnabled
+    val activeTranslationStyle = translationStyle.copy(fontWeight = FontWeight.Medium)
     val shadowUnits = remember(cueList, lang) { mergePlaybackSentences(cueList, lang) }
     val shadowSentences = shadowUnits.units
-    val merged = remember(cueList, lang, shadowMode, shadowUnits, subtitleWidth, sourceLines, subtitleStyle, textMeasurer) {
+    val merged = remember(cueList, lang, shadowMode, shadowUnits, subtitleWidth, usableCaptionHeight, translationOn, subtitleStyle, activeTranslationStyle, textMeasurer) {
         if (shadowMode) shadowUnits
         else mergePlaybackSentences(cueList, lang) { text ->
             if (subtitleWidth == 0) text.length <= 140
-            else !textMeasurer.measure(
-                text,
-                style = subtitleStyle.copy(fontWeight = FontWeight.Bold),
-                maxLines = sourceLines,
-                constraints = Constraints(maxWidth = subtitleWidth),
-                skipCache = true,
-            ).hasVisualOverflow
+            else {
+                val source = textMeasurer.measure(text, style = subtitleStyle.copy(fontWeight = FontWeight.Bold),
+                    maxLines = if (translationOn) 3 else 6, constraints = Constraints(maxWidth = subtitleWidth), skipCache = true)
+                // The translation is not known yet: reserve the source's own length plus one line.
+                val translationHeight = if (!translationOn || source.hasVisualOverflow) 0 else textMeasurer.measure(text,
+                    style = activeTranslationStyle, constraints = Constraints(maxWidth = translationWidth), skipCache = true)
+                    .let { it.size.height + it.size.height / it.lineCount }
+                !source.hasVisualOverflow && source.size.height + translationHeight <= usableCaptionHeight
+            }
         }
     }
     val sentences = merged.units
@@ -154,6 +169,8 @@ import kotlin.time.TimeSource
     val latestPlaying by rememberUpdatedState(playing)
     com.ziaee.zabankhan.statistics.TrackActivity(vm.container, identity, lang.code, com.ziaee.zabankhan.statistics.ActivityKind.WATCHING, playing)
     val playerError by ((controller as? VideoStatus)?.error ?: remember { kotlinx.coroutines.flow.MutableStateFlow<String?>(null) }).collectAsState()
+    val unavailable = playerError in setOf("100", "101", "150")
+    val latestUnavailable by rememberUpdatedState(unavailable)
     var rate by remember(identity) { mutableFloatStateOf(1f) }
     var freeze by remember(identity) { mutableStateOf(PlaybackFreeze()) }
     var gestureActive by remember(identity) { mutableStateOf(false) }
@@ -166,14 +183,22 @@ import kotlin.time.TimeSource
     val sentenceIndex = merged.unitIndex(active)
     val shadowSentenceIndex = shadowUnits.unitIndex(active)
     val activeRange = merged.cueTextRanges.getOrNull(active)
+    val spokenRange = activeRange?.let { range ->
+        val cue = cueList[active]
+        val text = sentences.getOrNull(sentenceIndex)?.text?.substring(range) ?: return@let range
+        val clause = clauseRangeAt(text, (shownTime - cue.startMs).toFloat() / (cue.endMs - cue.startMs).coerceAtLeast(1))
+        (range.first + clause.first)..(range.first + clause.last)
+    }
     val highlightedRange = activeRange?.let { range ->
         val cue = cueList[active]
         val sentence = sentences.getOrNull(sentenceIndex)
-        if (sentence?.text?.substring(range) != cue.text) range
+        if (cue.timedWords.isEmpty()) spokenRange
+        else if (sentence?.text?.substring(range) != cue.text) range
         else cue.wordRangeAt(shownTime)?.let { (range.first + it.first)..(range.first + it.last) } ?: range
     }
     val heights = remember(sentences) { mutableStateMapOf<Int, Int>() }
-    val sentenceLayouts = remember(sentences) { mutableStateMapOf<Int, TextLayoutResult>() }
+    val captionLayouts = remember(sentences) { mutableStateMapOf<Int, TextLayoutResult>() }
+    val listLayouts = remember(sentences) { mutableStateMapOf<Int, TextLayoutResult>() }
     val meaningLang = Languages.byCode(settings.meaningLang)?.takeIf { it in listOf(Languages.PERSIAN, Languages.ENGLISH) } ?: Languages.PERSIAN
     val repository = vm.container.translations(settings)
     val translations = remember(identity, lang.code, meaningLang.code, repository) {
@@ -224,6 +249,7 @@ import kotlin.time.TimeSource
             }
         }
     }
+    if (confirmCorrection || showCorrectionReport) CoversVideo()
     if (confirmCorrection) AlertDialog(
         onDismissRequest = { confirmCorrection = false },
         title = { Text(stringResource(Res.string.watch_correct_captions)) },
@@ -278,7 +304,7 @@ import kotlin.time.TimeSource
         loading = true; failed = false
         try {
             val result = if (path.isNotBlank() || subtitlePath.isNotBlank()) withContext(Dispatchers.IO) {
-                val title = runCatching { FileSystem.SYSTEM.read((path + ".title").toPath()) { readUtf8() } }.getOrDefault(path.substringAfterLast('/'))
+                val title = runCatching { FileSystem.SYSTEM.read((path + ".title").toPath()) { readUtf8() } }.getOrDefault(path.toPath().name)
                 VideoCaptions(captions?.title ?: title.ifBlank { videoId }, if (subtitlePath.isBlank()) emptyList() else parseSubtitleFile(subtitlePath, FileSystem.SYSTEM.read(subtitlePath.toPath()) { readUtf8() }, lang))
             } else CaptionCache(vm.container.cache).load(videoId, lang, YoutubeCaptionFetcher(vm.container.http))
             if (path.isBlank() && subtitlePath.isNotBlank() && result.cues.isNotEmpty()) CaptionCache(vm.container.cache).write(videoId, lang, result, "file")
@@ -315,13 +341,16 @@ import kotlin.time.TimeSource
             openedShadow = true
         }
         while (true) {
-            captions?.let { c ->
+            if (!latestUnavailable) captions?.let { c ->
                 val entry = RecentVideo(videoId, c.title, c.channel, player.positionMs.value, path.takeIf { it.isNotBlank() }, subtitlePath.takeIf { it.isNotBlank() })
                 history.record(lang, entry)
                 if (practiced) history.recordShadow(lang, entry.copy(positionMs = practicePosition))
             }
             delay(5_000)
         }
+    }
+    LaunchedEffect(unavailable, identity, lang) {
+        if (unavailable) history.removeUnplayable(lang, RecentVideo(videoId, "", "", 0L, path.takeIf { it.isNotBlank() }))
     }
     val latestCaptions by rememberUpdatedState(captions)
     val latestSubtitles by rememberUpdatedState(subtitlePath)
@@ -347,7 +376,7 @@ import kotlin.time.TimeSource
             player?.pause()
             createTts().stop()
             val c = latestCaptions; val currentSubs = latestSubtitles
-            if (player != null && c != null) vm.action {
+            if (player != null && c != null && !latestUnavailable) vm.action {
                 val entry = RecentVideo(videoId, c.title, c.channel, player.positionMs.value, path.takeIf { it.isNotBlank() }, currentSubs.takeIf { it.isNotBlank() })
                 history.record(lang, entry)
                 if (latestPracticed) history.recordShadow(lang, entry.copy(positionMs = latestPracticePosition))
@@ -369,28 +398,34 @@ import kotlin.time.TimeSource
     LaunchedEffect(lastTouch, gestureActive) {
         if (lastTouch >= 0 && !gestureActive) { delay(4_000); following = true }
     }
-    val activeLines = sentenceLayouts[sentenceIndex]?.let { layout ->
-        val range = highlightedRange ?: return@let null
+    fun activeLinesIn(layouts: Map<Int, TextLayoutResult>): Pair<Int, Int>? {
+        val layout = layouts[sentenceIndex] ?: return null
+        val range = highlightedRange ?: return null
         val lastOffset = layout.layoutInput.text.lastIndex
-        if (lastOffset < 0) return@let null
+        if (lastOffset < 0) return null
         val first = layout.getLineForOffset(range.first.coerceIn(0, lastOffset))
         val last = layout.getLineForOffset(range.last.coerceIn(0, lastOffset))
-        layout.getLineTop(first).toInt() to layout.getLineBottom(last).toInt()
+        return layout.getLineTop(first).toInt() to layout.getLineBottom(last).toInt()
     }
-    LaunchedEffect(sentenceIndex, activeLines, following, gestureActive, viewport, heights[sentenceIndex], percent,
-        settings.watchTranslationEnabled, translations.states[sentences.getOrNull(sentenceIndex)?.text], selection) {
-        if (following && !gestureActive && selection == null && sentenceIndex in sentences.indices && viewport > 0) {
+    val activeLines = activeLinesIn(listLayouts)
+    val listShown = !panels || transcriptShown
+    // The dictionary can take half of the transcript's place; the sentence of the looked-up word stays in view.
+    val lookupIndex = selection?.takeIf { transcriptShown }?.let { lookup -> offsets.indexOfFirst { it == lookup.range.first } } ?: -1
+    val listIndex = if (lookupIndex >= 0) lookupIndex else sentenceIndex
+    LaunchedEffect(listShown, listIndex, activeLines, following, gestureActive, listViewport.height, heights[listIndex], percent,
+        settings.watchTranslationEnabled, translations.states[sentences.getOrNull(listIndex)?.text], selection) {
+        if (listShown && following && !gestureActive && (selection == null || transcriptShown) && listIndex in sentences.indices && listViewport.height > 0) {
             withFrameNanos { }
-            if (list.layoutInfo.visibleItemsInfo.none { it.index == sentenceIndex }) list.animateScrollToItem(sentenceIndex)
-            val info = snapshotFlow { list.layoutInfo }.first { layout -> layout.visibleItemsInfo.any { it.index == sentenceIndex } }
-            val item = info.visibleItemsInfo.first { it.index == sentenceIndex }
-            val offset = if (item.size > info.viewportSize.height && activeLines != null) {
+            if (list.layoutInfo.visibleItemsInfo.none { it.index == listIndex }) list.animateScrollToItem(listIndex)
+            val info = snapshotFlow { list.layoutInfo }.first { layout -> layout.visibleItemsInfo.any { it.index == listIndex } }
+            val item = info.visibleItemsInfo.first { it.index == listIndex }
+            val offset = if (item.size > info.viewportSize.height && activeLines != null && listIndex == sentenceIndex) {
                 val topPadding = with(density) { 10.dp.roundToPx() }
                 info.beforeContentPadding + transcriptActiveOffset(
                     topPadding + activeLines.first, topPadding + activeLines.second,
                     info.viewportSize.height, item.size)
             } else transcriptCenterOffset(info.viewportSize.height, item.size, info.beforeContentPadding)
-            list.animateScrollToItem(sentenceIndex, offset)
+            list.animateScrollToItem(listIndex, offset)
         }
     }
     fun seekToLine(index: Int, startPlayback: Boolean = false) {
@@ -410,36 +445,87 @@ import kotlin.time.TimeSource
         if (resumeAfterDictionary && shadowIndex == null) { freeze = freeze.resume(); gestureActive = false; controller?.play() }
         resumeAfterDictionary = false
     }
-    BackHandler(enabled = selection != null) { closeDictionary() }
+    if (desktopFullscreen) {
+        val reportFullscreen by rememberUpdatedState(onFullscreenChanged)
+        DisposableEffect(Unit) {
+            reportFullscreen(true)
+            onDispose { reportFullscreen(false) }
+        }
+    }
+    fun togglePlayback() {
+        if (desktop && selection != null) resumeAfterDictionary = false
+        if (playing) controller?.pause()
+        else { freeze = freeze.resume(); gestureActive = false; following = true; controller?.play() }
+    }
+    fun toggleTranscript() { scope.launch { vm.container.settings.setWatchTranscriptBeside(!settings.watchTranscriptBeside) } }
+    DesktopShortcuts { event ->
+        if (event.commandPressed || event.isAltPressed) return@DesktopShortcuts false
+        when (event.key) {
+            Key.Spacebar -> togglePlayback()
+            Key.DirectionLeft -> skip(-5_000)
+            Key.DirectionRight -> skip(5_000)
+            Key.T -> if (wideDesktop && !shadowMode) toggleTranscript()
+            Key.F -> if (identity.isNotBlank()) videoFullscreen = !videoFullscreen
+            Key.Escape -> when {
+                selection != null -> closeDictionary()
+                videoFullscreen -> videoFullscreen = false
+                shadowIndex != null && !shadowMode -> { controller?.pause(); shadowIndex = null }
+                else -> back()
+            }
+            else -> return@DesktopShortcuts false
+        }
+        true
+    }
     BackHandler(enabled = videoFullscreen) { videoFullscreen = false }
+    BackHandler(enabled = selection != null) { closeDictionary() }
     FullscreenEffect(videoFullscreen)
     val clipboard = LocalClipboardManager.current
+    val playerView: @Composable (Modifier) -> Unit = { size ->
+        if (path.isNotBlank()) LocalVideoPlayer(path, { controller = it }, size)
+        else YoutubePlayer(videoId, { controller = it }, size)
+    }
+    val stablePlayer = if (desktop) remember(path, videoId) { movableContentOf(playerView) } else playerView
     BoxWithConstraints(Modifier.fillMaxSize()) {
+        val screenHeight = maxHeight
         val playerHeight = if (settings.watchCompactPlayer) 96.dp else maxOf(96.dp, minOf(maxWidth * 9f / 16f, maxHeight * if (shadowMode) .26f else .35f))
         val playerWidth = if (settings.watchCompactPlayer) minOf(playerHeight * 16f / 9f, maxWidth * .55f) else minOf(maxWidth, playerHeight * 16f / 9f)
+        val layoutMenu: @Composable (Boolean, () -> Unit) -> Unit = { open, dismiss ->
+            WatchLayoutMenu(open, settings, dismiss,
+                onTranscript = { shown -> scope.launch { vm.container.settings.setWatchTranscriptBeside(shown) } },
+                onTranscriptPlace = { place -> scope.launch { vm.container.settings.setWatchTranscriptPlace(place) } },
+                onDictionaryPlace = { place -> scope.launch { vm.container.settings.setWatchDictionaryPlace(place) } })
+        }
+        val dictionary: @Composable () -> Unit = {
+            val lookup = selection
+            val doc = dictionaryDocument
+            if (lookup != null && doc != null) {
+                DictionaryPane(
+                    vm, settings, doc, lookup, words, emptyList(),
+                    dismiss = ::closeDictionary,
+                    modifier = Modifier.fillMaxSize().navigationBarsPadding(),
+                    compactControls = true,
+                )
+            }
+        }
         Column(Modifier.fillMaxSize()) {
             var optionsOpen by remember { mutableStateOf(false) }
-            val title = watchScreenTitle(captions?.title ?: document?.title, path, videoId)
-            if (!videoFullscreen) Surface(color = MaterialTheme.colorScheme.surface) {
+            if (!videoFullscreen) Surface(color = MaterialTheme.colorScheme.background) {
                 Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { if (selection != null) closeDictionary() else back() }, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back), Modifier.size(24.dp))
                     }
-                    Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                        Text(title, style = MaterialTheme.typography.titleMedium.merge(contentStyle(title)), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        val captionStatus = when {
-                            loading -> Res.string.watch_loading_captions
-                            correctionWorking -> Res.string.watch_correct_working
-                            correction?.enabled == true -> Res.string.watch_correct_showing_corrected
-                            cueList.isEmpty() -> Res.string.watch_no_captions
-                            else -> Res.string.watch_caption_ready
-                        }
-                        Text(stringResource(captionStatus),
-                            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val captionStatus = when {
+                        loading -> Res.string.watch_loading_captions
+                        correctionWorking -> Res.string.watch_correct_working
+                        correction?.enabled == true -> Res.string.watch_correct_showing_corrected
+                        cueList.isEmpty() -> Res.string.watch_no_captions
+                        else -> null
                     }
+                    Text(captionStatus?.let { stringResource(it) }.orEmpty(), Modifier.weight(1f).padding(horizontal = 8.dp),
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     IconButton(enabled = favoriteKey.isNotBlank(), onClick = {
                         val currentTitle = captions?.title?.takeIf { it.isNotBlank() }
-                            ?: document?.title?.takeIf { it.isNotBlank() } ?: path.substringAfterLast('/').ifBlank { videoId }
+                            ?: document?.title?.takeIf { it.isNotBlank() } ?: path.takeIf(String::isNotBlank)?.toPath()?.name ?: videoId
                         vm.action {
                             savedVideoRepository.toggleFavorite(lang.code, videoId, path, subtitlePath, currentTitle,
                                 captions?.channel.orEmpty())
@@ -450,7 +536,7 @@ import kotlin.time.TimeSource
                     }
                     IconButton(enabled = favoriteKey.isNotBlank(), onClick = {
                         scope.launch {
-                            val currentTitle = captions?.title?.takeIf { it.isNotBlank() } ?: document?.title.orEmpty().ifBlank { path.substringAfterLast('/').ifBlank { videoId } }
+                            val currentTitle = captions?.title?.takeIf { it.isNotBlank() } ?: document?.title.orEmpty().ifBlank { path.takeIf(String::isNotBlank)?.toPath()?.name ?: videoId }
                             savedVideoRepository.setFavorite(lang.code, videoId, path, subtitlePath, currentTitle, captions?.channel.orEmpty(), isFavorite)
                             playlistDialog = true
                         }
@@ -467,7 +553,7 @@ import kotlin.time.TimeSource
                             Icon(Icons.Default.MoreVert, stringResource(Res.string.more_actions), Modifier.size(24.dp))
                         }
                         EditorialActionMenu(optionsOpen, onDismissRequest = { optionsOpen = false }) {
-                            DropdownMenuItem(
+                            if (!wideDesktop) DropdownMenuItem(
                                 text = {
                                     Text(stringResource(if (settings.watchCompactPlayer) Res.string.watch_full_player else Res.string.watch_compact_player))
                                 },
@@ -476,7 +562,7 @@ import kotlin.time.TimeSource
                                     scope.launch { vm.container.settings.setWatchCompactPlayer(!settings.watchCompactPlayer) }
                                 },
                             )
-                            ActionMenuDivider()
+                            if (!wideDesktop) ActionMenuDivider()
                             DropdownMenuItem(text = { Text(stringResource(Res.string.watch_subtitle_size_percent, percent).replace("%%", "%")) }, enabled = false, onClick = {})
                             fun setSize(size: Int) { scope.launch { vm.container.settings.setWatchSubtitleSizePercent(size) }; following = true; optionsOpen = false }
                             DropdownMenuItem(text = { Text("A−   ${stringResource(Res.string.watch_subtitle_smaller)}") }, enabled = percent > sizes.first(), onClick = { setSize(sizes.lastOrNull { it < percent } ?: sizes.first()) })
@@ -514,215 +600,358 @@ import kotlin.time.TimeSource
                     }
                 }
             }
-            val playerFrame = if (videoFullscreen) {
-                Modifier.fillMaxSize().background(Color.Black)
-            } else {
-                Modifier.fillMaxWidth().padding(vertical = 4.dp)
-            }
-            Box(playerFrame, contentAlignment = Alignment.Center) {
-                val playerSize = when {
-                    videoFullscreen -> Modifier.fillMaxSize()
-                    settings.watchCompactPlayer -> Modifier.size(playerWidth, playerHeight)
-                    else -> Modifier.size(playerWidth, playerHeight).clip(RoundedCornerShape(16.dp))
+            val player: @Composable () -> Unit = {
+                val playerFrame = if (videoFullscreen) {
+                    Modifier.fillMaxSize().background(Color.Black)
+                } else {
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                        .then(if (wideDesktop) Modifier.heightIn(max = screenHeight * .72f) else Modifier)
                 }
-                if (path.isNotBlank()) LocalVideoPlayer(path, { controller = it }, playerSize)
-                else YoutubePlayer(videoId, { controller = it }, playerSize)
-                if (videoFullscreen) {
-                    IconButton(
-                        onClick = { videoFullscreen = false },
-                        modifier = Modifier.align(Alignment.TopStart).safeDrawingPadding(),
-                        colors = IconButtonDefaults.iconButtonColors(
-                            containerColor = Color.Black.copy(alpha = 0.6f),
-                            contentColor = Color.White,
-                        ),
-                    ) {
-                        Icon(Icons.Default.FullscreenExit, stringResource(Res.string.watch_fullscreen_close))
+                Box(playerFrame, contentAlignment = Alignment.Center) {
+                    val playerSize = when {
+                        videoFullscreen -> Modifier.fillMaxSize()
+                        wideDesktop -> Modifier.aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp))
+                        settings.watchCompactPlayer -> Modifier.size(playerWidth, playerHeight)
+                        else -> Modifier.size(playerWidth, playerHeight).clip(RoundedCornerShape(16.dp))
                     }
-                }
-            }
-            if (videoFullscreen) return@Column
-            if (!shadowMode) FlowRow(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                    WatchActionButton(Icons.Default.Subtitles, stringResource(Res.string.watch_toolbar_subtitles), false, !loading && !correctionWorking, subtitlePicker)
-                    WatchActionButton(Icons.Default.Translate, stringResource(Res.string.watch_toolbar_translate), settings.watchTranslationEnabled, true) {
-                        val enable = !settings.watchTranslationEnabled
-                        scope.launch { vm.container.settings.setWatchTranslationEnabled(enable) }
-                    }
-                    WatchActionButton(Icons.Default.Cloud, stringResource(Res.string.ai_model_translation), settings.cloudTranslationEnabled, true) {
-                        scope.launch { vm.container.settings.setCloudTranslationEnabled(!settings.cloudTranslationEnabled) }
-                    }
-                WatchActionButton(Icons.Default.RecordVoiceOver, stringResource(Res.string.watch_toolbar_shadow), shadowIndex != null, shadowSentenceIndex >= 0) {
-                        if (shadowIndex == null) { controller?.pause(); shadowIndex = shadowSentenceIndex } else shadowIndex = null
-                    }
-                    if (shadowIndex != null) WatchActionButton(Icons.Default.PauseCircle, stringResource(Res.string.watch_shadow_auto_pause), autoPauseShadow, true) {
-                        autoPauseShadow = !autoPauseShadow
-                    }
-                    WatchActionButton(Icons.Default.IosShare, stringResource(Res.string.watch_toolbar_export), false, cueList.isNotEmpty()) { exportOpen = true }
-            }
-            if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-            if (shadowMode && !loading && sentences.isEmpty()) Text(stringResource(Res.string.watch_shadow_no_captions), Modifier.padding(12.dp))
-            if (failed) Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(Res.string.watch_caption_error), Modifier.weight(1f))
-                TextButton(onClick = { attempt++ }) { Text(stringResource(Res.string.retry)) }
-            }
-            playerError?.let { Text(stringResource(Res.string.watch_player_error, it), Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.error) }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                if (shadowMode) {
-                    if (sentences.isNotEmpty()) {
-                        val shadowIdx = (shadowIndex ?: sentenceIndex).coerceIn(0, sentences.lastIndex)
-                        ShadowStage(
-                            vm.container, lang, document?.id?.takeIf { it > 0 }, sentences.map { it.text }, shadowIdx,
-                            onIndexChange = { next ->
-                                shadowIndex = next; following = true
-                                controller?.pause(); controller?.seekTo(sentences[next].startMs)
-                            },
-                            replay = { i -> shadowIndex = i; val cue = sentences[i]; replayShadowCue(checkNotNull(controller), cue.startMs, cue.endMs, rate) },
-                            rate = rate, onRateChange = { rate = it }, autoPause = autoPauseShadow, onAutoPauseChange = { autoPauseShadow = it },
-                            translationOn = settings.watchTranslationEnabled,
-                            onTranslationToggle = { val enable = !settings.watchTranslationEnabled; scope.launch { vm.container.settings.setWatchTranslationEnabled(enable) } },
-                            pauseOriginal = { controller?.pause() },
-                            sentenceContent = { text ->
-                                val unit = sentences[shadowIdx]
-                                val mi = merged.unitIndex(findCueIndex(cueList, unit.startMs).coerceAtLeast(0)).coerceIn(0, (sentences.size - 1).coerceAtLeast(0))
-                                val big = MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center, textDirection = TextDirection.Content)
-                                TranscriptSentence(text, lang, highlighter, idiomMatcher, big, false, null, onLayout = {}, onLookup = { query ->
-                                    controller?.pause()
-                                    sentences.getOrNull(mi)?.let { selection = ReaderSelection(query, it.text, offsets[mi] until offsets[mi] + it.text.length, false) }
-                                }, onCopy = null)
-                            },
-                            translation = { text ->
-                                LaunchedEffect(text, settings.watchTranslationEnabled) { if (settings.watchTranslationEnabled) translations.load(text) }
-                                val state = translations.states[text]
-                                if (settings.watchTranslationEnabled && state?.text != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                                    Text(state.text, Modifier.weight(1f, fill = false), textAlign = TextAlign.Center,
-                                        style = translationStyle.merge(contentStyle(state.text)), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    if (!state.corrected) { Spacer(Modifier.width(6.dp)); TranslationSourceIcon(state.provenance) }
-                                }
-                                else if (settings.watchTranslationEnabled && state?.failed == true) TextButton(onClick = { scope.launch { translations.load(text, retry = true) } }) { Text(stringResource(Res.string.retry)) }
-                            },
-                        )
-                    }
-                } else LazyColumn(state = list, contentPadding = PaddingValues(vertical = padding), verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp)
-                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                        .drawWithContent {
-                            drawContent()
-                            val edge = minOf(32.dp.toPx(), size.height / 2f)
-                            if (size.height > 0) drawRect(Brush.verticalGradient(0f to Color.Transparent, edge / size.height to Color.Black,
-                                1f - edge / size.height to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
-                        }.pointerInput(identity) {
-                            awaitEachGesture {
-                                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                                playingBeforeTouch = latestPlaying && freeze.cueTimeMs == null && shadowIndex == null
-                                gestureActive = true; lastTouch = now()
-                                try {
-                                    do { val event = awaitPointerEvent(PointerEventPass.Initial); lastTouch = now() } while (event.changes.any { it.pressed })
-                                } finally { lastTouch = now(); gestureActive = false }
+                    val fullscreenButtons: @Composable (Modifier) -> Unit = { place ->
+                        val buttonColors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.6f), contentColor = Color.White)
+                        // The left corner holds the title that YouTube draws over the picture.
+                        Row(place.safeDrawingPadding().then(if (desktop) Modifier.padding(8.dp) else Modifier), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            IconButton(onClick = { videoFullscreen = false }, colors = buttonColors) {
+                                Icon(Icons.Default.FullscreenExit, stringResource(Res.string.watch_fullscreen_close))
                             }
-                        }) {
-                    if (sentences.isEmpty()) item {
-                        Text(stringResource(Res.string.watch_no_captions))
-                    }
-                    itemsIndexed(sentences) { index, sentence ->
-                        val current = index == sentenceIndex
-                        fun lookup(query: String) {
-                            resumeAfterDictionary = playingBeforeTouch; playingBeforeTouch = false
-                            controller?.pause()
-                            selection = ReaderSelection(query, sentence.text, offsets[index] until offsets[index] + sentence.text.length, false)
-                        }
-                        Column(
-                            Modifier.fillMaxWidth()
-                                .then(if (current) Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
-                                .padding(horizontal = if (current) 12.dp else 4.dp, vertical = if (current) 10.dp else 2.dp)
-                                .onSizeChanged { heights[index] = it.height }
-                        ) {
-                            if (!current) Text(videoTime(sentence.startMs), Modifier.clickable { seekToLine(index, startPlayback = true) }.padding(vertical = 2.dp),
-                                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .6f))
-                            TranscriptSentence(sentence.text, lang, highlighter, idiomMatcher, subtitleStyle, current,
-                                if (current) highlightedRange else null, onLayout = { sentenceLayouts[index] = it }, onLookup = ::lookup,
-                                onCopy = if (!current) null else ({
-                                    clipboard.setText(AnnotatedString(sentence.text))
-                                    if (playingBeforeTouch && shadowIndex == null) { freeze = freeze.resume(); gestureActive = false; controller?.play() }
-                                    playingBeforeTouch = false
-                                }))
-                            if (current && settings.watchTranslationEnabled) {
-                                val state = translations.states[sentence.text]
-                                val sourceHeight = sentenceLayouts[index]?.size?.height ?: 0
-                                val translationLines = ((usableCaptionHeight - sourceHeight) / translationLineHeight).toInt().coerceIn(1, 3)
-                                var translationExpanded by remember(index, sentence.text) { mutableStateOf(false) }
-                                var translationOverflow by remember(index, state?.text) { mutableStateOf(false) }
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    if (state?.text != null) {
-                                        if (!state.corrected) TranslationSourceIcon(state.provenance)
-                                        Text(state.text, Modifier.weight(1f).pointerInput(sentence.text) {
-                                            detectTapGestures(onLongPress = { controller?.pause(); editingTranslation = sentence.text })
-                                        }, style = translationStyle.merge(contentStyle(state.text)).copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface,
-                                            maxLines = if (translationExpanded) Int.MAX_VALUE else translationLines,
-                                            overflow = TextOverflow.Ellipsis,
-                                            onTextLayout = { if (!translationExpanded) translationOverflow = it.hasVisualOverflow })
-                                        if (translationOverflow || translationExpanded) {
-                                            IconButton(onClick = { translationExpanded = !translationExpanded }) {
-                                                Icon(
-                                                    if (translationExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                                    stringResource(if (translationExpanded) Res.string.own_show_less else Res.string.own_show_more),
-                                                )
-                                            }
-                                        }
-                                    } else if (state?.failed == true) TextButton(onClick = { scope.launch { translations.load(sentence.text, retry = true) } }) {
-                                        Text(stringResource(Res.string.retry))
+                            if (wideDesktop && !shadowMode) {
+                                IconButton(onClick = ::toggleTranscript, colors = buttonColors) {
+                                    Icon(Icons.Default.ViewSidebar, stringResource(Res.string.watch_transcript_beside),
+                                        tint = if (transcriptShown) DarkColors.primary else Color.White)
+                                }
+                                Box {
+                                    var open by remember { mutableStateOf(false) }
+                                    IconButton(onClick = { open = true }, colors = buttonColors) {
+                                        Icon(Icons.Default.Dashboard, stringResource(Res.string.watch_layout_menu))
                                     }
-                                    if (state?.loading == true) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                                    layoutMenu(open) { open = false }
                                 }
+                            }
+                        }
+                    }
+                    // Nothing can be drawn over a native video, so its buttons get a bar of their own.
+                    if (videoFullscreen && path.isBlank() && LocalNativeVideo.current) Column(Modifier.fillMaxSize()) {
+                        fullscreenButtons(Modifier.align(AbsoluteAlignment.Right))
+                        stablePlayer(Modifier.weight(1f).fillMaxWidth())
+                    } else {
+                        stablePlayer(playerSize)
+                        if (videoFullscreen) fullscreenButtons(Modifier.align(if (desktop) AbsoluteAlignment.TopRight else Alignment.TopStart))
+                    }
+                }
+            }
+            val actions: @Composable () -> Unit = {
+                if (!shadowMode) FlowRow(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                        WatchActionButton(Icons.Default.Subtitles, stringResource(Res.string.watch_toolbar_subtitles), false, !loading && !correctionWorking, subtitlePicker)
+                        WatchActionButton(Icons.Default.Translate, stringResource(Res.string.watch_toolbar_translate), settings.watchTranslationEnabled, true) {
+                            val enable = !settings.watchTranslationEnabled
+                            scope.launch { vm.container.settings.setWatchTranslationEnabled(enable) }
+                        }
+                        WatchActionButton(Icons.Default.Cloud, stringResource(Res.string.ai_model_translation), settings.cloudTranslationEnabled, true) {
+                            scope.launch { vm.container.settings.setCloudTranslationEnabled(!settings.cloudTranslationEnabled) }
+                        }
+                    WatchActionButton(Icons.Default.RecordVoiceOver, stringResource(Res.string.watch_toolbar_shadow), shadowIndex != null, shadowSentenceIndex >= 0) {
+                            if (shadowIndex == null) { controller?.pause(); shadowIndex = shadowSentenceIndex } else shadowIndex = null
+                        }
+                        if (shadowIndex != null) WatchActionButton(Icons.Default.PauseCircle, stringResource(Res.string.watch_shadow_auto_pause), autoPauseShadow, true) {
+                            autoPauseShadow = !autoPauseShadow
+                        }
+                        if (wideDesktop) {
+                            WatchActionButton(Icons.Default.ViewSidebar, stringResource(Res.string.watch_transcript_beside), settings.watchTranscriptBeside, true, ::toggleTranscript)
+                            Box {
+                                var open by remember { mutableStateOf(false) }
+                                WatchActionButton(Icons.Default.Dashboard, stringResource(Res.string.watch_layout_menu), false, true) { open = true }
+                                layoutMenu(open) { open = false }
+                            }
+                        }
+                        WatchActionButton(Icons.Default.IosShare, stringResource(Res.string.watch_toolbar_export), false, cueList.isNotEmpty()) { exportOpen = true }
+                }
+                if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (shadowMode && !loading && sentences.isEmpty()) Text(stringResource(Res.string.watch_shadow_no_captions), Modifier.padding(12.dp))
+                if (failed) Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(Res.string.watch_caption_error), Modifier.weight(1f))
+                    TextButton(onClick = { attempt++ }) { Text(stringResource(Res.string.retry)) }
+                }
+                playerError?.let { Text(if (unavailable) stringResource(Res.string.watch_video_unavailable) else stringResource(Res.string.watch_player_error, it), Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.error) }
+            }
+            val pauseGuard = Modifier.pointerInput(identity) {
+                                awaitEachGesture {
+                                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                    playingBeforeTouch = latestPlaying && freeze.cueTimeMs == null && shadowIndex == null
+                                    gestureActive = true; lastTouch = now()
+                                    try {
+                                        do { val event = awaitPointerEvent(PointerEventPass.Initial); lastTouch = now() } while (event.changes.any { it.pressed })
+                                    } finally { lastTouch = now(); gestureActive = false }
+                                }
+                            }
+            val sentenceBody: @Composable (Int, SubtitleCue, Boolean, TextAlign?) -> Unit = { index, sentence, current, align ->
+                val inCaption = align != null
+                val layouts = if (inCaption) captionLayouts else listLayouts
+                fun lookup(query: String) {
+                    resumeAfterDictionary = playingBeforeTouch; playingBeforeTouch = false
+                    controller?.pause()
+                    selection = ReaderSelection(query, sentence.text, offsets[index] until offsets[index] + sentence.text.length, false)
+                }
+                TranscriptSentence(sentence.text, lang, highlighter, idiomMatcher, if (align != null) subtitleStyle.copy(textAlign = align) else subtitleStyle.forList(), current,
+                    if (current) highlightedRange else null, onLayout = { layouts[index] = it }, onLookup = ::lookup,
+                    onCopy = if (!current) null else ({
+                        clipboard.setText(AnnotatedString(sentence.text))
+                        if (playingBeforeTouch && shadowIndex == null) { freeze = freeze.resume(); gestureActive = false; controller?.play() }
+                        playingBeforeTouch = false
+                    }))
+                if (current && settings.watchTranslationEnabled) {
+                    val state = translations.states[sentence.text]
+                    val sourceHeight = layouts[index]?.size?.height ?: 0
+                    // contentStyle carries the ambient font size, so the subtitle size must be merged over it.
+                    val base = contentStyle(state?.text.orEmpty()).merge(if (align != null) activeTranslationStyle.copy(textAlign = align) else activeTranslationStyle.forList())
+                    // Only the place the sentences were split for has a height to fit into; a list beside it scrolls.
+                    val fitted = inCaption == captionBelow
+                    val fittedStyle = if (!fitted) base else remember(state?.text, sourceHeight, usableCaptionHeight, translationWidth, base) {
+                        val text = state?.text.orEmpty()
+                        // One long cue cannot be split without word timings, so its translation shrinks a little instead.
+                        val options = listOf(1f, .92f, .85f).map { base.copy(fontSize = base.fontSize * it, lineHeight = base.lineHeight * it) }
+                        options.firstOrNull {
+                            textMeasurer.measure(text, style = it.copy(fontWeight = FontWeight.Bold), constraints = Constraints(maxWidth = translationWidth)).size.height <= usableCaptionHeight - sourceHeight
+                        } ?: options.last()
+                    }
+                    if (align != null) Spacer(Modifier.height(6.dp))
+                    else HorizontalDivider(Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = .15f))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (state?.text != null) {
+                            if (!state.corrected) TranslationSourceIcon(state.provenance)
+                            val ink = MaterialTheme.colorScheme.onSurface
+                            val spoken = spokenRange?.let { translationRange(sentence.text, it, state.text) }
+                            val shown = remember(state.text, spoken, ink) {
+                                buildAnnotatedString {
+                                    append(state.text)
+                                    spoken?.let { addStyle(SpanStyle(color = ink, fontWeight = FontWeight.Bold), it.first, it.last + 1) }
+                                }
+                            }
+                            Text(shown, Modifier.weight(1f).pointerInput(sentence.text) {
+                                detectTapGestures(onLongPress = { controller?.pause(); editingTranslation = sentence.text })
+                            }, style = fittedStyle, color = if (spoken == null) ink else ink.copy(alpha = .7f))
+                        } else if (state?.failed == true) TextButton(onClick = { scope.launch { translations.load(sentence.text, retry = true) } }) {
+                            Text(stringResource(Res.string.retry))
+                        }
+                        if (state?.loading == true) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    }
+                }
+            }
+            val caption: @Composable (Modifier) -> Unit = { modifier ->
+                Box(modifier.padding(horizontal = 24.dp).onSizeChanged { captionArea = it }.then(pauseGuard), contentAlignment = Alignment.TopCenter) {
+                    val index = sentenceIndex.takeIf { it in sentences.indices }
+                    if (index != null) key(index) {
+                        val scroll = rememberScrollState()
+                        val lines = activeLinesIn(captionLayouts)
+                        LaunchedEffect(lines) { lines?.let { scroll.animateScrollTo(it.first) } }
+                        Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(vertical = 8.dp)) {
+                            sentenceBody(index, sentences[index], true, TextAlign.Center)
+                        }
+                    } else if (sentences.isEmpty() && !loading) Text(stringResource(Res.string.watch_no_captions))
+                }
+            }
+            val transcript: @Composable (Modifier) -> Unit = { modifier ->
+                Box(modifier) {
+                    if (shadowMode) {
+                        if (sentences.isNotEmpty()) {
+                            val shadowIdx = (shadowIndex ?: sentenceIndex).coerceIn(0, sentences.lastIndex)
+                            ShadowStage(
+                                vm.container, lang, document?.id?.takeIf { it > 0 }, sentences.map { it.text }, shadowIdx,
+                                onIndexChange = { next ->
+                                    shadowIndex = next; following = true
+                                    controller?.pause(); controller?.seekTo(sentences[next].startMs)
+                                },
+                                replay = { i -> shadowIndex = i; val cue = sentences[i]; replayShadowCue(checkNotNull(controller), cue.startMs, cue.endMs, rate) },
+                                rate = rate, onRateChange = { rate = it }, autoPause = autoPauseShadow, onAutoPauseChange = { autoPauseShadow = it },
+                                translationOn = settings.watchTranslationEnabled,
+                                onTranslationToggle = { val enable = !settings.watchTranslationEnabled; scope.launch { vm.container.settings.setWatchTranslationEnabled(enable) } },
+                                pauseOriginal = { controller?.pause() },
+                                sentenceContent = { text ->
+                                    val unit = sentences[shadowIdx]
+                                    val mi = merged.unitIndex(findCueIndex(cueList, unit.startMs).coerceAtLeast(0)).coerceIn(0, (sentences.size - 1).coerceAtLeast(0))
+                                    val big = MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center, textDirection = TextDirection.Content)
+                                    TranscriptSentence(text, lang, highlighter, idiomMatcher, big, false, null, onLayout = {}, onLookup = { query ->
+                                        controller?.pause()
+                                        sentences.getOrNull(mi)?.let { selection = ReaderSelection(query, it.text, offsets[mi] until offsets[mi] + it.text.length, false) }
+                                    }, onCopy = null)
+                                },
+                                translation = { text ->
+                                    LaunchedEffect(text, settings.watchTranslationEnabled) { if (settings.watchTranslationEnabled) translations.load(text) }
+                                    val state = translations.states[text]
+                                    if (settings.watchTranslationEnabled && state?.text != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                                        Text(state.text, Modifier.weight(1f, fill = false), textAlign = TextAlign.Center,
+                                            style = translationStyle.merge(contentStyle(state.text)), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        if (!state.corrected) { Spacer(Modifier.width(6.dp)); TranslationSourceIcon(state.provenance) }
+                                    }
+                                    else if (settings.watchTranslationEnabled && state?.failed == true) TextButton(onClick = { scope.launch { translations.load(text, retry = true) } }) { Text(stringResource(Res.string.retry)) }
+                                },
+                            )
+                        }
+                    } else LazyColumn(state = list, contentPadding = PaddingValues(vertical = padding), verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp)
+                            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                            .drawWithContent {
+                                drawContent()
+                                val edge = minOf(32.dp.toPx(), size.height / 2f)
+                                if (size.height > 0) drawRect(Brush.verticalGradient(0f to Color.Transparent, edge / size.height to Color.Black,
+                                    1f - edge / size.height to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                            }.then(pauseGuard).pointerInput(identity) {
+                                awaitPointerEventScope {
+                                    // The wheel is not a drag, but it also means the learner is looking elsewhere in the text.
+                                    while (true) if (awaitPointerEvent(PointerEventPass.Initial).type == PointerEventType.Scroll) {
+                                        following = false; lastTouch = now()
+                                    }
+                                }
+                            }) {
+                        if (sentences.isEmpty()) item {
+                            Text(stringResource(Res.string.watch_no_captions))
+                        }
+                        itemsIndexed(sentences) { index, sentence ->
+                            val current = index == sentenceIndex
+                            Column(
+                                Modifier.fillMaxWidth()
+                                    .then(if (current) Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
+                                    .padding(horizontal = if (current) 12.dp else 4.dp, vertical = if (current) 10.dp else 2.dp)
+                                    .onSizeChanged { heights[index] = it.height }
+                            ) {
+                                if (!current) Text(videoTime(sentence.startMs), Modifier.clickable { seekToLine(index, startPlayback = true) }.padding(vertical = 2.dp),
+                                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .6f))
+                                sentenceBody(index, sentence, current, null)
                             }
                         }
                     }
                 }
             }
-            if (!shadowMode && shadowIndex != null && selection == null) {
-                val start = shadowIndex ?: shadowSentenceIndex
-                ShadowingPanel(
-                    vm.container, settings, lang, document?.id?.takeIf { it > 0 }, shadowSentences.map { it.text }, start,
-                    dismiss = { controller?.pause(); shadowIndex = null },
-                    replay = { index ->
-                        val cue = shadowSentences[index]
-                        replayShadowCue(checkNotNull(controller), cue.startMs, cue.endMs, rate)
-                    },
-                    rate = rate,
-                    onRateChange = { rate = it },
-                    pauseOriginal = { controller?.pause() },
-                    onStep = { next ->
-                        if (next in shadowSentences.indices) {
-                            shadowIndex = next
-                            following = true
-                            controller?.pause()
-                            controller?.seekTo(shadowSentences[next].startMs)
-                        }
-                    },
-                    modifier = Modifier,
-                )
-            }
-            if (selection == null && shadowIndex == null && !shadowMode) WatchPlaybackBar(playing, sentenceIndex > 0, sentenceIndex < sentences.lastIndex && sentences.isNotEmpty(),
-                previous = { seekToLine(sentenceIndex - 1) }, backward = { skip(-5_000) },
-                playPause = { if (playing) controller?.pause() else { freeze = freeze.resume(); gestureActive = false; following = true; controller?.play() } },
-                forward = { skip(5_000) }, next = { seekToLine(sentenceIndex + 1) })
-        }
-        androidx.compose.animation.AnimatedVisibility(visible = selection != null, enter = slideInVertically { it / 6 } + fadeIn(), exit = slideOutVertically { it / 6 } + fadeOut(), modifier = Modifier.fillMaxSize()) {
-            Surface(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures {} }, color = MaterialTheme.colorScheme.surface) {
-                val lookup = selection
-                val doc = dictionaryDocument
-                if (lookup != null && doc != null) {
-                    DictionaryPane(
-                        vm, settings, doc, lookup, words, emptyList(),
-                        dismiss = ::closeDictionary,
-                        modifier = Modifier.fillMaxSize().navigationBarsPadding(),
-                        compactControls = true,
+            val controls: @Composable () -> Unit = {
+                if (!shadowMode && shadowIndex != null && selection == null) {
+                    val start = shadowIndex ?: shadowSentenceIndex
+                    ShadowingPanel(
+                        vm.container, settings, lang, document?.id?.takeIf { it > 0 }, shadowSentences.map { it.text }, start,
+                        dismiss = { controller?.pause(); shadowIndex = null },
+                        replay = { index ->
+                            val cue = shadowSentences[index]
+                            replayShadowCue(checkNotNull(controller), cue.startMs, cue.endMs, rate)
+                        },
+                        rate = rate,
+                        onRateChange = { rate = it },
+                        pauseOriginal = { controller?.pause() },
+                        onStep = { next ->
+                            if (next in shadowSentences.indices) {
+                                shadowIndex = next
+                                following = true
+                                controller?.pause()
+                                controller?.seekTo(shadowSentences[next].startMs)
+                            }
+                        },
+                        modifier = Modifier,
                     )
                 }
+                if ((selection == null || wideDesktop) && shadowIndex == null && !shadowMode) WatchPlaybackBar(playing, sentenceIndex > 0, sentenceIndex < sentences.lastIndex && sentences.isNotEmpty(),
+                    previous = { seekToLine(sentenceIndex - 1) }, backward = { skip(-5_000) },
+                    playPause = ::togglePlayback,
+                    forward = { skip(5_000) }, next = { seekToLine(sentenceIndex + 1) })
+            }
+            when {
+                desktopFullscreen || panels -> {
+                    val direction = LocalLayoutDirection.current
+                    val dictionaryPlace = settings.watchDictionaryPlace
+                    val dictionaryOpen = selection != null && wideDesktop
+                    val transcriptPlace = settings.watchTranscriptPlace.takeIf { transcriptShown }
+                    val bothSides = dictionaryOpen && setOf(transcriptPlace, dictionaryPlace) == setOf(WatchPlace.LEFT, WatchPlace.RIGHT)
+                    var dragged by remember { mutableStateOf<Float?>(null) }
+                    val latestFraction by rememberUpdatedState(dragged ?: settings.watchSideFraction)
+                    val totalWidth by rememberUpdatedState(this@BoxWithConstraints.constraints.maxWidth.toFloat())
+                    val sideWidth = this@BoxWithConstraints.maxWidth * watchSideFraction(latestFraction, bothSides)
+                    // On the black full-screen background the panels use the dark palette.
+                    val palette = if (desktopFullscreen) DarkColors else MaterialTheme.colorScheme
+                    val transcriptPanel: @Composable (Modifier) -> Unit = { modifier ->
+                        MaterialTheme(colorScheme = palette) { Surface(modifier, color = palette.background) { transcript(Modifier.fillMaxSize()) } }
+                    }
+                    val side: @Composable (WatchPlace) -> Unit = { place ->
+                        val withTranscript = transcriptPlace == place
+                        val withDictionary = dictionaryOpen && dictionaryPlace == place
+                        if (withTranscript || withDictionary) {
+                            val divider: @Composable () -> Unit = {
+                                WatchPanelDivider(
+                                    onDrag = { delta ->
+                                        val step = (if (place == WatchPlace.LEFT) delta else -delta) / totalWidth.coerceAtLeast(1f)
+                                        dragged = (latestFraction + step).coerceIn(WATCH_SIDE_MIN, WATCH_SIDE_MAX)
+                                    },
+                                    onDragEnd = { dragged?.let { fraction -> scope.launch { vm.container.settings.setWatchSideFraction(fraction) } } },
+                                )
+                            }
+                            if (place == WatchPlace.RIGHT) divider()
+                            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                                Column(Modifier.width(sideWidth).fillMaxHeight()) {
+                                    if (withTranscript) transcriptPanel(Modifier.weight(if (withDictionary) .42f else 1f).fillMaxWidth())
+                                    if (withTranscript && withDictionary) HorizontalDivider()
+                                    if (withDictionary) Surface(Modifier.weight(if (withTranscript) .58f else 1f).fillMaxWidth()) { dictionary() }
+                                }
+                            }
+                            if (place == WatchPlace.LEFT) divider()
+                        }
+                    }
+                    // Left and right mean the screen, whatever the direction of the interface language.
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Row(Modifier.fillMaxSize().then(if (desktopFullscreen) Modifier.background(Color.Black) else Modifier)) {
+                            side(WatchPlace.LEFT)
+                            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                                Column(Modifier.weight(1f).fillMaxHeight()) {
+                                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { player() }
+                                    if (transcriptPlace == WatchPlace.BELOW) transcriptPanel(Modifier.weight(.6f).fillMaxWidth())
+                                    else if (captionBelow && desktopFullscreen) {
+                                        if (sentences.isNotEmpty()) MaterialTheme(colorScheme = DarkColors) {
+                                            // A narrower picture leaves room for more lines, so sentences stay whole.
+                                            caption(Modifier.fillMaxWidth().height((if (transcriptShown) 184.dp else 132.dp) * maxOf(1f, percent / 100f)))
+                                        }
+                                    } else if (captionBelow) caption(Modifier.fillMaxWidth().height(168.dp * maxOf(1f, percent / 100f)))
+                                    if (!desktopFullscreen) { controls(); actions() }
+                                }
+                            }
+                            side(WatchPlace.RIGHT)
+                        }
+                    }
+                }
+                wideDesktop -> Row(Modifier.fillMaxSize()) {
+                    Column(Modifier.weight(.6f).fillMaxHeight()) {
+                        player()
+                        controls()
+                        actions()
+                    }
+                    VerticalDivider()
+                    Box(Modifier.weight(.4f).fillMaxHeight()) {
+                        if (selection != null) Surface(Modifier.fillMaxSize()) { dictionary() }
+                        else transcript(Modifier.fillMaxSize())
+                    }
+                }
+                else -> {
+                    player()
+                    if (!videoFullscreen) {
+                        actions()
+                        transcript(Modifier.weight(1f).fillMaxWidth())
+                        controls()
+                    }
+                }
             }
         }
+        if (!wideDesktop) androidx.compose.animation.AnimatedVisibility(visible = selection != null, enter = slideInVertically { it / 6 } + fadeIn(), exit = slideOutVertically { it / 6 } + fadeOut(), modifier = Modifier.fillMaxSize()) {
+            CoversVideo()
+            Surface(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures {} }, color = MaterialTheme.colorScheme.surface) {
+                dictionary()
+            }
+        }
+        else if (panels && selection != null && settings.watchDictionaryPlace == WatchPlace.FLOATING) WatchFloatingPanel(
+            startAtLeft = transcriptShown && settings.watchTranscriptPlace == WatchPlace.RIGHT) { dictionary() }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
 
     }
@@ -759,18 +988,12 @@ import kotlin.time.TimeSource
             Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = previous, enabled = hasPrevious, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.SkipPrevious, stringResource(Res.string.watch_previous_sentence), Modifier.size(28.dp)) }
                 IconButton(onClick = backward, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.Replay5, stringResource(Res.string.ed_seek_backward), Modifier.size(28.dp)) }
-                FilledIconButton(onClick = playPause, modifier = Modifier.size(48.dp)) { Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(if (playing) Res.string.watch_pause else Res.string.watch_play), Modifier.size(28.dp)) }
+                FilledIconButton(onClick = playPause, modifier = Modifier.size(56.dp)) { Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(if (playing) Res.string.watch_pause else Res.string.watch_play), Modifier.size(28.dp)) }
                 IconButton(onClick = forward, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.Forward5, stringResource(Res.string.ed_seek_forward), Modifier.size(28.dp)) }
                 IconButton(onClick = next, enabled = hasNext, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.SkipNext, stringResource(Res.string.watch_next_sentence), Modifier.size(28.dp)) }
             }
         }
     }
-}
-
-internal fun watchScreenTitle(title: String?, path: String, videoId: String): String {
-    title?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
-    val filename = path.substringAfterLast('/').substringBeforeLast('.')
-    return filename.takeIf { it.isNotBlank() } ?: videoId
 }
 
 @Composable
@@ -790,7 +1013,7 @@ private fun WatchActionButton(
         color = if (selected) colors.secondaryContainer else Color.Transparent,
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = if (enabled) colors.onSurfaceVariant else colors.onSurfaceVariant.copy(alpha = .38f), modifier = Modifier.size(20.dp))
+            Icon(icon, null, tint = if (selected && enabled) colors.onSecondaryContainer else if (enabled) colors.onSurfaceVariant else colors.onSurfaceVariant.copy(alpha = .38f), modifier = Modifier.size(20.dp))
         }
     }
 }

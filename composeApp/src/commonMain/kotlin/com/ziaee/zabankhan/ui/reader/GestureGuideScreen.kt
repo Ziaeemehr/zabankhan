@@ -16,6 +16,7 @@ import org.jetbrains.compose.resources.StringResource
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.lang.LanguageSpec
+import com.ziaee.zabankhan.ui.LocalDesktopLayout
 import com.ziaee.zabankhan.ui.languageName
 
 private enum class GestureKind(val icon: ImageVector, val label: StringResource) {
@@ -28,12 +29,16 @@ private enum class GestureKind(val icon: ImageVector, val label: StringResource)
 
 private data class GestureRow(val kind: GestureKind, val text: StringResource)
 
+@Composable
+private fun gestureLabel(kind: GestureKind): StringResource =
+    if (kind == GestureKind.TAP && LocalDesktopLayout.current) Res.string.gesture_kind_tap_desktop else kind.label
+
 private data class GestureSection(val key: String, val title: StringResource, val rows: List<GestureRow>)
 
 @Composable
 private fun GestureGuideRow(kind: GestureKind, text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-        Icon(kind.icon, stringResource(kind.label), modifier = Modifier.size(24.dp),
+        Icon(kind.icon, stringResource(gestureLabel(kind)), modifier = Modifier.size(24.dp),
             tint = MaterialTheme.colorScheme.primary)
         Text(text, style = MaterialTheme.typography.bodyLarge)
     }
@@ -42,17 +47,19 @@ private fun GestureGuideRow(kind: GestureKind, text: String) {
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun GestureGuideScreen(lang: LanguageSpec, section: String = "reading", onBack: () -> Unit) {
+    val desktop = LocalDesktopLayout.current
     val sections = listOf(
         GestureSection("reading", Res.string.gesture_reading_title, listOf(
             GestureRow(GestureKind.TAP, Res.string.gesture_reading_row_1),
-            GestureRow(GestureKind.LONG_PRESS, Res.string.gesture_reading_row_2),
+            if (desktop) GestureRow(GestureKind.DRAG, Res.string.gesture_reading_row_2_desktop)
+            else GestureRow(GestureKind.LONG_PRESS, Res.string.gesture_reading_row_2),
             GestureRow(GestureKind.TAP, Res.string.gesture_reading_row_4)
         ))
     )
     val sectionIndex = sections.indexOfFirst { it.key == section }
-    val state = rememberLazyListState(initialFirstVisibleItemIndex = if (sectionIndex >= 0) sectionIndex + 1 else 0)
+    val state = rememberLazyListState(initialFirstVisibleItemIndex = if (sectionIndex >= 0 && !desktop) sectionIndex + 1 else 0)
     Scaffold(topBar = {
-        TopAppBar(title = { Text(stringResource(Res.string.gesture_guide_title)) }, navigationIcon = {
+        TopAppBar(title = { Text(stringResource(if (desktop) Res.string.gesture_guide_title_desktop else Res.string.gesture_guide_title)) }, navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.accessibility_back))
             }
@@ -60,11 +67,11 @@ internal fun GestureGuideScreen(lang: LanguageSpec, section: String = "reading",
     }) { padding ->
         LazyColumn(state = state, modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            item(key = "legend") {
+            if (!desktop) item(key = "legend") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     GestureKind.entries.forEach { kind ->
-                        GestureGuideRow(kind, stringResource(kind.label))
+                        GestureGuideRow(kind, stringResource(gestureLabel(kind)))
                     }
                 }
             }

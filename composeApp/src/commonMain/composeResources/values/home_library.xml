@@ -22,9 +22,9 @@
     <string name="home_news_description">Read the latest news in %1$s</string>
     <string name="grammar_entry_description">In-app notes with %1$s examples and explanations</string>
     <string name="exams_title">Exams</string>
-    <string name="exams_entry_description">TCF formats, timing and rules, with official sources</string>
+    <string name="exams_entry_description">Practise TCF writing and speaking tasks</string>
     <string name="videos_title">Watch %1$s videos</string>
-    <string name="videos_home_support">YouTube with tappable subtitles, dictionary and shadowing</string>
+    <string name="videos_home_support">YouTube with interactive subtitles, dictionary and shadowing</string>
     <string name="home_continue_reading">Continue reading</string>
     <string name="home_continue_watching">Continue watching</string>
     <string name="home_progress_percent">%1$d% complete</string>

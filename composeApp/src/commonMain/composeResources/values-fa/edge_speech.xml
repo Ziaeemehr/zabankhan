@@ -2,10 +2,12 @@
     <string name="edge_engine">موتور صدا</string>
     <string name="edge_online">صدای طبیعی آنلاین</string>
     <string name="edge_online_description">صدای طبیعی مایکروسافت. اینترنت لازم دارد؛ بدون اینترنت خودکار به صدای آفلاین می‌رود.</string>
-    <string name="edge_device">صدای سیستمی گوشی</string>
-    <string name="edge_device_description">موتور گفتار داخلی خود گوشی. همیشه در دسترس است ولی صدایش رباتی است.</string>
+    <string name="edge_device">صدای سیستمی دستگاه</string>
+    <string name="edge_device_description">موتور گفتار داخلی خود دستگاه. همیشه در دسترس است ولی صدایش رباتی است.</string>
     <string name="local_tts_engine">صدای رایانهٔ محلی (وای‌فای)</string>
     <string name="local_tts_engine_description">سرور صدا روی رایانه‌ای در همان وای‌فای. اگر در دسترس نباشد، برنامه خودکار به صدای دیگری می‌رود.</string>
+    <string name="local_tts_engine_desktop">صدای XTTS (همین رایانه یا سرور)</string>
+    <string name="local_tts_engine_description_desktop">صدای طبیعی که روی همین رایانه ساخته می‌شود. یک بار ۳ تا ۵ گیگابایت دانلود لازم دارد. اگر آماده نباشد، برنامه از صداهای آنلاین استفاده می‌کند.</string>
     <string name="local_tts_title">رایانهٔ محلی</string>
     <string name="local_tts_manual_setup">تنظیم دستی</string>
     <string name="edge_fallback">صدای آنلاین در دسترس نیست؛ از صدای دستگاه استفاده می‌شود</string>

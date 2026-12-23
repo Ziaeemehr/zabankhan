@@ -64,6 +64,7 @@ internal fun EditorialBottomSheet(
     contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.windowInsets },
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    CoversVideo()
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
@@ -212,8 +213,10 @@ internal fun EditorialActionMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
         modifier = Modifier.widthIn(min = 224.dp, max = 320.dp),
-        content = content,
-    )
+    ) {
+        ParentCoversVideo()
+        content()
+    }
 }
 
 @Composable

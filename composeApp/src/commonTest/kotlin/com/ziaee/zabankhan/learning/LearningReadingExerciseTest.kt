@@ -20,12 +20,12 @@ class LearningReadingExerciseTest {
     }
 
     @Test
-    fun rejectsUnknownKeysAndEvidenceMissingFromTheText() {
+    fun rejectsUnknownKeysAndMissingFeedback() {
         assertFailsWith<IllegalArgumentException> {
             LearningReadingExercise.fromJson(fixture.replace("[\"city_lyon\"]", "[\"missing\"]"))
         }
         assertFailsWith<IllegalArgumentException> {
-            LearningReadingExercise.fromJson(fixture.replace("\"evidence\":\"Lina habite à Lyon.\"", "\"evidence\":\"Lina habite à Paris.\""))
+            LearningReadingExercise.fromJson(fixture.replace("\"city_paris\":\"متن", "\"city_other\":\"متن"))
         }
     }
 

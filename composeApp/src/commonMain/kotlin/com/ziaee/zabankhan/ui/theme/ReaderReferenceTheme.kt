@@ -8,7 +8,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextDirection
 import com.ziaee.zabankhan.lang.Languages
-import com.ziaee.zabankhan.lang.isRtlText
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
@@ -66,12 +65,17 @@ fun ReaderReferenceTheme(uiLanguage: String, themeMode: String, content: @Compos
 /** System serif headings use the reference's Persian fallback on Android. */
 @Composable
 fun readerHeadlineFamily(text: String): FontFamily = readerPlatformFontFamily(
-    if (isRtlText(text)) Languages.PERSIAN.code else LocalReaderUiLanguage.current, serif = true)
+    if (editorialScript(text) == EditorialScript.ARABIC) Languages.PERSIAN.code else LocalReaderUiLanguage.current, serif = true)
 
 /** iOS needs an explicit Persian face for Persian content inside a Latin interface. */
 @Composable
 internal fun readerContentFamily(text: String): FontFamily = readerPlatformFontFamily(
-    if (isRtlText(text)) Languages.PERSIAN.code else LocalReaderUiLanguage.current, serif = false)
+    if (editorialScript(text) == EditorialScript.ARABIC) Languages.PERSIAN.code else LocalReaderUiLanguage.current, serif = false)
+
+/** Null keeps the inherited reader font; text with Persian in it needs its own face on desktop and iOS. */
+@Composable
+internal fun readerPersianFamily(text: String): FontFamily? =
+    if (editorialScript(text) == EditorialScript.ARABIC) readerContentFamily(text) else null
 
 @Composable
 internal expect fun readerPlatformFontFamily(language: String, serif: Boolean): FontFamily

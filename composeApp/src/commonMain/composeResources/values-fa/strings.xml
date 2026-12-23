@@ -130,11 +130,11 @@
     <string name="watch_back_current">بازگشت به جملهٔ فعلی</string>
     <string name="watch_caption_error">بارگیری زیرنویس ممکن نشد. می‌توانید SRT / VTT وارد کنید.</string>
     <string name="watch_player_error">خطای پخش: %1$s</string>
+    <string name="watch_video_unavailable">یوتیوب اجازهٔ پخش این ویدیو را در برنامه نمی‌دهد، یا ویدیو حذف شده است.</string>
     <string name="watch_no_captions">این ویدیو فایل زیرنویس جداگانه ندارد. شاید زیرنویس روی تصویر باشد. متن گفتار، معنی واژه‌ها و ترجمه در دسترس نیستند.</string>
     <string name="watch_fullscreen">تماشای تمام‌صفحه</string>
     <string name="watch_fullscreen_close">بستن حالت تمام‌صفحه</string>
     <string name="watch_loading_captions">در حال بارگیری زیرنویس…</string>
-    <string name="watch_caption_ready">زیرنویس آماده است</string>
     <string name="watch_correct_captions">اصلاح زیرنویس خودکار</string>
     <string name="watch_correct_confirm">متن زیرنویس به مدل ابری تنظیم‌شده فرستاده می‌شود. ارائه‌دهنده ممکن است برای این درخواست هزینه بگیرد.</string>
     <string name="watch_correct_confirm_preserve">متن اصلی و زمان‌بندی حفظ می‌شوند. نسخهٔ اصلاح‌شده برای همین ویدیو ذخیره می‌شود.</string>
@@ -166,12 +166,10 @@
     <string name="speech_rate">سرعت پخش</string>
     <string name="speech_repeat">تعداد دفعات پخش هر جمله</string>
     <string name="speech_voice">صدا</string>
-    <string name="speech_section_voice">صدا</string>
     <string name="speech_section_playback">پخش صدا</string>
     <string name="speech_playback_description">تنظیمات پیش‌فرض خواندن متن با صدا.</string>
     <string name="speech_section_recognition">تشخیص گفتار · %1$s</string>
     <string name="speech_default">پیش‌فرض سیستم</string>
-    <string name="speech_voice_for_language">صدا · %1$s</string>
     <string name="speech_voice_default">صدای پیش‌فرض</string>
     <string name="speech_preview_language">پخش نمونهٔ صدای %1$s</string>
     <string name="speech_auto_cards">تلفظ خودکار کارت‌ها</string>
@@ -196,6 +194,7 @@
     <string name="api_key_saved">•••• — کلید ذخیره شده</string>
     <string name="api_key_remove">حذف کلید API</string>
     <string name="api_key_storage">کلید به‌صورت امن در این دستگاه ذخیره می‌شود و در پشتیبان نیست. پس از بازیابی دوباره آن را وارد کنید.</string>
+    <string name="watch_transcript_beside">متن کامل کنار ویدیو</string>
     <string name="watch_compact_player">پخش‌کنندهٔ کوچک</string>
     <string name="watch_full_player">پخش‌کنندهٔ کامل</string>
     <string name="watch_subtitle_size">اندازهٔ زیرنویس</string>
@@ -304,6 +303,8 @@
     <string name="font_scale_medium">متوسط</string>
     <string name="font_scale_small">کوچک</string>
     <string name="font_scale_xlarge">خیلی‌بزرگ</string>
+    <string name="gesture_guide_title_desktop">راهنمای ماوس</string>
+    <string name="gesture_reading_row_2_desktop">کشیدن روی واژه‌ها ← انتخاب متن</string>
     <string name="gesture_guide_title">راهنمای حرکت‌های لمسی</string>
     <string name="highlight_blue">آبی</string>
     <string name="highlight_choose_color">انتخاب رنگ</string>
@@ -394,6 +395,7 @@
     <string name="gesture_kind_horizontal_swipe">کشیدن افقی</string>
     <string name="gesture_kind_long_press">لمس طولانی</string>
     <string name="gesture_kind_tap">ضربه</string>
+    <string name="gesture_kind_tap_desktop">کلیک</string>
     <string name="gesture_kind_vertical_swipe">کشیدن عمودی / پیمایش</string>
     <string name="gesture_reading_row_1">واژهٔ فرانسوی ← دیکشنری</string>
     <string name="gesture_reading_title">مطالعه</string>
@@ -401,6 +403,7 @@
     <string name="pdf_full_dictionary">فرهنگ لغت کامل</string>
     <string name="pdf_open_dictionary_search">باز کردن جست‌وجوی واژه‌نامه</string>
     <string name="pdf_dictionary_on_tap">باز کردن فرهنگ لغت با لمس</string>
+    <string name="pdf_dictionary_on_tap_desktop">باز کردن فرهنگ لغت با کلیک</string>
     <string name="pdf_translation_engine">موتور ترجمه</string>
     <string name="pdf_vocab_save_failed">ذخیره نشد. دوباره تلاش کنید.</string>
 
@@ -419,9 +422,10 @@
     <string name="highlight_hue">فام</string>
     <string name="selection_extend">گسترش انتخاب</string>
     <string name="selection_extend_hint">برای گسترش انتخاب، روی یک واژه بزنید</string>
+    <string name="selection_extend_hint_desktop">برای گسترش انتخاب، روی یک واژه کلیک کنید</string>
     <string name="library_select_folder">انتخاب پوشه</string>
     <string name="library_folder_selection_count">%1$d پوشه انتخاب شده</string>
-    <string name="assistant_not_enough_ram">حافظهٔ رم این گوشی کافی نیست</string>
+    <string name="assistant_not_enough_ram">حافظهٔ رم این دستگاه کافی نیست</string>
     <string name="assistant_needs_ram">به %1$s گیگابایت رم نیاز دارد</string>
     <string name="assistant_model_ready">آماده</string>
     <string name="assistant_provider_offline">روی دستگاه · رایگان</string>
@@ -431,10 +435,10 @@
     <string name="assistant_provider_section">ارائه‌دهندهٔ دستیار</string>
     <string name="assistant_provider_hint">ارائه‌دهنده را در گفت‌وگو انتخاب کنید.</string>
     <string name="assistant_settings_title">دستیار آفلاین (آزمایشی)</string>
-    <string name="assistant_settings_description">برای توضیح دستور زبان بدون اینترنت، مدل ۲٫۶ گیگابایتی را با وای‌فای دریافت کنید.</string>
-    <string name="assistant_model_size">۲٫۶ گیگابایت</string>
-    <string name="assistant_wifi_advice">برای دریافت ۲٫۶ گیگابایت از وای‌فای استفاده کنید. توضیح دستور زبان رایگان و بدون اینترنت کار می‌کند.</string>
-    <string name="assistant_download_prompt">برای استفاده، دستیار آفلاین را دریافت کنید (۲٫۶ گیگابایت، رایگان و بدون نیاز به اینترنت). اکنون دریافت شود؟</string>
+    <string name="assistant_settings_description">برای توضیح دستور زبان بدون اینترنت، یک بار یک مدل دریافت کنید.</string>
+    <string name="assistant_recommended">پیشنهادی برای این دستگاه</string>
+    <string name="assistant_wifi_advice">مدل‌ها حجیم‌اند؛ از وای‌فای استفاده کنید. توضیح دستور زبان رایگان است و بدون اینترنت کار می‌کند.</string>
+    <string name="assistant_download_prompt">برای استفاده، دستیار آفلاین را دریافت کنید (%1$s گیگابایت، رایگان و بدون نیاز به اینترنت). اکنون دریافت شود؟</string>
     <string name="assistant_download">دریافت دستیار</string>
     <string name="assistant_explain_grammar">توضیح دستور زبان</string>
     <string name="assistant_generating">در حال آماده‌سازی توضیح…</string>
@@ -558,4 +562,24 @@
     <string name="assistant_stop">توقف</string>
     <string name="assistant_send">ارسال</string>
     <string name="assistant_close">بستن</string>
+    <string name="assistant_wifi_advice_desktop">حجم مدل‌ها چند گیگابایت است. بعد از دانلود، توضیح دستور زبان رایگان است و بدون اینترنت کار می‌کند.</string>
+    <string name="assistant_model_active">آماده · در حال استفاده</string>
+    <string name="translation_local_model">مدل روی همین رایانه (Gemma)</string>
+    <string name="translation_local_model_hint">روی همین رایانه و بدون اینترنت ترجمه می‌کند. اگر مدل خطا بدهد، از ترجمهٔ گوگل استفاده می‌شود. مدل بزرگ‌تر بهتر ترجمه می‌کند ولی کندتر است. از بزرگ‌ترین مدل نصب‌شده استفاده می‌شود. ترجمهٔ اول به خاطر بار شدن مدل کند است.</string>
+    <string name="xtts_title">صدای XTTS</string>
+    <string name="xtts_this_computer">این رایانه</string>
+    <string name="xtts_server_address">نشانی سرور</string>
+    <string name="xtts_unsupported">اجرای XTTS روی این رایانه ممکن نیست. از نشانی سرور استفاده کنید.</string>
+    <string name="xtts_install_agreement">برای نصب، ۳ تا ۵ گیگابایت دانلود می‌شود. مجوز Coqui CPML فقط استفادهٔ غیرتجاری را مجاز می‌داند. با انتخاب «نصب»، این مجوز را می‌پذیرید.</string>
+    <string name="xtts_not_installed">موتور XTTS نصب نشده است</string>
+    <string name="xtts_ready">موتور XTTS نصب شده است</string>
+    <string name="xtts_install_error">راه‌اندازی XTTS ناموفق بود (%1$s)</string>
+    <string name="xtts_step_download">در حال دریافت uv…</string>
+    <string name="xtts_step_python">در حال آماده‌سازی پایتون…</string>
+    <string name="xtts_step_packages">در حال نصب XTTS و وابستگی‌های آن…</string>
+    <string name="xtts_step_model">در حال دانلود و آزمایش مدل صدا (۱٫۹ گیگابایت)…</string>
+    <string name="xtts_step_remove">در حال حذف XTTS…</string>
+    <string name="xtts_install">نصب</string>
+    <string name="xtts_uninstall">حذف نصب</string>
+    <string name="xtts_save_failed">ذخیرهٔ تنظیمات XTTS ممکن نشد</string>
 </resources>

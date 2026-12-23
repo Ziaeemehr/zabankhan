@@ -21,9 +21,9 @@
     <string name="home_news_description">تازه‌ترین اخبار را به %1$s بخوانید</string>
     <string name="grammar_entry_description">یادداشت‌های درون برنامه با مثال %1$s و توضیح</string>
     <string name="exams_title">آزمون‌ها</string>
-    <string name="exams_entry_description">ساختار، زمان و قوانین TCF با ارجاع به منابع رسمی</string>
+    <string name="exams_entry_description">تمرین نوشتن و گفتار آزمون TCF با سؤال‌های نمونه</string>
     <string name="videos_title">تماشای ویدیوهای %1$s</string>
-    <string name="videos_home_support">یوتیوب با زیرنویس قابل لمس، واژه‌نامه و تمرین سایه‌گویی</string>
+    <string name="videos_home_support">یوتیوب با زیرنویس تعاملی، واژه‌نامه و تمرین سایه‌گویی</string>
     <string name="home_continue_reading">ادامهٔ خواندن</string>
     <string name="home_continue_watching">ادامهٔ تماشا</string>
     <string name="home_progress_percent">%1$d٪ خوانده‌شده</string>

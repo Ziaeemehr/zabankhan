@@ -1,5 +1,11 @@
 package com.ziaee.zabankhan.ui.reader
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.input.key.*
+import com.ziaee.zabankhan.ui.DesktopShortcuts
+import com.ziaee.zabankhan.ui.LocalDesktopLayout
+import com.ziaee.zabankhan.ui.commandPressed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -46,6 +52,7 @@ internal fun PagedReadingContent(
     inkFaded: Color,
     requestedAnchor: ReadingAnchor?,
     userScrollEnabled: Boolean,
+    arrowKeysTurnPages: Boolean,
     onUserNavigate: () -> Unit,
     onAnchorConsumed: () -> Unit,
     onVisiblePage: (ReadingPage) -> Unit,
@@ -78,6 +85,26 @@ internal fun PagedReadingContent(
     }
 
     val reverse = bookDirection == LayoutDirection.Rtl
+    fun turnPage(step: Int) {
+        val target = (pagerState.currentPage + step).coerceIn(0, pages.lastIndex)
+        if (target != pagerState.currentPage) {
+            onUserNavigate()
+            animationScope.launch { pagerState.animateScrollToPage(target) }
+        }
+    }
+    DesktopShortcuts { event ->
+        if (!userScrollEnabled || event.commandPressed || event.isAltPressed) return@DesktopShortcuts false
+        val backward = if (reverse && navigation == PageNavigation.HORIZONTAL) 1 else -1
+        val step = when (event.key) {
+            Key.PageUp -> -1
+            Key.PageDown -> 1
+            Key.DirectionLeft -> if (arrowKeysTurnPages) backward else return@DesktopShortcuts false
+            Key.DirectionRight -> if (arrowKeysTurnPages) -backward else return@DesktopShortcuts false
+            else -> return@DesktopShortcuts false
+        }
+        turnPage(step)
+        true
+    }
     Box(
         modifier
             .fillMaxSize()
@@ -149,15 +176,24 @@ internal fun PagedReadingContent(
             ) { content(it) }
         }
 
-        Text(
-            text = stringResource(
-                Res.string.reading_page_indicator,
-                formatReaderNumber(pagerState.settledPage + 1),
-                formatReaderNumber(pages.size)
-            ),
-            color = inkFaded,
-            modifier = Modifier.align(Alignment.BottomCenter)
+        val indicator = stringResource(
+            Res.string.reading_page_indicator,
+            formatReaderNumber(pagerState.settledPage + 1),
+            formatReaderNumber(pages.size)
         )
+        if (LocalDesktopLayout.current && navigation == PageNavigation.HORIZONTAL && pages.size > 1) {
+            Row(Modifier.align(Alignment.BottomCenter), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(enabled = userScrollEnabled && pagerState.currentPage > 0, onClick = { turnPage(-1) }) {
+                    Text(stringResource(Res.string.pack_previous))
+                }
+                Text(indicator, color = inkFaded)
+                TextButton(enabled = userScrollEnabled && pagerState.currentPage < pages.lastIndex, onClick = { turnPage(1) }) {
+                    Text(stringResource(Res.string.pack_next))
+                }
+            }
+        } else {
+            Text(indicator, color = inkFaded, modifier = Modifier.align(Alignment.BottomCenter))
+        }
     }
 }
 

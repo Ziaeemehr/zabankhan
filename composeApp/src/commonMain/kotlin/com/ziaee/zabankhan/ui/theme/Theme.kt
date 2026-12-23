@@ -76,6 +76,7 @@ fun ZabankhanTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
+    SystemBarsEffect(mode, dark)
     val family = appFontFamily()
     val base = Typography()
     val typography = Typography(

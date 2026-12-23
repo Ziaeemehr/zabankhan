@@ -62,7 +62,7 @@ class LibrarySnapshotBuilder(
                 "license" to t.license, "publishedAt" to t.publishedAt, "level" to t.level, "pinned" to t.pinned, "readMark" to t.readMark,
                 "voice" to t.voice, "ratePercent" to t.ratePercent, "translationLang" to t.translationLang,
                 "pdfHash" to pdfHash, "bodyHash" to bodyHash, "imageHash" to imageHash,
-                "pdfName" to t.pdfPath?.substringAfterLast('/'), "bodyName" to t.bodyPath?.substringAfterLast('/'), "imageName" to t.imagePath?.substringAfterLast('/'),
+                "pdfName" to t.pdfPath?.toPath()?.name, "bodyName" to t.bodyPath?.toPath()?.name, "imageName" to t.imagePath?.toPath()?.name,
                 "hasBodyInline" to bodyInline
             ), blobs)
             add(LibraryKinds.POSITION, "pos:${t.syncId}", obj("lastOffset" to t.lastOffset, "lastChunkIndex" to t.lastChunkIndex, "lastPositionMs" to t.lastPositionMs, "lastAccessedAtMs" to t.lastAccessedAtMs))

@@ -19,6 +19,8 @@ Never commit these credentials. With no properties file, release artifacts are u
 
 The `Release` workflow in `.github/workflows/release.yml` builds a signed Play APK and Play AAB, and attaches them to a GitHub release with the Play R8 mapping and `SHA256SUMS`. Users can install the APK directly; the AAB is for Google Play submission. It does not upload to stores.
 
+The same run builds the desktop packages with `.github/workflows/desktop.yml`, which also installs and starts each of them: `macos-arm64.dmg`, `macos-intel.dmg`, `windows-x64.msi` and `linux-x64.deb`, each named `zabankhan-<version>-…`. The desktop app looks for exactly these names when it checks for a new version. The packages are not signed by Apple or Microsoft, so macOS and Windows warn on the first start. The optional secret `ZABANKHAN_DESKTOP_GOOGLE_CLIENT_JSON` turns on Google sign-in. If one platform fails, nothing is published.
+
 For iOS, GitHub automatically provides **Source code (zip)** and **Source code (tar.gz)** for the published version. Users can download the source and build with Xcode using the instructions below and their own Apple signing setup. No IPA is published: general iOS distribution requires TestFlight/App Store, or an Ad Hoc profile covering each registered device. Source archives are not installable apps.
 
 Before running it, add these repository secrets under **Settings → Secrets and variables → Actions** using your existing release keystore:

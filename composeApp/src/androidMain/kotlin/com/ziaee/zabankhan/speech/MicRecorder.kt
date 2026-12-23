@@ -8,13 +8,11 @@ import android.media.AudioTrack
 import android.media.MediaRecorder
 import kotlin.concurrent.thread
 
-const val SAMPLE_RATE = 16_000
 private const val MAX_SAMPLES = SAMPLE_RATE * 30
 
-internal fun durationMsOf(samples: Int): Long = samples * 1000L / SAMPLE_RATE
 
 /** Records mono 16 kHz PCM into memory. Never touches disk. Caller must hold RECORD_AUDIO. */
-class MicRecorder {
+actual class MicRecorder {
     private var record: AudioRecord? = null
     private var worker: Thread? = null
     @Volatile private var running = false
@@ -22,7 +20,7 @@ class MicRecorder {
     @Volatile private var size = 0
 
     @SuppressLint("MissingPermission")
-    fun start() {
+    actual fun start() {
         if (running) return
         val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val r = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, SAMPLE_RATE,
@@ -40,7 +38,7 @@ class MicRecorder {
         }
     }
 
-    fun stop(): ShortArray {
+    actual fun stop(): ShortArray {
         running = false
         worker?.join(500)
         worker = null
@@ -49,14 +47,14 @@ class MicRecorder {
         return buffer.copyOf(size)
     }
 
-    fun cancel() { stop(); size = 0 }
+    actual fun cancel() { stop(); size = 0 }
 }
 
 /** Plays back an in-memory recording for "Replay mine". */
-object PcmPlayer {
+actual object PcmPlayer {
     private var track: AudioTrack? = null
 
-    fun play(pcm: ShortArray) {
+    actual fun play(pcm: ShortArray) {
         stop()
         val t = AudioTrack.Builder()
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
@@ -71,5 +69,5 @@ object PcmPlayer {
         track = t
     }
 
-    fun stop() { track?.run { runCatching { stop() }; release() }; track = null }
+    actual fun stop() { track?.run { runCatching { stop() }; release() }; track = null }
 }

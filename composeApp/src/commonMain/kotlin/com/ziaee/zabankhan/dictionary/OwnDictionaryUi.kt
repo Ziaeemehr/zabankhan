@@ -744,7 +744,7 @@ fun OwnDictionarySettings(vm: AppViewModel, settings: AppSettings, openSearch: (
             }
         }
     }
-    Languages.visibleLearning.filter { it.ownDictionaryAvailable && it.code in settings.learningLangs }.forEach { lang ->
+    Languages.enabledLearning.filter { it.ownDictionaryAvailable && it.code in settings.learningLangs }.forEach { lang ->
         key(lang.code) {
             Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 DictionaryDownloadBlock(

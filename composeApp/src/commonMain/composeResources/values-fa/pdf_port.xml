@@ -4,7 +4,7 @@
   <string name="pdf_share_failed">اشتراک پی‌دی‌اف ممکن نیست.</string>
   <string name="pdf_page_indicator">صفحهٔ %1$d از %2$d</string>
   <string name="pdf_page_short">%1$d / %2$d</string>
-  <string name="pdf_translate_sentence">ترجمهٔ جملهٔ لمس‌شده</string>
+  <string name="pdf_translate_sentence">ترجمهٔ این جمله</string>
   <string name="pdf_recognized_text">متن شناسایی‌شده</string>
   <string name="pdf_go_to_page">رفتن به صفحه</string>
   <string name="pdf_go_to_page_go">برو</string>

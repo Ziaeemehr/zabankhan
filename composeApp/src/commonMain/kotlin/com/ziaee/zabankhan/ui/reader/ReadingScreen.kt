@@ -63,6 +63,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.input.key.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.foundation.gestures.scrollBy
@@ -102,6 +103,10 @@ import kotlinx.coroutines.isActive
 
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.ActionMenuDivider
+import com.ziaee.zabankhan.ui.DesktopShortcuts
+import com.ziaee.zabankhan.ui.LocalSidePanel
+import com.ziaee.zabankhan.ui.commandPressed
+import com.ziaee.zabankhan.ui.desktopStringResource
 import com.ziaee.zabankhan.ui.EditorialActionMenu
 import com.ziaee.zabankhan.ui.EditorialBottomSheet
 import com.ziaee.zabankhan.ui.theme.*
@@ -162,6 +167,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     }
     if (text.pdfPath != null) { com.ziaee.zabankhan.pdf.PdfReaderScreen(vm, settings, text, onBack); return }
     val lang = requireNotNull(Languages.byCode(text.lang))
+    val voiceEngine = settings.voiceEngineFor(lang.code)
     val isDialogue = text.externalKey?.startsWith("learning:dialogue:") == true
     val lessonProgress = if (isDialogue) dialogueReadingPercent(text) else null
     val currentLesson = lesson?.takeIf { it.externalKey == text.externalKey }
@@ -207,7 +213,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     LaunchedEffect(speechRouter) { speechRouter?.offlineSwitchedNotice?.collect { offlineNotice = true; delay(2200); offlineNotice = false } }
     val showOfflinePrompt = remember(textId, lang.code) { mutableStateOf(false) }
     val startOfflineDownload = remember(textId, lang.code) { mutableStateOf(false) }
-    val shouldPromptOffline = settings.voiceEngine == "online" &&
+    val shouldPromptOffline = voiceEngine == "online" &&
         OfflineVoicePolicy.supportsLanguage(lang.code) &&
         shouldOfferOfflineDownload(
             SpeechEngine.offlineTtsAvailable,
@@ -216,7 +222,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
             settings.offlineTtsPromptLaterCount[lang.code] ?: 0,
         )
     fun startReaderPlayback(start: () -> Unit) { if (shouldPromptOffline) showOfflinePrompt.value = true else start() }
-    val playback = remember(textId, speechParts, lang, settings.voiceEngine) {
+    val playback = remember(textId, speechParts, lang, voiceEngine) {
         ReaderPlayback(tts, speechParts, lang, textId, skipFailedItems = isDialogue)
     }
     val speaking by playback.isSpeaking.collectAsState()
@@ -280,8 +286,8 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                 (part.sourceOffsets.getOrElse(range.first) { part.offset }..part.sourceOffsets.getOrElse(range.last) { part.offset })
         }
     } }
-    var voices by remember(tts, lang, settings.voiceEngine) { mutableStateOf(emptyList<TtsVoice>()) }
-    LaunchedEffect(voiceMenuExpanded, tts, lang, settings.voiceEngine) {
+    var voices by remember(tts, lang, voiceEngine) { mutableStateOf(emptyList<TtsVoice>()) }
+    LaunchedEffect(voiceMenuExpanded, tts, lang, voiceEngine) {
         if (!voiceMenuExpanded) return@LaunchedEffect
         repeat(10) {
             voices = tts.voices(lang.code)
@@ -507,6 +513,12 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
         lastHighlightColorKey = key
         clearSelection()
     }
+    val sidePanelAvailable = LocalSidePanel.current != null
+    fun openDefinition(target: ReaderSelection) {
+        if (!sidePanelAvailable) playback.pause()
+        dictionaryTarget = target
+        clearSelection()
+    }
     fun select(word: String, sentence: String, range: TextRange, openDictionary: Boolean) {
         val anchor = extensionAnchor
         if (anchor != null) {
@@ -522,7 +534,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
         val around = sentenceAround(text.body, range.min, lang)
         val selected = ReaderSelection(word, sentence, range.min until range.max,
             tokenizeSurface(word, lang).size > 1, around)
-        if (openDictionary) { playback.pause(); dictionaryTarget = selected; clearSelection() }
+        if (openDictionary) openDefinition(selected)
         else {
             selection = selected
             extendedSelection = false
@@ -564,6 +576,38 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     val videoPhrases by produceState<com.ziaee.zabankhan.watch.PronunciationPhrases?>(null, settings.videoSuggestionsEnabled, lang) {
         value = if (settings.videoSuggestionsEnabled) runCatching { vm.container.videoPronunciation.phrases(lang) }.getOrNull() else null
     }
+    fun playbackChunk() = if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex
+    fun previousSentence() = playback.previousSentence(playbackChunk(), rate, settings.ttsVoices[lang.code], settings.speechRepeat)
+    fun nextSentence() = playback.nextSentence(playbackChunk(), rate, settings.ttsVoices[lang.code], settings.speechRepeat)
+    fun togglePlayback() {
+        if (speaking) playback.pause()
+        else startReaderPlayback {
+            lastFollowedChunk = -1
+            playback.resume(playbackChunk(), rate, settings.ttsVoices[lang.code], settings.speechRepeat)
+        }
+    }
+    val canSeek = speaking && (
+        currentParagraph?.let { speechParts[it].audioPath } != null ||
+            (audioStatus == SpeechAudioStatus.READY && voiceEngine == "online")
+    )
+    DesktopShortcuts { event ->
+        when {
+            event.commandPressed && event.key == Key.F -> {
+                findOpen = true
+                findFocusRequest = true
+            }
+            event.commandPressed || event.isAltPressed -> return@DesktopShortcuts false
+            event.key == Key.Spacebar -> togglePlayback()
+            event.key == Key.Escape && findOpen -> { findOpen = false; findQuery = "" }
+            event.key == Key.Escape && textSelectionActive -> clearSelection()
+            (speaking || pageNavigation == PageNavigation.SCROLL) && event.key == Key.DirectionLeft ->
+                if (canSeek) playback.seekBy(-5_000) else previousSentence()
+            (speaking || pageNavigation == PageNavigation.SCROLL) && event.key == Key.DirectionRight ->
+                if (canSeek) playback.seekBy(5_000) else nextSentence()
+            else -> return@DesktopShortcuts false
+        }
+        true
+    }
     CompositionLocalProvider(LocalVideoPhrases provides videoPhrases, LocalReaderLanguage provides lang, LocalReadingViewport provides readingViewport,
         LocalSelectionLayoutRegistry provides selectionLayouts,
         LocalExtendedSelection provides selection?.range?.takeIf { extendedSelection || extensionAnchor != null },
@@ -584,7 +628,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                     Column(Modifier.fillMaxWidth()) {
                         // Titles taken from a Markdown first line may still carry heading markers.
                         Text(text.title.trimStart('#').trim(), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            style = MaterialTheme.typography.titleMedium, fontFamily = readerPersianFamily(text.title), fontWeight = FontWeight.SemiBold)
                         if (lessonProgress != null) Text(
                             stringResource(Res.string.learn_dialogue_progress, formatReaderNumber(lessonProgress)),
                             style = MaterialTheme.typography.labelSmall, color = palette.inkFaded,
@@ -701,7 +745,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                                 }
                             }, onClick = { moreMenuExpanded = false; vm.action { vm.container.texts.setPinned(textId, !text.pinned) } })
                             // Full-document synthesis is available with the cached online engine.
-                            if (settings.voiceEngine == "online") DropdownMenuItem(text = { Text(stringResource(if (text.externalKey?.startsWith("learning:dialogue:") == true) Res.string.learn_dialogue_download_audio else Res.string.settings_synthesize_full_document)) },
+                            if (voiceEngine == "online") DropdownMenuItem(text = { Text(stringResource(if (text.externalKey?.startsWith("learning:dialogue:") == true) Res.string.learn_dialogue_download_audio else Res.string.settings_synthesize_full_document)) },
                                 leadingIcon = { Icon(Icons.Default.CloudDownload, null) }, enabled = synthesisProgress == null,
                                 onClick = { moreMenuExpanded = false; scope.launch { playback.prepareAll(rate, settings.ttsVoices[lang.code]) } })
                             DropdownMenuItem(text = { Text(stringResource(Res.string.accessibility_source_info)) }, leadingIcon = { Icon(Icons.Default.Info, null) },
@@ -714,10 +758,10 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                             voiceEngineOptions(lang).forEach { (engine, label) ->
                                 DropdownMenuItem(
                                     text = { Text(label) },
-                                    leadingIcon = { if (settings.voiceEngine == engine) Icon(Icons.Default.Check, null) },
+                                    leadingIcon = { if (voiceEngine == engine) Icon(Icons.Default.Check, null) },
                                     onClick = {
                                         voiceEngineMenuExpanded = false
-                                        if (settings.voiceEngine != engine) vm.action { vm.container.settings.setVoiceEngine(engine) }
+                                        if (voiceEngine != engine) vm.action { vm.container.settings.setVoiceEngine(engine, lang.code) }
                                     }
                                 )
                             }
@@ -762,13 +806,9 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                 }
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     PlaybackControls(palette, speaking, audioStatus == SpeechAudioStatus.PREPARING || synthesisProgress != null, rate,
-                        previous = { playback.previousSentence(if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex, rate, settings.ttsVoices[lang.code], settings.speechRepeat) },
-                        next = { playback.nextSentence(if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex, rate, settings.ttsVoices[lang.code], settings.speechRepeat) },
-                        seek = { playback.seekBy(it) }, canSeek = speaking && (
-                            currentParagraph?.let { speechParts[it].audioPath } != null ||
-                                (audioStatus == SpeechAudioStatus.READY && settings.voiceEngine == "online")
-                        ),
-                        toggle = { if (speaking) playback.pause() else startReaderPlayback { lastFollowedChunk = -1; playback.resume(if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex, rate, settings.ttsVoices[lang.code], settings.speechRepeat) } },
+                        previous = ::previousSentence, next = ::nextSentence,
+                        seek = { playback.seekBy(it) }, canSeek = canSeek,
+                        toggle = ::togglePlayback,
                         changeRate = { rate = it; vm.action { vm.container.settings.setSpeechRate(it) }
                             if (speaking) playback.startAt(spokenSentence?.first ?: parts.getOrNull(listState.firstVisibleItemIndex)?.offset ?: 0,
                                 rate, settings.ttsVoices[lang.code], settings.speechRepeat) },
@@ -909,6 +949,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                         requestedAnchor = requestedPageAnchor,
                         onAnchorConsumed = { requestedPageAnchor = null },
                         userScrollEnabled = !textSelectionActive,
+                        arrowKeysTurnPages = !speaking,
                         onUserNavigate = { scope.launch { positionSaver.reset() } },
                         onVisiblePage = { page ->
                             visiblePage = page
@@ -1003,7 +1044,8 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                     onClick = { playback.startAt(if (pageNavigation == PageNavigation.SCROLL) readingViewport.offsets.values.minOrNull() ?: parts.getOrNull(visibleIndex)?.offset ?: 0
                         else parts.getOrNull(visibleIndex)?.let { part -> part.sourceOffsets.getOrElse(visiblePageAnchor.characterOffset) { part.offset } } ?: 0,
                         rate, settings.ttsVoices[lang.code], settings.speechRepeat) },
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = 4.dp, end = 16.dp).height(32.dp),
+                    // Leaves room for the assistant button in the same corner.
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = 4.dp, end = 72.dp).height(32.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)) {
                     Icon(Icons.Default.PlayArrow, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp))
                     Text(stringResource(if (pageNavigation == PageNavigation.SCROLL) Res.string.reading_play_from_here else Res.string.reading_play_from_page), style = MaterialTheme.typography.labelMedium)
@@ -1018,7 +1060,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                 properties = androidx.compose.ui.window.PopupProperties(dismissOnClickOutside = false)) {
                 Surface(shape = RoundedCornerShape(8.dp), tonalElevation = 6.dp, shadowElevation = 6.dp) {
                     Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-                        Text(stringResource(Res.string.selection_extend_hint))
+                        Text(desktopStringResource(Res.string.selection_extend_hint, Res.string.selection_extend_hint_desktop))
                         TextButton(onClick = ::clearSelection) { Text(stringResource(Res.string.cancel)) }
                     }
                 }
@@ -1037,9 +1079,9 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                         ProcessTextAppsPopupContent(apps, { it.invoke(); clearSelection() }, { processTextTarget = null })
                     }
                     else -> SelectionToolbarContent(
-                        onDefine = { playback.pause(); dictionaryTarget = selected; clearSelection() },
+                        onDefine = { openDefinition(selected) },
                         onCopy = { clipboard.setText(AnnotatedString(selected.word)); clearSelection() },
-                        onSave = { playback.pause(); dictionaryTarget = selected; clearSelection() },
+                        onSave = { openDefinition(selected) },
                         onListen = { playback.sentenceOnly(selected.word, selected.range.first, rate, settings.ttsVoices[lang.code]); clearSelection() },
                         onHighlight = { applyHighlight(lastHighlightColorKey) }, onChooseHighlightColor = { showHighlightPalette = true },
                         onDeleteHighlight = delete, onMore = { processTextTarget = selected.word }, onExtend = ::extendSelection)
@@ -1308,9 +1350,10 @@ private fun ChunkParagraph(
                             it,
                             fontSize = (14f * fontScale).sp,
                             lineHeight = (21f * fontScale).sp,
-                            fontStyle = if (chunk.lessonVocabulary) FontStyle.Normal else FontStyle.Italic,
+                            fontStyle = translationFontStyle(chunk),
                             color = palette.inkFaded,
-                            style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
+                            style = contentStyle(it),
+                            letterSpacing = 0.sp,
                             modifier = Modifier.fillMaxWidth()
                         )
                         if (!lessonLayout) TranslationSourceIcon(chunk.translationSource)
@@ -1361,7 +1404,7 @@ private fun EpubImage(
                 .border(1.dp, palette.divider, MaterialTheme.shapes.medium))
         block.imageAlt.takeIf { it.isNotBlank() }?.let { alt ->
             Text(alt, Modifier.padding(top = 8.dp), fontSize = (13f * fontScale).sp,
-                lineHeight = (19f * fontScale).sp, color = palette.inkFaded, textAlign = TextAlign.Center)
+                lineHeight = (19f * fontScale).sp, color = palette.inkFaded, style = contentStyle(alt), textAlign = TextAlign.Center)
         }
     }
 }
@@ -1428,13 +1471,17 @@ private fun TableBlock(
     val cellPadding = 10.dp
     val density = androidx.compose.ui.platform.LocalDensity.current
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    val headerFontFamily = readerHeadlineFamily(chunk.text)
+    // Each cell is drawn in the font of its own script, so it is measured that way too.
+    val fontFamilies = rows.map { row -> row.map { cell ->
+        val cellText = block.plainText.substring(cell.start, cell.end)
+        if (row === rows.first()) readerHeadlineFamily(cellText) else readerPersianFamily(cellText)
+    } }
     // Clicking a cell plays the table from its start: the TTS sentences don't map to cells.
     val tableSentence = chunk.sentences.firstOrNull()
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val available = maxWidth
-        val columnWidths = remember(block, fontScale, available) {
+        val columnWidths = remember(block, fontScale, available, fontFamilies) {
             val natural = (0 until columns).map { col ->
                 val widest = rows.withIndex().maxOf { (rowIndex, row) ->
                     val cell = row[col]
@@ -1445,7 +1492,7 @@ private fun TableBlock(
                             letterSpacing = 0.1.sp,
                             // Same font SentenceFlowText draws the bold header row with.
                             fontWeight = if (rowIndex == 0) FontWeight.SemiBold else null,
-                            fontFamily = if (rowIndex == 0) headerFontFamily else null
+                            fontFamily = fontFamilies[rowIndex][col]
                         )
                     ).size.width
                 }
@@ -1762,13 +1809,14 @@ internal fun SentenceFlowText(
     // justifyBySpaceWidening): Compose 1.7's TextAlign.Justify draws stretched lines but
     // reports unstretched glyph positions, so selection, handles and hit-testing drifted
     // off the visible characters.
-    val baseStyle = (style ?: TextStyle(
+    val persianFamily = readerPersianFamily(chunk.text)
+    val baseStyle = (style?.let { it.copy(fontFamily = persianFamily ?: it.fontFamily) } ?: TextStyle(
         fontSize = fontSize,
         lineHeight = lineHeight,
         letterSpacing = BASE_LETTER_SPACING,
         fontWeight = fontWeight,
         fontFamily = if (chunk.block.type == BlockType.HEADER || (fontWeight != null && !chunk.lessonVocabulary))
-            headingFontFamily else null,
+            headingFontFamily else persianFamily,
     )).copy(
         color = color,
         textAlign = TextAlign.Start,
@@ -2226,7 +2274,7 @@ private fun ContentsSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(chunk.text, fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Medium)
+                        Text(chunk.text, fontFamily = readerPersianFamily(chunk.text), fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Medium)
                         Text(
                             stringResource(Res.string.reading_position, index + 1, totalChunks),
                             style = MaterialTheme.typography.labelSmall,
@@ -2291,6 +2339,7 @@ private fun SourceInfoSheet(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         doc.sourceName ?: stringResource(Res.string.source_default_label),
+                        fontFamily = readerPersianFamily(doc.sourceName.orEmpty()),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.weight(1f)
                     )
@@ -2300,8 +2349,8 @@ private fun SourceInfoSheet(
                         }
                     }
                 }
-                doc.author?.let { Text(stringResource(Res.string.source_author_label, it), style = MaterialTheme.typography.bodyLarge) }
-                doc.license?.let { Text(stringResource(Res.string.source_license_label, it), style = MaterialTheme.typography.bodyLarge) }
+                doc.author?.let { Text(stringResource(Res.string.source_author_label, it), fontFamily = readerPersianFamily(it), style = MaterialTheme.typography.bodyLarge) }
+                doc.license?.let { Text(stringResource(Res.string.source_license_label, it), fontFamily = readerPersianFamily(it), style = MaterialTheme.typography.bodyLarge) }
                 doc.publishedAt?.let {
                     Text(stringResource(Res.string.source_published_label, formatReaderDate(it)), style = MaterialTheme.typography.bodyLarge)
                 }

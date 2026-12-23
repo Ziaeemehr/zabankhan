@@ -1,5 +1,7 @@
 package com.ziaee.zabankhan.watch
 
+import com.ziaee.zabankhan.ui.LocalVideoLevel
+import com.ziaee.zabankhan.ui.CoversVideo
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -52,7 +54,9 @@ fun PronunciationClipsDialog(vm: AppViewModel, settings: AppSettings, lang: Lang
     LaunchedEffect(lang.code, query) {
         try { hits = repository.search(lang, query) } catch (e: CancellationException) { throw e } catch (e: Exception) { failed = true }
     }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    CoversVideo()
+    val level = LocalVideoLevel.current + 1
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) { CompositionLocalProvider(LocalVideoLevel provides level) {
         // Top-aligned and nearly edge to edge, so the video gets as much width as possible.
         Box(Modifier.fillMaxSize().statusBarsPadding(), contentAlignment = Alignment.TopCenter) {
         Surface(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp), shape = RoundedCornerShape(16.dp), tonalElevation = 6.dp) {
@@ -75,7 +79,7 @@ fun PronunciationClipsDialog(vm: AppViewModel, settings: AppSettings, lang: Lang
             }
         }
         }
-    }
+    } }
 }
 
 @Composable

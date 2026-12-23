@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.ui
 
+import com.ziaee.zabankhan.ui.desktopSecondaryClick
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -762,12 +763,14 @@ private fun LibraryFolderHeader(
     canSelect: Boolean = true
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
+    val openContextMenu = { if (contextActions) menuExpanded = true }
     Box {
     Row(
         modifier = modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .desktopSecondaryClick(openContextMenu)
             .combinedClickable(
                 onClick = { if (selectionMode) onSelect() else onToggle?.invoke() },
-                onLongClick = { if (contextActions) menuExpanded = true }
+                onLongClick = openContextMenu
             )
             .heightIn(min = 48.dp)
             .padding(start = (16 + (depth * 20).coerceAtMost(100)).dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
@@ -862,6 +865,7 @@ private fun LibraryRow(
             .fillMaxWidth()
             .testTag("libraryRow_${doc.id}")
             .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.background)
+            .desktopSecondaryClick(onLongClick)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically

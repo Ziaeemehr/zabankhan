@@ -17,9 +17,12 @@ class LanguageDataPackTest {
             loadLemmaLexicon("a\tavoir", "", Languages.FRENCH))
         assertEquals("avoir faim", matcher.match("il a faim").single().expression)
     }
-    @Test fun onlyFrenchHasBundledLearningData() {
+    @Test fun onlyFrenchHasExams() {
         assertTrue(LanguageDataPacks.available(Languages.FRENCH.code))
-        assertFalse(LanguageDataPacks.available(Languages.ENGLISH.code))
+        assertTrue(LanguageDataPacks.available(Languages.ENGLISH.code))
+        assertFalse(LanguageDataPacks.hasExams(Languages.ENGLISH.code))
+        assertTrue(LanguageDataPacks.available(Languages.GERMAN.code))
+        assertFalse(LanguageDataPacks.hasExams(Languages.GERMAN.code))
         assertFalse(LanguageDataPacks.available(Languages.PERSIAN.code))
     }
     @Test fun orderedBlocksAndUtf16HighlightsSurvivePort() {

@@ -20,7 +20,6 @@ import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
 
-private const val AUDIO_BASE = "https://ziaeemehr.github.io/zabankhan-learn/audio"
 private val audioFiles = FileSystem.SYSTEM
 private val audioJson = Json { ignoreUnknownKeys = true }
 private val audioPathSegment = Regex("[A-Za-z0-9_][A-Za-z0-9._-]*")
@@ -109,15 +108,22 @@ internal suspend fun downloadLevelAudio(
     language: String,
     level: String,
     lessons: List<DialoguePreviewLesson>,
+    audioBase: String,
     onProgress: (Float) -> Unit,
 ) {
     require(learningPackLanguageCode.matches(language) && level.uppercase() in learningLevels)
-    val legacyBase = "$AUDIO_BASE/${level.lowercase()}"
-    var base = "$AUDIO_BASE/$language/${level.lowercase()}"
+    val legacyBase = "$audioBase/${level.lowercase()}"
+    var base = "$audioBase/$language/${level.lowercase()}"
     var response = http.get("$base/manifest.json") { expectSuccess = false }
     if (language == Languages.FRENCH.code && response.status == HttpStatusCode.NotFound) {
         base = legacyBase
         response = http.get("$base/manifest.json") { expectSuccess = false }
+    }
+    if (language != Languages.FRENCH.code && response.status == HttpStatusCode.NotFound) {
+        // No recordings published for this level: its lessons are read by the chosen voice.
+        // French levels all have recordings, so there a 404 is a passing fault and must stay retryable.
+        onProgress(1f)
+        return
     }
     check(response.status == HttpStatusCode.OK)
     val byLesson = parseLevelAudioManifest(response.bodyAsBytes().decodeToString(), level)

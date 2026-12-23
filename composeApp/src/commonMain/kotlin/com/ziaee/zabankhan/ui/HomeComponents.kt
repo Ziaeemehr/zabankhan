@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.ui
 
+import okio.Path.Companion.toPath
 import kotlinx.coroutines.IO
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -227,7 +228,7 @@ internal fun HomeShortcuts(
             colors.primary, stringResource(Res.string.grammar_entry_description, languageLabel), grammar))
         add(HomeShortcut(Icons.Default.CollectionsBookmark, stringResource(Res.string.home_shortcut_datasets),
             tone(0xFF80552D, 0xFFEDC698), stringResource(Res.string.dataset_home_count, packs), datasets))
-        if (language != Languages.GERMAN && com.ziaee.zabankhan.datapack.LanguageDataPacks.available(language.code)) {
+        if (com.ziaee.zabankhan.datapack.LanguageDataPacks.hasExams(language.code)) {
             add(HomeShortcut(Icons.Default.School, stringResource(Res.string.exams_title),
                 tone(0xFF963F60, 0xFFFFC0D9), stringResource(Res.string.exams_entry_description), exams))
         }
@@ -262,8 +263,9 @@ internal fun DocumentThumbnail(doc: TextDocument, modifier: Modifier = Modifier,
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             doc.imagePath?.let { saved ->
                 runCatching {
-                    val path = if (saved.startsWith("/")) saved else "${com.ziaee.zabankhan.pdf.AppFiles.filesDir}/$saved"
-                    loadImportImage(path)
+                    val path = saved.toPath()
+                    val local = if (path.isAbsolute) path else com.ziaee.zabankhan.pdf.AppFiles.filesDir.toPath() / path
+                    loadImportImage(local.toString())
                 }.getOrNull()
             }
         }
@@ -437,11 +439,11 @@ internal fun NewsHeadlineRow(headline: Headline, onClick: () -> Unit) {
     }
 }
 
-/** shortcut: always French Reader's source placeholder, since no network image loader exists; add one to show feed images. */
 @Composable
-internal fun NewsCardImage(@Suppress("UNUSED_PARAMETER") headline: Headline, modifier: Modifier = Modifier) {
+internal fun NewsCardImage(image: androidx.compose.ui.graphics.ImageBitmap?, modifier: Modifier = Modifier) {
     Box(modifier.background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
-        Icon(Icons.AutoMirrored.Filled.Article, contentDescription = stringResource(Res.string.home_news_image_unavailable),
+        if (image != null) androidx.compose.foundation.Image(image, null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        else Icon(Icons.AutoMirrored.Filled.Article, contentDescription = stringResource(Res.string.home_news_image_unavailable),
             tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

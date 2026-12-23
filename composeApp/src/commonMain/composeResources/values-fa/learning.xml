@@ -192,6 +192,7 @@
     <string name="learn_retell_guide_show">راهنمای دریافت بازخورد</string>
     <string name="learn_retell_guide_hide">پنهان کردن راهنما</string>
     <string name="learn_retell_guide">روی کپی دستور بزن و آن را در یک برنامهٔ گفت‌وگوی هوش مصنوعی با حالت صوتی (ChatGPT، Gemini یا Claude) بچسبان. بازگویی‌ات را با صدا بگو تا بازخورد بگیری؛ یا آن را تایپ کن / از میکروفون صفحه‌کلید پایین برای بازخورد درون‌برنامه‌ای استفاده کن.</string>
+    <string name="learn_retell_guide_desktop">روی کپی دستور بزن و آن را در یک برنامهٔ گفت‌وگوی هوش مصنوعی با حالت صوتی (ChatGPT، Gemini یا Claude) بچسبان. بازگویی‌ات را با صدا بگو تا بازخورد بگیری؛ یا آن را پایین تایپ کن تا در خود برنامه بازخورد بگیری.</string>
     <string name="learn_retell_copy_prompt">کپی دستور</string>
     <string name="learn_retell_copied">کپی شد</string>
     <string name="learn_retell_your_answer">بازگویی تو</string>

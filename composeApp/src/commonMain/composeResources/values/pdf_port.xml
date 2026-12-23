@@ -4,7 +4,7 @@
   <string name="pdf_share_failed">Unable to share PDF.</string>
   <string name="pdf_page_indicator">Page %1$d of %2$d</string>
   <string name="pdf_page_short">%1$d / %2$d</string>
-  <string name="pdf_translate_sentence">Translate tapped sentence</string>
+  <string name="pdf_translate_sentence">Translate this sentence</string>
   <string name="pdf_recognized_text">Recognized text</string>
   <string name="pdf_go_to_page">Go to page</string>
   <string name="pdf_go_to_page_go">Go</string>

@@ -206,7 +206,7 @@ private fun conflictDisplay(payload: String): String = runCatching {
 private suspend fun pdfSizeBytes(container: AppContainer): Long = withContext(Dispatchers.IO) {
     val fs = okio.FileSystem.SYSTEM
     val root = backupPaths().files.toPath() / "pdfs"
-    val used = container.texts.pdfPaths().map { it.substringAfterLast('/') }.toSet()
+    val used = container.texts.pdfPaths().map { it.toPath().name }.toSet()
     if (!fs.exists(root)) 0L else fs.listRecursively(root).filter { it.name in used }.sumOf { fs.metadata(it).size ?: 0L }
 }
 @Composable

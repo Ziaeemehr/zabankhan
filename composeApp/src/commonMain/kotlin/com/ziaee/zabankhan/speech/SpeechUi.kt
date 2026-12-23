@@ -31,6 +31,9 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.TimeSource
 import kotlin.coroutines.resume
 
+/** Languages the XTTS-v2 model can speak; others are not offered this engine. */
+internal val xttsLanguages = setOf("en", "es", "fr", "de", "it", "pt", "pl", "tr", "ru", "nl", "cs", "ar", "zh", "ja", "hu", "ko", "hi")
+
 @Composable
 internal fun voiceEngineOptions(language: LanguageSpec): List<Pair<String, String>> = buildList {
     add("online" to stringResource(Res.string.edge_online))
@@ -39,13 +42,12 @@ internal fun voiceEngineOptions(language: LanguageSpec): List<Pair<String, Strin
         add("offline" to stringResource(Res.string.offline_french_engine, language.nativeName))
     }
     add("device" to stringResource(Res.string.edge_device))
-    if (localTtsSupported) add("local" to stringResource(Res.string.local_tts_engine))
+    if (localTtsSupported && language.code in xttsLanguages) add("local" to desktopStringResource(Res.string.local_tts_engine, Res.string.local_tts_engine_desktop))
 }
 
 @Composable
 internal fun VoiceSettingsRow(
     language: LanguageSpec,
-    showLanguage: Boolean,
     voices: List<TtsVoice>,
     selectedId: String?,
     useSystemDefault: Boolean,
@@ -55,7 +57,6 @@ internal fun VoiceSettingsRow(
     val languageLabel = languageName(language)
     val label = when {
         voices.isEmpty() -> languageLabel
-        showLanguage -> stringResource(Res.string.speech_voice_for_language, languageLabel)
         else -> stringResource(Res.string.speech_voice)
     }
     Row(

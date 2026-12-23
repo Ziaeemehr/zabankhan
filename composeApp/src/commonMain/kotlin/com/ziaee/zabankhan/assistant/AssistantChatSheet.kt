@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.assistant
 
+import com.ziaee.zabankhan.ui.CoversVideo
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -87,7 +88,7 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
     val selected = currentSettings?.let(service::chosenProvider)
     val cloudName = currentSettings?.let(service::cloudProviderName).orEmpty()
     val dictLang = context?.languageCode ?: settings?.learningLang
-    val canDictate = dictLang != null && Languages.visibleLearning.any { it.code == dictLang }
+    val canDictate = dictLang != null && Languages.enabledLearning.any { it.code == dictLang }
     var dictChoice by remember(dictLang) { mutableStateOf(dictLang) }
     val systemDictation = rememberSystemDictation { result ->
         result.onSuccess { text -> if (text.isNotBlank()) input = input + (if (input.isBlank()) "" else " ") + text }
@@ -146,6 +147,7 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
     val latestPersist by rememberUpdatedState(::persist)
     DisposableEffect(Unit) { onDispose { latestPersist() } }
     LaunchedEffect(messages.size, streaming) { if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex) }
+    CoversVideo()
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().fillMaxHeight().imePadding().navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // The sheet is its own window: its keyboard controller, not the screen's, closes the IME.
@@ -230,7 +232,7 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
             if (activeModel == null && offline.isSupported && selected != AssistantProvider.CLOUD) {
                 Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) {
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(Res.string.assistant_download_prompt), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(Res.string.assistant_download_prompt, (offline.recommendedModel ?: offline.models.firstOrNull())?.sizeGb.orEmpty()), style = MaterialTheme.typography.bodyMedium)
                         Text(stringResource(Res.string.assistant_voice_tip), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
                         if (modelState is AssistantState.Downloading) {
                             TextButton(onClick = { offline.cancelDownload() }) { Text(stringResource(Res.string.cancel)) }

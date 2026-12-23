@@ -17,6 +17,16 @@ fun OpenSourceLicensesScreen(onBack: () -> Unit) {
             LicenseRow("sherpa-onnx", "Apache-2.0", "https://github.com/k2-fsa/sherpa-onnx")
             LicenseRow("Piper fr_FR-tom-medium", "AGPLv3 · ${stringResource(Res.string.experimental_debug_only)}", "https://github.com/rhasspy/piper")
             LicenseRow("espeak-ng", "GPLv3 · ${stringResource(Res.string.experimental_debug_only)}", "https://github.com/espeak-ng/espeak-ng")
+            if (LocalDesktopLayout.current) {
+                LicenseRow("llama.cpp", "MIT", "https://github.com/ggml-org/llama.cpp")
+                LicenseRow("Chromium Embedded Framework · JCEF", "BSD-3-Clause", "https://github.com/chromiumembedded/java-cef")
+                LicenseRow("Apache PDFBox", "Apache-2.0", "https://pdfbox.apache.org")
+                LicenseRow("Vosk", "Apache-2.0", "https://github.com/alphacep/vosk-api")
+                LicenseRow("ComposeMediaPlayer", "MIT", "https://github.com/kdroidFilter/ComposeMediaPlayer")
+                LicenseRow("JLayer", "LGPL-2.1", "http://www.javazoom.net/javalayer/javalayer.html")
+                LicenseRow("java-keyring", "BSD-3-Clause", "https://github.com/javakeyring/java-keyring")
+                LicenseRow("XTTS-v2", "Coqui Public Model License", "https://huggingface.co/coqui/XTTS-v2")
+            }
             LicenseRow("Zabankhan", "MIT", "")
         }
     }

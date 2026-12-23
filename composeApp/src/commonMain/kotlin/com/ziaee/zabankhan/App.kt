@@ -1,6 +1,8 @@
 package com.ziaee.zabankhan
 
 import androidx.compose.foundation.layout.*
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.filled.*
@@ -10,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.savedstate.read
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -102,6 +105,7 @@ private fun NavHostController.navigateToTab(route: String) {
     }
 }
 
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable private fun AppContent(
     vm: AppViewModel,
     settings: AppSettings?,
@@ -119,7 +123,6 @@ private fun NavHostController.navigateToTab(route: String) {
             val tts = remember { com.ziaee.zabankhan.speech.createTts() }
             val speaking by tts.isSpeaking.collectAsState()
             val spokenLang by com.ziaee.zabankhan.speech.SpeechActivity.language.collectAsState()
-            spokenLang?.let { lang -> com.ziaee.zabankhan.statistics.TrackActivity(container, "tts", lang, com.ziaee.zabankhan.statistics.ActivityKind.LISTENING, speaking) }
             val nav = rememberNavController()
             val reminderOpen by com.ziaee.zabankhan.reminder.ReviewReminderNavigation.pending.collectAsState()
             LaunchedEffect(reminderOpen) {
@@ -163,6 +166,19 @@ private fun NavHostController.navigateToTab(route: String) {
                 } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
                 catch (_: Exception) { /* The catalog remains available for a retry from Words. */ }
             }
+            if (LocalDesktopLayout.current) LaunchedEffect(prefs.learningLang) {
+                val language = com.ziaee.zabankhan.lang.Languages.byCode(prefs.learningLang.orEmpty()) ?: return@LaunchedEffect
+                // Runs again whenever a sync brings another deck, without interrupting a running download.
+                container.database.vocab().observeLists(language.code)
+                    .map { decks -> decks.filterNot { it.archived }.mapNotNullTo(mutableSetOf()) { it.datasetPackKey } }
+                    .distinctUntilChanged().collect { packs ->
+                        if (packs.isNotEmpty()) try {
+                            com.ziaee.zabankhan.content.DatasetRepository(container.database, language, prefs.meaningLang, container.http)
+                                .downloadMissingDeckMedia(container.cache)
+                        } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                        catch (_: Exception) { /* Cards still speak with the chosen voice; retried on the next start. */ }
+                    }
+            }
             val entry by nav.currentBackStackEntryAsState()
             val route = entry?.destination?.route
             val lessonDownloads = rememberLessonDownloads(
@@ -171,6 +187,9 @@ private fun NavHostController.navigateToTab(route: String) {
             )
             var reviewingCards by remember { mutableStateOf(false) }
             var scopedReviewIds by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<LongArray?>(null) }
+            // Card audio belongs to the review time, which is counted from the answers.
+            val reviewRoute = route == "review" || route?.startsWith("review-scope") == true
+            spokenLang?.let { lang -> com.ziaee.zabankhan.statistics.TrackActivity(container, "tts", lang, com.ziaee.zabankhan.statistics.ActivityKind.LISTENING, speaking && !reviewRoute) }
             val labels = listOf(Res.string.nav_home, Res.string.nav_library, Res.string.learn_title, Res.string.nav_dictionary, Res.string.nav_review)
             val routes = listOf("home", "library", "learn", "dictionary", "review")
             val icons = listOf(Icons.Default.Home, Icons.AutoMirrored.Filled.LibraryBooks, Icons.Default.School, Icons.Default.Translate, Icons.Default.Style)
@@ -261,11 +280,28 @@ private fun NavHostController.navigateToTab(route: String) {
                     scope.launch { snackbar.showSnackbar(message) }
                 }
             }
-            val lessonSurface = route?.startsWith("learn/resources") == true || route == "learn/questions/{level}/{id}" || route == "learn/recap/{level}/{id}" || route == "grammar"
+            val desktop = LocalDesktopLayout.current
+            val wide = isWideDesktop()
+            var lastTab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("home") }
+            val railRoute = if (desktop) railRouteOf(route, routes) else route?.takeIf { it in routes }
+            if (desktop && railRoute != null) SideEffect { lastTab = railRoute }
+            val selectedTab = railRoute ?: lastTab
+            var fullscreenWatch by remember { mutableStateOf<NavBackStackEntry?>(null) }
+            var activeReview by remember { mutableStateOf<NavBackStackEntry?>(null) }
+            val hideRail = entry != null && (entry === fullscreenWatch || entry === activeReview)
+            val limitContentWidth = route?.let {
+                !it.startsWith("reader/") && !it.startsWith("pdf/") &&
+                    !it.startsWith("watch?") && it != "achievements"
+            } ?: false
+            val lessonSurface = route?.startsWith("learn/resources") == true || route == "learn/questions/{level}/{id}" || route == "learn/recap/{level}/{id}"
             Scaffold(
-                containerColor = if (lessonSurface) com.ziaee.zabankhan.learning.interactiveLessonColors().page else MaterialTheme.colorScheme.background,
+                containerColor = when {
+                    lessonSurface -> com.ziaee.zabankhan.learning.interactiveLessonColors().page
+                    route == "home" -> homeLibraryColors(MaterialTheme.colorScheme).background
+                    else -> MaterialTheme.colorScheme.background
+                },
                 snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
-                if (route in routes && !(route == "review" && reviewingCards)) {
+                if (!wide && route in routes && !(route == "review" && (if (desktop) hideRail else reviewingCards))) {
                     val baseColors = MaterialTheme.colorScheme
                     val colors = if (route == "home") homeLibraryColors(baseColors) else baseColors
                     Column {
@@ -290,7 +326,30 @@ private fun NavHostController.navigateToTab(route: String) {
                     }
                 }
             }) { padding ->
-                NavHost(nav, "home", Modifier.padding(padding).consumeWindowInsets(padding)) {
+                DesktopWorkspace(
+                    destination = entry,
+                    wide = wide,
+                    limitContentWidth = limitContentWidth,
+                    modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+                    rail = {
+                        if (!hideRail) {
+                            val baseColors = MaterialTheme.colorScheme
+                            val colors = if (selectedTab == "home") homeLibraryColors(baseColors) else baseColors
+                            DesktopRail(
+                                tabs = routes.mapIndexed { index, target -> RailEntry(target, labels[index], icons[index]) },
+                                language = prefs.learningLang.orEmpty(), selected = selectedTab, colors = colors,
+                            ) { target ->
+                                when {
+                                    target == RAIL_ADD_STUDY_TIME -> nav.navigate(target) { launchSingleTop = true }
+                                    target == "review" -> nav.navigateToTab(target)
+                                    // A section already below the current screen is returned to, not opened a second time.
+                                    target != route && !nav.popBackStack(target, inclusive = false) -> nav.navigateToTab(target)
+                                }
+                            }
+                        }
+                    },
+                ) { navModifier ->
+                NavHost(nav, "home", navModifier) {
                     composable("home") { HomeScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("review") }, { nav.navigate("videos") }, { nav.navigate("statistics") }, { nav.navigate("discover") }, { nav.navigate("grammar") }, { nav.navigate("exams") }, { nav.navigate("settings") }, { nav.navigate("words") { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }, { nav.navigate("news") }, datasets = { nav.navigate("datasets") }, achievements = { nav.navigate("achievements") }, watchVideo = { video, path, subs -> nav.navigate(watchRoute(video, path, subs)) }, shadow = { nav.navigate("shadow") }, feedback = openFeedback, openDictionary = { nav.navigate("dictionary") }, releaseAnnouncements = { nav.navigate("release-announcements") }) }
                     composable("library") { LibraryScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("videos") }, { nav.navigate("discover") }, openAt = { id, query ->
                         nav.navigate(readerRoute(id, query))
@@ -299,7 +358,12 @@ private fun NavHostController.navigateToTab(route: String) {
                     composable("shadow") { ShadowEntryScreen(vm, prefs, { nav.popBackStack() }, { nav.navigate("shadow-videos") }) { video -> nav.navigate(watchRoute(video.videoId, video.path.orEmpty(), video.subs.orEmpty(), true)) } }
                     composable("shadow-videos") { VideoPickerScreen(vm, prefs, { nav.popBackStack() }, shadow = true) { video, path, subs -> nav.navigate(watchRoute(video, path, subs, true)) } }
                     composable("watch?videoId={videoId}&path={path}&subs={subs}&shadow={shadow}&startMs={startMs}", arguments = listOf("videoId", "path", "subs").map { name -> navArgument(name) { type = NavType.StringType; defaultValue = "" } } + navArgument("shadow") { type = NavType.BoolType; defaultValue = false } + navArgument("startMs") { type = NavType.LongType; defaultValue = 0L }) { entry ->
-                        WatchScreen(vm, prefs, entry.arguments?.read { getString("videoId") }.orEmpty(), entry.arguments?.read { getString("path") }.orEmpty(), entry.arguments?.read { getString("subs") }.orEmpty(), entry.arguments?.read { getBoolean("shadow") } ?: false, startMs = entry.arguments?.read { getLong("startMs") } ?: 0L) { nav.popBackStack() }
+                        WatchScreen(vm, prefs, entry.arguments?.read { getString("videoId") }.orEmpty(), entry.arguments?.read { getString("path") }.orEmpty(), entry.arguments?.read { getString("subs") }.orEmpty(), entry.arguments?.read { getBoolean("shadow") } ?: false, startMs = entry.arguments?.read { getLong("startMs") } ?: 0L,
+                            onFullscreenChanged = { fullscreen ->
+                                if (fullscreen) fullscreenWatch = entry
+                                else if (fullscreenWatch === entry) fullscreenWatch = null
+                            },
+                        ) { nav.popBackStack() }
                     }
                     composable("news") { NewsScreen(vm, prefs, { nav.popBackStack() }) { id -> nav.navigate("reader/$id") } }
                     composable("achievements") { com.ziaee.zabankhan.progress.AchievementsScreen(vm, prefs) { nav.popBackStack() } }
@@ -323,9 +387,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             openDailyWriting = if (language == com.ziaee.zabankhan.lang.Languages.FRENCH.code) {
                                 { nav.navigate("learn/daily-writing") }
                             } else null,
-                            openExams = if (language != Languages.GERMAN.code && LanguageDataPacks.available(language)) {
-                                { nav.navigate("exams") }
-                            } else null,
+                            openExams = if (LanguageDataPacks.hasExams(language)) ({ nav.navigate("exams") }) else null,
                             openResources = { nav.navigate("learn/resources") },
                             openDownloads = { nav.navigate("learn/downloads") },
                             openLevel = { nav.navigate("learn/dialogues?level=$it") },
@@ -462,24 +524,32 @@ private fun NavHostController.navigateToTab(route: String) {
                     composable("review-scope/{listId}?filtered={filtered}", arguments = listOf(
                         navArgument("listId") { type = NavType.LongType },
                         navArgument("filtered") { type = NavType.BoolType; defaultValue = false },
-                    )) {
-                        SideEffect { reviewingCards = false }
-                        val filtered = it.arguments?.read { getBoolean("filtered") } ?: false
+                    )) { reviewEntry ->
+                        if (!desktop) SideEffect { reviewingCards = false }
+                        val filtered = reviewEntry.arguments?.read { getBoolean("filtered") } ?: false
                         ReviewScreen(container, prefs,
                             onBack = { if (filtered) scopedReviewIds = null; nav.popBackStack() },
                             onOpenSettings = { nav.navigate("review-settings") },
-                            listScope = requireNotNull(it.arguments?.read { getLong("listId") }),
+                            listScope = requireNotNull(reviewEntry.arguments?.read { getLong("listId") }),
                             reviewEntryIds = if (filtered) remember(scopedReviewIds) { scopedReviewIds?.toSet().orEmpty() } else null,
                             onOpenDatasets = { nav.navigate("datasets") },
-                            onReviewingCardsChanged = { reviewingCards = it })
+                            onReviewingCardsChanged = {
+                                if (!desktop) reviewingCards = it
+                                else if (it) activeReview = reviewEntry
+                                else if (activeReview === reviewEntry) activeReview = null
+                            })
                     }
                     composable("datasets") { DatasetScreen(vm, prefs) { nav.popBackStack() } }
-                    composable("review") {
+                    composable("review") { reviewEntry ->
                         ReviewScreen(container, prefs,
                             onBack = { nav.popBackStack() },
                             onOpenSettings = { nav.navigate("review-settings") },
                             onOpenDatasets = { nav.navigate("datasets") },
-                            onReviewingCardsChanged = { reviewingCards = it },
+                            onReviewingCardsChanged = {
+                                if (!desktop) reviewingCards = it
+                                else if (it) activeReview = reviewEntry
+                                else if (activeReview === reviewEntry) activeReview = null
+                            },
                             onBrowseCards = { nav.navigate("browse-cards") },
                             onManageDecks = { nav.navigate("words") })
                     }
@@ -496,7 +566,7 @@ private fun NavHostController.navigateToTab(route: String) {
                         composable("feedback") { FeedbackScreen(client) { nav.popBackStack() } }
                     }
                     composable("licenses") { com.ziaee.zabankhan.ui.OpenSourceLicensesScreen { nav.popBackStack() } }
-                    composable("add") { AddTextScreen(vm, prefs, { sharedText = ""; nav.popBackStack() }, { id -> sharedText = ""; nav.navigate("reader/$id") { popUpTo("add") { inclusive = true } } }, initialText = sharedText) }
+                    composable("add") { androidx.compose.ui.backhandler.BackHandler { sharedText = ""; nav.popBackStack() }; AddTextScreen(vm, prefs, { sharedText = ""; nav.popBackStack() }, { id -> sharedText = ""; nav.navigate("reader/$id") { popUpTo("add") { inclusive = true } } }, initialText = sharedText) }
                     composable("pdf/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) {
                         ReaderScreen(vm, prefs, requireNotNull(it.arguments?.read { getLong("id") }), onOpenVocab = { nav.navigate("words") }, back = { nav.popBackStack() })
                     }
@@ -568,6 +638,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             },
                         )
                     }
+                }
                 }
             }
         }

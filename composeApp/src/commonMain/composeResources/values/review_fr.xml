@@ -15,7 +15,7 @@
     <string name="review_new_cap_reached">Today’s new-card limit is reached — more words are waiting, raise the limit in Settings or come back tomorrow</string>
     <string name="review_no_cards_due">No cards due right now — check back later</string>
     <string name="review_start">Start Review</string>
-    <string name="review_box_tap_hint">Tap a box to review only its cards</string>
+    <string name="review_box_tap_hint">Choose a box to review only its cards</string>
     <string name="review_learned_progress">%1$d of %2$d reviewed</string>
     <string name="review_learned_start">Review learned</string>
     <string name="review_box_label">Box %1$d</string>

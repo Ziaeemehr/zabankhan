@@ -71,6 +71,8 @@ import com.ziaee.zabankhan.resources.learn_retell_copied
 import com.ziaee.zabankhan.resources.learn_retell_detail
 import com.ziaee.zabankhan.resources.learn_retell_dialogue
 import com.ziaee.zabankhan.resources.learn_retell_guide
+import com.ziaee.zabankhan.resources.learn_retell_guide_desktop
+import com.ziaee.zabankhan.ui.desktopStringResource
 import com.ziaee.zabankhan.resources.learn_retell_guide_hide
 import com.ziaee.zabankhan.resources.learn_retell_guide_show
 import com.ziaee.zabankhan.resources.learn_retell_main_idea
@@ -142,7 +144,7 @@ internal fun RetellScreen(lesson: DialoguePreviewLesson, meaningLocale: String, 
                 }
                 if (guide) Card(colors = CardDefaults.cardColors(containerColor = colors.card)) { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(Res.string.learn_retell_main_idea, Res.string.learn_retell_detail, Res.string.learn_retell_rephrase).forEach { Text("•  ${stringResource(it)}", color = colors.secondary) }
-                    Text(stringResource(Res.string.learn_retell_guide), color = colors.secondary, style = MaterialTheme.typography.bodySmall)
+                    Text(desktopStringResource(Res.string.learn_retell_guide, Res.string.learn_retell_guide_desktop), color = colors.secondary, style = MaterialTheme.typography.bodySmall)
                 } }
                 Card(colors = CardDefaults.cardColors(containerColor = colors.card), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

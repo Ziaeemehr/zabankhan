@@ -130,11 +130,11 @@
     <string name="watch_back_current">Revenir à la phrase actuelle</string>
     <string name="watch_caption_error">Impossible de charger les sous-titres. Importez un fichier SRT / VTT.</string>
     <string name="watch_player_error">Erreur de lecture : %1$s</string>
+    <string name="watch_video_unavailable">YouTube n’autorise pas la lecture de cette vidéo ici, ou elle a été supprimée.</string>
     <string name="watch_no_captions">Pas de fichier de sous-titres séparé. Les sous-titres peuvent être incrustés dans l\'image. Transcription, dictionnaire et traduction sont indisponibles.</string>
     <string name="watch_fullscreen">Regarder en plein écran</string>
     <string name="watch_fullscreen_close">Quitter le plein écran</string>
     <string name="watch_loading_captions">Chargement des sous-titres…</string>
-    <string name="watch_caption_ready">Sous-titres prêts</string>
     <string name="watch_correct_captions">Améliorer les sous-titres automatiques</string>
     <string name="watch_correct_confirm">Le texte des sous-titres est envoyé au modèle cloud configuré. Le fournisseur peut facturer cette requête.</string>
     <string name="watch_correct_confirm_preserve">Les sous-titres d’origine et leur minutage sont conservés. La version améliorée est enregistrée pour cette vidéo.</string>
@@ -166,12 +166,10 @@
     <string name="speech_rate">Vitesse de lecture</string>
     <string name="speech_repeat">Nombre de lectures par phrase</string>
     <string name="speech_voice">Voix</string>
-    <string name="speech_section_voice">Voix</string>
     <string name="speech_section_playback">Lecture audio</string>
     <string name="speech_playback_description">Réglez les paramètres par défaut de la lecture à voix haute.</string>
     <string name="speech_section_recognition">Reconnaissance vocale · %1$s</string>
     <string name="speech_default">Voix du système</string>
-    <string name="speech_voice_for_language">Voix · %1$s</string>
     <string name="speech_voice_default">Voix par défaut</string>
     <string name="speech_preview_language">Écouter un extrait en %1$s</string>
     <string name="speech_auto_cards">Prononcer les cartes automatiquement</string>
@@ -196,6 +194,7 @@
     <string name="api_key_saved">•••• — Clé enregistrée</string>
     <string name="api_key_remove">Supprimer la clé API</string>
     <string name="api_key_storage">Votre clé est stockée de façon sécurisée sur cet appareil et exclue des sauvegardes. Saisissez-la à nouveau après une restauration.</string>
+    <string name="watch_transcript_beside">Transcription à côté de la vidéo</string>
     <string name="watch_compact_player">Lecteur compact</string>
     <string name="watch_full_player">Lecteur complet</string>
     <string name="watch_subtitle_size">Taille des sous-titres</string>
@@ -247,7 +246,7 @@
     <string name="grammar_search_no_results">Aucune note ne correspond à votre recherche.</string>
     <string name="grammar_filter_clear">Afficher tous les niveaux</string>
     <string name="grammar_favourites">Favoris</string>
-    <string name="grammar_favourites_empty">Aucun favori. Touchez l’étoile d’une note pour l’ajouter.</string>
+    <string name="grammar_favourites_empty">Aucun favori. Appuyez sur l’étoile d’une note pour l’ajouter.</string>
     <string name="grammar_recent_empty">Vous n’avez encore ouvert aucune note.</string>
     <string name="grammar_posters">Infographies</string>
     <string name="grammar_posters_empty">Les affiches de synthèse de chaque sujet apparaîtront ici.</string>
@@ -300,6 +299,8 @@
     <string name="font_scale_medium">Moyenne</string>
     <string name="font_scale_small">Petite</string>
     <string name="font_scale_xlarge">Très grande</string>
+    <string name="gesture_guide_title_desktop">Guide de la souris</string>
+    <string name="gesture_reading_row_2_desktop">Glisser sur les mots → sélectionner du texte</string>
     <string name="gesture_guide_title">Guide des gestes</string>
     <string name="highlight_blue">Bleu</string>
     <string name="highlight_choose_color">Choisir une couleur</string>
@@ -390,6 +391,7 @@
     <string name="gesture_kind_horizontal_swipe">Balayage horizontal</string>
     <string name="gesture_kind_long_press">Appui long</string>
     <string name="gesture_kind_tap">Toucher</string>
+    <string name="gesture_kind_tap_desktop">Cliquer</string>
     <string name="gesture_kind_vertical_swipe">Balayage vertical / défilement</string>
     <string name="gesture_reading_row_1">Mot français → dictionnaire</string>
     <string name="gesture_reading_title">Lecture</string>
@@ -397,6 +399,7 @@
     <string name="pdf_full_dictionary">Dictionnaire complet</string>
     <string name="pdf_open_dictionary_search">Ouvrir la recherche dans le dictionnaire</string>
     <string name="pdf_dictionary_on_tap">Ouvrir le dictionnaire au toucher</string>
+    <string name="pdf_dictionary_on_tap_desktop">Ouvrir le dictionnaire au clic</string>
     <string name="pdf_translation_engine">Moteur de traduction</string>
     <string name="pdf_vocab_save_failed">Échec de l’enregistrement. Réessayez.</string>
 
@@ -415,9 +418,10 @@
     <string name="highlight_hue">Teinte</string>
     <string name="selection_extend">Étendre la sélection</string>
     <string name="selection_extend_hint">Touchez un mot pour étendre la sélection</string>
+    <string name="selection_extend_hint_desktop">Cliquez sur un mot pour étendre la sélection</string>
     <string name="library_select_folder">Sélectionner le dossier</string>
     <string name="library_folder_selection_count">%1$d dossiers sélectionnés</string>
-    <string name="assistant_not_enough_ram">Mémoire RAM insuffisante sur ce téléphone</string>
+    <string name="assistant_not_enough_ram">Mémoire RAM insuffisante sur cet appareil</string>
     <string name="assistant_needs_ram">Nécessite %1$s Go de RAM</string>
     <string name="assistant_model_ready">Prêt</string>
     <string name="assistant_provider_offline">Sur l’appareil · gratuit</string>
@@ -427,10 +431,10 @@
     <string name="assistant_provider_section">Fournisseur de l’assistant</string>
     <string name="assistant_provider_hint">Choisissez le fournisseur dans la conversation.</string>
     <string name="assistant_settings_title">Assistant hors ligne (expérimental)</string>
-    <string name="assistant_settings_description">Téléchargez le modèle de 2,6 Go en Wi-Fi pour expliquer la grammaire hors ligne.</string>
-    <string name="assistant_model_size">2,6 Go</string>
-    <string name="assistant_wifi_advice">Utilisez le Wi-Fi pour le téléchargement de 2,6 Go. Les explications fonctionnent hors ligne et sont gratuites.</string>
-    <string name="assistant_download_prompt">Pour utiliser cette fonction, téléchargez l’assistant hors ligne (2,6 Go, fonctionne sans internet, gratuit). Télécharger maintenant ?</string>
+    <string name="assistant_settings_description">Téléchargez une fois un modèle pour expliquer la grammaire hors ligne.</string>
+    <string name="assistant_recommended">Recommandé pour cet appareil</string>
+    <string name="assistant_wifi_advice">Les modèles sont volumineux : utilisez le Wi-Fi. Les explications fonctionnent hors ligne et sont gratuites.</string>
+    <string name="assistant_download_prompt">Pour utiliser cette fonction, téléchargez l’assistant hors ligne (%1$s Go, fonctionne sans internet, gratuit). Télécharger maintenant ?</string>
     <string name="assistant_download">Télécharger l’assistant</string>
     <string name="assistant_explain_grammar">Expliquer la grammaire</string>
     <string name="assistant_generating">Génération de l’explication…</string>
@@ -521,7 +525,7 @@
     <string name="grammar_review_path">Parcours de révision conseillé</string>
     <string name="grammar_review_start">Commencer ici</string>
     <string name="grammar_study_index">Parcours de grammaire</string>
-    <string name="grammar_study_index_hint">Suivez les branches dans l’ordre ; touchez une leçon pour la lire.</string>
+    <string name="grammar_study_index_hint">Suivez les branches dans l’ordre ; ouvrez une leçon pour la lire.</string>
     <string name="grammar_index_expanded">Développé</string>
     <string name="grammar_index_collapsed">Réduit</string>
     <string name="grammar_previous_lesson">Leçon précédente</string>
@@ -546,4 +550,24 @@
     <string name="assistant_stop">Arrêter</string>
     <string name="assistant_send">Envoyer</string>
     <string name="assistant_close">Fermer</string>
+    <string name="assistant_wifi_advice_desktop">Les modèles pèsent plusieurs gigaoctets. Ensuite, les explications fonctionnent hors ligne et sont gratuites.</string>
+    <string name="assistant_model_active">Prêt · utilisé</string>
+    <string name="translation_local_model">Modèle sur cet ordinateur (Gemma)</string>
+    <string name="translation_local_model_hint">Traduit sur cet ordinateur, sans internet. Si le modèle échoue, la traduction Google est utilisée. Un modèle plus grand traduit mieux mais plus lentement. Le plus grand modèle installé est utilisé. La première traduction est lente, le temps de charger le modèle.</string>
+    <string name="xtts_title">Voix XTTS</string>
+    <string name="xtts_this_computer">Cet ordinateur</string>
+    <string name="xtts_server_address">Adresse du serveur</string>
+    <string name="xtts_unsupported">Cet ordinateur ne peut pas exécuter XTTS. Utilisez une adresse de serveur.</string>
+    <string name="xtts_install_agreement">L’installation télécharge de 3 à 5 Go. La licence Coqui CPML autorise uniquement un usage non commercial. En sélectionnant « Installer », vous acceptez cette licence.</string>
+    <string name="xtts_not_installed">XTTS n’est pas installé</string>
+    <string name="xtts_ready">XTTS est installé</string>
+    <string name="xtts_install_error">Échec de la configuration de XTTS (%1$s)</string>
+    <string name="xtts_step_download">Téléchargement de uv…</string>
+    <string name="xtts_step_python">Préparation de Python…</string>
+    <string name="xtts_step_packages">Installation de XTTS et de ses dépendances…</string>
+    <string name="xtts_step_model">Téléchargement et test du modèle vocal (1,9 Go)…</string>
+    <string name="xtts_step_remove">Désinstallation de XTTS…</string>
+    <string name="xtts_install">Installer</string>
+    <string name="xtts_uninstall">Désinstaller</string>
+    <string name="xtts_save_failed">Impossible d’enregistrer les paramètres XTTS</string>
 </resources>

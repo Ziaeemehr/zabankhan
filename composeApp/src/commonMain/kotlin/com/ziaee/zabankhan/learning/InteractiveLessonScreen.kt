@@ -58,6 +58,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -85,6 +87,7 @@ import com.ziaee.zabankhan.speech.createAudioPlayer
 import com.ziaee.zabankhan.speech.createTts
 import com.ziaee.zabankhan.speech.createSpeechRecognizer
 import com.ziaee.zabankhan.speech.passes
+import com.ziaee.zabankhan.ui.LocalDesktopLayout
 import com.ziaee.zabankhan.ui.reader.ShadowingAlignment
 import com.ziaee.zabankhan.speech.rememberVoiceRecordingPermission
 import com.ziaee.zabankhan.ui.contentStyle
@@ -286,6 +289,7 @@ internal fun InteractiveLessonScreen(
         if (page == InteractiveLessonPage.Retell) retellPage { page = InteractiveLessonPage.None } else resourcesPage { page = InteractiveLessonPage.None }
         return
     }
+    var feedbackHeight by remember { mutableIntStateOf(0) }
     Box(Modifier.fillMaxSize()) {
       Column(
         Modifier.fillMaxSize().background(colors.page)
@@ -422,6 +426,7 @@ internal fun InteractiveLessonScreen(
         }
         AnimatedVisibility(
             visible = checked != null,
+            modifier = Modifier.onSizeChanged { feedbackHeight = it.height },
             enter = if (motion) slideInVertically(tween(350, easing = lessonEasing)) { it } else EnterTransition.None,
             exit = ExitTransition.None,
         ) {
@@ -431,7 +436,11 @@ internal fun InteractiveLessonScreen(
         }
       }
       AssistantFab(
-          Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 88.dp),
+          Modifier.align(Alignment.BottomEnd).padding(
+              end = 20.dp,
+              // Above the feedback sheet, so the button never covers its text.
+              bottom = maxOf(88.dp, with(LocalDensity.current) { (if (checked != null) feedbackHeight else 0).toDp() } + 12.dp),
+          ),
           context = { AssistantContext(lesson.titleFr, lesson.asMarkdown(meaningLocale), lesson.targetLanguage, threadKey = "lesson:${lesson.id}") },
       )
     }
@@ -1283,7 +1292,8 @@ private fun LessonScene(
     }
     LessonCoverImage(
         cover,
-        Modifier.fillMaxWidth().height(height).graphicsLayer {
+        // The wide desktop column would crop the picture to a thin band through the faces.
+        Modifier.fillMaxWidth().height(if (LocalDesktopLayout.current) 250.dp else height).graphicsLayer {
             alpha = entrance.value
             scaleX = .96f + .04f * entrance.value
             scaleY = scaleX

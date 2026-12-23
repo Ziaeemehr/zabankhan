@@ -57,6 +57,8 @@ data class LanguageSpec(
     val offlineTtsModel: OfflineTtsModel? = null,
     /** Accented letters that make different words ("schon" / "schön"), so clip search must not fold them. */
     val distinctAccents: String = "",
+    /** Selectable, but its content is still incomplete; pickers say so. */
+    val experimental: Boolean = false,
 )
 
 object Languages {
@@ -169,6 +171,7 @@ object Languages {
         ownDictionaryAvailable = true,
         dictionaryNounArticles = mapOf("m" to "der", "f" to "die", "n" to "das", "p" to "die"),
         distinctAccents = "äöü",
+        experimental = true,
     )
     val PERSIAN = LanguageSpec(
         "fa", "Persian", "فارسی", Script.ARABIC, TextDir.RTL, emptyList(), "fa-IR", "fa-IR", listOf(
@@ -179,11 +182,10 @@ object Languages {
     )
     val all: List<LanguageSpec> = listOf(FRENCH, ENGLISH, GERMAN, PERSIAN)
 
-    /** Supported learning content, including temporarily unavailable language choices. */
+    /** Supported learning content. */
     val learnable: List<LanguageSpec> = listOf(FRENCH, ENGLISH, GERMAN)
-    val visibleLearning: List<LanguageSpec> get() = learnable.filter { it != GERMAN || DebugPilot.germanEnabled }
     /** Languages currently selectable in onboarding and settings. */
-    val enabledLearning: List<LanguageSpec> get() = visibleLearning.filter { it != ENGLISH || DebugPilot.assets != null }
+    val enabledLearning: List<LanguageSpec> = learnable
     fun byCode(code: String): LanguageSpec? = all.firstOrNull { it.code == code.lowercase() }
 }
 

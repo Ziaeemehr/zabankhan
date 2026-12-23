@@ -4,7 +4,7 @@
   <string name="accessibility_play_word">Play word pronunciation</string>
   <string name="action_edit">Edit</string>
   <string name="close">Close</string>
-  <string name="review_tap_to_reveal">Tap the card to reveal</string>
+  <string name="review_tap_to_reveal">Press the card to reveal</string>
   <string name="vocab_bulk_delete">Delete selected words</string>
   <string name="vocab_bulk_move">Move selected words to list</string>
   <string name="vocab_due_now">Due now: %1$d</string>
