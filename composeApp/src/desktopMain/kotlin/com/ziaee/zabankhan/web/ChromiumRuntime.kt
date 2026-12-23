@@ -50,7 +50,9 @@ internal object ChromiumRuntime {
         } ?: withContext(Dispatchers.IO) {
             // A failed build leaves this builder's internal building flag set.
             val started = builder().apply {
-                cefSettings.windowless_rendering_enabled = true
+                // On Linux this setting keeps pages in a real window (ChromiumWindow) at their first size.
+                // Off-screen pages also work without it there.
+                cefSettings.windowless_rendering_enabled = DesktopOs.current != DesktopOs.LINUX
                 cefSettings.cache_path = DesktopDirs.cache.resolve("chromium").absolutePath
                 cefSettings.root_cache_path = cefSettings.cache_path
                 // Without no-first-run, Linux shows Chromium's own terms window and the browser never starts.
