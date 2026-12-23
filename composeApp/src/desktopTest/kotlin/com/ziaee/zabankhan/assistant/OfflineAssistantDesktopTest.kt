@@ -21,6 +21,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class OfflineAssistantDesktopTest {
     @Test
@@ -177,4 +178,9 @@ class OfflineAssistantDesktopTest {
 
     private fun hash(text: String): String =
         HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text.toByteArray()))
+
+    @Test fun olderLinuxUsesTheCompatibleEngine() {
+        assertTrue(needsCompatLlama("glibc 2.31\n"))
+        for (other in listOf("glibc 2.35\n", "glibc 2.39", "", null)) assertFalse(needsCompatLlama(other), "$other")
+    }
 }

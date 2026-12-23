@@ -48,6 +48,11 @@ jobs:
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then run="xvfb-run -a"; else run=""; fi
           $run ./gradlew :composeApp:desktopTest --console=plain
+      - name: Offline assistant for older Linux systems
+        if: runner.os == 'Linux'
+        run: |
+          docker run --rm -v "$PWD":/repo ubuntu:20.04@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214 bash /repo/scripts/build-llama-compat.sh /repo/composeApp/build/llamaCompat
+          sudo chown -R "$USER" composeApp/build/llamaCompat
       - name: Package
         run: ./gradlew :composeApp:createDistributable :composeApp:${{ matrix.task }} --console=plain
       - name: Install the package and start the installed app
@@ -60,7 +65,11 @@ jobs:
               sudo apt-get install -y "$PWD"/$(ls $out/deb/*.deb)
               test -f /usr/share/applications/zabankhan-Zabankhan.desktop
               app=$(dirname "$(dirname "$(dpkg -L zabankhan | grep 'bin/Zabankhan$\|bin/zabankhan$' | head -1)")")
-              llama=$(find "$app" -name llama-server) ;;
+              llama=$(find "$app" -path '*/llama/llama-server')
+              docker run --rm -v "$PWD/$out/deb":/deb:ro ubuntu:20.04 bash -ec '
+                apt-get update -qq
+                DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends /deb/*.deb >/dev/null
+                "$(find /opt/zabankhan -path "*/llama-compat/llama-server")" --version' ;;
             Windows)
               powershell -Command "\$p = Start-Process msiexec -Wait -PassThru -ArgumentList '/i', (Get-ChildItem $out/msi/*.msi).FullName, '/qn', '/l*', 'smoke\\install.log'; exit \$p.ExitCode"
               app="/c/Program Files/Zabankhan"

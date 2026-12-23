@@ -81,12 +81,25 @@ private val ggufModels = listOf(
     gguf("31b", "31B", 17992313088, 32, "031dc1c5fa9c5a0abbf3c39c5173fb2af65f5ac2dc2a090268561d3c72dcd834"),
 )
 
+/** Prints for example "glibc 2.31"; null where the command does not exist. */
+private fun systemGlibc(): String? = runCatching {
+    ProcessBuilder("getconf", "GNU_LIBC_VERSION").start().inputStream.bufferedReader().use { it.readText() }
+}.getOrNull()
+
+/** The official Linux build of llama.cpp is made on Ubuntu 22.04, which has glibc 2.35. */
+internal fun needsCompatLlama(glibc: String?): Boolean {
+    val (major, minor) = Regex("""(\d+)\.(\d+)""").find(glibc.orEmpty())?.destructured ?: return false
+    return major.toInt() * 1000 + minor.toInt() < 2035
+}
+
 private class DesktopOfflineAssistant : OfflineAssistant {
     override val models = ggufModels.map(Gguf::model)
     private val os = DesktopOs.current
     private val directory = DesktopDirs.data.resolve("assistant")
     private val executable = System.getProperty("compose.application.resources.dir")?.takeIf(String::isNotBlank)?.let {
-        File(it).resolve("llama").resolve(if (os == DesktopOs.WINDOWS) "llama-server.exe" else "llama-server")
+        // A package without the compatible engine hides the assistant there, because the file is missing.
+        if (os == DesktopOs.LINUX && needsCompatLlama(systemGlibc())) File(it).resolve("llama-compat/llama-server")
+        else File(it).resolve("llama").resolve(if (os == DesktopOs.WINDOWS) "llama-server.exe" else "llama-server")
     }
 
     override val deviceRamBytes: Long = runCatching {

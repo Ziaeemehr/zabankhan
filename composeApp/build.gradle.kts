@@ -442,11 +442,17 @@ compose.desktop.application {
         }
     }
 }
-tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(downloadDesktopLlama) }
+// Built by scripts/build-llama-compat.sh; without it the package has no offline assistant before Ubuntu 22.04.
+val copyLlamaCompat by tasks.registering(Sync::class) {
+    onlyIf { desktopPlatform == "linux" }
+    from(layout.buildDirectory.dir("llamaCompat"))
+    into(desktopResources.map { it.dir("$desktopPlatform-$desktopArchitecture/llama-compat") })
+}
+tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(downloadDesktopLlama, copyLlamaCompat) }
 // Packaging copies resources without their executable bit, which would hide the offline assistant once installed.
 tasks.matching { it.name == "createDistributable" }.configureEach {
     doLast {
-        fileTree(layout.buildDirectory.dir("compose/binaries/main/app")) { include("**/resources/llama/*") }
+        fileTree(layout.buildDirectory.dir("compose/binaries/main/app")) { include("**/resources/llama/*", "**/resources/llama-compat/*") }
             .filterNot { it.name == "LICENSE" }.forEach { it.setExecutable(true, false) }
     }
 }
@@ -458,8 +464,8 @@ tasks.matching { it.name == "packageDeb" }.configureEach {
         fileTree(layout.buildDirectory.dir("compose/binaries/main/deb")) { include("*.deb") }.forEach { deb ->
             val root = temporaryDir.resolve("deb").apply { deleteRecursively() }
             run("dpkg-deb", "-R", deb.path, root.path)
-            val server = root.walkTopDown().single { it.name == "llama-server" }
-            check(server.setExecutable(true, false)) { "Could not make llama-server executable" }
+            val servers = root.walkTopDown().filter { it.name == "llama-server" }.toList()
+            check(servers.isNotEmpty() && servers.all { it.setExecutable(true, false) }) { "Could not make llama-server executable" }
             // jpackage's script calls xdg-desktop-menu, which fails on systems without a legacy menu folder and
             // aborts the whole installation. The menu entry is shipped as a normal file instead.
             root.walkTopDown().single { it.name == "zabankhan-Zabankhan.desktop" }
@@ -475,11 +481,14 @@ tasks.matching { it.name == "packageDeb" }.configureEach {
             val control = root.resolve("DEBIAN/control")
             val browser = "libatk-bridge2.0-0, libatk1.0-0, libcairo2, libcups2, libdbus-1-3, libdrm2, libgbm1, libglib2.0-0, " +
                 "libgtk-3-0, libnspr4, libnss3, libpango-1.0-0, libxcomposite1, libxdamage1, libxfixes3, libxkbcommon0, libxrandr2"
-            check(control.readLines().any { it.startsWith("Depends:") && "libasound2," in it }) { "Unexpected dependencies" }
+            check(control.readLines().any { it.startsWith("Depends:") && "libasound2," in it && "libssl3," in it }) { "Unexpected dependencies" }
             control.writeText(control.readLines().joinToString("\n", postfix = "\n") {
-                if (it.startsWith("Depends:")) it.trim().replace("libasound2,", "libasound2t64 | libasound2 (>= 1.0.17),") + ", $browser" else it
+                if (it.startsWith("Depends:")) it.trim().replace("libasound2,", "libasound2t64 | libasound2 (>= 1.0.17),")
+                    // Only the llama.cpp build for newer systems uses OpenSSL 3; Ubuntu 20.04 does not have it.
+                    .replace("libssl3,", "libssl3 | libssl1.1,") + ", $browser" else it
             })
-            run("dpkg-deb", "--root-owner-group", "-b", root.path, deb.path)
+            // Newer systems compress with zstd by default, which dpkg on Debian 11 cannot read.
+            run("dpkg-deb", "--root-owner-group", "-Zxz", "-b", root.path, deb.path)
             root.deleteRecursively()
         }
     }
