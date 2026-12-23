@@ -25,6 +25,16 @@ class VideoPronunciationTest {
         assertNull(pronunciationLookupWord("l a"))
     }
 
+    @Test fun germanUmlautsAreNotFoldedLikeTheBuilderScript() {
+        val kept = Languages.GERMAN.distinctAccents
+        assertEquals("schön straße cafe", normalizePronunciationText("Schön, Straße! Café", kept))
+        assertEquals("fa", pronunciationShardKey("schön"))
+        assertEquals("18", pronunciationShardKey("straße"))
+        assertNull(pronunciationMatch("Das ist schon gut.", "schön", kept))
+        assertEquals(listOf(8..12), pronunciationMatch("Das ist schön.", "Schön", kept)?.words)
+        assertEquals(12..21, PronunciationPhrases(mapOf("sehr schön" to 0)).suggest("sehr schon, sehr schön", Languages.GERMAN))
+    }
+
     @Test fun searchesOneShardVerifiesItAndReusesTheCache() = runTest {
         val key = pronunciationShardKey("chair")
         val shard = """{"chair":[[0,1000,2500,"Ça me donne la chair de poule."],[1,5,9,"La chair est fraîche."]]}"""

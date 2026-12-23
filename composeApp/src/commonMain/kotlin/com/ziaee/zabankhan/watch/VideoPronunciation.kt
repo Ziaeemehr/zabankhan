@@ -17,28 +17,33 @@ import okio.Path.Companion.toPath
 /** One real-speech clip: [videoId] on YouTube, playing from [startMs] to [endMs] while [text] is said. */
 data class PronunciationHit(val videoId: String, val channel: String, val startMs: Long, val endMs: Long, val text: String)
 
-/** Lowercase, accent-free words separated by single spaces; must match `norm_text` in tools/video_pron/build_pack.py. */
-internal fun normalizePronunciationText(text: String): String = buildString {
-    for (c in foldForSearch(text)) {
-        if (c.isLetterOrDigit()) append(c) else if (isNotEmpty() && last() != ' ') append(' ')
+/**
+ * Lowercase words separated by single spaces, without accents except [distinctAccents]; must match `norm_text` in
+ * tools/video_pron/build_pack.py.
+ */
+internal fun normalizePronunciationText(text: String, distinctAccents: String = ""): String = buildString {
+    for (raw in text.lowercase()) {
+        for (c in if (raw in distinctAccents) raw.toString() else foldForSearch(raw.toString())) {
+            if (c.isLetterOrDigit()) append(c) else if (isNotEmpty() && last() != ' ') append(' ')
+        }
     }
 }.trim()
 
 internal class PronunciationMatch(val words: List<IntRange>, val extraWords: Int)
 
 /**
- * Finds the words of [query] in [text] in order, ignoring case, accents and punctuation. One extra word may sit
+ * Finds the words of [query] in [text] in order, ignoring case, punctuation and accents other than [distinctAccents]. One extra word may sit
  * between them ("j'ai hâte de le voir" for "j'ai hâte de voir"); only the query words are returned for highlighting.
  */
-internal fun pronunciationMatch(text: String, query: String): PronunciationMatch? {
-    val wanted = normalizePronunciationText(query).split(' ').filter { it.isNotEmpty() }
+internal fun pronunciationMatch(text: String, query: String, distinctAccents: String = ""): PronunciationMatch? {
+    val wanted = normalizePronunciationText(query, distinctAccents).split(' ').filter { it.isNotEmpty() }
     if (wanted.isEmpty()) return null
     val words = ArrayList<Pair<IntRange, String>>()
     var start = -1
     for (i in 0..text.length) {
         val inWord = i < text.length && text[i].isLetterOrDigit()
         if (inWord && start < 0) start = i
-        if (!inWord && start >= 0) { words += (start until i) to normalizePronunciationText(text.substring(start, i)); start = -1 }
+        if (!inWord && start >= 0) { words += (start until i) to normalizePronunciationText(text.substring(start, i), distinctAccents); start = -1 }
     }
     var best: PronunciationMatch? = null
     for (i in words.indices) {
@@ -83,12 +88,12 @@ internal fun parsePronunciationIndex(raw: String, lang: LanguageSpec): Pronuncia
 }
 
 /** Cues of [word] in [shardRaw] whose whole text contains [normalizedQuery] as complete words. */
-internal fun pronunciationHits(shardRaw: String, index: PronunciationIndex, normalizedQuery: String, word: String): List<PronunciationHit> {
+internal fun pronunciationHits(shardRaw: String, index: PronunciationIndex, normalizedQuery: String, word: String, distinctAccents: String = ""): List<PronunciationHit> {
     val rows = Json.parseToJsonElement(shardRaw).jsonObject[word]?.jsonArray ?: return emptyList()
     return rows.mapNotNull { row ->
         val cue = row.jsonArray
         val text = cue[3].jsonPrimitive.content
-        if (pronunciationMatch(text, normalizedQuery) != null) {
+        if (pronunciationMatch(text, normalizedQuery, distinctAccents) != null) {
             val (videoId, channel) = index.videos.getOrNull(cue[0].jsonPrimitive.int) ?: return@mapNotNull null
             PronunciationHit(videoId, channel, cue[1].jsonPrimitive.long, cue[2].jsonPrimitive.long, text)
         } else null
@@ -107,13 +112,13 @@ class VideoPronunciationRepository(
 
     /** Throws when the index or shard cannot be fetched and is not cached; an empty list means the phrase is not in the index. */
     suspend fun search(lang: LanguageSpec, query: String): List<PronunciationHit> {
-        val normalized = normalizePronunciationText(query)
+        val normalized = normalizePronunciationText(query, lang.distinctAccents)
         val word = pronunciationLookupWord(normalized) ?: return emptyList()
         return mutex.withLock {
             val index = index(lang)
             val key = pronunciationShardKey(word, index.shardCount)
             val expected = index.shardHashes[key] ?: return@withLock emptyList()
-            pronunciationHits(shard(lang, key, expected), index, normalized, word)
+            pronunciationHits(shard(lang, key, expected), index, normalized, word, lang.distinctAccents)
         }
     }
 

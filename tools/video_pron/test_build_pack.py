@@ -72,6 +72,41 @@ private val other = listOf()
         self.assertNotIn("il y", phrases)          # only very common words
         self.assertNotIn("autre chose", phrases)   # one video only
 
+    def test_german_keeps_umlauts_apart(self):
+        self.assertEqual(build_pack.norm_text("Schön, Straße! Café", "de"), "schön straße cafe")
+        self.assertEqual(build_pack.norm_text("scho\u0308n", "de"), "schön")
+        self.assertEqual(build_pack.norm_text("Très schön", "fr"), "tres schon")
+
+    def test_word_times_cut_sentences_inside_a_line(self):
+        vtt = """WEBVTT
+
+00:00:00.360 --> 00:00:02.910 align:start position:0%
+ 
+Das<00:00:01.040><c> ist</c><00:00:01.520><c> gut.</c><00:00:02.160><c> Am</c><00:00:02.600><c> 3.</c>
+
+00:00:02.910 --> 00:00:02.920 align:start position:0%
+Das ist gut. Am 3.
+ 
+
+00:00:02.920 --> 00:00:05.110 align:start position:0%
+Das ist gut. Am 3.
+Oktober<00:00:03.160><c> geht's</c><00:00:03.520><c> los.</c>
+
+00:00:05.110 --> 00:00:05.120 align:start position:0%
+Oktober geht's los.
+ 
+
+00:00:05.120 --> 00:00:06.000 align:start position:0%
+Oktober geht's los.
+[Musik]
+
+00:00:06.000 --> 00:00:07.000 align:start position:0%
+[Musik]
+Bis<00:00:06.500><c> bald</c>
+"""
+        self.assertEqual(build_pack.word_sentences(build_pack.parse_word_times(vtt)), [
+            (360, 2160, "Das ist gut."), (2160, 5110, "Am 3. Oktober geht's los."), (6000, 7000, "Bis bald")])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -55,6 +55,8 @@ data class LanguageSpec(
     val dictionaryAmbiguousArticleInitials: String = "",
     val dictionaryUnelidedHeadwords: Set<String> = emptySet(),
     val offlineTtsModel: OfflineTtsModel? = null,
+    /** Accented letters that make different words ("schon" / "schön"), so clip search must not fold them. */
+    val distinctAccents: String = "",
 )
 
 object Languages {
@@ -166,6 +168,7 @@ object Languages {
         ),
         ownDictionaryAvailable = true,
         dictionaryNounArticles = mapOf("m" to "der", "f" to "die", "n" to "das", "p" to "die"),
+        distinctAccents = "äöü",
     )
     val PERSIAN = LanguageSpec(
         "fa", "Persian", "فارسی", Script.ARABIC, TextDir.RTL, emptyList(), "fa-IR", "fa-IR", listOf(

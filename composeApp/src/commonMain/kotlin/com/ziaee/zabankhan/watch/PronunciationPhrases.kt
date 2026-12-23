@@ -11,7 +11,7 @@ class PronunciationPhrases(private val ranks: Map<String, Int>) {
     fun suggest(text: String, lang: LanguageSpec): IntRange? {
         val words = buildList {
             for (token in tokenizeSurface(text, lang)) {
-                for (w in normalizePronunciationText(token.text).split(' ')) if (w.isNotEmpty()) add(Word(w, token.start, token.end))
+                for (w in normalizePronunciationText(token.text, lang.distinctAccents).split(' ')) if (w.isNotEmpty()) add(Word(w, token.start, token.end))
             }
         }
         var best: IntRange? = null

@@ -8,6 +8,7 @@ import re
 import subprocess
 import time
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -15,9 +16,16 @@ from pathlib import Path
 # Sitcom clips are short and conversational, so they get a bigger share than other channels.
 BOOSTED = {"Friends": 120}
 
+# Broadcasters' manual captions in these languages are condensed and do not match the speech word for word,
+# so the automatic track of the spoken language is used first. It also carries the time of every word.
+VERBATIM_AUTO = {"de"}
+
+# Accented letters that make different words ("schon" / "schön"). Must match LanguageSpec.distinctAccents.
+DISTINCT_ACCENTS = {"de": "äöü"}
+
 
 def parse_channels(kt_text, lang):
-    names = {"fr": "frenchChannels", "en": "englishChannels"}
+    names = {"fr": "frenchChannels", "en": "englishChannels", "de": "germanChannels"}
     if lang not in names:
         raise ValueError("unsupported language: " + lang)
     name = names[lang]
@@ -68,20 +76,31 @@ def fetch_captions(video_id, lang, cache):
     cache.mkdir(parents=True, exist_ok=True)
     if list(cache.glob(video_id + ".*.vtt")) or (cache / (video_id + ".none")).exists():
         return
-    base = ["yt-dlp", "--skip-download", "--sub-langs", lang + ".*", "--sub-format", "vtt",
-            "-o", str(cache / "%(id)s"), "https://www.youtube.com/watch?v=" + video_id]
-    try:
-        manual = _run(base[:1] + ["--write-subs"] + base[1:])
+    def download(kind, langs):
+        """Whether yt-dlp ran without an error; the caption files it found are in the cache."""
+        result = _run(["yt-dlp", kind, "--skip-download", "--sub-langs", langs, "--sub-format", "vtt",
+                       "-o", str(cache / "%(id)s"), "https://www.youtube.com/watch?v=" + video_id])
         time.sleep(random.uniform(1, 2))
-        files = list(cache.glob(video_id + ".*.vtt"))
-        if manual.returncode == 0 and files:
+        return result.returncode == 0
+
+    def found():
+        return bool(list(cache.glob(video_id + ".*.vtt")))
+
+    try:
+        if lang in VERBATIM_AUTO:
+            if not download("--write-auto-subs", lang + "-orig") or found():
+                return
+        manual_ok = download("--write-subs", lang + ".*")
+        if manual_ok and found():
             (cache / (video_id + ".manual")).write_text("1", encoding="utf-8")
             return
-        auto = _run(base[:1] + ["--write-auto-subs"] + base[1:])
-        time.sleep(random.uniform(1, 2))
-        if auto.returncode and not list(cache.glob(video_id + ".*.vtt")):
+        if lang in VERBATIM_AUTO:
+            if manual_ok:
+                (cache / (video_id + ".none")).touch()
             return
-        if not list(cache.glob(video_id + ".*.vtt")):
+        if not download("--write-auto-subs", lang + ".*") and not found():
+            return
+        if not found():
             (cache / (video_id + ".none")).touch()
     except (OSError, subprocess.SubprocessError):
         return
@@ -139,6 +158,59 @@ def parse_vtt(text):
     return cues
 
 
+WORD_TIME = re.compile(r"<(\d{2,}):(\d{2}):(\d{2})\.(\d{3})>")
+CUE_TIME = re.compile(r"(\d{2,}):(\d{2}):(\d{2})\.(\d{3}) --> (\d{2,}):(\d{2}):(\d{2})\.(\d{3})")
+# A full stop after these does not end a sentence: ordinals and dates ("am 3. Oktober"), initials, abbreviations.
+NO_SENTENCE_END = re.compile(r"(?:\d{1,2}|\w|z\.\s?B|d\.\s?h|u\.\s?a|Dr|Prof|Nr|St|ca|bzw|usw|etc|Mio|Mrd)\.", re.IGNORECASE)
+
+
+def parse_word_times(text):
+    """Words of an automatic caption track as (start_ms, end_ms, word). Only lines with inline word times are new
+    speech; the other lines of a rolling track repeat earlier ones. A one-word line has no inline time, so a line
+    that was not shown before counts too."""
+    def millis(g):
+        return ((int(g[0]) * 60 + int(g[1])) * 60 + int(g[2])) * 1000 + int(g[3])
+
+    words, previous = [], ""
+    for block in re.split(r"\n[ \t]*\n(?=\d{2,}:)", text.replace("\r\n", "\n")):
+        head = CUE_TIME.search(block)
+        if not head:
+            continue
+        cue_start, cue_end = millis(head.groups()[:4]), millis(head.groups()[4:])
+        lines = [line for line in block[head.end():].split("\n")[1:] if line.strip()]
+        for line in lines:
+            plain = re.sub(r"\s+", " ", re.sub(r"<[^>]*>", "", line)).strip()
+            if not WORD_TIME.search(line) and (plain == previous or cue_end - cue_start <= 10):
+                continue
+            previous = plain
+            parts = WORD_TIME.split(line)
+            timed = [(cue_start, parts[0])]
+            for i in range(1, len(parts), 5):
+                timed.append((millis(parts[i:i + 4]), parts[i + 4]))
+            timed = [(t, re.sub(r"<[^>]*>|&gt;|>>", "", w).replace("&nbsp;", " ").strip()) for t, w in timed]
+            timed = [(t, w) for t, w in timed if w]
+            for i, (start, word) in enumerate(timed):
+                words.append((start, timed[i + 1][0] if i + 1 < len(timed) else cue_end, word))
+    return words
+
+
+def word_sentences(words, gap_ms=1500):
+    """Sentences of 2 to 25 words, cut at the real sentence end inside a caption line and at long pauses."""
+    result, current = [], []
+    for start, end, word in words:
+        if re.fullmatch(r"\[.*\]|♪+", word):  # [Musik]; a real pause is caught by the gap below
+            continue
+        if current and start - current[-1][1] > gap_ms:
+            _append_sentence(result, current)
+            current = []
+        current.append((start, end, word))
+        if re.search(r"[.?!…][\"“”»«']?$", word) and not NO_SENTENCE_END.fullmatch(word):
+            _append_sentence(result, current)
+            current = []
+    _append_sentence(result, current)
+    return result
+
+
 def pick_caption_file(cache, video_id):
     """Manual captions win; auto captions count only for the spoken-language "-orig" track,
     because plain auto tracks may be machine translations of another language."""
@@ -164,6 +236,8 @@ def merge_sentences(cues, gap_ms=1500):
 
 
 def _append_sentence(result, cues):
+    if not cues:
+        return
     text = re.sub(r"\s+", " ", " ".join(c[2] for c in cues)).strip()
     words = text.split()
     noise = re.sub(r"\[[^]]*\]|\([^)]*\)|♪+", "", text).strip()
@@ -171,9 +245,10 @@ def _append_sentence(result, cues):
         result.append((cues[0][0], cues[-1][1], text))
 
 
-def norm_text(s):
-    s = unicodedata.normalize("NFD", s.lower().replace("'", " ").replace("’", " ").replace("œ", "oe").replace("æ", "ae"))
-    s = "".join(c for c in s if not unicodedata.combining(c))
+def norm_text(s, lang=""):
+    kept = DISTINCT_ACCENTS.get(lang, "")
+    s = unicodedata.normalize("NFC", s.lower().replace("'", " ").replace("’", " ").replace("œ", "oe").replace("æ", "ae"))
+    s = "".join(c if c in kept else "".join(d for d in unicodedata.normalize("NFD", c) if not unicodedata.combining(d)) for c in s)
     s = "".join(c if c.isalnum() or c.isspace() else " " for c in s)
     return re.sub(r"\s+", " ", s).strip()
 
@@ -194,14 +269,14 @@ MIN_PHRASE_VIDEOS = 3
 MAX_PHRASES = 30000
 
 
-def common_phrases(used, cues_by_video, min_videos=MIN_PHRASE_VIDEOS, max_phrases=MAX_PHRASES):
+def common_phrases(used, cues_by_video, min_videos=MIN_PHRASE_VIDEOS, max_phrases=MAX_PHRASES, lang=""):
     """Normalised 2-4 word phrases that occur in at least min_videos different videos, most widespread first.
     The app matches these against a text to suggest clips without downloading any shard."""
     word_videos, word_count, phrase_videos = {}, {}, {}
     for video in used:
         vid = video["youtube_id"]
         for _, _, text in cues_by_video[vid]:
-            tokens = norm_text(text).split()
+            tokens = norm_text(text, lang).split()
             for t in tokens:
                 word_count[t] = word_count.get(t, 0) + 1
             for t in set(tokens):
@@ -229,7 +304,7 @@ def build_shards(out, lang, videos, cues_by_video, per_word=200, per_video=3):
     for vi, video in enumerate(used):
         for start, end, text in cues_by_video[video["youtube_id"]]:
             rank = (0 if video.get("manual") else 1, len(text))
-            for word in set(norm_text(text).split()):
+            for word in set(norm_text(text, lang).split()):
                 if len(word) > 1:
                     postings.setdefault(word, []).append((rank, vi, start, end, text))
     shards = {}
@@ -246,7 +321,7 @@ def build_shards(out, lang, videos, cues_by_video, per_word=200, per_video=3):
         data = json.dumps(words, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
         (shard_dir / (key + ".json")).write_bytes(data)  # the static host gzips on the wire
         hashes[key] = hashlib.sha256(data).hexdigest()
-    phrases = common_phrases(used, cues_by_video)
+    phrases = common_phrases(used, cues_by_video, lang=lang)
     phrase_data = json.dumps(phrases, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     (out / lang / "phrases.json").write_bytes(phrase_data)
     index = {"lang": lang, "phrases": hashlib.sha256(phrase_data).hexdigest(), "version": datetime.now(timezone.utc).strftime("%Y%m%d"),
@@ -262,6 +337,7 @@ def main(argv=None):
     parser.add_argument("--max-videos", type=int, default=200)
     parser.add_argument("--out", required=True)
     parser.add_argument("--cache")
+    parser.add_argument("--workers", type=int, default=1, help="parallel caption downloads; keep it low, YouTube throttles")
     args = parser.parse_args(argv)
     root = Path(__file__).resolve().parents[2]
     source = root / "composeApp/src/commonMain/kotlin/com/ziaee/zabankhan/watch/VideoCatalog.kt"
@@ -282,8 +358,9 @@ def main(argv=None):
             break
     cues_by_video = {}
     no_captions = foreign = 0
+    with ThreadPoolExecutor(args.workers) as pool:
+        list(pool.map(lambda video: fetch_captions(video["youtube_id"], args.lang, cache), videos))
     for video in videos:
-        fetch_captions(video["youtube_id"], args.lang, cache)
         path = pick_caption_file(cache, video["youtube_id"])
         if path is None:
             no_captions += 1
@@ -292,7 +369,9 @@ def main(argv=None):
             foreign += 1
             continue
         try:
-            cues = merge_sentences(parse_vtt(path.read_text(encoding="utf-8", errors="replace")))
+            text = path.read_text(encoding="utf-8", errors="replace")
+            timed = args.lang in VERBATIM_AUTO and path.name.endswith("-orig.vtt")
+            cues = word_sentences(parse_word_times(text)) if timed else merge_sentences(parse_vtt(text))
         except OSError:
             continue
         if cues:
