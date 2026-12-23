@@ -18,9 +18,13 @@ import org.jetbrains.skia.ImageInfo
 import org.jetbrains.skia.Rect
 import java.awt.Component
 import java.awt.Cursor
+import java.awt.DisplayMode
 import java.awt.EventQueue
+import java.awt.GraphicsDevice
+import java.awt.GraphicsEnvironment
 import java.awt.Point
 import java.awt.Rectangle
+import java.awt.Toolkit
 import java.awt.event.KeyEvent
 import java.awt.event.MouseEvent
 import java.awt.event.MouseWheelEvent
@@ -36,6 +40,32 @@ import javax.swing.Timer
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
+/**
+ * The display as the web page sees it, with its real values. With a color depth of 32 and no work area,
+ * YouTube stopped every video after about 45 seconds; with the real values it does so less often.
+ */
+internal data class CefDisplay(val bounds: Rectangle, val workArea: Rectangle, val colorDepth: Int) {
+    companion object {
+        fun of(device: GraphicsDevice): CefDisplay {
+            val configuration = device.defaultConfiguration
+            val bounds = configuration.bounds
+            val insets = Toolkit.getDefaultToolkit().getScreenInsets(configuration)
+            val workArea = Rectangle(
+                bounds.x + insets.left, bounds.y + insets.top,
+                bounds.width - insets.left - insets.right, bounds.height - insets.top - insets.bottom,
+            )
+            // The alpha channel, which some systems include, is not part of the color depth.
+            return CefDisplay(bounds, workArea, configuration.colorModel.pixelSize.coerceAtMost(24))
+        }
+    }
+}
+
+// Chromium draws off-screen pages at 30 frames per second unless told otherwise, and at most at 60.
+private fun browserSettings() = CefBrowserSettings().apply {
+    val rate = GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.displayMode.refreshRate
+    windowless_frame_rate = if (rate == DisplayMode.REFRESH_RATE_UNKNOWN) 60 else rate.coerceIn(30, 60)
+}
+
 internal class ComposeCefBrowser(
     client: CefClient,
     private val initialUrl: String,
@@ -43,7 +73,7 @@ internal class ComposeCefBrowser(
     private val parent: ComposeCefBrowser? = null,
     private val context: CefRequestContext? = null,
     inspectAt: Point? = null,
-) : CefBrowser_N(client, initialUrl, context, parent, inspectAt, CefBrowserSettings()), CefRenderHandler {
+) : CefBrowser_N(client, initialUrl, context, parent, inspectAt, browserSettings()), CefRenderHandler {
     private val eventSource = object : JComponent() {}
     private val pixelsLock = Any()
     private val view = Surface()
@@ -61,7 +91,7 @@ internal class ComposeCefBrowser(
         val height: Int = 1,
         val scale: Double = 1.0,
         val origin: Point = Point(),
-        val screen: Rectangle = Rectangle(1, 1),
+        val display: CefDisplay = CefDisplay(Rectangle(1, 1), Rectangle(1, 1), 24),
     )
 
     @Volatile private var geometry = Geometry()
@@ -143,12 +173,12 @@ internal class ComposeCefBrowser(
         // If creation is pending, onAfterCreated closes the browser before releasing the client.
     }
 
-    fun resize(pixelWidth: Int, pixelHeight: Int, scale: Double, origin: Point, screen: Rectangle) {
+    fun resize(pixelWidth: Int, pixelHeight: Int, scale: Double, origin: Point, display: CefDisplay) {
         if (disposed || pixelWidth == 0 || pixelHeight == 0) return
         val next = Geometry(
             (pixelWidth / scale).roundToInt().coerceAtLeast(1),
             (pixelHeight / scale).roundToInt().coerceAtLeast(1),
-            scale, origin, screen,
+            scale, origin, display,
         )
         val old = geometry
         geometry = next
@@ -181,7 +211,7 @@ internal class ComposeCefBrowser(
 
     override fun getScreenInfo(browser: CefBrowser, info: CefScreenInfo): Boolean {
         val size = geometry
-        info.Set(size.scale, 32, 8, false, size.screen, size.screen)
+        info.Set(size.scale, size.display.colorDepth, 8, false, size.display.bounds, size.display.workArea)
         return true
     }
 

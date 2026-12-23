@@ -40,13 +40,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitCancellation
 import org.cef.CefApp
 import org.cef.CefClient
+import org.cef.browser.CefDisplay
 import org.cef.browser.CefRequestContext
 import org.cef.browser.ComposeCefBrowser
 import org.cef.handler.CefRequestContextHandler
 import java.awt.Cursor
 import java.awt.GraphicsEnvironment
 import java.awt.Point
-import java.awt.Rectangle
 import java.awt.event.InputEvent
 import java.awt.event.KeyEvent
 import java.awt.event.MouseEvent
@@ -162,7 +162,7 @@ internal fun ChromiumView(browserState: State<ComposeCefBrowser?>, modifier: Mod
                 val environment = GraphicsEnvironment.getLocalGraphicsEnvironment()
                 val monitor = environment.screenDevices.firstOrNull { it.defaultConfiguration.bounds.contains(origin) }
                     ?: environment.defaultScreenDevice
-                browser.resize(coordinates.size.width, coordinates.size.height, scale, origin, Rectangle(monitor.defaultConfiguration.bounds))
+                browser.resize(coordinates.size.width, coordinates.size.height, scale, origin, CefDisplay.of(monitor))
             }) {
                 if (browser.frameNumber != 0) drawIntoCanvas { browser.draw(it.nativeCanvas, size.width, size.height) }
             }
