@@ -119,7 +119,9 @@ private fun ClipPlayer(vm: AppViewModel, lang: LanguageSpec, hits: List<Pronunci
     var shown by remember(hit) { mutableStateOf(hit.text) }
     val cues = captions?.cues.orEmpty()
     val cueIndex = findCueIndex(cues, position)
-    LaunchedEffect(cueIndex, cues) { cues.getOrNull(cueIndex)?.let { shown = it.text } }
+    // The clip's own sentence stays while it plays and after it stops; the player always stops slightly late.
+    val inClip = position in hit.startMs..hit.endMs + STOP_DELAY_MS
+    LaunchedEffect(hit, cueIndex, cues, inClip) { if (inClip) shown = hit.text else cues.getOrNull(cueIndex)?.let { shown = it.text } }
     LaunchedEffect(shown, translationOn) { if (translationOn) translations.load(shown) }
     val subtitle = buildAnnotatedString {
         append(shown)
@@ -139,3 +141,4 @@ private val SUBTITLE_BOX_HEIGHT = 170.dp
 
 /** Playback starts a little before the cue so the first word is not cut off by caption timing drift. */
 private const val LEAD_IN_MS = 1000L
+private const val STOP_DELAY_MS = 600L
