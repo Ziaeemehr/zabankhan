@@ -8,6 +8,7 @@
   <a href="https://github.com/Ziaeemehr/zabankhan/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Ziaeemehr/zabankhan?style=for-the-badge&label=%D8%AF%D8%A7%D9%86%D9%84%D9%88%D8%AF%20%C2%B7%20Download&color=2e7d32"></a>
   <a href="https://github.com/Ziaeemehr/zabankhan/releases/latest"><img alt="Android" src="https://img.shields.io/badge/Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white"></a>
   <a href="docs/INSTALL-iOS.md"><img alt="iOS" src="https://img.shields.io/badge/iOS-IPA-000000?style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="https://github.com/Ziaeemehr/zabankhan/releases/latest"><img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-app-546e7a?style=for-the-badge"></a>
 </p>
 
 [فارسی](#فارسی) · [English](#english)
@@ -16,9 +17,49 @@
 
 ## فارسی
 
-زبان‌خوان، همراه مطالعه و یادگیری فرانسوی و انگلیسی است؛ متن دلخواهت را بخوان، معنی واژه‌ها را به فارسی یا انگلیسی ببین و آن‌ها را مرور کن.
+زبان‌خوان، همراه مطالعه و یادگیری فرانسوی، انگلیسی و آلمانی (آزمایشی) است؛ متن دلخواهت را بخوان، معنی واژه‌ها را به فارسی یا انگلیسی ببین و آن‌ها را مرور کن.
 
-> فعلاً منابع آماده (دیکشنری، دستور زبان، آزمون‌ها و مجموعه‌داده‌ها) فقط برای فرانسوی اضافه شده‌اند؛ منابع زبان‌های دیگر بعداً می‌آیند.
+### نسخه‌ها
+
+آخرین نسخه **۲٫۰٫۰** است. بسته‌های مک و ویندوز امضای رسمی ندارند و سیستم هنگام نصب هشدار می‌دهد. در مک، پس از اولین تلاش برای بازکردن، از **System Settings ← Privacy & Security** گزینهٔ **Open Anyway** را بزنید. در ویندوز **More info** و سپس **Run anyway** را بزنید.
+
+| سیستم | فایل | حداقل سیستم | وضعیت |
+| --- | --- | --- | --- |
+| اندروید | `apk` | اندروید ۸ | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
+| آی‌اواس | `ipa` بدون امضا | آی‌اواس ۱۶ | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) · [راهنمای نصب](docs/INSTALL-iOS.md) |
+| مک، پردازندهٔ اپل یا اینتل | `dmg` | مک‌اواس ۱۳ | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
+| ویندوز ۶۴ بیتی | `msi` | — | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
+| لینوکس ۶۴ بیتی | `deb` | اوبونتو ۲۰٫۰۴ | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
+
+### زبان‌ها
+
+| امکانات | فرانسوی | انگلیسی | آلمانی (آزمایشی) |
+| --- | --- | --- | --- |
+| دیکشنری آفلاین با معنی فارسی | ✓ | ✓ | ✓ |
+| دستور زبان با پوستر و تمرین | ۸۰ درس | ۵۷ درس | ۷۱ درس |
+| درس‌های سطح‌بندی‌شده | A1 تا B1 | A1 تا B1 | هنوز ندارد |
+| کانال‌های ویدیو و کلیپ تلفظ | ✓ | ✓ | ✓ |
+| تمرین آزمون | TCF | — | — |
+
+### تازه‌ها
+
+**در نسخهٔ ۲٫۰**
+
+- **برنامهٔ دسکتاپ** برای مک، ویندوز و لینوکس: معنی واژه کنار متن، زیرنویس و ترجمه کنار ویدیو، میان‌برهای صفحه‌کلید و همگام‌سازی با گوشی از راه Google Drive.
+- **ترجمه، صدا و دستیار روی رایانهٔ خودت:** مدل‌های بزرگ‌تر، بدون نیاز به اینترنت پس از دانلود.
+- **زبان آلمانی (آزمایشی):** دیکشنری آفلاین، دستور زبان، صدا، ویدیو و کلیپ تلفظ؛ هنوز درس ندارد.
+- **درس‌های انگلیسی** از A1 تا B1.
+- **PDF:** جست‌وجو در متن، فهرست مطالب و برگرداندن خط‌های قلم.
+
+**در نسخهٔ ۱٫۹**
+
+- **درس‌های تعاملی:** گام‌به‌گام، با دیکته، تکرار جمله با ضبط صدا، بازگویی و تمرین نقطه‌ضعف‌ها.
+- **دستور زبان:** تمرین کوتاه در پایان هر درس و پوسترهایی که بزرگ و هم‌رسانی می‌شوند.
+- **دستیار هوش مصنوعی (آزمایشی):** پرسش دربارهٔ درس، متن، صفحهٔ PDF یا واژه؛ با کلید ابری خودت یا مدل رایگان آفلاین.
+
+فهرست کامل در [تغییرات نسخه‌ها](CHANGELOG.md) است.
+
+### امکانات
 
 - **مطالعه با ترجمه و دیکشنری:** لمس واژه برای دیدن معنی، ترجمهٔ جمله و شنیدن تلفظ.
 - **کتاب‌ها و فایل‌های خودت:** پشتیبانی از متن، Markdown، EPUB و PDF، همراه با هایلایت و تشخیص متن تصویر (OCR).
@@ -27,7 +68,7 @@
 - **یادگیری واژه در متن:** ذخیرهٔ واژه‌ها همراه با جمله، کارت‌های تصویردار و مرور فاصله‌دار با جعبهٔ لایتنر.
 - **دک‌های سلسله‌مراتبی:** دک و سابدک مثل Anki؛ دک‌های آمادهٔ مجموعه‌داده با تفکیک درس و صدای آماده دانلود می‌شوند.
 - **یادگیری با ویدیو و صدا:** یوتیوب و ویدیوی محلی با زیرنویس قابل‌لمس، همراه با تمرین شنیدن، سایه‌گویی و تلفظ.
-- **موتور صدای آفلاین (آزمایشی):** خواندن متن فرانسوی بدون اینترنت با مدل صدای Piper روی خود گوشی.
+- **صدای آفلاین:** خواندن متن بدون اینترنت با مدل صدای Piper روی خود گوشی.
 - **کتابخانهٔ شخصی:** سازمان‌دهی مطالب، واردکردن واژه‌های Anki و CSV و پشتیبان‌گیری از داده‌ها.
 - **ارسال بازخورد:** گزارش مشکل و پیشنهاد از داخل برنامه (اندروید).
 
@@ -49,9 +90,49 @@
 
 ## English
 
-Zabankhan helps you learn French and English through reading. Bring your own texts, look up words with Persian or English meanings, and review what you learn.
+Zabankhan helps you learn French, English and German (experimental) through reading. Bring your own texts, look up words with Persian or English meanings, and review what you learn.
 
-> Built-in resources (dictionary, grammar, exams, datasets) are currently available for French only; other languages will follow later.
+### Editions
+
+The latest release is **2.0.0**. The macOS and Windows packages are not signed, so the system warns you when you install them. On macOS, try to open the app once, then choose **Open Anyway** in **System Settings → Privacy & Security**. On Windows, choose **More info**, then **Run anyway**.
+
+| System | File | Minimum system | Status |
+| --- | --- | --- | --- |
+| Android | `apk` | Android 8 | [Download](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
+| iOS | unsigned `ipa` | iOS 16 | [Download](https://github.com/Ziaeemehr/zabankhan/releases/latest) · [install guide](docs/INSTALL-iOS.md) |
+| macOS, Apple silicon or Intel | `dmg` | macOS 13 | [Download](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
+| Windows, 64-bit | `msi` | — | [Download](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
+| Linux, 64-bit | `deb` | Ubuntu 20.04 | [Download](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
+
+### Languages
+
+| Feature | French | English | German (experimental) |
+| --- | --- | --- | --- |
+| Offline dictionary with Persian meanings | ✓ | ✓ | ✓ |
+| Grammar notes with posters and exercises | 80 | 57 | 71 |
+| Levelled lessons | A1 to B1 | A1 to B1 | Not yet |
+| Video channels and pronunciation clips | ✓ | ✓ | ✓ |
+| Exam practice | TCF | — | — |
+
+### What's new
+
+**In 2.0**
+
+- **Desktop app** for macOS, Windows and Linux: word meanings beside the text, subtitles and translation beside the video, keyboard shortcuts, and sync with the phone through Google Drive.
+- **Translation, voice and assistant on your own computer:** larger models that need no internet after the download.
+- **German (experimental):** offline dictionary, grammar, voices, videos and pronunciation clips. It has no lessons yet.
+- **English lessons** from A1 to B1.
+- **PDF:** search in the text, table of contents, and undo for the pen.
+
+**In 1.9**
+
+- **Interactive lessons:** step by step, with dictation, repeat-after-me recording, retelling and practice of weak topics.
+- **Grammar:** short exercises after each note, and posters you can zoom and share.
+- **AI assistant (experimental):** ask about a lesson, text, PDF page or word, with your own cloud key or a free offline model.
+
+See the [changelog](CHANGELOG.md) for the full list.
+
+### Features
 
 - **Read with translation and dictionaries:** tap a word for its meaning, translate sentences, and listen to pronunciation.
 - **Bring your own books and files:** read text, Markdown, EPUB, and PDF with highlights and image text recognition (OCR).
@@ -60,7 +141,7 @@ Zabankhan helps you learn French and English through reading. Bring your own tex
 - **Learn words in context:** save vocabulary with example sentences, add images to cards, and review with Leitner spaced repetition.
 - **Hierarchical decks:** Anki-style decks and sub-decks; ready-made dataset decks download split into lessons, with audio.
 - **Learn with video and audio:** watch YouTube or local videos with tappable subtitles and practice listening, shadowing and pronunciation.
-- **Offline voice (experimental):** read French text aloud without internet using an on-device Piper voice.
+- **Offline voice:** read text aloud without internet using an on-device Piper voice.
 - **Keep a personal library:** organize reading material, import Anki and CSV vocabulary, and back up your data.
 - **Send feedback:** report problems and ideas from inside the app (Android).
 

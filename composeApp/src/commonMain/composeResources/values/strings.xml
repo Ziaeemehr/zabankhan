@@ -516,6 +516,8 @@
     <string name="release_announcement_delete">Delete</string>
     <string name="release_announcements_empty">No announcements.</string>
     <string name="release_announcement_dismiss">Dismiss announcement</string>
+    <string name="release_announcement_200_title">Desktop app, German and English lessons</string>
+    <string name="release_announcement_200_body">Zabankhan now runs on macOS, Windows and Linux too, and syncs with your phone through Google Drive. German is a new, experimental learning language: offline dictionary, grammar, voices and videos, but no lessons yet. English now has lessons from A1 to B1. In PDFs you can search the text, open the table of contents and undo pen strokes.</string>
     <string name="release_announcement_190_title">Interactive lessons, grammar practice and an AI assistant</string>
     <string name="release_announcement_190_body">Every lesson level now has an interactive, step-by-step flow with dictation, repeat-after-me and retelling. Each grammar note ends with short exercises, and grammar posters open from the notes. A new experimental AI assistant explains grammar and texts and gives feedback on your writing: use your own cloud key, or download a free offline model (2.6 GB, phones with 6 GB RAM or more).</string>
     <string name="release_announcement_180_title">English learning and a new first screen</string>

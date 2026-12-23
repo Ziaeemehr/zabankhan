@@ -512,6 +512,8 @@
     <string name="release_announcement_delete">Supprimer</string>
     <string name="release_announcements_empty">Aucune annonce.</string>
     <string name="release_announcement_dismiss">Masquer l’annonce</string>
+    <string name="release_announcement_200_title">Application de bureau, allemand et leçons d’anglais</string>
+    <string name="release_announcement_200_body">Zabankhan fonctionne maintenant aussi sur macOS, Windows et Linux et se synchronise avec votre téléphone via Google Drive. L’allemand arrive à titre expérimental : dictionnaire hors ligne, grammaire, voix et vidéos, mais pas encore de leçons. L’anglais propose désormais des leçons de A1 à B1. Dans les PDF, vous pouvez chercher dans le texte, ouvrir la table des matières et annuler les traits du stylo.</string>
     <string name="release_announcement_190_title">Leçons interactives, exercices de grammaire et assistant IA</string>
     <string name="release_announcement_190_body">Chaque niveau propose désormais des leçons interactives pas à pas, avec dictée, répétition et reformulation. Chaque fiche de grammaire se termine par de courts exercices, et les affiches de grammaire s’ouvrent depuis les fiches. Un nouvel assistant IA expérimental explique la grammaire et les textes et commente vos écrits : avec votre propre clé cloud, ou un modèle hors ligne gratuit (2,6 Go, téléphones avec 6 Go de RAM ou plus).</string>
     <string name="release_announcement_180_title">Apprendre l'anglais et un nouvel écran d'accueil</string>
