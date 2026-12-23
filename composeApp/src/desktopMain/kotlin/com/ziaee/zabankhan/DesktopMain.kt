@@ -71,16 +71,6 @@ private fun runDesktop(args: Array<String>, inbox: File) {
     ComposeFoundationFlags.isSmartSelectionEnabled = false
     val paths = Channel<File>(Channel.UNLIMITED)
     args.map(::File).forEach { paths.trySend(it) }
-    // CI starts the installed app with this flag to prove that the video browser loads on each system.
-    if (System.getProperty("zabankhan.smoke") != null) kotlin.concurrent.thread(isDaemon = true) {
-        // Only the first client starts Chromium itself.
-        runCatching {
-            kotlinx.coroutines.runBlocking { ChromiumRuntime.get() }.also {
-                it.createClient()
-                check(CefApp.getState() == CefApp.CefAppState.INITIALIZED) { "Chromium initialization failed" }
-            }
-        }.onSuccess { println("SMOKE browser ${it.version}") }.onFailure(Throwable::printStackTrace)
-    }
     val desktop = if (Desktop.isDesktopSupported()) Desktop.getDesktop() else null
     if (desktop?.isSupported(Desktop.Action.APP_OPEN_FILE) == true) {
         desktop.setOpenFileHandler { event -> event.files.forEach { paths.trySend(it) } }
@@ -197,6 +187,19 @@ private fun runDesktop(args: Array<String>, inbox: File) {
                             }
                         }
                     }
+                }
+                // CI starts the installed app with this flag to prove that the video browser loads on each system.
+                // As for a video, it starts once the window is there: loading it while Java still sets up its own
+                // graphics libraries can crash the process.
+                if (System.getProperty("zabankhan.smoke") != null) LaunchedEffect(Unit) {
+                    withFrameNanos {}
+                    runCatching {
+                        ChromiumRuntime.get().also {
+                            // Only the first client starts Chromium itself.
+                            it.createClient()
+                            check(CefApp.getState() == CefApp.CefAppState.INITIALIZED) { "Chromium initialization failed" }
+                        }
+                    }.onSuccess { println("SMOKE browser ${it.version}") }.onFailure(Throwable::printStackTrace)
                 }
                 val browserHost = window.takeIf { DesktopOs.current == DesktopOs.LINUX }
                 CompositionLocalProvider(
