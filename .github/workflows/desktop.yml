@@ -57,6 +57,8 @@ jobs:
           out=composeApp/build/compose/binaries/main
           case "$RUNNER_OS" in
             Linux)
+              # Every desktop has this folder; the headless runner does not, and the menu entry needs it.
+              sudo mkdir -p /usr/share/desktop-directories
               sudo apt-get install -y "$PWD"/$(ls $out/deb/*.deb)
               app=$(dirname "$(dirname "$(dpkg -L zabankhan | grep 'bin/Zabankhan$\|bin/zabankhan$' | head -1)")")
               llama=$(find "$app" -name llama-server) ;;

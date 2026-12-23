@@ -443,3 +443,10 @@ compose.desktop.application {
     }
 }
 tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(downloadDesktopLlama) }
+// Packaging copies resources without their executable bit, which would hide the offline assistant once installed.
+tasks.matching { it.name == "createDistributable" }.configureEach {
+    doLast {
+        fileTree(layout.buildDirectory.dir("compose/binaries/main/app")) { include("**/resources/llama/*") }
+            .filterNot { it.name == "LICENSE" }.forEach { it.setExecutable(true, false) }
+    }
+}
