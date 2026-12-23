@@ -32,6 +32,7 @@ import kotlinx.coroutines.channels.Channel
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toComposeImageBitmap
+import org.cef.CefApp
 import org.jetbrains.skia.Image
 
 internal val LocalDesktopWindowState = compositionLocalOf<WindowState?> { null }
@@ -62,8 +63,13 @@ private fun runDesktop(args: Array<String>, inbox: File) {
     args.map(::File).forEach { paths.trySend(it) }
     // CI starts the installed app with this flag to prove that the video browser loads on each system.
     if (System.getProperty("zabankhan.smoke") != null) kotlin.concurrent.thread(isDaemon = true) {
-        runCatching { kotlinx.coroutines.runBlocking { ChromiumRuntime.get() } }
-            .onSuccess { println("SMOKE browser ${it.version}") }.onFailure(Throwable::printStackTrace)
+        // Only the first client starts Chromium itself.
+        runCatching {
+            kotlinx.coroutines.runBlocking { ChromiumRuntime.get() }.also {
+                it.createClient()
+                check(CefApp.getState() == CefApp.CefAppState.INITIALIZED) { "Chromium initialization failed" }
+            }
+        }.onSuccess { println("SMOKE browser ${it.version}") }.onFailure(Throwable::printStackTrace)
     }
     val desktop = if (Desktop.isDesktopSupported()) Desktop.getDesktop() else null
     if (desktop?.isSupported(Desktop.Action.APP_OPEN_FILE) == true) {

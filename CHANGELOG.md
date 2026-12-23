@@ -20,6 +20,7 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 - Desktop video: all subtitles can be shown or hidden (key T) at the right, at the left or below the video, also in full screen. The dictionary goes right, left or into a floating window; both can be open together, and the panel width is dragged with the mouse.
 - Desktop PDF: page number, slider, zoom and whole-page view under the document, a scrollbar with page number, page thumbnails, and a way back after a jump.
 - Desktop on Linux: the .deb package installs on systems without a legacy menu folder, brings the libraries that the built-in browser needs, and supports Ubuntu 20.04 (offline assistant without GPU there).
+- Desktop on Linux: videos play on the first start; the browser's own terms of service window no longer appears.
 - PDF reader: search in the text (Ctrl/Cmd+F on desktop; accents and case do not matter) and the table of contents of the file.
 - Reading view on desktop and iOS: Persian text and translations always use Vazirmatn, also when the app language is English or French. Persian translations are no longer slanted.
 - Desktop PDF on macOS: when the accurate text recognition of the system fails, the fast one reads the page.

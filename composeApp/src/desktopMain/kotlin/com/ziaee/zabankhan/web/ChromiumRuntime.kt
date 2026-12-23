@@ -51,7 +51,8 @@ internal object ChromiumRuntime {
                 cefSettings.windowless_rendering_enabled = true
                 cefSettings.cache_path = DesktopDirs.cache.resolve("chromium").absolutePath
                 cefSettings.root_cache_path = cefSettings.cache_path
-                addJcefArgs("--autoplay-policy=no-user-gesture-required")
+                // Without no-first-run, Linux shows Chromium's own terms window and the browser never starts.
+                addJcefArgs("--autoplay-policy=no-user-gesture-required", "--no-first-run")
             }.build()
             synchronized(lifecycle) {
                 if (!stopped) {
