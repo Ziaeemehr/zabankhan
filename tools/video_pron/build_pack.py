@@ -18,7 +18,7 @@ BOOSTED = {"Friends": 120}
 
 # Broadcasters' manual captions in these languages are condensed and do not match the speech word for word,
 # so the automatic track of the spoken language is used first. It also carries the time of every word.
-VERBATIM_AUTO = {"de"}
+VERBATIM_AUTO = {"de", "es"}
 
 # Accented letters that make different words ("schon" / "schön"). Must match LanguageSpec.distinctAccents.
 DISTINCT_ACCENTS = {"de": "äöü", "es": "ñ"}
@@ -425,7 +425,7 @@ def main(argv=None):
             continue
         try:
             text = path.read_text(encoding="utf-8", errors="replace")
-            timed = (args.lang in VERBATIM_AUTO or args.lang == "es") and path.name.endswith("-orig.vtt")
+            timed = args.lang in VERBATIM_AUTO and path.name.endswith("-orig.vtt")
             cues = (word_sentences(parse_word_times(text), lang=args.lang) if timed
                     else merge_sentences(parse_vtt(text), lang=args.lang))
         except OSError:

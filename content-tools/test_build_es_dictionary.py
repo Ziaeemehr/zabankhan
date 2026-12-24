@@ -95,6 +95,16 @@ class SpanishBuildTest(unittest.TestCase):
         self.entries = {(e[1], e[2]): e for key in self.index["shards"]
                         for e in json.loads((self.pack / f"{key}.json").read_text())["entries"]}
 
+    def test_abbreviations_that_give_a_meaning_are_entries(self):
+        def kept(word, pos, text, tags):
+            return [es.gloss(s) for s in es.senses_of({"word": word, "pos": pos, "senses": [
+                {"glosses": [text], "tags": tags, "alt_of": [{"word": "x"}]}]})]
+        short = ["abbreviation", "alt-of", "clipping"]
+        self.assertEqual(kept("moto", "noun", "clipping of motocicleta; motorcycle", short), ["clipping of motocicleta; motorcycle"])
+        self.assertEqual(kept("buen", "adj", "apocopic form of bueno", ["abbreviation", "alt-of", "apocopic"]), [])
+        self.assertEqual(kept("su", "det", "apocopic form of suyo", ["abbreviation", "alt-of", "apocopic"]),
+                         ["his, her, its, their; your (formal)"])
+
     def test_rare_expressions_are_dropped(self):
         frequency = {"menú": 4.6, "día": 5.9, "dar": 5.6, "vueltas": 4.3, "chacal": 3.0, "dorado": 4.2}
         self.assertTrue(es.common_expression("menú del día", "noun", frequency))

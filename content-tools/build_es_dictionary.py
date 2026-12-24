@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 
 from build_de_dictionary import (
-    HERE, TOKENS, add_row_relations, assemble, check_lookups, clean_form, export, export_persian,
+    HERE, TOKENS, add_row_relations, apply_manual_persian, assemble, check_lookups, clean_form, export, export_persian,
     gloss, list_value, pack_sense, persian_candidates, person, proper_topic, records, spelling,
     write_work_db,
 )
@@ -32,7 +32,7 @@ mano más mayor me mejor menos mientras mismo mi mucho mujer muy nada nadie ni n
 nosotros nunca o ojo os otro padre pan parecer parte país pasar pedir pensar peor pequeño pero
 persona poco poder poner porque porqué profesor pues qué que querer quien quién saber salir se
 según sí si siempre sin sino sobre sol solo su también tan tanto tarde te tener ti tiempo todo
-tomar trabajar traer tres tú tu último un una uno usar usted ustedes valer vamos venir ver vez
+tomar trabajar traer tres tú tu moto bici último un una uno usar usted ustedes valer vamos venir ver vez
 vida vivir vosotros vos y ya yo
 """.split())
 BAD = {"obsolete", "archaic", "misspelling", "proscribed", "historical"}
@@ -61,6 +61,13 @@ def is_current(tags, sense):
     return not tags & BAD and not gloss(sense).lower().startswith(("(obsolete)", "(archaic)"))
 
 
+def explains_itself(row, tags, text):
+    """A form row that also gives the meaning ("clipping of motocicleta; motorcycle") is an entry, not only a redirect."""
+    if row["pos"] == "pron":
+        return bool(re.search(r"[:;]\s*\S", text))
+    return "abbreviation" in tags and bool(re.search(r"[:;,]\s*\S", text))
+
+
 def senses_of(row):
     for sense in row.get("senses", []):
         tags = tags_of(row, sense)
@@ -69,9 +76,9 @@ def senses_of(row):
         if row["pos"] == "name" and not proper_topic(sense):
             continue
         is_form = tags & {"form-of", "alt-of"} or sense.get("form_of") or sense.get("alt_of")
-        if not is_form or row["pos"] == "contraction" or (
-            row["pos"] == "pron" and "personal" in tags and re.search(r"[:;]\s*\S", gloss(sense))
-        ):
+        if (row["word"], row["pos"]) == ("su", "det") and "apocopic" in tags:
+            yield sense | {"glosses": ["his, her, its, their; your (formal)"]}
+        elif not is_form or row["pos"] == "contraction" or explains_itself(row, tags, gloss(sense)):
             yield sense
 
 
@@ -342,6 +349,7 @@ def main():
             print(f"{query}: {', '.join(f'{word} [{pos}]' for word, pos in results) or 'MISS'}")
         return not all(hits.values())
     if a.with_persian:
+        apply_manual_persian(a.out / "es_work.sqlite", HERE / "data/es-fa-manual.tsv")
         index, sizes = export_persian(a.out, lang="es", sources=SOURCES)
         print(f"Exported {index['persian']:,} Persian senses in {len(sizes)} shards")
         return 0
