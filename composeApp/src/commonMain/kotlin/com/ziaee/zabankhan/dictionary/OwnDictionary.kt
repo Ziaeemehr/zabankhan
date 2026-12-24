@@ -803,7 +803,15 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
         }
     }
 
-    suspend fun search(prefix: String, lang: LanguageSpec, limit: Int = 30): List<Entry> = withContext(Dispatchers.IO) {
+    suspend fun search(prefix: String, lang: LanguageSpec, limit: Int = 30): List<Entry> {
+        val exact = searchSpelling(prefix, lang, limit)
+        val typed = normalizeForMatch(prefix, lang)
+        if (lang.matchDistinctAccents.isEmpty() || exact.size >= limit || lang.matchDistinctAccents.any { it in typed }) return exact
+        // Keyboards without ñ: "nino" still finds "niño", listed after the words spelled as typed.
+        return (exact + searchSpelling(prefix, lang.copy(matchDistinctAccents = ""), limit)).distinctBy { it.id }.take(limit)
+    }
+
+    private suspend fun searchSpelling(prefix: String, lang: LanguageSpec, limit: Int): List<Entry> = withContext(Dispatchers.IO) {
         if (!lang.ownDictionaryAvailable || prefix.isBlank() || limit <= 0) return@withContext emptyList()
         mutex.withLock {
             val index = index(lang)

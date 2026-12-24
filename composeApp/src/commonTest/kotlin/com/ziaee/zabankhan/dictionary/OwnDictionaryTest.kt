@@ -493,6 +493,8 @@ class OwnDictionaryTest {
             assertEquals("año", dictionary.lookup("«el año»", lang).entries.single().word)
             assertEquals("ano", dictionary.lookup("ano", lang).entries.single().word)
             assertEquals(listOf("año"), dictionary.search("añ", lang).map { it.word })
+            assertEquals(listOf("ano", "año"), dictionary.search("ano", lang).map { it.word })
+            assertEquals(listOf("ñu"), dictionary.search("nu", lang).map { it.word })
             assertEquals("ñu", dictionary.lookup("ÑU", lang).entries.single().word)
             assertEquals("árbol", dictionary.search("arbol", lang).single().word)
             assertEquals("pingüino", dictionary.search("pingu\u0308ino", lang).single().word)
