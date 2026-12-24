@@ -48,6 +48,7 @@ import com.ziaee.zabankhan.speech.offline.OfflineVoicePolicy
 import com.ziaee.zabankhan.resources.*
 import org.jetbrains.compose.resources.stringResource
 import com.ziaee.zabankhan.backup.rememberDriveAuth
+import com.ziaee.zabankhan.backup.signInToDrive
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -55,6 +56,11 @@ import kotlinx.coroutines.launch
 @Composable fun Onboarding(vm: AppViewModel, uiLang: String, onAppLocaleSelected: (String) -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
+    val drive = rememberDriveAuth()
+    val scope = rememberCoroutineScope()
+    var driveConnected by remember(drive) { mutableStateOf(drive.connected) }
+    var signingIn by remember { mutableStateOf(false) }
+    var signInFailed by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
     Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(colors.primaryContainer, colors.tertiaryContainer.copy(alpha = .72f), colors.surface)))) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).safeDrawingPadding().padding(horizontal = 20.dp, vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -91,6 +97,48 @@ import kotlinx.coroutines.launch
                     }
                 }
                 if (vm.failed) Text(stringResource(Res.string.error_save), color = colors.error, style = MaterialTheme.typography.bodyMedium)
+                if (drive.configured) {
+                    if (driveConnected) {
+                        Text(stringResource(Res.string.onboarding_drive_connected), style = MaterialTheme.typography.bodyMedium)
+                    } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(Res.string.signin_why), style = MaterialTheme.typography.bodyMedium)
+                            OutlinedButton(
+                                onClick = {
+                                    signingIn = true
+                                    signInFailed = false
+                                    scope.launch {
+                                        try {
+                                            if (signInToDrive(vm.container, drive)) driveConnected = true
+                                        } catch (e: CancellationException) {
+                                            throw e
+                                        } catch (_: Exception) {
+                                            signInFailed = true
+                                        } finally {
+                                            signingIn = false
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                                enabled = !signingIn,
+                            ) {
+                                Text(stringResource(Res.string.signin_button))
+                            }
+                            Text(
+                                stringResource(Res.string.signin_optional),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant,
+                            )
+                            if (signInFailed) {
+                                Text(
+                                    stringResource(Res.string.onboarding_drive_error),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.error,
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }

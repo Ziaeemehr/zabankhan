@@ -198,12 +198,18 @@ suspend fun restoreLocalBackup(container: AppContainer, path: String, driveToken
         val stagedPrefsJob = SupervisorJob()
         val currentLessons = container.settings.lessonAnswers.best.first()
         val currentRecaps = container.settings.recapAnswers.best.first()
+        val (currentDismissals, currentDismissedAtMs) = container.settings.backupPrefs.signInPromptSnapshot()
         try {
             createPrefsStore((stage / PREFS_FILE).toString(), CoroutineScope(stagedPrefsJob + Dispatchers.IO)).edit {
                 // Older archives included this credential; never restore it.
                 it.remove(stringPreferencesKey("llm_api_key"))
                 it.remove(stringPreferencesKey("backup:auto_counts"))
                 it.remove(stringPreferencesKey("backup:database_stamp"))
+                // Keep the sign-in prompt history local to this device.
+                if (currentDismissals == null) it.remove(signInDismissalsKey)
+                else it[signInDismissalsKey] = currentDismissals
+                if (currentDismissedAtMs == null) it.remove(signInDismissedAtMsKey)
+                else it[signInDismissedAtMsKey] = currentDismissedAtMs
                 // Learning progress only grows: keep the higher score per lesson/unit across device and backup.
                 container.settings.lessonAnswers.mergeInto(it, currentLessons)
                 container.settings.recapAnswers.mergeInto(it, currentRecaps)

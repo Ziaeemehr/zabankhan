@@ -380,13 +380,16 @@ private fun CloudBackupSection(container: AppContainer, scope: CoroutineScope, s
     var busy by remember { mutableStateOf(false) }
     var confirmCleanup by remember { mutableStateOf(false) }
     LaunchedEffect(container) { lastBackupAtMs = container.settings.backupPrefs.getLastDriveUploadAtMs() }
-    fun withDriveAccessToken(action: suspend (String) -> Unit) { scope.launch {
+    fun runDriveAction(action: suspend () -> Unit) { scope.launch {
         busy = true
-        try { drive.accessToken()?.let { connected = true; action(it) } }
+        try { action() }
         catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) { snackbarHostState.showSnackbar(getString(Res.string.batch_a_backup_failure)) }
         finally { busy = false }
     } }
+    fun withDriveAccessToken(action: suspend (String) -> Unit) = runDriveAction {
+        drive.accessToken()?.let { connected = true; action(it) }
+    }
     val http = remember { io.ktor.client.HttpClient() }
     DisposableEffect(http) { onDispose { http.close() } }
     val client = remember(http) { DriveBackupClient(http) }
@@ -396,7 +399,9 @@ private fun CloudBackupSection(container: AppContainer, scope: CoroutineScope, s
     )
     if (!connected) {
         Text(stringResource(Res.string.batch_a_backup_overview_description), style = MaterialTheme.typography.bodySmall)
-        Button(enabled = !busy, onClick = { withDriveAccessToken {} }, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
+        Button(enabled = !busy, onClick = {
+            runDriveAction { if (signInToDrive(container, drive)) connected = true }
+        }, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
             Text(stringResource(Res.string.batch_a_backup_sign_in))
         }
     } else {
@@ -425,7 +430,11 @@ private fun CloudBackupSection(container: AppContainer, scope: CoroutineScope, s
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(enabled = !busy, onClick = { confirmCleanup = true }) { Text(stringResource(Res.string.batch_a_drive_cleanup_button)) }
         OutlinedButton(enabled = !busy, onClick = { scope.launch {
-            try { drive.disconnect(); connected = false }
+            try {
+                drive.disconnect()
+                connected = false
+                container.settings.backupPrefs.finishSignInPrompt()
+            }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { snackbarHostState.showSnackbar(getString(Res.string.batch_a_backup_failure)) }
         } }) { Text(stringResource(Res.string.batch_a_backup_sign_out)) }

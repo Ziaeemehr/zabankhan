@@ -11,4 +11,11 @@
     <string name="onboarding_drive_error">ورود به گوگل انجام نشد. دوباره تلاش کنید یا بدون حساب ادامه دهید.</string>
     <string name="onboarding_drive_unavailable">پشتیبان‌گیری گوگل درایو در این نسخه در دسترس نیست. می‌توانید ادامه دهید و از پشتیبان‌گیری محلی در تنظیمات استفاده کنید.</string>
     <string name="onboarding_continue_without_account">ادامه بدون حساب</string>
+    <string name="signin_button">ورود با گوگل</string>
+    <string name="signin_why">واژه‌ها، متن‌ها و مرورهایتان محفوظ می‌ماند و در گوشی تازه برمی‌گردد.</string>
+    <string name="signin_optional">اختیاری است. بعداً هم می‌توانید از بخش پشتیبان‌گیری در تنظیمات وارد شوید.</string>
+    <string name="signin_card_title">از واژه‌هایتان پشتیبان بگیرید</string>
+    <string name="signin_card_body">یک بار وارد شوید تا واژه‌ها، متن‌ها و مرورهایتان در گوشی تازه هم برگردد.</string>
+    <string name="signin_later">بعداً</string>
+    <string name="signin_card_error">ورود انجام نشد. بعداً دوباره امتحان کنید.</string>
 </resources>

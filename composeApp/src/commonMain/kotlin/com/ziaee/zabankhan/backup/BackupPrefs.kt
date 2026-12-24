@@ -2,11 +2,35 @@ package com.ziaee.zabankhan.backup
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlin.time.Clock
+import kotlinx.coroutines.flow.map
+
+internal val signInDismissalsKey = intPreferencesKey("backup:signin_dismissals")
+internal val signInDismissedAtMsKey = longPreferencesKey("backup:signin_dismissed_at_ms")
 
 /** French Reader BackupPrefs, persisted with the app's DataStore. */
 class BackupPrefs(private val store: DataStore<Preferences>) {
+    val signInPrompt: Flow<Pair<Int, Long>> = store.data.map {
+        (it[signInDismissalsKey] ?: 0) to (it[signInDismissedAtMsKey] ?: 0L)
+    }
+
+    suspend fun recordSignInDismissal(nowMs: Long) {
+        store.edit {
+            it[signInDismissalsKey] = (it[signInDismissalsKey] ?: 0) + 1
+            it[signInDismissedAtMsKey] = nowMs
+        }
+    }
+
+    suspend fun finishSignInPrompt() {
+        store.edit { it[signInDismissalsKey] = 3 }
+    }
+
+    internal suspend fun signInPromptSnapshot(): Pair<Int?, Long?> {
+        val prefs = store.data.first()
+        return prefs[signInDismissalsKey] to prefs[signInDismissedAtMsKey]
+    }
+
     private suspend fun value(key: String): String? = store.data.first()[stringPreferencesKey("backup:$key")]
     private suspend fun put(key: String, value: String?) { store.edit { p ->
         val k = stringPreferencesKey("backup:$key")
