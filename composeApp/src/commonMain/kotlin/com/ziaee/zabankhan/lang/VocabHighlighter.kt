@@ -5,7 +5,7 @@ import com.ziaee.zabankhan.srs.VocabStatus
 data class SavedVocab(val word: String, val status: VocabStatus)
 data class VocabMatch(val range: IntRange, val status: VocabStatus)
 
-fun normalizeVocabWord(word: String, lang: LanguageSpec): String = normalizeForMatch(word, lang).trim()
+fun normalizeVocabWord(word: String, lang: LanguageSpec): String = normalizeForMatch(word, lang).trim { it.isWhitespace() || it in lang.dictionaryIgnoredPunctuation }
 
 fun buildVocabStatusMap(entries: Iterable<SavedVocab>, lang: LanguageSpec): Map<String, VocabStatus> {
     val result = linkedMapOf<String, VocabStatus>()

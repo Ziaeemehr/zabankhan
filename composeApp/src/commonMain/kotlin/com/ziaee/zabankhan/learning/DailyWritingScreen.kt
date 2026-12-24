@@ -92,7 +92,7 @@ private enum class WritingMode(val label: StringResource) {
 @OptIn(ExperimentalResourceApi::class)
 @Composable
 internal fun DailyWritingScreen(vm: AppViewModel, language: String, back: () -> Unit) {
-    if (language == Languages.GERMAN.code) {
+    if (Languages.byCode(language)?.experimental == true) {
         Column(Modifier.fillMaxSize()) {
             EditorialTopAppBar(stringResource(Res.string.learn_daily_writing), back)
             Text(stringResource(Res.string.learn_catalog_empty), Modifier.padding(24.dp))

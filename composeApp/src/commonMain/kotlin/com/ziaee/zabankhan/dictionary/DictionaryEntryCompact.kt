@@ -45,6 +45,8 @@ import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.lang.isRtlText
 import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.resources.own_listen
+import com.ziaee.zabankhan.resources.own_form_f
+import com.ziaee.zabankhan.resources.own_form_m
 import com.ziaee.zabankhan.resources.own_dictionary_word_family
 import com.ziaee.zabankhan.resources.own_dictionary_opposite
 import com.ziaee.zabankhan.resources.own_dictionary_french_attribution
@@ -108,7 +110,8 @@ private fun CompactEntryContents(
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         val pos = partOfSpeechResource(entry.pos)?.let { stringResource(it) } ?: entry.pos
         val german = lang.code == Languages.GERMAN.code
-        val posGender = if (german) pos else listOf(pos, entry.gender).filter(String::isNotBlank).joinToString(" · ")
+        val posGender = if (german) pos else listOf(pos, dictionaryGenderLabel(entry, lang))
+            .filter(String::isNotBlank).joinToString(" · ")
         if (posGender.isNotBlank()) Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small) { Text(posGender, Modifier.padding(horizontal = 8.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall.merge(contentStyle(posGender))) }
         if (entry.freq > 0) Text(stringResource(if (entry.freq >= 4) Res.string.own_frequency_very_common else Res.string.own_frequency_common), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -171,7 +174,7 @@ private fun CompactEntryContents(
         Column { entry.expressions.forEach { TextButton(onClick = { onLookup(it) }) { Text(it, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium.merge(contentStyle(it))) } } }
     }
     if (entry.forms.isNotEmpty()) ExpandableSection(stringResource(if (entry.pos.contains("verb", true)) Res.string.own_compact_conjugation else Res.string.own_compact_forms, entry.forms.values.sumOf { it.size }), entry.forms.values.sumOf { it.size }, entry.id, "forms", icon = Icons.Outlined.TableChart) {
-        if (lang.code == Languages.GERMAN.code) {
+        if (lang.dictionaryPronouns.isNotEmpty()) {
             Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 OwnDictionaryForms(entry, lang)
             }
@@ -285,16 +288,32 @@ private fun FamilyPairRow(
     }
 }
 
-private fun Entry.displayDictionaryHeadword(lang: LanguageSpec): String =
-    if (lang.code == Languages.GERMAN.code) wordFamilyArticle(lang).orEmpty() + word else word
+internal fun Entry.displayDictionaryHeadword(lang: LanguageSpec): String =
+    if (lang.dictionaryHeadwordArticles) wordFamilyArticle(lang).orEmpty() + word else word
+
+@Composable
+internal fun dictionaryGenderLabel(entry: Entry, lang: LanguageSpec): String {
+    if (lang.dictionaryPluralArticles.isEmpty()) return entry.gender
+    return when (entry.gender) {
+        "m" -> stringResource(Res.string.own_form_m)
+        "f" -> stringResource(Res.string.own_form_f)
+        "mf" -> stringResource(Res.string.own_form_m) + " / " + stringResource(Res.string.own_form_f)
+        else -> entry.gender
+    }
+}
 
 internal fun Entry.wordFamilyArticle(lang: LanguageSpec): String? {
     if (lang.code == Languages.GERMAN.code && pos in setOf("noun", "proper noun")) {
         val articles = gender.split('/').mapNotNull(lang.dictionaryNounArticles::get).distinct()
         return articles.takeIf { it.isNotEmpty() }?.joinToString("/", postfix = " ")
     }
-    if (pos != "noun") return null
+    if (pos != "noun" && !(lang.dictionaryHeadwordArticles && pos == "proper noun")) return null
     val article = lang.dictionaryNounArticles[gender] ?: return null
+    if (gender == "f") {
+        lang.dictionaryFeminineArticleOverrides[word.lowercase()]?.let { return "$it " }
+        // Spelling alone may not resolve stress or exceptions such as "la a".
+        if (lang.dictionaryUncertainFeminineArticle?.containsMatchIn(word) == true) return null
+    }
     val elided = lang.elisionPrefixes.firstOrNull { it.length == 2 && it.first() == article.first() }
     if (article.length != 2 || elided == null || word.lowercase() in lang.dictionaryUnelidedHeadwords) return "$article "
     val initial = word.firstOrNull()?.lowercaseChar() ?: return null

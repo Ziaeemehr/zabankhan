@@ -2,6 +2,10 @@
 
 User-visible changes per release. Release notes on GitHub carry the same text in English and Persian.
 
+## Unreleased
+
+- Spanish as an experimental learning language: 92 grammar notes (A1 to B2) with exercises and posters, an offline dictionary with Persian meanings, online and offline voices, news, and video channels with pronunciation clips. No lessons yet.
+
 ## 2.0.0
 
 - Desktop app for macOS, Windows and Linux: side menu, word meanings in a panel next to the text, click a word instead of tapping it, keyboard shortcuts.

@@ -130,7 +130,7 @@ internal fun LearnScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            if (language == Languages.GERMAN.code && levelRows.isEmpty()) {
+            if (Languages.byCode(language)?.experimental == true && levelRows.isEmpty()) {
                 item { ResourceMessage(stringResource(Res.string.learn_catalog_empty)) }
                 return@LazyColumn
             }

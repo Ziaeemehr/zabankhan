@@ -40,9 +40,10 @@ class OfflineTtsEngine(private val baseDir: File, cacheBaseDir: File, private va
         job = scope.launch {
             speaking.value = true
             try {
-                val sentences = if (offlineTtsBaseCode(langCode) == Languages.GERMAN.code) {
-                    splitSentences(text, Languages.GERMAN)
-                } else splitSentences(text)
+                val language = Languages.byCode(offlineTtsBaseCode(langCode))
+                val sentences = if (language != null &&
+                    (language == Languages.GERMAN || language.sentenceAbbreviations != null)
+                ) splitSentences(text, language) else splitSentences(text)
                 require(sentences.isNotEmpty()) { "No text to speak" }
                 val tts = withContext(Dispatchers.Default) { load(langCode) }
                 cacheDir.mkdirs()

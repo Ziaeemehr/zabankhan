@@ -21,11 +21,11 @@ BOOSTED = {"Friends": 120}
 VERBATIM_AUTO = {"de"}
 
 # Accented letters that make different words ("schon" / "schön"). Must match LanguageSpec.distinctAccents.
-DISTINCT_ACCENTS = {"de": "äöü"}
+DISTINCT_ACCENTS = {"de": "äöü", "es": "ñ"}
 
 
 def parse_channels(kt_text, lang):
-    names = {"fr": "frenchChannels", "en": "englishChannels", "de": "germanChannels"}
+    names = {"fr": "frenchChannels", "en": "englishChannels", "de": "germanChannels", "es": "spanishChannels"}
     if lang not in names:
         raise ValueError("unsupported language: " + lang)
     name = names[lang]
@@ -183,6 +183,31 @@ CUE_TIME = re.compile(r"(\d{2,}):(\d{2}):(\d{2})\.(\d{3}) --> (\d{2,}):(\d{2}):(
 # A full stop after these does not end a sentence: ordinals and dates ("am 3. Oktober"), initials, abbreviations.
 NO_SENTENCE_END = re.compile(r"(?:\d{1,2}|\w|z\.\s?B|d\.\s?h|u\.\s?a|Dr|Prof|Nr|St|ca|bzw|usw|etc|Mio|Mrd)\.", re.IGNORECASE)
 
+SPANISH_ABBREVIATION = re.compile(
+    r"(?<![^\W\d_])(?:sra?|srt[ao]|dr[ao]?|uds?|vds?|prof[ao]?|d|dña|núm|pág|p\.\s*ej|ee\.\s*uu|rr\.\s*hh|cc\.\s*oo)\.",
+    re.IGNORECASE,
+)
+
+
+def spanish_sentence_end(text, next_text):
+    end = text.rstrip(" \t\n\"'»”’)]}")
+    start = next_text.lstrip(" \t\n\"'«“‘([{")
+    if not end.endswith((".", "!", "?", "…")):
+        return False
+    if end.endswith(("!", "?")) or start.startswith(("¿", "¡")):
+        return True
+    if end.endswith(("…", "...")):
+        return bool(start and start[0].isupper())
+    before = end[-13:]
+    if before.split()[-1].lower() == "etc.":
+        return not (start and (start[0].islower() or start[0].isdigit()))
+    if any(match.start() <= len(before) - 1 < match.end()
+           for match in SPANISH_ABBREVIATION.finditer(before + " " + start[:12])):
+        return False
+    if re.fullmatch(r"[^\W\d_]\.", before.split()[-1], re.UNICODE):
+        return not before[-2].isupper()
+    return not (end[-2:-1].isdigit() and start[:1].isdigit())
+
 
 def parse_word_times(text):
     """Words of an automatic caption track as (start_ms, end_ms, word). Only lines with inline word times are new
@@ -214,17 +239,22 @@ def parse_word_times(text):
     return words
 
 
-def word_sentences(words, gap_ms=1500):
+def word_sentences(words, gap_ms=1500, lang=""):
     """Sentences of 2 to 25 words, cut at the real sentence end inside a caption line and at long pauses."""
     result, current = [], []
-    for start, end, word in words:
+    for index, (start, end, word) in enumerate(words):
         if re.fullmatch(r"\[.*\]|♪+", word):  # [Musik]; a real pause is caught by the gap below
             continue
         if current and start - current[-1][1] > gap_ms:
             _append_sentence(result, current)
             current = []
         current.append((start, end, word))
-        if re.search(r"[.?!…][\"“”»«']?$", word) and not NO_SENTENCE_END.fullmatch(word):
+        if lang == "es":
+            next_text = words[index + 1][2] if index + 1 < len(words) else ""
+            sentence_end = spanish_sentence_end(" ".join(item[2] for item in current[-3:]), next_text)
+        else:
+            sentence_end = re.search(r"[.?!…]['\"“”»«]?$", word) and not NO_SENTENCE_END.fullmatch(word)
+        if sentence_end:
             _append_sentence(result, current)
             current = []
     _append_sentence(result, current)
@@ -240,14 +270,19 @@ def pick_caption_file(cache, video_id):
     return next((f for f in files if f.name.endswith("-orig.vtt")), None)
 
 
-def merge_sentences(cues, gap_ms=1500):
+def merge_sentences(cues, gap_ms=1500, lang=""):
     result, current = [], []
-    for cue in cues:
+    for index, cue in enumerate(cues):
         if current and cue[0] - current[-1][1] > gap_ms:
             _append_sentence(result, current)
             current = []
         current.append(cue)
-        if re.search(r"[.?！!…]$", cue[2]):
+        if lang == "es":
+            next_text = cues[index + 1][2] if index + 1 < len(cues) else ""
+            sentence_end = spanish_sentence_end(" ".join(item[2] for item in current[-3:]), next_text)
+        else:
+            sentence_end = re.search(r"[.?！!…]$", cue[2])
+        if sentence_end:
             _append_sentence(result, current)
             current = []
     if current:
@@ -390,8 +425,9 @@ def main(argv=None):
             continue
         try:
             text = path.read_text(encoding="utf-8", errors="replace")
-            timed = args.lang in VERBATIM_AUTO and path.name.endswith("-orig.vtt")
-            cues = word_sentences(parse_word_times(text)) if timed else merge_sentences(parse_vtt(text))
+            timed = (args.lang in VERBATIM_AUTO or args.lang == "es") and path.name.endswith("-orig.vtt")
+            cues = (word_sentences(parse_word_times(text), lang=args.lang) if timed
+                    else merge_sentences(parse_vtt(text), lang=args.lang))
         except OSError:
             continue
         if cues:

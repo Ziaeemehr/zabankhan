@@ -150,12 +150,11 @@ private fun OwnDictionaryBlockContent(lookup: DictionaryLookup, lang: LanguageSp
             onExpandChange = { DictionarySectionMemory.set("word-family", it) })
     }
     if (lookup.via.isNotEmpty()) {
-        val german = lang.code == Languages.GERMAN.code
         val names = formCodeNames(lang)
         fun labels(redirect: DictionaryRedirect) =
             formLabelText(redirect.labels.joinToString(";")) { names[it] ?: it }
         Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) {
-            if (german) {
+            if (lang.dictionaryPronouns.isNotEmpty()) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     lookup.via.forEach { redirect ->
                         val words = "${redirect.form} → ${redirect.lemma}"
@@ -301,7 +300,6 @@ private fun DictionaryMachineFallback(
     }
 }
 
-private val germanPronouns = listOf("ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie")
 private val germanTenseResources = linkedMapOf(
     "pres" to Res.string.own_form_pres,
     "preterite" to Res.string.own_de_preterite,
@@ -320,6 +318,19 @@ private val germanTenseResources = linkedMapOf(
     "imperative" to Res.string.own_form_imp,
 )
 
+private val spanishTenseResources = linkedMapOf(
+    "pres" to Res.string.own_form_pres,
+    "preterite" to Res.string.own_es_preterite,
+    "impf" to Res.string.own_form_impf,
+    "fut" to Res.string.own_form_fut,
+    "cond" to Res.string.own_form_cond,
+    "present_perfect" to Res.string.own_es_present_perfect,
+    "subjunctive_present" to Res.string.own_de_subjunctive_present,
+    "subjunctive_imperfect" to Res.string.own_es_subjunctive_imperfect,
+    "subjunctive_imperfect_se" to Res.string.own_es_subjunctive_imperfect_se,
+    "imperative" to Res.string.own_form_imp,
+)
+
 private fun germanTenseKey(code: String): String = when (code.removeSuffix("_subordinate")) {
     "present" -> "pres"
     "future" -> "fut"
@@ -327,8 +338,14 @@ private fun germanTenseKey(code: String): String = when (code.removeSuffix("_sub
 }
 
 internal fun germanConjugationTenses(forms: Map<String, List<String>>): List<String> =
-    forms.keys.filter { germanTenseKey(it) in germanTenseResources && forms.getValue(it).any(String::isNotBlank) }
-        .sortedBy { germanTenseResources.keys.indexOf(germanTenseKey(it)) }
+    conjugationTenses(forms, germanTenseResources.keys, ::germanTenseKey)
+
+private fun conjugationTenses(
+    forms: Map<String, List<String>>, order: Set<String>, tenseKey: (String) -> String,
+): List<String> = forms.keys.filter { tenseKey(it) in order && forms.getValue(it).any(String::isNotBlank) }
+    .sortedBy { order.indexOf(tenseKey(it)) }
+
+private val personCodes = listOf("1s", "2s", "3s", "1p", "2p", "3p")
 
 
 @Composable
@@ -347,6 +364,16 @@ private fun formCodeNames(lang: LanguageSpec): Map<String, String> {
     "pl" to stringResource(Res.string.own_form_pl), "refl" to stringResource(Res.string.own_form_refl),
     "form" to stringResource(Res.string.own_form_form)
     )
+    if (lang.code == Languages.SPANISH.code) {
+        val tenses = spanishTenseResources.mapValues { (_, name) -> stringResource(name) }
+        return common + tenses + mapOf(
+            "present" to tenses.getValue("pres"), "imperfect" to tenses.getValue("impf"),
+            "future" to tenses.getValue("fut"), "conditional" to tenses.getValue("cond"),
+            "past" to tenses.getValue("preterite"),
+            "plural" to common.getValue("pl"), "feminine" to common.getValue("f"),
+            "gerund" to stringResource(Res.string.own_es_gerund), "past_participle" to common.getValue("pp"),
+        ) + personCodes.zip(lang.dictionaryPronouns)
+    }
     if (lang.code != Languages.GERMAN.code) return common
     val tenses = germanTenseResources.mapValues { (_, name) -> stringResource(name) }
     return common + tenses + mapOf(
@@ -360,7 +387,7 @@ private fun formCodeNames(lang: LanguageSpec): Map<String, String> {
         "superlative" to stringResource(Res.string.own_de_superlative),
         "aux" to stringResource(Res.string.own_de_auxiliary),
         "separable" to stringResource(Res.string.own_de_separable),
-        "third_person" to germanPronouns[2],
+        "third_person" to lang.dictionaryPronouns[2],
         "zu_infinitive" to stringResource(Res.string.own_de_zu_infinitive),
         "zu" to "zu",
         "i" to "I",
@@ -371,7 +398,7 @@ private fun formCodeNames(lang: LanguageSpec): Map<String, String> {
         "comp" to stringResource(Res.string.own_de_comparative),
         "sup" to stringResource(Res.string.own_de_superlative),
         "future" to tenses.getValue("fut"),
-    ) + listOf("1s", "2s", "3s", "1p", "2p", "3p").zip(germanPronouns)
+    ) + personCodes.zip(lang.dictionaryPronouns)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -467,13 +494,14 @@ internal fun OwnDictionaryEntryCard(entry: Entry, meanings: List<SenseMeaning>, 
         Column(Modifier.fillMaxWidth().padding(ZabankhanDesign.spacing.small), verticalArrangement = Arrangement.spacedBy(ZabankhanDesign.spacing.xSmall)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SelectionContainer { Text(entry.word, style = MaterialTheme.typography.headlineMedium.merge(contentStyle(entry.word))) }
+                    val headword = if (lang.dictionaryPluralArticles.isNotEmpty()) entry.displayDictionaryHeadword(lang) else entry.word
+                    SelectionContainer { Text(headword, style = MaterialTheme.typography.headlineMedium.merge(contentStyle(headword))) }
                     if (entry.ipa.isNotBlank()) Text(entry.ipa, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(entry.ipa)), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconButton(onClick = { speak(entry.word) }) { Icon(Icons.Default.VolumeUp, stringResource(Res.string.own_listen)) }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                listOf(entry.pos, entry.gender).filter(String::isNotBlank).forEach { DictionaryLabel(it) }
+                listOf(entry.pos, dictionaryGenderLabel(entry, lang)).filter(String::isNotBlank).forEach { DictionaryLabel(it) }
                 if (entry.freq > 0) {
                     Text(if (entry.freq >= 4) stringResource(Res.string.own_frequency_very_common) else stringResource(Res.string.own_frequency_common), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -535,18 +563,27 @@ internal fun OwnDictionaryEntryCard(entry: Entry, meanings: List<SenseMeaning>, 
 internal fun OwnDictionaryForms(entry: Entry, lang: LanguageSpec) {
     val german = lang.code == Languages.GERMAN.code
     val names = formCodeNames(lang)
-    val tenses = if (german) germanConjugationTenses(entry.forms)
-        else if (entry.pos.contains("verb", true) || entry.forms.keys.any { it in setOf("ind", "subj", "cond", "imp") })
+    val structuredForms = lang.dictionaryPronouns.isNotEmpty()
+    val tenseKeys = when (lang.code) {
+        Languages.GERMAN.code -> germanTenseResources.keys
+        Languages.SPANISH.code -> spanishTenseResources.keys
+        else -> emptySet()
+    }
+    val tenseKey: (String) -> String = if (german) ::germanTenseKey else { code -> code }
+    val tenses = when {
+        structuredForms -> conjugationTenses(entry.forms, tenseKeys, tenseKey)
+        entry.pos.contains("verb", true) || entry.forms.keys.any { it in setOf("ind", "subj", "cond", "imp") } ->
             listOf("pres", "impf", "fut", "cond", "subj")
-        else emptyList()
+        else -> emptyList()
+    }
     Text(stringResource(Res.string.own_dictionary_forms), style = MaterialTheme.typography.titleSmall)
     if (tenses.isNotEmpty()) {
-        val pronouns = if (german) germanPronouns else listOf("je", "tu", "il", "nous", "vous", "ils")
+        val pronouns = lang.dictionaryPronouns.ifEmpty { listOf("je", "tu", "il", "nous", "vous", "ils") }
         var tense by remember(entry.id, tenses) { mutableStateOf(tenses.first()) }
         var expanded by remember(entry.id) { mutableStateOf(false) }
         val subordinate = if (german) stringResource(Res.string.own_de_subordinate) else ""
         fun tenseName(code: String): String {
-            val label = names[if (german) germanTenseKey(code) else code] ?: code
+            val label = names[tenseKey(code)] ?: code
             return if (code.endsWith("_subordinate")) "$label ($subordinate)" else label
         }
         Box {
@@ -560,7 +597,7 @@ internal fun OwnDictionaryForms(entry: Entry, lang: LanguageSpec) {
         Surface(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f), shape = MaterialTheme.shapes.medium) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 entry.forms[tense].orEmpty().take(6).forEachIndexed { index, form ->
-                    if (!german || form.isNotBlank()) {
+                    if (!structuredForms || form.isNotBlank()) {
                         val pronoun = pronouns[index]
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(pronoun, color = MaterialTheme.colorScheme.onSurfaceVariant, style = contentStyle(pronoun))
@@ -571,16 +608,21 @@ internal fun OwnDictionaryForms(entry: Entry, lang: LanguageSpec) {
             }
         }
     }
-    if (german) {
-        entry.forms.filterKeys { germanTenseKey(it) !in germanTenseResources }.forEach { (key, forms) ->
+    if (structuredForms) {
+        entry.forms.filterKeys { tenseKey(it) !in tenseKeys }.forEach { (key, forms) ->
             val values = forms.filter(String::isNotBlank)
             if (values.isNotEmpty()) {
                 val label = names[key] ?: key
-                if (key == "separable") {
+                if (german && key == "separable") {
                     Text(if (values.first() == "true") label else stringResource(Res.string.own_de_inseparable),
                         style = MaterialTheme.typography.bodySmall)
                 } else {
-                    val text = values.joinToString(", ")
+                    val article = lang.dictionaryPluralArticles[entry.gender]
+                        ?.takeIf { key == "plural" && entry.pos == "noun" }
+                    val text = values.joinToString(", ") { value ->
+                        if (article == null || value.substringBefore(' ').lowercase() in lang.dictionaryLeadingArticles) value
+                        else "$article $value"
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(label, style = MaterialTheme.typography.bodySmall.merge(contentStyle(label)))
                         Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall.merge(contentStyle(text)))

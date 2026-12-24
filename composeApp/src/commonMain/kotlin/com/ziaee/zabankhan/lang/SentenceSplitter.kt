@@ -23,6 +23,16 @@ internal fun germanPeriodContinues(text: String, dot: Int, nextText: String, nex
     return germanAbbreviation.findAll("$before $after").any { before.lastIndex in it.range }
 }
 
+internal fun languagePeriodContinues(
+    text: String, dot: Int, nextText: String, nextStart: Int, lang: LanguageSpec,
+): Boolean {
+    if (lang.code == Languages.GERMAN.code) return germanPeriodContinues(text, dot, nextText, nextStart)
+    val abbreviation = lang.sentenceAbbreviations ?: return false
+    val before = text.substring(maxOf(0, dot - 12), dot + 1)
+    val after = nextText.substring(nextStart, minOf(nextText.length, nextStart + 12))
+    return abbreviation.findAll("$before $after").any { before.lastIndex in it.range }
+}
+
 private fun endsWithTitle(text: String, dot: Int): Boolean {
     var s = dot
     while (s > 0 && text[s - 1].isLetter()) s--
@@ -57,10 +67,11 @@ fun splitSentences(text: String, lang: LanguageSpec): List<IntRange> = buildList
             val nextChar = text.getOrNull(next)
             val canStart = nextChar == null || nextChar.isUpperCase() || nextChar.isDigit() ||
                 nextChar in "\"'«“‘([{" || (lang.script != Script.LATIN && nextChar.isLetter())
-            if (next == text.length || (next > end && canStart)) {
-                val continues = next < text.length && text[index] == '.' && end == index + 1 &&
-                    if (lang.code == Languages.GERMAN.code) germanPeriodContinues(text, index, text, next)
-                    else endsWithTitle(text, index)
+            val hasOpener = nextChar != null && nextChar in lang.sentenceOpeners
+            if (next == text.length || hasOpener || (next > end && canStart)) {
+                val continues = !hasOpener && next < text.length && text[index] == '.' && end == index + 1 &&
+                    (languagePeriodContinues(text, index, text, next, lang) ||
+                        (lang.code != Languages.GERMAN.code && endsWithTitle(text, index)))
                 if (continues) { index++; continue }
                 emit(end); start = next; index = next; continue
             }

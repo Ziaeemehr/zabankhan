@@ -460,6 +460,68 @@ class OwnDictionaryTest {
         }
     }
 
+    @Test fun spanishLookupUsesTheFoldedV2ShardKeys() = runTest {
+        val lang = Languages.SPANISH
+        val split = setOf("an", "pi")
+        assertEquals("ano", dictionaryShardKey("año", split))
+        assertEquals("ano", dictionaryShardKey("an\u0303o", split))
+        assertEquals("nu", dictionaryShardKey("ñu", split))
+        assertEquals("ar", dictionaryShardKey("árbol", split))
+        assertEquals("pi", dictionaryShardKey("pingüino"))
+        assertEquals("pin", dictionaryShardKey("pingüino", split))
+        assertEquals("pin", dictionaryShardKey("pingu\u0308ino", split))
+        assertEquals(listOf("el ano", "ano"), dictionaryLookupCandidates("¿«el año»?", lang))
+
+        val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "dictionary-spanish-${Random.nextLong()}"
+        val shards = mapOf(
+            "ano" to """{"entries":[[1,"año","noun",4,"","m"],[2,"ano","noun",4,"","m"]]}""",
+            "nu" to """{"entries":[[3,"ñu","noun",4,"","m"]]}""",
+            "el" to """{"entries":[]}""",
+            "ar" to """{"entries":[[4,"árbol","noun",4,"","m"]]}""",
+            "pin" to """{"entries":[[5,"pingüino","noun",4,"","m"]]}""",
+        )
+        val http = HttpClient(MockEngine { request ->
+            val path = request.url.encodedPath
+            assertTrue(path.contains("/es/v2/"), path)
+            val key = path.substringAfterLast('/').removeSuffix(".json")
+            respond(if (key == "index") {
+                """{"lang":"es","format":2,"version":1,"shards":["ano","nu","el","ar","pin"],"split":{"an":3,"pi":3}}"""
+            } else shards.getValue(key))
+        })
+        try {
+            val dictionary = OwnDictionary(http, InMemoryKeyValueCache(), root)
+            assertEquals("año", dictionary.lookup("«el año»", lang).entries.single().word)
+            assertEquals("ano", dictionary.lookup("ano", lang).entries.single().word)
+            assertEquals(listOf("año"), dictionary.search("añ", lang).map { it.word })
+            assertEquals("ñu", dictionary.lookup("ÑU", lang).entries.single().word)
+            assertEquals("árbol", dictionary.search("arbol", lang).single().word)
+            assertEquals("pingüino", dictionary.search("pingu\u0308ino", lang).single().word)
+        } finally {
+            http.close()
+            FileSystem.SYSTEM.deleteRecursively(root, mustExist = false)
+        }
+    }
+
+    @Test fun spanishNounArticlesAndVerbFormsFollowThePackContract() {
+        val lang = Languages.SPANISH
+        val noun = decodeDictionaryEntry(Json.parseToJsonElement(
+            """[1,"agua","noun",4,"","f","",[],{"plural":["aguas"],"feminine":["agua"]}]"""))
+        assertEquals("el agua", noun.displayDictionaryHeadword(lang))
+        assertEquals("f", noun.gender)
+        assertEquals("el águila", noun.copy(word = "águila").displayDictionaryHeadword(lang))
+        assertEquals("la casa", noun.copy(word = "casa").displayDictionaryHeadword(lang))
+        assertEquals("el/la artista", noun.copy(word = "artista", gender = "mf").displayDictionaryHeadword(lang))
+        assertEquals("las", lang.dictionaryPluralArticles[noun.gender])
+        assertEquals(listOf("aguas"), noun.forms["plural"])
+        assertEquals(listOf("agua"), noun.forms["feminine"])
+        val verb = decodeDictionaryEntry(Json.parseToJsonElement(
+            """[2,"hablar","verb",4,"","","",[],{"imperative":["","habla","hable","hablemos","hablad","hablen"],"present":["hablo"],"gerund":["hablando"],"past_participle":["hablado"]}]"""))
+        assertEquals(listOf("", "habla", "hable", "hablemos", "hablad", "hablen"), verb.forms["imperative"])
+        assertEquals(listOf("hablo"), verb.forms["pres"])
+        assertEquals(listOf("hablando"), verb.forms["gerund"])
+        assertEquals(listOf("hablado"), verb.forms["pp"])
+    }
+
     @Test fun germanFamilyNounArticlesIncludeNeuterAndNeverElide() {
         val noun = decodeDictionaryEntry(Json.parseToJsonElement("""[1,"Haus","noun",4,"","n"]"""))
         val lang = Languages.GERMAN

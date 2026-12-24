@@ -67,14 +67,14 @@ def shard_key(value, width=2):
     return ascii_key[:width].ljust(width, "_")
 
 
-def records(path):
+def records(path, *, lang="de", pos=POS):
     with gzip.open(path, "rb") as stream:
         for i, line in enumerate(stream, 1):
             try:
                 entry = json.loads(line)
             except ValueError as exc:
                 raise ValueError(f"{path}:{i}: invalid JSON") from exc
-            if entry.get("lang_code") == "de" and entry.get("pos") in POS and entry.get("word"):
+            if entry.get("lang_code") == lang and entry.get("pos") in pos and entry.get("word"):
                 yield entry
 
 
@@ -182,10 +182,10 @@ def label(tags):
         ("singular", "sg"), ("plural", "pl")) if tag in tags) or "form"
 
 
-def clean_form(item):
+def clean_form(item, *, bad_tags=FORM_BAD):
     form = spelling(item.get("form", ""))
     tags = set(item.get("tags", []))
-    if (form and form[0].isalpha() and not tags & FORM_BAD
+    if (form and form[0].isalpha() and not tags & bad_tags
             and not any(c in form for c in "\n,;<>[]{}()/")):
         return form, tags
     return None
@@ -421,10 +421,40 @@ def linked_words(items):
     return [spelling(item["word"]) for item in items if item.get("word")]
 
 
+def pack_sense(sense, en, tags):
+    examples = []
+    for ex in sense.get("examples", []):
+        t = ex.get("text", "").strip()
+        if t and [t, ex.get("english", ""), ""] not in examples:
+            examples.append([t, ex.get("english", ""), ""])
+        if len(examples) == 2:
+            break
+    return {"en": en, "tags": tags, "syn": linked_words(sense.get("synonyms", [])),
+            "ant": linked_words(sense.get("antonyms", [])), "examples": examples}
+
+
+def persian_candidates(rows):
+    return {(clean_fa(t["word"]), t.get("sense", "")) for row in rows
+            for t in row.get("translations", [])
+            if t.get("code") in {"fa", "fa-ira", "pes"} and t.get("word")}
+
+
+def add_row_relations(entry, rows):
+    for row in rows:
+        for field, key in (("synonyms", "syn"), ("antonyms", "ant")):
+            for relation in row.get(field, []):
+                hint = relation.get("sense", "").casefold().strip()
+                matches = [s for s in entry["senses"] if hint and hint in s["en"].casefold()]
+                if not hint and len(entry["senses"]) == 1:
+                    matches = entry["senses"]
+                if len(matches) == 1 and relation.get("word"):
+                    matches[0][key].append(spelling(relation["word"]))
+
+
 def make_entry(word, pos, rows, eid, score):
     forms, redirects = extract_forms(rows, word, pos)
     entry = {"id": eid, "word": word, "pos": pos, "frequency": score, "ipa": "", "gender": "",
-             "forms": forms, "expressions": [], "senses": [], "candidates": set()}
+             "forms": forms, "expressions": [], "senses": [], "candidates": persian_candidates(rows)}
     seen = set()
     genders = set()
     for row in rows:
@@ -440,43 +470,20 @@ def make_entry(word, pos, rows, eid, score):
             if tags & {"plural-only", "plural"} and not tags & (GENDERS.keys() - {"plural-only"}):
                 genders.add("p")
             genders.update(GENDERS[tag] for tag in GENDERS.keys() & tags)
-            examples = []
-            for ex in sense.get("examples", []):
-                t = ex.get("text", "").strip()
-                if t and [t, ex.get("english", ""), ""] not in examples:
-                    examples.append([t, ex.get("english", ""), ""])
-                if len(examples) == 2:
-                    break
-            entry["senses"].append({
-                "en": en,
-                "tags": sorted({TAG_MAP[t] for t in tags if t in TAG_MAP}),
-                "syn": linked_words(sense.get("synonyms", [])),
-                "ant": linked_words(sense.get("antonyms", [])),
-                "examples": examples,
-            })
-        for translation in row.get("translations", []):
-            if translation.get("code") in {"fa", "fa-ira", "pes"} and translation.get("word"):
-                entry["candidates"].add((clean_fa(translation["word"]), translation.get("sense", "")))
-    for row in rows:
-        for field, key in (("synonyms", "syn"), ("antonyms", "ant")):
-            for relation in row.get(field, []):
-                hint = relation.get("sense", "").casefold().strip()
-                matches = [s for s in entry["senses"] if hint and hint in s["en"].casefold()]
-                if not hint and len(entry["senses"]) == 1:
-                    matches = entry["senses"]
-                if len(matches) == 1 and relation.get("word"):
-                    matches[0][key].append(spelling(relation["word"]))
+            entry["senses"].append(pack_sense(sense, en, sorted({TAG_MAP[t] for t in tags if t in TAG_MAP})))
+    add_row_relations(entry, rows)
     if pos in {"noun", "proper noun"}:
         entry["gender"] = "/".join(c for c in "mfnp" if c in genders)
     return entry, redirects
 
 
-def assemble(path, chosen, score, roots, edges):
+def assemble(path, chosen, score, roots, edges, *, read_records=records, select_senses=senses_of,
+             entry_for=make_entry, pos=POS, typing=TYPING):
     rows = defaultdict(list)
-    for row in records(path):
+    for row in read_records(path):
         w = spelling(row["word"])
-        if (w in chosen or " " in w) and list(senses_of(row)):
-            rows[(w, POS[row["pos"]])].append(row)
+        if (w in chosen or " " in w) and list(select_senses(row)):
+            rows[(w, pos[row["pos"]])].append(row)
 
     phrase_words = {w for w, _ in rows if " " in w}
     phrases_by_token = defaultdict(set)
@@ -503,7 +510,7 @@ def assemble(path, chosen, score, roots, edges):
     entries, redirects = {}, defaultdict(set)
     for key in keys:
         w, p = key
-        e, forms = make_entry(w, p, rows[key], len(entries) + 1, score[key])
+        e, forms = entry_for(w, p, rows[key], len(entries) + 1, score[key])
         e["expressions"] = links.get(key, [])
         entries[key] = e
         for form, labels in forms.items():
@@ -516,14 +523,15 @@ def assemble(path, chosen, score, roots, edges):
 
     # A one-way alias is enough for each attested word or form. It does not
     # create a new lemma, or guess which 'ss' spellings could have meant 'ß'.
-    for word, p in keys:
-        alias = word.translate(TYPING)
-        if alias != word:
-            redirects[alias].add((word, p, "alt"))
-    for form, targets in list(redirects.items()):
-        alias = form.translate(TYPING)
-        if alias != form:
-            redirects[alias].update(targets)
+    if typing:
+        for word, p in keys:
+            alias = word.translate(typing)
+            if alias != word:
+                redirects[alias].add((word, p, "alt"))
+        for form, targets in list(redirects.items()):
+            alias = form.translate(typing)
+            if alias != form:
+                redirects[alias].update(targets)
     heads = {w for w, p in keys}
     resolvable = heads | redirects.keys()
     for e in entries.values():
@@ -574,24 +582,24 @@ CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
     return counts
 
 
-def export(out, model, reds, source):
+def export(out, model, reds, source, *, lang="de", sources=SOURCES):
     wires = []
     for e in model["entries"]:
         senses = [[s["en"], "", s["tags"], s["syn"], s["examples"], s["ant"]] for s in e["senses"]]
         wires.append([e["id"], e["word"], e["pos"], e["freq"], e["ipa"], e["gender"], "",
                       senses, e["forms"], e["expressions"], [], []])
-    return publish(out, wires, reds, source)
+    return publish(out, wires, reds, source, lang=lang, sources=sources)
 
 
-def publish(out, wires, reds, source):
+def publish(out, wires, reds, source, *, lang="de", sources=SOURCES):
     items = [(e[1], ("e", e)) for e in wires]
     items.extend((r[0], ("r", *r)) for r in reds)
     model = {"entries": [{"id": e[0], "word": e[1], "pos": e[2]} for e in wires]}
     shards, split = build_shards(items, v2_payload(model), key_for=shard_key)
-    index = {"lang": "de", "format": 2, "version": time.time_ns() // 1_000_000,
+    index = {"lang": lang, "format": 2, "version": time.time_ns() // 1_000_000,
              "entries": len(wires), "persian": sum(bool(s[1]) for e in wires for s in e[7]),
-             "shards": sorted(shards), "split": split, "sources": SOURCES,
-             "credits": SOURCES, "frequency_source": source}
+             "shards": sorted(shards), "split": split, "sources": sources,
+             "credits": sources, "frequency_source": source}
     with TemporaryDirectory(dir=out) as tmp:
         stage = Path(tmp) / "v2"
         stage.mkdir()
@@ -625,8 +633,8 @@ def apply_manual_persian(db_path, path=HERE / "data/de-fa-manual.tsv"):
                        (fa, word, pos, gloss_text))
 
 
-def export_persian(out):
-    db_path = out / "de_work.sqlite"
+def export_persian(out, *, lang="de", sources=SOURCES):
+    db_path = out / f"{lang}_work.sqlite"
     if not db_path.is_file():
         raise FileNotFoundError(db_path)
     approved = load_fa(db_path)
@@ -644,7 +652,7 @@ def export_persian(out):
         for word, links in shard["redirects"].items():
             for eid, code in links:
                 redirects.append((word, *shard["targets"][str(eid)], shard["form_labels"][code]))
-    return publish(out, wires, redirects, index["frequency_source"])
+    return publish(out, wires, redirects, index["frequency_source"], lang=lang, sources=sources)
 
 
 def check_lookups(out, queries):

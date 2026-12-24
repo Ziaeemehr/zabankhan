@@ -75,4 +75,9 @@
     <string name="own_de_zu_infinitive">مصدر با zu</string>
     <string name="own_de_alternative">شکل دیگر</string>
     <string name="about_german_dictionary_credit">دیکشنری آلمانی: ویکی‌واژهٔ انگلیسی از kaikki.org و wordfreq با مجوز CC BY-SA 4.0. معنی‌های فارسی با هوش مصنوعی تولید شده‌اند.</string>
+    <string name="own_es_preterite">گذشتهٔ ساده</string>
+    <string name="own_es_present_perfect">ماضی نقلی</string>
+    <string name="own_es_subjunctive_imperfect">گذشتهٔ التزامی (-ra)</string>
+    <string name="own_es_subjunctive_imperfect_se">گذشتهٔ التزامی (-se)</string>
+    <string name="own_es_gerund">اسم فعل</string>
 </resources>

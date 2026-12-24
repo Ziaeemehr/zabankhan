@@ -22,7 +22,9 @@ data class PronunciationHit(val videoId: String, val channel: String, val startM
  * tools/video_pron/build_pack.py.
  */
 internal fun normalizePronunciationText(text: String, distinctAccents: String = ""): String = buildString {
-    for (raw in text.lowercase()) {
+    val lowercase = text.lowercase()
+    val normalized = if ('ñ' in distinctAccents) lowercase.replace("n\u0303", "ñ") else lowercase
+    for (raw in normalized) {
         for (c in if (raw in distinctAccents) raw.toString() else foldForSearch(raw.toString())) {
             if (c.isLetterOrDigit()) append(c) else if (isNotEmpty() && last() != ' ') append(' ')
         }
@@ -41,7 +43,8 @@ internal fun pronunciationMatch(text: String, query: String, distinctAccents: St
     val words = ArrayList<Pair<IntRange, String>>()
     var start = -1
     for (i in 0..text.length) {
-        val inWord = i < text.length && text[i].isLetterOrDigit()
+        val inWord = i < text.length && (text[i].isLetterOrDigit() ||
+            ('ñ' in distinctAccents && start >= 0 && text[i].category == CharCategory.NON_SPACING_MARK))
         if (inWord && start < 0) start = i
         if (!inWord && start >= 0) { words += (start until i) to normalizePronunciationText(text.substring(start, i), distinctAccents); start = -1 }
     }

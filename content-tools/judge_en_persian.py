@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Independent Luna judge over a random sample of passed Persian senses.
 
-    judge_en_persian.py [--lang en|de] [--db PATH] [--n 500] [--seed 7] [--out out/en/judge.jsonl]
+    judge_en_persian.py [--lang en|de|es] [--db PATH] [--n 500] [--seed 7] [--out out/en/judge.jsonl]
 Verdict per sense: ok | wrong_sense | wrong_word | awkward. Prints the error rate and writes the failures for review.
 """
 import argparse, json, random, subprocess, tempfile
 from collections import Counter
 from contextlib import closing
 
-from select_en_persian import add_language_options, selected_words, sense_payload, shard_indices, work_db
+from select_en_persian import LANGUAGE_NAMES, add_language_options, selected_words, sense_payload, shard_indices, work_db
 from pathlib import Path
 
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["items"], "properties": {"items": {"type": "array", "items": {
@@ -52,8 +52,11 @@ def main():
     out = a.out or Path(__file__).parent / f"out/{a.lang}/judge.jsonl"
     if audit:
         out = Path(f"{out}.all{i}")
-    prompt = PROMPT if a.lang == "en" else PROMPT.replace("English-Persian", "German-Persian").replace(
-        "id, word, pos", "id, German word (case-sensitive), optional noun article, pos", 1)
+    prompt = PROMPT
+    if a.lang in LANGUAGE_NAMES:
+        language = LANGUAGE_NAMES[a.lang]
+        prompt = PROMPT.replace("English-Persian", f"{language}-Persian").replace(
+            "id, word, pos", f"id, {language} word (case-sensitive), optional noun article, pos", 1)
     with closing(work_db(a)) as db:
         rows = db.execute("""SELECT f.word,f.pos,f.sense,f.gloss,e.gender,f.fa
             FROM sense_fa f JOIN entry e ON e.word=f.word AND e.pos=f.pos

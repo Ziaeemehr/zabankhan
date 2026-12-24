@@ -77,6 +77,21 @@ private val other = listOf()
         self.assertEqual(build_pack.norm_text("scho\u0308n", "de"), "schön")
         self.assertEqual(build_pack.norm_text("Très schön", "fr"), "tres schon")
 
+    def test_spanish_catalog_and_normalization(self):
+        catalog = MODULE_PATH.parents[2] / "composeApp/src/commonMain/kotlin/com/ziaee/zabankhan/watch/VideoCatalog.kt"
+        self.assertIn("Dreaming Spanish", {channel["title"] for channel in build_pack.parse_channels(catalog.read_text(encoding="utf-8"), "es")})
+        self.assertEqual(build_pack.norm_text("«AÑO», ano, ¡pingüino! ¿Canción?", "es"), "año ano pinguino cancion")
+        self.assertEqual(build_pack.norm_text("an\u0303o", "es"), "año")
+
+    def test_spanish_caption_abbreviations_and_inverted_punctuation(self):
+        words = ["El", "Sr.", "García", "vive", "en", "EE.", "UU.", "desde", "abril.", "¿Desde", "cuándo?"]
+        timed = [(i * 100, (i + 1) * 100, word) for i, word in enumerate(words)]
+        expected = [(0, 900, "El Sr. García vive en EE. UU. desde abril."), (900, 1100, "¿Desde cuándo?")]
+        self.assertEqual(build_pack.word_sentences(timed, lang="es"), expected)
+        self.assertEqual(build_pack.merge_sentences(timed, lang="es"), expected)
+        self.assertFalse(build_pack.spanish_sentence_end("Dijo p.", "ej. Madrid"))
+        self.assertTrue(build_pack.spanish_sentence_end("Dijo eso…", "¡sí!"))
+
     def test_word_times_cut_sentences_inside_a_line(self):
         vtt = """WEBVTT
 

@@ -1,6 +1,7 @@
 package com.ziaee.zabankhan.translate
 
 import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.lang.tokenizeSurface
 import com.ziaee.zabankhan.lang.TextDir
 
 data class MeaningOption(val text: String, val gloss: String?, val partOfSpeech: String?)
@@ -88,6 +89,21 @@ internal fun guessFrenchPartOfSpeech(sentence: String, word: String): String? {
             previous in setOf("le", "la", "les") && sentenceTokens.getOrNull(index - 2) in conjugatedVerbs)) return "verb"
     if (previous in determiners) return "noun"
     return if (previous in verbContexts || previous in conjugatedVerbs || infinitive) "verb" else null
+}
+
+internal fun guessPartOfSpeech(sentence: String, word: String, source: String): String? {
+    val language = Languages.byCode(TranslationService.baseLanguage(source)) ?: return null
+    if (language == Languages.FRENCH) return guessFrenchPartOfSpeech(sentence, word)
+    if (language.meaningVerbSubjects.isEmpty()) return null
+    val target = tokenizeSurface(word, language).singleOrNull()?.text ?: return null
+    val tokens = tokenizeSurface(sentence, language)
+    val index = tokens.indexOfFirst { it.text.equals(target, ignoreCase = true) }
+    val previous = tokens.getOrNull(index - 1)?.text?.lowercase() ?: return null
+    return when {
+        previous in language.meaningVerbSubjects -> "verb"
+        previous in language.dictionaryLeadingArticles -> "noun"
+        else -> null
+    }
 }
 
 /** Long dictionary senses translate literally too often when no dictionary entry exists. */

@@ -41,6 +41,12 @@ object ContentSources {
             WikiSource("klexikon", "Klexikon", "klexikon.zum.de", api = "https://klexikon.zum.de/api.php"),
             WikiSource("wikisource", "Wikisource", "de.wikisource.org"),
         ),
+        Languages.SPANISH.code to listOf(
+            NewsSource("dw_es", "DW Español", "https://rss.dw.com/xml/rss-sp-all", listOf("all", "world", "europe", "politics", "culture", "science", "society", "economy")),
+            NewsSource("bbc_mundo", "BBC News Mundo", "https://feeds.bbci.co.uk/mundo/rss.xml", listOf("all", "world", "culture", "science", "society", "economy")),
+            WikiSource("wikipedia", "Wikipedia", "es.wikipedia.org"),
+            WikiSource("wikisource", "Wikisource", "es.wikisource.org"),
+        ),
     )
     fun forLanguage(spec: LanguageSpec): List<ContentSource> = byLanguage[spec.code].orEmpty()
 }

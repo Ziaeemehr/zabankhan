@@ -12,14 +12,14 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-private val bundledPacks = mapOf(Languages.FRENCH.code to "files/fr", Languages.ENGLISH.code to "files/en", Languages.GERMAN.code to "files/de")
+private val bundledPacks = Languages.learnable.associate { it.code to "files/${it.code}" }
 data class LanguageDataPack(val lemmas: LemmaLexicon, val idioms: InMemoryIdiomLexicon,
     val grammar: List<GrammarNote>, val questions: ExamQuestionSet, val posters: List<GrammarPoster> = emptyList(), val grammarLabels: Map<String, String> = emptyMap(), val grammarIndex: List<GrammarIndexSection> = emptyList(), val grammarExercises: Map<String, List<GrammarExercise>> = emptyMap())
 object LanguageDataPacks {
     private val mutex = Mutex()
     private val loaded = mutableMapOf<String, LanguageDataPack>()
     fun available(lang: String) = lang in bundledPacks
-    /** English and German have grammar only: no exam questions, idioms or lemma table yet. */
+    /** Other learning languages have grammar only: no exam questions, idioms or lemma table yet. */
     fun hasExams(lang: String) = lang == Languages.FRENCH.code
     suspend fun load(lang: String): LanguageDataPack? = mutex.withLock {
         loaded[lang]?.let { return@withLock it }

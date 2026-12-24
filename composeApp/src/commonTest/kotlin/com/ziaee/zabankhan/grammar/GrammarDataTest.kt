@@ -150,4 +150,17 @@ class GrammarDataTest {
         val posters = parseGrammarPosters("""{"version":1,"posters":[{"id":"articles","titleDe":"Artikel","titleFa":"حرف تعریف","file":"articles.webp","notes":["articles"]}]}""", Languages.GERMAN)
         assertEquals("Artikel", posters.single().titleLearning)
     }
+
+    @Test fun spanishGrammarReadsEsSuffixedPackFields() {
+        val noteJson = """{"version":1,"notes":[{"id":"articles","group":"basics","level":"A1","titleEs":"Artículos","titleFa":"حرف تعریف","aliasesEs":["el la los las"],"aliasesFa":[],"related":[],"blocks":[{"type":"summary","markdown":[]},{"type":"usage","markdown":[]},{"type":"structure","patterns":[],"text":[]},{"type":"examples","items":[{"id":"one","es":"La casa","fa":"خانه","highlights":[[0,2]]}]}]}]}"""
+        val note = parseGrammarNotes(noteJson, Languages.SPANISH).single()
+        assertEquals("Artículos", note.titleLearning)
+        assertEquals(listOf("el la los las"), note.aliasesLearning)
+        assertEquals("La casa", (note.blocks.last() as GrammarBlock.Examples).items.single().learning.text)
+
+        val index = """{"version":1,"sections":[{"id":"basics","titleEs":"Conceptos básicos","titleFa":"پایه","notes":["articles"],"aliases":[]}]}"""
+        assertEquals("Conceptos básicos", parseGrammarIndex(index, Languages.SPANISH, listOf(note)).single().titleLearning)
+        val posters = parseGrammarPosters("""{"version":1,"posters":[{"id":"articles","titleEs":"Artículos","titleFa":"حرف تعریف","file":"articles.webp","notes":["articles"]}]}""", Languages.SPANISH)
+        assertEquals("Artículos", posters.single().titleLearning)
+    }
 }

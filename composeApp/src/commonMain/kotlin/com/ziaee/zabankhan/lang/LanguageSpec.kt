@@ -59,6 +59,16 @@ data class LanguageSpec(
     val distinctAccents: String = "",
     /** Selectable, but its content is still incomplete; pickers say so. */
     val experimental: Boolean = false,
+    val sentenceAbbreviations: Regex? = null,
+    val sentenceOpeners: String = "",
+    val matchDistinctAccents: String = "",
+    val dictionaryIgnoredPunctuation: String = "",
+    val dictionaryHeadwordArticles: Boolean = false,
+    val dictionaryFeminineArticleOverrides: Map<String, String> = emptyMap(),
+    val dictionaryUncertainFeminineArticle: Regex? = null,
+    val dictionaryPluralArticles: Map<String, String> = emptyMap(),
+    val dictionaryPronouns: List<String> = emptyList(),
+    val meaningVerbSubjects: Set<String> = emptySet(),
 )
 
 object Languages {
@@ -171,6 +181,60 @@ object Languages {
         ownDictionaryAvailable = true,
         dictionaryNounArticles = mapOf("m" to "der", "f" to "die", "n" to "das", "p" to "die"),
         distinctAccents = "äöü",
+        dictionaryPronouns = listOf("ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie"),
+        dictionaryHeadwordArticles = true,
+        experimental = true,
+    )
+    val SPANISH = LanguageSpec(
+        "es", "Spanish", "Español", Script.LATIN, TextDir.LTR, emptyList(), "es-ES", "es-ES", listOf(
+            DictionaryLink("B-amooz", "https://dic.b-amooz.com/es/dictionary/w?word={word}", setOf("fa")),
+            DictionaryLink("SpanishDict", "https://www.spanishdict.com/translate/{word}", setOf("en")),
+            DictionaryLink("Glosbe", "https://glosbe.com/es/fa/{word}", setOf("fa")),
+            DictionaryLink("RAE DLE", "https://dle.rae.es/{word}"),
+            DictionaryLink("WordReference", "https://www.wordreference.com/esen/{word}", setOf("en")),
+            DictionaryLink("Collins", "https://www.collinsdictionary.com/dictionary/spanish-english/{word}", setOf("en")),
+            DictionaryLink("SpanishDict Conjugation", "https://www.spanishdict.com/conjugate/{word}"),
+            DictionaryLink("Wiktionary", "https://es.wiktionary.org/wiki/{word}"),
+        ),
+        onlineVoices = listOf(
+            "es-ES-ElviraNeural", "es-ES-AlvaroNeural", "es-ES-XimenaNeural",
+            "es-MX-DaliaNeural", "es-MX-JorgeNeural", "es-AR-ElenaNeural",
+            "es-AR-TomasNeural", "es-CO-SalomeNeural",
+        ),
+        offlineSpeechModel = OfflineSpeechModel(
+            "vosk-model-small-es-0.42", "https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip", 39,
+        ),
+        offlineTtsModel = OfflineTtsModel(
+            dirName = "vits-piper-es_ES-davefx-medium",
+            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-es_ES-davefx-medium.tar.bz2",
+            sha256 = "a3f6beb54a9cb893279f72978a22f807a4d9fc9c7848157b524d5cc7b7f58b22",
+            sizeBytes = 67184952L,
+            modelFile = "es_ES-davefx-medium.onnx",
+            voiceId = "davefx",
+            voiceLabel = "Davefx (es)",
+        ),
+        voicePreview = "¡Hola! Así suena esta voz al leer en voz alta.",
+        grammarSearchStopWords = setOf("y", "o", "vs", "el", "la", "los", "las", "lo", "un", "una", "unos", "unas", "de", "del"),
+        grammarAlternativeSeparator = " o ",
+        ownDictionaryAvailable = true,
+        dictionaryLeadingArticles = setOf("el", "la", "los", "las", "un", "una", "unos", "unas", "lo"),
+        dictionaryNounArticles = mapOf("m" to "el", "f" to "la", "mf" to "el/la"),
+        dictionaryHeadwordArticles = true,
+        dictionaryFeminineArticleOverrides = (
+            "agua águila alma arma hambre hacha hada área aula ala arpa acta asma hampa habla alba ancla asta alga ama ave"
+        ).split(' ').associateWith { "el" },
+        dictionaryUncertainFeminineArticle = Regex("^h?[aá]", RegexOption.IGNORE_CASE),
+        dictionaryPluralArticles = mapOf("m" to "los", "f" to "las", "mf" to "los/las"),
+        dictionaryPronouns = listOf("yo", "tú", "él/ella/usted", "nosotros", "vosotros", "ellos/ustedes"),
+        meaningVerbSubjects = setOf("yo", "tú", "él", "ella", "usted", "nosotros", "nosotras", "vosotros", "vosotras", "ellos", "ellas", "ustedes"),
+        sentenceAbbreviations = Regex(
+            """(?<!\p{L})(?:sra?|srt[ao]|dr[ao]?|uds?|vds?|prof[ao]?|d|dña|núm|pág|p\.\s*ej|ee\.\s*uu|rr\.\s*hh|cc\.\s*oo)\.""",
+            RegexOption.IGNORE_CASE,
+        ),
+        sentenceOpeners = "¿¡",
+        dictionaryIgnoredPunctuation = "¿¡«»?!",
+        distinctAccents = "ñ",
+        matchDistinctAccents = "ñ",
         experimental = true,
     )
     val PERSIAN = LanguageSpec(
@@ -180,10 +244,10 @@ object Languages {
             DictionaryLink("Abadis", "https://abadis.ir/fatofa/{word}/"),
         ),
     )
-    val all: List<LanguageSpec> = listOf(FRENCH, ENGLISH, GERMAN, PERSIAN)
+    val all: List<LanguageSpec> = listOf(FRENCH, ENGLISH, GERMAN, SPANISH, PERSIAN)
 
     /** Supported learning content. */
-    val learnable: List<LanguageSpec> = listOf(FRENCH, ENGLISH, GERMAN)
+    val learnable: List<LanguageSpec> = listOf(FRENCH, ENGLISH, GERMAN, SPANISH)
     /** Languages currently selectable in onboarding and settings. */
     val enabledLearning: List<LanguageSpec> = learnable
     fun byCode(code: String): LanguageSpec? = all.firstOrNull { it.code == code.lowercase() }

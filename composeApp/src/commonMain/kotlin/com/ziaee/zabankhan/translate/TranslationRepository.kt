@@ -123,7 +123,7 @@ class TranslationRepository(private val http: HttpClient, private val cache: Key
         val sentenceTranslation = sentence?.takeIf { senses.isNotEmpty() }?.takeIf { it.isNotBlank() }?.let {
             if (TranslationService.baseLanguage(source) == senseTarget) it else translateText(it, source, senseTarget).getOrNull()
         }
-        val guessedPos = if (TranslationService.baseLanguage(source) == Languages.FRENCH.code) sentence?.let { guessFrenchPartOfSpeech(it, word) } else null
+        val guessedPos = sentence?.let { guessPartOfSpeech(it, word, source) }
         val ranked = rankWordSenses(senses, sentenceTranslation, guessedPos).take(6)
         val options = try { ranked.mapNotNull { sense ->
             val translated = if (direct) sense.term else {

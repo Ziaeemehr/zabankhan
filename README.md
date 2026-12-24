@@ -17,7 +17,7 @@
 
 ## فارسی
 
-زبان‌خوان، همراه مطالعه و یادگیری فرانسوی، انگلیسی و آلمانی (آزمایشی) است؛ متن دلخواهت را بخوان، معنی واژه‌ها را به فارسی یا انگلیسی ببین و آن‌ها را مرور کن.
+زبان‌خوان، همراه مطالعه و یادگیری فرانسوی، انگلیسی، آلمانی (آزمایشی) و اسپانیایی (آزمایشی) است؛ متن دلخواهت را بخوان، معنی واژه‌ها را به فارسی یا انگلیسی ببین و آن‌ها را مرور کن.
 
 ### نسخه‌ها
 
@@ -33,13 +33,13 @@
 
 ### زبان‌ها
 
-| امکانات | فرانسوی | انگلیسی | آلمانی (آزمایشی) |
-| --- | --- | --- | --- |
-| دیکشنری آفلاین با معنی فارسی | ✓ | ✓ | ✓ |
-| دستور زبان با پوستر و تمرین | ۸۰ درس | ۵۷ درس | ۷۱ درس |
-| درس‌های سطح‌بندی‌شده | A1 تا B1 | A1 تا B1 | هنوز ندارد |
-| کانال‌های ویدیو و کلیپ تلفظ | ✓ | ✓ | ✓ |
-| تمرین آزمون | TCF | — | — |
+| امکانات | فرانسوی | انگلیسی | آلمانی (آزمایشی) | اسپانیایی (آزمایشی) |
+| --- | --- | --- | --- | --- |
+| دیکشنری آفلاین با معنی فارسی | ✓ | ✓ | ✓ | ✓ |
+| دستور زبان با پوستر و تمرین | ۸۰ درس | ۵۷ درس | ۷۱ درس | ۹۲ درس |
+| درس‌های سطح‌بندی‌شده | A1 تا B1 | A1 تا B1 | هنوز ندارد | هنوز ندارد |
+| کانال‌های ویدیو و کلیپ تلفظ | ✓ | ✓ | ✓ | ✓ |
+| تمرین آزمون | TCF | — | — | — |
 
 ### تازه‌ها
 
@@ -90,7 +90,7 @@
 
 ## English
 
-Zabankhan helps you learn French, English and German (experimental) through reading. Bring your own texts, look up words with Persian or English meanings, and review what you learn.
+Zabankhan helps you learn French, English, German (experimental) and Spanish (experimental) through reading. Bring your own texts, look up words with Persian or English meanings, and review what you learn.
 
 ### Editions
 
@@ -106,13 +106,13 @@ The latest release is **2.0.0**. The macOS and Windows packages are not signed, 
 
 ### Languages
 
-| Feature | French | English | German (experimental) |
-| --- | --- | --- | --- |
-| Offline dictionary with Persian meanings | ✓ | ✓ | ✓ |
-| Grammar notes with posters and exercises | 80 | 57 | 71 |
-| Levelled lessons | A1 to B1 | A1 to B1 | Not yet |
-| Video channels and pronunciation clips | ✓ | ✓ | ✓ |
-| Exam practice | TCF | — | — |
+| Feature | French | English | German (experimental) | Spanish (experimental) |
+| --- | --- | --- | --- | --- |
+| Offline dictionary with Persian meanings | ✓ | ✓ | ✓ | ✓ |
+| Grammar notes with posters and exercises | 80 | 57 | 71 | 92 |
+| Levelled lessons | A1 to B1 | A1 to B1 | Not yet | Not yet |
+| Video channels and pronunciation clips | ✓ | ✓ | ✓ | ✓ |
+| Exam practice | TCF | — | — | — |
 
 ### What's new
 

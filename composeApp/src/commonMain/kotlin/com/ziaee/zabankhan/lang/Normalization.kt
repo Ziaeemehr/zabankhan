@@ -36,16 +36,23 @@ private fun foldChar(c: Char, lang: LanguageSpec): String {
     }
 }
 
+internal fun foldMatchChar(text: String, index: Int, lang: LanguageSpec): String {
+    val letter = text[index].lowercaseChar()
+    if (letter in lang.matchDistinctAccents) return letter.toString()
+    if ('ñ' in lang.matchDistinctAccents && letter == 'n' && text.getOrNull(index + 1) == '\u0303') return "ñ"
+    return foldChar(text[index], lang)
+}
+
 fun normalizeForMatch(text: String, lang: LanguageSpec): String = buildString {
-    for (c in text) append(foldChar(c, lang))
+    for (index in text.indices) append(foldMatchChar(text, index, lang))
 }
 
 fun foldWithOffsets(text: String, lang: LanguageSpec): FoldedText {
     val result = StringBuilder()
     val starts = mutableListOf<Int>()
     val ends = mutableListOf<Int>()
-    text.forEachIndexed { index, c ->
-        val piece = foldChar(c, lang)
+    text.indices.forEach { index ->
+        val piece = foldMatchChar(text, index, lang)
         if (piece.isEmpty()) {
             // Extend every output character belonging to the preceding source character.
             if (ends.isNotEmpty()) {

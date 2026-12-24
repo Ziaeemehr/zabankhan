@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pick Persian meanings per sense with Luna (effort low) from the candidates in the language work database.
 
-    select_en_persian.py [--lang en|de] [--db PATH] [--words 5000] [--shard I/N] [--batch 30]
+    select_en_persian.py [--lang en|de|es] [--db PATH] [--words 5000] [--shard I/N] [--batch 30]
 
 Takes the `--words` most frequent single-word lemmas, every `todo` sense of them, and the `fa_cand` candidates
 (Wiktionary with sense hint, shirin without POS). Luna chooses or corrects 1-3 equivalents per sense.
@@ -45,10 +45,28 @@ def valid(fa):
 
 
 ARTICLES = {"m": "der", "f": "die", "n": "das", "p": "die"}
+LANGUAGE_NAMES = {"de": "German", "es": "Spanish"}
+
+
+def spanish_article(word, gender):
+    if gender != "f":
+        return {"m": "el", "mf": "el/la"}.get(gender, "")
+    first = word.lower().split()[0]
+    # Feminine nouns with initial stressed a- or ha- use el in the singular.
+    # Letter names are exceptions. An unaccented first syllable is stressed
+    # in monosyllables or in vowel/n/s-final words with two vowel nuclei.
+    if first not in {"a", "alfa", "hache"} and re.match(r"^h?[aá]", first):
+        if re.match(r"^h?á", first):
+            return "el (f)"
+        if not re.search(r"[éíóú]", first):
+            nuclei = re.findall(r"[iuü]?[aeo][iuü]?|[iuü]+", first)
+            if len(nuclei) == 1 or len(nuclei) == 2 and first[-1] in "aeiouns":
+                return "el (f)"
+    return "la"
 
 
 def add_language_options(parser):
-    parser.add_argument("--lang", choices=["en", "de"], default="en")
+    parser.add_argument("--lang", choices=["en", *LANGUAGE_NAMES], default="en")
     parser.add_argument("--db", type=Path)
     parser.add_argument("--shard", default="0/1", help="zero-based I/N")
     parser.add_argument("--dry-run", action="store_true", help="count eligible rows without calling the model")
@@ -70,7 +88,7 @@ def shard_indices(parser, spec):
 
 
 def selected_words(db, lang, limit, expressions=False):
-    if lang == "de" and not expressions:
+    if lang in LANGUAGE_NAMES and not expressions:
         condition = ""
     else:
         condition = f"WHERE word {'LIKE' if expressions else 'NOT LIKE'} '% %'"
@@ -83,17 +101,19 @@ def selected_words(db, lang, limit, expressions=False):
 
 def sense_payload(lang, row, ident, **extra):
     word, pos, sense, gloss, gender = row
-    payload = {"id": ident, "word": word, "pos": pos, "en": gloss if lang == "de" else gloss[:200]}
+    payload = {"id": ident, "word": word, "pos": pos, "en": gloss if lang in LANGUAGE_NAMES else gloss[:200]}
     if lang == "de" and pos == "noun":
         articles = [ARTICLES[g] for g in gender.split("/") if g in ARTICLES]
         payload["article"] = "/".join(dict.fromkeys(articles))
+    if lang == "es" and pos == "noun":
+        payload["article"] = spanish_article(word, gender)
     return payload | extra
 
 
 def main():
     p = argparse.ArgumentParser()
     add_language_options(p)
-    p.add_argument("--words", type=int, help="cap selected spellings; defaults to all German entries or 5,000 English single words")
+    p.add_argument("--words", type=int, help="cap selected spellings (all German or Spanish entries, or 5,000 English single words by default)")
     p.add_argument("--batch", type=int, default=30)
     p.add_argument("--expressions", action="store_true", help="restrict to multi-word entries")
     p.add_argument("--status", default="todo", choices=["todo", "uncertain"], help="uncertain = second pass over rows the first pass left unsure")
@@ -102,8 +122,11 @@ def main():
     if a.batch < 1 or (a.words is not None and a.words < 1):
         p.error("--batch and --words must be positive")
     limit = a.words if a.words is not None else (5000 if a.lang == "en" else None)
-    prompt = PROMPT if a.lang == "en" else PROMPT.replace("an English", "a German", 1).replace(
-        "id, word, pos", "id, German word (case-sensitive), optional noun article, pos", 1)
+    prompt = PROMPT
+    if a.lang in LANGUAGE_NAMES:
+        language = LANGUAGE_NAMES[a.lang]
+        prompt = PROMPT.replace("an English", f"a {language}", 1).replace(
+            "id, word, pos", f"id, {language} word (case-sensitive), optional noun article, pos", 1)
     with closing(work_db(a)) as db:
         if not a.dry_run and db.execute("PRAGMA journal_mode").fetchone()[0] != "wal":
             db.execute("PRAGMA journal_mode=WAL")
@@ -115,10 +138,11 @@ def main():
             if len(c) < 12:
                 c.append({"fa": fa, "hint": hint} if hint else fa)
         todo = []
+        sense_limit = "" if a.lang == "es" else "AND f.sense<5"
         for w in mine:
-            todo.extend(db.execute("""SELECT f.word,f.pos,f.sense,f.gloss,e.gender
+            todo.extend(db.execute(f"""SELECT f.word,f.pos,f.sense,f.gloss,e.gender
                 FROM sense_fa f JOIN entry e ON e.word=f.word AND e.pos=f.pos
-                WHERE f.word=? AND f.status=? AND f.sense<5 ORDER BY f.pos,f.sense""", (w, a.status)))
+                WHERE f.word=? AND f.status=? {sense_limit} ORDER BY f.pos,f.sense""", (w, a.status)))
         print(f"shard {i}/{n}: {len(mine)} words, {len(todo)} senses", flush=True)
         if a.dry_run:
             return

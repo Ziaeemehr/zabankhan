@@ -28,6 +28,11 @@ internal fun vocabularyCompletions(words: List<VocabEntry>, query: String, langu
 
 /** Spreadsheet examples follow the active pack's language, including English learning screens. */
 internal fun wordsCsvSample(language: String): String = when (language) {
+    Languages.SPANISH.code -> """word,meaning,sentence,deck
+hola,hello / سلام,"Hola, ¿cómo estás?",Básico
+gracias,thank you / ممنون,¡Muchas gracias!,Básico
+la estación,station / ایستگاه,Voy a la estación.,Viajes
+"""
     Languages.GERMAN.code -> """word,meaning,sentence,deck
 Hallo,hello / سلام,"Hallo, wie geht es dir?",Grundlagen
 danke,thank you / مرسی,Vielen Dank!,Grundlagen

@@ -35,6 +35,14 @@ class VideoPronunciationTest {
         assertEquals(12..21, PronunciationPhrases(mapOf("sehr schön" to 0)).suggest("sehr schon, sehr schön", Languages.GERMAN))
     }
 
+    @Test fun spanishFoldsVowelAccentsAndDiaeresisButKeepsEnye() {
+        val kept = Languages.SPANISH.distinctAccents
+        assertEquals("año ano pinguino cancion", normalizePronunciationText("«AÑO», ano, ¡pingüino! ¿Canción?", kept))
+        assertEquals("año pinguino", normalizePronunciationText("an\u0303o pingu\u0308ino", kept))
+        assertNull(pronunciationMatch("Es un ano.", "año", kept))
+        assertEquals(listOf(6..9), pronunciationMatch("Es un an\u0303o.", "año", kept)?.words)
+    }
+
     @Test fun searchesOneShardVerifiesItAndReusesTheCache() = runTest {
         val key = pronunciationShardKey("chair")
         val shard = """{"chair":[[0,1000,2500,"Ça me donne la chair de poule."],[1,5,9,"La chair est fraîche."]]}"""

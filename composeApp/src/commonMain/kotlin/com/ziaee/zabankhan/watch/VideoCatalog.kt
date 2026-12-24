@@ -18,6 +18,7 @@ object VideoCatalog {
         Languages.FRENCH.code -> frenchChannels
         Languages.ENGLISH.code -> englishChannels
         Languages.GERMAN.code -> germanChannels
+        Languages.SPANISH.code -> spanishChannels
         else -> emptyList()
     }
     val categories = listOf("education", "films", "news", "documentaries", "other")
@@ -470,4 +471,39 @@ private val germanChannels = listOf(
     VideoChannel("UCx-LlEGFXPe74sV83VNfe0Q", "ZDFchen", "A1–A2", d("Series for young children from public broadcaster ZDF.", "Séries pour jeunes enfants de la chaîne publique ZDF.", "مجموعه‌های کودکانه از شبکهٔ عمومی ZDF."), category = "films"),
     VideoChannel("UCXa_Oq65-bXDim7ZbBraXcw", "Bibi Blocksberg TV", "A2–B1", d("Episodes about a young witch, with natural dialogue.", "Les aventures d'une jeune sorcière, aux dialogues naturels.", "ماجراهای یک جادوگر نوجوان با گفت‌وگوهای طبیعی."), category = "films"),
     VideoChannel("UCOL10n-as9dXO2qtjjFUQbQ", "KinoCheck", "B1–C1", d("Film and series trailers in German.", "Bandes-annonces de films et de séries en allemand.", "تریلر فیلم‌ها و سریال‌ها به آلمانی."), category = "films"),
+)
+
+private val spanishChannels = listOf(
+    VideoChannel("UCouyFdE9-Lrjo3M_2idKq1A", "Dreaming Spanish", "A1–C1", d("Stories and immersion at several levels.", "Histoires et immersion à plusieurs niveaux.", "داستان و تمرین شنیداری در چند سطح.")),
+    VideoChannel("UCAL4AMMMXKxHDu3FqZV6CbQ", "Easy Spanish", "A1–B2", d("Street interviews in Spain and Mexico.", "Micro-trottoirs en Espagne et au Mexique.", "مصاحبه‌های خیابانی در اسپانیا و مکزیک.")),
+    VideoChannel("UCoHJ7PkM6T92LwgJgrnDhWA", "Español con Juan", "A2–B2", d("Stories and everyday Spanish from Spain.", "Histoires et espagnol courant d’Espagne.", "داستان و اسپانیایی روزمرهٔ اسپانیا.")),
+    VideoChannel("UCqNXeDiSHSXD5fPLjhHYVHA", "Spanish Boost with Martin", "A1–B2", d("Listening practice with clear, natural Spanish.", "Exercices d’écoute en espagnol clair et naturel.", "تمرین شنیداری با اسپانیایی روشن و طبیعی.")),
+    VideoChannel("UC9yudInUYzMh9H4gJs4DrHg", "Butterfly Spanish", "A1–B1", d("Mexican Spanish grammar and vocabulary.", "Grammaire et vocabulaire de l’espagnol mexicain.", "دستور و واژگان اسپانیایی مکزیک.")),
+    VideoChannel("UCIdFcLCIJQ_YMrormG_nU8w", "Why Not Spanish?", "A2–B2", d("Listening and conversation from Colombia.", "Écoute et conversation en espagnol colombien.", "تمرین شنیدن و گفت‌وگو با اسپانیایی کلمبیا.")),
+    VideoChannel("UC67BDv__7er_ZaYKqhOSOFQ", "Hola Spanish", "A1–B2", d("Grammar and pronunciation with an Argentine teacher.", "Grammaire et prononciation avec une professeure argentine.", "دستور و تلفظ با مدرس آرژانتینی.")),
+    VideoChannel("UCj2Gb3Zq814Fruw7Kpc5QIQ", "Español Automático | Speak Spanish Naturally", "A2–C1", d("Podcasts and expressions for fluent speaking.", "Podcasts et expressions pour parler avec aisance.", "پادکست و اصطلاح برای روان صحبت کردن.")),
+    VideoChannel("UCoT2EhKDzP6kjTdIMD1vInw", "Linguriosa", "B2–C1", d("Spanish linguistics and the history of words.", "Linguistique espagnole et histoire des mots.", "زبان‌شناسی اسپانیایی و تاریخ واژه‌ها.")),
+    VideoChannel("UCB48D9vFzR2OKW53uI4q5Aw", "How to Spanish Podcast", "A2–B2", d("Mexican conversations about daily life and culture.", "Conversations mexicaines sur la vie quotidienne et la culture.", "گفت‌وگوهای مکزیکی دربارهٔ زندگی روزمره و فرهنگ.")),
+    VideoChannel("UCeJguGZvG8yKQW6ZAgG060Q", "Mextalki - Learn Mexican Spanish", "A2–C1", d("Mexican slang and conversations for learners.", "Argot mexicain et conversations pour les apprenants.", "اصطلاحات عامیانهٔ مکزیکی و گفت‌وگو برای زبان‌آموزان.")),
+    VideoChannel("UCuvOWBdv3vqahioA4C3fLyQ", "Spanish with Vicente", "B1–C1", d("Vocabulary, conversation and DELE practice.", "Vocabulaire, conversation et préparation au DELE.", "واژگان، گفت‌وگو و تمرین آزمون DELE.")),
+    VideoChannel("UCfG2VhlQgy5bHGmkpeKcjVA", "Spanish After Hours", "A1–B1", d("Stories and vlogs in clear Spanish from Spain.", "Histoires et vlogs en espagnol clair d’Espagne.", "داستان و ولاگ با اسپانیایی روشنِ اسپانیا.")),
+    VideoChannel("UCiCwYsOVt-EirMwYht345MQ", "Español con María - Spanish with María", "A1–B2", d("Colombian Spanish and everyday expressions.", "Espagnol colombien et expressions courantes.", "اسپانیایی کلمبیا و اصطلاح‌های روزمره.")),
+    VideoChannel("UCjeiOtq3Uh0wmviSPQnHVOg", "Spanish with Alma", "A1–B1", d("Short stories told in accessible Spanish.", "Histoires courtes racontées en espagnol accessible.", "داستان‌های کوتاه با اسپانیایی آسان.")),
+    VideoChannel("UCjTIEnsvhWPvrBqtRkB1cLA", "Spanish and Go", "A2–B2", d("Travel and daily life in Latin America.", "Voyages et vie quotidienne en Amérique latine.", "سفر و زندگی روزمره در آمریکای لاتین.")),
+    VideoChannel("UC7QZIf0dta-XPXsp9Hv4dTw", "RTVE Noticias", "B2–C1", d("Reporting from Spain’s public broadcaster.", "Reportages de la télévision publique espagnole.", "گزارش‌های رسانهٔ عمومی اسپانیا."), category = "news"),
+    VideoChannel("UCT4Jg8h03dD0iN3Pb5L0PMA", "DW Español", "B2–C1", d("World news and reporting in Spanish.", "Actualité internationale et reportages en espagnol.", "خبرهای جهان و گزارش به اسپانیایی."), category = "news"),
+    VideoChannel("UCUBIrDsIVzRpKsClMlSlTpQ", "BBC News Mundo", "B2–C1", d("News and explanations for Latin American audiences.", "Actualités et explications pour le public latino-américain.", "خبر و توضیح برای مخاطبان آمریکای لاتین."), category = "news"),
+    VideoChannel("UCpyYUq9kcBMLPlfE8EzguvA", "National Geographic España", "B2–C1", d("Wildlife, travel and science in Spanish.", "Faune, voyages et science en espagnol.", "حیات وحش، سفر و علم به اسپانیایی."), category = "documentaries"),
+    VideoChannel("UCdwdFOhBP9CoAOlHDTmTxaw", "Un Mundo Inmenso", "B1–C1", d("Geography stories narrated in Argentine Spanish.", "Récits de géographie en espagnol argentin.", "داستان‌های جغرافیا با اسپانیایی آرژانتین."), category = "documentaries"),
+    VideoChannel("UCBIMW0ZhwULY_x7fdaPRPiQ", "Pero eso es otra Historia", "B2–C1", d("History told through maps and illustrations.", "Histoire racontée avec cartes et illustrations.", "تاریخ با نقشه و تصویر."), category = "documentaries"),
+    VideoChannel("UCv05qOuJ6Igbe-EyQibJgwQ", "Academia Play", "B1–C1", d("Illustrated lessons on history and culture.", "Leçons illustrées sur l’histoire et la culture.", "درس‌های تصویری دربارهٔ تاریخ و فرهنگ."), category = "documentaries"),
+    VideoChannel("UCshVTOdmZLdLj8LTV1j_0uw", "Sé Curioso — TED-Ed", "B1–C1", d("Animated TED-Ed lessons in Spanish.", "Leçons animées de TED-Ed en espagnol.", "درس‌های پویانمایی TED-Ed به اسپانیایی."), category = "other"),
+    VideoChannel("UCbdSYaPD-lr1kW27UJuk8Pw", "QuantumFracture", "B2–C1", d("Animated explanations of physics.", "Explications animées de physique.", "توضیح‌های پویانمایی دربارهٔ فیزیک."), category = "other"),
+    VideoChannel("UCns-8DssCBba7M4nu7wk7Aw", "Date un Voltio", "B2–C1", d("Physics and technology explained in Spanish.", "Physique et technologie expliquées en espagnol.", "توضیح فیزیک و فناوری به اسپانیایی."), category = "other"),
+    VideoChannel("UC52hytXteCKmuOzMViTK8_w", "CdeCiencia", "B2–C1", d("Astronomy and science for a broad audience.", "Astronomie et science pour le grand public.", "نجوم و علم برای عموم."), category = "other"),
+    VideoChannel("UCa3DVlGH2_QhvwuWlPa6MDQ", "Jaime Altozano", "B2–C1", d("Music theory and how songs are made.", "Théorie musicale et découverte de la création des chansons.", "نظریهٔ موسیقی و شیوهٔ ساخت ترانه‌ها."), category = "other"),
+    VideoChannel("UCECJDeK0MNapZbpaOzxrUPA", "Luisito Comunica", "B1–C1", d("Travel vlogs in colloquial Mexican Spanish.", "Vlogs de voyage en espagnol familier du Mexique.", "ولاگ‌های سفر به اسپانیایی محاوره‌ای مکزیک."), category = "other"),
+    VideoChannel("UCX16cLWl6dCjlZMgUBxgGkA", "CuriosaMente", "B1–C1", d("Animated science and culture in Mexican Spanish.", "Science et culture en animation, en espagnol mexicain.", "علم و فرهنگ در پویانمایی با اسپانیایی مکزیک."), category = "other"),
+    VideoChannel("UCnB5W_ZJgiDFnklejRGADxw", "Pocoyó Español", "A1–A2", d("Short cartoons with simple language.", "Dessins animés courts au langage simple.", "کارتون‌های کوتاه با زبان ساده."), category = "films"),
+    VideoChannel("UCaVPhFg-Ax873wvhbNitsrQ", "El Robot de Platón", "B2–C1", d("Science questions answered in Peruvian Spanish.", "Réponses à des questions scientifiques en espagnol péruvien.", "پاسخ به پرسش‌های علمی با اسپانیایی پرو."), category = "other"),
 )

@@ -53,7 +53,8 @@ private fun dictionarySpelling(value: String): String =
     value.replace('’', '\'').trim().split(dictionaryWhitespace).joinToString(" ")
 
 private fun dictionarySpellings(value: String, lang: LanguageSpec): List<String> {
-    var rest = dictionarySpelling(if (lang.code == Languages.GERMAN.code) value else value.lowercase())
+    val unquoted = value.trim { it.isWhitespace() || it in lang.dictionaryIgnoredPunctuation }
+    var rest = dictionarySpelling(if (lang.code == Languages.GERMAN.code) unquoted else unquoted.lowercase())
     if (rest.isEmpty()) return emptyList()
     val candidates = mutableListOf(rest)
     val articles = lang.dictionaryLeadingArticles.map(::normalizeDictionaryQuery).sortedByDescending { it.length }
@@ -79,6 +80,15 @@ private fun dictionaryShardKey(word: String, shouldSplit: (String) -> Boolean): 
     var result = key(width)
     while (shouldSplit(result)) { width += 1; result = key(width) }
     return result
+}
+
+// Spanish shares v2 shards for n and ñ, then compares the original strings within the shard.
+private fun matchDictionarySpelling(
+    value: String, query: String, lang: LanguageSpec, prefix: Boolean = false,
+): Boolean {
+    if (lang.matchDistinctAccents.isEmpty()) return true
+    val normalized = normalizeForMatch(dictionarySpelling(value), lang)
+    return if (prefix) normalized.startsWith(query) else normalized == query
 }
 
 private fun dictionaryWords(value: String): List<String> = normalizeDictionaryQuery(value)
@@ -678,8 +688,11 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
                 val query = normalizeDictionaryQuery(spelling)
                 val key = dictionaryShardKey(query, splitParents)
                 val queryShard = if (key in index.shardKeys) shard(lang, index, key) else null
+                val spellingKey = normalizeForMatch(spelling, lang)
                 exact += queryShard?.headwords?.exact(query).orEmpty()
+                    .filter { matchDictionarySpelling(it.word, spellingKey, lang) }
                 val matches = queryShard?.redirectsFor(query).orEmpty()
+                    .filter { matchDictionarySpelling(it.form, spellingKey, lang) }
                 allRedirects += matches
                 redirects += matches.preferSpelling(spelling, preferCase)
             }
@@ -770,7 +783,9 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
     }
 
     suspend fun completeHeadwords(prefix: String, lang: LanguageSpec): List<String> = withContext(Dispatchers.IO) {
-        val query = normalizeDictionaryQuery(prefix)
+        val spelling = prefix.trim { it.isWhitespace() || it in lang.dictionaryIgnoredPunctuation }
+        val query = normalizeDictionaryQuery(spelling)
+        val spellingKey = normalizeForMatch(dictionarySpelling(spelling), lang)
         if (!lang.ownDictionaryAvailable || query.length < 2) return@withContext emptyList()
         mutex.withLock {
             val index = index(lang)
@@ -778,6 +793,7 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
             for (shardKey in index.prefixShardKeys(query)) {
                 val entries = safeShard(lang, index, shardKey)?.headwords?.prefixed(query, excludeExact = true).orEmpty()
                 for (entry in entries.sortedBy { it.rank }) {
+                    if (!matchDictionarySpelling(entry.word, spellingKey, lang, prefix = true)) continue
                     suggestions += entry.word
                     if (suggestions.size == 6) break
                 }
@@ -808,8 +824,11 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
                     return if (lemmaKey !in index.shardKeys) null else load(lemmaKey).entriesById[redirect.entryId]?.firstOrNull { it.pos == redirect.pos }
                 }
                 val shard = if (key in index.shardKeys) load(key) else null
+                val spellingKey = normalizeForMatch(spelling, lang)
                 exact += shard?.headwords?.exact(query).orEmpty()
+                    .filter { matchDictionarySpelling(it.word, spellingKey, lang) }
                 val matches = shard?.redirectsFor(query).orEmpty()
+                    .filter { matchDictionarySpelling(it.form, spellingKey, lang) }
                 allRedirects += matches
                 val chosen = matches.preferSpelling(spelling, preferCase)
                 chosenRedirects += chosen
@@ -817,10 +836,12 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
                 for (prefixKey in index.prefixShardKeys(query)) {
                     val prefixShard = if (prefixKey == key) shard else safeShard(lang, index, prefixKey)
                     prefixMatches += prefixShard?.headwords?.prefixed(query).orEmpty()
+                        .filter { matchDictionarySpelling(it.word, spellingKey, lang, prefix = true) }
                 }
                 for ((_, redirects) in shard?.redirectForms?.prefixed(query, excludeExact = true).orEmpty()) {
                     ensureActive()
-                    redirects.mapNotNullTo(prefixMatches) { resolve(it) }
+                    redirects.filter { matchDictionarySpelling(it.form, spellingKey, lang, prefix = true) }
+                        .mapNotNullTo(prefixMatches) { resolve(it) }
                 }
             }
             val candidates = spellings.map(::normalizeDictionaryQuery).distinct()

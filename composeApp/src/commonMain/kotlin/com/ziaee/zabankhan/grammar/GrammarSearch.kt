@@ -1,7 +1,7 @@
 package com.ziaee.zabankhan.grammar
 
 import com.ziaee.zabankhan.lang.LanguageSpec
-import com.ziaee.zabankhan.lang.normalizeForMatch
+import com.ziaee.zabankhan.lang.foldMatchChar
 
 /** Snippet ranges refer to its original display text, with markdown delimiters removed. */
 data class GrammarSearchResult(val note: GrammarNote, val tier: Int, val snippet: GrammarCell?)
@@ -26,7 +26,7 @@ private fun foldGrammarText(source: String, language: LanguageSpec, spacedZwnj: 
             '`' -> if (index > 0 && index < source.lastIndex && source[index - 1].isLetter() && source[index + 1].isLetter()) "'" else " "
             in '۰'..'۹' -> ('0' + (character - '۰')).toString()
             in '٠'..'٩' -> ('0' + (character - '٠')).toString()
-            else -> normalizeForMatch(character.toString(), language)
+            else -> foldMatchChar(source, index, language)
         }
         if (replacement.isEmpty() && character.category in setOf(CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK, CharCategory.ENCLOSING_MARK) && ends.isNotEmpty()) {
             ends[ends.lastIndex] = index + 1
