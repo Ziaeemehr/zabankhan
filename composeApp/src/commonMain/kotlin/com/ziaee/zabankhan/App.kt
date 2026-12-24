@@ -162,7 +162,7 @@ private fun NavHostController.navigateToTab(route: String) {
                 try {
                     com.ziaee.zabankhan.content.DatasetSeeder.seedIfNeeded(
                         com.ziaee.zabankhan.content.DatasetRepository(container.database, language, prefs.meaningLang, container.http),
-                        container.database, container.cache)
+                        container.database, container.cache, beforeFreshCheck = { container.driveSync?.syncSilently() })
                 } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
                 catch (_: Exception) { /* The catalog remains available for a retry from Words. */ }
             }

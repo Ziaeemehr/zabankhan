@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.AppViewModel
+import com.ziaee.zabankhan.backup.*
 import com.ziaee.zabankhan.data.*
 import com.ziaee.zabankhan.discover.*
 import com.ziaee.zabankhan.lang.*
@@ -24,7 +25,10 @@ import com.ziaee.zabankhan.srs.*
 import com.ziaee.zabankhan.statistics.*
 import com.ziaee.zabankhan.ui.theme.*
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import androidx.compose.foundation.lazy.LazyColumn
@@ -78,6 +82,28 @@ import com.ziaee.zabankhan.watch.WatchHistory
     val due = reviewableCount(activeCards, now, remaining)
     val languageLabel = languageName(spec)
     val spacing = ZabankhanDesign.spacing
+    val container = vm.container
+    val drive = rememberDriveAuth()
+    var signInConnected by remember(drive) { mutableStateOf(drive.connected) }
+    var signInBusy by remember(drive) { mutableStateOf(false) }
+    var signInFailed by remember(drive) { mutableStateOf(false) }
+    val signInScope = rememberCoroutineScope()
+    val backupPrefs = container.settings.backupPrefs
+    val showSignIn = if (drive.configured && !signInConnected && !drive.connected) {
+        val hasLocalData by remember(container) {
+            val vocab = container.database.vocab()
+            combine(
+                vocab.observeProgressWords(),
+                container.texts.observeProgressTexts(),
+                container.database.invalidationTracker.createFlow("vocab_lists"),
+            ) { words, texts, _ -> hasSomethingToLose(words, vocab.allLists(), texts) }
+        }.collectAsState(initial = null)
+        val prompt by remember(backupPrefs) { backupPrefs.signInPrompt }.collectAsState(initial = null)
+        prompt?.let { (dismissals, lastDismissedAt) ->
+            shouldShowSignInCard(drive.configured, signInConnected || drive.connected,
+                hasLocalData == true, dismissals, lastDismissedAt, now)
+        } == true
+    } else false
     MaterialTheme(colorScheme = homeLibraryColors(MaterialTheme.colorScheme)) {
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             Surface(color = MaterialTheme.colorScheme.surface) {
@@ -170,6 +196,42 @@ import com.ziaee.zabankhan.watch.WatchHistory
                         HomeProgress(activityStreak(activity, today, reviews, attemptsState.orEmpty()), allWords.count { it.createdAtMs >= com.ziaee.zabankhan.data.nowMs() - 7 * 86_400_000L },
                             allWords.count { it.srsState().status() == VocabStatus.LEARNED }, (activityMinutes(activity, today, 1).total + (reviewMinutes[today.toString()] ?: 0.0)).roundToInt(), settings.dailyGoalMinutes),
                         onOpen = progress, onSavedWords = words, motivation = motivation, onAchievements = achievements,
+                    )
+                }
+                if (showSignIn) item(key = "sign-in-reminder") {
+                    SignInCard(
+                        busy = signInBusy,
+                        failed = signInFailed,
+                        onSignIn = {
+                            if (!signInBusy) {
+                                signInBusy = true
+                                signInFailed = false
+                                signInScope.launch {
+                                    try {
+                                        if (signInToDrive(container, drive)) signInConnected = true
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (_: Exception) {
+                                        signInFailed = true
+                                    } finally {
+                                        signInBusy = false
+                                    }
+                                }
+                            }
+                        },
+                        onLater = {
+                            if (!signInBusy) {
+                                signInBusy = true
+                                vm.action {
+                                    try {
+                                        backupPrefs.recordSignInDismissal(nowMs())
+                                        signInFailed = false
+                                    } finally {
+                                        signInBusy = false
+                                    }
+                                }
+                            }
+                        },
                     )
                 }
                 val recent = recentState?.firstOrNull()

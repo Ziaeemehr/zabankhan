@@ -72,7 +72,8 @@ import kotlinx.coroutines.sync.withLock
 class DatasetViewModel(
     private val repository: DatasetRepository,
     private val database: AppDatabase,
-    private val cache: com.ziaee.zabankhan.translate.KeyValueCache
+    private val cache: com.ziaee.zabankhan.translate.KeyValueCache,
+    private val beforeStarterCheck: suspend () -> Unit = {},
 ) : ViewModel() {
 
     var manifest by mutableStateOf<DatasetManifest?>(null)
@@ -111,7 +112,7 @@ class DatasetViewModel(
         try {
             manifest = repository.loadManifest()
             // Retry first-use starter seeding when this screen is opened after an offline startup.
-            try { com.ziaee.zabankhan.content.DatasetSeeder.seedIfNeeded(repository, database, cache) }
+            try { com.ziaee.zabankhan.content.DatasetSeeder.seedIfNeeded(repository, database, cache, beforeStarterCheck) }
             catch (error: CancellationException) { throw error }
             catch (_: Exception) { /* Keep cached/offline catalogs usable; pending seeding retries later. */ }
             // One-time migration; new installs already write the lesson label.
@@ -195,7 +196,7 @@ class DatasetViewModel(
 @Composable
 fun DatasetScreen(vm: AppViewModel, settings: AppSettings, onBack: () -> Unit) {
     val language = requireNotNull(Languages.byCode(requireNotNull(settings.learningLang)))
-    val viewModel = remember(vm.container, language.code, settings.meaningLang) { DatasetViewModel(DatasetRepository(vm.container.database, language, settings.meaningLang, vm.container.http), vm.container.database, vm.container.cache) }
+    val viewModel = remember(vm.container, language.code, settings.meaningLang) { DatasetViewModel(DatasetRepository(vm.container.database, language, settings.meaningLang, vm.container.http), vm.container.database, vm.container.cache) { vm.container.driveSync?.syncSilently() } }
     val snackbarHostState = remember { SnackbarHostState() }
     val errorMessage = stringResource(Res.string.error_generic)
     var confirmCleanup by remember { mutableStateOf(false) }

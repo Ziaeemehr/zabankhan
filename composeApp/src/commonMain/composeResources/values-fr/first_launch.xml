@@ -11,4 +11,11 @@
     <string name="onboarding_drive_error">La connexion Google a échoué. Réessayez ou continuez sans compte.</string>
     <string name="onboarding_drive_unavailable">La sauvegarde Google Drive est indisponible dans cette version. Vous pouvez continuer et utiliser les sauvegardes locales dans les paramètres.</string>
     <string name="onboarding_continue_without_account">Continuer sans compte</string>
+    <string name="signin_button">Se connecter avec Google</string>
+    <string name="signin_why">Vos mots, vos textes et vos révisions restent à l’abri et reviennent sur un nouveau téléphone.</string>
+    <string name="signin_optional">Facultatif. Vous pourrez aussi le faire plus tard dans Paramètres &gt; Sauvegarde.</string>
+    <string name="signin_card_title">Sauvegardez vos mots</string>
+    <string name="signin_card_body">Connectez-vous une fois : vos mots, vos textes et vos révisions vous suivront sur un nouveau téléphone.</string>
+    <string name="signin_later">Plus tard</string>
+    <string name="signin_card_error">La connexion n’a pas abouti. Réessayez plus tard.</string>
 </resources>
