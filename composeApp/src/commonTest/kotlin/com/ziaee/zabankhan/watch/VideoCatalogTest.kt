@@ -27,7 +27,7 @@ class VideoCatalogTest {
         assertTrue(VideoCatalog.channels(Languages.FRENCH).size > 20)
         assertEquals(26, VideoCatalog.channels(Languages.ENGLISH).size)
         val german = VideoCatalog.channels(Languages.GERMAN)
-        assertEquals(55, german.size)
+        assertEquals(54, german.size)
         assertEquals(VideoCatalog.categories.toSet(), german.map { it.category }.toSet())
         assertTrue(german.all { it.level != null && it.description.keys == setOf("en", "fr", "fa") })
         val spanish = VideoCatalog.channels(Languages.SPANISH)

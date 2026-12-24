@@ -7,6 +7,7 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 - Spanish as an experimental learning language: 92 grammar notes (A1 to B2) with exercises and posters, an offline dictionary with Persian meanings, online and offline voices, news, and video channels with pronunciation clips. No lessons yet.
 - Optional Google sign-in during first setup to back up your words, texts and reviews to Drive.
 - Home reminds you to turn on Drive backup once you have saved ten words or added a text.
+- German videos: removed the 24h Deutsch channel, because many of its videos cannot play inside the app.
 
 ## 2.0.0
 
