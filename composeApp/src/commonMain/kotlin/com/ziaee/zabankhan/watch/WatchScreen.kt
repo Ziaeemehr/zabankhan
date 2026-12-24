@@ -201,7 +201,7 @@ import kotlin.time.TimeSource
     val listLayouts = remember(sentences) { mutableStateMapOf<Int, TextLayoutResult>() }
     val meaningLang = Languages.byCode(settings.meaningLang)?.takeIf { it in listOf(Languages.PERSIAN, Languages.ENGLISH) } ?: Languages.PERSIAN
     val repository = vm.container.translations(settings)
-    val translations = remember(identity, lang.code, meaningLang.code, repository) {
+    val translations = remember(identity, lang.code, meaningLang.code, repository, settings.cloudTranslationEnabled) {
         WatchTranslations(TranslationOverrides(vm.container.cache), lang.code, meaningLang.code, translateWithSource = { repository.translateTextWithSource(it, lang.code, meaningLang.code) }) { text -> repository.translateText(text, lang.code, meaningLang.code) }
     }
     if (!shadowMode && subtitleWidth > 0 && settings.watchTranslationEnabled) {
@@ -657,9 +657,7 @@ import kotlin.time.TimeSource
                             val enable = !settings.watchTranslationEnabled
                             scope.launch { vm.container.settings.setWatchTranslationEnabled(enable) }
                         }
-                        WatchActionButton(Icons.Default.Cloud, stringResource(Res.string.ai_model_translation), settings.cloudTranslationEnabled, true) {
-                            scope.launch { vm.container.settings.setCloudTranslationEnabled(!settings.cloudTranslationEnabled) }
-                        }
+                        WatchEngineMenu(vm, settings, translations.states[sentences.getOrNull(listIndex)?.text]?.provenance)
                     WatchActionButton(Icons.Default.RecordVoiceOver, stringResource(Res.string.watch_toolbar_shadow), shadowIndex != null, shadowSentenceIndex >= 0) {
                             if (shadowIndex == null) { controller?.pause(); shadowIndex = shadowSentenceIndex } else shadowIndex = null
                         }

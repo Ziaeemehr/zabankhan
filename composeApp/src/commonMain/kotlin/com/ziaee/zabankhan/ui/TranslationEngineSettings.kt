@@ -16,6 +16,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.AppContainer
 import com.ziaee.zabankhan.data.AppSettings
+import com.ziaee.zabankhan.data.translationPrefs
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.translate.TranslationService
@@ -30,12 +31,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun TranslationEngineSettings(container: AppContainer, settings: AppSettings) {
     val scope = rememberCoroutineScope()
-    var prefs by remember { mutableStateOf(settings.cloudModelPrefs ?: LlmPrefs(
-        engine = translationEngine(settings.llmProvider),
-        onlineProvider = LlmProvider.entries.firstOrNull { it.name == settings.llmProvider } ?: if (settings.llmProvider.startsWith("https://")) LlmProvider.CUSTOM else LlmProvider.OPENROUTER,
-        customBaseUrl = settings.llmProvider.takeIf { it.startsWith("https://") }.orEmpty(),
-        onlineModel = settings.llmModel.ifBlank { LlmProvider.OPENROUTER.defaultModel }
-    )) }
+    var prefs by remember { mutableStateOf(settings.translationPrefs) }
     var draft by remember(prefs.onlineProvider, prefs.customBaseUrl) { mutableStateOf("") }
     var saved by remember { mutableStateOf(LlmSecrets()) }
     var replacing by remember(prefs.onlineProvider, prefs.customBaseUrl) { mutableStateOf(false) }
@@ -45,7 +41,7 @@ internal fun TranslationEngineSettings(container: AppContainer, settings: AppSet
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<String?>(null) }
     val provider = prefs.onlineProvider
-    val providerId = if (provider == LlmProvider.CUSTOM) prefs.customBaseUrl.trim().trimEnd('/') else provider.name
+    val providerId = prefs.onlineProviderId
     val ready = loadedProvider == providerId
     val valid = ready && prefs.onlineModel.isNotBlank() && (provider != LlmProvider.CUSTOM || runCatching {
         val url = io.ktor.http.Url(providerId)
@@ -210,7 +206,7 @@ internal fun TranslationEngineSettings(container: AppContainer, settings: AppSet
 }
 
 @Composable
-private fun providerLabel(provider: LlmProvider): String = when (provider) {
+internal fun providerLabel(provider: LlmProvider): String = when (provider) {
     LlmProvider.OPENROUTER -> "OpenRouter"
     LlmProvider.DEEPSEEK -> "DeepSeek"
     LlmProvider.QWEN -> "Qwen"

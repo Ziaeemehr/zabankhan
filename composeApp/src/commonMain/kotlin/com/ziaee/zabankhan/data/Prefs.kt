@@ -483,13 +483,19 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
                 TranslationEngine.GOOGLE -> ""
             }
             // Choosing a model means using it, even if its button was off for an earlier one.
-            if (prefs.engine == TranslationEngine.COMPUTER) it[K.cloudTranslation] = true
+            if (prefs.engine != TranslationEngine.GOOGLE) it[K.cloudTranslation] = true
             it[K.llmModel] = prefs.onlineModel.trim()
             it[stringPreferencesKey("cloud_provider")] = prefs.onlineProvider.name
             it[stringPreferencesKey("cloud_url")] = prefs.customBaseUrl.trim()
             it[stringPreferencesKey("cloud_model")] = prefs.onlineModel.trim()
         }
         secretRevision.value += 1
+    }
+
+    /** Switches the translation engine and keeps the saved provider, key and model. */
+    suspend fun chooseTranslationEngine(prefs: LlmPrefs) {
+        val provider = prefs.onlineProviderId
+        saveCloud(provider, cloudSecrets(provider).get(provider).orEmpty(), prefs)
     }
 
     suspend fun setLlm(provider: String, apiKey: String, model: String) = secretMutex.withLock {
@@ -502,6 +508,14 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         secretRevision.value += 1
     }
 }
+
+/** The saved engine choice, or the same choice read from the settings older versions wrote. */
+internal val AppSettings.translationPrefs: LlmPrefs get() = cloudModelPrefs ?: LlmPrefs(
+    engine = translationEngine(llmProvider),
+    onlineProvider = LlmProvider.entries.firstOrNull { it.name == llmProvider } ?: if (llmProvider.startsWith("https://")) LlmProvider.CUSTOM else LlmProvider.OPENROUTER,
+    customBaseUrl = llmProvider.takeIf { it.startsWith("https://") }.orEmpty(),
+    onlineModel = llmModel.ifBlank { LlmProvider.OPENROUTER.defaultModel }
+)
 
 /** French Reader VocabPrefs.getIntervals, with the bounds used by its settings stepper. */
 internal fun restoreReviewIntervals(raw: String?): List<Long> = raw?.split(',')

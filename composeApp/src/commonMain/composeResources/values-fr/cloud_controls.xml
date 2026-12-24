@@ -1,3 +1,5 @@
 <resources>
   <string name="ai_model_translation">Modèle IA</string>
+  <string name="watch_engine_setup">À configurer dans les réglages</string>
+  <string name="watch_engine_offline">Hors ligne, sur cet ordinateur</string>
 </resources>

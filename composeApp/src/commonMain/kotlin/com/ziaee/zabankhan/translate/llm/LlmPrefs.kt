@@ -21,6 +21,8 @@ data class LlmPrefs(
     val onlineModel: String = onlineProvider.defaultModel,
     val experimentalAccepted: Boolean = false
 ) {
+    /** What the key is stored under and what the settings name as the provider. */
+    val onlineProviderId: String get() = if (onlineProvider == LlmProvider.CUSTOM) customBaseUrl.trim().trimEnd('/') else onlineProvider.name
     val currentModel: String? get() = when (engine) {
         TranslationEngine.GOOGLE -> null
         TranslationEngine.COMPUTER -> computerModel

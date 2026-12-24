@@ -1,3 +1,5 @@
 <resources>
   <string name="ai_model_translation">مدل هوش مصنوعی</string>
+  <string name="watch_engine_setup">از تنظیمات آماده کنید</string>
+  <string name="watch_engine_offline">آفلاین، روی همین رایانه</string>
 </resources>

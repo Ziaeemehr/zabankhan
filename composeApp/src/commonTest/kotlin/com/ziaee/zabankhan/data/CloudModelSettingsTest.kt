@@ -52,6 +52,23 @@ class CloudModelSettingsTest {
         assertEquals(token, repository.cloudSecrets("OPENROUTER").get("OPENROUTER"))
     }
 
+    @Test fun switchingEnginesKeepsTheOnlineKeyAndModel() = runTest {
+        val repository = SettingsRepository(Store(), secrets = FakeSecretStore())
+        val online = LlmPrefs(engine = TranslationEngine.ONLINE, onlineModel = "my-model")
+        repository.saveCloud("OPENROUTER", "secret", online)
+        repository.chooseTranslationEngine(online.copy(engine = TranslationEngine.COMPUTER))
+        assertEquals(LOCAL_LLM, repository.current().llmProvider)
+        repository.chooseTranslationEngine(online.copy(engine = TranslationEngine.GOOGLE))
+        assertEquals("", repository.current().llmProvider)
+        repository.setCloudTranslationEnabled(false)
+        repository.chooseTranslationEngine(repository.current().translationPrefs.copy(engine = TranslationEngine.ONLINE))
+        val restored = repository.current()
+        assertEquals("OPENROUTER", restored.llmProvider)
+        assertEquals("secret", restored.llmApiKey)
+        assertEquals("my-model", restored.llmModel)
+        assertTrue(restored.cloudTranslationEnabled)
+    }
+
     @Test fun localModelChoiceSurvivesReloadAndTurnsModelTranslationOn() = runTest {
         val store = Store()
         val repository = SettingsRepository(store, secrets = FakeSecretStore())
