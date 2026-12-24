@@ -105,6 +105,10 @@ class SpanishBuildTest(unittest.TestCase):
         self.assertEqual(kept("su", "det", "apocopic form of suyo", ["abbreviation", "alt-of", "apocopic"]),
                          ["his, her, its, their; your (formal)"])
 
+    def test_known_wrong_genders_are_fixed(self):
+        for word, gender in (("moto", "f"), ("estación de metro", "f"), ("trabajo emocional", "m")):
+            self.assertEqual(es.GENDER_FIXES[word], gender)
+
     def test_rare_expressions_are_dropped(self):
         frequency = {"menú": 4.6, "día": 5.9, "dar": 5.6, "vueltas": 4.3, "chacal": 3.0, "dorado": 4.2}
         self.assertTrue(es.common_expression("menú del día", "noun", frequency))

@@ -35,6 +35,14 @@ según sí si siempre sin sino sobre sol solo su también tan tanto tarde te ten
 tomar trabajar traer tres tú tu moto bici último un una uno usar usted ustedes valer vamos venir ver vez
 vida vivir vosotros vos y ya yo
 """.split())
+# Wiktionary gives these nouns the wrong gender; for moto a rare second noun would turn "la moto" into "el/la moto".
+GENDER_FIXES = {word: gender for gender, words in {
+    "m": ("trabajo emocional|salón de la fama|núcleo familiar|paro de mano|paro de manos|paseo de comida|auto bomba|"
+          "cuatro cuartos|once metros|potencial de acción"),
+    "f": ("moto|moto de agua|ciudad hermana|sal de mesa|sala de lectura|boca de incendio|nueva canción|"
+          "planificación familiar|zona de amigos|galería de tiro|libertad de asociación|cuota de mercado|fruta china|"
+          "pista de hielo|estación de metro|estación de radio|baja médica|lanza larga"),
+}.items() for word in words.split("|")}
 BAD = {"obsolete", "archaic", "misspelling", "proscribed", "historical"}
 FORM_BAD = (BAD_FORM_TAGS - {"rare", "alternative", "dialectal", "nonstandard"}) | BAD | {
     "canonical", "standard", "diminutive", "augmentative", "includes-article", "error-lua-exec",
@@ -235,6 +243,8 @@ def make_entry(word, pos, rows, eid, score):
             senses.append(pack_sense(sense, en, sorted(regions | {SENSE_TAGS[t] for t in tags if t in SENSE_TAGS})))
     gender = "".join(g[0] for g in ("masculine", "feminine") if g in genders) if pos in {
         "noun", "proper noun"} else ""
+    if pos == "noun":
+        gender = GENDER_FIXES.get(word, gender)
     forms, redirects = extract_forms(rows, word, pos, gender)
     entry = {"id": eid, "word": word, "pos": pos, "frequency": score, "ipa": ipa, "gender": gender,
              "forms": forms, "expressions": [], "senses": senses, "candidates": persian_candidates(rows)}
