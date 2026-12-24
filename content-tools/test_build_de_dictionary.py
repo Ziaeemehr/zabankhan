@@ -163,6 +163,13 @@ class SenseFilterTest(unittest.TestCase):
         for word, pos, text, tags in links_only:
             self.assertEqual([], list(de.senses_of(row(word, pos, [sense(text, *tags)]))))
 
+    def test_article_forms_are_dropped_only_when_the_bare_form_reaches_the_entry(self):
+        entries = [{"word": "braun", "pos": "adjective"}]
+        kept = ("braunen", "braun", "adjective", "acc.pl")
+        only = ("die Toten", "Toter", "noun", "pl")
+        self.assertEqual([kept, only], de.without_article_forms(
+            [kept, ("die braunen", "braun", "adjective", "acc.pl"), only], entries))
+
 
 if __name__ == "__main__":
     unittest.main()

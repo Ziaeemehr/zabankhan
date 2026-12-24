@@ -12,7 +12,7 @@ import argparse, json, re, sqlite3, subprocess, sys, tempfile
 from contextlib import closing
 from pathlib import Path
 
-PERSIAN = re.compile(r"[؀-ۿ]")
+PERSIAN = re.compile(r"[آ-ی]")
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["items"], "properties": {"items": {"type": "array", "items": {
     "type": "object", "additionalProperties": False, "required": ["id", "fa", "confidence"],
     "properties": {"id": {"type": "string"}, "fa": {"type": ["string", "null"]}, "confidence": {"type": "string", "enum": ["high", "low"]}}}}}}
@@ -41,7 +41,9 @@ def ask(prompt):
 
 
 def valid(fa):
-    return isinstance(fa, str) and PERSIAN.search(fa) and not re.search(r"[A-Za-z]", fa) and len(fa) < 120
+    # Any other alphabet is a wrong answer: Russian text once passed on its Persian comma alone.
+    return (isinstance(fa, str) and bool(PERSIAN.search(fa)) and len(fa) < 120
+            and not any(c.isalpha() and not "\u0600" <= c <= "\u06ff" for c in fa))
 
 
 ARTICLES = {"m": "der", "f": "die", "n": "das", "p": "die"}

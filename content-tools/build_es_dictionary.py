@@ -38,10 +38,11 @@ vida vivir vosotros vos y ya yo
 # Wiktionary gives these nouns the wrong gender; for moto a rare second noun would turn "la moto" into "el/la moto".
 GENDER_FIXES = {word: gender for gender, words in {
     "m": ("trabajo emocional|salón de la fama|núcleo familiar|paro de mano|paro de manos|paseo de comida|auto bomba|"
-          "cuatro cuartos|once metros|potencial de acción"),
+          "cuatro cuartos|once metros|potencial de acción|tincho"),
     "f": ("moto|moto de agua|ciudad hermana|sal de mesa|sala de lectura|boca de incendio|nueva canción|"
           "planificación familiar|zona de amigos|galería de tiro|libertad de asociación|cuota de mercado|fruta china|"
-          "pista de hielo|estación de metro|estación de radio|baja médica|lanza larga"),
+          "pista de hielo|estación de metro|estación de radio|baja médica|lanza larga|moto de nieve|van|demo|volea|"
+          "autopartes|pole|recortada"),
 }.items() for word in words.split("|")}
 BAD = {"obsolete", "archaic", "misspelling", "proscribed", "historical"}
 FORM_BAD = (BAD_FORM_TAGS - {"rare", "alternative", "dialectal", "nonstandard"}) | BAD | {
@@ -347,7 +348,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dump", type=Path, default=DUMP)
     parser.add_argument("--out", type=Path, default=OUT)
-    parser.add_argument("--limit", type=int, default=10_000)
+    parser.add_argument("--limit", type=int, default=25_000)
     parser.add_argument("--frequency-proxy", action="store_true")
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--with-persian", action="store_true")

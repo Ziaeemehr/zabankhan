@@ -4,7 +4,7 @@
 
 Run from the app repository root with Python 3.12. The default dump is
 `~/git/zabankhan-dict-src/kaikki.org-dictionary-Spanish.jsonl.gz`. The builder ranks
-10,000 single-word spellings by default and adds linked idioms and phrases.
+25,000 single-word spellings by default and adds linked idioms and phrases.
 It uses Spanish wordfreq estimates when available and unique Spanish example
 token counts otherwise. Use `--frequency-proxy` to reproduce the proxy ranking.
 

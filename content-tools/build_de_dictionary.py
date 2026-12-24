@@ -417,6 +417,26 @@ def rank_dump(path, draft_words, limit, proxy=False):
     return chosen, score, roots, edges, source, unresolved, len(mandatory)
 
 
+# Wiktionary gives these nouns the wrong gender.
+GENDER_FIXES = {word: gender for gender, words in {
+    "m": "Fake|Pep",
+    "f": "Elektrik",
+    "n": "Netzteil|Referendariat|Cabriolet|Outing|Hindi|Gotisch|Simplex|Herz aus Eis|Herz aus Gold",
+}.items() for word in words.split("|")}
+ARTICLE_WORDS = set("der die das den dem des ein eine einen einem eines einer".split())
+
+
+def without_article_forms(redirects, entries):
+    """Drop "die braunen" when "braunen" reaches the same entry: the apps strip a leading article themselves."""
+    bare = {tuple(r[:3]) for r in redirects} | {(e["word"], e["word"], e["pos"]) for e in entries}
+
+    def redundant(form, word, pos):
+        first, _, rest = form.partition(" ")
+        return first.lower() in ARTICLE_WORDS and (rest, word, pos) in bare
+
+    return [r for r in redirects if not redundant(*r[:3])]
+
+
 def linked_words(items):
     return [spelling(item["word"]) for item in items if item.get("word")]
 
@@ -474,6 +494,8 @@ def make_entry(word, pos, rows, eid, score):
     add_row_relations(entry, rows)
     if pos in {"noun", "proper noun"}:
         entry["gender"] = "/".join(c for c in "mfnp" if c in genders)
+        if pos == "noun":
+            entry["gender"] = GENDER_FIXES.get(word, entry["gender"])
     return entry, redirects
 
 
@@ -692,7 +714,7 @@ def main():
     parser.add_argument("--dump", type=Path, default=DUMP)
     parser.add_argument("--drafts", type=Path, default=DRAFTS)
     parser.add_argument("--out", type=Path, default=OUT)
-    parser.add_argument("--limit", type=int, default=10_000)
+    parser.add_argument("--limit", type=int, default=25_000)
     parser.add_argument("--frequency-proxy", action="store_true")
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--with-persian", action="store_true", help="overlay matching passed rows onto the existing v2 pack")
@@ -722,7 +744,7 @@ def main():
         x = e["frequency"]
         e["freq"] = band(x) if source.startswith("wordfreq") else (
             band(x + 2.5) if x else 0)
-    reds = merged_redirects(model)
+    reds = without_article_forms(merged_redirects(model), model["entries"])
     # The reader uses redirect order after exact headword matches.
     rank = {(e["word"], e["pos"]): e["id"] for e in model["entries"]}
     reds.sort(key=lambda r: (r[0], rank[r[1:3]]))

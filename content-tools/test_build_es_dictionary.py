@@ -176,6 +176,12 @@ class SpanishBuildTest(unittest.TestCase):
         agua = next(e for e in shard["entries"] if e[1] == "agua")
         self.assertEqual(agua[7][0][1], "آب")
 
+    def test_persian_meanings_reject_other_alphabets(self):
+        from select_en_persian import valid
+        self.assertTrue(valid("به\u200cدست آوردن، رسیدن"))
+        for bad in ("достигать، прибывать", "رسیدن (reach)", "،", None):
+            self.assertFalse(valid(bad))
+
 
 if __name__ == "__main__":
     unittest.main()

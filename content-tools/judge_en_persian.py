@@ -40,12 +40,13 @@ def main():
     mode.add_argument("--all", action="store_true", help="judge all passed Luna rows and return failures to uncertain")
     mode.add_argument("--all-words", type=int, default=0, help="judge passed Luna rows in the top N spellings and return failures to uncertain")
     p.add_argument("--n", type=int, default=500)
+    p.add_argument("--batch", type=int, default=25)
     p.add_argument("--seed", type=int, default=7)
     p.add_argument("--out", type=Path)
     a = p.parse_args()
     i, n = shard_indices(p, a.shard)
-    if a.n < 1 or a.all_words < 0:
-        p.error("--n must be positive and --all-words cannot be negative")
+    if a.n < 1 or a.batch < 1 or a.all_words < 0:
+        p.error("--n and --batch must be positive and --all-words cannot be negative")
     audit = a.all or a.all_words > 0
     if n > 1 and not audit:
         p.error("--shard requires --all or --all-words")
@@ -95,8 +96,8 @@ def main():
                 pending.append(row)
         db.commit()
         with out.open("a" if audit else "w", encoding="utf-8") as report:
-            for offset in range(0, len(pending), 25):
-                chunk = pending[offset:offset + 25]
+            for offset in range(0, len(pending), a.batch):
+                chunk = pending[offset:offset + a.batch]
                 lines = [json.dumps(sense_payload(a.lang, r[:5], str(offset + k), fa=r[-1]), ensure_ascii=False)
                          for k, r in enumerate(chunk)]
                 got = {}
