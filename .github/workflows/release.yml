@@ -206,7 +206,8 @@ jobs:
       ZABANKHAN_DESKTOP_GOOGLE_CLIENT_JSON: ${{ secrets.ZABANKHAN_DESKTOP_GOOGLE_CLIENT_JSON }}
 
   publish:
-    needs: [prepare, android, ios, desktop]
+    # The iOS build takes about 40 minutes; publish-ios adds its file later.
+    needs: [prepare, android, desktop]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -231,3 +232,29 @@ jobs:
           args=(--repo "$GH_REPO" --target "$GITHUB_SHA" --title "$TAG" --generate-notes)
           if [[ "$DRAFT" == true ]]; then args+=(--draft); fi
           gh release create "$TAG" "${args[@]}" release-assets/*
+
+  publish-ios:
+    needs: [prepare, ios, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-release
+          path: release-assets
+
+      - name: Add the IPA to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release-assets
+          gh release download "$TAG" --pattern SHA256SUMS --output published
+          # The IPA is listed already when it was ready before the release.
+          { grep -v -- '-ios-unsigned\.ipa$' published; sha256sum ./*.ipa; } > SHA256SUMS
+          gh release upload "$TAG" ./*.ipa SHA256SUMS --clobber
