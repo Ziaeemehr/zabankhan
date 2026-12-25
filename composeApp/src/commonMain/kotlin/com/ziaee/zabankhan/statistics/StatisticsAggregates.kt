@@ -78,7 +78,7 @@ fun trendDelta(current: Double, previous: Double): TrendDelta {
 
 data class WordStatusCounts(val new: Int, val learning: Int, val known: Int) { val total get() = new + learning + known }
 fun wordStatusCounts(words: List<VocabEntry>): WordStatusCounts {
-    val new = words.count { !it.learned && it.leitnerBox <= 1 }
+    val new = words.count { it.srsState().status() == VocabStatus.NEW }
     val known = words.count { it.srsState().status() == VocabStatus.LEARNED }
     return WordStatusCounts(new = new, learning = words.size - new - known, known = known)
 }

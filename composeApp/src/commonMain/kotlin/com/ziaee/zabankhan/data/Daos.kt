@@ -120,6 +120,10 @@ interface VocabDao {
     @Query("SELECT syncId FROM vocab")
     suspend fun cardSyncIds(): List<String>
 
+    /** Cards without any learning progress. */
+    @Query("SELECT syncId FROM vocab WHERE learned = 0 AND leitnerBox <= 1 AND lastReviewedAtMs IS NULL")
+    suspend fun unstudiedCardSyncIds(): List<String>
+
     @Query("SELECT * FROM vocab WHERE id IN (:ids)")
     suspend fun getByIds(ids: List<Long>): List<VocabEntry>
 
@@ -398,15 +402,20 @@ interface VocabDao {
         appendLocalOperation("list", list.syncId, list.syncRevision, "delete", null)
     }
 
+    /** The caller's copy may be older than the row: only its schedule counts. */
+    private fun VocabEntry.withScheduleOf(entry: VocabEntry) = copy(
+        learned = entry.learned, leitnerBox = entry.leitnerBox, nextReviewAtMs = entry.nextReviewAtMs,
+        lastReviewedAtMs = entry.lastReviewedAtMs, syncRevision = syncRevision + 1,
+    )
+
+    /** Null when the card no longer exists. */
     @Transaction
-    suspend fun recordReview(entry: VocabEntry, log: ReviewLogEntry): Long {
-        val old = getById(entry.id)
-        val updated = if (old == null) entry else entry.copy(
-            syncId = old.syncId, syncRevision = old.syncRevision + 1, imageBase64 = old.imageBase64,
-        )
+    suspend fun recordReview(entry: VocabEntry, log: ReviewLogEntry): Long? {
+        val old = getById(entry.id) ?: return null
+        val updated = old.withScheduleOf(entry)
         updateRaw(updated)
         val logId = insertReviewLogRaw(log.copy(scheduleSnapshot = cardPayload(updated, includeImage = false)))
-        appendLocalOperation("card", updated.syncId, old?.syncRevision, "review_state", cardPayload(updated, includeImage = false))
+        appendLocalOperation("card", updated.syncId, old.syncRevision, "review_state", cardPayload(updated, includeImage = false))
         val review = getReviewById(logId) ?: log.copy(id = logId)
         val reviewPayload = reviewPayload(review, updated)
         appendLocalOperation("review", review.syncId, null, "upsert", reviewPayload)
@@ -424,14 +433,12 @@ interface VocabDao {
 
     @Transaction
     suspend fun undoReview(entry: VocabEntry, logId: Long) {
-        val old = getById(entry.id)
-        val updated = if (old == null) entry else entry.copy(
-            syncId = old.syncId, syncRevision = old.syncRevision + 1, imageBase64 = old.imageBase64,
-        )
+        val old = getById(entry.id) ?: return
+        val updated = old.withScheduleOf(entry)
         updateRaw(updated)
         val removedLog = getReviewById(logId)
         deleteReviewLogRaw(logId)
-        appendLocalOperation("card", updated.syncId, old?.syncRevision, "review_state", cardPayload(updated, includeImage = false))
+        appendLocalOperation("card", updated.syncId, old.syncRevision, "review_state", cardPayload(updated, includeImage = false))
         removedLog?.let { appendLocalOperation("review", it.syncId, null, "delete", cardPayload(updated, includeImage = false)) }
     }
 
@@ -443,6 +450,12 @@ interface VocabDao {
 
     @Query("SELECT * FROM review_log")
     suspend fun allReviews(): List<ReviewLogEntry>
+
+    @Query("SELECT * FROM review_log WHERE entryId = :entryId")
+    suspend fun reviewsForCard(entryId: Long): List<ReviewLogEntry>
+
+    @Query("UPDATE vocab SET listId = NULL WHERE listId IS NOT NULL AND listId NOT IN (SELECT id FROM vocab_lists)")
+    suspend fun unfileCardsOfMissingLists()
 
     @Query("DELETE FROM review_log WHERE id = :id")
     suspend fun deleteReviewLogRaw(id: Long)
@@ -462,13 +475,6 @@ interface VocabDao {
             appendLocalOperation("review", review.syncId, null, "upsert", payload)
         }
         setSyncMetadata(SyncMetadataEntry("initial_sync_seeded", "1"))
-    }
-
-    @Transaction
-    suspend fun reemitReviewsForCard(card: VocabEntry): Set<String> {
-        val reviews = allReviews().filter { it.entryId == card.id }
-        reviews.forEach { review -> appendLocalOperation("review", review.syncId, null, "upsert", reviewPayload(review, card)) }
-        return reviews.mapTo(mutableSetOf()) { it.syncId }
     }
 
     @Transaction
@@ -508,6 +514,12 @@ interface SyncDao {
 
     @Query("SELECT * FROM sync_journal ORDER BY deviceId, sequence")
     suspend fun allOperations(): List<SyncJournalEntry>
+
+    @Query("SELECT * FROM sync_journal WHERE entityType = :entityType AND entitySyncId = :entitySyncId ORDER BY deviceId, sequence")
+    suspend fun operationsForEntity(entityType: String, entitySyncId: String): List<SyncJournalEntry>
+
+    @Query("UPDATE sync_journal SET sequence = :sequence WHERE operationId = :operationId")
+    suspend fun setSequence(operationId: String, sequence: Long)
 
     @Query("SELECT MAX(sequence) FROM sync_journal WHERE deviceId = :deviceId")
     suspend fun latestSequence(deviceId: String): Long?

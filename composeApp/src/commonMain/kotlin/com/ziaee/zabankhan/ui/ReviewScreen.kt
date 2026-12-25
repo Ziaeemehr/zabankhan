@@ -70,6 +70,7 @@ import com.ziaee.zabankhan.speech.*
 import com.ziaee.zabankhan.srs.*
 import com.ziaee.zabankhan.statistics.activityStreak
 import com.ziaee.zabankhan.statistics.localToday
+import com.ziaee.zabankhan.statistics.reviewMinutesByDate
 import com.ziaee.zabankhan.ui.reader.boxColor
 import com.ziaee.zabankhan.ui.reader.readOnlyTouchSelection
 import kotlinx.coroutines.CancellationException
@@ -188,7 +189,6 @@ class ReviewViewModel(
     fun endCardRecording() = shadowingController.finishRecording()
     fun cancelCardRecording() = shadowingController.cancel()
     fun replayCardRecording() { createTts().stop(); shadowingController.replayMine() }
-    private val timer = ReviewStudyTimer()
     val current get() = session?.current
     val canUndo get() = stage == ReviewStage.REVIEW && session?.undoableAnswer != null && !busy
 
@@ -244,7 +244,7 @@ class ReviewViewModel(
         isLearnedReview = learned
         session = ReviewSession(cards)
         show()
-        if (current == null) finish() else { stage = ReviewStage.REVIEW; timer.resume(nowMs()) }
+        if (current == null) finish() else { stage = ReviewStage.REVIEW }
     }
 
     fun startReview(box: Int? = null) = run {
@@ -274,12 +274,17 @@ class ReviewViewModel(
 
     fun answer(answer: VocabAnswer) = run {
         val state = session ?: return@run
-        val before = state.current ?: return@run
-        val now = nowMs()
-        val after = before.afterReview(answer, now, intervals)
-        val log = container.vocab.recordReview(after, ReviewLogEntry(entryId = before.id, lang = before.lang, timestampMs = now,
-            knew = answer != VocabAnswer.FORGOT, boxBefore = before.reviewBox, boxAfter = after.reviewBox))
-        session = state.answered(SessionAnswer(before, answer, after, log, requeued = !isLearnedReview && answer == VocabAnswer.FORGOT))
+        val shown = state.current ?: return@run
+        // Sync may have changed or removed the card since the session started.
+        val before = container.vocab.getById(shown.id)
+        val answered = before?.let {
+            val now = nowMs()
+            val after = before.afterReview(answer, now, intervals)
+            container.vocab.recordReview(after, ReviewLogEntry(entryId = before.id, lang = before.lang, timestampMs = now,
+                knew = answer != VocabAnswer.FORGOT, boxBefore = before.reviewBox, boxAfter = after.reviewBox))
+                ?.let { log -> SessionAnswer(before, answer, after, log, requeued = !isLearnedReview && answer == VocabAnswer.FORGOT) }
+        }
+        session = if (answered == null) state.remove(shown.id) else state.answered(answered)
         show()
         if (current == null) finish()
     }
@@ -320,7 +325,10 @@ class ReviewViewModel(
 
     private fun finish() {
         val now = nowMs()
-        studyTimeMs = timer.pause(now).values.sum()
+        // The same rule as the statistics screen: long pauses and time in the background do not count.
+        studyTimeMs = (reviewMinutesByDate(session?.answers.orEmpty().map {
+            ReviewLogEntry(entryId = it.before.id, lang = lang, timestampMs = it.after.lastReviewedAtMs ?: now, knew = true, boxBefore = 1, boxAfter = 1)
+        }).values.sum() * 60_000).toLong()
         viewModelScope.launch {
             try {
                 val entries = activeScopedEntries()
@@ -349,7 +357,7 @@ class ReviewViewModel(
         }
     }
 
-    override fun onCleared() { meaningOptionsJob?.cancel(); shadowingController.cancel(); timer.pause(nowMs()) }
+    override fun onCleared() { meaningOptionsJob?.cancel(); shadowingController.cancel() }
 }
 
 /** Same rule as the dictionary sheet: meanings in the chosen language unless it is the card's own language. */

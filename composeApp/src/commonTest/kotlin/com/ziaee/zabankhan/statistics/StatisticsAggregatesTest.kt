@@ -15,6 +15,9 @@ class StatisticsAggregatesTest {
 
         assertEquals(WordStatusCounts(new = 0, learning = 2, known = 1),
             wordStatusCounts(listOf(boxFour, boxFive, manuallyLearned)))
+        // A reviewed card in box 1 is no longer new, as in the word list.
+        assertEquals(WordStatusCounts(new = 1, learning = 1, known = 0),
+            wordStatusCounts(listOf(boxFour.copy(leitnerBox = 1), boxFour.copy(leitnerBox = 1, lastReviewedAtMs = null))))
     }
 
     @Test
