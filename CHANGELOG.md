@@ -2,6 +2,11 @@
 
 User-visible changes per release. Release notes on GitHub carry the same text in English and Persian.
 
+## 2.1.2
+
+- Restoring a backup works again. Since version 1.9.0 or earlier, the app refused every backup made by a recent version, and its error message was easy to miss.
+- A restore shows that it is running, continues when you leave the page, and says clearly if it fails.
+
 ## 2.1.1
 
 - New learners start with three illustrated texts and a deck of 20 words with pictures and audio, in French, English, German and Spanish. The texts are in the library, outside folders.
