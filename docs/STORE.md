@@ -17,7 +17,7 @@ Never commit these credentials. With no properties file, release artifacts are u
 
 ### GitHub Releases
 
-The `Release` workflow in `.github/workflows/release.yml` builds a signed Play APK and Play AAB, and attaches them to a GitHub release with the Play R8 mapping and `SHA256SUMS`. Users can install the APK directly; the AAB is for Google Play submission. It does not upload to stores.
+The `Release` workflow in `.github/workflows/release.yml` builds a signed Play APK and Play AAB, and attaches them to a GitHub release with `SHA256SUMS`. The Play R8 mapping is kept as a workflow artifact. Users can install the APK directly; the AAB is for store submission. The release also has `zabankhan-<version>-play.bin`, the signatures that Cafe Bazaar needs with the AAB. The workflow does not upload to stores.
 
 The same run builds the desktop packages with `.github/workflows/desktop.yml`, which also installs and starts each of them: `macos-arm64.dmg`, `macos-intel.dmg`, `windows-x64.msi` and `linux-x64.deb`, each named `zabankhan-<version>-…`. The desktop app looks for exactly these names when it checks for a new version. The packages are not signed by Apple or Microsoft, so macOS and Windows warn on the first start. The optional secret `ZABANKHAN_DESKTOP_GOOGLE_CLIENT_JSON` turns on Google sign-in. If Android or one desktop platform fails, nothing is published.
 
@@ -56,7 +56,9 @@ Release shrinking keeps PDFBox, ML Kit reflection, Room implementations, generat
 
 ## Cafe Bazaar / Myket
 
-Use the signed `bazaarRelease` APK. No Google sign-in, Drive or dynamically downloaded Play-services OCR is configured; OCR's model is bundled and works without the Play services app installed.
+Cafe Bazaar: upload `zabankhan-<version>-play.aab` from the GitHub release, then `zabankhan-<version>-play.bin` from the same release when the panel asks for it. The two files belong together: a `.bin` does not work with an AAB from another build. The `.bin` contains signatures, not the signing key. It is made with [bundle-signer](https://github.com/cafebazaar/bundle-signer/releases); the workflow pins its version and checksum.
+
+Myket: upload the signed Play APK. The separate `bazaar` flavor no longer exists; mentions of it below are history.
 
 **Dependency caveat:** bundled ML Kit itself transitively includes `com.google.android.gms` support libraries and Google diagnostic transport. This is not a strictly GMS-free dependency graph. If the store requires zero GMS libraries, this remains a release blocker: a separately approved OCR replacement is needed. Do not remove transitive libraries blindly or represent this build as containing no Google code.
 

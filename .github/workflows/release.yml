@@ -144,6 +144,38 @@ jobs:
           cp composeApp/build/outputs/bundle/playRelease/composeApp-play-release.aab \
             "release-assets/zabankhan-$VERSION-play.aab"
 
+      # Cafe Bazaar accepts an AAB only together with this file of signatures; the key stays here.
+      - name: Sign the bundle for Cafe Bazaar
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/bazaar"
+          mkdir -p "$work/bin" "$work/apks"
+          signer="$work/bundlesigner.jar"
+          bundle="release-assets/zabankhan-$VERSION-play.aab"
+          curl -fsSL --retry 3 -o "$signer" \
+            https://github.com/cafebazaar/bundle-signer/releases/download/v0.1.14/bundlesigner-0.1.14.jar
+          echo "aef2c387f678558e3a4baddab9730fbdca64ef28a0e2e0245491e1088b4968f5  $signer" | sha256sum -c -
+          java -jar "$signer" genbin --bundle "$bundle" --bin "$work/bin" \
+            --v2-signing-enabled true --v3-signing-enabled false \
+            --ks "$RUNNER_TEMP/release-signing/release.jks" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD
+          # The tool cuts the file name at the first dot of the version.
+          mv "$work"/bin/*.bin "release-assets/zabankhan-$VERSION-play.bin"
+          # Build the APKs as Bazaar does and check every signature.
+          java -jar "$signer" signbundle --bundle "$bundle" \
+            --bin "release-assets/zabankhan-$VERSION-play.bin" --out "$work/apks"
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          test -f "$work/apks/universal.apk"
+          for apk in "$work"/apks/*.apk; do
+            "$apksigner" verify "$apk" || { echo "::error::Bad signature: $apk"; exit 1; }
+          done
+
       # Kept as a workflow artifact only (not a release asset) to decode crash stack traces.
       - uses: actions/upload-artifact@v4
         with:
