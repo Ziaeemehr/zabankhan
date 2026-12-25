@@ -518,7 +518,7 @@
     <string name="release_announcements_empty">No announcements.</string>
     <string name="release_announcement_dismiss">Dismiss announcement</string>
     <string name="release_announcement_210_title">Sync fix and Spanish</string>
-    <string name="release_announcement_210_body">Important fix: Drive sync in version 2.0.0 could remove words you had already learned. Sync no longer does that. If words are missing, install this version on all your devices first. Then open the backup settings and restore a protected backup from before the loss. Spanish is a new, experimental learning language: offline dictionary, grammar, voices and videos, but no lessons yet.</string>
+    <string name="release_announcement_210_body">Important fix: Drive sync in version 2.0.0 could remove words you had already learned. Sync no longer does that. If words are missing, install this version on all your devices first. Then open the backup settings and restore a protected backup from before the loss. Spanish is a new, experimental learning language: offline dictionary, grammar, voices, videos and its first lessons.</string>
     <string name="release_announcement_200_title">Desktop app, German and English lessons</string>
     <string name="release_announcement_200_body">Zabankhan now runs on macOS, Windows and Linux too, and syncs with your phone through Google Drive. German is a new, experimental learning language: offline dictionary, grammar, voices and videos, but no lessons yet. English now has lessons from A1 to B1. In PDFs you can search the text, open the table of contents and undo pen strokes.</string>
     <string name="release_announcement_190_title">Interactive lessons, grammar practice and an AI assistant</string>

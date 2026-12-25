@@ -37,7 +37,7 @@
 | --- | --- | --- | --- | --- |
 | دیکشنری آفلاین با معنی فارسی | ✓ | ✓ | ✓ | ✓ |
 | دستور زبان با پوستر و تمرین | ۸۰ درس | ۵۷ درس | ۷۱ درس | ۹۲ درس |
-| درس‌های سطح‌بندی‌شده | A1 تا B1 | A1 تا B1 | هنوز ندارد | هنوز ندارد |
+| درس‌های سطح‌بندی‌شده | A1 تا B1 | A1 تا B1 | ۴ درس A1 | ۴ درس A1 |
 | کانال‌های ویدیو و کلیپ تلفظ | ✓ | ✓ | ✓ | ✓ |
 | تمرین آزمون | TCF | — | — | — |
 
@@ -46,7 +46,8 @@
 **در نسخهٔ ۲٫۱**
 
 - **اصلاح مهم همگام‌سازی:** نسخهٔ ۲٫۰ ممکن بود واژه‌های یادگرفته‌شده را حذف کند؛ این مشکل برطرف شده و واژه‌های بازیابی‌شده از پشتیبان می‌مانند.
-- **زبان اسپانیایی (آزمایشی):** دیکشنری آفلاین، دستور زبان، صدا، ویدیو و کلیپ تلفظ؛ هنوز درس ندارد.
+- **زبان اسپانیایی (آزمایشی):** دیکشنری آفلاین، دستور زبان، صدا، ویدیو، کلیپ تلفظ و ۴ درس اول.
+- **شروع آماده:** هر زبان برای کاربر تازه ۳ متن تصویردار و یک دک ۲۰ واژه‌ای با تصویر و صدا دارد. آلمانی هم ۴ درس اول را گرفت.
 - **ویدیو:** موتور ترجمه از نوار بالای ویدیو دیده و عوض می‌شود.
 
 **در نسخهٔ ۲٫۰**
@@ -100,7 +101,7 @@ Zabankhan helps you learn French, English, German (experimental) and Spanish (ex
 
 ### Editions
 
-The latest release is **2.1.0**. The macOS and Windows packages are not signed, so the system warns you when you install them. On macOS, try to open the app once, then choose **Open Anyway** in **System Settings → Privacy & Security**. On Windows, choose **More info**, then **Run anyway**.
+The latest release is **2.1.1**. The macOS and Windows packages are not signed, so the system warns you when you install them. On macOS, try to open the app once, then choose **Open Anyway** in **System Settings → Privacy & Security**. On Windows, choose **More info**, then **Run anyway**.
 
 | System | File | Minimum system | Status |
 | --- | --- | --- | --- |
@@ -116,7 +117,7 @@ The latest release is **2.1.0**. The macOS and Windows packages are not signed, 
 | --- | --- | --- | --- | --- |
 | Offline dictionary with Persian meanings | ✓ | ✓ | ✓ | ✓ |
 | Grammar notes with posters and exercises | 80 | 57 | 71 | 92 |
-| Levelled lessons | A1 to B1 | A1 to B1 | Not yet | Not yet |
+| Levelled lessons | A1 to B1 | A1 to B1 | 4 at A1 | 4 at A1 |
 | Video channels and pronunciation clips | ✓ | ✓ | ✓ | ✓ |
 | Exam practice | TCF | — | — | — |
 
@@ -125,7 +126,8 @@ The latest release is **2.1.0**. The macOS and Windows packages are not signed, 
 **In 2.1**
 
 - **Important sync fix:** version 2.0 could remove learned words. That is fixed, and words restored from a backup stay.
-- **Spanish (experimental):** offline dictionary, grammar, voices, videos and pronunciation clips. It has no lessons yet.
+- **Spanish (experimental):** offline dictionary, grammar, voices, videos, pronunciation clips and the first 4 lessons.
+- **Something to start with:** in every language, new learners get 3 illustrated texts and a 20-word deck with pictures and audio. German also got its first 4 lessons.
 - **Videos:** see and switch the translation engine from the bar above the video.
 
 **In 2.0**

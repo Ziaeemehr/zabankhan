@@ -2,6 +2,12 @@
 
 User-visible changes per release. Release notes on GitHub carry the same text in English and Persian.
 
+## 2.1.1
+
+- New learners start with three illustrated texts and a deck of 20 words with pictures and audio, in French, English, German and Spanish. The texts are in the library, outside folders.
+- German and Spanish: the first four interactive A1 lessons, with audio and pictures.
+- Library: while there are no folders, the list of texts starts open instead of closed.
+
 ## 2.1.0
 
 - Spanish as an experimental learning language: 92 grammar notes (A1 to B2) with exercises and posters, an offline dictionary with Persian meanings, online and offline voices, news, and video channels with pronunciation clips. No lessons yet.
