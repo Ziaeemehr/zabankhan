@@ -286,10 +286,13 @@ class DatasetRepository(
         db.useWriterConnection { connection -> connection.immediateTransaction {
             val folders = db.libraryOrganizer()
             val metadata = loadManifest()
-            val root = folders.findFolderByName(language.code, metadata.gradedStoriesFolder)?.id
-                ?: folders.insertFolder(LibraryFolder(lang = language.code, name = metadata.gradedStoriesFolder))
-            val level = folders.findFolderByName(language.code, pack.level, root)?.id
-                ?: folders.insertFolder(LibraryFolder(lang = language.code, name = pack.level, parentId = root))
+            // Starter texts stay outside folders, so a new library shows them at once.
+            val folder = if (pack.starter) null else {
+                val root = folders.findFolderByName(language.code, metadata.gradedStoriesFolder)?.id
+                    ?: folders.insertFolder(LibraryFolder(lang = language.code, name = metadata.gradedStoriesFolder))
+                folders.findFolderByName(language.code, pack.level, root)?.id
+                    ?: folders.insertFolder(LibraryFolder(lang = language.code, name = pack.level, parentId = root))
+            }
             var added = 0
             rows.forEach { story ->
                 if (storyKeys(story.key).none { db.texts().getByExternalKey(it) != null }) {
@@ -315,7 +318,7 @@ class DatasetRepository(
                             sourceName = pack.source,
                             sourceUrl = story.sourceUrl,
                             externalKey = externalKey(story.key, pack.sourceRef),
-                            folderId = level,
+                            folderId = folder,
                             level = pack.level.takeIf { it in setOf("A1", "A2", "B1", "B2", "C1", "C2") },
                             imagePath = stored
                         )
@@ -484,9 +487,12 @@ class DatasetRepository(
 
     suspend fun installStarter(manifestOrNull: DatasetManifest? = null): DatasetInstallResult {
         val manifest = manifestOrNull ?: loadManifest()
+        // The bundled demos stand in only when the richer starters of the server cannot be reached.
         return installPacks(
-            manifest.decks.filter { it.starter || (it.source is DatasetSource.Bundled && it.id in manifest.starterDeckIds) },
-            manifest.stories.filter { it.starter || (it.sourceRef is DatasetSource.Bundled && it.id in manifest.starterStoryIds) }
+            manifest.decks.filter { it.starter }
+                .ifEmpty { manifest.decks.filter { it.source is DatasetSource.Bundled && it.id in manifest.starterDeckIds } },
+            manifest.stories.filter { it.starter }
+                .ifEmpty { manifest.stories.filter { it.sourceRef is DatasetSource.Bundled && it.id in manifest.starterStoryIds } }
         )
     }
 

@@ -147,7 +147,9 @@ fun LibraryContent(
     val selectedFolderId = (state.folderFilter as? FolderFilter.Folder)?.id
     val breadcrumb = selectedFolderId?.let { pathTo(state.folders, it) }.orEmpty()
     val folderRows = visibleFolderTree(state.folders, expandedFolderIds.toSet())
-    var unfiledExpanded by rememberSaveable { mutableStateOf(false) }
+    var unfiledToggle by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    // Without folders the texts are the whole library, so they start visible.
+    val unfiledExpanded = unfiledToggle ?: state.folders.isEmpty()
     val treeFolders = remember(state.folders, state.folderFilter) {
         when (val filter = state.folderFilter) {
             FolderFilter.All -> state.folders
@@ -558,7 +560,7 @@ fun LibraryContent(
                                 LibraryFolderHeader(
                                     stringResource(Res.string.library_filter_unfiled),
                                     unfiled.size, 0, unfiledExpanded,
-                                    onToggle = { unfiledExpanded = !unfiledExpanded },
+                                    onToggle = { unfiledToggle = !unfiledExpanded },
                                     selectionMode = false,
                                     contextActions = false
                                 )
