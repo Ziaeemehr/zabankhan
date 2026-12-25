@@ -39,6 +39,8 @@ import kotlin.time.Clock
     val drive = rememberDriveAuth()
     var lastBackupAtMs by remember { mutableStateOf<Long?>(null) }
     LaunchedEffect(container) { lastBackupAtMs = container.settings.backupPrefs.getLastBackupAtMs() }
+    val restore = remember(container) { RestoreRunner(container, scope, snackbarHostState) }
+    RestoreDialogs(restore)
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Card(
             Modifier.fillMaxWidth(),
@@ -61,14 +63,58 @@ import kotlin.time.Clock
                 Text(stringResource(Res.string.batch_a_backup_overview_description), style = MaterialTheme.typography.bodySmall)
             }
         }
-        BackupMethodCard { AutoBackupSection(container, scope, snackbarHostState) }
-        BackupMethodCard { LocalBackupSection(container, scope, snackbarHostState) { lastBackupAtMs = it } }
-        if (drive.configured) BackupMethodCard { CloudBackupSection(container, scope, snackbarHostState, drive) { lastBackupAtMs = it } }
+        BackupMethodCard { AutoBackupSection(container, scope, restore) }
+        BackupMethodCard { LocalBackupSection(container, scope, snackbarHostState, restore) { lastBackupAtMs = it } }
+        if (drive.configured) BackupMethodCard { CloudBackupSection(container, scope, snackbarHostState, drive, restore) { lastBackupAtMs = it } }
         if (drive.configured) container.driveSync?.let { coordinator ->
             BackupMethodCard { CloudSyncSection(coordinator, scope, snackbarHostState, drive) }
         }
         SnackbarHost(snackbarHostState)
     }
+}
+
+private class RestoreRunner(
+    private val container: AppContainer, private val scope: CoroutineScope, private val snackbar: SnackbarHostState
+) {
+    var running by mutableStateOf(false); private set
+    var failed by mutableStateOf(false)
+
+    fun start(path: String, driveToken: String? = null) {
+        if (running) return
+        running = true
+        scope.launch {
+            try {
+                // Leaving the page must not stop a restore halfway.
+                withContext(NonCancellable) { restoreLocalBackup(container, path, driveToken) }
+                BackupRuntime.lastFailure?.let { snackbar.showSnackbar(it) }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) {
+                println("ZabanBackup: restore failed: ${error.message}")
+                failed = true
+            } finally { running = false }
+        }
+    }
+}
+
+@Composable
+private fun RestoreDialogs(restore: RestoreRunner) {
+    if (restore.running) AlertDialog(
+        onDismissRequest = {},
+        confirmButton = {},
+        title = { Text(stringResource(Res.string.batch_a_restore_running_title)) },
+        text = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                CircularProgressIndicator()
+                Text(stringResource(Res.string.batch_a_restore_running_message))
+            }
+        },
+    )
+    if (restore.failed) AlertDialog(
+        onDismissRequest = { restore.failed = false },
+        confirmButton = { TextButton(onClick = { restore.failed = false }) { Text(stringResource(Res.string.action_close)) } },
+        title = { Text(stringResource(Res.string.batch_a_local_backup_restore_failure)) },
+        text = { Text(stringResource(Res.string.batch_a_restore_failed_message)) },
+    )
 }
 
 @Composable
@@ -213,7 +259,7 @@ private suspend fun pdfSizeBytes(container: AppContainer): Long = withContext(Di
 private fun AutoBackupSection(
     container: AppContainer,
     scope: kotlinx.coroutines.CoroutineScope,
-    snackbarHostState: SnackbarHostState
+    restore: RestoreRunner
 ) {
     var enabled by remember { mutableStateOf(true) }
     var showBackups by remember { mutableStateOf(false) }
@@ -222,10 +268,6 @@ private fun AutoBackupSection(
     var showDetails by remember { mutableStateOf(false) }
     val latest = remember { AutoBackup.latest() }
     LaunchedEffect(container) { enabled = container.settings.backupPrefs.isAutoBackupEnabled() }
-
-    fun showMessage(text: String) {
-        scope.launch { snackbarHostState.showSnackbar(text) }
-    }
 
     Text(
         stringResource(Res.string.batch_a_auto_backup_section_title),
@@ -272,13 +314,7 @@ private fun AutoBackupSection(
             confirmButton = {
                 OutlinedButton(onClick = {
                     selected = null
-                    scope.launch {
-                        try {
-                            restoreLocalBackup(container, chosen.toString())
-                        } catch (cancelled: CancellationException) { throw cancelled } catch (e: Exception) {
-                            showMessage(getString(Res.string.batch_a_local_backup_restore_failure))
-                        }
-                    }
+                    restore.start(chosen.toString())
                 }) { Text(stringResource(Res.string.batch_a_backup_restore)) }
             },
             dismissButton = {
@@ -295,6 +331,7 @@ private fun LocalBackupSection(
     container: AppContainer,
     scope: kotlinx.coroutines.CoroutineScope,
     snackbarHostState: SnackbarHostState,
+    restore: RestoreRunner,
     onBackupSaved: (Long) -> Unit
 ) {
     var restoreUri by remember { mutableStateOf<String?>(null) }
@@ -352,13 +389,7 @@ private fun LocalBackupSection(
                 OutlinedButton(onClick = {
                     val uri = restoreUri ?: return@OutlinedButton
                     restoreUri = null
-                    scope.launch {
-                        try {
-                            restoreLocalBackup(container, uri)
-                        } catch (cancelled: CancellationException) { throw cancelled } catch (e: Exception) {
-                            showMessage(getString(Res.string.batch_a_local_backup_restore_failure))
-                        }
-                    }
+                    restore.start(uri)
                 }) { Text(stringResource(Res.string.batch_a_local_backup_restore)) }
             },
             dismissButton = {
@@ -371,7 +402,7 @@ private fun LocalBackupSection(
 }
 
 @Composable
-private fun CloudBackupSection(container: AppContainer, scope: CoroutineScope, snackbarHostState: SnackbarHostState, drive: DriveAuth, onBackupSaved: (Long) -> Unit) {
+private fun CloudBackupSection(container: AppContainer, scope: CoroutineScope, snackbarHostState: SnackbarHostState, drive: DriveAuth, restore: RestoreRunner, onBackupSaved: (Long) -> Unit) {
     if (!drive.configured) return
     var connected by remember { mutableStateOf(drive.connected) }
     var lastBackupAtMs by remember { mutableStateOf<Long?>(null) }
@@ -475,8 +506,7 @@ private fun CloudBackupSection(container: AppContainer, scope: CoroutineScope, s
                         val path = (backupPaths().exports.toPath() / "drive-restore.zip").toString()
                         client.download(token, chosen.id, path)
                         selected = null
-                        restoreLocalBackup(container, path, token)
-                        BackupRuntime.lastFailure?.let { snackbarHostState.showSnackbar(it) }
+                        restore.start(path, token)
                     }
                 }) { Text(stringResource(Res.string.batch_a_backup_restore)) }
             },

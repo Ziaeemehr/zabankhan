@@ -51,4 +51,7 @@
   <string name="batch_a_drive_sync_keep_both">Garder les deux cartes</string>
   <string name="batch_a_drive_sync_select_all">Tout sélectionner</string>
   <string name="batch_a_drive_sync_resolved">Conflit résolu et synchronisé</string>
+  <string name="batch_a_restore_running_title">Restauration en cours…</string>
+  <string name="batch_a_restore_running_message">Cela peut prendre quelques minutes. L’application se rouvre d’elle-même à la fin.</string>
+  <string name="batch_a_restore_failed_message">Vos mots et textes actuels n’ont pas été modifiés.</string>
 </resources>

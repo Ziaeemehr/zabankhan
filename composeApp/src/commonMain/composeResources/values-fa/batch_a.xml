@@ -56,4 +56,7 @@
   <string name="batch_a_drive_sync_keep_both">نگه‌داشتن هر دو کارت</string>
   <string name="batch_a_drive_sync_select_all">انتخاب همه</string>
   <string name="batch_a_drive_sync_resolved">تعارض حل و همگام شد</string>
+  <string name="batch_a_restore_running_title">در حال بازیابی پشتیبان…</string>
+  <string name="batch_a_restore_running_message">ممکن است چند دقیقه طول بکشد. پس از پایان، برنامه خودش دوباره باز می‌شود.</string>
+  <string name="batch_a_restore_failed_message">واژه‌ها و متن‌های فعلی شما تغییر نکرده‌اند.</string>
 </resources>

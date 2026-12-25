@@ -30,7 +30,7 @@ import okio.HashingSink
 import okio.blackholeSink
 import kotlin.time.Clock
 
-const val BACKUP_SCHEMA_VERSION = 11
+const val BACKUP_SCHEMA_VERSION = com.ziaee.zabankhan.data.DATABASE_VERSION
 private const val MAX_BACKUP_BYTES = 256L * 1024 * 1024
 class BackupTooLargeException : IllegalArgumentException("Backup exceeds 256 MiB")
 @Serializable data class BackupPdfRef(val path: String, val size: Long, val sha256: String)

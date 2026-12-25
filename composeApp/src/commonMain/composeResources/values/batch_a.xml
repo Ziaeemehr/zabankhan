@@ -56,4 +56,7 @@
   <string name="batch_a_drive_sync_keep_both">Keep both cards</string>
   <string name="batch_a_drive_sync_select_all">Select all</string>
   <string name="batch_a_drive_sync_resolved">Conflict resolved and synced</string>
+  <string name="batch_a_restore_running_title">Restoring backup…</string>
+  <string name="batch_a_restore_running_message">This can take a few minutes. The app opens again by itself when it is done.</string>
+  <string name="batch_a_restore_failed_message">Your current words and texts were not changed.</string>
 </resources>
