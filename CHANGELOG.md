@@ -2,12 +2,18 @@
 
 User-visible changes per release. Release notes on GitHub carry the same text in English and Persian.
 
-## Unreleased
+## 2.1.0
 
 - Spanish as an experimental learning language: 92 grammar notes (A1 to B2) with exercises and posters, an offline dictionary with Persian meanings, online and offline voices, news, and video channels with pronunciation clips. No lessons yet.
 - Optional Google sign-in during first setup to back up your words, texts and reviews to Drive.
 - Home reminds you to turn on Drive backup once you have saved ten words or added a text.
+- Videos: the translation engine is shown in the bar above the video and can be switched there (cloud, offline or Google Translate).
+- The German offline dictionary is larger: more than 25,000 entries.
 - German videos: removed the 24h Deutsch channel, because many of its videos cannot play inside the app.
+- Drive sync no longer removes learned or reviewed words because another device once deleted them, and words restored from a backup stay restored on every device.
+- Words that you mark as learned by hand after a review keep that mark when devices sync.
+- Card review: answering or undoing a card no longer brings back an older text or deck of it, and a card deleted on another device no longer leaves an empty review behind.
+- The review summary no longer counts time while the app was in the background, and statistics no longer list reviewed cards of box 1 as new.
 
 ## 2.0.0
 

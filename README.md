@@ -43,6 +43,12 @@
 
 ### تازه‌ها
 
+**در نسخهٔ ۲٫۱**
+
+- **اصلاح مهم همگام‌سازی:** نسخهٔ ۲٫۰ ممکن بود واژه‌های یادگرفته‌شده را حذف کند؛ این مشکل برطرف شده و واژه‌های بازیابی‌شده از پشتیبان می‌مانند.
+- **زبان اسپانیایی (آزمایشی):** دیکشنری آفلاین، دستور زبان، صدا، ویدیو و کلیپ تلفظ؛ هنوز درس ندارد.
+- **ویدیو:** موتور ترجمه از نوار بالای ویدیو دیده و عوض می‌شود.
+
 **در نسخهٔ ۲٫۰**
 
 - **برنامهٔ دسکتاپ** برای مک، ویندوز و لینوکس: معنی واژه کنار متن، زیرنویس و ترجمه کنار ویدیو، میان‌برهای صفحه‌کلید و همگام‌سازی با گوشی از راه Google Drive.
@@ -94,7 +100,7 @@ Zabankhan helps you learn French, English, German (experimental) and Spanish (ex
 
 ### Editions
 
-The latest release is **2.0.0**. The macOS and Windows packages are not signed, so the system warns you when you install them. On macOS, try to open the app once, then choose **Open Anyway** in **System Settings → Privacy & Security**. On Windows, choose **More info**, then **Run anyway**.
+The latest release is **2.1.0**. The macOS and Windows packages are not signed, so the system warns you when you install them. On macOS, try to open the app once, then choose **Open Anyway** in **System Settings → Privacy & Security**. On Windows, choose **More info**, then **Run anyway**.
 
 | System | File | Minimum system | Status |
 | --- | --- | --- | --- |
@@ -115,6 +121,12 @@ The latest release is **2.0.0**. The macOS and Windows packages are not signed, 
 | Exam practice | TCF | — | — | — |
 
 ### What's new
+
+**In 2.1**
+
+- **Important sync fix:** version 2.0 could remove learned words. That is fixed, and words restored from a backup stay.
+- **Spanish (experimental):** offline dictionary, grammar, voices, videos and pronunciation clips. It has no lessons yet.
+- **Videos:** see and switch the translation engine from the bar above the video.
 
 **In 2.0**
 
