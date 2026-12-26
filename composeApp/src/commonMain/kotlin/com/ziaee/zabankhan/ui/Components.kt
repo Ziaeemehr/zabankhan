@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.ui
 
+import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -35,6 +36,14 @@ fun contentStyle(text: String): TextStyle {
     val base = LocalTextStyle.current.merge(TextStyle(textDirection = TextDirection.Content, textAlign = TextAlign.Start))
     // Reader themes on iOS use the system font for non-Persian UIs; Persian content always gets Vazirmatn.
     return if (com.ziaee.zabankhan.ui.theme.editorialScript(text) == com.ziaee.zabankhan.ui.theme.EditorialScript.ARABIC) base.copy(fontFamily = com.ziaee.zabankhan.ui.theme.appFontFamily()) else base
+}
+
+/** Scrolls to [position] once the content is tall enough to hold it; gives up waiting after two seconds. */
+internal suspend fun androidx.compose.foundation.ScrollState.scrollToWhenReady(position: Int) {
+    if (position > 0) kotlinx.coroutines.withTimeoutOrNull(2000) {
+        androidx.compose.runtime.snapshotFlow { maxValue }.first { it >= position && it != Int.MAX_VALUE }
+    }
+    scrollTo(position)
 }
 
 @Composable fun <T> Choice(

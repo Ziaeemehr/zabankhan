@@ -50,6 +50,7 @@ import com.ziaee.zabankhan.ui.EditorialBottomSheet
 import com.ziaee.zabankhan.watch.PronunciationClipsDialog
 import com.ziaee.zabankhan.translate.MeaningOption
 import com.ziaee.zabankhan.ui.contentStyle
+import com.ziaee.zabankhan.ui.scrollToWhenReady
 import com.ziaee.zabankhan.ui.dictionarySuggestions
 import com.ziaee.zabankhan.ui.WordSuggestionMenu
 import com.ziaee.zabankhan.ui.theme.ReaderReferenceTheme
@@ -170,6 +171,16 @@ private fun ReferenceDictionaryPane(
     var currentWord by remember(selection) { mutableStateOf(originalWord) }
     var familyHeadword by remember(selection) { mutableStateOf<DictionaryHeadword?>(null) }
     val word = currentWord
+    // Entries left by tapping inside the dictionary, with the scroll position to come back to.
+    var trail by remember(selection) { mutableStateOf(emptyList<Triple<String, DictionaryHeadword?, Int>>()) }
+    val controlsScroll = rememberScrollState()
+    var restoreScroll by remember(selection) { mutableStateOf<Int?>(null) }
+    fun openFromEntry(next: String, headword: DictionaryHeadword?) {
+        trail = trail + Triple(currentWord, familyHeadword, controlsScroll.value)
+        restoreScroll = 0
+        familyHeadword = headword
+        currentWord = next
+    }
     val isOriginal = word == originalWord && familyHeadword == null
     var lemmas by remember(selection) { mutableStateOf(emptyList<String>()) }
     LaunchedEffect(originalWord, lang) {
@@ -283,11 +294,12 @@ private fun ReferenceDictionaryPane(
       Column(Modifier.fillMaxSize().padding(horizontal = if (compactControls) 0.dp else 20.dp)
           .padding(top = if (compactControls) 0.dp else 16.dp)) {
         // Only controls scroll on short screens; the browser owns its bounded viewport.
-        Column(Modifier.heightIn(max = controlsMaxHeight).verticalScroll(rememberScrollState())
+        Column(Modifier.heightIn(max = controlsMaxHeight).verticalScroll(controlsScroll)
             .padding(horizontal = if (compactControls) 8.dp else 0.dp)) {
             val focusManager = LocalFocusManager.current
             var draft by remember(word) { mutableStateOf(TextFieldValue(word, TextRange(word.length))) }
             fun searchWord(query: String) {
+                trail = emptyList()
                 familyHeadword = null
                 currentWord = query
             }
@@ -303,11 +315,23 @@ private fun ReferenceDictionaryPane(
                 language = lang,
                 suggest = vm.container.ownDictionary::completeHeadwords,
             )
+            LaunchedEffect(ownLoaded, word, familyHeadword) {
+                if (ownLoaded) restoreScroll?.let { controlsScroll.scrollToWhenReady(it); restoreScroll = null }
+            }
             val wordPills: @Composable (Boolean) -> Unit = { compact ->
+                trail.lastOrNull()?.takeIf { it.first != originalWord }?.let { (previous, headword, scroll) ->
+                    val backLabel = stringResource(Res.string.own_back_to, previous)
+                    WordPill("← $previous", Modifier.semantics { contentDescription = backLabel }, compact = compact) {
+                        trail = trail.dropLast(1); restoreScroll = scroll; familyHeadword = headword; currentWord = previous
+                    }
+                }
                 shownLemmas.forEach { lemma -> WordPill("→ $lemma", compact = compact) { familyHeadword = null; currentWord = lemma } }
                 if (!isOriginal) {
                     val resetLabel = stringResource(Res.string.dictionary_reset_word)
-                    WordPill("↺ $originalWord", Modifier.semantics { contentDescription = "$resetLabel: $originalWord" }, compact = compact) { familyHeadword = null; currentWord = originalWord }
+                    WordPill("↺ $originalWord", Modifier.semantics { contentDescription = "$resetLabel: $originalWord" }, compact = compact) {
+                        restoreScroll = trail.firstOrNull()?.takeIf { it.first == originalWord }?.third ?: 0
+                        trail = emptyList(); familyHeadword = null; currentWord = originalWord
+                    }
                 }
             }
             val typography = MaterialTheme.typography
@@ -603,9 +627,9 @@ private fun ReferenceDictionaryPane(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             if (selectedDictionarySource == "own") {
                 OwnDictionaryBlock(ownLookup, lang, meaningTarget, vm, text.id.takeIf { it > 0 } ?: 0, selection.sentence,
-                    speak = { tts.togglePronounce(it, lang.code, settings) }, onLookup = { familyHeadword = null; currentWord = it },
+                    speak = { tts.togglePronounce(it, lang.code, settings) }, onLookup = { openFromEntry(it, null) },
                     loading = !ownLoaded, failed = ownLookupFailed,
-                    onFamilyLookup = { familyHeadword = it; currentWord = it.word })
+                    onFamilyLookup = { openFromEntry(it.word, it) })
             }
 
 

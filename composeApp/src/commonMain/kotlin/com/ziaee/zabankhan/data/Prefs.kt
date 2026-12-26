@@ -60,7 +60,7 @@ data class AppSettings(
     val readerAutoFollow: Boolean = true,
     val lastHighlightColor: String = "yellow",
     val watchTranslationEnabled: Boolean = false,
-    val collapsedDictionarySections: List<String> = emptyList(),
+    val expandedDictionarySections: List<String> = emptyList(),
     val videoSuggestionsEnabled: Boolean = false,
     val cloudTranslationEnabled: Boolean = true,
     val watchSubtitleSizePercent: Int = 100,
@@ -164,7 +164,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val pdfEraserSize = floatPreferencesKey("pdf_eraser_size")
         val pdfPenColor = stringPreferencesKey("pdf_pen_color")
         val pdfHighlighterColor = stringPreferencesKey("pdf_highlighter_color")
-        val collapsedDictionarySections = stringPreferencesKey("collapsed_dictionary_sections")
+        val expandedDictionarySections = stringPreferencesKey("expanded_dictionary_sections")
         val watchTranslation = androidx.datastore.preferences.core.booleanPreferencesKey("watch_translation_enabled")
         val videoSuggestions = androidx.datastore.preferences.core.booleanPreferencesKey("video_suggestions_enabled")
         val cloudTranslation = androidx.datastore.preferences.core.booleanPreferencesKey("cloud_translation_enabled")
@@ -245,7 +245,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             pdfPenColor = p[K.pdfPenColor] ?: "primary",
             pdfHighlighterColor = p[K.pdfHighlighterColor] ?: "primary",
             watchTranslationEnabled = p[K.watchTranslation] ?: false,
-            collapsedDictionarySections = p[K.collapsedDictionarySections]?.split(',')?.filter(String::isNotBlank).orEmpty(),
+            expandedDictionarySections = p[K.expandedDictionarySections]?.split(',')?.filter(String::isNotBlank).orEmpty(),
             videoSuggestionsEnabled = p[K.videoSuggestions] ?: false,
             cloudTranslationEnabled = p[K.cloudTranslation] ?: true,
             watchSubtitleSizePercent = (p[K.watchSize] ?: 100).takeIf { it in listOf(85, 100, 115, 130, 150, 175) } ?: 100,
@@ -417,7 +417,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val saved = it[K.pdfInkPalette]?.split(',').orEmpty()
         it[K.pdfInkPalette] = (listOf(color) + saved).distinct().joinToString(",")
     }
-    suspend fun setCollapsedDictionarySections(sections: List<String>) = store.edit { it[K.collapsedDictionarySections] = sections.joinToString(",") }
+    suspend fun setExpandedDictionarySections(sections: List<String>) = store.edit { it[K.expandedDictionarySections] = sections.joinToString(",") }
     suspend fun setWatchTranslationEnabled(enabled: Boolean) = store.edit { it[K.watchTranslation] = enabled }
     suspend fun setVideoSuggestionsEnabled(enabled: Boolean) = store.edit { it[K.videoSuggestions] = enabled }
     suspend fun setCloudTranslationEnabled(enabled: Boolean) = store.edit { it[K.cloudTranslation] = enabled }

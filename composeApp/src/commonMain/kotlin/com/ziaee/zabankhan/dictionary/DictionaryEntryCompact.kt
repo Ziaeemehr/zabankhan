@@ -4,11 +4,13 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.FormatQuote
@@ -17,16 +19,20 @@ import androidx.compose.material.icons.outlined.SyncAlt
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
@@ -44,153 +50,298 @@ import com.ziaee.zabankhan.lang.LanguageSpec
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.lang.Script
 import com.ziaee.zabankhan.lang.isRtlText
-import com.ziaee.zabankhan.resources.Res
-import com.ziaee.zabankhan.resources.own_listen
-import com.ziaee.zabankhan.resources.own_de_neuter
-import com.ziaee.zabankhan.resources.own_form_f
-import com.ziaee.zabankhan.resources.own_form_m
-import com.ziaee.zabankhan.resources.own_dictionary_word_family
-import com.ziaee.zabankhan.resources.own_dictionary_opposite
-import com.ziaee.zabankhan.resources.own_dictionary_french_attribution
-import com.ziaee.zabankhan.resources.own_dictionary_french_source
 import com.ziaee.zabankhan.ui.reader.partOfSpeechResource
-import com.ziaee.zabankhan.resources.own_compact_all_meanings
-import com.ziaee.zabankhan.resources.own_compact_examples
-import com.ziaee.zabankhan.resources.own_compact_expressions
-import com.ziaee.zabankhan.resources.own_compact_conjugation
-import com.ziaee.zabankhan.resources.own_compact_forms
-import com.ziaee.zabankhan.resources.own_frequency_common
-import com.ziaee.zabankhan.resources.own_frequency_very_common
+import com.ziaee.zabankhan.resources.*
+import com.ziaee.zabankhan.translate.ExampleTranslation
 import com.ziaee.zabankhan.ui.contentStyle
 import com.ziaee.zabankhan.ui.TranslationSourceIcon
 import com.ziaee.zabankhan.ui.TappableLearningText
+import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** One numbered meaning: a pack sense, or a definition in the learning language. */
+private data class MeaningRow(val text: String, val sense: Sense, val translation: ExampleTranslation? = null, val definition: Boolean = false)
+
+private fun definitionRow(definition: String, example: String = "", tags: List<String> = emptyList(), synonyms: List<String> = emptyList(), antonyms: List<String> = emptyList()) =
+    MeaningRow(definition, Sense(definition, "", tags.filter(String::isNotBlank),
+        listOfNotNull(example.takeIf(String::isNotBlank)?.let { Example(it, "", "") }), synonyms, antonyms), definition = true)
+
+private fun Entry.definitionRows(): List<MeaningRow> = learner?.let { learner ->
+    learner.senses.map { definitionRow(it.definition, it.example, listOf(it.register), it.synonyms, it.antonyms) } + learner.more.map { definitionRow(it) }
+} ?: monolingualDefinitions.map { definitionRow(it.definition, it.example, it.tags) }
+
+/** The learner layer is chosen per common meaning, so it wins; a few words per sense keep a rare sense from filling the line. */
+internal fun Entry.relatedWords(ofLearner: (LearnerSense) -> List<String>, ofSense: (Sense) -> List<String>): List<String> =
+    learner?.senses.orEmpty().map(ofLearner).ifAllEmpty { senses.map(ofSense) }
+        .flatMap { it.take(3) }.filter { it != word }.distinct().take(8)
+
+private fun List<List<String>>.ifAllEmpty(other: () -> List<List<String>>) = if (all { it.isEmpty() }) other() else this
+
+/** [monolingual] shows the meanings in the learning language itself, with the same layout. */
 @Composable
 internal fun CompactEntryCard(
-    entry: Entry, meanings: List<SenseMeaning>, lang: LanguageSpec, target: String,
+    entry: Entry, meanings: List<SenseMeaning>, lang: LanguageSpec, target: String, monolingual: Boolean,
     vm: AppViewModel, textId: Long, sentence: String, speak: (String) -> Unit,
-    onLookup: (String) -> Unit, vocabEntries: List<VocabEntry>, lists: List<VocabList>,
+    onLookup: (String) -> Unit, onOpen: (DictionaryHeadword) -> Unit, vocabEntries: List<VocabEntry>, lists: List<VocabList>,
     initiallyExpanded: Boolean = true,
     wordFamily: @Composable () -> Unit,
 ) {
-    val open = "entry" !in DictionarySectionMemory.collapsed
-    Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val rows = if (monolingual || entry.senses.isEmpty()) entry.definitionRows()
+        else entry.senses.mapIndexed { index, sense -> MeaningRow(meanings.getOrNull(index)?.text ?: sense.en, sense, meanings.getOrNull(index)?.translation) }
+    val open = "entry" in DictionarySectionMemory.expanded
+    Card(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!initiallyExpanded) {
-                Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { DictionarySectionMemory.set("entry", !open) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { DictionarySectionMemory.set("entry", !open) }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                     val pos = partOfSpeechResource(entry.pos)?.let { stringResource(it) } ?: entry.pos
                     val summary = listOf(entry.displayDictionaryHeadword(lang), pos).filter(String::isNotBlank).joinToString(" · ")
-                    Text(summary, Modifier.weight(1f), maxLines = 2, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(summary)))
+                    Column(Modifier.weight(1f)) {
+                        Text(summary, Modifier.fillMaxWidth(), maxLines = 2, style = sizedContentStyle(summary, MaterialTheme.typography.titleSmall))
+                        val first = rows.firstOrNull()?.text.orEmpty()
+                        if (!open && first.isNotBlank()) Text(first, Modifier.fillMaxWidth(), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = sizedContentStyle(first, MaterialTheme.typography.bodySmall), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, modifier = Modifier.rotate(if (open) 180f else 0f))
                 }
                 AnimatedVisibility(open, enter = fadeIn(), exit = fadeOut()) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CompactEntryContents(entry, meanings, lang, target, vm, textId, sentence, speak, onLookup, vocabEntries, lists, wordFamily)
+                        CompactEntryContents(entry, rows, lang, target, monolingual, vm, textId, sentence, speak, onLookup, onOpen, vocabEntries, lists, wordFamily)
                     }
                 }
-            } else CompactEntryContents(entry, meanings, lang, target, vm, textId, sentence, speak, onLookup, vocabEntries, lists, wordFamily)
+            } else CompactEntryContents(entry, rows, lang, target, monolingual, vm, textId, sentence, speak, onLookup, onOpen, vocabEntries, lists, wordFamily)
         }
     }
 }
 
 @Composable
 private fun CompactEntryContents(
-    entry: Entry, meanings: List<SenseMeaning>, lang: LanguageSpec, target: String,
+    entry: Entry, rows: List<MeaningRow>, lang: LanguageSpec, target: String, monolingual: Boolean,
     vm: AppViewModel, textId: Long, sentence: String, speak: (String) -> Unit,
-    onLookup: (String) -> Unit, vocabEntries: List<VocabEntry>, lists: List<VocabList>,
+    onLookup: (String) -> Unit, onOpen: (DictionaryHeadword) -> Unit, vocabEntries: List<VocabEntry>, lists: List<VocabList>,
     wordFamily: @Composable () -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        val headword = entry.displayDictionaryHeadword(lang)
-        Text(headword, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge.merge(contentStyle(headword)), maxLines = 1)
-        val ipaLine = if (entry.ipaUk.isNotBlank() && entry.ipaUk != entry.ipa) "US ${entry.ipa}  UK ${entry.ipaUk}".trim() else entry.ipa
-        if (ipaLine.isNotBlank()) Text(ipaLine, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(ipaLine)), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-        IconButton(onClick = { speak(entry.word) }) { Icon(Icons.Default.VolumeUp, stringResource(Res.string.own_listen)) }
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        val pos = partOfSpeechResource(entry.pos)?.let { stringResource(it) } ?: entry.pos
-        val german = lang.code == Languages.GERMAN.code
-        val posGender = if (german) pos else listOf(pos, dictionaryGenderLabel(entry, lang))
-            .filter(String::isNotBlank).joinToString(" · ")
-        if (posGender.isNotBlank()) Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small) { Text(posGender, Modifier.padding(horizontal = 8.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall.merge(contentStyle(posGender))) }
-        if (entry.freq > 0) Text(stringResource(if (entry.freq >= 4) Res.string.own_frequency_very_common else Res.string.own_frequency_common), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-    if (entry.senses.isEmpty() && entry.monolingualDefinitions.isNotEmpty()) {
-        entry.monolingualDefinitions.forEach { sense ->
-            Text(sense.definition, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(sense.definition)))
-            if (sense.example.isNotBlank()) Text(sense.example, Modifier.clickable { speak(sense.example) },
-                style = MaterialTheme.typography.bodySmall.merge(contentStyle(sense.example)).copy(fontStyle = FontStyle.Italic))
+    // The headword is always in the learning language, so its line and labels start on that side in a Persian interface too.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val headword = entry.displayDictionaryHeadword(lang)
+                Text(headword, Modifier.weight(1f), style = sizedContentStyle(headword, MaterialTheme.typography.headlineSmall).copy(fontWeight = FontWeight.SemiBold))
+                val ipaLine = if (entry.ipaUk.isNotBlank() && entry.ipaUk != entry.ipa) "US ${entry.ipa}\nUK ${entry.ipaUk}" else entry.ipa
+                if (ipaLine.isNotBlank()) Text(ipaLine, style = sizedContentStyle(ipaLine, MaterialTheme.typography.bodyMedium), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                IconButton(onClick = { speak(entry.word) }) { Icon(Icons.Default.VolumeUp, stringResource(Res.string.own_listen)) }
+            }
+            EntryLabels(entry, lang)
         }
+    }
+    val keyFacts = remember(entry, lang) { entryKeyFacts(entry, lang) }
+    KeyFactGrid(keyFacts.facts, speak)
+    val meaningRow: @Composable (Int) -> Unit = { index ->
+        val row = rows[index]
+        MeaningLine(index, row, lang, speak, onLookup) {
+            OwnDictionarySenseSaveControl(entry, row.sense, index, row.text, lang, if (row.definition) lang.code else target, vm, textId, sentence, vocabEntries, lists)
+        }
+    }
+    for (index in 0 until minOf(3, rows.size)) meaningRow(index)
+    if (monolingual) listOfNotNull(entry.learner?.pattern, entry.learner?.note).filter(String::isNotBlank).forEach {
+        TappableLearningText(it, lang, onLookup, style = sizedContentStyle(it, MaterialTheme.typography.bodySmall).copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
+    }
+    if (!monolingual) {
+        LearnerTags(stringResource(Res.string.own_dictionary_synonyms), entry.relatedWords({ it.synonyms }, { it.synonyms }), onLookup)
+        LearnerTags(stringResource(Res.string.own_dictionary_antonyms), entry.relatedWords({ it.antonyms }, { it.antonyms }), onLookup, opposite = true)
+    }
+    // Definitions carry their own example; the pack examples then all go to the section below.
+    val previewExample = if (rows.take(3).any { it.definition && it.sense.examples.isNotEmpty() }) null
+        else entry.senses.firstNotNullOfOrNull { it.examples.firstOrNull() } ?: entry.moreExamples.firstOrNull()?.let { Example(it, "", "") }
+    val additionalExamples = (entry.senses.flatMap { it.examples } + entry.moreExamples.map { Example(it, "", "") }).toMutableList()
+        .also { if (previewExample != null) it.remove(previewExample) }
+    if (previewExample != null) ExampleLine(previewExample, lang, target, speak, onLookup)
+    Column(Modifier.fillMaxWidth()) {
+        if (rows.size > 3) ExpandableSection(stringResource(Res.string.own_compact_all_meanings), rows.size - 3, "meanings", Icons.AutoMirrored.Outlined.List) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { for (index in 3 until rows.size) meaningRow(index) }
+        }
+        val formCount = dictionaryFormCount(entry, lang, keyFacts.shownForms)
+        if (formCount > 0) ExpandableSection(
+            stringResource(if (entry.pos.contains("verb", true) && entry.pos != "adverb") Res.string.own_compact_conjugation else Res.string.own_compact_forms),
+            formCount, "forms", Icons.Outlined.TableChart,
+        ) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) { OwnDictionaryForms(entry, lang, keyFacts.shownForms) }
+        }
+        ExpressionsSection(entry, lang, target, monolingual, vm, onLookup, onOpen)
+        if (additionalExamples.isNotEmpty()) ExpandableSection(stringResource(Res.string.own_compact_examples), additionalExamples.size, "examples", Icons.Outlined.FormatQuote) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { additionalExamples.forEach { ExampleLine(it, lang, target, speak, onLookup) } }
+        }
+        wordFamily()
+        // English packs list related words without a part of speech, so they have no family section.
+        LearnerTags(stringResource(Res.string.own_dictionary_word_family), entry.familyWords.take(12), onLookup)
+    }
+    if (rows.any { it.definition }) {
         val uri = LocalUriHandler.current
         lang.monolingualSourceUrlTemplate?.let { source ->
-            TextButton(onClick = { uri.openUri(source.replace("{word}", entry.word.replace(" ", "_"))) }) {
-                Text(stringResource(Res.string.own_dictionary_french_source))
+            TextButton(onClick = { uri.openUri(source.replace("{word}", entry.word.replace(" ", "_"))) }, contentPadding = PaddingValues(0.dp)) {
+                Text(stringResource(Res.string.own_dictionary_french_source), style = MaterialTheme.typography.labelSmall)
             }
         }
-        Text(stringResource(Res.string.own_dictionary_french_attribution), style = MaterialTheme.typography.labelSmall)
-        wordFamily()
-        return
+        if (!monolingual) Text(stringResource(Res.string.own_dictionary_french_attribution), style = MaterialTheme.typography.labelSmall)
     }
-    val allExamples = entry.senses.flatMap { it.examples } + entry.moreExamples.map { Example(it, "", "") }
-    val previewExample = entry.senses.firstNotNullOfOrNull { it.examples.firstOrNull() }
-        ?: entry.moreExamples.firstOrNull()?.let { Example(it, "", "") }
-    val additionalExamples = allExamples.toMutableList().also { if (previewExample != null) it.remove(previewExample) }
-    entry.senses.take(3).forEachIndexed { index, sense ->
-        val meaning = meanings.getOrNull(index)?.text ?: sense.en
-        Row(verticalAlignment = Alignment.Top) {
-            Text("${index + 1}. ", style = MaterialTheme.typography.bodyMedium)
-            EntryText(meaning, lang, onLookup, Modifier.weight(1f), MaterialTheme.typography.bodyMedium.merge(contentStyle(meaning)))
-            meanings.getOrNull(index)?.translation?.let { TranslationSourceIcon(it) }
-            OwnDictionarySenseSaveControl(entry, sense, index, meaning, lang, target, vm, textId, sentence, vocabEntries, lists)
+}
+
+/** Part of speech, gender, verb group, transitivity and frequency. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EntryLabels(entry: Entry, lang: LanguageSpec) {
+    val verbTags = if (entry.pos == "verb") entry.senses.flatMap { it.tags }.toSet() else emptySet()
+    // Some packs tag only the reflexive senses; then the verb itself is reflexive only when all of them are.
+    val reflexiveSenses = entry.senses.count { "reflexive" in it.tags || "pronominal" in it.tags }
+    val reflexive = if (verbTags.any { it == "transitive" || it == "intransitive" }) reflexiveSenses > 0 else reflexiveSenses > 0 && reflexiveSenses == entry.senses.size
+    val names = if (lang.script == Script.CYRILLIC) russianFormNames() else emptyMap()
+    val labels = buildList {
+        add(partOfSpeechResource(entry.pos)?.let { stringResource(it) } ?: entry.pos)
+        add(dictionaryGenderLabel(entry))
+        when (frenchVerbGroup(entry, lang)) {
+            1 -> add(stringResource(Res.string.own_verb_group_1))
+            2 -> add(stringResource(Res.string.own_verb_group_2))
+            3 -> add(stringResource(Res.string.own_verb_group_3))
         }
+        add(listOfNotNull(
+            if ("transitive" in verbTags) stringResource(Res.string.own_transitive) else null,
+            if ("intransitive" in verbTags) stringResource(Res.string.own_intransitive) else null,
+            if (reflexive) stringResource(Res.string.own_form_refl) else null,
+        ).joinToString(" / "))
+        // The pack marks every other verb "false"; only a participle without ge- (verstanden) shows an inseparable prefix.
+        val separable = entry.forms["separable"]?.firstOrNull()
+        if (separable == "true") add(stringResource(Res.string.own_de_separable))
+        else if (separable != null && entry.forms["pp"]?.firstOrNull()?.let { !it.startsWith("ge") && !entry.word.endsWith("ieren") } == true) add(stringResource(Res.string.own_de_inseparable))
+        listOf("aspect", "animacy").forEach { key -> entry.forms[key]?.firstOrNull()?.let { add(names[it] ?: it) } }
+        if ("indeclinable" in entry.forms) names["indeclinable"]?.let(::add)
+    }.filter(String::isNotBlank)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        labels.forEach { DictionaryLabel(it) }
+        if (entry.freq > 0) Text(stringResource(if (entry.freq >= 4) Res.string.own_frequency_very_common else Res.string.own_frequency_common), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    wordFamily()
-    EnglishRelations(entry, lang, onLookup)
-    bestExampleContent(entry, lang, target, speak, onLookup)
-    Column(Modifier.fillMaxWidth()) {
-      Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column {
-    ExpandableSection(stringResource(Res.string.own_compact_all_meanings, entry.senses.size), entry.senses.size, entry.id, "meanings", icon = Icons.AutoMirrored.Outlined.List) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            entry.senses.forEachIndexed { index, sense ->
-                val meaning = meanings.getOrNull(index)?.text ?: sense.en
-                Row(verticalAlignment = Alignment.Top) {
-                    Text("${index + 1}. ", style = MaterialTheme.typography.bodyMedium)
-                    EntryText(meaning, lang, onLookup, Modifier.weight(1f), MaterialTheme.typography.bodyMedium.merge(contentStyle(meaning)))
-                    meanings.getOrNull(index)?.translation?.let { TranslationSourceIcon(it) }
-                    OwnDictionarySenseSaveControl(entry, sense, index, meaning, lang, target, vm, textId, sentence, vocabEntries, lists)
+}
+
+/** Two columns of forms in the learning language; a tap speaks the form. */
+@Composable
+private fun KeyFactGrid(facts: List<KeyFact>, speak: (String) -> Unit) {
+    if (facts.isEmpty()) return
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            facts.chunked(2).forEach { pair ->
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(1.dp)) {
+                    pair.forEach { fact ->
+                        Surface(Modifier.weight(1f).fillMaxHeight().clickable(role = Role.Button) { speak(fact.value) }, color = MaterialTheme.colorScheme.tertiaryContainer) {
+                            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                                val label = stringResource(fact.label)
+                                Text(label, style = sizedContentStyle(label, MaterialTheme.typography.labelSmall))
+                                Text(fact.value, style = sizedContentStyle(fact.value, MaterialTheme.typography.bodyLarge).copy(fontWeight = FontWeight.SemiBold))
+                                val note = if (fact.auxiliary.isNotBlank()) stringResource(Res.string.own_with_auxiliary, fact.auxiliary) else fact.note
+                                if (note.isNotBlank()) Text(note, style = sizedContentStyle(note, MaterialTheme.typography.bodySmall))
+                            }
+                        }
+                    }
                 }
             }
         }
     }
-    if (additionalExamples.isNotEmpty()) ExpandableSection(stringResource(Res.string.own_compact_examples, additionalExamples.size), additionalExamples.size, entry.id, "examples", icon = Icons.Outlined.FormatQuote) {
-        Column { additionalExamples.forEach { example ->
-            EntryText(example.text, lang, onLookup, Modifier, MaterialTheme.typography.bodyMedium.merge(contentStyle(example.text)).copy(fontStyle = FontStyle.Italic), speak = speak)
-            val translation = example.fa.ifBlank { example.en }
-            if (translation.isNotBlank()) Text(translation, style = MaterialTheme.typography.bodySmall.merge(contentStyle(translation)), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } }
-    }
-    if (entry.expressions.isNotEmpty()) ExpandableSection(stringResource(Res.string.own_compact_expressions, entry.expressions.size), entry.expressions.size, entry.id, "expressions", icon = Icons.Outlined.Lightbulb) {
-        Column { entry.expressions.forEach { TextButton(onClick = { onLookup(it) }) { Text(it, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium.merge(contentStyle(it))) } } }
-    }
-    if (entry.forms.isNotEmpty()) ExpandableSection(stringResource(if (entry.pos.contains("verb", true)) Res.string.own_compact_conjugation else Res.string.own_compact_forms, entry.forms.values.sumOf { it.size }), entry.forms.values.sumOf { it.size }, entry.id, "forms", icon = Icons.Outlined.TableChart) {
-        if (lang.dictionaryPronouns.isNotEmpty()) {
-            Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                OwnDictionaryForms(entry, lang)
+}
+
+/** Number, meaning and save button on one line that runs in the direction of the meaning. */
+@Composable
+private fun MeaningLine(index: Int, row: MeaningRow, lang: LanguageSpec, speak: (String) -> Unit, onLookup: (String) -> Unit, saveControl: @Composable () -> Unit) {
+    val direction = if (isRtlText(row.text)) LayoutDirection.Rtl else LayoutDirection.Ltr
+    CompositionLocalProvider(LocalLayoutDirection provides direction) {
+        Row(verticalAlignment = if (row.definition) Alignment.Top else Alignment.CenterVertically) {
+            Text("${index + 1}. ", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                val style = sizedContentStyle(row.text, MaterialTheme.typography.bodyLarge)
+                if (row.definition) {
+                    TappableLearningText(row.text, lang, onLookup, selectable = true, style = style)
+                    if (row.sense.tags.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) { row.sense.tags.forEach { DictionaryLabel(it) } }
+                    row.sense.examples.forEach {
+                        TappableLearningText(it.text, lang, onLookup, selectable = true, style = sizedContentStyle(it.text, MaterialTheme.typography.bodyMedium)
+                            .copy(fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.onSurfaceVariant))
+                    }
+                    LearnerTags(stringResource(Res.string.own_dictionary_synonyms), row.sense.synonyms, onLookup)
+                    LearnerTags(stringResource(Res.string.own_dictionary_antonyms), row.sense.antonyms, onLookup, opposite = true)
+                } else EntryText(row.text, lang, onLookup, Modifier.fillMaxWidth(), style)
             }
-        } else OwnDictionaryEntryCard(entry, meanings, target, lang, speak, onLookup)
-    }
+            row.translation?.let { TranslationSourceIcon(it) }
+            saveControl()
         }
-      }
+    }
+}
+
+@Composable
+private fun ExampleLine(example: Example, lang: LanguageSpec, target: String, speak: (String) -> Unit, onLookup: (String) -> Unit) {
+    val accent = MaterialTheme.colorScheme.primary
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column(Modifier.fillMaxWidth().drawBehind { drawRect(accent, size = Size(2.dp.toPx(), size.height)) }.padding(start = 12.dp)) {
+            EntryText(example.text, lang, onLookup, Modifier.fillMaxWidth(), sizedContentStyle(example.text, MaterialTheme.typography.bodyMedium).copy(fontStyle = FontStyle.Italic), speak = speak)
+            val translation = if (target == Languages.ENGLISH.code) example.en else example.fa.ifBlank { example.en }
+            if (translation.isNotBlank()) Text(translation, Modifier.fillMaxWidth(), style = sizedContentStyle(translation, MaterialTheme.typography.bodySmall), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+private const val SHOWN_EXPRESSIONS = 6
+
+/** Expressions with their meaning; a tap opens the expression's own entry. Meanings load only once the section is open. */
+@Composable
+private fun ExpressionsSection(
+    entry: Entry, lang: LanguageSpec, target: String, monolingual: Boolean, vm: AppViewModel,
+    onLookup: (String) -> Unit, onOpen: (DictionaryHeadword) -> Unit,
+) {
+    val phrases = if (monolingual) entry.learner?.phrases.orEmpty().associate { it.phrase to it.definition } else emptyMap()
+    val expressions = (entry.expressions + phrases.keys).distinct()
+    if (expressions.isEmpty()) return
+    ExpandableSection(stringResource(Res.string.own_compact_expressions), expressions.size, "expressions", Icons.Outlined.Lightbulb) {
+        var showAll by remember(entry.id) { mutableStateOf(false) }
+        val shown = if (showAll) expressions else expressions.take(SHOWN_EXPRESSIONS)
+        val dictionary = vm.container.ownDictionary
+        val loaded by produceState(emptyMap<String, Entry>(), shown, lang, dictionary) {
+            value = try {
+                dictionary.expressionEntries(shown, lang)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                value
+            }
+        }
+        Column {
+            shown.forEachIndexed { index, expression ->
+                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                val found = loaded[expression]
+                val meaning = phrases[expression].orEmpty().ifBlank {
+                    found?.wordFamilyMeaning(target, lang).orEmpty().ifBlank { found?.en?.firstOrNull().orEmpty() }
+                }
+                Row(
+                    Modifier.fillMaxWidth().clickable(role = Role.Button) {
+                        if (found != null) onOpen(DictionaryHeadword(found.word, found.pos)) else onLookup(expression)
+                    }.heightIn(min = 48.dp).padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(expression, Modifier.fillMaxWidth(), style = sizedContentStyle(expression, MaterialTheme.typography.bodyMedium).copy(fontWeight = FontWeight.Medium))
+                        if (meaning.isNotBlank()) Text(meaning, Modifier.fillMaxWidth(), style = sizedContentStyle(meaning, MaterialTheme.typography.bodySmall), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (expressions.size > SHOWN_EXPRESSIONS) TextButton(onClick = { showAll = !showAll }, contentPadding = PaddingValues(0.dp)) {
+                Text(if (showAll) stringResource(Res.string.own_show_less) else stringResource(Res.string.own_show_n_more, expressions.size - SHOWN_EXPRESSIONS))
+            }
+        }
     }
 }
 
 @Composable
 internal fun WordFamilySection(
     entry: Entry, relatives: List<Entry>, lang: LanguageSpec, target: String,
-    onLookup: (DictionaryHeadword) -> Unit, expanded: Boolean, onExpandChange: (Boolean) -> Unit,
+    onLookup: (DictionaryHeadword) -> Unit,
 ) {
     val shownPos = listOf("noun", "adjective", "verb", "adverb")
     // The headword itself is already on screen (and in the opposite card), so it is not listed again.
@@ -201,8 +352,7 @@ internal fun WordFamilySection(
     // The looked-up word's own opposite leads the section as a pair; it is not repeated in its POS group.
     val ownOpposite = entry.opposite?.let(byHeadword::get)
     ExpandableSection(
-        stringResource(Res.string.own_dictionary_word_family), shown.size, entry.id, "word-family",
-        icon = Icons.Outlined.AccountTree, expanded = expanded, onExpandChange = onExpandChange,
+        stringResource(Res.string.own_dictionary_word_family), shown.size, "word-family", Icons.Outlined.AccountTree,
     ) {
         val byPos = shown.filter { it !== ownOpposite }.groupBy { it.pos }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -212,11 +362,10 @@ internal fun WordFamilySection(
                 color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
             ) {
                 val (positive, negative) = if (entry.negative) ownOpposite to entry else entry to ownOpposite
-                FamilyPairRow(positive, negative, entry.headword(), lang, target, onLookup)
+                FamilyPairRow(positive, negative, entry.headword(), entry.word, lang, target, onLookup)
             }
             for (pos in shownPos) {
                 val group = byPos[pos] ?: continue
-                val label = partOfSpeechResource(pos)?.let { stringResource(it) } ?: pos
                 // Pair each positive word with its negated partner when both are in the group.
                 val partners = group.filter { !it.negative }.mapNotNull { positive ->
                     positive.opposite?.let(byHeadword::get)?.takeIf { it in group }?.let { positive to it }
@@ -228,24 +377,15 @@ internal fun WordFamilySection(
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
                     Column(Modifier.padding(vertical = 6.dp)) {
-                        Surface(
-                            modifier = Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp),
-                            shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                        ) {
-                            Text(
-                                label, Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                style = MaterialTheme.typography.labelSmall.merge(contentStyle(label)),
-                            )
-                        }
                         group.filter { it !in paired }.forEachIndexed { index, relative ->
                             if (index > 0) HorizontalDivider(
                                 Modifier.padding(horizontal = 12.dp),
                                 color = MaterialTheme.colorScheme.outlineVariant,
                             )
                             val negative = partners[relative]
-                            if (negative != null) FamilyPairRow(relative, negative, null, lang, target, onLookup)
-                            else FamilyWord(relative, lang, target, onLookup, Modifier.fillMaxWidth())
+                            if (negative != null) FamilyPairRow(relative, negative, null, entry.word, lang, target, onLookup)
+                            else FamilyWord(relative, entry.word, lang, target, onLookup, Modifier.fillMaxWidth(),
+                                opposite = relative.word in entry.relatedWords({ it.antonyms }, { it.antonyms }))
                         }
                     }
                 }
@@ -257,7 +397,7 @@ internal fun WordFamilySection(
 /** Two words side by side, positive first in reading order, with the negative prefix tinted (compréhensible ⇄ incompréhensible). */
 @Composable
 private fun FamilyPairRow(
-    positive: Entry, negative: Entry, current: DictionaryHeadword?, lang: LanguageSpec, target: String,
+    positive: Entry, negative: Entry, current: DictionaryHeadword?, base: String, lang: LanguageSpec, target: String,
     onLookup: (DictionaryHeadword) -> Unit,
 ) {
     val prefix = if (negative.word.endsWith(positive.word)) negative.word.dropLast(positive.word.length) else ""
@@ -282,7 +422,7 @@ private fun FamilyPairRow(
                 }
                 val isCurrent = current == DictionaryHeadword(word.word, word.pos)
                 FamilyWord(
-                    word, lang, target, onLookup, Modifier.weight(1f).fillMaxHeight(),
+                    word, base, lang, target, onLookup, Modifier.weight(1f).fillMaxHeight(),
                     tintedPrefix = if (index == 1) prefix else "", isCurrent = isCurrent,
                 )
             }
@@ -290,18 +430,22 @@ private fun FamilyPairRow(
     }
 }
 
+/** [contentStyle] for [text] at the size and weight of [base]; merging the two would take the surrounding text's size. */
+@Composable
+internal fun sizedContentStyle(text: String, base: TextStyle): TextStyle =
+    base.merge(contentStyle(text)).copy(fontSize = base.fontSize, lineHeight = base.lineHeight, letterSpacing = base.letterSpacing, fontWeight = base.fontWeight)
+
 internal fun Entry.displayDictionaryHeadword(lang: LanguageSpec): String =
-    if (lang.dictionaryHeadwordArticles) wordFamilyArticle(lang).orEmpty() + word
-    else forms["stressed"]?.firstOrNull()?.takeIf(String::isNotBlank) ?: word
+    wordFamilyArticle(lang)?.let { it + word } ?: forms["stressed"]?.firstOrNull()?.takeIf(String::isNotBlank) ?: word
 
 @Composable
-internal fun dictionaryGenderLabel(entry: Entry, lang: LanguageSpec): String {
-    if (lang.dictionaryPluralArticles.isEmpty() && lang.script != Script.CYRILLIC) return entry.gender
+internal fun dictionaryGenderLabel(entry: Entry): String {
     return when (entry.gender) {
         "m" -> stringResource(Res.string.own_form_m)
         "f" -> stringResource(Res.string.own_form_f)
         "mf" -> stringResource(Res.string.own_form_m) + " / " + stringResource(Res.string.own_form_f)
         "n" -> stringResource(Res.string.own_de_neuter)
+        "p" -> stringResource(Res.string.own_form_pl)
         else -> entry.gender
     }
 }
@@ -345,18 +489,29 @@ internal fun Entry.wordFamilyArticle(lang: LanguageSpec): String? {
     return if (initial in lang.dictionaryElidingInitials) elided else "$article "
 }
 
+/** Splits [word] into added prefix, the part shared with [base], and its own ending; all shared when the spelling does not tell. */
+internal fun familyWordParts(word: String, base: String): Triple<String, String, String> {
+    if (base.length >= 3 && word.endsWith(base, ignoreCase = true)) return Triple(word.dropLast(base.length), word.takeLast(base.length), "")
+    val shared = word.commonPrefixWith(base, ignoreCase = true).length
+    return if (shared >= 3) Triple("", word.take(shared), word.drop(shared)) else Triple("", word, "")
+}
+
 @Composable
 private fun FamilyWord(
-    relative: Entry, lang: LanguageSpec, target: String, onLookup: (DictionaryHeadword) -> Unit,
-    modifier: Modifier, tintedPrefix: String = "", isCurrent: Boolean = false,
+    relative: Entry, base: String, lang: LanguageSpec, target: String, onLookup: (DictionaryHeadword) -> Unit,
+    modifier: Modifier, tintedPrefix: String = "", isCurrent: Boolean = false, opposite: Boolean = false,
 ) {
     val article = relative.wordFamilyArticle(lang)
     val meaning = relative.wordFamilyMeaning(target, lang)
-    val accent = MaterialTheme.colorScheme.tertiary
+    val negation = MaterialTheme.colorScheme.tertiary
+    val affix = MaterialTheme.colorScheme.secondary
+    val parts = familyWordParts(relative.word.drop(tintedPrefix.length), base)
     val word = buildAnnotatedString {
         if (article != null) withStyle(SpanStyle(fontWeight = FontWeight.Normal, color = MaterialTheme.colorScheme.onSurfaceVariant)) { append(article) }
-        if (tintedPrefix.isNotEmpty()) withStyle(SpanStyle(color = accent, fontWeight = FontWeight.Bold)) { append(tintedPrefix) }
-        append(relative.word.drop(tintedPrefix.length))
+        if (tintedPrefix.isNotEmpty()) withStyle(SpanStyle(color = negation, fontWeight = FontWeight.Bold)) { append(tintedPrefix) }
+        withStyle(SpanStyle(color = if (opposite) negation else affix)) { append(parts.first) }
+        append(parts.second)
+        withStyle(SpanStyle(color = affix)) { append(parts.third) }
     }
     Column(
         modifier
@@ -365,50 +520,40 @@ private fun FamilyWord(
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(
-            word, Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.bodyMedium.merge(contentStyle(relative.word))
-                .copy(fontWeight = FontWeight.SemiBold),
-            color = if (isCurrent) MaterialTheme.colorScheme.primary else Color.Unspecified,
-        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            Text(
+                word,
+                style = sizedContentStyle(relative.word, MaterialTheme.typography.bodyMedium)
+                    .copy(fontWeight = FontWeight.SemiBold),
+                color = if (isCurrent) MaterialTheme.colorScheme.primary else Color.Unspecified,
+            )
+            DictionaryLabel(partOfSpeechResource(relative.pos)?.let { stringResource(it) } ?: relative.pos)
+        }
         if (meaning.isNotBlank()) Text(
             meaning, Modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall.merge(contentStyle(meaning)),
+            style = sizedContentStyle(meaning, MaterialTheme.typography.bodySmall),
         )
     }
 }
 
+/** A titled block that starts closed. Opening it once keeps it open for every word until the user closes it. */
 @Composable
-private fun bestExampleContent(entry: Entry, lang: LanguageSpec, target: String, speak: (String) -> Unit, onLookup: (String) -> Unit) {
-    val example = entry.senses.firstNotNullOfOrNull { it.examples.firstOrNull() } ?: entry.moreExamples.firstOrNull()?.let { Example(it, "", "") } ?: return
+private fun ExpandableSection(title: String, count: Int, section: String, icon: ImageVector, content: @Composable () -> Unit) {
+    val expanded = section in DictionarySectionMemory.expanded
     Column {
-        EntryText(example.text, lang, onLookup, Modifier, MaterialTheme.typography.bodyMedium.merge(contentStyle(example.text)).copy(fontStyle = FontStyle.Italic), speak = speak)
-        val translation = when (target) { "fa" -> example.fa.ifBlank { example.en }; "en" -> example.en; else -> example.fa.ifBlank { example.en } }
-        if (translation.isNotBlank()) Text(translation, style = MaterialTheme.typography.bodySmall.merge(contentStyle(translation)), color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun ExpandableSection(title: String, count: Int, entryId: Long, section: String, forceExpanded: Boolean = false, icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Outlined.Lightbulb, expanded: Boolean? = null,
-    onExpandChange: ((Boolean) -> Unit)? = null, content: @Composable () -> Unit,
-) {
-    val isExpanded = expanded ?: (section !in DictionarySectionMemory.collapsed)
-    Column {
-        if (section != "meanings") HorizontalDivider(Modifier.padding(horizontal = 16.dp), thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
-        val targetExpanded = isExpanded || forceExpanded
-        val rotation by animateFloatAsState(if (targetExpanded) 180f else 0f)
-        val stateLabel = if (targetExpanded) "Expanded" else "Collapsed"
-        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) {
-            if (onExpandChange == null) DictionarySectionMemory.set(section, !isExpanded) else onExpandChange(!isExpanded)
-        }.semantics { role = Role.Button; stateDescription = stateLabel }.heightIn(min = 48.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        val rotation by animateFloatAsState(if (expanded) 180f else 0f)
+        val stateLabel = if (expanded) "Expanded" else "Collapsed"
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { DictionarySectionMemory.set(section, !expanded) }
+            .semantics { role = Role.Button; stateDescription = stateLabel }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall.merge(contentStyle(title)))
+            Text(title, Modifier.weight(1f), style = sizedContentStyle(title, MaterialTheme.typography.titleSmall))
             Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.secondaryContainer) { Text(count.toString(), Modifier.padding(horizontal = 8.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall) }
             Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, modifier = Modifier.rotate(rotation), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        AnimatedVisibility(targetExpanded, enter = fadeIn(), exit = fadeOut()) {
-            Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) { content() }
+        AnimatedVisibility(expanded, enter = fadeIn(), exit = fadeOut()) {
+            Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp)) { content() }
         }
     }
 }
@@ -423,35 +568,18 @@ private fun EntryText(
     else Text(text, if (speak != null) modifier.clickable { speak(text) } else modifier, style = style)
 }
 
-/** Synonyms, antonyms and plain-word family of an English entry as tappable words. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun EnglishRelations(entry: Entry, lang: LanguageSpec, onLookup: (String) -> Unit) {
-    if (lang.code != "en") return
-    val groups = listOf(
-        "Synonyms" to entry.senses.flatMap { it.synonyms }.distinct().take(12),
-        "Antonyms" to entry.senses.flatMap { it.antonyms }.distinct().take(12),
-        "Family" to entry.familyWords.take(12),
-    ).filter { it.second.isNotEmpty() }
-    groups.forEach { (label, words) ->
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            words.forEach { w -> AssistChip(onClick = { onLookup(w) }, label = { Text(w) }) }
-        }
-    }
-}
-
-/** Sections the user closed; everything starts open and a closed section stays closed, saved in settings. */
+/** Sections the user opened; everything starts closed and an opened section stays open, saved in settings. */
 internal object DictionarySectionMemory {
-    val collapsed = androidx.compose.runtime.mutableStateListOf<String>()
+    val expanded = mutableStateListOf<String>()
+    private var bound = false
     private var save: (List<String>) -> Unit = {}
     /** Loads the saved sections once and sets where changes are written. */
     fun bind(saved: List<String>, save: (List<String>) -> Unit) {
-        if (collapsed.isEmpty() && saved.isNotEmpty()) collapsed.addAll(saved)
+        if (!bound) { bound = true; expanded.addAll(saved) }
         this.save = save
     }
-    fun set(section: String, expanded: Boolean) {
-        if (expanded) collapsed.remove(section) else if (section !in collapsed) collapsed.add(section)
-        save(collapsed.toList())
+    fun set(section: String, open: Boolean) {
+        if (!open) expanded.remove(section) else if (section !in expanded) expanded.add(section)
+        save(expanded.toList())
     }
 }

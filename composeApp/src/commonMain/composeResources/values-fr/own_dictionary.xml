@@ -8,17 +8,14 @@
     <string name="own_dictionary_size">Taille en cache : %1$s</string>
     <string name="own_dictionary_download_failed">Échec du téléchargement. Relancez pour reprendre.</string>
     <string name="own_dictionary_machine_translation">Traduction automatique</string>
-    <string name="own_dictionary_forms">Formes</string>
-    <string name="own_compact_all_meanings">Tous les sens (%1$d)</string>
-    <string name="own_compact_examples">Exemples (%1$d)</string>
-    <string name="own_compact_expressions">Expressions (%1$d)</string>
-    <string name="own_compact_conjugation">Conjugaison (%1$d)</string>
-    <string name="own_compact_forms">Formes (%1$d)</string>
-    <string name="own_listen">Écouter</string><string name="own_add_to_leitner">Ajouter à Leitner</string><string name="own_remove_from_leitner">Retirer de Leitner</string><string name="own_more_examples">Plus d’exemples</string><string name="own_expressions">Expressions</string><string name="own_show_more">Afficher plus</string><string name="own_show_less">Afficher moins</string>
+    <string name="own_compact_all_meanings">Autres sens</string>
+    <string name="own_compact_examples">Autres exemples</string>
+    <string name="own_compact_expressions">Expressions</string>
+    <string name="own_compact_conjugation">Conjugaison</string>
+    <string name="own_compact_forms">Formes</string>
     <string name="own_search">Rechercher dans le dictionnaire</string><string name="own_search_hint">Rechercher en %1$s ou en persan</string><string name="own_search_results">Résultats</string>
     <string name="own_form_ind">indicatif</string><string name="own_form_subj">subjonctif</string><string name="own_form_cond">conditionnel</string><string name="own_form_imp">impératif</string><string name="own_form_pres">présent</string><string name="own_form_impf">imparfait</string><string name="own_form_fut">futur</string><string name="own_form_past">passé</string><string name="own_form_pp">participe passé</string><string name="own_form_ppr">participe présent</string><string name="own_form_inf">infinitif</string>
     <string name="own_form_1s">1re personne du singulier</string><string name="own_form_2s">2e personne du singulier</string><string name="own_form_3s">3e personne du singulier</string><string name="own_form_1p">1re personne du pluriel</string><string name="own_form_2p">2e personne du pluriel</string><string name="own_form_3p">3e personne du pluriel</string><string name="own_form_m">masculin</string><string name="own_form_f">féminin</string><string name="own_form_sg">singulier</string><string name="own_form_pl">pluriel</string><string name="own_form_refl">pronominal</string><string name="own_form_form">forme</string>
-    <string name="own_frequency_very_common">très courant</string><string name="own_frequency_common">courant</string><string name="own_show_all_meanings">Afficher les %1$d sens</string>
     <string name="own_searching">Recherche…</string><string name="own_no_entry">Aucune entrée. Essayez un dictionnaire en ligne.</string><string name="own_search_error">Impossible de charger le dictionnaire. Vérifiez la connexion et réessayez.</string>
     <string name="own_dictionary_follow_app">Suivre le réglage de l’application</string>
     <string name="own_dictionary_persian">Persan</string>
@@ -27,8 +24,6 @@
     <string name="own_dictionary_french_source">Ouvrir le Wiktionnaire français</string>
     <string name="own_dictionary_french_attribution">Contributeurs du Wiktionnaire via Kaikki Wiktextract · CC BY-SA 4.0. Le lien ouvre l’entrée d’origine.</string>
     <string name="own_dictionary_meaning_language">Langue des sens : %1$s</string>
-    <string name="own_dictionary_show_more">Afficher tous les sens</string>
-    <string name="own_dictionary_show_less">Afficher moins de sens</string>
     <string name="own_dictionary_offline_parts">Parties enregistrées : %1$d / %2$d</string>
     <string name="own_dictionary_download_all">Tout télécharger</string>
     <string name="own_dictionary_definitions_download">Définitions hors ligne — %1$s</string>
@@ -105,4 +100,21 @@
     <string name="own_ru_genitive">Génitif</string>
     <string name="own_ru_dative">Datif</string>
     <string name="own_ru_accusative">Accusatif</string>
+    <string name="own_form_m_pl">masculin pluriel</string>
+    <string name="own_form_f_pl">féminin pluriel</string>
+    <string name="own_from_adjective">De l’adjectif</string>
+    <string name="own_with_auxiliary">avec %1$s</string>
+    <string name="own_verb_group_1">1er groupe</string>
+    <string name="own_verb_group_2">2e groupe</string>
+    <string name="own_verb_group_3">3e groupe</string>
+    <string name="own_transitive">transitif</string>
+    <string name="own_intransitive">intransitif</string>
+    <string name="own_back_to">Retour à %1$s</string>
+    <string name="own_show_n_more">Afficher %1$d de plus</string>
+    <string name="own_listen">Écouter</string>
+    <string name="own_add_to_leitner">Ajouter à Leitner</string>
+    <string name="own_remove_from_leitner">Retirer de Leitner</string>
+    <string name="own_show_less">Afficher moins</string>
+    <string name="own_frequency_very_common">très courant</string>
+    <string name="own_frequency_common">courant</string>
 </resources>

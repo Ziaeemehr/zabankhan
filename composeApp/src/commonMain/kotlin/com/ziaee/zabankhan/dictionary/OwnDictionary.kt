@@ -246,7 +246,10 @@ fun decodeDictionaryEntry(element: JsonElement, audioPrefixes: List<String> = em
         Sense(s.at(0).stringOrEmpty(), s.at(1).stringOrEmpty(), s.at(2).stringList(), examples, s.at(3).stringList(), s.at(5).stringList())
     }
     // Pack stores long tense names; the UI keys on short codes.
-    val forms = (row.at(8) as? JsonObject).orEmpty().entries.associate { (key, value) -> (FORM_KEY_CODES[key] ?: key) to value.asStringList() }
+    val forms = (row.at(8) as? JsonObject).orEmpty().entries.associate { (key, value) ->
+        // The Italian pack writes "both" for verbs that take either helper verb.
+        (FORM_KEY_CODES[key] ?: key) to value.asStringList().flatMap { if (key == "auxiliary" && it == "both") listOf("avere", "essere") else listOf(it) }
+    }
     // English wire shape: slot 11 is family words (strings) and slot 12 the UK IPA string.
     val english = (row.at(12) as? JsonPrimitive)?.isString == true
     val monolingual = (row.at(11) as? JsonArray).takeIf { !english }.orEmpty().mapNotNull { raw ->
@@ -750,6 +753,24 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
             DictionaryLookup(word, enriched, if (exactEntry == null) redirects else emptyList(), idioms)
         }
     }
+    /** The entries of [expressions] that have one, by expression, with their definitions in the learning language. */
+    suspend fun expressionEntries(expressions: List<String>, lang: LanguageSpec): Map<String, Entry> = withContext(Dispatchers.IO) {
+        if (expressions.isEmpty()) return@withContext emptyMap()
+        mutex.withLock {
+            val index = index(lang, checkForUpdates = false)
+            val shards = expressions.map { dictionaryShardKey(it, index.split.keys) }.distinct()
+                .filter { it in index.shardKeys }.associateWith { safeShard(lang, index, it) }
+            val definitions = monolingualEntries(lang, expressions).groupBy { it.word }
+            expressions.mapNotNull { expression ->
+                val found = shards[dictionaryShardKey(expression, index.split.keys)]?.entries?.firstOrNull { it.word == expression }
+                    ?: return@mapNotNull null
+                expression to found.copy(monolingualDefinitions = found.monolingualDefinitions.ifEmpty {
+                    definitions[expression].orEmpty().flatMap { it.senses }
+                })
+            }.toMap()
+        }
+    }
+
     suspend fun wordFamily(entry: Entry, lang: LanguageSpec): List<Entry> = withContext(Dispatchers.IO) {
         if (entry.wordFamily.isEmpty()) return@withContext emptyList()
         mutex.withLock {
