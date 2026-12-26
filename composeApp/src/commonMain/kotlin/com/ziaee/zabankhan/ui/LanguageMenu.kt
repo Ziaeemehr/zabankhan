@@ -59,6 +59,8 @@ internal fun LanguageMenu(
     select: (LanguageSpec) -> Unit,
     add: (LanguageSpec) -> Unit,
     remove: (LanguageSpec) -> Unit,
+    level: String? = null,
+    changeLevel: () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     var open by remember { mutableStateOf(false) }
@@ -83,7 +85,7 @@ internal fun LanguageMenu(
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
             ) {
                 LanguageBadge(current, 24, active = true)
-                Text(languageName(current), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(languageName(current) + level?.let { " · $it" }.orEmpty(), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Icon(Icons.Default.KeyboardArrowDown, null, Modifier.size(18.dp).rotate(if (open) 180f else 0f), tint = colors.onSurfaceVariant)
             }
         }
@@ -91,6 +93,14 @@ internal fun LanguageMenu(
             open, { close() }, Modifier.width(288.dp).padding(horizontal = 8.dp),
             offset = DpOffset(0.dp, 4.dp), shape = RoundedCornerShape(24.dp), containerColor = colors.surfaceContainerLow,
         ) {
+            if (!editing) Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) { close(changeLevel) }
+                    .heightIn(min = 48.dp).padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(Res.string.plan_change_level), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = colors.primary)
+                Text(level ?: "", style = MaterialTheme.typography.labelLarge, color = colors.primary)
+            }
             Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(menuLabel, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
                 if (learning.size > 1) TextButton({ editing = !editing }) { Text(stringResource(if (editing) Res.string.done else Res.string.edit)) }

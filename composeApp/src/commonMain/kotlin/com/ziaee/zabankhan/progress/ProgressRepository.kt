@@ -44,10 +44,11 @@ class ProgressRepository(private val container: AppContainer) {
                 delay(30_000)
             }
         }.distinctUntilChanged()
-        return combine(counts, logs, container.settings.settings, calendar) { countsValue, log, settings, day ->
+        return combine(counts, logs, container.settings.settings, calendar, container.settings.dailyPlan.state) { countsValue, log, settings, day, plan ->
             computeProgress(ProgressInputs(settings.learningLang.orEmpty(), day.first, day.second,
                 log.activity, log.reviews, log.shadow, countsValue.learned, countsValue.finished,
-                log.exams.map { ProgressExam(it.lang, it.createdAtMs) }, settings.weeklyPointsGoal))
+                log.exams.map { ProgressExam(it.lang, it.createdAtMs) }, settings.weeklyPointsGoal,
+                plan.days, plan.lessons))
         }.distinctUntilChanged().flowOn(Dispatchers.Default)
     }
 }

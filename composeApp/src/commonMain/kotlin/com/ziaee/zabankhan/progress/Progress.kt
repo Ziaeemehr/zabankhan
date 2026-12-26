@@ -1,6 +1,7 @@
 package com.ziaee.zabankhan.progress
 
 import com.ziaee.zabankhan.data.*
+import com.ziaee.zabankhan.plan.*
 import com.ziaee.zabankhan.statistics.activityStreak
 import kotlinx.datetime.*
 import kotlinx.serialization.Serializable
@@ -18,7 +19,22 @@ data class ProgressInputs(
     val finishedTexts: Map<String, Long> = emptyMap(),
     val exams: List<ProgressExam> = emptyList(),
     val weeklyGoal: Int = DEFAULT_WEEKLY_GOAL,
+    /** Per "date|language" key, see planKey. */
+    val planDays: Map<String, PlanTargets> = emptyMap(),
+    val finishedLessons: Map<String, Set<String>> = emptyMap(),
 )
+
+/** Minutes per day that earn points; study beyond this still counts in the time statistics. */
+private const val DAILY_POINT_MINUTES = 60
+/** Cards per day that earn weekly points. */
+private const val DAILY_POINT_REVIEWS = 100
+private const val DAILY_POINT_LESSONS = 5
+
+enum class PointKind { REVIEW, READING, WATCHING, LISTENING, LESSON, PLAN, EXAM, STREAK }
+
+/** One line of the weekly score: [amount] cards, minutes, lessons, exams or days that earned [points]. */
+@Serializable
+data class PointSource(val kind: PointKind, val amount: Long, val points: Long)
 data class ProgressExam(val language: String, val timestampMs: Long)
 const val DEFAULT_WEEKLY_GOAL = 300
 const val MIN_WEEKLY_GOAL = 1
@@ -41,6 +57,7 @@ data class ProgressSummary(
     val weeklyGoal: Int,
     val weekStart: String,
     val badges: List<ProgressBadge>,
+    val weekSources: List<PointSource> = emptyList(),
 )
 
 /** Level zero starts at zero. Binary search avoids a floating-point boundary error. */
@@ -64,7 +81,14 @@ fun computeProgress(inputs: ProgressInputs): ProgressSummary = with(inputs) {
     fun inWeek(ms: Long) = date(ms) in monday..sunday
     val readingMinutes = activity.sumOf { it.readingMs.coerceAtLeast(0) } / 60_000
     val streak = activityStreak(activity, today, reviews, shadowAttempts, zone)
-    val total = readingMinutes + reviews.size.toLong() * 2 + reviews.count { it.knew } +
+    fun cappedMinutes(rows: List<ActivityLogEntry>, time: (ActivityLogEntry) -> Long) =
+        rows.groupBy { it.date }.values.sumOf { day -> day.sumOf { time(it).coerceAtLeast(0) }.coerceAtMost(DAILY_POINT_MINUTES * 60_000L) } / 60_000
+    val lessonsByDate = finishedLessons.entries.groupBy({ it.key.substringBefore('|') }, { it.value.size })
+        .mapValues { it.value.sum().coerceAtMost(DAILY_POINT_LESSONS) }
+    // One bonus a day, also for a learner of several languages.
+    val planDates = completedPlanKeys(planDays, planFacts(activity, reviews, finishedLessons, zone)).map { it.substringBefore('|') }.toSet()
+    val total = readingMinutes + cappedMinutes(activity) { it.watchingMs } + cappedMinutes(activity) { it.listeningMs } +
+        lessonsByDate.values.sum() * LESSON_POINTS + planDates.size * PLAN_BONUS_POINTS + reviews.size.toLong() * 2 + reviews.count { it.knew } +
         learnedWords.values.sum() * 5 + finishedTexts.values.sum() * 20 + exams.size.toLong() * 10 + streak.coerceAtMost(10) * 10L
     val activeToday = activity.any { it.date == today.toString() && it.readingMs + it.listeningMs + it.watchingMs > 0 } ||
         reviews.any { date(it.timestampMs) == today } || shadowAttempts.any { date(it.timestampMs) == today }
@@ -73,10 +97,22 @@ fun computeProgress(inputs: ProgressInputs): ProgressSummary = with(inputs) {
     val streakDaysInWeek = if (streak == 0) 0 else (0 until minOf(streak, 7)).count {
         streakEnd.minus(it, DateTimeUnit.DAY) in monday..sunday
     }
-    val weekReviews = reviews.filter { inWeek(it.timestampMs) }
-    val week = activity.filter { it.date in monday.toString()..sunday.toString() }.sumOf { it.readingMs.coerceAtLeast(0) } / 60_000 +
-        weekReviews.size.toLong() * 2 + weekReviews.count { it.knew } + exams.count { inWeek(it.timestampMs) } * 10L +
-        minOf(streakDaysInWeek * 10L, 100L)
+    val weekDates = monday.toString()..sunday.toString()
+    val weekReviews = reviews.filter { inWeek(it.timestampMs) }.groupBy { date(it.timestampMs) }.values
+        .flatMap { day -> day.sortedBy { it.timestampMs }.take(DAILY_POINT_REVIEWS) }
+    val weekActivity = activity.filter { it.date in weekDates }
+    val weekSources = buildList {
+        fun source(kind: PointKind, amount: Long, points: Long = amount) { if (points > 0) add(PointSource(kind, amount, points)) }
+        source(PointKind.REVIEW, weekReviews.size.toLong(), weekReviews.size.toLong() * 2 + weekReviews.count { it.knew })
+        source(PointKind.READING, cappedMinutes(weekActivity) { it.readingMs })
+        source(PointKind.WATCHING, cappedMinutes(weekActivity) { it.watchingMs })
+        source(PointKind.LISTENING, cappedMinutes(weekActivity) { it.listeningMs })
+        lessonsByDate.filterKeys { it in weekDates }.values.sum().toLong().let { source(PointKind.LESSON, it, it * LESSON_POINTS) }
+        planDates.count { it in weekDates }.toLong().let { source(PointKind.PLAN, it, it * PLAN_BONUS_POINTS) }
+        exams.count { inWeek(it.timestampMs) }.toLong().let { source(PointKind.EXAM, it, it * 10) }
+        source(PointKind.STREAK, streakDaysInWeek.toLong(), streakDaysInWeek * 10L)
+    }.sortedByDescending { it.points }
+    val week = weekSources.sumOf { it.points }
     val langActivity = activity.filter { it.lang == language }
     val langReviews = reviews.filter { it.lang == language }
     val langStreak = activityStreak(langActivity, today, langReviews, shadowAttempts.filter { it.lang == language }, zone).toLong()
@@ -94,7 +130,7 @@ fun computeProgress(inputs: ProgressInputs): ProgressSummary = with(inputs) {
     val next = threshold(level + 1)
     ProgressSummary(total, level, total - base, next - total,
         ((total - base).toDouble() / (next - base)).toFloat().coerceIn(0f, 1f), week,
-        weeklyGoal.coerceIn(MIN_WEEKLY_GOAL, MAX_WEEKLY_GOAL), monday.toString(), badges)
+        weeklyGoal.coerceIn(MIN_WEEKLY_GOAL, MAX_WEEKLY_GOAL), monday.toString(), badges, weekSources)
 }
 
 @Serializable

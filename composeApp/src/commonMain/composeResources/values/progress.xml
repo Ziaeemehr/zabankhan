@@ -6,7 +6,7 @@
     <string name="progress_next">%1$s points to the next level</string>
     <string name="progress_weekly_goal">Weekly goal (points)</string>
     <string name="progress_weekly">This week: %1$s / %2$s points</string>
-    <string name="progress_weekly_explanation">Monday–Sunday, local time. Reading minutes, reviews, exams and this week’s streak days count. Learned words and finished texts count only in total points.</string>
+    <string name="progress_weekly_explanation">Monday–Sunday, local time. Reviews, reading, videos, listening, lessons, practice tests, complete daily plans and this week’s days in a row count. Each kind of study time earns at most 60 points a day. Learned words and finished texts count only in total points.</string>
     <string name="progress_badges_language">Badges · %1$s</string>
     <string name="progress_locked">Locked</string>
     <string name="progress_unlocked">Unlocked</string>

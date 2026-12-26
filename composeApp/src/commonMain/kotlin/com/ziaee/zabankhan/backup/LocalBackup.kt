@@ -198,6 +198,7 @@ suspend fun restoreLocalBackup(container: AppContainer, path: String, driveToken
         val stagedPrefsJob = SupervisorJob()
         val currentLessons = container.settings.lessonAnswers.best.first()
         val currentRecaps = container.settings.recapAnswers.best.first()
+        val currentPlan = container.settings.dailyPlan.state.first()
         val (currentDismissals, currentDismissedAtMs) = container.settings.backupPrefs.signInPromptSnapshot()
         try {
             createPrefsStore((stage / PREFS_FILE).toString(), CoroutineScope(stagedPrefsJob + Dispatchers.IO)).edit {
@@ -213,6 +214,7 @@ suspend fun restoreLocalBackup(container: AppContainer, path: String, driveToken
                 // Learning progress only grows: keep the higher score per lesson/unit across device and backup.
                 container.settings.lessonAnswers.mergeInto(it, currentLessons)
                 container.settings.recapAnswers.mergeInto(it, currentRecaps)
+                container.settings.dailyPlan.mergeInto(it, currentPlan)
             }
         } finally { stagedPrefsJob.cancelAndJoin() }
         val base = paths.files.toPath()

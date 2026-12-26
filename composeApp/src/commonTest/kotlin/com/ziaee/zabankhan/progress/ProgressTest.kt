@@ -72,7 +72,8 @@ class ProgressTest {
         assertEquals("2026-11-02", result.weekStart)
     }
     @Test fun eachScoreComponentUsesLongArithmetic() {
-        assertEquals(2L, computeProgress(input().copy(activity = listOf(ActivityLogEntry("2020-01-01", "en", readingMs = 120_000, listeningMs = 9_000_000, watchingMs = 9_000_000)))).totalPoints)
+        // Watching and listening earn at most 60 points a day each.
+        assertEquals(122L, computeProgress(input().copy(activity = listOf(ActivityLogEntry("2020-01-01", "en", readingMs = 120_000, listeningMs = 9_000_000, watchingMs = 9_000_000)))).totalPoints)
         assertEquals(2L, computeProgress(input().copy(reviews = listOf(review(correct = false, date = "2020-01-01T12:00:00Z")))).totalPoints)
         assertEquals(3L, computeProgress(input().copy(reviews = listOf(review(date = "2020-01-01T12:00:00Z")))).totalPoints)
         assertEquals(5L, computeProgress(input().copy(learnedWords = mapOf("en" to 1L))).totalPoints)
@@ -113,4 +114,17 @@ class ProgressTest {
         assertEquals(switched.seen, Json.decodeFromString<ProgressSeen>(Json.encodeToString(switched.seen)))
     }
 
+    @Test fun lessonsPlansAndWeeklySourcesAddUp() {
+        val key = "2026-11-07|fr"
+        val result = computeProgress(input().copy(
+            activity = listOf(ActivityLogEntry("2026-11-07", "fr", readingMs = 90 * 60_000, watchingMs = 7 * 60_000)),
+            reviews = List(120) { review(correct = false) },
+            planDays = mapOf(key to com.ziaee.zabankhan.plan.PlanTargets(reviews = 12, lesson = true, videoMinutes = 7)),
+            finishedLessons = mapOf(key to setOf("A1:one", "A1:two"))))
+        val points = result.weekSources.associate { it.kind to it.points }
+        assertEquals(mapOf(PointKind.REVIEW to 200L, PointKind.READING to 60L, PointKind.LESSON to 20L,
+            PointKind.PLAN to 10L, PointKind.STREAK to 10L, PointKind.WATCHING to 7L), points)
+        assertEquals(result.weekSources.sumOf { it.points }, result.weeklyPoints)
+        assertTrue(result.totalPoints >= result.weeklyPoints)
+    }
 }

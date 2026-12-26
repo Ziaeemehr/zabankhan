@@ -6,7 +6,7 @@
     <string name="progress_next">%1$s points avant le prochain niveau</string>
     <string name="progress_weekly_goal">Objectif hebdomadaire (points)</string>
     <string name="progress_weekly">Cette semaine : %1$s / %2$s points</string>
-    <string name="progress_weekly_explanation">Du lundi au dimanche, en heure locale. Les minutes de lecture, révisions, essais d’examen et jours de série de cette semaine comptent. Les mots appris et textes terminés comptent uniquement dans le total.</string>
+    <string name="progress_weekly_explanation">Du lundi au dimanche, en heure locale. Comptent les révisions, la lecture, les vidéos, l’écoute, les leçons, les examens, les programmes du jour terminés et les jours de suite de cette semaine. Chaque type d’étude rapporte au plus 60 points par jour. Les mots appris et textes terminés comptent uniquement dans le total.</string>
     <string name="progress_badges_language">Badges · %1$s</string>
     <string name="progress_locked">Verrouillé</string>
     <string name="progress_unlocked">Débloqué</string>
