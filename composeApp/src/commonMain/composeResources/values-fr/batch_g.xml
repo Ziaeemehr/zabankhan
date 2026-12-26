@@ -22,7 +22,7 @@
     <string name="shadowing_model_downloading">Téléchargement du modèle vocal… %1$d%</string>
     <string name="shadowing_model_failed">Échec du téléchargement. Vérifiez votre connexion.</string>
     <string name="shadowing_engine_title">Reconnaissance vocale</string>
-    <string name="speech_recognition_description">Choisissez le mode de reconnaissance vocale utilisé pendant les exercices de prononciation.</string>
+    <string name="speech_recognition_description">Choisissez le mode de reconnaissance vocale utilisé pendant les exercices de prononciation. Sans modèle hors ligne, le service de reconnaissance du téléphone est utilisé et peut envoyer votre voix à son service en ligne.</string>
     <string name="shadowing_engine_vosk">Hors ligne (Vosk)</string>
     <string name="shadowing_engine_android">Android</string>
     <string name="shadowing_model_title">Modèle de reconnaissance hors ligne</string>

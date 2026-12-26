@@ -13,7 +13,9 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.completeWith
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -48,6 +50,18 @@ internal suspend fun awaitResultWhileWriting(
     }
 }
 
+internal class SpeechServiceException(val code: Int) : IllegalStateException("Speech recognition failed (error $code)")
+
+/** Many phones have no offline pack for the language, so a failed attempt is retried online.
+ * Google's service drops a session opened right after a failed one (error 11), hence the pause and the second retry. */
+internal suspend fun recognizeWithOnlineRetry(preferOffline: Boolean, attempt: suspend (Boolean) -> String): String {
+    var offline = preferOffline
+    repeat(2) {
+        try { return attempt(offline) } catch (_: SpeechServiceException) { offline = false; delay(500) }
+    }
+    return attempt(offline)
+}
+
 /** Some recognizers (Google on-device, fed via EXTRA_AUDIO_SOURCE) deliver the text only as
  * partial results and send an empty final bundle, so the last non-empty partial is the fallback. */
 internal class TranscriptCollector {
@@ -60,7 +74,11 @@ internal class TranscriptCollector {
     fun final(hypotheses: List<String>?): String =
         hypotheses?.firstOrNull()?.takeIf { it.isNotBlank() } ?: lastPartial
 
-    fun onError(): String = lastPartial
+    /** Silence is an empty transcript; anything else without text is a failure of the service. */
+    fun onError(code: Int): Result<String> = when {
+        lastPartial.isNotBlank() || code == SpeechRecognizer.ERROR_NO_MATCH || code == SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> Result.success(lastPartial)
+        else -> Result.failure(SpeechServiceException(code))
+    }
 }
 
 /** Android's recognizer. API 33+: we record, then feed our PCM through EXTRA_AUDIO_SOURCE, so
@@ -72,10 +90,10 @@ class AndroidSpeechEngine(private val context: Context, private val locale: Stri
     private var result: CompletableDeferred<String>? = null
     private var startedAtMs = 0L
 
-    private fun baseIntent() = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+    private fun baseIntent(preferOffline: Boolean) = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
         putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale)
-        putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+        putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, preferOffline)
         putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
     }
 
@@ -88,7 +106,7 @@ class AndroidSpeechEngine(private val context: Context, private val locale: Stri
                 override fun onResults(b: Bundle?) {
                     deferred.complete(collector.final(b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)))
                 }
-                override fun onError(error: Int) { deferred.complete(collector.onError()) }
+                override fun onError(error: Int) { deferred.completeWith(collector.onError(error)) }
                 override fun onReadyForSpeech(p: Bundle?) = Unit
                 override fun onBeginningOfSpeech() = Unit
                 override fun onRmsChanged(v: Float) = Unit
@@ -104,18 +122,30 @@ class AndroidSpeechEngine(private val context: Context, private val locale: Stri
 
     fun start() {
         startedAtMs = System.currentTimeMillis()
-        if (feedsAudio) recorder.start() else newRecognizer().startListening(baseIntent())
+        if (feedsAudio) recorder.start() else newRecognizer().startListening(baseIntent(locale !in withoutOfflinePack))
     }
 
     suspend fun stop(): Recording {
         if (!feedsAudio) {
             recognizer?.stopListening()
-            val text = result?.await().orEmpty()
+            // The service owned the microphone, so this audio cannot be sent again: only the next attempt goes online.
+            val text = try { result?.await().orEmpty() }
+                catch (e: SpeechServiceException) { withoutOfflinePack += locale; throw e }
             return Recording(text.trim(), null, System.currentTimeMillis() - startedAtMs)
         }
         val pcm = normalizeGain(recorder.stop())
+        val text = recognizeWithOnlineRetry(preferOffline = locale !in withoutOfflinePack) { offline ->
+            try { transcribe(pcm, offline) } catch (e: SpeechServiceException) {
+                if (e.code == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || e.code == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE) withoutOfflinePack += locale
+                throw e
+            }
+        }
+        return Recording(text.trim(), pcm, durationMsOf(pcm.size))
+    }
+
+    private suspend fun transcribe(pcm: ShortArray, preferOffline: Boolean): String {
         val pipe = ParcelFileDescriptor.createPipe()
-        val intent = baseIntent().apply {
+        val intent = baseIntent(preferOffline).apply {
             putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, pipe[0])
             putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
             putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
@@ -127,7 +157,7 @@ class AndroidSpeechEngine(private val context: Context, private val locale: Stri
             runCatching { pipe[0].close() }
             Unit
         }
-        val text = try {
+        return try {
             newRecognizer().startListening(intent)
             val pendingResult = checkNotNull(result)
             awaitResultWhileWriting(
@@ -145,7 +175,6 @@ class AndroidSpeechEngine(private val context: Context, private val locale: Stri
         } finally {
             closePipe()
         }
-        return Recording(text.trim(), pcm, durationMsOf(pcm.size))
     }
 
     fun cancel() {
@@ -157,6 +186,8 @@ class AndroidSpeechEngine(private val context: Context, private val locale: Stri
     fun release() { cancel(); recognizer?.destroy(); recognizer = null }
 
     companion object {
+        /** Locales whose offline attempt failed in this process; main thread only. */
+        private val withoutOfflinePack = mutableSetOf<String>()
         fun isAvailable(context: Context) = SpeechRecognizer.isRecognitionAvailable(context)
     }
 }

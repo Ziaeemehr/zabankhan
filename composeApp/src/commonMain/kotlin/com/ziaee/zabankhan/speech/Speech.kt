@@ -41,7 +41,8 @@ expect fun createDeviceTts(): Tts
 expect fun createLocalTts(): Tts?
 fun createTts(): Tts = SpeechEngine.current ?: createDeviceTts()
 
-data class RecognizedSpeech(val text: String, val durationMs: Long)
+/** [alternatives] are other hypotheses for the same audio, best first; empty when the engine gives only [text]. */
+data class RecognizedSpeech(val text: String, val durationMs: Long, val alternatives: List<String> = emptyList())
 interface SpeechRecognizer {
     suspend fun listenOnce(langCode: String, maxMs: Long = 15000): Result<RecognizedSpeech>
     suspend fun recordOnce(langCode: String, maxMs: Long = 15000): Result<RecognizedSpeech> =

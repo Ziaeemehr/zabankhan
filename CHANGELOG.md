@@ -6,6 +6,8 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 
 - Added Italian as an experimental learning language: offline dictionary with Persian and English meanings, grammar from A1 to B2 with posters and exercises, 4 lessons, starter texts and words, online and offline voices, speech recognition, news and recipes, Wikipedia, Wikisource, and video channels.
 - Added Russian as an experimental learning language: offline dictionary with Persian and English meanings, verb and case tables with stress marks, grammar with posters and exercises, 4 A1 lessons, starter texts and words, online and offline voices, speech recognition, news and recipes, Wikipedia, Wikisource, and video channels.
+- Pronunciation practice accepts correctly spoken words more often with the offline speech model, with no new download.
+- On Android, the phone's own speech recognizer now also works when it has no offline pack for the language: it then recognizes online. A failure is reported as a failure, no longer as "Didn't catch that".
 
 ## 2.1.2
 

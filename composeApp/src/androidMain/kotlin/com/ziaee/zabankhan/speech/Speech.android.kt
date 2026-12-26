@@ -99,7 +99,8 @@ private class AndroidRecognizer(
         try {
             current.start()
             withTimeoutOrNull(maxMs) { end.await() }
-            val result = withTimeout(15_000) { current.stop() }
+            // Not withTimeout: its exception is a cancellation, which would leave the screen waiting forever.
+            val result = withTimeoutOrNull(25_000) { current.stop() } ?: error("Speech recognition timed out")
             recording = result.pcm
             Result.success(RecognizedSpeech(result.transcript, result.durationMs))
         } catch (e: CancellationException) { throw e }
@@ -118,7 +119,8 @@ private class SelectedRecognizer : SpeechRecognizer {
         current?.clearRecording()
         val language = learningSpeechLanguage(langCode)
         // Offline selected but model not downloaded yet: use the system recognizer instead of failing.
-        val next = if (RecognitionSettings.engine == "offline" && language.offlineSpeechModel != null && VoskModelManager(language).isInstalled()) VoskRecognizer() else AndroidRecognizer()
+        // The reverse too: a phone without a recognition service uses the downloaded model.
+        val next = if ((RecognitionSettings.engine == "offline" || !AndroidSpeechEngine.isAvailable(speechContext)) && language.offlineSpeechModel != null && VoskModelManager(language).isInstalled()) VoskRecognizer() else AndroidRecognizer()
         current = next
         return next.listenOnce(langCode, maxMs)
     }

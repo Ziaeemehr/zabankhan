@@ -74,7 +74,7 @@ class ShadowingController(
                     return@launch
                 }
                 if (recording.text.isBlank()) { mutablePhase.value = ShadowPhase.Error(true); return@launch }
-                val alignment = TranscriptAligner.align(target, recording.text, language)
+                val (heard, alignment) = TranscriptAligner.alignBest(target, listOf(recording.text) + recording.alternatives, language)
                 val pace = if (expectedMs > 0) {
                     val ratio = recording.durationMs.toFloat() / expectedMs
                     PaceResult(ratio, PaceAnalyzer.rate(ratio))
@@ -82,7 +82,7 @@ class ShadowingController(
                 mutablePhase.value = ShadowPhase.Saving
                 saveAttempt(ShadowAttempt(lang = language.code, textId = id, sentence = target,
                     matched = alignment.matched, total = alignment.total, paceRatio = pace?.ratio, timestampMs = now()))
-                if (token == generation) mutablePhase.value = ShadowPhase.Result(alignment, pace, recording.text)
+                if (token == generation) mutablePhase.value = ShadowPhase.Result(alignment, pace, heard)
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { if (token == generation) mutablePhase.value = ShadowPhase.Error(false) }
         }
