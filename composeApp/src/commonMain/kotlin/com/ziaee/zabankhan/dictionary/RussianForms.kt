@@ -6,6 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.resources.*
@@ -60,8 +63,8 @@ internal fun russianFormNames(): Map<String, String> {
 }
 
 /**
- * Cases as rows, number or gender as columns, always LTR and as wide as the card. With four columns the case
- * name takes its own line, so the forms fit a phone without horizontal scrolling.
+ * Always LTR. Each case name takes its own line. Number heads two columns; the four gender forms carry their
+ * label and wrap whole, so long adjectives fit a phone without breaking or scrolling.
  */
 @Composable
 internal fun RussianCaseTable(forms: Map<String, List<String>>) {
@@ -73,7 +76,6 @@ internal fun RussianCaseTable(forms: Map<String, List<String>>) {
         4 -> listOf(Res.string.own_ru_col_m, Res.string.own_ru_col_n, Res.string.own_ru_col_f, Res.string.own_ru_col_pl)
         else -> emptyList()
     }.map { stringResource(it) }
-    val stacked = width > 2
     val title = stringResource(Res.string.own_ru_declension)
     val style = MaterialTheme.typography.bodySmall
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -81,19 +83,25 @@ internal fun RussianCaseTable(forms: Map<String, List<String>>) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Surface(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f), shape = MaterialTheme.shapes.medium) {
             Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                @Composable
-                fun cells(label: String?, values: List<String>, color: androidx.compose.ui.graphics.Color) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (label != null) Text(label, Modifier.weight(1f), color = labelColor, style = style.merge(contentStyle(label)))
-                        values.forEach { Text(it.ifBlank { "—" }, Modifier.weight(1f), color = color, style = style.merge(contentStyle(it))) }
-                    }
+                if (width == 2) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    headers.forEach { Text(it, Modifier.weight(1f), color = labelColor, style = style.merge(contentStyle(it))) }
                 }
-                if (headers.isNotEmpty()) cells(if (stacked) null else "", headers, labelColor)
-                rows.forEach { (case, values) ->
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                rows.forEachIndexed { index, (case, values) ->
+                    if (index > 0 || width == 2) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     val label = stringResource(caseResources.getValue(case))
-                    if (stacked) Text(label, color = labelColor, style = MaterialTheme.typography.labelSmall.merge(contentStyle(label)))
-                    cells(label.takeUnless { stacked }, values, MaterialTheme.colorScheme.onSurface)
+                    Text(label, color = labelColor, style = MaterialTheme.typography.labelSmall.merge(contentStyle(label)))
+                    if (width == 4) FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        values.zip(headers).forEach { (value, head) ->
+                            Text(buildAnnotatedString {
+                                withStyle(SpanStyle(color = labelColor)) { append("$head\u00A0") }
+                                append(value.ifBlank { "—" })
+                            }, color = MaterialTheme.colorScheme.onSurface, style = style.merge(contentStyle(value)))
+                        }
+                    } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        values.forEach {
+                            Text(it.ifBlank { "—" }, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = style.merge(contentStyle(it)))
+                        }
+                    }
                 }
             }
         }
