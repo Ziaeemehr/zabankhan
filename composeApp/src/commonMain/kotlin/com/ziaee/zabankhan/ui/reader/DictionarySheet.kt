@@ -68,6 +68,13 @@ import com.ziaee.zabankhan.translate.llm.LlmError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collect
 import org.jetbrains.compose.resources.stringResource
+import com.ziaee.zabankhan.ui.FilledIconButton
+import com.ziaee.zabankhan.ui.FilledTonalIconButton
+import com.ziaee.zabankhan.ui.IconToggleButton
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
+import androidx.compose.material3.FilledTonalIconButton as MaterialFilledTonalIconButton
+import androidx.compose.material3.IconButton as MaterialIconButton
 
 internal fun manualDictionaryWord(raw: String): String? = raw.trim().takeIf { it.isNotEmpty() }
 
@@ -389,7 +396,7 @@ private fun ReferenceDictionaryPane(
                 TooltipBox(positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
                     tooltip = { PlainTooltip { Text(stringResource(if (savedState.exactEntry != null) Res.string.accessibility_vocabulary_saved else Res.string.accessibility_save_vocabulary)) } },
                     state = rememberTooltipState()) {
-                    FilledTonalIconButton(onClick = { showWordEditor = !showWordEditor }, modifier = Modifier.size(40.dp)) {
+                    MaterialFilledTonalIconButton(onClick = { showWordEditor = !showWordEditor }, modifier = Modifier.size(40.dp)) {
                         Icon(if (savedState.exactEntry != null) Icons.Default.BookmarkAdded else Icons.Default.BookmarkAdd,
                             contentDescription = stringResource(if (savedState.exactEntry != null) Res.string.accessibility_vocabulary_saved else Res.string.accessibility_save_vocabulary))
                     }
@@ -398,7 +405,7 @@ private fun ReferenceDictionaryPane(
                     TooltipBox(positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
                         tooltip = { PlainTooltip { Text(stringResource(Res.string.dictionary_edit_word)) } },
                         state = rememberTooltipState()) {
-                        IconButton(onClick = { showWordEditor = !showWordEditor }, modifier = Modifier.size(40.dp)) {
+                        MaterialIconButton(onClick = { showWordEditor = !showWordEditor }, modifier = Modifier.size(40.dp)) {
                             Icon(Icons.Default.Edit, contentDescription = stringResource(Res.string.dictionary_edit_word))
                         }
                     }
@@ -406,7 +413,7 @@ private fun ReferenceDictionaryPane(
                 TooltipBox(positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
                     tooltip = { PlainTooltip { Text(stringResource(Res.string.accessibility_open_in_browser)) } },
                     state = rememberTooltipState()) {
-                    IconButton(onClick = { provider?.let { uri.openUri(it.urlFor(word)) } }, enabled = provider != null, modifier = Modifier.size(40.dp)) {
+                    MaterialIconButton(onClick = { provider?.let { uri.openUri(it.urlFor(word)) } }, enabled = provider != null, modifier = Modifier.size(40.dp)) {
                         Icon(Icons.Default.OpenInNew, contentDescription = stringResource(Res.string.accessibility_open_in_browser))
                     }
                 }
@@ -414,7 +421,7 @@ private fun ReferenceDictionaryPane(
                     TooltipBox(positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
                         tooltip = { PlainTooltip { Text(stringResource(Res.string.selection_action_listen)) } },
                         state = rememberTooltipState()) {
-                        IconButton(onClick = speak, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.VolumeUp, contentDescription = stringResource(Res.string.selection_action_listen)) }
+                        MaterialIconButton(onClick = speak, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.VolumeUp, contentDescription = stringResource(Res.string.selection_action_listen)) }
                     }
                 }
                 if ((assistant.isSupported || vm.container.assistantService.cloudConfigured(settings)) && selection.sentence.isNotBlank()) {
@@ -470,7 +477,7 @@ private fun ReferenceDictionaryPane(
                 TooltipBox(positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
                     tooltip = { PlainTooltip { Text(stringResource(Res.string.pronunciation_clips)) } },
                     state = rememberTooltipState()) {
-                    IconButton(onClick = { showPronunciation = true }, modifier = Modifier.size(40.dp)) {
+                    MaterialIconButton(onClick = { showPronunciation = true }, modifier = Modifier.size(40.dp)) {
                         Icon(Icons.Default.OndemandVideo, contentDescription = stringResource(Res.string.pronunciation_clips))
                     }
                 }

@@ -125,6 +125,9 @@ import kotlinx.coroutines.delay
 import androidx.compose.ui.platform.LocalClipboardManager
 
 import com.ziaee.zabankhan.ui.srsState
+import com.ziaee.zabankhan.ui.FilledIconButton
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 private class ReadingViewport {
     var bounds by mutableStateOf(androidx.compose.ui.geometry.Rect.Zero)

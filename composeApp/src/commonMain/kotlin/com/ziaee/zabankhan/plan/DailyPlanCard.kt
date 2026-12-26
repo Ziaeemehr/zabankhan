@@ -31,6 +31,8 @@ import com.ziaee.zabankhan.ui.theme.editorialStyle
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 internal class PlanActions(
     val lesson: (PlanLesson) -> Unit, val read: () -> Unit, val video: (PlanVideo?) -> Unit,

@@ -110,6 +110,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 private val lessonBlue = Color(0xFF2F6BFF)
 private val lessonBlueEdge = Color(0xFF1C4BD1)
@@ -800,6 +802,7 @@ private fun LessonDialogue(
                     )
                 }
             }
+            turn.image?.let { LessonScene(it, animate) }
         }
     }
 }

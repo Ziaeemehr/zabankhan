@@ -43,8 +43,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -68,6 +66,8 @@ import org.jetbrains.compose.resources.StringResource
 import com.ziaee.zabankhan.data.LibraryFolder
 import com.ziaee.zabankhan.data.LibraryTag
 import com.ziaee.zabankhan.data.TextDocument
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

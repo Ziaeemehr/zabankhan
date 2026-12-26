@@ -85,6 +85,12 @@ internal fun bundledLessonCover(key: String?) = when (key) {
     else -> null
 }
 
+internal fun deleteLessonImage(path: String) {
+    if (!isRemoteLessonImageKey(path)) return
+    learningImageCache.remove(path)
+    FileSystem.SYSTEM.delete(learningImageCachePath(AppFiles.filesDir, path).toPath(), mustExist = false)
+}
+
 internal suspend fun downloadLessonImage(path: String): String? = withContext(Dispatchers.IO) {
     if (!isRemoteLessonImageKey(path)) return@withContext null
     val target = learningImageCachePath(AppFiles.filesDir, path).toPath()

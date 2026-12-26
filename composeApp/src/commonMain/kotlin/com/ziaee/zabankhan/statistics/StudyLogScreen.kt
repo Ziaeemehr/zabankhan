@@ -24,6 +24,8 @@ import kotlinx.datetime.LocalDate
 import com.ziaee.zabankhan.ui.EditorialCard
 import com.ziaee.zabankhan.ui.EditorialTopAppBar
 import org.jetbrains.compose.resources.stringResource
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 @Composable
 internal fun rememberStudyLogViewModel(lang: String): StudyLogViewModel {

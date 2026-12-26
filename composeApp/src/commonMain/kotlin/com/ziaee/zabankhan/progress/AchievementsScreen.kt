@@ -15,6 +15,7 @@ import com.ziaee.zabankhan.data.AppSettings
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.*
+import com.ziaee.zabankhan.ui.Icon
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

@@ -47,6 +47,8 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.ziaee.zabankhan.ui.FilledIconButton
+import com.ziaee.zabankhan.ui.Icon
 
 // Ported from French Reader's ui/home/HomeComponents.kt.
 

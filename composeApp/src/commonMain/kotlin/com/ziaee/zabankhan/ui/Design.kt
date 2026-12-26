@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.sp
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.theme.*
 import org.jetbrains.compose.resources.stringResource
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun EditorialTopAppBar(

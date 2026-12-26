@@ -28,6 +28,8 @@ import com.ziaee.zabankhan.speech.holdToRecord
 import com.ziaee.zabankhan.speech.ShadowPhase
 import com.ziaee.zabankhan.speech.ShadowingState
 import kotlin.math.roundToInt
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 internal fun flashcardShadowText(entry: VocabEntry): String? =
     flashcardSentenceAudioText(entry)?.takeIf { sentence ->

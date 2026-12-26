@@ -61,6 +61,9 @@ import okio.FileSystem
 import okio.Path.Companion.toPath
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.TimeSource
+import com.ziaee.zabankhan.ui.FilledIconButton
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable fun WatchScreen(vm: AppViewModel, settings: AppSettings, videoId: String, path: String, subs: String, shadowMode: Boolean = false, startMs: Long = 0L, onFullscreenChanged: (Boolean) -> Unit = {}, back: () -> Unit) {

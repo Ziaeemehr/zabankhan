@@ -87,6 +87,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.jetbrains.compose.resources.stringResource
+import com.ziaee.zabankhan.ui.IconToggleButton
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 private data class PdfRange(val page: Int, val first: Int, val last: Int, val words: List<PdfWord>, val anchor: Rect) {
     val selected get() = words.subList(minOf(first, last), maxOf(first, last) + 1)

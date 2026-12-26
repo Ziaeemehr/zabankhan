@@ -25,6 +25,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import com.ziaee.zabankhan.ui.Icon
 
 /** Cloud portion of French Reader's TranslationEngineSettings, using common Ktor and platform secrets. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)

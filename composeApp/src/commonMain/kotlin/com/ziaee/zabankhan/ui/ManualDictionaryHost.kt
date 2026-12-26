@@ -35,6 +35,8 @@ import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.reader.*
 import org.jetbrains.compose.resources.stringResource
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 @Composable
 fun ManualDictionaryHost(vm: AppViewModel, settings: AppSettings, open: Boolean, onDismiss: () -> Unit) {

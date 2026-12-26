@@ -37,6 +37,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.ui.unit.sp
 import com.ziaee.zabankhan.watch.RecentVideo
 import com.ziaee.zabankhan.watch.WatchHistory
+import com.ziaee.zabankhan.ui.FilledIconButton
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 /** Home dashboard ported from French Reader's ui/home/HomeScreen.kt: progress, resume cards, review, then resource cards. */
 @OptIn(ExperimentalMaterial3Api::class)

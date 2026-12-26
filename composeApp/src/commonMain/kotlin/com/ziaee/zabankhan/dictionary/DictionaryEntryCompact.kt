@@ -58,6 +58,8 @@ import com.ziaee.zabankhan.ui.TranslationSourceIcon
 import com.ziaee.zabankhan.ui.TappableLearningText
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.stringResource
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 /** One numbered meaning: a pack sense, or a definition in the learning language. */
 private data class MeaningRow(val text: String, val sense: Sense, val translation: ExampleTranslation? = null, val definition: Boolean = false)

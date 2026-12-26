@@ -115,8 +115,11 @@ internal class LearningPackRepository(
     private val audioRoot: Path,
     private val json: Json = packJson,
     private val englishCatalog: suspend () -> ByteArray? = { Res.readBytes("files/en/learning/catalog.json") },
+    private val fetchImage: suspend (String) -> Boolean = { downloadLessonImage(it) != null },
+    private val deleteImage: (String) -> Unit = ::deleteLessonImage,
 ) {
     private val writes = Mutex()
+    private val imageWrites = Mutex() // apart from [writes], so filling in pictures never holds up another download
 
     suspend fun fetchCatalog(language: String): LearningPackCatalog {
         val response = http.get(learnBase(language) + "catalog.json")
@@ -146,11 +149,14 @@ internal class LearningPackRepository(
             }
             val bundle = cached ?: run {
                 storage.delete(audioMarker(target))
+                storage.delete(imageMarker(target))
                 val payload = http.get(entry.base + entry.file).let {
                     require(it.status == HttpStatusCode.OK) { "Learning pack request failed" }
                     it.bodyAsBytes()
                 }
                 val verified = verifiedLearningPack(payload, entry, json)
+                // A new version may have new pictures under the old names.
+                if (installed != null) verified.remoteImages().forEach(deleteImage)
                 val temp = "$target.tmp"
                 try {
                     storage.write(temp, payload)
@@ -165,6 +171,19 @@ internal class LearningPackRepository(
                 storage.write(audioMarker(target), byteArrayOf())
             }
         }
+        completeImages(language, level)
+    }
+
+    /** Fetches the pictures a downloaded level still lacks. A failed one costs only itself and is tried again on the next call. */
+    suspend fun completeImages(language: String, level: String) = withContext(Dispatchers.IO) {
+        imageWrites.withLock {
+            val file = installedLearningPackFiles(language, level, storage).firstOrNull()?.name ?: return@withLock
+            if (!storage.exists(audioMarker(file)) || storage.exists(imageMarker(file))) return@withLock
+            val images = readPackFile(storage, file, language, level)?.remoteImages() ?: return@withLock
+            val failed = images.count { !fetchImage(it) }
+            // The level may have been deleted meanwhile.
+            if (failed == 0 && storage.exists(file)) storage.write(imageMarker(file), byteArrayOf())
+        }
     }
 
     suspend fun installation(language: String, level: String): LearningLevelInstallation? = withContext(Dispatchers.IO) {
@@ -176,11 +195,13 @@ internal class LearningPackRepository(
     suspend fun deleteLevel(language: String, level: String) = withContext(Dispatchers.IO) {
         writes.withLock {
             val targets = installedLearningPackFiles(language, level, storage)
-            targets.forEach { storage.delete(audioMarker(it.name)) }
-            val lessonIds = targets.flatMap { file ->
-                readPackFile(storage, file.name, language, level)?.lessons.orEmpty().map { it.id }
-            }.toSet()
-            deleteLevelAudio(audioRoot, language, level, lessonIds)
+            targets.forEach {
+                storage.delete(audioMarker(it.name))
+                storage.delete(imageMarker(it.name))
+            }
+            val bundles = targets.mapNotNull { readPackFile(storage, it.name, language, level) }
+            deleteLevelAudio(audioRoot, language, level, bundles.flatMap { it.lessons }.map { it.id }.toSet())
+            bundles.flatMap { it.remoteImages() }.distinct().forEach(deleteImage)
             targets.forEach { storage.delete(it.name) }
         }
     }
@@ -198,6 +219,11 @@ internal class LearningPackRepository(
 }
 
 private fun audioMarker(packFile: String) = "$packFile.audio"
+private fun imageMarker(packFile: String) = "$packFile.images"
+
+private fun DialoguePreviewBundle.remoteImages(): List<String> =
+    (units.map { it.cover } + lessons.flatMap { lesson -> listOf(lesson.cover) + lesson.turns.map { it.image } })
+        .filterNotNull().filter(::isRemoteLessonImageKey).distinct()
 
 private data class InstalledLearningPackFile(val name: String, val version: Int, val legacy: Boolean)
 

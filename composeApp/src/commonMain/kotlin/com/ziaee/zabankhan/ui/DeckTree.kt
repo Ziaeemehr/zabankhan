@@ -34,6 +34,8 @@ import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.reader.formatReaderNumber
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 private val deckActionSize = 48.dp
 private val deckIndent = 8.dp

@@ -18,6 +18,8 @@ import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.lang.LanguageSpec
 import com.ziaee.zabankhan.ui.LocalDesktopLayout
 import com.ziaee.zabankhan.ui.languageName
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 private enum class GestureKind(val icon: ImageVector, val label: StringResource) {
     TAP(Icons.Outlined.TouchApp, Res.string.gesture_kind_tap),

@@ -47,6 +47,8 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atStartOfDayIn
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 @Composable fun StatisticsScreen(vm: AppViewModel, settings: AppSettings, back: () -> Unit, openStudyLog: () -> Unit = {}, openAchievements: () -> Unit = {}) {
     val lang = requireNotNull(settings.learningLang)

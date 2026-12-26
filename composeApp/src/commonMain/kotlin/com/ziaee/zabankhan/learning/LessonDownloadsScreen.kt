@@ -27,8 +27,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -62,6 +60,8 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 @Composable
 internal fun rememberLessonDownloads(language: String, active: Boolean): LessonDownloadsState {
@@ -114,6 +114,8 @@ internal class LessonDownloadsState(private val scope: CoroutineScope) {
             learningLevels.associateWith { appLearningPackRepository.installation(language, it) }
         }
         installations = installations + (language to loaded)
+        // Levels downloaded by an older version, or on a bad connection, still lack pictures.
+        scope.launch { learningLevels.forEach { level -> downloadResult { appLearningPackRepository.completeImages(language, level) } } }
     }
 
     fun retryCatalog() {

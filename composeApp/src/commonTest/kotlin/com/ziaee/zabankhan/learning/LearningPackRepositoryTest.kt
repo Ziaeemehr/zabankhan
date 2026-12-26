@@ -187,4 +187,55 @@ class LearningPackRepositoryTest {
             fs.deleteRecursively(root)
         }
     }
+
+    @Test fun levelPicturesAreRetriedRefreshedByANewVersionAndDeletedWithTheLevel() = runTest {
+        val bundled = sample()
+        val cover = "images/fr/a1/test.webp"
+        val second = "images/fr/a1/test-2.webp"
+        val lesson = bundled.lessons.first().let { it.copy(cover = cover, turns = it.turns.mapIndexed { i, t -> t.copy(image = second.takeIf { i == 3 }) }) }
+        val unit = bundled.units.first { it.id == lesson.unitId }
+        val payload = Json.encodeToString(LearningPackBody(
+            listOf(LearningPackUnit(unit.id, unit.level, unit.titleFr, unit.titleFa, unit.order, cover = "cafe")), listOf(lesson),
+        )).encodeToByteArray()
+        fun catalog(version: Int) = LearningPackCatalog(1, listOf(
+            LearningPackEntry("A1", version, "packs/a1.json", payload.toByteString().sha256().hex(), payload.size.toLong(), 1, 1, language = "fr"),
+        ))
+        val http = HttpClient(MockEngine { request ->
+            respond(if (request.url.encodedPath.endsWith("manifest.json")) """{"level":"A1","clips":[]}""".encodeToByteArray() else payload)
+        })
+        val storage = MemoryStorage()
+        val fetched = mutableListOf<String>()
+        val deleted = mutableListOf<String>()
+        var online = false
+        val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "level-images-${Random.nextLong()}"
+        val repository = LearningPackRepository(http, storage, root, englishCatalog = { null },
+            fetchImage = { fetched += it; online || it == cover }, deleteImage = { deleted += it })
+        try {
+            repository.downloadLevel("fr", "A1", catalog(1))
+            assertEquals(listOf(cover, second), fetched)
+            assertEquals(emptyList(), deleted)
+            assertEquals(LearningLevelInstallation(1, true), repository.installation("fr", "A1"))
+            assertFalse(storage.exists("fr-a1-v1.json.images"))
+
+            online = true
+            repository.completeImages("fr", "A1")
+            assertTrue(storage.exists("fr-a1-v1.json.images"))
+            fetched.clear()
+            repository.completeImages("fr", "A1")
+            repository.completeImages("fr", "A2")
+            assertEquals(emptyList(), fetched)
+
+            repository.downloadLevel("fr", "A1", catalog(2))
+            assertEquals(listOf(cover, second), deleted) // the old pictures go first, so a failed fetch cannot leave one behind
+            assertEquals(listOf(cover, second), fetched)
+            deleted.clear()
+
+            repository.deleteLevel("fr", "A1")
+            assertEquals(listOf(cover, second), deleted)
+            assertEquals(emptyList(), storage.list())
+        } finally {
+            http.close()
+            FileSystem.SYSTEM.deleteRecursively(root)
+        }
+    }
 }

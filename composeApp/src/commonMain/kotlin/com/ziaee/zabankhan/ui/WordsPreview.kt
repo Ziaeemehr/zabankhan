@@ -29,6 +29,8 @@ import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.translate.MeaningOption
 import com.ziaee.zabankhan.ui.reader.MeaningOptionPills
 import com.ziaee.zabankhan.srs.looksLikeScript
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 internal fun flashcardWordAudioText(entry: VocabEntry): String? =
     entry.word.takeIf { word -> Languages.byCode(entry.lang)?.let { looksLikeScript(word, it.script) } == true }

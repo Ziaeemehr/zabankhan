@@ -267,6 +267,8 @@ kotlin {
         named("desktopTest") {
             resources.srcDir("src/iosTest/resources")
             dependencies {
+                @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
+                implementation(compose.uiTest)
             }
         }
         iosMain.dependencies {

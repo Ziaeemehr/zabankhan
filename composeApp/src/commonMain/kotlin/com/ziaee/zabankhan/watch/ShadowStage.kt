@@ -24,6 +24,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import com.ziaee.zabankhan.ui.FilledTonalIconButton
+import com.ziaee.zabankhan.ui.Icon
 
 /** Video shadowing view: sentence card, record card and a fixed control bar. [replay] plays one sentence of the video. */
 @OptIn(ExperimentalLayoutApi::class)

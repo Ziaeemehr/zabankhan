@@ -44,6 +44,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 /** [selection] is what the learner tapped (word or phrase); it is shown above the chat. Page text alone stays hidden. */
 data class AssistantContext(val title: String, val text: String, val languageCode: String, val selection: String? = null, val threadKey: String? = null)

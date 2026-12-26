@@ -20,6 +20,7 @@ import androidx.navigation.compose.*
 import com.ziaee.zabankhan.app.*
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.*
+import com.ziaee.zabankhan.ui.Icon
 import com.ziaee.zabankhan.ui.reader.ReaderScreen
 import com.ziaee.zabankhan.ui.reader.readerRoute
 import com.ziaee.zabankhan.watch.*

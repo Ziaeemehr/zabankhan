@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.LocalAppContainer
 import com.ziaee.zabankhan.speech.createTts
 import androidx.compose.runtime.collectAsState
+import com.ziaee.zabankhan.ui.IconButton
+import com.ziaee.zabankhan.ui.Icon
 
 fun isRtlText(s: String): Boolean = s.any { it.code in 0x0600..0x06FF || it.code in 0xFB50..0xFDFF || it.code in 0xFE70..0xFEFF }
 
