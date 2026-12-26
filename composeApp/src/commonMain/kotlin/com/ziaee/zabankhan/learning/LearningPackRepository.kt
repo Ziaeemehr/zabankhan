@@ -1,6 +1,7 @@
 package com.ziaee.zabankhan.learning
 
 import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.lang.learnBase
 import com.ziaee.zabankhan.pdf.AppFiles
 import com.ziaee.zabankhan.resources.Res
 import io.ktor.client.HttpClient
@@ -21,8 +22,6 @@ import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
 
-private const val CATALOG_URL = "https://ziaeemehr.github.io/zabankhan-learn/catalog.json"
-private const val CATALOG_BASE = "https://ziaeemehr.github.io/zabankhan-learn/"
 /** English content is reviewed but not on the published site yet, so its files are read from this fixed commit. */
 internal const val ENGLISH_CONTENT_BASE =
     "https://raw.githubusercontent.com/Ziaeemehr/zabankhan-learn/58639c3373cd31f433c8c931f5ab227f23c1d269/"
@@ -48,7 +47,7 @@ internal data class LearningPackEntry(
     val lessons: Int,
     val audioBytes: Long = 0,
     val language: String,
-    @Transient val base: String = CATALOG_BASE,
+    @Transient val base: String = learnBase(language),
 ) {
     init {
         require(level.uppercase() in learningLevels && version > 0 && bytes > 0 && units > 0 && lessons > 0)
@@ -119,8 +118,8 @@ internal class LearningPackRepository(
 ) {
     private val writes = Mutex()
 
-    suspend fun fetchCatalog(): LearningPackCatalog {
-        val response = http.get(CATALOG_URL)
+    suspend fun fetchCatalog(language: String): LearningPackCatalog {
+        val response = http.get(learnBase(language) + "catalog.json")
         require(response.status == HttpStatusCode.OK) { "Learning catalog request failed" }
         val remote = json.decodeFromString<LearningPackCatalog>(response.bodyAsBytes().decodeToString())
         val english = englishCatalog()?.let { json.decodeFromString<LearningPackCatalog>(it.decodeToString()).packs }.orEmpty()
@@ -134,7 +133,7 @@ internal class LearningPackRepository(
         onAudioProgress: (Float) -> Unit = {},
     ) = withContext(Dispatchers.IO) {
         writes.withLock {
-            val entry = requireNotNull((catalog ?: fetchCatalog()).newestFor(language, level))
+            val entry = requireNotNull((catalog ?: fetchCatalog(language)).newestFor(language, level))
             val installed = installedLearningPackFiles(language, level, storage).firstOrNull()
             if (installed != null && installed.version > entry.version) return@withLock
             val cached = installed?.takeIf { it.version == entry.version }?.let {

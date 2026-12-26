@@ -68,7 +68,7 @@ class VideoPronunciationTest {
         val fs = FileSystem.SYSTEM
         val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "video-pronunciation-${Random.nextLong()}"
         try {
-            val repo = VideoPronunciationRepository(http, root, fs, "https://example.test/vp")
+            val repo = VideoPronunciationRepository(http, root, fs, { "https://example.test/vp" })
             val hits = repo.search(Languages.FRENCH, "Chair de poule")
             assertEquals(listOf(PronunciationHit("vid1", "Chan A", 1000, 2500, "Ça me donne la chair de poule.")), hits)
             assertEquals(2, requests.size)
@@ -88,7 +88,7 @@ class VideoPronunciationTest {
         })
         val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "video-pronunciation-${Random.nextLong()}"
         try {
-            assertFails { VideoPronunciationRepository(http, root, FileSystem.SYSTEM, "https://example.test/vp").search(Languages.FRENCH, "poule") }
+            assertFails { VideoPronunciationRepository(http, root, FileSystem.SYSTEM, { "https://example.test/vp" }).search(Languages.FRENCH, "poule") }
         } finally { FileSystem.SYSTEM.deleteRecursively(root) }
     }
 

@@ -4,6 +4,7 @@ import androidx.room.immediateTransaction
 import androidx.room.useWriterConnection
 import com.ziaee.zabankhan.data.*
 import com.ziaee.zabankhan.lang.LanguageSpec
+import com.ziaee.zabankhan.lang.learnBase
 import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.pdf.AppFiles
 import io.ktor.client.HttpClient
@@ -536,8 +537,8 @@ class DatasetRepository(
     private suspend fun asset(source: DatasetSource, path: String): String = assetBytes(source, path).decodeToString()
 
     private fun datasetRoot(source: DatasetSource): Path = "${AppFiles.filesDir}/dataset_packs/${source.language}".toPath()
-    private fun manifestUrl(source: DatasetSource) = "https://ziaeemehr.github.io/zabankhan-learn/packs/${source.language}/dataset/manifest.json"
-    private fun fileUrl(source: DatasetSource, file: String) = "https://ziaeemehr.github.io/zabankhan-learn/packs/${source.language}/dataset/$file"
+    private fun manifestUrl(source: DatasetSource) = fileUrl(source, "manifest.json")
+    private fun fileUrl(source: DatasetSource, file: String) = "${learnBase(source.language)}packs/${source.language}/dataset/$file"
     private fun validateDatasetFile(file: String) { require(!file.startsWith('/') && file.split('/').none { it == ".." }) }
 }
 

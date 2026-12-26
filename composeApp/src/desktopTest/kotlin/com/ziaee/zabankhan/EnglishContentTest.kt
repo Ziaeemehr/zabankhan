@@ -27,7 +27,7 @@ class EnglishContentTest {
     @Test fun packsComeFromTheirOwnAddress() = runTest {
         val http = HttpClient(MockEngine { respond("""{"schemaVersion":1,"packs":[]}""") })
         try {
-            val catalog = LearningPackRepository(http, LearningPackRepositoryTest.MemoryStorage(), FileSystem.SYSTEM_TEMPORARY_DIRECTORY).fetchCatalog()
+            val catalog = LearningPackRepository(http, LearningPackRepositoryTest.MemoryStorage(), FileSystem.SYSTEM_TEMPORARY_DIRECTORY).fetchCatalog("en")
             for (level in listOf("A1", "A2", "B1")) assertEquals(ENGLISH_CONTENT_BASE, catalog.newestFor("en", level)?.base)
         } finally { http.close() }
     }

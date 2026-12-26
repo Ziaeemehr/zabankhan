@@ -73,4 +73,12 @@ class ItalianLanguageTest {
         assertTrue(news.flatMap { it.categories }.containsAll(listOf("sports", "cooking", "culture", "science")))
         assertEquals(setOf("it.wikipedia.org", "it.wikisource.org"), sources.filterIsInstance<WikiSource>().map { it.host }.toSet())
     }
+
+    @Test fun allItalianDownloadsComeFromOneRepository() {
+        val repo = "https://ziaeemehr.github.io/zabankhan-langs/"
+        assertEquals(listOf(repo, repo, repo), listOf(italian.learnBase, italian.dictionaryBase, learnBase("it")))
+        assertEquals("https://ziaeemehr.github.io/zabankhan-learn/", Languages.SPANISH.learnBase)
+        assertEquals("https://ziaeemehr.github.io/zabankhan-dict/", Languages.SPANISH.dictionaryBase)
+        assertEquals("https://ziaeemehr.github.io/zabankhan-learn/", learnBase("a2"))
+    }
 }

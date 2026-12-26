@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.material3.MaterialTheme
+import com.ziaee.zabankhan.lang.learnBase
 import com.ziaee.zabankhan.pdf.AppFiles
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.loadImportImage
@@ -28,7 +29,6 @@ import okio.FileSystem
 import okio.Path.Companion.toPath
 import org.jetbrains.compose.resources.painterResource
 
-private const val LEARNING_CONTENT_BASE = "https://ziaeemehr.github.io/zabankhan-learn/"
 private val learningImageCache = linkedMapOf<String, ImageBitmap>()
 
 internal fun isRemoteLessonImageKey(key: String?): Boolean =
@@ -90,7 +90,7 @@ internal suspend fun downloadLessonImage(path: String): String? = withContext(Di
     val fs = FileSystem.SYSTEM
     try {
         if (fs.metadataOrNull(target)?.isRegularFile == true) return@withContext target.toString()
-        val base = if (path.startsWith("images/en/")) ENGLISH_CONTENT_BASE else LEARNING_CONTENT_BASE
+        val base = if (path.startsWith("images/en/")) ENGLISH_CONTENT_BASE else learnBase(path.split('/')[1])
         val response = learningPackHttp.get(base + path)
         if (response.status != HttpStatusCode.OK) return@withContext null
         val bytes = response.bodyAsBytes()

@@ -461,7 +461,7 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
     private suspend fun fetch(lang: LanguageSpec, name: String): String {
         readDictionaryPreviewFile("${lang.code}/v2/$name.json")?.let { return it }
         if (name != "index") peerShard("${lang.code}/v2", name)?.let { return it }
-        val response = http.get("https://ziaeemehr.github.io/zabankhan-dict/${lang.code}/v2/$name.json")
+        val response = http.get("${lang.dictionaryBase}${lang.code}/v2/$name.json")
         check(response.status.value in 200..299) { "Dictionary HTTP ${response.status.value}" }
         return response.bodyAsText()
     }
@@ -610,7 +610,7 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
 
     private suspend fun fetchDefinitionPack(pack: String, key: String): String {
         if (key != "index") peerShard("$pack/v1", key)?.let { return it }
-        val response = http.get("https://ziaeemehr.github.io/zabankhan-dict/$pack/v1/$key.json")
+        val response = http.get("${(Languages.byCode(pack.substringBefore('/')) ?: Languages.FRENCH).dictionaryBase}$pack/v1/$key.json")
         check(response.status.value in 200..299) { "Dictionary HTTP ${response.status.value}" }
         return response.bodyAsText()
     }

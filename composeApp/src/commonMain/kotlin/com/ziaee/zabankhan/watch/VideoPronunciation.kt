@@ -108,7 +108,7 @@ class VideoPronunciationRepository(
     private val http: HttpClient,
     private val root: Path = "${AppFiles.filesDir}/video-pronunciation".toPath(),
     private val fs: FileSystem = FileSystem.SYSTEM,
-    private val baseUrl: String = "https://ziaeemehr.github.io/zabankhan-learn/video-pronunciation",
+    private val baseUrl: (LanguageSpec) -> String = { "${it.learnBase}video-pronunciation" },
 ) {
     private val mutex = Mutex()
     private val indexes = mutableMapOf<String, PronunciationIndex>()
@@ -129,7 +129,7 @@ class VideoPronunciationRepository(
     suspend fun phrases(lang: LanguageSpec): PronunciationPhrases? = mutex.withLock {
         val expected = index(lang).phrasesHash ?: return@withLock null
         val path = root / lang.code / "phrases.json"
-        val raw = read(path)?.takeIf { it.encodeUtf8().sha256().hex() == expected } ?: fetch("${lang.code}/phrases.json").also {
+        val raw = read(path)?.takeIf { it.encodeUtf8().sha256().hex() == expected } ?: fetch(lang, "phrases.json").also {
             check(it.encodeUtf8().sha256().hex() == expected) { "Video pronunciation phrase list failed its checksum" }
             write(path, it)
         }
@@ -139,7 +139,7 @@ class VideoPronunciationRepository(
     private suspend fun index(lang: LanguageSpec): PronunciationIndex {
         indexes[lang.code]?.let { return it }
         val path = root / lang.code / "index.json"
-        val fresh = runCatching { fetch("${lang.code}/index.json").also { parsePronunciationIndex(it, lang) } }
+        val fresh = runCatching { fetch(lang, "index.json").also { parsePronunciationIndex(it, lang) } }
         fresh.getOrNull()?.let { write(path, it) }
         val raw = fresh.getOrNull() ?: read(path) ?: throw fresh.exceptionOrNull()!!
         return parsePronunciationIndex(raw, lang).also { indexes[lang.code] = it }
@@ -149,14 +149,14 @@ class VideoPronunciationRepository(
     private suspend fun shard(lang: LanguageSpec, key: String, sha256: String): String {
         val path = root / lang.code / "$key.json"
         read(path)?.takeIf { it.encodeUtf8().sha256().hex() == sha256 }?.let { return it }
-        val raw = fetch("${lang.code}/shards/$key.json")
+        val raw = fetch(lang, "shards/$key.json")
         check(raw.encodeUtf8().sha256().hex() == sha256) { "Video pronunciation shard $key failed its checksum" }
         write(path, raw)
         return raw
     }
 
-    private suspend fun fetch(name: String): String {
-        val response = http.get("$baseUrl/$name")
+    private suspend fun fetch(lang: LanguageSpec, name: String): String {
+        val response = http.get("${baseUrl(lang)}/${lang.code}/$name")
         check(response.status.value in 200..299) { "Video pronunciation HTTP ${response.status.value}" }
         return response.bodyAsText()
     }

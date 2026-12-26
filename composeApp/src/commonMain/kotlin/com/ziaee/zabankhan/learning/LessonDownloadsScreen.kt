@@ -69,7 +69,7 @@ internal fun rememberLessonDownloads(language: String, active: Boolean): LessonD
     val state = remember { LessonDownloadsState(scope) }
     LaunchedEffect(language, active, state.reload) {
         if (active) {
-            launch { state.loadCatalog() }
+            launch { state.loadCatalog(language) }
             launch { state.loadInstallations(language) }
         }
     }
@@ -99,8 +99,13 @@ internal class LessonDownloadsState(private val scope: CoroutineScope) {
     var reload by mutableStateOf(0)
         private set
 
-    suspend fun loadCatalog() {
-        catalogResult = downloadResult { appLearningPackRepository.fetchCatalog() }
+    private var catalogLanguage = ""
+
+    suspend fun loadCatalog(language: String) {
+        // Languages can have different catalogs, so the previous one must not answer for this language.
+        if (language != catalogLanguage) catalogResult = null
+        catalogLanguage = language
+        catalogResult = downloadResult { appLearningPackRepository.fetchCatalog(language) }
     }
 
     suspend fun loadInstallations(language: String) {
