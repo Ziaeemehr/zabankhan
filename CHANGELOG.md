@@ -5,6 +5,7 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 ## Unreleased
 
 - Added Italian as an experimental learning language: offline dictionary with Persian and English meanings, grammar from A1 to B2 with posters and exercises, 4 lessons, starter texts and words, online and offline voices, speech recognition, news and recipes, Wikipedia, Wikisource, and video channels.
+- Added Russian as an experimental learning language: offline dictionary with Persian and English meanings, verb and case tables with stress marks, grammar with posters and exercises, 4 A1 lessons, starter texts and words, online and offline voices, speech recognition, news and recipes, Wikipedia, Wikisource, and video channels.
 
 ## 2.1.2
 

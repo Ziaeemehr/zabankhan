@@ -164,6 +164,14 @@ class GrammarDataTest {
         assertEquals("Artículos", posters.single().titleLearning)
     }
 
+    @Test fun russianGrammarReadsRuSuffixedPackFields() {
+        val index = """{"version":1,"sections":[{"id":"basics","titleRu":"Основы","titleFa":"پایه","notes":["cases"],"aliases":[]}]}"""
+        val noteJson = """{"version":1,"notes":[{"id":"cases","group":"basics","level":"A1","titleRu":"Падежи","titleFa":"حالت‌ها","aliasesRu":[],"aliasesFa":[],"related":[],"blocks":[{"type":"summary","markdown":[]},{"type":"usage","markdown":[]},{"type":"structure","patterns":[],"text":[]},{"type":"examples","items":[{"id":"one","ru":"Это дом","fa":"این خانه است","highlights":[]}]}]}]}"""
+        val note = parseGrammarNotes(noteJson, Languages.RUSSIAN).single()
+        assertEquals("Падежи", note.titleLearning)
+        assertEquals("Основы", parseGrammarIndex(index, Languages.RUSSIAN, listOf(note)).single().titleLearning)
+    }
+
     @Test fun italianGrammarReadsItSuffixedPackFields() {
         val noteJson = """{"version":1,"notes":[{"id":"articles","group":"basics","level":"A1","titleIt":"Articoli","titleFa":"حرف تعریف","aliasesIt":["il lo la i gli le"],"aliasesFa":[],"related":[],"blocks":[{"type":"summary","markdown":[]},{"type":"usage","markdown":[]},{"type":"structure","patterns":[],"text":[]},{"type":"examples","items":[{"id":"one","it":"La casa","fa":"خانه","highlights":[[0,2]]}]}]}]}"""
         val note = parseGrammarNotes(noteJson, Languages.ITALIAN).single()

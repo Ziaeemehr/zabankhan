@@ -23,7 +23,9 @@ data class PronunciationHit(val videoId: String, val channel: String, val startM
  */
 internal fun normalizePronunciationText(text: String, distinctAccents: String = ""): String = buildString {
     val lowercase = text.lowercase()
-    val normalized = if ('ñ' in distinctAccents) lowercase.replace("n\u0303", "ñ") else lowercase
+    val composed = if ('ñ' in distinctAccents) lowercase.replace("n\u0303", "ñ") else lowercase
+    // Russian: ё is spelled е as often as not, while й (also decomposed) is its own letter.
+    val normalized = composed.replace("и\u0306", "й").replace('ё', 'е')
     for (raw in normalized) {
         for (c in if (raw in distinctAccents) raw.toString() else foldForSearch(raw.toString())) {
             if (c.isLetterOrDigit()) append(c) else if (isNotEmpty() && last() != ' ') append(' ')

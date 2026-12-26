@@ -21,6 +21,7 @@ import org.jetbrains.compose.resources.stringResource
     Languages.GERMAN.code -> stringResource(Res.string.language_german)
     Languages.SPANISH.code -> stringResource(Res.string.language_spanish)
     Languages.ITALIAN.code -> stringResource(Res.string.language_italian)
+    Languages.RUSSIAN.code -> stringResource(Res.string.language_russian)
     else -> lang.nativeName
 }
 

@@ -19,15 +19,15 @@ BOOSTED = {"Friends": 120}
 
 # Broadcasters' manual captions in these languages are condensed and do not match the speech word for word,
 # so the automatic track of the spoken language is used first. It also carries the time of every word.
-VERBATIM_AUTO = {"de", "es", "it"}
+VERBATIM_AUTO = {"de", "es", "it", "ru"}
 
 # Accented letters that make different words ("schon" / "schön"). Must match LanguageSpec.distinctAccents.
-DISTINCT_ACCENTS = {"de": "äöü", "es": "ñ"}
+DISTINCT_ACCENTS = {"de": "äöü", "es": "ñ", "ru": "й"}
 
 
 def parse_channels(kt_text, lang):
     names = {"fr": "frenchChannels", "en": "englishChannels", "de": "germanChannels",
-             "es": "spanishChannels", "it": "italianChannels"}
+             "es": "spanishChannels", "it": "italianChannels", "ru": "russianChannels"}
     if lang not in names:
         raise ValueError("unsupported language: " + lang)
     name = names[lang]
@@ -192,6 +192,10 @@ SENTENCE_ABBREVIATIONS = {
     ),
     "it": re.compile(
         r"(?<![^\W\d_])(?:sig(?:\.\s*ra|\.\s*na|g)?|dott(?:\.\s*ssa)?|prof(?:\.\s*ssa)?|avv|ing|geom|ecc|es|p\.\s*es|pag|pp|n|art|cap|a\.\s*c|d\.\s*c)\.",
+        re.IGNORECASE,
+    ),
+    "ru": re.compile(
+        r"(?<![^\W\d_])(?:т\.\s*е|т\.\s*д|т\.\s*п|гг|г|вв|в|др|пр|им|ул|д|кв|стр|руб|тыс|млн|проф|см|напр)\.",
         re.IGNORECASE,
     ),
 }

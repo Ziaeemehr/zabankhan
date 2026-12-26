@@ -51,6 +51,12 @@ class VideoPronunciationTest {
         assertEquals(listOf(0..6), pronunciationMatch("Perche\u0301?", "perchè", kept)?.words)
     }
 
+    @Test fun russianFoldsStressAndYoButKeepsShortI() {
+        val kept = Languages.RUSSIAN.distinctAccents
+        assertEquals("все еще мой йод", normalizePronunciationText("Всё ещё мо\u0301й и\u0306од!", kept))
+        assertNull(pronunciationMatch("Мои книги.", "мой", kept))
+    }
+
     @Test fun searchesOneShardVerifiesItAndReusesTheCache() = runTest {
         val key = pronunciationShardKey("chair")
         val shard = """{"chair":[[0,1000,2500,"Ça me donne la chair de poule."],[1,5,9,"La chair est fraîche."]]}"""

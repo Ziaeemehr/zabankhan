@@ -542,6 +542,34 @@ class OwnDictionaryTest {
         }
     }
 
+    @Test fun russianNormalizationAndShardKeysFollowTheContract() {
+        assertEquals("все", normalizeDictionaryQuery("Всё"))
+        assertEquals("мой", normalizeDictionaryQuery("мо\u0301и\u0306"))
+        assertEquals("молоко", normalizeDictionaryQuery("молоко\u0301"))
+        assertEquals(listOf("молоко"), dictionaryLookupCandidates("«молоко\u0301»", Languages.RUSSIAN))
+        for ((word, key) in listOf("дом" to "do", "ёж" to "ej", "йод" to "yo", "щука" to "wu", "чай" to "qa",
+                "юг" to "ug", "объём" to "ob", "подъезд" to "po", "э" to "e_", "мы" to "my", "ь" to "__")) {
+            assertEquals(key, dictionaryShardKey(word), word)
+        }
+        assertEquals("ob_", dictionaryShardKey("объём", setOf("ob")))
+    }
+
+    @Test fun russianFormsFollowThePackContract() {
+        val lang = Languages.RUSSIAN
+        val noun = decodeDictionaryEntry(Json.parseToJsonElement(
+            """[1,"вода","noun",4,"","f","",[],{"stressed":["вода\u0301"],"nominative":["вода\u0301","во\u0301ды"],"genitive":["воды\u0301",""]}]"""))
+        assertEquals("вода\u0301", noun.displayDictionaryHeadword(lang))
+        assertEquals("вода", noun.word)
+        assertEquals(listOf("nominative" to listOf("вода\u0301", "во\u0301ды"), "genitive" to listOf("воды\u0301", "")), russianCaseRows(noun.forms))
+        assertEquals(listOf("nominative" to listOf("я")), russianCaseRows(mapOf("nominative" to listOf("я"))))
+        val verb = decodeDictionaryEntry(Json.parseToJsonElement(
+            """[2,"читать","verb",4,"","","",[],{"aspect":["imperfective"],"present":["чита\u0301ю","","","","",""],"future":["бу\u0301ду чита\u0301ть"],"past":["чита\u0301л","чита\u0301ла","чита\u0301ло","чита\u0301ли"],"imperative":["чита\u0301й","чита\u0301йте"]}]"""))
+        assertEquals(listOf("pres", "fut", "past", "imperative"), dictionaryConjugationTenses(verb.forms, lang))
+        assertEquals(listOf("я", "ты", "он/она/оно", "мы", "вы", "они"), dictionaryTensePronouns("pres", lang))
+        assertEquals(listOf("он", "она", "оно", "они"), dictionaryTensePronouns("past", lang))
+        assertEquals(listOf("ты", "вы"), dictionaryTensePronouns("imperative", lang))
+    }
+
     @Test fun italianNounArticlesAndVerbFormsFollowThePackContract() {
         val lang = Languages.ITALIAN
         val noun = decodeDictionaryEntry(Json.parseToJsonElement(

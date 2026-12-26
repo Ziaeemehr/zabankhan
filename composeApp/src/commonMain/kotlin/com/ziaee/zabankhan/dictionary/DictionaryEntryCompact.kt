@@ -42,9 +42,11 @@ import com.ziaee.zabankhan.data.VocabEntry
 import com.ziaee.zabankhan.data.VocabList
 import com.ziaee.zabankhan.lang.LanguageSpec
 import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.lang.Script
 import com.ziaee.zabankhan.lang.isRtlText
 import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.resources.own_listen
+import com.ziaee.zabankhan.resources.own_de_neuter
 import com.ziaee.zabankhan.resources.own_form_f
 import com.ziaee.zabankhan.resources.own_form_m
 import com.ziaee.zabankhan.resources.own_dictionary_word_family
@@ -289,15 +291,17 @@ private fun FamilyPairRow(
 }
 
 internal fun Entry.displayDictionaryHeadword(lang: LanguageSpec): String =
-    if (lang.dictionaryHeadwordArticles) wordFamilyArticle(lang).orEmpty() + word else word
+    if (lang.dictionaryHeadwordArticles) wordFamilyArticle(lang).orEmpty() + word
+    else forms["stressed"]?.firstOrNull()?.takeIf(String::isNotBlank) ?: word
 
 @Composable
 internal fun dictionaryGenderLabel(entry: Entry, lang: LanguageSpec): String {
-    if (lang.dictionaryPluralArticles.isEmpty()) return entry.gender
+    if (lang.dictionaryPluralArticles.isEmpty() && lang.script != Script.CYRILLIC) return entry.gender
     return when (entry.gender) {
         "m" -> stringResource(Res.string.own_form_m)
         "f" -> stringResource(Res.string.own_form_f)
         "mf" -> stringResource(Res.string.own_form_m) + " / " + stringResource(Res.string.own_form_f)
+        "n" -> stringResource(Res.string.own_de_neuter)
         else -> entry.gender
     }
 }

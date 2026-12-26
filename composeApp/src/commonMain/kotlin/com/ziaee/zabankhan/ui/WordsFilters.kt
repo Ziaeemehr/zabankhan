@@ -33,6 +33,11 @@ amico,friend,L’amico arriva oggi,Italiano
 acqua,water,Bevo dell’acqua,Italiano
 parlare,to speak,Mi piace parlare italiano,Italiano
 """
+    Languages.RUSSIAN.code -> """word,meaning,sentence,deck
+друг,friend,Мой друг приходит сегодня.,Русский
+вода,water,"Дайте, пожалуйста, воды.",Русский
+говорить,to speak,Я люблю говорить по-русски.,Русский
+"""
     Languages.SPANISH.code -> """word,meaning,sentence,deck
 hola,hello / سلام,"Hola, ¿cómo estás?",Básico
 gracias,thank you / ممنون,¡Muchas gracias!,Básico

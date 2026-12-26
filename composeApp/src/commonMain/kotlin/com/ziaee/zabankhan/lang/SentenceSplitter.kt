@@ -66,7 +66,7 @@ fun splitSentences(text: String, lang: LanguageSpec): List<IntRange> = buildList
             while (next < text.length && text[next].isWhitespace()) next++
             val nextChar = text.getOrNull(next)
             val canStart = nextChar == null || nextChar.isUpperCase() || nextChar.isDigit() ||
-                nextChar in "\"'«“‘([{" || (lang.script != Script.LATIN && nextChar.isLetter())
+                nextChar in "\"'«“‘([{" || (lang.script == Script.ARABIC && nextChar.isLetter())
             val hasOpener = nextChar != null && nextChar in lang.sentenceOpeners
             if (next == text.length || hasOpener || (next > end && canStart)) {
                 val continues = !hasOpener && next < text.length && text[index] == '.' && end == index + 1 &&

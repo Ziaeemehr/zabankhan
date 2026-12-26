@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.asComposeImageBitmap
 import com.ziaee.zabankhan.data.iosDocumentsDir
 import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.lang.Script
 import kotlinx.cinterop.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
@@ -150,7 +151,8 @@ actual fun createOcrEngine(): OcrEngine = object : OcrEngine {
         currentCoroutineContext().ensureActive()
         val request = VNRecognizeTextRequest()
         request.recognitionLevel = VNRequestTextRecognitionLevelAccurate
-        request.recognitionLanguages = listOf(language.code)
+        // Vision knows Russian only by its full locale.
+        request.recognitionLanguages = listOf(if (language.script == Script.CYRILLIC) language.sttLocale else language.code)
         request.usesLanguageCorrection = true
         // Vision accepts native pixels directly; avoid PNG -> ByteArray -> NSData -> UIImage.
         image.asSkiaBitmap().withBitmapContext { context ->

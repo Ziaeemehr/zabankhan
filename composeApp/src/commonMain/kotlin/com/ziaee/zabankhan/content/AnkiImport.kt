@@ -59,6 +59,8 @@ private fun decodeNumericEntities(text: String): String = NUMERIC_ENTITY.replace
 private fun Char.isLatinLetter() =
     isLetter() && (this in 'A'..'z' || this in 'À'..'ɏ' || this in 'Ḁ'..'ỿ')
 
+private fun Char.isCyrillicLetter() = isLetter() && this in '\u0400'..'\u052F'
+
 private fun Char.isArabicLetter() =
     isLetter() && (this in '؀'..'ۿ' || this in 'ݐ'..'ݿ' ||
         this in 'ࢠ'..'ࣿ' || this in 'ﭐ'..'﷿' || this in 'ﹰ'..'﻿')
@@ -71,9 +73,11 @@ internal fun mapAnkiCard(
     if (word.isEmpty()) return null
     val lines = cleanAnkiText(card.back).lines().filter { it.isNotEmpty() }
     val firstBack = lines.firstOrNull()
-    if (spec?.script == Script.LATIN && meaningLang?.let(Languages::byCode)?.script == Script.ARABIC &&
-        front.any(Char::isArabicLetter) && front.none(Char::isLatinLetter) &&
-        firstBack != null && firstBack.any(Char::isLatinLetter) && firstBack.none(Char::isArabicLetter)
+    val isLearningLetter: (Char) -> Boolean =
+        if (spec?.script == Script.CYRILLIC) Char::isCyrillicLetter else Char::isLatinLetter
+    if ((spec?.script == Script.LATIN || spec?.script == Script.CYRILLIC) && meaningLang?.let(Languages::byCode)?.script == Script.ARABIC &&
+        front.any(Char::isArabicLetter) && front.none(isLearningLetter) &&
+        firstBack != null && firstBack.any(isLearningLetter) && firstBack.none(Char::isArabicLetter)
     ) {
         return MappedAnkiCard(firstBack, front, lines.drop(1).joinToString(" "))
     }

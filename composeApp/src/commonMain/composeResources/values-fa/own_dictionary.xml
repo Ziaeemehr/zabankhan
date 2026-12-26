@@ -84,4 +84,25 @@
     <string name="own_it_past_historic">گذشتهٔ دور (passato remoto)</string>
     <string name="own_it_present_perfect">ماضی نقلی (passato prossimo)</string>
     <string name="own_it_subjunctive_imperfect">گذشتهٔ التزامی</string>
+    <string name="own_ru_instrumental">حالت ابزاری</string>
+    <string name="own_ru_prepositional">حالت پیش‌اضافه‌ای</string>
+    <string name="own_ru_declension">صرف</string>
+    <string name="own_ru_aspect">نمود</string>
+    <string name="own_ru_aspect_partner">جفت نمودی</string>
+    <string name="own_ru_imperfective">ناقص</string>
+    <string name="own_ru_perfective">کامل</string>
+    <string name="own_ru_animacy">جانداری</string>
+    <string name="own_ru_animate">جاندار</string>
+    <string name="own_ru_inanimate">بی‌جان</string>
+    <string name="own_ru_indeclinable">صرف‌ناپذیر</string>
+    <string name="own_ru_short_forms">صورت‌های کوتاه</string>
+    <string name="own_ru_participle">صفت‌های فعلی</string>
+    <string name="own_ru_col_m">مذکر</string>
+    <string name="own_ru_col_n">خنثی</string>
+    <string name="own_ru_col_f">مؤنث</string>
+    <string name="own_ru_col_pl">جمع</string>
+    <string name="own_ru_nominative">حالت نهادی</string>
+    <string name="own_ru_genitive">حالت اضافی</string>
+    <string name="own_ru_dative">حالت برایی</string>
+    <string name="own_ru_accusative">حالت رایی</string>
 </resources>

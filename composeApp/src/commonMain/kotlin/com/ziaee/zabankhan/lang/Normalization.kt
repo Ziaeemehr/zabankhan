@@ -28,6 +28,7 @@ private fun foldChar(c: Char, lang: LanguageSpec): String {
         else -> c.lowercase()
     }
     val lower = c.lowercase()
+    if (lang.script == Script.CYRILLIC && lower == "ё") return "е"
     // Text matching folds ß. V2 dictionary lookups use the pack's own normalization.
     if (lang.code == Languages.GERMAN.code && lower == "ß") return "ss"
     return latinFolds[lower.singleOrNull()] ?: when (c) {
@@ -40,6 +41,7 @@ private val composedMatchAccents = mapOf(
     'n' to '\u0303' to 'ñ', 'e' to '\u0301' to 'é',
     'a' to '\u0300' to 'à', 'e' to '\u0300' to 'è', 'i' to '\u0300' to 'ì',
     'o' to '\u0300' to 'ò', 'u' to '\u0300' to 'ù',
+    'и' to '\u0306' to 'й',
 )
 
 internal fun foldMatchChar(text: String, index: Int, lang: LanguageSpec): String {

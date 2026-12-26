@@ -36,6 +36,7 @@ fun looksLikeScript(text: String, script: Script): Boolean {
         c in 'A'..'Z' || c in 'a'..'z' || c.code in 0x00C0..0x024F || c.code in 0x1E00..0x1EFF -> Script.LATIN
         c.code in 0x0600..0x06FF || c.code in 0x0750..0x077F || c.code in 0x08A0..0x08FF ||
             c.code in 0xFB50..0xFDFF || c.code in 0xFE70..0xFEFF -> Script.ARABIC
+        c.code in 0x0400..0x052F -> Script.CYRILLIC
         else -> Script.OTHER
     }
     val letters = text.filter(Char::isLetter)

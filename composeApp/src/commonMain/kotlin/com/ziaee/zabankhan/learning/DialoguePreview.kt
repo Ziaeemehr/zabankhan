@@ -29,7 +29,7 @@ private val meaningLocale = Regex("[a-z]{2,3}(?:-[a-z0-9]{2,8})*")
 internal fun validMeaningTranslations(translations: Map<String, String>): Boolean =
     translations.all { (locale, text) -> locale != "fa" && meaningLocale.matches(locale) && text.isNotBlank() }
 
-private const val LATIN_LETTERS = "A-Za-zÀ-ÖØ-öø-ɏḀ-ỿ"
+private const val LATIN_LETTERS = "A-Za-zÀ-ÖØ-öø-ɏḀ-ỿ\u0400-\u052F" // and Cyrillic: every LTR alphabet in use
 private const val RUN_SPACES = " \u00A0\u202F"
 private val latinRun = Regex("(?:[0-9]+[$RUN_SPACES]*)?[$LATIN_LETTERS]" +
     "[$LATIN_LETTERS\u0300-\u036F0-9$RUN_SPACES’'?!.,;:\\-\u2011]*")
