@@ -51,17 +51,17 @@
    },
    {
     "upper": "OU",
-    "word": "loup",
-    "wordAudio": "w-6c-6f-75-70",
-    "picture": "wolf",
+    "word": "route",
+    "wordAudio": "w-72-6f-75-74-65",
+    "picture": "road",
     "fa": {
      "sound": "صدای «او»",
-     "meaning": "گرگ",
+     "meaning": "جاده",
      "tip": ""
     },
     "en": {
      "sound": "like oo in moon",
-     "meaning": "wolf",
+     "meaning": "road",
      "tip": ""
     }
    },

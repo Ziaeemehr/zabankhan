@@ -13,7 +13,7 @@ PICTURES = {
     "phone": "Telephone", "photo": "Camera with flash", "rabbit": "Rabbit face", "road": "Motorway", "salt": "Salt", "school": "School",
     "ship": "Ship", "star": "Glowing star", "sunflower": "Sunflower", "tooth": "Tooth", "toothbrush": "Toothbrush",
     "train": "Locomotive", "tree": "Deciduous tree", "umbrella": "Umbrella", "water": "Droplet", "window": "Window",
-    "wolf": "Wolf", "yoga": "Person in lotus position", "spruce": "Evergreen tree",
+    "yoga": "Person in lotus position", "spruce": "Evergreen tree",
 }
 
 SOURCE = "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/"

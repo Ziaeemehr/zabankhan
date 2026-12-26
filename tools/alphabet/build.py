@@ -37,7 +37,7 @@ def card(line, clips):
     clips[out["wordAudio"]] = word
     if lower:
         out |= {"lower": lower, "name": name, "nameAudio": clip_name("n", name)}
-        clips[out["nameAudio"]] = name
+        clips[out["nameAudio"]] = content.SPOKEN.get(("ru", name), name)  # only Russian cards carry a name
     return out
 
 
@@ -63,7 +63,8 @@ def lesson(lang):
 
 async def record(text, voice, path):
     import edge_tts
-    rate = "-45%" if len(text) == 1 and text.upper() in "AEIOUÄÖÜАЕЁИОУЫЭЮЯ" else "-10%"  # a lone vowel is over in a blink
+    bare = text.replace("\u0301", "")
+    rate = "-45%" if len(bare) == 1 and bare.upper() in "AEIOUÄÖÜАЕЁИОУЫЭЮЯ" else "-10%"  # a lone vowel is over in a blink
     for attempt in range(6):
         try:
             data = b"".join([c["data"] async for c in edge_tts.Communicate(text, voice, rate=rate).stream()

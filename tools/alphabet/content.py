@@ -81,7 +81,7 @@ W|||صدای «و» فارسی|like v in very|Wasser|آب|water|water|حرف V �
 É|||نزدیک به «اِ»، با دهان بسته‌تر|like the start of ay in day|étoile|ستاره|star|star||
 Ç|||صدای «س»|like s in sun|garçon|پسر|boy|boy|پیش از a, o, u می‌آید.|It comes before a, o, u.
 CH|||صدای «ش»|like sh in shop|chat|گربه|cat|cat|حرف t در پایان این کلمه خوانده نمی‌شود.|The final t of this word is silent.
-OU|||صدای «او»|like oo in moon|loup|گرگ|wolf|wolf||
+OU|||صدای «او»|like oo in moon|route|جاده|road|road||
 U|||زبان در جای «ای»، لب‌ها گرد|say ee with round lips|lune|ماه|moon|moon||
 OI|||صدای «اُوآ» در یک حرکت|like wa|oiseau|پرنده|bird|bird||
 ON|||«اُ» تودماغی؛ «ن» جدا شنیده نمی‌شود|a nasal o; no separate n|ballon|توپ|ball|ball|در bonjour هم همین صدا را می‌شنوید.|You hear it in bonjour too.
@@ -103,7 +103,8 @@ KN|||حرف k خوانده نمی‌شود|the k is silent|knife|چاقو|knife|
 }
 
 # Letter names as shown on the board. The voice reads the bare letter, except for SPOKEN.
-SPOKEN = {("es", "Y"): "ye", ("de", "ß"): "Eszett"}
+# Bare Russian names the voice misreads: о as the unstressed preposition (а), че as чё, ща as щи.
+SPOKEN = {("ru", "о"): "о́", ("ru", "че"): "чэ", ("ru", "ща"): "щя", ("es", "Y"): "ye", ("de", "ß"): "Eszett"}
 NAMES = {
 "it": "A:a B:bi C:ci D:di E:e F:effe G:gi H:acca I:i L:elle M:emme N:enne O:o P:pi Q:cu R:erre S:esse T:ti U:u V:vu Z:zeta",
 "es": "A:a B:be C:ce D:de E:e F:efe G:ge H:hache I:i J:jota K:ka L:ele M:eme N:ene Ñ:eñe O:o P:pe Q:cu R:erre S:ese T:te U:u V:uve W:uve_doble X:equis Y:ye Z:zeta",
@@ -112,6 +113,7 @@ NAMES = {
 "en": " ".join(f"{c}:{c}" for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"),
 }
 
-# (voice, locale); the same Edge voices the lessons use.
-VOICES = {"ru": "ru-RU-SvetlanaNeural", "it": "it-IT-IsabellaNeural", "es": "es-ES-ElviraNeural",
-          "de": "de-DE-KatjaNeural", "fr": "fr-FR-DeniseNeural", "en": "en-US-JennyNeural"}
+# Not the app's default voices where those are unclear on single letters and words: Denise puts a t or d before
+# an initial vowel, Isabella's P sounds like T, Svetlana's ы is close to и and her Щ to Ш.
+VOICES = {"ru": "ru-RU-DmitryNeural", "it": "it-IT-DiegoNeural", "es": "es-ES-ElviraNeural",
+          "de": "de-DE-KatjaNeural", "fr": "fr-FR-HenriNeural", "en": "en-US-JennyNeural"}
