@@ -100,7 +100,8 @@ object Languages {
             DictionaryLink("Linguee", "https://www.linguee.com/french-english/search?source=auto&query={word}", setOf("en")),
             DictionaryLink("Wiktionary", "https://fr.wiktionary.org/wiki/{word}"),
         ),
-        onlineVoices = listOf("fr-FR-DeniseNeural", "fr-FR-HenriNeural", "fr-FR-VivienneMultilingualNeural", "fr-FR-RemyMultilingualNeural", "fr-CA-SylvieNeural", "fr-CA-AntoineNeural", "fr-BE-CharlineNeural", "fr-CH-ArianeNeural"),
+        // Henri is the default: Denise adds a t or d before a lone word that starts with a vowel (école, éléphant).
+        onlineVoices = listOf("fr-FR-HenriNeural", "fr-FR-DeniseNeural", "fr-FR-VivienneMultilingualNeural", "fr-FR-RemyMultilingualNeural", "fr-CA-SylvieNeural", "fr-CA-AntoineNeural", "fr-BE-CharlineNeural", "fr-CH-ArianeNeural"),
         offlineSpeechModel = OfflineSpeechModel("vosk-model-small-fr-0.22", "https://alphacephei.com/vosk/models/vosk-model-small-fr-0.22.zip", 41),
         offlineTtsModel = OfflineTtsModel(
             dirName = "vits-piper-fr_FR-tom-medium",
