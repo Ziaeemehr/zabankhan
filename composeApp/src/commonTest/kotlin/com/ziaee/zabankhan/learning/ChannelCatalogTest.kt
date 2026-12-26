@@ -17,12 +17,13 @@ class ChannelCatalogTest {
     }
 
     @Test
-    fun searchIgnoresAccentsAndCaseAndFiltersLevelAndSource() {
-        val items = parseChannelCatalog(json)
-        assertEquals("sorbonne.2", filterResources(items, "ECOUTE").single().id)
-        assertEquals("sorbonne.1", filterResources(items, "journal mickey").single().id)
-        assertEquals("sorbonne.1", filterResources(items, level = "A2").single().id)
-        assertEquals(emptyList(), filterResources(items, source = ResourceSource.CURATED))
+    fun searchIgnoresAccentsAndCaseAndFiltersLevelAndKind() {
+        val rows = parseChannelCatalog(json).mapNotNull { it.toRow() }
+        assertEquals("sorbonne.2", filterDirectory(rows, "ECOUTE", null, null).single().id)
+        assertEquals("sorbonne.1", filterDirectory(rows, "journal mickey", null, null).single().id)
+        assertEquals("sorbonne.1", filterDirectory(rows, "", "A2", null).single().id)
+        assertEquals(2, filterDirectory(rows, "", null, DirectoryKind.BOOKS).size)
+        assertEquals(emptyList(), filterDirectory(rows, "", null, DirectoryKind.VIDEO))
         assertEquals("ecole oeuvre", foldForSearch("École Œuvre"))
     }
 

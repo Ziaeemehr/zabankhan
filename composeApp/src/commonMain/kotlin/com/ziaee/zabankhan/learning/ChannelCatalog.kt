@@ -35,7 +35,6 @@ internal data class ResourceItem(
     val source: ResourceSource,
     val url: String?,
     val descriptions: Map<String, String> = emptyMap(),
-    val draft: Boolean = false,
     val fileType: String? = null,
     val sizeBytes: Long? = null,
     val date: String? = null,
@@ -62,10 +61,10 @@ internal fun LearningResource.toItem() = ResourceItem(
         LearningResourceType.MAGAZINE -> "magazines"
         LearningResourceType.READER -> "readers"
         LearningResourceType.TEXTBOOK -> "fle"
-        LearningResourceType.AUDIO, LearningResourceType.VIDEO -> "media"
+        LearningResourceType.AUDIO, LearningResourceType.VIDEO, LearningResourceType.PODCAST -> "media"
         LearningResourceType.WEBSITE -> "sites"
     },
-    null, levels, ResourceSource.CURATED, officialUrl, descriptions, status == LearningResourceStatus.DRAFT,
+    null, levels, ResourceSource.CURATED, officialUrl, descriptions,
 )
 
 private const val accented = "àáâãäåçèéêëìíîïñòóôõöùúûüýÿ"
@@ -83,19 +82,6 @@ internal fun foldForSearch(text: String): String = buildString {
             raw == '’' -> append('\'')
             else -> append(raw)
         }
-    }
-}
-
-internal fun filterResources(
-    items: List<ResourceItem>,
-    query: String = "",
-    level: String? = null,
-    source: ResourceSource? = null,
-): List<ResourceItem> {
-    val words = foldForSearch(query).split(' ').filter { it.isNotBlank() }
-    return items.filter { item ->
-        (level == null || level in item.levels) && (source == null || item.source == source) &&
-            words.all { word -> listOf(item.title, item.series, item.category, item.subcategory.orEmpty()).any { foldForSearch(it).contains(word) } }
     }
 }
 

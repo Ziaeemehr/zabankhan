@@ -430,6 +430,7 @@ fun GrammarNoteScreen(
                 if (languageCode.isNotEmpty()) item {
                     RelatedPostersSection(languageCode, listOf(note.id), if (showPersian) "fa" else "en", MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurface)
                 }
+                if (languageCode.isNotEmpty()) item { com.ziaee.zabankhan.learning.NoteVideosSection(languageCode, note.id, note.level) }
                 val related = note.related.mapNotNull { relatedId -> notes.firstOrNull { it.id == relatedId } }
                 if (related.isNotEmpty()) item {
                     Column {

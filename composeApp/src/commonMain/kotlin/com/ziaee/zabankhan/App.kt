@@ -54,7 +54,11 @@ import com.ziaee.zabankhan.learning.LessonEndPanel
 import com.ziaee.zabankhan.learning.loadDialogueBundle
 import com.ziaee.zabankhan.learning.canFillLessonExample
 import com.ziaee.zabankhan.lang.normalizeVocabWord
-import com.ziaee.zabankhan.learning.LearningResourceScreen
+import com.ziaee.zabankhan.learning.AllResourcesScreen
+import com.ziaee.zabankhan.learning.LocalOpenTopic
+import com.ziaee.zabankhan.learning.ResourceLinks
+import com.ziaee.zabankhan.learning.ResourcesScreen
+import com.ziaee.zabankhan.learning.TopicScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -268,6 +272,15 @@ private fun NavHostController.navigateToTab(route: String) {
             val openNextLesson: (DialoguePreviewLesson) -> Unit = { lesson ->
                 if (lesson.isInteractive()) { popStudyScreens(); openDialogueLesson(lesson) } else openLessonDocument(lesson, true)
             }
+            val openTopic: (String, String?) -> Unit = { level, id ->
+                nav.navigate(if (id == null) "learn/resources?level=$level" else "resources/topic/$level/$id") { launchSingleTop = true }
+            }
+            val openAllResources: (String) -> Unit = { nav.navigate("resources/all/$it") }
+            val resourceLinks = ResourceLinks(
+                openLesson = openDialogueLesson, openPath = { nav.navigate("learn/dialogues?level=$it") },
+                openNote = { nav.navigate("grammar/note/$it") }, openVideo = { nav.navigate(watchRoute(videoId = it)) },
+                openChannel = { nav.navigate("resources/channel/$it") }, openSource = { nav.navigate("resources/source/$it") },
+            )
             val saveLessonWords: (DialoguePreviewLesson) -> Unit = { lesson ->
                 vm.action {
                     val deckName = org.jetbrains.compose.resources.getString(Res.string.learn_vocabulary_deck_name, lesson.level)
@@ -293,11 +306,13 @@ private fun NavHostController.navigateToTab(route: String) {
                 !it.startsWith("reader/") && !it.startsWith("pdf/") &&
                     !it.startsWith("watch?") && it != "achievements"
             } ?: false
-            val lessonSurface = route?.startsWith("learn/resources") == true || route == "learn/alphabet" || route == "learn/questions/{level}/{id}" || route == "learn/recap/{level}/{id}"
+            val lessonSurface = route == "learn/alphabet" || route == "learn/questions/{level}/{id}" || route == "learn/recap/{level}/{id}"
             Scaffold(
                 containerColor = when {
                     lessonSurface -> com.ziaee.zabankhan.learning.interactiveLessonColors().page
-                    route == "home" -> homeLibraryColors(MaterialTheme.colorScheme).background
+                    route == "home" || route == "resources" || route?.startsWith("resources/topic") == true ||
+                        route?.startsWith("resources/all") == true || route?.startsWith("learn/resources") == true ->
+                        homeLibraryColors(MaterialTheme.colorScheme).background
                     else -> MaterialTheme.colorScheme.background
                 },
                 snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
@@ -349,8 +364,8 @@ private fun NavHostController.navigateToTab(route: String) {
                         }
                     },
                 ) { navModifier ->
-                NavHost(nav, "home", navModifier) {
-                    composable("home") { HomeScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("review") }, { nav.navigate("videos") }, { nav.navigate("statistics") }, { nav.navigate("discover") }, { nav.navigate("grammar") }, { nav.navigate("exams") }, { nav.navigate("settings") }, { nav.navigate("words") { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }, { nav.navigate("news") }, datasets = { nav.navigate("datasets") }, achievements = { nav.navigate("achievements") }, watchVideo = { video, path, subs -> nav.navigate(watchRoute(video, path, subs)) }, shadow = { nav.navigate("shadow") }, feedback = openFeedback, openDictionary = { nav.navigate("dictionary") }, releaseAnnouncements = { nav.navigate("release-announcements") }, openLesson = openDialogueLesson, library = { nav.navigateToTab("library") }, lessonDownloads = lessonDownloads, planLevel = { nav.navigate("plan-level") { launchSingleTop = true } }) }
+                CompositionLocalProvider(LocalOpenTopic provides openTopic) { NavHost(nav, "home", navModifier) {
+                    composable("home") { HomeScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("review") }, { nav.navigate("videos") }, { nav.navigate("statistics") }, { nav.navigate("discover") }, { nav.navigate("grammar") }, { nav.navigate("exams") }, { nav.navigate("settings") }, { nav.navigate("words") { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }, { nav.navigate("news") }, datasets = { nav.navigate("datasets") }, resources = { nav.navigate("resources") }, achievements = { nav.navigate("achievements") }, watchVideo = { video, path, subs -> nav.navigate(watchRoute(video, path, subs)) }, shadow = { nav.navigate("shadow") }, feedback = openFeedback, openDictionary = { nav.navigate("dictionary") }, releaseAnnouncements = { nav.navigate("release-announcements") }, openLesson = openDialogueLesson, library = { nav.navigateToTab("library") }, lessonDownloads = lessonDownloads, planLevel = { nav.navigate("plan-level") { launchSingleTop = true } }) }
                     composable("plan-level") { com.ziaee.zabankhan.plan.PlanLevelScreen(vm, prefs) { nav.popBackStack() } }
                     composable("library") { LibraryScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("videos") }, { nav.navigate("discover") }, openAt = { id, query ->
                         nav.navigate(readerRoute(id, query))
@@ -390,7 +405,7 @@ private fun NavHostController.navigateToTab(route: String) {
                                 { nav.navigate("learn/daily-writing") }
                             } else null,
                             openExams = if (LanguageDataPacks.hasExams(language)) ({ nav.navigate("exams") }) else null,
-                            openResources = { nav.navigate("learn/resources") },
+                            openResources = { nav.navigate("resources") },
                             openDownloads = { nav.navigate("learn/downloads") },
                             openLevel = { nav.navigate("learn/dialogues?level=$it") },
                             downloads = lessonDownloads,
@@ -512,15 +527,30 @@ private fun NavHostController.navigateToTab(route: String) {
                     composable("learn/downloads") {
                         LessonDownloadsScreen(prefs.learningLang.orEmpty(), lessonDownloads, back = { nav.popBackStack() }, openLevel = { nav.navigate("learn/dialogues?level=$it") })
                     }
+                    composable("resources") {
+                        ResourcesScreen(prefs, null, resourceLinks, { nav.popBackStack() }, openTopic, openAllResources) { nav.navigate("datasets") }
+                    }
                     composable("learn/resources?level={level}", arguments = listOf(navArgument("level") { type = NavType.StringType; defaultValue = "" })) { entry ->
+                        ResourcesScreen(prefs, entry.arguments?.read { getString("level") }, resourceLinks, { nav.popBackStack() }, openTopic, openAllResources) { nav.navigate("datasets") }
+                    }
+                    composable("resources/topic/{level}/{id}") { entry ->
+                        TopicScreen(prefs, requireNotNull(entry.arguments?.read { getString("level") }), requireNotNull(entry.arguments?.read { getString("id") }),
+                            resourceLinks, { nav.popBackStack() }, openAllResources)
+                    }
+                    composable("resources/all/{level}") { entry ->
                         val language = requireNotNull(prefs.learningLang)
-                        val importPdf = rememberPdfLibraryImport(vm, language, { nav.navigate("pdf/$it") })
-                        LearningResourceScreen(
-                            language, { nav.popBackStack() }, importPdf,
-                            initialLevel = entry.arguments?.read { getString("level") },
+                        AllResourcesScreen(
+                            prefs, entry.arguments?.read { getString("level") }, resourceLinks, { nav.popBackStack() },
+                            importPdf = rememberPdfLibraryImport(vm, language, { nav.navigate("pdf/$it") }),
                             importPdfLink = { downloadLibraryPdf(container, language, it) },
                             openPdf = { nav.navigate("pdf/$it") },
                         )
+                    }
+                    composable("resources/channel/{id}") { entry ->
+                        VideoPickerScreen(vm, prefs, { nav.popBackStack() }, initialChannel = entry.arguments?.read { getString("id") }) { video, path, subs -> nav.navigate(watchRoute(video, path, subs)) }
+                    }
+                    composable("resources/source/{id}") { entry ->
+                        com.ziaee.zabankhan.discover.DiscoverScreen(vm, prefs, { nav.popBackStack() }, { nav.navigate("reader/$it") }, initialSource = entry.arguments?.read { getString("id") })
                     }
                     composable("dictionary") { DictionarySearchScreen(vm, prefs, { nav.popBackStack() }) }
                     composable("discover") { com.ziaee.zabankhan.discover.DiscoverScreen(vm, prefs, { nav.popBackStack() }, { nav.navigate("reader/$it") }) }
@@ -657,7 +687,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             },
                         )
                     }
-                }
+                } }
                 }
             }
         }

@@ -34,11 +34,19 @@ The draft CEFR estimates are A2–B1 for the two story series and B1–B2 for th
 
 ## App entry point
 
-Open Learn from the center of the bottom navigation bar, then Learning resources. The browser reads bundled metadata for the active learning language, with search and a CEFR level filter. Illustrated children's and teen magazines appear first. The PDF action opens the existing Library import and reader flow.
+Open Resources from its Home tile, from Learn, or from the end of a lesson or grammar note. The page shows topics for one level, channels and sites to follow, and "All resources" with search, a level menu and type filters. The add button there imports a PDF through the existing Library flow.
+
+Topics come from three bundled files:
+
+- `files/learning/topics.json`: situations such as shopping (French and English). `tags` pick entries of `keep-items.json`; `units` pick lessons of the downloaded packs.
+- `files/learning/keep-items.json`: curated videos, texts and sites with levels, tags and a one-line reason.
+- `files/<language>/grammar/videos.json`: up to two videos per grammar note. Every note with a video becomes a topic of its level.
+
+Finished marks stay on the device and in its backup. Lessons are finished by their questions, everything else by hand. `BundledLinksTest` checks that the files parse and that their tags and note ids exist.
 
 ## Sorbonne channel index
 
-The owner decided to bundle a link-only index of the public Telegram channel `sorbonne_fr` in the app. It holds titles, metadata (series, category, subcategory, provisional CEFR level, audience, file type, size, date) and the `https://t.me/sorbonne_fr/<messageId>` post link. No files are hosted. The Learning resources screen lists it next to the curated catalog; tapping an entry opens the post in Telegram, where the user chooses Open with Zabankhan to import the PDF or EPUB.
+The owner decided to bundle a link-only index of the public Telegram channel `sorbonne_fr` in the app. It holds titles, metadata (series, category, subcategory, provisional CEFR level, audience, file type, size, date) and the `https://t.me/sorbonne_fr/<messageId>` post link. No files are hosted. The All resources screen lists it under Magazines and books, grouped by series; tapping an entry opens the post in Telegram, where the user chooses Open with Zabankhan to import the PDF or EPUB.
 
 Update workflow (no Telegram account or API; the export is private and stays outside Git):
 

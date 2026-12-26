@@ -17,6 +17,8 @@ internal data class KeepCandidate(
     val text: String = title,
     val showTelegramPdfHint: Boolean = false,
     val lessonIds: List<String> = emptyList(),
+    val whyEn: String? = null,
+    val tags: List<String> = emptyList(),
 )
 
 private const val MAX_PER_KIND = 2
@@ -94,7 +96,7 @@ internal fun ResourceItem.toKeepCandidate(): KeepCandidate? {
     if (source == ResourceSource.CURATED && category in setOf("magazines", "readers", "fle")) return null
     val kind = when {
         link.isTelegram() -> KeepKind.TELEGRAM
-        fileType == "mp3" || fileType == "m4a" -> KeepKind.PODCAST
+        fileType == "mp3" || fileType == "m4a" || id.contains(".podcast.") -> KeepKind.PODCAST
         category == "media" -> KeepKind.VIDEO
         category == "sites" -> KeepKind.WEBSITE
         else -> KeepKind.READING
@@ -153,6 +155,6 @@ internal fun parseKeepItems(json: String, language: String): List<KeepCandidate>
         KeepCandidate(
             e.id, kind, e.title, e.whyFa, e.levels, e.url,
             text = e.title + " " + e.tags.joinToString(" "),
-            lessonIds = e.lessonIds,
+            lessonIds = e.lessonIds, whyEn = e.whyEn, tags = e.tags,
         )
     }

@@ -14,6 +14,7 @@ enum class LearningResourceType {
     @SerialName("audio") AUDIO,
     @SerialName("video") VIDEO,
     @SerialName("website") WEBSITE,
+    @SerialName("podcast") PODCAST,
 }
 
 @Serializable

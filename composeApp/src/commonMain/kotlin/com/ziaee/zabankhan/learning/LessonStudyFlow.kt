@@ -3,20 +3,13 @@ package com.ziaee.zabankhan.learning
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
-import com.ziaee.zabankhan.translate.llm.LlmError
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -50,13 +42,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -64,7 +52,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.assistant.AssistantFeedbackPanel
@@ -74,11 +61,7 @@ import com.ziaee.zabankhan.assistant.buildFeedbackSystemPrompt
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.grammar.GrammarNote
-import com.ziaee.zabankhan.grammar.GrammarPoster
 import com.ziaee.zabankhan.grammar.RelatedPostersSection
-import com.ziaee.zabankhan.grammar.PosterImage
-import com.ziaee.zabankhan.grammar.PosterViewer
-import com.ziaee.zabankhan.grammar.PosterThumbnail
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.DictionarySearchScreen
 import com.ziaee.zabankhan.ui.EditorialCard
@@ -91,7 +74,6 @@ import com.ziaee.zabankhan.ui.reader.lessonHeadingStyle
 import com.ziaee.zabankhan.ui.reader.lessonIconSize
 import com.ziaee.zabankhan.lang.normalizeVocabWord
 import com.ziaee.zabankhan.ui.theme.appFontFamily
-import com.ziaee.zabankhan.watch.VideoCatalog
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import com.ziaee.zabankhan.watch.YoutubeUrl
@@ -295,6 +277,8 @@ internal fun RelatedGrammarCard(language: String, noteIds: List<String>, openNot
 
 @Composable
 internal fun KeepLearningCard(lesson: DialoguePreviewLesson, lessonColors: InteractiveLessonColors? = null, openVideo: (String) -> Unit) {
+    var topicId by remember(lesson.id) { mutableStateOf<String?>(null) }
+    val openTopic = LocalOpenTopic.current
     val items by key(lesson.id) {
         produceState(emptyList<KeepCandidate>()) {
             value = try {
@@ -303,7 +287,10 @@ internal fun KeepLearningCard(lesson: DialoguePreviewLesson, lessonColors: Inter
                     LocalLearningResources.fromJson(read("suggested-links.json")).entries(lesson.targetLanguage)).map { it.toItem() }
                 val channel = Languages.byCode(lesson.targetLanguage)?.channelCatalogFile?.let { parseChannelCatalog(read(it)) } ?: emptyList()
                 val keepItems = parseKeepItems(read("keep-items.json"), lesson.targetLanguage)
-                keepLearning(lesson, (curated + channel).mapNotNull { it.toKeepCandidate() } + keepItems)
+                val noteVideos = videosForNotes(lesson.suggestedGrammarNotes, loadNoteVideos(lesson.targetLanguage), limit = 2)
+                    .map { KeepCandidate(it.key, KeepKind.VIDEO, it.title, null, emptyList(), YoutubeUrl.watchUrl(requireNotNull(it.videoId)), tags = listOf(GRAMMAR_TAG)) }
+                topicId = topicOf(lesson)
+                (noteVideos + keepLearning(lesson, (curated + channel).mapNotNull { it.toKeepCandidate() } + keepItems)).distinctBy { it.url }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -311,7 +298,9 @@ internal fun KeepLearningCard(lesson: DialoguePreviewLesson, lessonColors: Inter
             }
         }
     }
-    if (items.isEmpty()) return
+    val settings by com.ziaee.zabankhan.app.LocalAppContainer.current.settings.settings.collectAsState(null)
+    val locale = settings?.let { uiLocale(it) }
+    if (items.isEmpty() || locale == null) return
 
     val colors = MaterialTheme.colorScheme
     val uriHandler = LocalUriHandler.current
@@ -340,7 +329,8 @@ internal fun KeepLearningCard(lesson: DialoguePreviewLesson, lessonColors: Inter
         items.forEach { item ->
             HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = colors.outlineVariant)
             val videoId = if (item.kind == KeepKind.VIDEO) YoutubeUrl.videoId(item.url) else null
-            val why = item.whyFa ?: stringResource(keepWhyDefault(item.kind))
+            val why = (if (locale == "fa") item.whyFa else item.whyEn)
+                ?: stringResource(if (GRAMMAR_TAG in item.tags) Res.string.resources_why_grammar else keepWhyDefault(item.kind))
             val hint = if (item.showTelegramPdfHint) stringResource(Res.string.learn_keep_telegram_pdf_hint) else null
             val open = stringResource(Res.string.learn_keep_open, item.title)
             val description = if (hint == null) "$open. $why" else "$open. ${why.trimEnd('.')}. $hint"
@@ -371,7 +361,7 @@ internal fun KeepLearningCard(lesson: DialoguePreviewLesson, lessonColors: Inter
                         textAlign = TextAlign.Start,
                         style = MaterialTheme.typography.bodySmall.copy(
                             fontFamily = appFontFamily(),
-                            textDirection = TextDirection.Rtl,
+                            textDirection = TextDirection.Content,
                         ),
                     )
                     if (hint != null) {
@@ -384,8 +374,6 @@ internal fun KeepLearningCard(lesson: DialoguePreviewLesson, lessonColors: Inter
                                 fontFamily = appFontFamily(),
                                 textDirection = TextDirection.Content,
                             ),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -393,8 +381,15 @@ internal fun KeepLearningCard(lesson: DialoguePreviewLesson, lessonColors: Inter
                 else Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
             }
         }
+        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = colors.outlineVariant)
+        TextButton({ openTopic(lesson.level, topicId) }, Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) {
+            Text(stringResource(if (topicId != null) Res.string.resources_related_more else Res.string.resources_all_level, lesson.level))
+        }
     }
 }
+
+/** Marks videos that were chosen for the grammar of the lesson. */
+private const val GRAMMAR_TAG = "lesson-grammar"
 
 private fun keepIcon(kind: KeepKind) = when (kind) {
     KeepKind.VIDEO -> Icons.Default.PlayCircle
@@ -568,7 +563,6 @@ private fun InteractiveLessonResourcesPage(
     val savedByWord = remember(savedWords, language) {
         savedWords.groupBy { normalizeVocabWord(it.word, language) }
     }
-    val uriHandler = LocalUriHandler.current
     Column(Modifier.fillMaxSize().background(colors.page)) {
         LessonSubpageTopBar(stringResource(Res.string.learn_resources_tile_title), back, colors)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -580,7 +574,7 @@ private fun InteractiveLessonResourcesPage(
             Text(stringResource(Res.string.learn_words_saved_count, formatReaderNumber(savedCount), formatReaderNumber(lesson.vocabulary.size)), color = colors.secondary, style = MaterialTheme.typography.bodySmall)
             openGrammarNote?.let { RelatedGrammarCard(lesson.targetLanguage, lesson.suggestedGrammarNotes, it, colors) }
             RelatedPostersSection(lesson.targetLanguage, lesson.suggestedGrammarNotes, meaningLocale, colors.card, colors.ink)
-            KeepLearningCard(lesson, colors) { runCatching { uriHandler.openUri(YoutubeUrl.watchUrl(it)) } }
+            KeepLearningCard(lesson, colors) { container.watchRequests.tryEmit(it to 0L) }
         }
     }
 }

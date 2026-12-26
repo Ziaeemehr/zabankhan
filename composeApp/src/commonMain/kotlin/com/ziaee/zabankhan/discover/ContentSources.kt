@@ -80,6 +80,11 @@ object ContentSources {
             WikiSource("wikisource", "Wikisource", "it.wikisource.org"),
         ),
     )
+    /** Sources written for learners or children; the others use the full language. */
+    private val easy = setOf("rfi_facile", "vikidia", "voa", "storynory", "simple_wikipedia", "klexikon")
+    fun isEasy(source: ContentSource) = source.id in easy
+    fun level(source: ContentSource) = if (isEasy(source)) "A2–B1" else "B2–C1"
+
     fun forLanguage(spec: LanguageSpec): List<ContentSource> = byLanguage[spec.code].orEmpty()
 }
 
