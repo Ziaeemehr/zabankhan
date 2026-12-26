@@ -19,6 +19,7 @@ import com.ziaee.zabankhan.discover.*
 import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.feedback.HomeFeedbackEntry
 import com.ziaee.zabankhan.learning.DialoguePreviewLesson
+import com.ziaee.zabankhan.learning.LessonDownloadsState
 import com.ziaee.zabankhan.learning.loadDialogueBundle
 import com.ziaee.zabankhan.plan.*
 import com.ziaee.zabankhan.resources.*
@@ -52,6 +53,7 @@ import com.ziaee.zabankhan.watch.WatchHistory
     openLesson: (DialoguePreviewLesson) -> Unit = {},
     library: () -> Unit = {},
     planLevel: () -> Unit = {},
+    lessonDownloads: LessonDownloadsState? = null,
 ) {
     val motivation by vm.progress.collectAsState()
     val lang = requireNotNull(settings.learningLang)
@@ -87,7 +89,7 @@ import com.ziaee.zabankhan.watch.WatchHistory
             .map { it.reviewCard() }
     }
     val due = reviewableCount(activeCards, now, remaining)
-    LaunchedEffect(lang, level, today, statsReady) {
+    LaunchedEffect(lang, level, today, statsReady, lessonDownloads?.revision) {
         if (level != null && statsReady) prepareDailyPlan(vm.container, spec, level, settings.dailyGoalMinutes, due, today)
     }
     val todayKey = planKey(today.toString(), lang)
@@ -211,7 +213,7 @@ import com.ziaee.zabankhan.watch.WatchHistory
                         video = { pick -> if (pick == null) watch() else watchVideo(pick.id, "", "") },
                         swapLesson = { vm.action { plan.updatePicks(lang) { old -> requireNotNull(old).let { it.copy(lessonIndex = (it.lessonIndex + 1) % it.lessons.size) } } } },
                         swapVideo = { vm.action { plan.updatePicks(lang) { old -> requireNotNull(old).let { it.copy(videoIndex = (it.videoIndex + 1) % it.videos.size) } } } },
-                    ))
+                    ), lessonDownload = { lessonDownloads?.let { PlanLessonDownload(lang, level, it) } })
                 }
                 if (showSignIn) item(key = "sign-in-reminder") {
                     SignInCard(

@@ -23,6 +23,14 @@ class DailyPlanTest {
         assertEquals(PlanTargets(readingMinutes = 5), plan)
     }
 
+    @Test fun downloadedLessonsReplaceOnlyUnfinishedReading() {
+        val plan = PlanTargets(reviews = 12, readingMinutes = 5, videoMinutes = 7)
+        assertEquals(PlanTargets(reviews = 12, lesson = true, videoMinutes = 7), plan.withLesson(readingMs = 60_000L))
+        assertEquals(plan, plan.withLesson(readingMs = 5 * 60_000L))
+        val videoDay = PlanTargets(reviews = 6, videoMinutes = 7)
+        assertEquals(videoDay, videoDay.withLesson(readingMs = 0))
+    }
+
     @Test fun completionNeedsEveryTask() {
         val plan = PlanTargets(reviews = 12, lesson = true, videoMinutes = 7)
         val almost = PlanFacts(reviews = 12, lessons = 1, watchingMs = 7 * 60_000L - 1)

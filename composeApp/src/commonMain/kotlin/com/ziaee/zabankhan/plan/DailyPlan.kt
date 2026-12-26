@@ -54,6 +54,10 @@ internal fun planStatus(targets: PlanTargets, facts: PlanFacts): PlanStatus {
     return PlanStatus(reviews, lesson, reading, video, listOf(reviews, lesson, reading, video).count { it }, targets.taskCount)
 }
 
+/** Lessons that arrive during the day take the place of the reading task, unless the reading is already done. */
+internal fun PlanTargets.withLesson(readingMs: Long) =
+    if (readingMinutes == 0 || readingMs >= readingMinutes * 60_000L) this else copy(lesson = true, readingMinutes = 0)
+
 /** Facts per [planKey]. [lessons] holds the distinct lessons finished on each day. */
 internal fun planFacts(
     activity: List<ActivityLogEntry>, reviews: List<ReviewLogEntry>, lessons: Map<String, Set<String>>, zone: TimeZone,

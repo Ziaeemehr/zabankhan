@@ -10,6 +10,7 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,11 +22,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ziaee.zabankhan.learning.LessonDownloadAction
+import com.ziaee.zabankhan.learning.LessonDownloadsState
+import com.ziaee.zabankhan.learning.formatResourceSize
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.EditorialCard
 import com.ziaee.zabankhan.ui.reader.formatReaderNumber
 import com.ziaee.zabankhan.ui.theme.editorialStyle
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 
 internal class PlanActions(
     val review: () -> Unit, val lesson: (PlanLesson) -> Unit, val read: () -> Unit, val video: (PlanVideo?) -> Unit,
@@ -45,7 +51,7 @@ internal fun PlanSetupCard(onStart: () -> Unit) {
 }
 
 @Composable
-internal fun DailyPlanCard(targets: PlanTargets, status: PlanStatus, picks: PlanPicks?, level: String, actions: PlanActions) {
+internal fun DailyPlanCard(targets: PlanTargets, status: PlanStatus, picks: PlanPicks?, level: String, actions: PlanActions, lessonDownload: @Composable () -> Unit = {}) {
     val colors = MaterialTheme.colorScheme
     EditorialCard {
         Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 11.dp, bottom = 3.dp)) {
@@ -83,12 +89,40 @@ internal fun DailyPlanCard(targets: PlanTargets, status: PlanStatus, picks: Plan
             if (targets.readingMinutes > 0) PlanRow(
                 Icons.AutoMirrored.Filled.MenuBook, stringResource(Res.string.plan_reading_title),
                 stringResource(Res.string.plan_reading_meta, formatReaderNumber(targets.readingMinutes)), targets.readingMinutes, status.reading, actions.read)
+            if (picks != null && picks.lessons.isEmpty()) lessonDownload()
             if (targets.videoMinutes > 0) {
                 val video = picks?.video
                 PlanRow(Icons.Default.PlayCircle, video?.title ?: stringResource(Res.string.plan_video_generic),
                     stringResource(Res.string.plan_video_meta, level, formatReaderNumber(targets.videoMinutes)), targets.videoMinutes, status.video,
                     { actions.video(video) }, actions.swapVideo.takeIf { (picks?.videos?.size ?: 0) > 1 })
             }
+        }
+    }
+}
+
+/** Offers the lessons of a level that the app does not carry; shows nothing when there is no such pack or it is already here. */
+@Composable
+internal fun PlanLessonDownload(language: String, level: String, downloads: LessonDownloadsState) {
+    LaunchedEffect(language, level) {
+        launch { downloads.loadInstallations(language) }
+        downloads.loadCatalog(language)
+    }
+    val pack = language to level
+    val entry = downloads.catalogResult?.getOrNull()?.newestFor(language, level) ?: return
+    val installations = downloads.installations[language]?.getOrNull() ?: return
+    if (installations[level] != null) return
+    val progress = downloads.operations[pack]?.progress
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+        if (downloads.failures[pack] != null) Text(stringResource(Res.string.learn_level_download_error),
+            style = MaterialTheme.typography.bodySmall, color = colors.error)
+        FilledTonalButton({ downloads.changeInstallation(language, level, LessonDownloadAction.Download) },
+            Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = pack !in downloads.operations) {
+            if (progress == null) Icon(Icons.Default.Download, null, Modifier.size(18.dp))
+            else CircularProgressIndicator({ progress }, Modifier.size(18.dp), strokeWidth = 2.dp)
+            Spacer(Modifier.width(8.dp))
+            Text(if (progress == null) stringResource(Res.string.plan_download_lessons, level, formatResourceSize(entry.bytes + entry.audioBytes))
+                else stringResource(Res.string.plan_downloading_lessons, level, formatReaderNumber((progress * 100).roundToInt())))
         }
     }
 }

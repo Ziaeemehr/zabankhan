@@ -16,6 +16,8 @@
     <string name="plan_reading_meta">Lecture · %1$s min</string>
     <string name="plan_video_generic">Regarder une vidéo de votre niveau</string>
     <string name="plan_video_meta">Vidéo · %1$s · %2$s min</string>
+    <string name="plan_download_lessons">Télécharger les leçons %1$s · %2$s</string>
+    <string name="plan_downloading_lessons">Téléchargement des leçons %1$s · %2$s %</string>
     <string name="plan_swap">Autre suggestion</string>
     <string name="plan_points">+%1$s</string>
     <string name="plan_minutes">%1$s min</string>
