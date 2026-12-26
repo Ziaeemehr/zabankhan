@@ -1,11 +1,12 @@
 <resources>
     <string name="own_dictionary_title">Dictionnaire Zabankhan</string>
-    <string name="own_dictionary_settings">Dictionnaire — %1$s</string>
     <string name="own_dictionary_download">Télécharger pour utiliser hors ligne</string>
     <string name="own_dictionary_delete">Supprimer le dictionnaire téléchargé</string>
     <string name="own_dictionary_online">En ligne (recherches en cache disponibles)</string>
+    <string name="own_dictionary_offline_title">Dictionnaires hors ligne</string>
+    <string name="own_dictionary_percent">%1$s % téléchargé</string>
+    <string name="own_dictionary_partly">Téléchargé en partie</string>
     <string name="own_dictionary_offline">Disponible hors ligne</string>
-    <string name="own_dictionary_size">Taille en cache : %1$s</string>
     <string name="own_dictionary_download_failed">Échec du téléchargement. Relancez pour reprendre.</string>
     <string name="own_dictionary_machine_translation">Traduction automatique</string>
     <string name="own_compact_all_meanings">Autres sens</string>
@@ -23,9 +24,7 @@
     <string name="own_dictionary_french_definitions">%1$s — définitions</string>
     <string name="own_dictionary_french_source">Ouvrir le Wiktionnaire français</string>
     <string name="own_dictionary_french_attribution">Contributeurs du Wiktionnaire via Kaikki Wiktextract · CC BY-SA 4.0. Le lien ouvre l’entrée d’origine.</string>
-    <string name="own_dictionary_meaning_language">Langue des sens : %1$s</string>
-    <string name="own_dictionary_offline_parts">Parties enregistrées : %1$d / %2$d</string>
-    <string name="own_dictionary_download_all">Tout télécharger</string>
+    <string name="own_dictionary_meaning_language">Langue des sens</string>
     <string name="own_dictionary_definitions_download">Définitions hors ligne — %1$s</string>
     <string name="own_dictionary_synonyms">Synonymes</string>
     <string name="own_dictionary_antonyms">Antonymes</string>
@@ -33,11 +32,9 @@
     <string name="own_dictionary_word_family">Famille de mots</string>
     <string name="own_dictionary_opposite">Contraire</string>
     <string name="dictionary_font_scale_title">Taille du texte du dictionnaire</string>
-    <string name="own_dictionary_downloaded">Téléchargé</string>
     <string name="own_dictionary_resume">Reprendre le téléchargement</string>
     <string name="own_dictionary_not_downloaded">Non téléchargé</string>
     <string name="own_dictionary_checking">Vérification du téléchargement…</string>
-    <string name="own_dictionary_cached_parts">Parties enregistrées : %1$d</string>
     <string name="own_dictionary_remove_download">Supprimer le téléchargement</string>
     <string name="own_dictionary_status_failed">Impossible de vérifier le téléchargement.</string>
     <string name="own_dictionary_delete_failed">Impossible de supprimer le téléchargement.</string>

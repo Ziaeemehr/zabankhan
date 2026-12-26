@@ -1,11 +1,12 @@
 <resources>
     <string name="own_dictionary_title">واژه‌نامهٔ زبان‌خوان</string>
-    <string name="own_dictionary_settings">واژه‌نامه — %1$s</string>
     <string name="own_dictionary_download">دریافت برای استفادهٔ آفلاین</string>
     <string name="own_dictionary_delete">حذف واژه‌نامهٔ دریافت‌شده</string>
     <string name="own_dictionary_online">آنلاین (جست‌وجوهای ذخیره‌شده در دسترس‌اند)</string>
+    <string name="own_dictionary_offline_title">واژه‌نامه‌های آفلاین</string>
+    <string name="own_dictionary_percent">%1$s٪ دانلود شده</string>
+    <string name="own_dictionary_partly">بخشی دانلود شده</string>
     <string name="own_dictionary_offline">در دسترس به‌صورت آفلاین</string>
-    <string name="own_dictionary_size">حجم ذخیره‌شده: %1$s</string>
     <string name="own_dictionary_download_failed">دریافت ناموفق بود. برای ادامه دوباره دریافت را بزنید.</string>
     <string name="own_dictionary_machine_translation">ترجمهٔ ماشینی</string>
     <string name="own_compact_all_meanings">معنی‌های دیگر</string>
@@ -23,9 +24,7 @@
     <string name="own_dictionary_french_definitions">تعریف‌ها — %1$s</string>
     <string name="own_dictionary_french_source">باز کردن ویکی‌واژهٔ فرانسوی</string>
     <string name="own_dictionary_french_attribution">مشارکت‌کنندگان ویکی‌واژه از طریق Kaikki Wiktextract · مجوز CC BY-SA 4.0. پیوند مدخل به منبع اصلی می‌رود.</string>
-    <string name="own_dictionary_meaning_language">زبان معنی: %1$s</string>
-    <string name="own_dictionary_download_all">دریافت همه</string>
-    <string name="own_dictionary_offline_parts">بخش‌های ذخیره‌شده: %1$d از %2$d</string>
+    <string name="own_dictionary_meaning_language">زبان معنی</string>
     <string name="own_dictionary_definitions_download">تعریف‌های آفلاین — %1$s</string>
     <string name="own_dictionary_synonyms">مترادف‌ها</string>
     <string name="own_dictionary_antonyms">متضادها</string>
@@ -33,11 +32,9 @@
     <string name="own_dictionary_word_family">خانوادهٔ واژگانی</string>
     <string name="own_dictionary_opposite">متضاد</string>
     <string name="dictionary_font_scale_title">اندازهٔ قلم دیکشنری</string>
-    <string name="own_dictionary_downloaded">دریافت‌شده</string>
     <string name="own_dictionary_resume">ادامهٔ دانلود</string>
     <string name="own_dictionary_not_downloaded">دانلود نشده</string>
     <string name="own_dictionary_checking">در حال بررسی دانلود…</string>
-    <string name="own_dictionary_cached_parts">بخش‌های ذخیره‌شده: %1$d</string>
     <string name="own_dictionary_remove_download">حذف فایل‌های دانلودشده</string>
     <string name="own_dictionary_status_failed">بررسی وضعیت دانلود ممکن نشد.</string>
     <string name="own_dictionary_delete_failed">حذف فایل‌های دانلودشده ممکن نشد.</string>

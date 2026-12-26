@@ -1,5 +1,18 @@
 package com.ziaee.zabankhan.dictionary
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.Delete
+import com.ziaee.zabankhan.ui.Choice
+import com.ziaee.zabankhan.ui.EditorialCard
+import com.ziaee.zabankhan.ui.EditorialListRow
+import com.ziaee.zabankhan.ui.LanguageBadge
+import com.ziaee.zabankhan.ui.SettingsGroup
+import com.ziaee.zabankhan.ui.languageName
+import com.ziaee.zabankhan.ui.reader.formatReaderNumber
 import androidx.lifecycle.viewModelScope
 import com.ziaee.zabankhan.ui.ActionMenuDivider
 import com.ziaee.zabankhan.ui.EditorialActionMenu
@@ -562,9 +575,10 @@ internal fun DictionaryLabel(text: String) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** One offline pack in one line: its state below the name, its only useful action at the end. */
 @Composable
-private fun DictionaryDownloadBlock(
+private fun DictionaryDownloadRow(
+    language: LanguageSpec,
     title: String,
     status: suspend () -> DictionaryDownload,
     download: suspend (onProgress: (Int, Int) -> Unit) -> Unit,
@@ -595,123 +609,121 @@ private fun DictionaryDownloadBlock(
         try { refreshStatus() } finally { busy = false }
     }
 
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            if (cached.complete && !downloading) DictionaryLabel(stringResource(Res.string.own_dictionary_offline))
-            val statusText = when {
-                display.total > 0 -> stringResource(Res.string.own_dictionary_offline_parts, display.completed, display.total)
-                display.completed > 0 -> stringResource(Res.string.own_dictionary_cached_parts, display.completed)
+    fun startDownload() {
+        busy = true
+        error = null
+        progressUpdates.value = cached
+        downloadJob = scope.launch {
+            try {
+                download { done, total ->
+                    progressUpdates.value = DictionaryDownload(done, total, 0)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                error = Res.string.own_dictionary_download_failed
+            } finally {
+                try { withContext(NonCancellable) { refreshStatus() } }
+                finally { busy = false; downloadJob = null }
+            }
+        }
+    }
+
+    fun remove() {
+        busy = true
+        error = null
+        scope.launch {
+            try {
+                delete()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                error = Res.string.own_dictionary_delete_failed
+            } finally {
+                try { refreshStatus() } finally { busy = false }
+            }
+        }
+    }
+
+    val colors = MaterialTheme.colorScheme
+    val percent = if (display.total > 0) display.completed * 100 / display.total else 0
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 60.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        LanguageBadge(language, 36, active = cached.complete)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            if (downloading) {
+                val bar = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                if (progress.total > 0) LinearProgressIndicator(progress = { progress.completed.toFloat() / progress.total }, modifier = bar)
+                else LinearProgressIndicator(bar)
+            }
+            val size = when {
+                cached.bytes <= 0 || downloading -> null
+                cached.bytes >= 1024L * 1024L -> stringResource(Res.string.own_dictionary_megabytes, cached.bytes / (1024L * 1024L))
+                else -> stringResource(Res.string.own_dictionary_kilobytes, (cached.bytes + 1023) / 1024)
+            }
+            val status = when {
+                !downloading && cached.complete -> stringResource(Res.string.own_dictionary_offline)
+                downloading || percent > 0 -> stringResource(Res.string.own_dictionary_percent, formatReaderNumber(percent))
                 busy -> stringResource(Res.string.own_dictionary_checking)
+                display.completed > 0 -> stringResource(Res.string.own_dictionary_partly)
                 else -> stringResource(Res.string.own_dictionary_not_downloaded)
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(statusText, style = MaterialTheme.typography.bodySmall)
-                if (cached.bytes > 0) {
-                    val size = if (cached.bytes >= 1024L * 1024L)
-                        stringResource(Res.string.own_dictionary_megabytes, cached.bytes / (1024L * 1024L))
-                    else stringResource(Res.string.own_dictionary_kilobytes, (cached.bytes + 1023) / 1024)
-                    Text(stringResource(Res.string.own_dictionary_size, size), style = MaterialTheme.typography.bodySmall)
+            error?.let { Text(stringResource(it), color = colors.error, style = MaterialTheme.typography.bodySmall) }
+                ?: Text(listOfNotNull(status, size).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = if (cached.complete) colors.primary else colors.onSurfaceVariant)
+        }
+        if (downloading) IconButton({ downloadJob?.cancel() }) {
+            Icon(Icons.Default.Close, stringResource(Res.string.cancel), Modifier.size(20.dp), tint = colors.onSurfaceVariant)
+        } else {
+            if (!cached.complete) FilledTonalIconButton(::startDownload, enabled = !busy) {
+                Icon(Icons.Default.Download, "${stringResource(if (cached.completed > 0) Res.string.own_dictionary_resume else Res.string.own_dictionary_download)}: $title", Modifier.size(20.dp))
+            }
+            if (cached.completed > 0) Box {
+                var menu by remember { mutableStateOf(false) }
+                IconButton({ menu = true }, enabled = !busy) { Icon(Icons.Default.MoreVert, stringResource(Res.string.more_actions), tint = colors.onSurfaceVariant) }
+                DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(16.dp)) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(Res.string.own_dictionary_remove_download)) },
+                        leadingIcon = { Icon(Icons.Outlined.Delete, null) },
+                        onClick = { menu = false; remove() },
+                    )
                 }
             }
-            if (downloading) {
-                if (progress.total > 0) LinearProgressIndicator(
-                    progress = { progress.completed.toFloat() / progress.total }, modifier = Modifier.fillMaxWidth(),
-                ) else LinearProgressIndicator(Modifier.fillMaxWidth())
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (downloading) OutlinedButton(onClick = { downloadJob?.cancel() }) {
-                    Text(stringResource(Res.string.cancel))
-                } else Button(enabled = !busy && !cached.complete, onClick = {
-                    busy = true
-                    error = null
-                    progressUpdates.value = cached
-                    downloadJob = scope.launch {
-                        try {
-                            download { done, total ->
-                                progressUpdates.value = DictionaryDownload(done, total, 0)
-                            }
-                        } catch (cancelled: CancellationException) {
-                            throw cancelled
-                        } catch (_: Exception) {
-                            error = Res.string.own_dictionary_download_failed
-                        } finally {
-                            try { withContext(NonCancellable) { refreshStatus() } }
-                            finally { busy = false; downloadJob = null }
-                        }
-                    }
-                }) {
-                    Text(stringResource(when {
-                        cached.complete -> Res.string.own_dictionary_downloaded
-                        cached.completed > 0 -> Res.string.own_dictionary_resume
-                        else -> Res.string.own_dictionary_download_all
-                    }))
-                }
-                if (cached.completed > 0) TextButton(enabled = !busy, onClick = {
-                    busy = true
-                    error = null
-                    scope.launch {
-                        try {
-                            delete()
-                        } catch (cancelled: CancellationException) {
-                            throw cancelled
-                        } catch (_: Exception) {
-                            error = Res.string.own_dictionary_delete_failed
-                        } finally {
-                            try { refreshStatus() } finally { busy = false }
-                        }
-                    }
-                }) { Text(stringResource(Res.string.own_dictionary_remove_download)) }
-            }
-            error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         }
     }
 }
 
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun OwnDictionarySettings(vm: AppViewModel, settings: AppSettings, openSearch: () -> Unit = {}) {
     val dictionary = vm.container.ownDictionary
-    OutlinedButton(onClick = openSearch, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(Res.string.own_search))
+    EditorialCard { EditorialListRow(stringResource(Res.string.own_search), Icons.Default.Search, openSearch) }
+    val options = listOf("" to stringResource(Res.string.own_dictionary_follow_app)) + Languages.all.mapNotNull { language ->
+        when (language) {
+            Languages.PERSIAN -> stringResource(Res.string.own_dictionary_persian)
+            Languages.ENGLISH -> stringResource(Res.string.own_dictionary_english)
+            else -> if (language.monolingualPackId != null) stringResource(Res.string.own_dictionary_french_definitions, language.nativeName) else null
+        }?.let { language.code to it }
     }
-    var meaningMenu by remember { mutableStateOf(false) }
-    ExposedDropdownMenuBox(expanded = meaningMenu, onExpandedChange = { meaningMenu = it }) {
-        OutlinedButton(onClick = { meaningMenu = true }, modifier = Modifier.menuAnchor()) {
-            val selectedLanguage = Languages.byCode(settings.dictionaryMeaningLang)
-            val selectedLanguageLabel = when (selectedLanguage) {
-                Languages.PERSIAN -> stringResource(Res.string.own_dictionary_persian)
-                Languages.ENGLISH -> stringResource(Res.string.own_dictionary_english)
-                else -> selectedLanguage?.let { stringResource(Res.string.own_dictionary_french_definitions, it.nativeName) }
-                    ?: stringResource(Res.string.own_dictionary_follow_app)
-            }
-            Text(stringResource(Res.string.own_dictionary_meaning_language, selectedLanguageLabel))
-        }
-        ExposedDropdownMenu(expanded = meaningMenu, onDismissRequest = { meaningMenu = false }) {
-            val options = listOf("" to Res.string.own_dictionary_follow_app) + Languages.all.mapNotNull { language ->
-                val label = when (language) {
-                    Languages.PERSIAN -> Res.string.own_dictionary_persian
-                    Languages.ENGLISH -> Res.string.own_dictionary_english
-                    else -> Res.string.own_dictionary_french_definitions.takeIf { language.monolingualPackId != null }
-                }
-                label?.let { language.code to it }
-            }
-            options.forEach { (code, label) ->
-                DropdownMenuItem(text = { Text(if (code.isNotEmpty() && label == Res.string.own_dictionary_french_definitions) stringResource(label, Languages.byCode(code)?.nativeName.orEmpty()) else stringResource(label)) }, onClick = { meaningMenu = false; vm.action { vm.container.settings.setDictionaryMeaningLang(code) } })
-            }
-        }
+    Choice(stringResource(Res.string.own_dictionary_meaning_language), settings.dictionaryMeaningLang, options) { code ->
+        vm.action { vm.container.settings.setDictionaryMeaningLang(code) }
     }
-    Languages.enabledLearning.filter { it.ownDictionaryAvailable && it.code in settings.learningLangs }.forEach { lang ->
-        key(lang.code) {
-            Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                DictionaryDownloadBlock(
-                    title = stringResource(Res.string.own_dictionary_settings, lang.nativeName),
+    // The language being studied comes first; it is the one whose pack matters most.
+    val languages = Languages.enabledLearning.filter { it.ownDictionaryAvailable && it.code in settings.learningLangs }
+        .sortedByDescending { it.code == settings.learningLang }
+    if (languages.isNotEmpty()) SettingsGroup(stringResource(Res.string.own_dictionary_offline_title)) {
+        languages.forEachIndexed { index, lang ->
+            key(lang.code) {
+                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                DictionaryDownloadRow(
+                    lang, languageName(lang),
                     status = { dictionary.status(lang) },
                     download = { progress -> dictionary.downloadAll(lang, progress) },
                     delete = { dictionary.delete(lang) },
                 )
-                if (lang.monolingualPackId != null) DictionaryDownloadBlock(
-                    title = stringResource(Res.string.own_dictionary_french_definitions, lang.nativeName),
+                if (lang.monolingualPackId != null) DictionaryDownloadRow(
+                    lang, stringResource(Res.string.own_dictionary_french_definitions, languageName(lang)),
                     status = { dictionary.monolingualStatus(lang) },
                     download = { progress -> dictionary.downloadAllMonolingual(lang, progress) },
                     delete = { dictionary.deleteMonolingual(lang) },

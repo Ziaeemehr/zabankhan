@@ -1,11 +1,12 @@
 <resources>
     <string name="own_dictionary_title">Zabankhan dictionary</string>
-    <string name="own_dictionary_settings">Dictionary — %1$s</string>
     <string name="own_dictionary_download">Download for offline use</string>
     <string name="own_dictionary_delete">Delete downloaded dictionary</string>
     <string name="own_dictionary_online">Online (cached lookups remain available)</string>
+    <string name="own_dictionary_offline_title">Offline dictionaries</string>
+    <string name="own_dictionary_percent">%1$s% downloaded</string>
+    <string name="own_dictionary_partly">Partly downloaded</string>
     <string name="own_dictionary_offline">Available offline</string>
-    <string name="own_dictionary_size">Cached size: %1$s</string>
     <string name="own_dictionary_download_failed">Download failed. Press download to resume.</string>
     <string name="own_dictionary_machine_translation">Machine translation</string>
     <string name="own_compact_all_meanings">More meanings</string>
@@ -26,9 +27,7 @@
     <string name="own_dictionary_french_definitions">%1$s — definitions</string>
     <string name="own_dictionary_french_source">Open French Wiktionary</string>
     <string name="own_dictionary_french_attribution">Wiktionnaire contributors via Kaikki Wiktextract · CC BY-SA 4.0. Select a source link for the original entry.</string>
-    <string name="own_dictionary_meaning_language">Meaning language: %1$s</string>
-    <string name="own_dictionary_download_all">Download all</string>
-    <string name="own_dictionary_offline_parts">Parts saved: %1$d / %2$d</string>
+    <string name="own_dictionary_meaning_language">Meaning language</string>
     <string name="own_dictionary_definitions_download">Offline definitions — %1$s</string>
     <string name="own_dictionary_synonyms">Synonyms</string>
     <string name="own_dictionary_antonyms">Antonyms</string>
@@ -36,11 +35,9 @@
     <string name="own_dictionary_word_family">Word family</string>
     <string name="own_dictionary_opposite">Opposite</string>
     <string name="dictionary_font_scale_title">Dictionary font size</string>
-    <string name="own_dictionary_downloaded">Downloaded</string>
     <string name="own_dictionary_resume">Resume download</string>
     <string name="own_dictionary_not_downloaded">Not downloaded</string>
     <string name="own_dictionary_checking">Checking download…</string>
-    <string name="own_dictionary_cached_parts">Parts saved: %1$d</string>
     <string name="own_dictionary_remove_download">Remove download</string>
     <string name="own_dictionary_status_failed">Could not check the download.</string>
     <string name="own_dictionary_delete_failed">Could not remove the download.</string>
