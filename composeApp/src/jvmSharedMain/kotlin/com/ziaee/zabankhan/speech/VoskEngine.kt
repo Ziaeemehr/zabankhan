@@ -5,10 +5,13 @@ import kotlinx.coroutines.*
 import org.vosk.Recognizer
 import kotlinx.serialization.json.*
 
-data class Recording(val transcript: String, val pcm: ShortArray?, val durationMs: Long)
-internal fun parseVoskText(json: String): String = runCatching {
-    Json.parseToJsonElement(json).jsonObject["text"]?.jsonPrimitive?.content.orEmpty()
-}.getOrDefault("").trim()
+data class Recording(val transcript: String, val pcm: ShortArray?, val durationMs: Long, val alternatives: List<String> = emptyList())
+private const val MAX_ALTERNATIVES = 10
+/** Hypotheses of a result made with setMaxAlternatives, best first. */
+internal fun parseVoskAlternatives(json: String): List<String> = runCatching {
+    Json.parseToJsonElement(json).jsonObject["alternatives"]?.jsonArray.orEmpty()
+        .map { it.jsonObject["text"]?.jsonPrimitive?.content.orEmpty().trim() }
+}.getOrDefault(emptyList()).filter { it.isNotEmpty() }.distinct()
 
 class VoskEngine(private val modelDir: File) {
     private val recorder = MicRecorder()
@@ -17,15 +20,16 @@ class VoskEngine(private val modelDir: File) {
 
     suspend fun stop(): Recording {
         val pcm = normalizeGain(recorder.stop())
-        val text = withContext(Dispatchers.Default) {
+        val texts = withContext(Dispatchers.Default) {
             VoskModels.forDir(modelDir).withModel { model ->
                 Recognizer(model, SAMPLE_RATE.toFloat()).use { rec ->
+                    rec.setMaxAlternatives(MAX_ALTERNATIVES)
                     rec.acceptWaveForm(pcm, pcm.size)
-                    parseVoskText(rec.finalResult)
+                    parseVoskAlternatives(rec.finalResult)
                 }
             }
         }
-        return Recording(text, pcm, durationMsOf(pcm.size))
+        return Recording(texts.firstOrNull().orEmpty(), pcm, durationMsOf(pcm.size), texts.drop(1))
     }
 
     fun cancel() = recorder.cancel()
@@ -49,7 +53,7 @@ internal class VoskRecognizer : SpeechRecognizer {
             withTimeoutOrNull(maxMs) { end.await() }
             val result = current.stop()
             recording = result.pcm
-            Result.success(RecognizedSpeech(result.transcript, result.durationMs))
+            Result.success(RecognizedSpeech(result.transcript, result.durationMs, result.alternatives))
         } catch (e: CancellationException) { throw e }
         catch (e: Exception) { Result.failure(e) }
         finally { current.release(); if (engine === current) { engine = null; released = null } }

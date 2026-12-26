@@ -22,7 +22,7 @@
     <string name="shadowing_model_downloading">در حال دانلود مدل گفتار… %1$d%</string>
     <string name="shadowing_model_failed">دانلود ناموفق بود. اتصال را بررسی کنید.</string>
     <string name="shadowing_engine_title">تشخیص گفتار</string>
-    <string name="speech_recognition_description">روش تشخیص گفتار را برای تمرین تلفظ انتخاب کنید.</string>
+    <string name="speech_recognition_description">روش تشخیص گفتار را برای تمرین تلفظ انتخاب کنید. بدون مدل آفلاین، تشخیص‌دهندهٔ خود گوشی به کار می‌رود و ممکن است صدای شما را به سرویس آنلاین خودش بفرستد.</string>
     <string name="shadowing_engine_vosk">آفلاین (Vosk)</string>
     <string name="shadowing_engine_android">اندروید</string>
     <string name="shadowing_model_title">مدل تشخیص گفتار آفلاین</string>

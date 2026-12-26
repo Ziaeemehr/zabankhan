@@ -26,6 +26,10 @@ object TranscriptAligner {
 
     fun normalizeTokens(text: String, lang: LanguageSpec): List<String> = displayTokens(text, lang).map { key(it, lang) }
 
+    /** The hypothesis closest to the sentence, with its alignment; the engine's own first choice wins ties. */
+    fun alignBest(original: String, hypotheses: List<String>, lang: LanguageSpec): Pair<String, AlignmentResult> =
+        hypotheses.map { it to align(original, it, lang) }.maxBy { it.second.matched }
+
     fun align(original: String, transcript: String, lang: LanguageSpec): AlignmentResult {
         val display = displayTokens(original, lang)
         val a = display.map { key(it, lang) }

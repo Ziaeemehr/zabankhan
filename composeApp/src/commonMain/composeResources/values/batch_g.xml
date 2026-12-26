@@ -22,7 +22,7 @@
     <string name="shadowing_model_downloading">Downloading speech model… %1$d%</string>
     <string name="shadowing_model_failed">Download failed. Check your connection.</string>
     <string name="shadowing_engine_title">Speech recognition</string>
-    <string name="speech_recognition_description">Choose how the app recognizes your speech during pronunciation practice.</string>
+    <string name="speech_recognition_description">Choose how the app recognizes your speech during pronunciation practice. Without an offline model, the phone’s own recognizer is used, and it may send your voice to its online service.</string>
     <string name="shadowing_engine_vosk">Offline (Vosk)</string>
     <string name="shadowing_engine_android">Android</string>
     <string name="shadowing_model_title">Offline recognition model</string>

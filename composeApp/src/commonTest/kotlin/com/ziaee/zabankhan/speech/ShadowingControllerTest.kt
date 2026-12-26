@@ -39,6 +39,19 @@ class ShadowingControllerTest {
         assertEquals(ShadowPhase.Recorded, c.phase.value)
         assertTrue(c.hasRecording); assertEquals(1, recorder.calls); assertEquals(0, saves)
     }
+    @Test fun closestHypothesisIsScoredAndShown() = runTest {
+        val recognizer = FakeRecognizer(RecognizedSpeech("le chat d'or", 1000, listOf("le chat dort", "les chats")))
+        val c = ShadowingController(this, recognizer, {})
+        c.target(Languages.FRENCH, null, "le chat dort"); c.listen(); advanceUntilIdle()
+        val result = assertIs<ShadowPhase.Result>(c.phase.value)
+        assertEquals("le chat dort", result.heard); assertEquals(3, result.alignment.matched)
+        // A wrong word in every hypothesis stays wrong, and ties keep the engine's first choice.
+        c.target(Languages.FRENCH, null, "le chien dort"); c.listen(); advanceUntilIdle()
+        val wrong = assertIs<ShadowPhase.Result>(c.phase.value)
+        assertEquals("le chat dort", wrong.heard); assertEquals(2, wrong.alignment.matched)
+        c.target(Languages.FRENCH, null, "le lit"); c.listen(); advanceUntilIdle()
+        assertEquals("le chat d'or", assertIs<ShadowPhase.Result>(c.phase.value).heard)
+    }
     @Test fun scoredStopAlwaysReachesFinalState() = runTest {
         val recorder = FakeRecognizer(); recorder.pending = CompletableDeferred()
         val c = ShadowingController(this, recorder, {})
