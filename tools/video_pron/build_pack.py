@@ -1,6 +1,7 @@
 """Build a small offline searchable video caption pack."""
 import argparse
 import hashlib
+import html
 import json
 import math
 import random
@@ -168,7 +169,7 @@ def parse_vtt(text):
             i += 1
         # Auto captions roll: each cue repeats the previous line, so keep only lines not just emitted.
         for raw in content:
-            value = re.sub(r"\s+", " ", re.sub(r"<[^>]*>", "", raw)).strip()
+            value = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]*>", "", raw))).strip()
             if not value:
                 continue
             full, value = value, value[len(previous):].strip() if previous and value.startswith(previous + " ") else value
@@ -240,7 +241,7 @@ def parse_word_times(text):
             timed = [(cue_start, parts[0])]
             for i in range(1, len(parts), 5):
                 timed.append((millis(parts[i:i + 4]), parts[i + 4]))
-            timed = [(t, re.sub(r"<[^>]*>|&gt;|>>", "", w).replace("&nbsp;", " ").strip()) for t, w in timed]
+            timed = [(t, re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]*>|&gt;|>>", "", w))).strip()) for t, w in timed]
             timed = [(t, w) for t, w in timed if w]
             for i, (start, word) in enumerate(timed):
                 words.append((start, timed[i + 1][0] if i + 1 < len(timed) else cue_end, word))
@@ -301,7 +302,7 @@ def merge_sentences(cues, gap_ms=1500, lang=""):
 def _append_sentence(result, cues):
     if not cues:
         return
-    text = re.sub(r"\s+", " ", " ".join(c[2] for c in cues)).strip()
+    text = re.sub(r"\s+", " ", re.sub(r">{2,}", " ", " ".join(c[2] for c in cues))).strip()
     words = text.split()
     noise = re.sub(r"\[[^]]*\]|\([^)]*\)|♪+", "", text).strip()
     if 2 <= len(words) <= 25 and noise:

@@ -37,6 +37,10 @@ private val other = listOf()
         self.assertEqual(build_pack.parse_vtt(vtt), [
             (1000, 2000, "Bonjour"), (2000, 3000, "tout"), (3000, 4000, "le monde.")])
 
+    def test_html_entities_are_decoded(self):
+        vtt = "WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n&gt;&gt; Tom &amp;&nbsp;Anna sono qui.\n"
+        self.assertEqual("Tom & Anna sono qui.", build_pack.merge_sentences(build_pack.parse_vtt(vtt))[0][2])
+
     def test_merge_splits_and_filters(self):
         cues = [(0, 500, "Ceci est bon."), (600, 900, "[Music]."),
                 (1000, 1200, "No."), (3000, 3500, "On continue sans fin avec beaucoup de mots pour dépasser la limite de vingt cinq mots et être rejeté par le filtre car cette phrase contient encore plusieurs mots supplémentaires pour dépasser vingt cinq."),
