@@ -1,8 +1,11 @@
 #!/bin/zsh
 # Build and install zabankhan on a device.
 # Usage: scripts/install.sh <android|ipad|mac> <debug|release|latest> [play]
+#        scripts/install.sh status
+#   android latest: download the newest GitHub release APK and install it (no build).
 #   ipad latest: download the newest GitHub release IPA, re-sign it with the local profiles, install (no build).
-#   android: flavor defaults to play. Pick the phone with ANDROID_SERIAL if several are connected.
+#   android: flavor defaults to play. Tries Wi-Fi first, then USB. Pick a device with ANDROID_SERIAL.
+#   status: print which devices are reachable. Read by the Mac app (scripts/installer).
 #   ipad:    DEVICE_ID overrides the iPad id.
 #   mac:     runs the iPad app on this Apple Silicon Mac (Designed for iPad), installed in ~/Applications.
 # iPad: builds without the device (generic/platform=iOS), then installs over USB or Wi-Fi via devicectl.
@@ -13,18 +16,20 @@ set -euo pipefail
 usage() {
   cat >&2 <<'HELP'
 Usage: scripts/install.sh <android|ipad|mac> <debug|release|latest> [play]
+       scripts/install.sh status
 
 Targets:
-  android   Install on the connected Android phone (adb).
+  android   Install on the Android phone (adb): Wi-Fi first, USB as fallback.
   ipad      Build with Xcode and install on the iPad.
   mac       Build the iPad app for this Mac and install it in ~/Applications.
 
 Builds:
   debug     Package com.ziaee.zabankhan.debug (iOS: .dev). Separate app and data.
   release   Package com.ziaee.zabankhan, minified, signed with the release key.
-  latest    iPad only. Download the newest published release IPA from GitHub,
-            re-sign it with this Mac's development profiles and install. No build.
-            Needs valid profiles: run 'ipad release' once if they expired.
+  latest    android and ipad only. Download the newest published release from
+            GitHub and install it. No build.
+            iPad: re-signed with this Mac's development profiles, which must be
+            valid: run 'ipad release' once if they expired.
 
 Android flavors (ignored for ipad and mac):
   play      Default. Uses Google Play services (Google Drive backup).
@@ -39,6 +44,7 @@ Environment:
 
 Examples:
   scripts/install.sh android debug
+  scripts/install.sh android latest
   scripts/install.sh ipad release
   scripts/install.sh ipad latest
   scripts/install.sh mac debug
@@ -46,92 +52,143 @@ HELP
   exit 1
 }
 [[ ${1:-} == -h || ${1:-} == --help ]] && usage
-[[ $# -ge 2 ]] || usage
-TARGET=$1 BUILD=$2 FLAVOR=${3:-play}
-[[ $BUILD == debug || $BUILD == release || ($BUILD == latest && $TARGET == ipad) ]] || usage
+[[ $# -ge 2 || ${1:-} == status ]] || usage
+TARGET=$1 BUILD=${2:-} FLAVOR=${3:-play}
+[[ $TARGET == status || $BUILD == debug || $BUILD == release || ($BUILD == latest && $TARGET != mac) ]] || usage
 [[ $FLAVOR == play ]] || usage
 
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
+IP_FILE=~/.android/zabankhan-phone-ip
+DEVICE_ID="${DEVICE_ID:-00008122-0019308201B9801C}"
+
+# Set PHONE to the phone's Wi-Fi serial. Fails if it cannot be reached.
+connect_wifi() {
+  adb start-server >&2 || return 1
+  local IP=${PHONE_IP:-$(cat "$IP_FILE" 2>/dev/null || echo 192.168.1.71)}
+  local attempt CONNECTED SERVICES
+  if [[ $IP == *:* ]]; then
+    PHONE=$IP
+  else
+    # A freshly started adb daemon may take a moment to discover the phone.
+    for attempt in 1 2 3; do
+      CONNECTED=$(adb devices | awk '$2 == "device" {printf "%s ", $1}')
+      SERVICES=$(adb mdns services 2>/dev/null || true)
+      # Match IP:port connections and ADB's mDNS transport aliases.
+      PHONE=$(awk -v ip="$IP" -v allow_other="${PHONE_IP:+no}" -v connected="$CONNECTED" '
+        BEGIN {
+          n = split(connected, devices, " ")
+          for (i = 1; i <= n; i++) online[devices[i]] = 1
+        }
+        $2 == "_adb-tls-connect._tcp" && !seen[$3]++ {
+          alias = $1 "._adb-tls-connect._tcp"
+          serial = (alias in online) ? alias : $3
+          if (index($3, ip ":") == 1) preferred = serial
+          candidate = serial
+          count++
+        }
+        END {
+          for (serial in online) {
+            if (index(serial, ip ":") == 1) { print serial; exit }
+          }
+          if (preferred) print preferred
+          else if (count == 1 && allow_other != "no") print candidate
+        }
+      ' <<< "$SERVICES")
+      [[ -n $PHONE ]] && break
+      [[ $attempt == 3 ]] || sleep 1
+    done
+    PHONE=${PHONE:-"$IP:5555"}
+  fi
+  [[ $(adb -s "$PHONE" get-state 2>/dev/null) == device ]] && return 0
+  # Drop a stale "offline" entry left when the phone slept, or connect does nothing.
+  adb disconnect "$PHONE" >/dev/null 2>&1 || true
+  # adb itself waits over 30 s for an unreachable address; stop after 6.
+  perl -e 'alarm 6; exec @ARGV' adb connect "$PHONE" >&2 || true
+  [[ $(adb -s "$PHONE" get-state 2>/dev/null) == device ]]
+}
+
+# Set PHONE to the USB serial. A cable is held by one adb server only, so also ask the default one.
+find_usb() {
+  PHONE=$(adb -d get-serialno 2>/dev/null) && return 0
+  [[ -n $OWN_ADB_SERVER ]] || return 1
+  unset ANDROID_ADB_SERVER_PORT
+  PHONE=$(adb -d get-serialno 2>/dev/null)
+}
+
+# Try the default adb server, then a separate one: either can lose access to the
+# local network (started in a sandbox, or blocked by macOS) while the other works.
+OWN_ADB_SERVER=
+connect_phone() {
+  connect_wifi && return 0
+  [[ -z ${ADB_SERVER_SOCKET:-} && -z ${ANDROID_ADB_SERVER_PORT:-} ]] || return 1
+  export ANDROID_ADB_SERVER_PORT=5038
+  OWN_ADB_SERVER=1
+  connect_wifi
+}
+
+# Set here, not in the function: zsh runs a function's EXIT trap when the function returns.
+WORK=
+trap '[[ -z $WORK ]] || rm -rf "$WORK"' EXIT
+
+# Download the newest release file matching $1 into a temporary folder, verify it and cd there. Sets TAG.
+download_latest() {
+  local repo
+  repo=$(cd "$ROOT" && gh repo view --json nameWithOwner -q .nameWithOwner)
+  WORK=$(mktemp -d)
+  cd "$WORK"
+  TAG=$(gh release view -R "$repo" --json tagName -q .tagName)
+  echo "Downloading $TAG from GitHub..."
+  gh release download "$TAG" -R "$repo" -p "*$1" -p SHA256SUMS
+  [[ -n $(print -r -- *$1(N)) ]] || { echo "Release $TAG has no $1 file yet." >&2; exit 1; }
+  grep -F -- "$1" SHA256SUMS | shasum -a 256 -c -
+}
+
 case $TARGET in
-  android)
-    # Release needs ~/.android/zabankhan-release.properties; without it the APK is unsigned and install fails.
-    cd "$ROOT"
-    IP_FILE=~/.android/zabankhan-phone-ip
-    # Remember the phone's Wi-Fi IP when installing over USB.
-    if [[ -z ${ANDROID_SERIAL:-} && -z ${PHONE_IP:-} ]] && USB_SERIAL=$(adb -d get-serialno 2>/dev/null); then
-      export ANDROID_SERIAL=$USB_SERIAL
-      if IP=$(adb -s "$USB_SERIAL" shell ip -f inet addr show wlan0 2>/dev/null | awk '/inet /{sub(/\/.*/,"",$2); print $2}') && [[ -n $IP ]]; then
-        echo "$IP" > "$IP_FILE"
-      fi
-      # Enable adb over TCP so a later run works without USB (resets on phone reboot).
-      adb -s "$USB_SERIAL" tcpip 5555 >&2 || true
-      adb -s "$USB_SERIAL" wait-for-device
+  status)
+    if connect_phone 2>/dev/null; then echo "android wifi"
+    elif find_usb; then echo "android usb"
+    else echo "android off"; fi
+    if xcrun devicectl list devices 2>/dev/null | grep -F "$DEVICE_ID" | grep -qE '[[:space:]](available|connected)'; then
+      echo "ipad on"
+    else
+      echo "ipad off"
     fi
+    ;;
+  android)
+    cd "$ROOT"
     if [[ -z ${ANDROID_SERIAL:-} ]]; then
-      # Start a separate server for Wi-Fi so discovery and connections work even
-      # when the default ADB server was started in a sandbox.
-      if [[ -z ${ADB_SERVER_SOCKET:-} && -z ${ANDROID_ADB_SERVER_PORT:-} ]]; then
-        export ANDROID_ADB_SERVER_PORT=5038
-      fi
-      adb start-server
-      IP=${PHONE_IP:-$(cat "$IP_FILE" 2>/dev/null || echo 192.168.1.71)}
-      if [[ $IP == *:* ]]; then
-        PHONE=$IP
+      if connect_phone; then
+        echo "Using $PHONE over Wi-Fi."
+      elif [[ -z ${PHONE_IP:-} ]] && find_usb; then
+        echo "Wi-Fi not available. Using $PHONE over USB."
+        # Remember the Wi-Fi IP and enable adb over TCP so a later run works without USB (resets on phone reboot).
+        IP=$(adb -s "$PHONE" shell ip -f inet addr show wlan0 2>/dev/null | awk '/inet /{sub(/\/.*/,"",$2); print $2}') || true
+        [[ -z $IP ]] || echo "$IP" > "$IP_FILE"
+        adb -s "$PHONE" tcpip 5555 >&2 || true
+        adb -s "$PHONE" wait-for-device
       else
-        # A freshly started adb daemon may take a moment to discover the phone.
-        for attempt in 1 2 3; do
-          CONNECTED=$(adb devices | awk '$2 == "device" {printf "%s ", $1}')
-          SERVICES=$(adb mdns services 2>/dev/null || true)
-          # Match IP:port connections and ADB's mDNS transport aliases.
-          PHONE=$(awk -v ip="$IP" -v allow_other="${PHONE_IP:+no}" -v connected="$CONNECTED" '
-            BEGIN {
-              n = split(connected, devices, " ")
-              for (i = 1; i <= n; i++) online[devices[i]] = 1
-            }
-            $2 == "_adb-tls-connect._tcp" && !seen[$3]++ {
-              alias = $1 "._adb-tls-connect._tcp"
-              serial = (alias in online) ? alias : $3
-              if (index($3, ip ":") == 1) preferred = serial
-              candidate = serial
-              count++
-            }
-            END {
-              for (serial in online) {
-                if (index(serial, ip ":") == 1) { print serial; exit }
-              }
-              if (preferred) print preferred
-              else if (count == 1 && allow_other != "no") print candidate
-            }
-          ' <<< "$SERVICES")
-          [[ -n $PHONE ]] && break
-          [[ $attempt == 3 ]] || sleep 1
-        done
-        PHONE=${PHONE:-"$IP:5555"}
-      fi
-      if [[ $(adb -s "$PHONE" get-state 2>/dev/null) != device ]]; then
-        adb connect "$PHONE" >&2 || true
-      fi
-      if [[ $(adb -s "$PHONE" get-state 2>/dev/null) != device ]]; then
-        echo "Cannot connect to $PHONE. On the phone, open Wireless debugging and use its IP address and port:" >&2
+        echo "Cannot connect to the phone. On the phone, open Wireless debugging and use its IP address and port:" >&2
         echo "  PHONE_IP=<ip:port> $0 android $BUILD" >&2
-        echo "Or plug in USB once and run this script: it enables adb over Wi-Fi (tcpip 5555) and saves the IP." >&2
+        echo "Or plug in USB and run this script: it also enables adb over Wi-Fi (tcpip 5555) and saves the IP." >&2
         echo "Keep the phone and Mac on the same Wi-Fi network. adb must run outside any sandbox." >&2
         exit 1
       fi
       export ANDROID_SERIAL=$PHONE
     fi
+    if [[ $BUILD == latest ]]; then
+      download_latest -play.apk
+      adb install -r ./*-play.apk
+      echo "Installed $TAG."
+      exit 0
+    fi
+    # Release needs ~/.android/zabankhan-release.properties; without it the APK is unsigned and install fails.
     ./gradlew ":composeApp:install${(C)FLAVOR}${(C)BUILD}"
     ;;
   ipad)
-    DEVICE_ID="${DEVICE_ID:-00008122-0019308201B9801C}"
     if [[ $BUILD == latest ]]; then
-      WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
-      cd "$WORK"
-      TAG=$(gh release view -R "$(cd "$ROOT" && gh repo view --json nameWithOwner -q .nameWithOwner)" --json tagName -q .tagName)
-      gh release download "$TAG" -R "$(cd "$ROOT" && gh repo view --json nameWithOwner -q .nameWithOwner)" -p '*ios-unsigned.ipa' -p SHA256SUMS
-      grep ios-unsigned.ipa SHA256SUMS | shasum -a 256 -c -
+      download_latest -ios-unsigned.ipa
       unzip -q ./*ios-unsigned.ipa
       APP=Payload/Zabankhan.app
       IDENTITY=$(security find-identity -v -p codesigning | awk '/Apple Development/{print $2; exit}')
