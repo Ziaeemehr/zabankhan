@@ -196,8 +196,6 @@ private fun DeckRow(
                 style = (if (isScope) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium)
                     .merge(contentStyle(name)),
                 color = nameColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
 

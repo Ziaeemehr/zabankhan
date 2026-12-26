@@ -56,6 +56,18 @@ internal data class DeckTreeRow(
     val counts: DeckCardCounts,
 )
 
+/** Decks that hold cards themselves or in a deck below them. */
+internal fun decksWithCards(decks: List<VocabList>, counts: Map<Long, DeckCardCounts>): List<VocabList> {
+    val parents = vocabDeckParents(decks)
+    val kept = mutableSetOf<Long>()
+    for (deck in decks) {
+        if ((counts[deck.id]?.total ?: 0) == 0) continue
+        var id: Long? = deck.id
+        while (id != null && kept.add(id)) id = parents[id]
+    }
+    return decks.filter { it.id in kept }
+}
+
 /** Counts per deck before aggregation. New counts are independent of the daily review limit. */
 internal fun countVocabDeckCards(
     entries: List<VocabEntry>,

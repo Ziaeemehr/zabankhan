@@ -69,7 +69,6 @@ data class AppSettings(
     val watchTranscriptPlace: WatchPlace = WatchPlace.RIGHT,
     val watchDictionaryPlace: WatchPlace = WatchPlace.RIGHT,
     val watchSideFraction: Float = com.ziaee.zabankhan.watch.WATCH_SIDE_DEFAULT,
-    val videoSuggestionCardOff: Boolean = false,
     val speechRate: Float = 1f,
     // How many times reader playback speaks each sentence before moving on.
     val speechRepeat: Int = 1,
@@ -170,7 +169,6 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val videoSuggestions = androidx.datastore.preferences.core.booleanPreferencesKey("video_suggestions_enabled")
         val cloudTranslation = androidx.datastore.preferences.core.booleanPreferencesKey("cloud_translation_enabled")
         val watchSize = intPreferencesKey("watch_subtitle_size_percent")
-        val videoSuggestionCardOff = androidx.datastore.preferences.core.booleanPreferencesKey("video_suggestion_card_off")
         val watchTranscriptBeside = androidx.datastore.preferences.core.booleanPreferencesKey("watch_transcript_beside")
         val watchTranscriptPlace = stringPreferencesKey("watch_transcript_place")
         val watchDictionaryPlace = stringPreferencesKey("watch_dictionary_place")
@@ -255,7 +253,6 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             watchTranscriptPlace = WatchPlace.entries.firstOrNull { it.name == p[K.watchTranscriptPlace] && it != WatchPlace.FLOATING } ?: WatchPlace.RIGHT,
             watchDictionaryPlace = WatchPlace.entries.firstOrNull { it.name == p[K.watchDictionaryPlace] && it != WatchPlace.BELOW } ?: WatchPlace.RIGHT,
             watchSideFraction = p[K.watchSideFraction] ?: com.ziaee.zabankhan.watch.WATCH_SIDE_DEFAULT,
-            videoSuggestionCardOff = p[K.videoSuggestionCardOff] ?: false,
             speechRate = p[K.speechRate] ?: 1f,
             speechRepeat = (p[K.speechRepeat] ?: 1).coerceIn(1, 3),
             voiceEngine = languageEngines(p)[active] ?: defaultEngine(p),
@@ -422,7 +419,6 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     suspend fun setWatchTranslationEnabled(enabled: Boolean) = store.edit { it[K.watchTranslation] = enabled }
     suspend fun setVideoSuggestionsEnabled(enabled: Boolean) = store.edit { it[K.videoSuggestions] = enabled }
     suspend fun setCloudTranslationEnabled(enabled: Boolean) = store.edit { it[K.cloudTranslation] = enabled }
-    suspend fun setVideoSuggestionCardOff(off: Boolean) = store.edit { it[K.videoSuggestionCardOff] = off }
     suspend fun setWatchTranscriptBeside(beside: Boolean) = store.edit { it[K.watchTranscriptBeside] = beside }
     /** Choosing a place also shows the transcript. */
     suspend fun setWatchTranscriptPlace(place: WatchPlace) = store.edit {

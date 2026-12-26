@@ -119,7 +119,7 @@ class ProgressTest {
         val result = computeProgress(input().copy(
             activity = listOf(ActivityLogEntry("2026-11-07", "fr", readingMs = 90 * 60_000, watchingMs = 7 * 60_000)),
             reviews = List(120) { review(correct = false) },
-            planDays = mapOf(key to com.ziaee.zabankhan.plan.PlanTargets(reviews = 12, lesson = true, videoMinutes = 7)),
+            planDays = mapOf(key to com.ziaee.zabankhan.plan.PlanTargets(lesson = true, videoMinutes = 7)),
             finishedLessons = mapOf(key to setOf("A1:one", "A1:two"))))
         val points = result.weekSources.associate { it.kind to it.points }
         assertEquals(mapOf(PointKind.REVIEW to 200L, PointKind.READING to 60L, PointKind.LESSON to 20L,

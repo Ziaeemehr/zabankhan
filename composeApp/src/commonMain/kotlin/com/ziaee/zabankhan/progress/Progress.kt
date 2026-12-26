@@ -86,7 +86,7 @@ fun computeProgress(inputs: ProgressInputs): ProgressSummary = with(inputs) {
     val lessonsByDate = finishedLessons.entries.groupBy({ it.key.substringBefore('|') }, { it.value.size })
         .mapValues { it.value.sum().coerceAtMost(DAILY_POINT_LESSONS) }
     // One bonus a day, also for a learner of several languages.
-    val planDates = completedPlanKeys(planDays, planFacts(activity, reviews, finishedLessons, zone)).map { it.substringBefore('|') }.toSet()
+    val planDates = completedPlanKeys(planDays, planFacts(activity, finishedLessons)).map { it.substringBefore('|') }.toSet()
     val total = readingMinutes + cappedMinutes(activity) { it.watchingMs } + cappedMinutes(activity) { it.listeningMs } +
         lessonsByDate.values.sum() * LESSON_POINTS + planDates.size * PLAN_BONUS_POINTS + reviews.size.toLong() * 2 + reviews.count { it.knew } +
         learnedWords.values.sum() * 5 + finishedTexts.values.sum() * 20 + exams.size.toLong() * 10 + streak.coerceAtMost(10) * 10L

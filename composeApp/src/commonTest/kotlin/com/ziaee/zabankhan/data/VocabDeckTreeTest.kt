@@ -30,6 +30,12 @@ class VocabDeckTreeTest {
     }
 
     @Test
+    fun emptyDecksAreLeftOutButParentsOfCardsStay() {
+        val kept = decksWithCards(decks, mapOf(4L to DeckCardCounts(total = 5), 2L to DeckCardCounts()))
+        assertEquals(listOf(1L, 3L, 4L), kept.map { it.id })
+    }
+
+    @Test
     fun expansionShowsChildrenInLessonOrderWithoutChangingCounts() {
         val rows = flattenVocabDeckTree(decks, setOf(1L, 3L, 4L), counts)
         assertEquals(listOf(1L, 3L, 4L, 2L, 5L), rows.map { it.deck.id })

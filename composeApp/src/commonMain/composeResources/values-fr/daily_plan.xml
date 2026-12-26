@@ -8,8 +8,6 @@
     <string name="plan_start_text">Tâches : %1$s · %2$s min</string>
     <string name="plan_left_text">%1$s sur %2$s · reste %3$s min</string>
     <string name="plan_task_done">Fait</string>
-    <string name="plan_review_title">Cartes à réviser : %1$s</string>
-    <string name="plan_review_meta">Révision · %1$s min</string>
     <string name="plan_lesson_generic">Leçon suivante</string>
     <string name="plan_lesson_meta">Leçon · %1$s · %2$s min</string>
     <string name="plan_reading_title">Lire un texte</string>
@@ -21,6 +19,12 @@
     <string name="plan_swap">Autre suggestion</string>
     <string name="plan_points">+%1$s</string>
     <string name="plan_minutes">%1$s min</string>
+    <string name="plan_hide">Masquer de l’accueil</string>
+    <string name="plan_options">Options du plan</string>
+    <string name="plan_minimize">Réduire le plan</string>
+    <string name="plan_expand">Afficher tout le plan</string>
+    <string name="plan_setting_title">Plan du jour sur l’accueil</string>
+    <string name="plan_setting_text">Propose chaque jour quelques tâches courtes adaptées à votre niveau.</string>
     <string name="plan_change_level">Niveau et temps quotidien</string>
     <string name="plan_level_title">Votre niveau : %1$s</string>
     <string name="plan_level_question">Quelle phrase vous correspond le mieux ? La leçon, le texte et la vidéo du jour en dépendent.</string>

@@ -583,7 +583,7 @@ private fun ReviewOverviewPane(vm: ReviewViewModel, o: ReviewOverview, onOpenDat
         var expandedIds by rememberSaveable { mutableStateOf(longArrayOf()) }
         if (vm.canChooseDeck && vm.decks.isNotEmpty()) {
             OutlinedButton(onClick = { chooseDeck = !chooseDeck }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
-                Text(scopeName, modifier = Modifier.weight(1f), maxLines = 2, style = contentStyle(scopeName))
+                Text(scopeName, modifier = Modifier.weight(1f), style = contentStyle(scopeName))
                 Icon(
                     if (chooseDeck) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                     stringResource(if (chooseDeck) Res.string.vocab_deck_selector_collapse else Res.string.vocab_deck_selector_expand),
@@ -596,7 +596,7 @@ private fun ReviewOverviewPane(vm: ReviewViewModel, o: ReviewOverview, onOpenDat
                     vm.selectDeck(id)
                 }
                 DeckTree(
-                    decks = vm.decks.filterNot { it.archived },
+                    decks = remember(vm.decks, vm.deckCounts) { decksWithCards(vm.decks.filterNot { it.archived }, vm.deckCounts) },
                     expandedIds = remember(expandedIds) { expandedIds.toSet() },
                     onToggle = { expandedIds = expandedIds.toggleExpandedDeck(it) },
                     onSelect = ::selectDeck,

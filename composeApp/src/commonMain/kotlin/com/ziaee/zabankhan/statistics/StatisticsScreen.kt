@@ -71,7 +71,7 @@ import kotlinx.datetime.atStartOfDayIn
         }
         val plan by vm.container.settings.dailyPlan.state.collectAsState(DailyPlanState())
         val fullDays = remember(plan, rows, reviews, lang) {
-            completedPlanKeys(plan.days.filterKeys { it.endsWith("|$lang") }, planFacts(rows, reviews, plan.lessons, kotlinx.datetime.TimeZone.currentSystemDefault()))
+            completedPlanKeys(plan.days.filterKeys { it.endsWith("|$lang") }, planFacts(rows, plan.lessons))
                 .mapTo(mutableSetOf()) { it.substringBefore('|') }
         }
         val summary by vm.progress.collectAsState()
