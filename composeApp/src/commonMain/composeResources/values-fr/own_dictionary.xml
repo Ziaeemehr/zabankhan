@@ -84,4 +84,25 @@
     <string name="own_it_past_historic">passé simple</string>
     <string name="own_it_present_perfect">passé composé</string>
     <string name="own_it_subjunctive_imperfect">imparfait du subjonctif</string>
+    <string name="own_ru_instrumental">Instrumental</string>
+    <string name="own_ru_prepositional">Prépositionnel</string>
+    <string name="own_ru_declension">Déclinaison</string>
+    <string name="own_ru_aspect">Aspect</string>
+    <string name="own_ru_aspect_partner">Partenaire aspectuel</string>
+    <string name="own_ru_imperfective">imperfectif</string>
+    <string name="own_ru_perfective">perfectif</string>
+    <string name="own_ru_animacy">Animation</string>
+    <string name="own_ru_animate">animé</string>
+    <string name="own_ru_inanimate">inanimé</string>
+    <string name="own_ru_indeclinable">indéclinable</string>
+    <string name="own_ru_short_forms">Formes courtes</string>
+    <string name="own_ru_participle">participes</string>
+    <string name="own_ru_col_m">m.</string>
+    <string name="own_ru_col_n">n.</string>
+    <string name="own_ru_col_f">f.</string>
+    <string name="own_ru_col_pl">pl.</string>
+    <string name="own_ru_nominative">Nominatif</string>
+    <string name="own_ru_genitive">Génitif</string>
+    <string name="own_ru_dative">Datif</string>
+    <string name="own_ru_accusative">Accusatif</string>
 </resources>

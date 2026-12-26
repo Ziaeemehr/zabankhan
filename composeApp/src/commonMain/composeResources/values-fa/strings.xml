@@ -93,6 +93,7 @@
     <string name="language_german">آلمانی</string>
     <string name="language_spanish">اسپانیایی</string>
     <string name="language_italian">ایتالیایی</string>
+    <string name="language_russian">روسی</string>
     <string name="language_persian">فارسی</string>
     <string name="error_missing_key">کلید API را در تنظیمات وارد کنید.</string>
     <string name="error_key">کلید API پذیرفته نشد.</string>

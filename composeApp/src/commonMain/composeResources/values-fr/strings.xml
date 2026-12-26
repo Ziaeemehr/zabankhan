@@ -93,6 +93,7 @@
     <string name="language_german">Allemand</string>
     <string name="language_spanish">Espagnol</string>
     <string name="language_italian">Italien</string>
+    <string name="language_russian">Russe</string>
     <string name="language_persian">Persan</string>
     <string name="error_missing_key">Ajoutez une clé API dans les réglages.</string>
     <string name="error_key">La clé API a été refusée.</string>

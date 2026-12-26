@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Independent Luna judge over a random sample of passed Persian senses.
 
-    judge_en_persian.py [--lang en|de|es|it] [--db PATH] [--n 500] [--seed 7] [--out out/en/judge.jsonl]
+    judge_en_persian.py [--lang en|de|es|it|ru] [--db PATH] [--n 500] [--seed 7] [--out out/en/judge.jsonl]
 Verdict per sense: ok | wrong_sense | wrong_word | awkward. Prints the error rate and writes the failures for review.
 """
 import argparse, json, random, subprocess, tempfile
 from collections import Counter
 from contextlib import closing
 
-from select_en_persian import ITALIAN_NOTES, LANGUAGE_NAMES, add_language_options, selected_words, sense_payload, shard_indices, work_db
+from select_en_persian import ITALIAN_NOTES, LANGUAGE_NAMES, RUSSIAN_NOTES, add_language_options, selected_words, sense_payload, shard_indices, work_db
 from pathlib import Path
 
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["items"], "properties": {"items": {"type": "array", "items": {
@@ -60,6 +60,8 @@ def main():
             "id, word, pos", f"id, {language} word (case-sensitive), optional noun article, pos", 1)
     if a.lang == "it":
         prompt += ITALIAN_NOTES
+    if a.lang == "ru":
+        prompt = prompt.replace("optional noun article, ", "") + RUSSIAN_NOTES
     with closing(work_db(a)) as db:
         rows = db.execute("""SELECT f.word,f.pos,f.sense,f.gloss,e.gender,f.fa
             FROM sense_fa f JOIN entry e ON e.word=f.word AND e.pos=f.pos

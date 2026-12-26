@@ -27,6 +27,8 @@ class LanguageDataPackTest {
         assertFalse(LanguageDataPacks.hasExams(Languages.SPANISH.code))
         assertTrue(LanguageDataPacks.available(Languages.ITALIAN.code))
         assertFalse(LanguageDataPacks.hasExams(Languages.ITALIAN.code))
+        assertTrue(LanguageDataPacks.available(Languages.RUSSIAN.code))
+        assertFalse(LanguageDataPacks.hasExams(Languages.RUSSIAN.code))
         assertFalse(LanguageDataPacks.available(Languages.PERSIAN.code))
     }
     @Test fun orderedBlocksAndUtf16HighlightsSurvivePort() {

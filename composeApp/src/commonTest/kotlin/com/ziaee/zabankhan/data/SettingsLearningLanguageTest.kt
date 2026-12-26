@@ -126,6 +126,12 @@ class SettingsLearningLanguageTest {
         assertEquals(Languages.SPANISH.code, repository.current().learningLang)
     }
 
+    @Test fun russianCanBeAddedAsLearningLanguage() = runTest {
+        val repository = SettingsRepository(MemoryStore(), secrets = FakeSecretStore())
+        repository.addLearningLang(Languages.RUSSIAN.code)
+        assertEquals(Languages.RUSSIAN.code, repository.current().learningLang)
+    }
+
     @Test fun italianCanBeAddedAsLearningLanguage() = runTest {
         val repository = SettingsRepository(MemoryStore(), secrets = FakeSecretStore())
         repository.addLearningLang(Languages.ITALIAN.code)

@@ -1,7 +1,7 @@
 package com.ziaee.zabankhan.lang
 
 enum class TextDir { LTR, RTL }
-enum class Script { LATIN, ARABIC, OTHER }
+enum class Script { LATIN, ARABIC, CYRILLIC, OTHER }
 
 data class DictionaryLink(
     val name: String,
@@ -293,6 +293,44 @@ object Languages {
         dictionarySearchFoldsTypedAccents = true,
         experimental = true,
     )
+    val RUSSIAN = LanguageSpec(
+        "ru", "Russian", "Русский", Script.CYRILLIC, TextDir.LTR, emptyList(), "ru-RU", "ru-RU", listOf(
+            DictionaryLink("Wiktionary", "https://ru.wiktionary.org/wiki/{word}"),
+            DictionaryLink("OpenRussian", "https://en.openrussian.org/ru/{word}", setOf("en")),
+            DictionaryLink("Glosbe", "https://glosbe.com/ru/fa/{word}", setOf("fa")),
+            DictionaryLink("Reverso Context", "https://context.reverso.net/translation/russian-english/{word}", setOf("en")),
+            DictionaryLink("Academic", "https://academic.ru/searchall.php?SWord={word}"),
+            DictionaryLink("Reverso Спряжение", "https://conjugator.reverso.net/conjugation-russian-verb-{word}.html"),
+        ),
+        onlineVoices = listOf("ru-RU-SvetlanaNeural", "ru-RU-DmitryNeural"),
+        offlineSpeechModel = OfflineSpeechModel(
+            "vosk-model-small-ru-0.22", "https://alphacephei.com/vosk/models/vosk-model-small-ru-0.22.zip", 46,
+        ),
+        offlineTtsModel = OfflineTtsModel(
+            dirName = "vits-piper-ru_RU-irina-medium",
+            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ru_RU-irina-medium.tar.bz2",
+            sha256 = "1fc0f54e5e084fe287c07909f2f6e0ba6d857864cf800e3ab80286a4e8233008",
+            sizeBytes = 67_153_308L,
+            modelFile = "ru_RU-irina-medium.onnx",
+            voiceId = "irina",
+            voiceLabel = "Irina (ru)",
+        ),
+        voicePreview = "Привет! Вот так звучит этот голос, когда читает вслух.",
+        grammarSearchStopWords = setOf("и", "или", "vs", "в", "на", "с", "по"),
+        grammarAlternativeSeparator = " или ",
+        ownDictionaryAvailable = true,
+        dictionaryPronouns = listOf("я", "ты", "он/она/оно", "мы", "вы", "они"),
+        meaningVerbSubjects = setOf("я", "ты", "он", "она", "оно", "мы", "вы", "они"),
+        idiomGapWords = setOf("не", "ни", "уже", "еще", "всегда", "никогда", "очень", "так", "же", "бы"),
+        sentenceAbbreviations = Regex(
+            """(?<!\p{L})(?:т\.\s*е|т\.\s*д|т\.\s*п|гг|г|вв|в|др|пр|им|ул|д|кв|стр|руб|тыс|млн|проф|см|напр)\.""",
+            RegexOption.IGNORE_CASE,
+        ),
+        dictionaryIgnoredPunctuation = "«»„“?!",
+        distinctAccents = "й",
+        matchDistinctAccents = "й",
+        experimental = true,
+    )
     val PERSIAN = LanguageSpec(
         "fa", "Persian", "فارسی", Script.ARABIC, TextDir.RTL, emptyList(), "fa-IR", "fa-IR", listOf(
             DictionaryLink("Dehkhoda / Vajehyab", "https://vajehyab.com/?q={word}"),
@@ -300,10 +338,10 @@ object Languages {
             DictionaryLink("Abadis", "https://abadis.ir/fatofa/{word}/"),
         ),
     )
-    val all: List<LanguageSpec> = listOf(FRENCH, ENGLISH, GERMAN, SPANISH, ITALIAN, PERSIAN)
+    val all: List<LanguageSpec> = listOf(FRENCH, ENGLISH, GERMAN, SPANISH, ITALIAN, RUSSIAN, PERSIAN)
 
     /** Supported learning content. */
-    val learnable: List<LanguageSpec> = listOf(FRENCH, ENGLISH, GERMAN, SPANISH, ITALIAN)
+    val learnable: List<LanguageSpec> = listOf(FRENCH, ENGLISH, GERMAN, SPANISH, ITALIAN, RUSSIAN)
     /** Languages currently selectable in onboarding and settings. */
     val enabledLearning: List<LanguageSpec> = learnable
     fun byCode(code: String): LanguageSpec? = all.firstOrNull { it.code == code.lowercase() }

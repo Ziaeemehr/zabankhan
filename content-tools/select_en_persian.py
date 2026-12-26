@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pick Persian meanings per sense with Luna (effort low) from the candidates in the language work database.
 
-    select_en_persian.py [--lang en|de|es|it] [--db PATH] [--words 5000] [--shard I/N] [--batch 30]
+    select_en_persian.py [--lang en|de|es|it|ru] [--db PATH] [--words 5000] [--shard I/N] [--batch 30]
 
 Takes the `--words` most frequent single-word lemmas, every `todo` sense of them, and the `fa_cand` candidates
 (Wiktionary with sense hint, shirin without POS). Luna chooses or corrects 1-3 equivalents per sense.
@@ -52,7 +52,7 @@ def valid(fa):
 
 
 ARTICLES = {"m": "der", "f": "die", "n": "das", "p": "die"}
-LANGUAGE_NAMES = {"de": "German", "es": "Spanish", "it": "Italian"}
+LANGUAGE_NAMES = {"de": "German", "es": "Spanish", "it": "Italian", "ru": "Russian"}
 ITALIAN_NOTES = (
     "Italian: use the English gloss and part of speech to distinguish homographs "
     "(pesca 'peach' or 'fishing', ancora 'anchor' or 'still'). Distinguish orthographic accents "
@@ -60,6 +60,16 @@ ITALIAN_NOTES = (
     "and Persian usually leaves grammatical gender implicit. Respect reflexive and "
     "pronominal meanings such as chiamarsi 'to be called', and idiomatic contractions "
     "such as c'è 'there is'. Judge or translate only the supplied sense.\n\n"
+)
+
+RUSSIAN_NOTES = (
+    "Russian: aspect pairs (делать/сделать) both take the Persian infinitive; add a short "
+    "parenthetical only where the difference matters, such as (یک بار). Verbs of motion: "
+    "идти/ехать are one trip in one direction (on foot / by vehicle), ходить/ездить are repeated "
+    "or two-way trips; keep foot and vehicle apart where Persian would. ё and е spell the same "
+    "sound but все 'all' and всё 'everything' differ. Stress separates homographs (за́мок 'castle', "
+    "замо́к 'lock'; му́ка 'torment', мука́ 'flour'), so follow the English gloss. Russian animacy "
+    "and grammatical gender stay implicit in Persian. Judge or translate only the supplied sense.\n\n"
 )
 
 
@@ -138,7 +148,7 @@ def sense_payload(lang, row, ident, **extra):
 def main():
     p = argparse.ArgumentParser()
     add_language_options(p)
-    p.add_argument("--words", type=int, help="cap selected spellings (all German, Spanish or Italian entries, or 5,000 English single words by default)")
+    p.add_argument("--words", type=int, help="cap selected spellings (all German, Spanish, Italian or Russian entries, or 5,000 English single words by default)")
     p.add_argument("--batch", type=int, default=30)
     p.add_argument("--expressions", action="store_true", help="restrict to multi-word entries")
     p.add_argument("--status", default="todo", choices=["todo", "uncertain"], help="uncertain = second pass over rows the first pass left unsure")
@@ -154,6 +164,9 @@ def main():
             "id, word, pos", f"id, {language} word (case-sensitive), optional noun article, pos", 1)
     if a.lang == "it":
         prompt += ITALIAN_NOTES
+    if a.lang == "ru":
+        # Russian has no articles.
+        prompt = prompt.replace("optional noun article, ", "") + RUSSIAN_NOTES
     with closing(work_db(a)) as db:
         if not a.dry_run and db.execute("PRAGMA journal_mode").fetchone()[0] != "wal":
             db.execute("PRAGMA journal_mode=WAL")
@@ -165,7 +178,7 @@ def main():
             if len(c) < 12:
                 c.append({"fa": fa, "hint": hint} if hint else fa)
         todo = []
-        sense_limit = "" if a.lang in {"es", "it"} else "AND f.sense<5"
+        sense_limit = "" if a.lang in {"es", "it", "ru"} else "AND f.sense<5"
         for w in mine:
             todo.extend(db.execute(f"""SELECT f.word,f.pos,f.sense,f.gloss,e.gender
                 FROM sense_fa f JOIN entry e ON e.word=f.word AND e.pos=f.pos

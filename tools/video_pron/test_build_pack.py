@@ -94,9 +94,8 @@ private val other = listOf()
 
     def test_italian_catalog_and_elision_postings(self):
         catalog = MODULE_PATH.parents[2] / "composeApp/src/commonMain/kotlin/com/ziaee/zabankhan/watch/VideoCatalog.kt"
-        source = catalog.read_text(encoding="utf-8").replace(
-            "// ITALIAN_CHANNELS", 'VideoChannel("italian-channel", "Italiano", category = "education"),')
-        self.assertIn("Italiano", {channel["title"] for channel in build_pack.parse_channels(source, "it")})
+        source = catalog.read_text(encoding="utf-8")
+        self.assertIn("Easy Italian", {channel["title"] for channel in build_pack.parse_channels(source, "it")})
         self.assertEqual(build_pack.norm_text("L'amico, un’amica, dell’acqua: dov'è? Quest’anno c’è!", "it"),
                          "l amico un amica dell acqua dov e quest anno c e")
         self.assertEqual(build_pack.norm_text("PERCHÉ perchè perche\u0301 là lì ciò più", "it"),
@@ -110,6 +109,18 @@ private val other = listOf()
         self.assertEqual(build_pack.merge_sentences(timed, lang="it"), expected)
         self.assertFalse(build_pack.language_sentence_end("Nel 44 a.", "C. a Roma", "it"))
         self.assertFalse(build_pack.language_sentence_end("Il dott.", "Verdi", "it"))
+
+    def test_russian_catalog_and_normalization(self):
+        source = 'private val russianChannels = listOf<VideoChannel>(\n    VideoChannel("russian-channel", "Русский", category = "education"),\n)\n'
+        self.assertEqual(["Русский"], [channel["title"] for channel in build_pack.parse_channels(source, "ru")])
+        self.assertEqual(build_pack.norm_text("Всё ещё мо\u0301й и\u0306од, кто-то!", "ru"), "все еще мой йод кто то")
+
+    def test_russian_caption_abbreviations(self):
+        words = ["В", "2020", "г.", "Москва,", "т.", "е.", "ул.", "Мира.", "Потом", "всё."]
+        timed = [(i * 100, (i + 1) * 100, word) for i, word in enumerate(words)]
+        expected = [(0, 800, "В 2020 г. Москва, т. е. ул. Мира."), (800, 1000, "Потом всё.")]
+        self.assertEqual(build_pack.word_sentences(timed, lang="ru"), expected)
+        self.assertEqual(build_pack.merge_sentences(timed, lang="ru"), expected)
 
     def test_word_times_cut_sentences_inside_a_line(self):
         vtt = """WEBVTT

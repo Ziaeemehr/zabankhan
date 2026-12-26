@@ -343,7 +343,22 @@ private val italianTenseResources = linkedMapOf(
     "imperative" to Res.string.own_form_imp,
 )
 
+private val russianTenseResources = linkedMapOf(
+    "pres" to Res.string.own_form_pres,
+    "fut" to Res.string.own_form_fut,
+    "past" to Res.string.own_form_past,
+    "imperative" to Res.string.own_form_imp,
+)
+
+/** Row labels of a tense: the Russian past agrees in gender, and its imperative has two forms. */
+internal fun dictionaryTensePronouns(tense: String, lang: LanguageSpec): List<String> = when {
+    lang.code == Languages.RUSSIAN.code && tense == "past" -> listOf("он", "она", "оно", "они")
+    lang.code == Languages.RUSSIAN.code && tense == "imperative" -> listOf("ты", "вы")
+    else -> lang.dictionaryPronouns.ifEmpty { listOf("je", "tu", "il", "nous", "vous", "ils") }
+}
+
 private fun conjugationResources(lang: LanguageSpec) = when (lang.code) {
+    Languages.RUSSIAN.code -> russianTenseResources
     Languages.GERMAN.code -> germanTenseResources
     Languages.SPANISH.code -> spanishTenseResources
     Languages.ITALIAN.code -> italianTenseResources
@@ -386,6 +401,7 @@ private fun formCodeNames(lang: LanguageSpec): Map<String, String> {
     "form" to stringResource(Res.string.own_form_form)
     )
     val tenses = conjugationResources(lang).mapValues { (_, name) -> stringResource(name) }
+    if (lang.code == Languages.RUSSIAN.code) return common + tenses + russianFormNames()
     if (lang.code == Languages.ITALIAN.code) {
         return common + tenses + mapOf(
             "plural" to common.getValue("pl"), "feminine" to common.getValue("f"),
@@ -522,7 +538,7 @@ internal fun OwnDictionaryEntryCard(entry: Entry, meanings: List<SenseMeaning>, 
         Column(Modifier.fillMaxWidth().padding(ZabankhanDesign.spacing.small), verticalArrangement = Arrangement.spacedBy(ZabankhanDesign.spacing.xSmall)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val headword = if (lang.dictionaryPluralArticles.isNotEmpty()) entry.displayDictionaryHeadword(lang) else entry.word
+                    val headword = entry.displayDictionaryHeadword(lang)
                     SelectionContainer { Text(headword, style = MaterialTheme.typography.headlineMedium.merge(contentStyle(headword))) }
                     if (entry.ipa.isNotBlank()) Text(entry.ipa, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(entry.ipa)), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -602,8 +618,8 @@ internal fun OwnDictionaryForms(entry: Entry, lang: LanguageSpec) {
     }
     Text(stringResource(Res.string.own_dictionary_forms), style = MaterialTheme.typography.titleSmall)
     if (tenses.isNotEmpty()) {
-        val pronouns = lang.dictionaryPronouns.ifEmpty { listOf("je", "tu", "il", "nous", "vous", "ils") }
         var tense by remember(entry.id, tenses) { mutableStateOf(tenses.first()) }
+        val pronouns = dictionaryTensePronouns(tense, lang)
         var expanded by remember(entry.id) { mutableStateOf(false) }
         val subordinate = if (german) stringResource(Res.string.own_de_subordinate) else ""
         fun tenseName(code: String): String {
@@ -622,7 +638,7 @@ internal fun OwnDictionaryForms(entry: Entry, lang: LanguageSpec) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 entry.forms[tense].orEmpty().take(6).forEachIndexed { index, form ->
                     if (!structuredForms || form.isNotBlank()) {
-                        val pronoun = pronouns[index]
+                        val pronoun = pronouns.getOrElse(index) { "" }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(pronoun, color = MaterialTheme.colorScheme.onSurfaceVariant, style = contentStyle(pronoun))
                             Text(form, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(form)))
@@ -632,9 +648,13 @@ internal fun OwnDictionaryForms(entry: Entry, lang: LanguageSpec) {
             }
         }
     }
+    val russian = lang.code == Languages.RUSSIAN.code
+    if (russian) RussianCaseTable(entry.forms)
     if (structuredForms) {
-        entry.forms.filterKeys { tenseKey(it) !in tenseKeys }.forEach { (key, forms) ->
-            val values = forms.filter(String::isNotBlank)
+        entry.forms.filterKeys { tenseKey(it) !in tenseKeys && !(russian && (it == "stressed" || it in russianCases)) }.forEach { (key, forms) ->
+            val values = forms.filter(String::isNotBlank).let { found ->
+                if (russian && key in setOf("aspect", "animacy", "indeclinable")) found.map { names[it] ?: it } else found
+            }
             if (values.isNotEmpty()) {
                 val label = names[key] ?: key
                 if (german && key == "separable") {

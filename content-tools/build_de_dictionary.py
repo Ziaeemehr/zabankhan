@@ -56,12 +56,19 @@ def spelling(value):
 
 
 def app_normalize(value):
-    return " ".join("".join(c for c in value.lower().translate(ACCENTS).replace("’", "'")
+    # Russian: ё is typed as е, while й stays й even when it arrives decomposed.
+    value = value.lower().replace("и\u0306", "й").replace("ё", "е")
+    return " ".join("".join(c for c in value.translate(ACCENTS).replace("’", "'")
                             if unicodedata.category(c) not in {"Mn", "Mc", "Me"}).split())
 
 
+# Shard file names stay ASCII; the app maps Cyrillic the same way.
+CYRILLIC = str.maketrans("абвгдежзийклмнопрстуфхцчшщъыьэюя",
+                         "abvgdejziyklmnoprstufhcqww_y_eua")
+
+
 def shard_key(value, width=2):
-    token = app_normalize(value).partition(" ")[0]
+    token = app_normalize(value).partition(" ")[0].translate(CYRILLIC)
     # Kotlin take() counts UTF-16 code units.
     ascii_key = "".join(c if "a" <= c <= "z" else "_" * (1 + (ord(c) > 0xffff)) for c in token)
     return ascii_key[:width].ljust(width, "_")

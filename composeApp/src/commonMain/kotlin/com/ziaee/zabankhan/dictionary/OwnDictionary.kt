@@ -2,6 +2,7 @@ package com.ziaee.zabankhan.dictionary
 
 import com.ziaee.zabankhan.lang.LanguageSpec
 import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.lang.Script
 import com.ziaee.zabankhan.lang.LemmaLexicon
 import com.ziaee.zabankhan.lang.normalizeForMatch
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
@@ -34,13 +35,15 @@ private val accents = buildMap<Char, Char> {
         "ĝğġģ" to 'g', "ĥ" to 'h', "ìíîïĩīĭįǐ" to 'i', "ĵ" to 'j', "ķ" to 'k',
         "ĺļľ" to 'l', "ñńņň" to 'n', "òóôõöōŏőǒ" to 'o', "ŕŗř" to 'r',
         "śŝşš" to 's', "ţť" to 't', "ùúûüũūŭůűųǔ" to 'u', "ŵẁẃẅ" to 'w',
-        "ýÿŷ" to 'y', "źżž" to 'z').forEach { (letters, plain) -> letters.forEach { put(it, plain) } }
+        "ýÿŷ" to 'y', "źżž" to 'z', "ё" to 'е').forEach { (letters, plain) -> letters.forEach { put(it, plain) } }
 }
 
 // Keep ß in v2 keys. The German pack handles ss and ae/oe/ue spellings with redirects.
 fun normalizeDictionaryQuery(value: String): String = buildString {
     value.lowercase().forEach { c ->
-        if (c.category != CharCategory.NON_SPACING_MARK && c.category != CharCategory.COMBINING_SPACING_MARK &&
+        // Decomposed й is a letter of its own, not an accented и.
+        if (c == '\u0306' && lastOrNull() == 'и') set(lastIndex, 'й')
+        else if (c.category != CharCategory.NON_SPACING_MARK && c.category != CharCategory.COMBINING_SPACING_MARK &&
             c.category != CharCategory.ENCLOSING_MARK) append(accents[c] ?: if (c == '’') '\'' else c)
     }
 }.trim().split(dictionaryWhitespace).filter(String::isNotEmpty).joinToString(" ")
@@ -53,7 +56,9 @@ private fun dictionarySpelling(value: String): String =
     value.replace('’', '\'').trim().split(dictionaryWhitespace).joinToString(" ")
 
 private fun dictionarySpellings(value: String, lang: LanguageSpec): List<String> {
-    val unquoted = value.trim { it.isWhitespace() || it in lang.dictionaryIgnoredPunctuation }
+    val trimmed = value.trim { it.isWhitespace() || it in lang.dictionaryIgnoredPunctuation }
+    // Stress marks are a reading aid; headwords are spelled without them.
+    val unquoted = if (lang.script == Script.CYRILLIC) trimmed.replace("\u0301", "") else trimmed
     var rest = dictionarySpelling(if (lang.code == Languages.GERMAN.code) unquoted else unquoted.lowercase())
     if (rest.isEmpty()) return emptyList()
     val candidates = mutableListOf(rest)
@@ -70,13 +75,17 @@ private fun dictionarySpellings(value: String, lang: LanguageSpec): List<String>
     return candidates
 }
 
+// Shard file names stay a-z; must match shard_key in the dictionary builder.
+private val cyrillicShardLetters: Map<Char, Char> =
+    "абвгдежзийклмнопрстуфхцчшщъыьэюя".toList().zip("abvgdejziyklmnoprstufhcqww_y_eua".toList()).toMap()
+
 fun dictionaryShardKey(word: String, split: Set<String> = emptySet()): String =
     dictionaryShardKey(word, split::contains)
 
 private fun dictionaryShardKey(word: String, shouldSplit: (String) -> Boolean): String {
     val first = normalizeDictionaryQuery(word).substringBefore(' ')
     var width = 2
-    fun key(size: Int) = first.take(size).map { if (it in 'a'..'z') it else '_' }.joinToString("").padEnd(size, '_')
+    fun key(size: Int) = first.take(size).map { if (it in 'a'..'z') it else cyrillicShardLetters[it] ?: '_' }.joinToString("").padEnd(size, '_')
     var result = key(width)
     while (shouldSplit(result)) { width += 1; result = key(width) }
     return result

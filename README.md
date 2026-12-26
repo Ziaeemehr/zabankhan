@@ -17,7 +17,7 @@
 
 ## فارسی
 
-زبان‌خوان، همراه مطالعه و یادگیری فرانسوی، انگلیسی، آلمانی (آزمایشی)، اسپانیایی (آزمایشی) و ایتالیایی (آزمایشی) است؛ متن دلخواهت را بخوان، معنی واژه‌ها را به فارسی یا انگلیسی ببین و آن‌ها را مرور کن.
+زبان‌خوان، همراه مطالعه و یادگیری فرانسوی، انگلیسی، آلمانی (آزمایشی)، اسپانیایی (آزمایشی)، ایتالیایی (آزمایشی) و روسی (آزمایشی) است؛ متن دلخواهت را بخوان، معنی واژه‌ها را به فارسی یا انگلیسی ببین و آن‌ها را مرور کن.
 
 ### نسخه‌ها
 
@@ -33,13 +33,13 @@
 
 ### زبان‌ها
 
-| امکانات | فرانسوی | انگلیسی | آلمانی (آزمایشی) | اسپانیایی (آزمایشی) | ایتالیایی (آزمایشی) |
-| --- | --- | --- | --- | --- | --- |
-| دیکشنری آفلاین با معنی فارسی | ✓ | ✓ | ✓ | ✓ | ✓ |
-| دستور زبان با پوستر و تمرین | ۸۰ درس | ۵۷ درس | ۷۱ درس | ۹۲ درس | ۹۴ درس |
-| درس‌های سطح‌بندی‌شده | A1 تا B1 | A1 تا B1 | ۴ درس A1 | ۴ درس A1 | ۴ درس A1 |
-| کانال‌های ویدیو و کلیپ تلفظ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| تمرین آزمون | TCF | — | — | — | — |
+| امکانات | فرانسوی | انگلیسی | آلمانی (آزمایشی) | اسپانیایی (آزمایشی) | ایتالیایی (آزمایشی) | روسی (آزمایشی) |
+| --- | --- | --- | --- | --- | --- | --- |
+| دیکشنری آفلاین با معنی فارسی | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| دستور زبان با پوستر و تمرین | ۸۰ درس | ۵۷ درس | ۷۱ درس | ۹۲ درس | ۹۴ درس | ۹۸ درس |
+| درس‌های سطح‌بندی‌شده | A1 تا B1 | A1 تا B1 | ۴ درس A1 | ۴ درس A1 | ۴ درس A1 | ۴ درس A1 |
+| کانال‌های ویدیو و کلیپ تلفظ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| تمرین آزمون | TCF | — | — | — | — | — |
 
 ### تازه‌ها
 
@@ -97,7 +97,7 @@
 
 ## English
 
-Zabankhan helps you learn French, English, German (experimental), Spanish (experimental), and Italian (experimental) through reading. Bring your own texts, look up words with Persian or English meanings, and review what you learn.
+Zabankhan helps you learn French, English, German (experimental), Spanish (experimental), Italian (experimental), and Russian (experimental) through reading. Bring your own texts, look up words with Persian or English meanings, and review what you learn.
 
 ### Editions
 
@@ -113,13 +113,13 @@ The latest release is **2.1.2**. The macOS and Windows packages are not signed, 
 
 ### Languages
 
-| Feature | French | English | German (experimental) | Spanish (experimental) | Italian (experimental) |
-| --- | --- | --- | --- | --- | --- |
-| Offline dictionary with Persian meanings | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Grammar notes with posters and exercises | 80 | 57 | 71 | 92 | 94 |
-| Levelled lessons | A1 to B1 | A1 to B1 | 4 at A1 | 4 at A1 | 4 at A1 |
-| Video channels and pronunciation clips | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Exam practice | TCF | — | — | — | — |
+| Feature | French | English | German (experimental) | Spanish (experimental) | Italian (experimental) | Russian (experimental) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Offline dictionary with Persian meanings | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Grammar notes with posters and exercises | 80 | 57 | 71 | 92 | 94 | 98 |
+| Levelled lessons | A1 to B1 | A1 to B1 | 4 at A1 | 4 at A1 | 4 at A1 | 4 at A1 |
+| Video channels and pronunciation clips | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Exam practice | TCF | — | — | — | — | — |
 
 ### What's new
 

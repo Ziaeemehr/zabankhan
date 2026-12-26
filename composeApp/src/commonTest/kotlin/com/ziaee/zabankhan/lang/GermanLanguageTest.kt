@@ -7,8 +7,8 @@ import kotlin.test.assertTrue
 
 class GermanLanguageTest {
     @Test fun germanIsSelectableAndMarkedExperimental() {
-        assertEquals(listOf(Languages.FRENCH, Languages.ENGLISH, Languages.GERMAN, Languages.SPANISH, Languages.ITALIAN), Languages.enabledLearning)
-        assertEquals(listOf(Languages.GERMAN, Languages.SPANISH, Languages.ITALIAN), Languages.enabledLearning.filter { it.experimental })
+        assertEquals(listOf(Languages.FRENCH, Languages.ENGLISH, Languages.GERMAN, Languages.SPANISH, Languages.ITALIAN, Languages.RUSSIAN), Languages.enabledLearning)
+        assertEquals(listOf(Languages.GERMAN, Languages.SPANISH, Languages.ITALIAN, Languages.RUSSIAN), Languages.enabledLearning.filter { it.experimental })
     }
 
     @Test fun germanSpecUsesGermanLocalesAndSpeechModels() {
