@@ -51,10 +51,12 @@ class BundledSentenceTranslations internal constructor(private val source: Langu
             return try {
                 val root = "${com.ziaee.zabankhan.pdf.AppFiles.filesDir}/dataset_packs/${source.code}".toPath()
                 val manifest = parseDatasetManifest(FileSystem.SYSTEM.read(root / "manifest.json") { readUtf8() })
-                manifest.decks.flatMap { deck ->
-                    val path = root / deck.file
-                    if (FileSystem.SYSTEM.exists(path)) parseDatasetDeck(FileSystem.SYSTEM.read(path) { readUtf8() }) else emptyList()
+                fun rows(file: String, parse: (String) -> List<DatasetDeckRow>): List<DatasetDeckRow> {
+                    val path = root / file
+                    return if (FileSystem.SYSTEM.exists(path)) parse(FileSystem.SYSTEM.read(path) { readUtf8() }) else emptyList()
                 }
+                manifest.decks.flatMap { rows(it.file, ::parseDatasetDeck) } +
+                    manifest.stories.flatMap { rows(it.file, ::parseDatasetStorySentences) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

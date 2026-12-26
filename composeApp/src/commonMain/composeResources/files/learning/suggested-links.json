@@ -314,6 +314,98 @@
       "rights": "link_only",
       "officialUrl": "https://breakingnewsenglish.com/",
       "generation": "llm"
+    },
+    {
+      "id": "ru.website.lingua-reading",
+      "language": "ru",
+      "type": "website",
+      "audience": "general",
+      "illustrated": false,
+      "series": "Lingua · Reading",
+      "levels": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "descriptions": {
+        "fa": "متن‌های کوتاه سطح‌بندی‌شده با صدا و پرسش. بخشی از متن‌ها رایگان است.",
+        "en": "Short leveled texts with audio and questions. Some texts are free.",
+        "fr": "Short leveled texts with audio and questions. Some texts are free."
+      },
+      "provenance": "Lingua.com",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://lingua.com/russian/reading/",
+      "generation": "llm"
+    },
+    {
+      "id": "it.website.lingua-reading",
+      "language": "it",
+      "type": "website",
+      "audience": "general",
+      "illustrated": false,
+      "series": "Lingua · Reading",
+      "levels": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "descriptions": {
+        "fa": "متن‌های کوتاه سطح‌بندی‌شده با صدا و پرسش. بخشی از متن‌ها رایگان است.",
+        "en": "Short leveled texts with audio and questions. Some texts are free.",
+        "fr": "Short leveled texts with audio and questions. Some texts are free."
+      },
+      "provenance": "Lingua.com",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://lingua.com/italian/reading/",
+      "generation": "llm"
+    },
+    {
+      "id": "es.website.lingua-reading",
+      "language": "es",
+      "type": "website",
+      "audience": "general",
+      "illustrated": false,
+      "series": "Lingua · Reading",
+      "levels": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "descriptions": {
+        "fa": "متن‌های کوتاه سطح‌بندی‌شده با صدا و پرسش. بخشی از متن‌ها رایگان است.",
+        "en": "Short leveled texts with audio and questions. Some texts are free.",
+        "fr": "Short leveled texts with audio and questions. Some texts are free."
+      },
+      "provenance": "Lingua.com",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://lingua.com/spanish/reading/",
+      "generation": "llm"
+    },
+    {
+      "id": "ru.website.russian-for-free",
+      "language": "ru",
+      "type": "website",
+      "audience": "general",
+      "illustrated": false,
+      "series": "Russian for Free",
+      "levels": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "descriptions": {
+        "fa": "متن و گفت‌وگوی کوتاه با صدا و فهرست واژه، در سه سطح.",
+        "en": "Short texts and dialogues with audio and word lists, at three levels.",
+        "fr": "Short texts and dialogues with audio and word lists, at three levels."
+      },
+      "provenance": "Russian for Free",
+      "status": "draft",
+      "rights": "link_only",
+      "officialUrl": "https://www.russianforfree.com/texts-and-dialogues-in-russian.php",
+      "generation": "llm"
     }
   ]
 }
