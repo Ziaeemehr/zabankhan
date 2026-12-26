@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.InlineTextContent
@@ -165,6 +166,7 @@ import kotlin.time.TimeSource
         document?.let { if (it.body == body) it else it.copy(id = -1, body = body) }
     }
     val position by (controller?.positionMs ?: remember { kotlinx.coroutines.flow.MutableStateFlow(0L) }).collectAsState()
+    val duration by (controller?.durationMs ?: remember { kotlinx.coroutines.flow.MutableStateFlow(0L) }).collectAsState()
     val playing by (controller?.isPlaying ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }).collectAsState()
     val latestPlaying by rememberUpdatedState(playing)
     com.ziaee.zabankhan.statistics.TrackActivity(vm.container, identity, lang.code, com.ziaee.zabankhan.statistics.ActivityKind.WATCHING, playing)
@@ -435,11 +437,12 @@ import kotlin.time.TimeSource
         controller?.seekTo(sentence.startMs)
         if (startPlayback) controller?.play()
     }
-    fun skip(delta: Long) {
+    fun seekToTime(ms: Long) {
         freeze = freeze.resume(); gestureActive = false; following = true; lastTouch = -1
         shadowCueEntered = false
-        controller?.seekTo((position + delta).coerceAtLeast(0))
+        controller?.seekTo(ms.coerceAtLeast(0))
     }
+    fun skip(delta: Long) = seekToTime(position + delta)
     fun closeDictionary() {
         selection = null; following = true; lastTouch = -1
         if (resumeAfterDictionary && shadowIndex == null) { freeze = freeze.resume(); gestureActive = false; controller?.play() }
@@ -854,7 +857,7 @@ import kotlin.time.TimeSource
                         modifier = Modifier,
                     )
                 }
-                if ((selection == null || wideDesktop) && shadowIndex == null && !shadowMode) WatchPlaybackBar(playing, sentenceIndex > 0, sentenceIndex < sentences.lastIndex && sentences.isNotEmpty(),
+                if ((selection == null || wideDesktop) && shadowIndex == null && !shadowMode) WatchPlaybackBar(position, duration, ::seekToTime, playing, sentenceIndex > 0, sentenceIndex < sentences.lastIndex && sentences.isNotEmpty(),
                     previous = { seekToLine(sentenceIndex - 1) }, backward = { skip(-5_000) },
                     playPause = ::togglePlayback,
                     forward = { skip(5_000) }, next = { seekToLine(sentenceIndex + 1) })
@@ -979,20 +982,42 @@ import kotlin.time.TimeSource
         dismiss = { exportOpen = false }, added = { saved -> document = saved; scope.launch { snackbar.showSnackbar(addedMessage) } }) }
 }
 
-@Composable private fun WatchPlaybackBar(playing: Boolean, hasPrevious: Boolean, hasNext: Boolean, previous: () -> Unit, backward: () -> Unit,
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable private fun WatchPlaybackBar(position: Long, duration: Long, seek: (Long) -> Unit, playing: Boolean, hasPrevious: Boolean, hasNext: Boolean, previous: () -> Unit, backward: () -> Unit,
     playPause: () -> Unit, forward: () -> Unit, next: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = previous, enabled = hasPrevious, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.SkipPrevious, stringResource(Res.string.watch_previous_sentence), Modifier.size(28.dp)) }
-                IconButton(onClick = backward, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.Replay5, stringResource(Res.string.ed_seek_backward), Modifier.size(28.dp)) }
-                FilledIconButton(onClick = playPause, modifier = Modifier.size(56.dp)) { Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(if (playing) Res.string.watch_pause else Res.string.watch_play), Modifier.size(28.dp)) }
-                IconButton(onClick = forward, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.Forward5, stringResource(Res.string.ed_seek_forward), Modifier.size(28.dp)) }
-                IconButton(onClick = next, enabled = hasNext, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.SkipNext, stringResource(Res.string.watch_next_sentence), Modifier.size(28.dp)) }
+            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp)) {
+                // The video moves only when the finger lifts, so dragging does not load every point on the way.
+                var dragged by remember { mutableStateOf<Float?>(null) }
+                val shown = dragged ?: position.toFloat()
+                val seekLabel = stringResource(Res.string.watch_seek)
+                Row(Modifier.fillMaxWidth().height(32.dp).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    PlaybackTime(shown.toLong())
+                    Slider(
+                        value = shown.coerceIn(0f, duration.coerceAtLeast(1).toFloat()), onValueChange = { dragged = it },
+                        modifier = Modifier.weight(1f).semantics { contentDescription = seekLabel }, enabled = duration > 0,
+                        onValueChangeFinished = { dragged?.let { seek(it.toLong()) }; dragged = null },
+                        valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
+                        thumb = { Box(Modifier.size(14.dp).background(MaterialTheme.colorScheme.primary, CircleShape)) },
+                        track = { SliderDefaults.Track(it, Modifier.height(4.dp), thumbTrackGapSize = 0.dp, drawStopIndicator = null) },
+                    )
+                    if (duration > 0) PlaybackTime(duration)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = previous, enabled = hasPrevious, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.SkipPrevious, stringResource(Res.string.watch_previous_sentence), Modifier.size(28.dp)) }
+                    IconButton(onClick = backward, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.Replay5, stringResource(Res.string.ed_seek_backward), Modifier.size(28.dp)) }
+                    FilledIconButton(onClick = playPause, modifier = Modifier.size(56.dp)) { Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(if (playing) Res.string.watch_pause else Res.string.watch_play), Modifier.size(28.dp)) }
+                    IconButton(onClick = forward, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.Forward5, stringResource(Res.string.ed_seek_forward), Modifier.size(28.dp)) }
+                    IconButton(onClick = next, enabled = hasNext, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.SkipNext, stringResource(Res.string.watch_next_sentence), Modifier.size(28.dp)) }
+                }
             }
         }
     }
 }
+
+@Composable private fun PlaybackTime(ms: Long) = Text(videoTime(ms), style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
 
 @Composable
 private fun WatchActionButton(

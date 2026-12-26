@@ -49,6 +49,7 @@ import java.io.File
 private class WatchBridge(private val view: WebView, private val controller: IframeController) {
     @JavascriptInterface fun ready() { view.post { controller.onReady() } }
     @JavascriptInterface fun time(seconds: Double, request: Int) { view.post { controller.onTime(seconds, request) } }
+    @JavascriptInterface fun duration(seconds: Double) { view.post { controller.onDuration(seconds) } }
     @JavascriptInterface fun state(state: Int) { view.post { controller.onState(state) } }
     @JavascriptInterface fun error(code: Int) { view.post { controller.onError(code) } }
 }
@@ -89,6 +90,7 @@ private class WatchBridge(private val view: WebView, private val controller: Ifr
 
 private class LocalController(val player: ExoPlayer) : VideoController, VideoStatus {
     override val positionMs = MutableStateFlow(0L)
+    override val durationMs = MutableStateFlow(0L)
     override val isPlaying = MutableStateFlow(false)
     override val error = MutableStateFlow<String?>(null)
     override fun play() = player.play()
@@ -105,7 +107,7 @@ private class LocalController(val player: ExoPlayer) : VideoController, VideoSta
     PauseOnBackground(controller)
     LaunchedEffect(controller) {
         onController(controller)
-        while (true) { controller.positionMs.value = controller.player.currentPosition.coerceAtLeast(0); controller.isPlaying.value = controller.player.isPlaying; delay(200) }
+        while (true) { controller.positionMs.value = controller.player.currentPosition.coerceAtLeast(0); controller.durationMs.value = controller.player.duration.coerceAtLeast(0); controller.isPlaying.value = controller.player.isPlaying; delay(200) }
     }
     DisposableEffect(controller) {
         val listener = object : Player.Listener {

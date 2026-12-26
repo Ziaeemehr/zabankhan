@@ -43,6 +43,7 @@ private const val WATCH_BRIDGE = """<script>
 window.WatchBridge = {
   ready: () => watchQuery('ready'),
   time: (seconds, request) => watchQuery('time:' + seconds + ':' + request),
+  duration: (seconds) => watchQuery('duration:' + seconds),
   state: (state) => watchQuery('state:' + state),
   error: (code) => watchQuery('error:' + code)
 };
@@ -138,6 +139,10 @@ private class WatchQueries(
                 val seconds = parts.getOrNull(1)?.toDoubleOrNull() ?: return false
                 val seek = parts.getOrNull(2)?.toIntOrNull() ?: return false
                 { controller.onTime(seconds, seek) }
+            }
+            "duration" -> {
+                val seconds = parts.getOrNull(1)?.toDoubleOrNull() ?: return false
+                { controller.onDuration(seconds) }
             }
             "state", "error" -> {
                 val code = parts.getOrNull(1)?.toIntOrNull() ?: return false

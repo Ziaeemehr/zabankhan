@@ -65,6 +65,7 @@ actual fun LocalVideoPlayer(path: String, onController: (VideoController) -> Uni
 
 private class DesktopVideoController(private val player: VideoPlayerState) : VideoController, VideoStatus {
     override val positionMs = MutableStateFlow(0L)
+    override val durationMs = MutableStateFlow(0L)
     override val isPlaying = MutableStateFlow(false)
     override val error = MutableStateFlow<String?>(null)
     private var pendingSeek: Long? = null
@@ -86,17 +87,19 @@ private class DesktopVideoController(private val player: VideoPlayerState) : Vid
 
     private fun ready() = player.hasMedia && !player.isLoading
 
+    // 0.8.7 publishes raw native duration units on macOS and Linux.
+    private fun duration(): Double? = player.metadata.duration?.let {
+        when (DesktopOs.current) {
+            DesktopOs.LINUX -> it / 1_000_000.0
+            DesktopOs.MAC -> it * 1000.0
+            DesktopOs.WINDOWS -> it.toDouble()
+        }
+    }
+
     private fun applySeek() {
         val request = pendingSeek ?: return
         if (!ready()) return
-        // 0.8.7 publishes raw native duration units on macOS and Linux.
-        val duration = player.metadata.duration?.let {
-            when (DesktopOs.current) {
-                DesktopOs.LINUX -> it / 1_000_000.0
-                DesktopOs.MAC -> it * 1000.0
-                DesktopOs.WINDOWS -> it.toDouble()
-            }
-        } ?: return
+        val duration = duration() ?: return
         if (duration <= 0) return
         player.seekTo((request * 1000.0 / duration).toFloat().coerceIn(0f, 1000f))
         pendingSeek = null
@@ -111,6 +114,7 @@ private class DesktopVideoController(private val player: VideoPlayerState) : Vid
             null -> null
         }
         if (!ready()) return
+        durationMs.value = duration()?.toLong()?.coerceAtLeast(0) ?: 0
         if (pendingSeek == null) {
             val position = player.currentTime
             if (position.isFinite() && position >= 0) positionMs.value = (position * 1000).toLong()

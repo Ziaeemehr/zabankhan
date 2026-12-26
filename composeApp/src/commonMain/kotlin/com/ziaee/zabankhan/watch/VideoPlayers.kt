@@ -8,6 +8,8 @@ import kotlin.time.TimeSource
 
 interface VideoController {
     val positionMs: StateFlow<Long>
+    /** Zero until the player knows it. */
+    val durationMs: StateFlow<Long>
     val isPlaying: StateFlow<Boolean>
     fun play()
     fun pause()
@@ -31,6 +33,7 @@ enum class MediaFileKind { VIDEO, SUBTITLES }
 /** Shared bridge protocol; pending controls are replayed when the iframe becomes ready. */
 internal class IframeController : VideoController, VideoStatus {
     override val positionMs = MutableStateFlow(0L)
+    override val durationMs = MutableStateFlow(0L)
     override val isPlaying = MutableStateFlow(false)
     override val error = MutableStateFlow<String?>(null)
     var evaluate: ((String) -> Unit)? = null
@@ -58,6 +61,7 @@ internal class IframeController : VideoController, VideoStatus {
     fun onTime(seconds: Double, request: Int) {
         if (seconds.isFinite() && seconds >= 0) gate.acceptTime(request, kotlin.math.round(seconds * 1000).toLong())?.let { positionMs.value = it }
     }
+    fun onDuration(seconds: Double) { if (seconds.isFinite() && seconds > 0) durationMs.value = kotlin.math.round(seconds * 1000).toLong() }
     fun onState(state: Int) {
         val paused = pausedAt
         if (state == 1 && paused != null && origin.elapsedNow().inWholeMilliseconds - paused < 1_500) {
@@ -76,16 +80,17 @@ internal fun youtubePlayerHtml(videoId: String, interactive: Boolean = true): St
         <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
         <style>html,body{margin:0;background:#000;overflow:hidden}#player{position:fixed;inset:0;width:100%;height:100%;border:0${if (interactive) "" else ";pointer-events:none;transform:scale(1.3)"}}</style></head>
         <body><div id="player"></div><script>
-        var player,seekRequest=0;
+        var player,seekRequest=0,duration=0;
         function bridge(type,value,request){
           if(window.webkit&&window.webkit.messageHandlers.watch){window.webkit.messageHandlers.watch.postMessage({type:type,value:value,request:request||0});}
-          else if(window.WatchBridge){if(type==='ready')WatchBridge.ready();else if(type==='time')WatchBridge.time(value,request);else if(type==='state')WatchBridge.state(value);else WatchBridge.error(value);}
+          else if(window.WatchBridge){if(type==='ready')WatchBridge.ready();else if(type==='time')WatchBridge.time(value,request);else if(type==='duration')WatchBridge.duration(value);else if(type==='state')WatchBridge.state(value);else WatchBridge.error(value);}
         }
         function onYouTubeIframeAPIReady(){player=new YT.Player('player',{videoId:'$videoId',host:'https://www.youtube-nocookie.com',
           playerVars:{playsinline:1,rel:0,controls:0,disablekb:1,fs:0,iv_load_policy:3,modestbranding:1,origin:'https://www.youtube-nocookie.com'},events:{onReady:function(){bridge('ready',0);},
           onStateChange:function(e){bridge('state',e.data);},onError:function(e){bridge('error',e.data);},
           onApiChange:function(){try{player.unloadModule('captions');}catch(e){}}}});}
-        setInterval(function(){if(player&&player.getCurrentTime)bridge('time',player.getCurrentTime(),seekRequest);},200);
+        setInterval(function(){if(player&&player.getCurrentTime){bridge('time',player.getCurrentTime(),seekRequest);
+          var d=player.getDuration();if(d>0&&d!==duration){duration=d;bridge('duration',d);}}},200);
         </script><script src="https://www.youtube.com/iframe_api"></script></body></html>
     """.trimIndent()
 }
