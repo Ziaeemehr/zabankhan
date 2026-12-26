@@ -23,10 +23,10 @@ import org.jetbrains.compose.resources.stringResource
 private data class Preview(val title: String, val snippet: String, val url: String, val source: ContentSource, val pageId: Int? = null)
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable fun DiscoverScreen(vm: AppViewModel, settings: AppSettings, back: () -> Unit, open: (Long) -> Unit) {
+@Composable fun DiscoverScreen(vm: AppViewModel, settings: AppSettings, back: () -> Unit, open: (Long) -> Unit, initialSource: String? = null) {
     val lang = requireNotNull(settings.learningLang)
     val sources = ContentSources.forLanguage(requireNotNull(Languages.byCode(lang)))
-    var sourceId by remember(lang) { mutableStateOf(sources.firstOrNull()?.id.orEmpty()) }
+    var sourceId by remember(lang) { mutableStateOf((sources.firstOrNull { it.id == initialSource } ?: sources.firstOrNull())?.id.orEmpty()) }
     val source = sources.firstOrNull { it.id == sourceId }
     var query by remember(lang) { mutableStateOf("") }
     var headlines by remember(lang, sourceId) { mutableStateOf(emptyList<NewsItem>()) }

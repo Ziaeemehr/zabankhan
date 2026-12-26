@@ -31,7 +31,7 @@ internal fun railTools(language: String): List<RailEntry> = buildList {
     add(RailEntry("shadow", Res.string.home_shortcut_shadow, Icons.Default.Mic))
     add(RailEntry("news", Res.string.home_shortcut_news, Icons.Default.Newspaper))
     add(RailEntry("grammar", Res.string.home_shortcut_grammar, Icons.Default.Spellcheck))
-    add(RailEntry("datasets", Res.string.home_shortcut_datasets, Icons.Default.CollectionsBookmark))
+    add(RailEntry("resources", Res.string.resources_title, Icons.Default.CollectionsBookmark))
     if (LanguageDataPacks.hasExams(language)) add(RailEntry("exams", Res.string.exams_title, Icons.Default.Quiz))
 }
 
@@ -44,7 +44,8 @@ internal fun railRouteOf(route: String?, tabs: List<String>): String? = when {
     route == "shadow-videos" -> "shadow"
     route.startsWith("grammar") -> "grammar"
     route.startsWith("study-log") -> railProgress.route
-    route in setOf("videos", "shadow", "news", "datasets", "exams", railProgress.route) -> route
+    route.startsWith("resources") || route.startsWith("learn/resources") || route == "datasets" -> "resources"
+    route in setOf("videos", "shadow", "news", "exams", railProgress.route) -> route
     else -> null
 }
 

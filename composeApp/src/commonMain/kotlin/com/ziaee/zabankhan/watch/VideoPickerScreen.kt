@@ -96,7 +96,7 @@ fun watchRoute(videoId: String = "", path: String = "", subs: String = "", shado
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class, ExperimentalLayoutApi::class)
-@Composable fun VideoPickerScreen(vm: AppViewModel, settings: AppSettings, back: () -> Unit, shadow: Boolean = false, open: (String, String, String) -> Unit) {
+@Composable fun VideoPickerScreen(vm: AppViewModel, settings: AppSettings, back: () -> Unit, shadow: Boolean = false, initialChannel: String? = null, open: (String, String, String) -> Unit) {
     val lang = Languages.learnable.firstOrNull { it.code == settings.learningLang } ?: return
     val savedChannels by vm.container.database.videoChannels().observe(lang.code).collectAsState(emptyList())
     val savedVideos by vm.container.database.savedVideos().observeFavorites(lang.code).collectAsState(emptyList())
@@ -116,7 +116,7 @@ fun watchRoute(videoId: String = "", path: String = "", subs: String = "", shado
     var localPath by rememberSaveable { mutableStateOf("") }
     var subtitlePath by rememberSaveable { mutableStateOf("") }
     var importFailed by remember { mutableStateOf(false) }
-    var selectedChannel by rememberSaveable(lang) { mutableStateOf<String?>(null) }
+    var selectedChannel by rememberSaveable(lang) { mutableStateOf(initialChannel) }
     var showingFavorites by rememberSaveable(lang) { mutableStateOf(false) }
     // shortcut: feeds live only while this screen is shown; add a disk cache if channel lists load too slowly.
     var feeds by remember(lang) { mutableStateOf(emptyMap<String, List<ChannelVideo>>()) }
@@ -155,9 +155,17 @@ fun watchRoute(videoId: String = "", path: String = "", subs: String = "", shado
         catch (e: CancellationException) { throw e } catch (_: Exception) { error = true }
         finally { loading = false }
     }
-    BackHandler(selected != null || showingFavorites || selectedPlaylist != null) {
-        if (selected != null) selectedChannel = null else if (showingFavorites) showingFavorites = false else selectedPlaylist = null
+    val goBack = {
+        when {
+            // Opened for one channel: back returns to the page that sent the learner here.
+            selected != null && selectedChannel == initialChannel -> back()
+            selected != null -> selectedChannel = null
+            showingFavorites -> showingFavorites = false
+            selectedPlaylist != null -> selectedPlaylist = null
+            else -> back()
+        }
     }
+    BackHandler(selected != null || showingFavorites || selectedPlaylist != null, goBack)
     val channels = searchVideoChannels(filterVideoChannelsByCategory(videoChannels, categoryFilter)
         .sortedBy { normalizeForMatch(it.title, lang) }, query, level, feeds, lang)
     val channelGroups = channels.groupBy { it.category.takeIf(VideoCatalog.categories::contains) ?: "other" }
@@ -181,7 +189,7 @@ fun watchRoute(videoId: String = "", path: String = "", subs: String = "", shado
     })
     Column(Modifier.fillMaxSize()) {
         EditorialTopAppBar(if (showingFavorites) stringResource(Res.string.videos_favorites) else selected?.title ?: stringResource(Res.string.videos_title, languageName(lang)),
-            back = { if (selected != null) selectedChannel = null else if (showingFavorites) showingFavorites = false else if (selectedPlaylist != null) selectedPlaylist = null else back() })
+            back = goBack)
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

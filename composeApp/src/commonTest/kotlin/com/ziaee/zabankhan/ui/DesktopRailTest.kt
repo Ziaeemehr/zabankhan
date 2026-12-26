@@ -11,6 +11,8 @@ class DesktopRailTest {
         assertEquals("grammar", railRouteOf("grammar/note/{noteId}", tabs))
         assertEquals("shadow", railRouteOf("shadow-videos", tabs))
         assertEquals("statistics", railRouteOf("study-log", tabs))
+        assertEquals("resources", railRouteOf("resources/topic/{level}/{id}", tabs))
+        assertEquals("resources", railRouteOf("datasets", tabs))
         // Opened from several places: the section used last stays highlighted.
         assertNull(railRouteOf("reader/{id}", tabs))
         assertNull(railRouteOf(RAIL_ADD_STUDY_TIME, tabs))

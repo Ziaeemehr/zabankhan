@@ -4,7 +4,6 @@ import okio.Path.Companion.toPath
 import kotlinx.coroutines.IO
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import kotlin.math.roundToInt
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -39,7 +38,6 @@ import com.ziaee.zabankhan.data.TextDocument
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.lang.LanguageSpec
 import com.ziaee.zabankhan.lang.Languages
-import com.ziaee.zabankhan.ui.theme.ZabankhanDesign
 import com.ziaee.zabankhan.ui.theme.editorialStyle
 import com.ziaee.zabankhan.ui.reader.formatReaderNumber
 import com.ziaee.zabankhan.watch.RecentVideo
@@ -178,14 +176,11 @@ private data class HomeShortcut(
 @Composable
 internal fun HomeShortcuts(
     language: LanguageSpec, headlineCount: Int, watch: () -> Unit, shadow: () -> Unit,
-    news: () -> Unit, grammar: () -> Unit, datasets: () -> Unit, exams: () -> Unit,
+    news: () -> Unit, grammar: () -> Unit, resources: () -> Unit, exams: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val dark = colors.surface.luminance() < .5f
     fun tone(day: Long, night: Long) = Color(if (dark) night else day)
-    val packs by produceState(0, language) {
-        value = com.ziaee.zabankhan.content.bundledDatasetPackCount(language)
-    }
     val languageLabel = languageName(language)
     val shortcuts = buildList {
         add(HomeShortcut(Icons.Default.PlayCircle, stringResource(Res.string.home_shortcut_videos),
@@ -198,8 +193,8 @@ internal fun HomeShortcuts(
             else stringResource(Res.string.home_news_description, languageLabel), news))
         add(HomeShortcut(Icons.Default.Spellcheck, stringResource(Res.string.home_shortcut_grammar),
             colors.primary, stringResource(Res.string.grammar_entry_description, languageLabel), grammar))
-        add(HomeShortcut(Icons.Default.CollectionsBookmark, stringResource(Res.string.home_shortcut_datasets),
-            tone(0xFF80552D, 0xFFEDC698), stringResource(Res.string.dataset_home_count, packs), datasets))
+        add(HomeShortcut(Icons.Default.CollectionsBookmark, stringResource(Res.string.resources_title),
+            tone(0xFF80552D, 0xFFEDC698), stringResource(Res.string.resources_home_support), resources))
         if (com.ziaee.zabankhan.datapack.LanguageDataPacks.hasExams(language.code)) {
             add(HomeShortcut(Icons.Default.School, stringResource(Res.string.exams_title),
                 tone(0xFF963F60, 0xFFFFC0D9), stringResource(Res.string.exams_entry_description), exams))

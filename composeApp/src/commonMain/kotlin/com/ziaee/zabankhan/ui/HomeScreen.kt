@@ -46,6 +46,7 @@ import com.ziaee.zabankhan.watch.WatchHistory
     grammar: () -> Unit = {}, exams: () -> Unit = {}, openSettings: () -> Unit = {},
     words: () -> Unit = {}, news: () -> Unit = {}, achievements: () -> Unit = {}, watchVideo: (String, String, String) -> Unit = { _, _, _ -> },
     datasets: () -> Unit = {},
+    resources: () -> Unit = {},
     shadow: () -> Unit = {},
     feedback: (() -> Unit)? = null,
     openDictionary: () -> Unit = {},
@@ -263,7 +264,7 @@ import com.ziaee.zabankhan.watch.WatchHistory
                 }
                 if (statsReady) item(key = "daily-review") { DailyReviewCard(due, review) }
                 item(key = "shortcuts") {
-                    HomeShortcuts(spec, headlineCount, watch, shadow, news, grammar, datasets, exams)
+                    HomeShortcuts(spec, headlineCount, watch, shadow, news, grammar, resources, exams)
                 }
             }
         }

@@ -1,0 +1,43 @@
+package com.ziaee.zabankhan
+
+import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.learning.LocalLearningResources
+import com.ziaee.zabankhan.learning.parseKeepItems
+import com.ziaee.zabankhan.learning.parseNoteVideos
+import com.ziaee.zabankhan.learning.parseTopics
+import com.ziaee.zabankhan.watch.YoutubeUrl
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** The bundled link files are written by hand or by scripts; one unknown value would empty the resources page. */
+class BundledLinksTest {
+    private fun read(path: String) = File("src/commonMain/composeResources/files/$path").readText()
+
+    @Test fun bundledLinksParse() {
+        val links = LocalLearningResources.fromJson(read("learning/suggested-links.json"))
+        assertTrue(links.entries("fr").isNotEmpty() && links.entries("en").isNotEmpty())
+    }
+
+    @Test fun everyTopicTagIsUsedByAnItem() {
+        for (language in listOf("fr", "en")) {
+            val used = parseKeepItems(read("learning/keep-items.json"), language).flatMap { it.tags }.toSet()
+            val topics = parseTopics(read("learning/topics.json"), language)
+            assertTrue(topics.isNotEmpty())
+            assertEquals(topics.size, topics.map { it.id }.toSet().size)
+            assertEquals(emptyList(), topics.flatMap { it.tags }.filterNot { it in used }, language)
+        }
+    }
+
+    @Test fun everyLanguageHasGrammarVideosOfKnownNotes() {
+        for (language in Languages.learnable.map { it.code }) {
+            val videos = parseNoteVideos(read("$language/grammar/videos.json"))
+            assertTrue(videos.isNotEmpty(), language)
+            videos.values.flatten().forEach { assertEquals(it.id, YoutubeUrl.videoId(it.id)) }
+            val known = File("src/commonMain/composeResources/files/$language/grammar").listFiles().orEmpty().filter { it.name != "videos.json" }
+                .joinToString("") { if (it.isFile) it.readText() else "" }
+            assertEquals(emptyList(), videos.keys.filterNot { "\"$it\"" in known }, language)
+        }
+    }
+}
