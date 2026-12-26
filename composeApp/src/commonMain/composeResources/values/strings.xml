@@ -71,7 +71,7 @@
     <string name="knew">Knew</string>
     <string name="undo">Undo last answer</string>
     <string name="review_summary">Session complete</string>
-    <string name="review_counts">Reviewed: %1$d · Accuracy: %2$d%%</string>
+    <string name="review_counts">Reviewed: %1$d · Accuracy: %2$d%</string>
     <string name="theme">Theme</string>
     <string name="system">System</string>
     <string name="light">Light</string>
@@ -176,7 +176,7 @@
     <string name="speech_voice_default">Default voice</string>
     <string name="speech_preview_language">Preview voice in %1$s</string>
     <string name="speech_auto_cards">Pronounce cards automatically</string>
-    <string name="speech_score">Score: %1$d%%</string>
+    <string name="speech_score">Score: %1$d%</string>
     <string name="speech_fast">Too fast</string>
     <string name="speech_slow">Too slow</string>
     <string name="speech_good">Good pace</string>
@@ -189,7 +189,7 @@
     <string name="speech_finish">Finish</string>
     <string name="speech_summary">Shadowing summary</string>
     <string name="speech_sentences">Sentences: %1$d</string>
-    <string name="speech_good_percent">Good pace: %1$d%%</string>
+    <string name="speech_good_percent">Good pace: %1$d%</string>
     <string name="more_actions">More actions</string>
     <string name="discover_hint">Fresh news and easy articles to add to your library</string>
     <string name="grammar_hint">Short French grammar notes by level</string>
@@ -201,7 +201,7 @@
     <string name="watch_compact_player">Compact player</string>
     <string name="watch_full_player">Full player</string>
     <string name="watch_subtitle_size">Subtitle size</string>
-    <string name="watch_subtitle_size_percent">%1$d%%</string>
+    <string name="watch_subtitle_size_percent">%1$d%</string>
     <string name="watch_subtitle_smaller">Smaller subtitles</string>
     <string name="watch_subtitle_larger">Larger subtitles</string>
     <string name="watch_export">Export transcript</string>

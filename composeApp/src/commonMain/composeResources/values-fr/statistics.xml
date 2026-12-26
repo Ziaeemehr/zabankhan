@@ -21,8 +21,8 @@
     <string name="stats_words_learned">Mots appris</string>
     <string name="stats_streak">Série</string>
     <string name="stats_minutes_week">Minutes cette semaine</string>
-    <string name="stats_trend_up">+%1$d%%</string>
-    <string name="stats_trend_down">−%1$d%%</string>
+    <string name="stats_trend_up">+%1$d%</string>
+    <string name="stats_trend_down">−%1$d%</string>
     <string name="stats_study_chart">Temps d’étude</string>
     <string name="stats_period_week">Semaine</string>
     <string name="stats_period_month">Mois</string>

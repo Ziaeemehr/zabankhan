@@ -21,8 +21,8 @@
     <string name="stats_words_learned">Words learned</string>
     <string name="stats_streak">Streak</string>
     <string name="stats_minutes_week">Minutes this week</string>
-    <string name="stats_trend_up">+%1$d%%</string>
-    <string name="stats_trend_down">−%1$d%%</string>
+    <string name="stats_trend_up">+%1$d%</string>
+    <string name="stats_trend_down">−%1$d%</string>
     <string name="stats_study_chart">Study time</string>
     <string name="stats_period_week">Week</string>
     <string name="stats_period_month">Month</string>

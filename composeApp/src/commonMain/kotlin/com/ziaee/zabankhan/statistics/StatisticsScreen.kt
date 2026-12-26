@@ -374,7 +374,7 @@ private fun chartLabels(period: ChartPeriod, today: LocalDate, count: Int): List
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer, maxLines = 2)
         if (trend.percent != 0) {
             val trendLabel = if (trend.rising) Res.string.stats_trend_up else Res.string.stats_trend_down
-            Text(stringResource(trendLabel, trend.percent).replace("%%", "%"),
+            Text(stringResource(trendLabel, trend.percent),
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
         }
     }

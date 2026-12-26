@@ -71,7 +71,7 @@
     <string name="knew">Su</string>
     <string name="undo">Annuler la dernière réponse</string>
     <string name="review_summary">Séance terminée</string>
-    <string name="review_counts">Cartes révisées : %1$d · Réussite : %2$d %%</string>
+    <string name="review_counts">Cartes révisées : %1$d · Réussite : %2$d %</string>
     <string name="theme">Apparence</string>
     <string name="system">Système</string>
     <string name="light">Clair</string>
@@ -176,7 +176,7 @@
     <string name="speech_voice_default">Voix par défaut</string>
     <string name="speech_preview_language">Écouter un extrait en %1$s</string>
     <string name="speech_auto_cards">Prononcer les cartes automatiquement</string>
-    <string name="speech_score">Score : %1$d%%</string>
+    <string name="speech_score">Score : %1$d%</string>
     <string name="speech_fast">Trop rapide</string>
     <string name="speech_slow">Trop lent</string>
     <string name="speech_good">Bon rythme</string>
@@ -189,7 +189,7 @@
     <string name="speech_finish">Terminer</string>
     <string name="speech_summary">Bilan de répétition</string>
     <string name="speech_sentences">Phrases : %1$d</string>
-    <string name="speech_good_percent">Bon rythme : %1$d%%</string>
+    <string name="speech_good_percent">Bon rythme : %1$d%</string>
     <string name="more_actions">Plus d’actions</string>
     <string name="discover_hint">Actualités récentes et articles faciles à ajouter à votre bibliothèque</string>
     <string name="grammar_hint">Courtes notes de grammaire par niveau</string>
@@ -201,7 +201,7 @@
     <string name="watch_compact_player">Lecteur compact</string>
     <string name="watch_full_player">Lecteur complet</string>
     <string name="watch_subtitle_size">Taille des sous-titres</string>
-    <string name="watch_subtitle_size_percent">%1$d%%</string>
+    <string name="watch_subtitle_size_percent">%1$d%</string>
     <string name="watch_subtitle_smaller">Réduire les sous-titres</string>
     <string name="watch_subtitle_larger">Agrandir les sous-titres</string>
     <string name="watch_export">Exporter la transcription</string>
