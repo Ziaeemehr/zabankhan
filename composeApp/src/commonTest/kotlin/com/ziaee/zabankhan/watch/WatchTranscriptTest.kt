@@ -35,7 +35,7 @@ class WatchTranscriptTest {
     @Test fun iframeValidatesVideoIdentifier() {
         assertFailsWith<IllegalArgumentException> { youtubePlayerHtml("');alert(1)") }
         val html = youtubePlayerHtml("dQw4w9WgXcQ")
-        assertTrue(html.contains("youtube-nocookie.com")); assertTrue(html.contains("},200)"))
+        assertTrue(html.contains("youtube-nocookie.com")); assertTrue(html.contains("},200)")); assertTrue(html.contains("bridge('duration',d)"))
     }
     @Test fun sharedBridgeRetainsControlsUntilReadyAndRejectsStaleSamples() {
         val controller = IframeController()
@@ -48,6 +48,8 @@ class WatchTranscriptTest {
         assertTrue(scripts.any { it == "player.setPlaybackRate(0.75)" })
         controller.onTime(1.0, 0)
         assertEquals(5_000L, controller.positionMs.value)
+        controller.onDuration(Double.NaN); controller.onDuration(0.0); assertEquals(0L, controller.durationMs.value)
+        controller.onDuration(754.2); assertEquals(754_200L, controller.durationMs.value)
         controller.onState(1); assertTrue(controller.isPlaying.value)
         controller.pause(); controller.onState(1); assertFalse(controller.isPlaying.value)
         controller.onError(150); assertEquals("150", controller.error.value)

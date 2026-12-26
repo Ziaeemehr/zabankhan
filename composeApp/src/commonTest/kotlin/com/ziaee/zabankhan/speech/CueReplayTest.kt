@@ -8,6 +8,7 @@ import kotlin.test.*
 
 private class CuePlayer : VideoController {
     override val positionMs = MutableStateFlow(9000L)
+    override val durationMs = MutableStateFlow(0L)
     override val isPlaying = MutableStateFlow(false)
     var sought = -1L
     var paused = 0

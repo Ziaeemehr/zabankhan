@@ -32,6 +32,7 @@ private class WatchHandler(private val controller: IframeController) : NSObject(
         when (data["type"]) {
             "ready" -> controller.onReady()
             "time" -> controller.onTime(value?.toDouble() ?: return, (data["request"] as? Number)?.toInt() ?: 0)
+            "duration" -> controller.onDuration(value?.toDouble() ?: return)
             "state" -> controller.onState(value?.toInt() ?: return)
             "error" -> controller.onError(value?.toInt() ?: return)
         }
@@ -74,6 +75,7 @@ private class VideoView(val playerLayer: AVPlayerLayer) : UIView(frame = platfor
 
 private class LocalController(val player: AVPlayer) : VideoController, VideoStatus {
     override val positionMs = MutableStateFlow(0L)
+    override val durationMs = MutableStateFlow(0L)
     override val isPlaying = MutableStateFlow(false)
     override val error = MutableStateFlow<String?>(null)
     private var rate = 1f
@@ -95,6 +97,8 @@ private class LocalController(val player: AVPlayer) : VideoController, VideoStat
         val observer = controller.player.addPeriodicTimeObserverForInterval(CMTimeMake(1, 5), dispatch_get_main_queue()) { time ->
             val seconds = CMTimeGetSeconds(time)
             if (seconds.isFinite() && seconds >= 0) controller.positionMs.value = (seconds * 1000).toLong()
+            val length = controller.player.currentItem?.duration?.let { CMTimeGetSeconds(it) } ?: 0.0
+            if (length.isFinite() && length > 0) controller.durationMs.value = (length * 1000).toLong()
             controller.isPlaying.value = controller.player.rate > 0
             controller.player.currentItem?.error?.let { controller.error.value = it.localizedDescription }
         }
