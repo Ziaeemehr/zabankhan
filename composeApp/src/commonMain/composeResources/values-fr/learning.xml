@@ -258,7 +258,7 @@
     <string name="learn_vocabulary_deck_name">Vocabulaire des leçons · %1$s</string>
     <string name="learn_fill_card_examples">Compléter les exemples</string>
     <string name="learn_card_examples_filled">%1$d cartes ajoutées, %2$d exemples complétés</string>
-    <string name="learn_lesson_listen">Écoute le dialogue</string>
+    <string name="learn_lesson_listen">Écoute le dialogue. Touche un mot pour voir son sens.</string>
     <string name="learn_lesson_continue">Continuer</string>
     <string name="learn_lesson_meaning_prompt">Que veut dire cette phrase ?</string>
     <string name="learn_lesson_fill_prompt">Complète la phrase</string>

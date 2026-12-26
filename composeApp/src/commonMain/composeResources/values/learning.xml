@@ -259,7 +259,7 @@
     <string name="learn_vocabulary_deck_name">Lesson vocabulary · %1$s</string>
     <string name="learn_fill_card_examples">Fill in card examples</string>
     <string name="learn_card_examples_filled">Added %1$d cards and filled in %2$d examples</string>
-    <string name="learn_lesson_listen">Listen to the dialogue</string>
+    <string name="learn_lesson_listen">Listen to the dialogue. Tap a word for its meaning.</string>
     <string name="learn_lesson_continue">Continue</string>
     <string name="learn_lesson_meaning_prompt">What does this mean?</string>
     <string name="learn_lesson_fill_prompt">Fill in the blank</string>

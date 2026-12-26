@@ -491,6 +491,7 @@ internal fun DialogueQuestionsRoute(
                 feedbackPrefs = vm.container.settings.lessonFeedback,
                 speechRate = settings.speechRate,
                 dictionary = { close -> DictionarySearchScreen(vm, settings, close, showClose = true) },
+                wordSheet = { selection, close -> LessonWordSheet(vm, settings, lesson.targetLanguage, selection, close) },
                 runAction = vm::action,
                 savePractice = { lessonAnswers.saveDraft(language, level, lesson.id, it) },
                 finishPractice = { lessonAnswers.finishPractice(language, level, lesson.id, it) },

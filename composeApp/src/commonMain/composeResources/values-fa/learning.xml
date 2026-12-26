@@ -259,7 +259,7 @@
     <string name="learn_vocabulary_deck_name">واژه‌های درس‌های سطح %1$s</string>
     <string name="learn_fill_card_examples">تکمیل مثال کارت‌ها</string>
     <string name="learn_card_examples_filled">%1$d کارت اضافه شد و %2$d مثال تکمیل شد</string>
-    <string name="learn_lesson_listen">به گفت‌وگو گوش کن</string>
+    <string name="learn_lesson_listen">به گفت‌وگو گوش کن. برای دیدن معنی، روی هر کلمه بزن.</string>
     <string name="learn_lesson_continue">ادامه</string>
     <string name="learn_lesson_meaning_prompt">این یعنی چه؟</string>
     <string name="learn_lesson_fill_prompt">جای خالی را پر کن</string>

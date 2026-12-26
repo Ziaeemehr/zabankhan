@@ -107,10 +107,16 @@ internal fun DialogueQuestionsScreen(
         promptsOnly = promptsOnly,
     )
     dictionarySelection?.let { selection ->
-        val context = selection.sentence
-        val doc = remember(language, context) { TextDocument(lang = language, title = "", body = context, translationLang = settings.meaningLang) }
-        DictionarySheet(vm, settings, doc, selection, emptyList<VocabEntry>(), emptyList<HighlightEntry>(), { dictionarySelection = null })
+        LessonWordSheet(vm, settings, language, selection) { dictionarySelection = null }
     }
+}
+
+/** The reader's dictionary sheet for a word of a lesson text. */
+@Composable
+internal fun LessonWordSheet(vm: AppViewModel, settings: AppSettings, language: String, selection: ReaderSelection, dismiss: () -> Unit) {
+    val context = selection.sentence
+    val doc = remember(language, context) { TextDocument(lang = language, title = "", body = context, translationLang = settings.meaningLang) }
+    DictionarySheet(vm, settings, doc, selection, emptyList<VocabEntry>(), emptyList<HighlightEntry>(), dismiss)
 }
 
 @Composable

@@ -24,6 +24,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.rememberScrollState
@@ -58,6 +59,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -65,6 +67,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -79,6 +82,8 @@ import com.ziaee.zabankhan.lang.LanguageSpec
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.lang.TextDir
 import com.ziaee.zabankhan.lang.isRtlText
+import com.ziaee.zabankhan.lang.tokenize
+import com.ziaee.zabankhan.lang.wordAt
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.speech.ShadowPhase
 import com.ziaee.zabankhan.assistant.AssistantContext
@@ -89,6 +94,7 @@ import com.ziaee.zabankhan.speech.createTts
 import com.ziaee.zabankhan.speech.createSpeechRecognizer
 import com.ziaee.zabankhan.speech.passes
 import com.ziaee.zabankhan.ui.LocalDesktopLayout
+import com.ziaee.zabankhan.ui.reader.ReaderSelection
 import com.ziaee.zabankhan.ui.reader.ShadowingAlignment
 import com.ziaee.zabankhan.speech.rememberVoiceRecordingPermission
 import com.ziaee.zabankhan.ui.contentStyle
@@ -113,6 +119,8 @@ internal val lessonRed = Color(0xFFE5484D)
 /** Room at the end of every scrolling lesson page, so its last line can clear the floating assistant button. */
 private val assistantFabClearance = 64.dp
 private val lessonEasing = CubicBezierEasing(.2f, .8f, .2f, 1f)
+private class LessonWordTap(val language: LanguageSpec, val open: (ReaderSelection) -> Unit)
+private val LocalLessonWordTap = staticCompositionLocalOf<LessonWordTap?> { null }
 private enum class InteractiveLessonPage { None, Retell, Resources }
 private fun wordsMatchRate(words: List<DictationWord>): Float = if (words.isEmpty()) 1f else words.count { it.matches }.toFloat() / words.size
 private val interactiveDraftSaver = Saver<LessonQuestionDraft, String>(
@@ -129,6 +137,7 @@ internal fun InteractiveLessonScreen(
     feedbackPrefs: LessonFeedbackPrefs,
     speechRate: Float,
     dictionary: @Composable (close: () -> Unit) -> Unit,
+    wordSheet: @Composable (selection: ReaderSelection, close: () -> Unit) -> Unit,
     runAction: (suspend () -> Unit) -> Unit,
     savePractice: suspend (LessonQuestionDraft) -> Unit,
     finishPractice: suspend (Int) -> Unit,
@@ -294,7 +303,17 @@ internal fun InteractiveLessonScreen(
         return
     }
     var feedbackHeight by remember { mutableIntStateOf(0) }
+    var tappedWord by remember(stepIndex) { mutableStateOf<ReaderSelection?>(null) }
+    val wordTap = remember(lesson.id, stepIndex) {
+        Languages.byCode(lesson.targetLanguage)?.let { language ->
+            LessonWordTap(language) {
+                stopTurn()
+                tappedWord = it
+            }
+        }
+    }
     val hasActionBar = step is LessonStep.Dialogue || task != null && checked == null
+    CompositionLocalProvider(LocalLessonWordTap provides wordTap) {
     Box(Modifier.fillMaxSize()) {
       Column(
         Modifier.fillMaxSize().background(colors.page)
@@ -449,6 +468,8 @@ internal fun InteractiveLessonScreen(
           context = { AssistantContext(lesson.titleFr, lesson.asMarkdown(meaningLocale), lesson.targetLanguage, threadKey = "lesson:${lesson.id}") },
       )
     }
+    }
+    tappedWord?.let { wordSheet(it) { tappedWord = null } }
     if (dictionaryOpen) {
         val close = { dictionaryOpen = false }
         Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -461,6 +482,8 @@ internal fun InteractiveLessonScreen(
 
 private data class InteractiveTask(
     val prompt: String,
+    /** The prompt is lesson text, not an instruction of the app. */
+    val lessonPrompt: Boolean = false,
     val line: String? = null,
     val audioTurnId: String? = null,
     val hint: String? = null,
@@ -529,6 +552,7 @@ private fun interactiveTask(
             val meaning = turn?.let { meaningText(it.persian, it.persianI18n, locale) }.orEmpty()
             InteractiveTask(
                 prompt = questionPrompt(lesson.targetLanguage, reorder.prompt, locale),
+                lessonPrompt = !reorder.prompt[lesson.targetLanguage].isNullOrBlank(),
                 audioTurnId = turn?.id,
                 tokens = reorder.tokens,
                 correctAnswer = reorder.sentence,
@@ -543,6 +567,7 @@ private fun interactiveTask(
             val turn = lesson.turns.firstOrNull { filled in it.french }
             InteractiveTask(
                 prompt = questionPrompt(lesson.targetLanguage, exercise.prompt, locale),
+                lessonPrompt = !exercise.prompt[lesson.targetLanguage].isNullOrBlank(),
                 line = exercise.stimulus.takeIf { cloze },
                 audioTurnId = turn?.id?.takeUnless { cloze },
                 choices = exercise.options.lessonChoiceOrder(question.id).map { it.key to it.value },
@@ -726,7 +751,7 @@ private fun LessonDialogue(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             LessonText(stringResource(Res.string.learn_lesson_listen), colors.secondary, 14, FontWeight.SemiBold)
-            LessonText(lesson.titleFr, colors.secondary, 14, FontWeight.SemiBold)
+            LessonText(lesson.titleFr, colors.secondary, 14, FontWeight.SemiBold, tapWords = true)
         }
         if (step.from == 0) {
             LessonScene(lesson.cover, motion)
@@ -834,7 +859,7 @@ private fun LessonRepeatSentence(
         Spacer(Modifier.weight(1f, fill = true))
         LessonText(stringResource(Res.string.learn_lesson_repeat_prompt), colors.ink, 20, FontWeight.ExtraBold, Modifier.fillMaxWidth())
         LessonAudioLine(
-            turn.french, colors, Modifier.fillMaxWidth(), framed = true,
+            turn.french, colors, Modifier.fillMaxWidth(), framed = true, tapWords = !recording && !saving,
             onPlay = playOriginal.takeIf { showControls && enabled && !requesting && !recording && !saving && !recorded },
         )
         LessonText(meaningText(turn.persian, turn.persianI18n, locale), colors.secondary, 15, modifier = Modifier.fillMaxWidth())
@@ -952,6 +977,7 @@ private fun LessonAudioLine(
     modifier: Modifier = Modifier,
     background: Color = colors.card,
     framed: Boolean = false,
+    tapWords: Boolean = true,
     onPlay: (() -> Unit)?,
 ) {
     val shape = RoundedCornerShape(18.dp)
@@ -970,7 +996,7 @@ private fun LessonAudioLine(
             if (onPlay != null) LessonSpeaker(colors, onPlay)
             LessonText(
                 text, colors.ink, if (framed) 20 else 17,
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.weight(1f, fill = false), tapWords = tapWords,
             )
         }
     }
@@ -987,6 +1013,32 @@ private fun LessonSpeaker(colors: InteractiveLessonColors, play: () -> Unit) {
     }
 }
 
+/** The word at [index] of [text], in its lesson [sentence]; null for a word the sentence does not have (a learner's typo). */
+internal fun lessonWordSelection(text: String, index: Int, language: LanguageSpec, sentence: String = text): ReaderSelection? {
+    if (index !in 0..text.length) return null
+    val word = wordAt(text, index, language) ?: return null
+    val start = if (sentence == text) word.start
+    else tokenize(sentence, language).firstOrNull { it.text == word.text }?.start ?: return null
+    return ReaderSelection(word.text, sentence, start until start + word.text.length, true)
+}
+
+/** A tapped word opens the dictionary; [text] may start at [offset] inside the shown text. */
+@Composable
+private fun Modifier.lessonWordTap(
+    text: String, layout: State<TextLayoutResult?>, offset: Int = 0, sentence: String = text,
+): Modifier {
+    val tap = LocalLessonWordTap.current ?: return this
+    return pointerInput(tap, text, offset, sentence) {
+        detectTapGestures { position ->
+            val shown = layout.value ?: return@detectTapGestures
+            val line = shown.getLineForVerticalPosition(position.y)
+            // The empty space beside a line belongs to no word.
+            if (position.x !in shown.getLineLeft(line)..shown.getLineRight(line)) return@detectTapGestures
+            lessonWordSelection(text, shown.getOffsetForPosition(position) - offset, tap.language, sentence)?.let(tap.open)
+        }
+    }
+}
+
 @Composable
 private fun LessonText(
     text: String,
@@ -994,11 +1046,15 @@ private fun LessonText(
     size: Int,
     weight: FontWeight = FontWeight.Normal,
     modifier: Modifier = Modifier,
+    tapWords: Boolean = false,
 ) {
     val rtl = isRtlText(text)
+    val layout = remember(text) { mutableStateOf<TextLayoutResult?>(null) }
     Text(
         if (rtl) isolateLtrRuns(text) else text,
-        modifier = modifier,
+        // Lookup is for the lesson's language; right-to-left text here is a meaning, not lesson text.
+        modifier = if (tapWords && !rtl) modifier.lessonWordTap(text, layout) else modifier,
+        onTextLayout = { layout.value = it },
         color = color,
         fontSize = size.sp,
         lineHeight = (size * 1.45f).sp,
@@ -1040,7 +1096,7 @@ private fun LessonTaskContent(
         val onPlay = task.audioTurnId?.let { id -> playTurn?.let { play -> { play(id) } } }
         CompositionLocalProvider(LocalLayoutDirection provides if (isRtlText(task.prompt)) LayoutDirection.Rtl else LayoutDirection.Ltr) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                LessonText(task.prompt, colors.ink, 20, FontWeight.ExtraBold, Modifier.weight(1f))
+                LessonText(task.prompt, colors.ink, 20, FontWeight.ExtraBold, Modifier.weight(1f), tapWords = task.lessonPrompt)
                 if (task.line == null && onPlay != null) LessonSpeaker(colors, onPlay)
             }
         }
@@ -1101,7 +1157,8 @@ private fun LessonTaskContent(
                             .background(background, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 12.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        LessonText(value, colors.ink, 18)
+                        // Before the check a tap picks the option; afterwards its words can be looked up.
+                        LessonText(value, colors.ink, 18, tapWords = checked != null)
                     }
                 }
             }
@@ -1237,9 +1294,14 @@ private fun LessonFeedbackSheet(
                 val words = remember(task.correctAnswer, answer) { task.wordDiff?.invoke(answer) }
                 if (words == null) {
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        val shown = stringResource(Res.string.learn_lesson_correct_answer, task.correctAnswer)
+                        val layout = remember(shown) { mutableStateOf<TextLayoutResult?>(null) }
                         Text(
-                            stringResource(Res.string.learn_lesson_correct_answer, task.correctAnswer),
-                            modifier = Modifier.fillMaxWidth(), color = ink, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                            shown, onTextLayout = { layout.value = it },
+                            modifier = Modifier.fillMaxWidth().then(
+                                if (isRtlText(task.correctAnswer)) Modifier
+                                else Modifier.lessonWordTap(task.correctAnswer, layout, shown.indexOf(task.correctAnswer)),
+                            ), color = ink, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                             style = contentStyle(task.correctAnswer).copy(textDirection = TextDirection.Ltr),
                         )
                     }
@@ -1264,8 +1326,10 @@ private fun LessonFeedbackSheet(
                         }
                     }
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        val layout = remember(correction) { mutableStateOf<TextLayoutResult?>(null) }
                         Text(
-                            correction, modifier = Modifier.fillMaxWidth(), color = ink, fontSize = 15.sp, lineHeight = 22.sp,
+                            correction, onTextLayout = { layout.value = it },
+                            modifier = Modifier.fillMaxWidth().lessonWordTap(correction.text, layout, sentence = task.correctAnswer), color = ink, fontSize = 15.sp, lineHeight = 22.sp,
                             style = contentStyle(task.correctAnswer).copy(textDirection = TextDirection.Ltr),
                         )
                     }
@@ -1276,7 +1340,7 @@ private fun LessonFeedbackSheet(
             } else if (answer != null) {
                 task.explanation(answer).forEach { line ->
                     if (line.isNotBlank() && (correct || line != task.correctAnswer)) {
-                        LessonText(line, ink, 15, modifier = Modifier.fillMaxWidth())
+                        LessonText(line, ink, 15, modifier = Modifier.fillMaxWidth(), tapWords = true)
                     }
                 }
             }
