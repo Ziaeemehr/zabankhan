@@ -1,0 +1,282 @@
+{
+ "stations": [
+  [
+   {
+    "upper": "TH",
+    "word": "tooth",
+    "wordAudio": "w-74-6f-6f-74-68",
+    "picture": "tooth",
+    "fa": {
+     "sound": "نوک زبان بین دندان‌ها، شبیه «ث» عربی",
+     "meaning": "دندان",
+     "tip": "در this همان جای زبان است، ولی با لرزش صدا."
+    },
+    "en": {
+     "sound": "tongue between the teeth",
+     "meaning": "tooth",
+     "tip": "In this the tongue is in the same place, but the voice is on."
+    }
+   },
+   {
+    "upper": "W",
+    "word": "window",
+    "wordAudio": "w-77-69-6e-64-6f-77",
+    "picture": "window",
+    "fa": {
+     "sound": "لب‌ها گرد، مثل «اُو» کوتاه",
+     "meaning": "پنجره",
+     "tip": "با «و» فارسی فرق دارد: دندان به لب نمی‌خورد."
+    },
+    "en": {
+     "sound": "round lips",
+     "meaning": "window",
+     "tip": "The teeth do not touch the lip."
+    }
+   },
+   {
+    "upper": "SH",
+    "word": "ship",
+    "wordAudio": "w-73-68-69-70",
+    "picture": "ship",
+    "fa": {
+     "sound": "صدای «ش»",
+     "meaning": "کشتی",
+     "tip": ""
+    },
+    "en": {
+     "sound": "as in shop",
+     "meaning": "ship",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "CH",
+    "word": "cheese",
+    "wordAudio": "w-63-68-65-65-73-65",
+    "picture": "cheese",
+    "fa": {
+     "sound": "صدای «چ»",
+     "meaning": "پنیر",
+     "tip": ""
+    },
+    "en": {
+     "sound": "as in chair",
+     "meaning": "cheese",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "EE",
+    "word": "tree",
+    "wordAudio": "w-74-72-65-65",
+    "picture": "tree",
+    "fa": {
+     "sound": "«ای» کشیده",
+     "meaning": "درخت",
+     "tip": ""
+    },
+    "en": {
+     "sound": "a long ee",
+     "meaning": "tree",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "OO",
+    "word": "moon",
+    "wordAudio": "w-6d-6f-6f-6e",
+    "picture": "moon",
+    "fa": {
+     "sound": "«او» کشیده",
+     "meaning": "ماه",
+     "tip": "در book کوتاه‌تر است."
+    },
+    "en": {
+     "sound": "a long oo",
+     "meaning": "moon",
+     "tip": "It is shorter in book."
+    }
+   },
+   {
+    "upper": "A … E",
+    "word": "cake",
+    "wordAudio": "w-63-61-6b-65",
+    "picture": "cake",
+    "fa": {
+     "sound": "حرف e پایانی خوانده نمی‌شود و a «اِی» می‌شود",
+     "meaning": "کیک",
+     "tip": ""
+    },
+    "en": {
+     "sound": "the final e is silent and a says its name",
+     "meaning": "cake",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "PH",
+    "word": "phone",
+    "wordAudio": "w-70-68-6f-6e-65",
+    "picture": "phone",
+    "fa": {
+     "sound": "صدای «ف»",
+     "meaning": "تلفن",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like f",
+     "meaning": "phone",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "KN",
+    "word": "knife",
+    "wordAudio": "w-6b-6e-69-66-65",
+    "picture": "knife",
+    "fa": {
+     "sound": "حرف k خوانده نمی‌شود",
+     "meaning": "چاقو",
+     "tip": ""
+    },
+    "en": {
+     "sound": "the k is silent",
+     "meaning": "knife",
+     "tip": ""
+    }
+   }
+  ]
+ ],
+ "letters": [
+  {
+   "letter": "Aa",
+   "name": "",
+   "audio": "n-41"
+  },
+  {
+   "letter": "Bb",
+   "name": "",
+   "audio": "n-42"
+  },
+  {
+   "letter": "Cc",
+   "name": "",
+   "audio": "n-43"
+  },
+  {
+   "letter": "Dd",
+   "name": "",
+   "audio": "n-44"
+  },
+  {
+   "letter": "Ee",
+   "name": "",
+   "audio": "n-45"
+  },
+  {
+   "letter": "Ff",
+   "name": "",
+   "audio": "n-46"
+  },
+  {
+   "letter": "Gg",
+   "name": "",
+   "audio": "n-47"
+  },
+  {
+   "letter": "Hh",
+   "name": "",
+   "audio": "n-48"
+  },
+  {
+   "letter": "Ii",
+   "name": "",
+   "audio": "n-49"
+  },
+  {
+   "letter": "Jj",
+   "name": "",
+   "audio": "n-4a"
+  },
+  {
+   "letter": "Kk",
+   "name": "",
+   "audio": "n-4b"
+  },
+  {
+   "letter": "Ll",
+   "name": "",
+   "audio": "n-4c"
+  },
+  {
+   "letter": "Mm",
+   "name": "",
+   "audio": "n-4d"
+  },
+  {
+   "letter": "Nn",
+   "name": "",
+   "audio": "n-4e"
+  },
+  {
+   "letter": "Oo",
+   "name": "",
+   "audio": "n-4f"
+  },
+  {
+   "letter": "Pp",
+   "name": "",
+   "audio": "n-50"
+  },
+  {
+   "letter": "Qq",
+   "name": "",
+   "audio": "n-51"
+  },
+  {
+   "letter": "Rr",
+   "name": "",
+   "audio": "n-52"
+  },
+  {
+   "letter": "Ss",
+   "name": "",
+   "audio": "n-53"
+  },
+  {
+   "letter": "Tt",
+   "name": "",
+   "audio": "n-54"
+  },
+  {
+   "letter": "Uu",
+   "name": "",
+   "audio": "n-55"
+  },
+  {
+   "letter": "Vv",
+   "name": "",
+   "audio": "n-56"
+  },
+  {
+   "letter": "Ww",
+   "name": "",
+   "audio": "n-57"
+  },
+  {
+   "letter": "Xx",
+   "name": "",
+   "audio": "n-58"
+  },
+  {
+   "letter": "Yy",
+   "name": "",
+   "audio": "n-59"
+  },
+  {
+   "letter": "Zz",
+   "name": "",
+   "audio": "n-5a"
+  }
+ ]
+}

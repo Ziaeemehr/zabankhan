@@ -1,0 +1,298 @@
+{
+ "stations": [
+  [
+   {
+    "upper": "É",
+    "word": "étoile",
+    "wordAudio": "w-e9-74-6f-69-6c-65",
+    "picture": "star",
+    "fa": {
+     "sound": "نزدیک به «اِ»، با دهان بسته‌تر",
+     "meaning": "ستاره",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like the start of ay in day",
+     "meaning": "star",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "Ç",
+    "word": "garçon",
+    "wordAudio": "w-67-61-72-e7-6f-6e",
+    "picture": "boy",
+    "fa": {
+     "sound": "صدای «س»",
+     "meaning": "پسر",
+     "tip": "پیش از a, o, u می‌آید."
+    },
+    "en": {
+     "sound": "like s in sun",
+     "meaning": "boy",
+     "tip": "It comes before a, o, u."
+    }
+   },
+   {
+    "upper": "CH",
+    "word": "chat",
+    "wordAudio": "w-63-68-61-74",
+    "picture": "cat",
+    "fa": {
+     "sound": "صدای «ش»",
+     "meaning": "گربه",
+     "tip": "حرف t در پایان این کلمه خوانده نمی‌شود."
+    },
+    "en": {
+     "sound": "like sh in shop",
+     "meaning": "cat",
+     "tip": "The final t of this word is silent."
+    }
+   },
+   {
+    "upper": "OU",
+    "word": "loup",
+    "wordAudio": "w-6c-6f-75-70",
+    "picture": "wolf",
+    "fa": {
+     "sound": "صدای «او»",
+     "meaning": "گرگ",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like oo in moon",
+     "meaning": "wolf",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "U",
+    "word": "lune",
+    "wordAudio": "w-6c-75-6e-65",
+    "picture": "moon",
+    "fa": {
+     "sound": "زبان در جای «ای»، لب‌ها گرد",
+     "meaning": "ماه",
+     "tip": ""
+    },
+    "en": {
+     "sound": "say ee with round lips",
+     "meaning": "moon",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "OI",
+    "word": "oiseau",
+    "wordAudio": "w-6f-69-73-65-61-75",
+    "picture": "bird",
+    "fa": {
+     "sound": "صدای «اُوآ» در یک حرکت",
+     "meaning": "پرنده",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like wa",
+     "meaning": "bird",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "ON",
+    "word": "ballon",
+    "wordAudio": "w-62-61-6c-6c-6f-6e",
+    "picture": "ball",
+    "fa": {
+     "sound": "«اُ» تودماغی؛ «ن» جدا شنیده نمی‌شود",
+     "meaning": "توپ",
+     "tip": "در bonjour هم همین صدا را می‌شنوید."
+    },
+    "en": {
+     "sound": "a nasal o; no separate n",
+     "meaning": "ball",
+     "tip": "You hear it in bonjour too."
+    }
+   },
+   {
+    "upper": "AN, EN",
+    "word": "éléphant",
+    "wordAudio": "w-e9-6c-e9-70-68-61-6e-74",
+    "picture": "elephant",
+    "fa": {
+     "sound": "«آ» تودماغی",
+     "meaning": "فیل",
+     "tip": ""
+    },
+    "en": {
+     "sound": "a nasal a",
+     "meaning": "elephant",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "GN",
+    "word": "montagne",
+    "wordAudio": "w-6d-6f-6e-74-61-67-6e-65",
+    "picture": "mountain",
+    "fa": {
+     "sound": "نزدیک به «نی»، در یک حرکت",
+     "meaning": "کوه",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like ny in canyon",
+     "meaning": "mountain",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "EU",
+    "word": "fleur",
+    "wordAudio": "w-66-6c-65-75-72",
+    "picture": "flower",
+    "fa": {
+     "sound": "زبان در جای «اِ»، لب‌ها گرد",
+     "meaning": "گل",
+     "tip": ""
+    },
+    "en": {
+     "sound": "say e with round lips",
+     "meaning": "flower",
+     "tip": ""
+    }
+   }
+  ]
+ ],
+ "letters": [
+  {
+   "letter": "Aa",
+   "name": "a",
+   "audio": "n-41"
+  },
+  {
+   "letter": "Bb",
+   "name": "bé",
+   "audio": "n-42"
+  },
+  {
+   "letter": "Cc",
+   "name": "cé",
+   "audio": "n-43"
+  },
+  {
+   "letter": "Dd",
+   "name": "dé",
+   "audio": "n-44"
+  },
+  {
+   "letter": "Ee",
+   "name": "e",
+   "audio": "n-45"
+  },
+  {
+   "letter": "Ff",
+   "name": "effe",
+   "audio": "n-46"
+  },
+  {
+   "letter": "Gg",
+   "name": "gé",
+   "audio": "n-47"
+  },
+  {
+   "letter": "Hh",
+   "name": "ache",
+   "audio": "n-48"
+  },
+  {
+   "letter": "Ii",
+   "name": "i",
+   "audio": "n-49"
+  },
+  {
+   "letter": "Jj",
+   "name": "ji",
+   "audio": "n-4a"
+  },
+  {
+   "letter": "Kk",
+   "name": "ka",
+   "audio": "n-4b"
+  },
+  {
+   "letter": "Ll",
+   "name": "elle",
+   "audio": "n-4c"
+  },
+  {
+   "letter": "Mm",
+   "name": "emme",
+   "audio": "n-4d"
+  },
+  {
+   "letter": "Nn",
+   "name": "enne",
+   "audio": "n-4e"
+  },
+  {
+   "letter": "Oo",
+   "name": "o",
+   "audio": "n-4f"
+  },
+  {
+   "letter": "Pp",
+   "name": "pé",
+   "audio": "n-50"
+  },
+  {
+   "letter": "Qq",
+   "name": "qu",
+   "audio": "n-51"
+  },
+  {
+   "letter": "Rr",
+   "name": "erre",
+   "audio": "n-52"
+  },
+  {
+   "letter": "Ss",
+   "name": "esse",
+   "audio": "n-53"
+  },
+  {
+   "letter": "Tt",
+   "name": "té",
+   "audio": "n-54"
+  },
+  {
+   "letter": "Uu",
+   "name": "u",
+   "audio": "n-55"
+  },
+  {
+   "letter": "Vv",
+   "name": "vé",
+   "audio": "n-56"
+  },
+  {
+   "letter": "Ww",
+   "name": "double vé",
+   "audio": "n-57"
+  },
+  {
+   "letter": "Xx",
+   "name": "ixe",
+   "audio": "n-58"
+  },
+  {
+   "letter": "Yy",
+   "name": "i grec",
+   "audio": "n-59"
+  },
+  {
+   "letter": "Zz",
+   "name": "zède",
+   "audio": "n-5a"
+  }
+ ]
+}

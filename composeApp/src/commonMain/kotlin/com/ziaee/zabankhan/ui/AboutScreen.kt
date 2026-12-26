@@ -141,6 +141,12 @@ fun AboutScreen(
                 AboutLinkRow(Icons.Default.Description, "Vazirmatn (SIL OFL 1.1)", stringResource(Res.string.about_vazirmatn_credit)) {
                     openUrl("https://github.com/rastikerdar/vazirmatn")
                 }
+                AboutLinkRow(Icons.Default.Description, "Rubik, Marck Script (SIL OFL 1.1)", stringResource(Res.string.about_alphabet_fonts_credit)) {
+                    openUrl("https://fonts.google.com/")
+                }
+                AboutLinkRow(Icons.Default.Description, "Fluent Emoji (MIT)", stringResource(Res.string.about_alphabet_pictures_credit)) {
+                    openUrl("https://github.com/microsoft/fluentui-emoji")
+                }
                 CreditText(stringResource(Res.string.about_software_credits))
                 com.ziaee.zabankhan.datapack.DataPackCredits()
                 CreditText(stringResource(Res.string.about_content_credits, languageName(learningLang), learningLang.dictionaryLinks.joinToString { it.name }))

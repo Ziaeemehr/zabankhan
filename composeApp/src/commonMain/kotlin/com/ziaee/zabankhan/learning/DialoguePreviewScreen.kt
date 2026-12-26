@@ -71,6 +71,7 @@ internal fun DialoguePreviewScreen(
     initialLevel: String? = null,
     openAssessment: (String) -> Unit = {},
     openMidcourse: (String) -> Unit = {},
+    openAlphabet: () -> Unit,
     feedbackPrefs: LessonFeedbackPrefs,
     returnLessonId: String?,
     onReturnLessonShown: () -> Unit,
@@ -134,14 +135,15 @@ internal fun DialoguePreviewScreen(
     val nextAtLevel = resumeLesson(lessons.filter { feedback.unlockLessons || it.id in access?.lessons.orEmpty() }, ::percent, ::stateOf)
     val lessonIndices = lessons.mapIndexed { index, lesson -> lesson.id to index }.toMap()
     val listState = rememberLazyListState()
+    val showAlphabet = level == learningLevels.first() && hasAlphabetLesson(language)
     val showEmptyCatalog = catalog != null && catalog.packs.none { it.language == language }
     val midpoint = (units.size + 1) / 2
     val hasMidcourse = units.any { it.midcourseQuestions.isNotEmpty() }
     val returnLessonIndex = lessonIndices[returnLessonId]
     val returnItemIndex = returnLessonIndex?.let { index ->
         val unitIndex = units.indexOfFirst { it.id == lessons[index].unitId }
-        // Level picker, optional catalog row, summary, then a heading and recap for each unit.
-        val headerItems = if (catalogEntry != null || showEmptyCatalog) 3 else 2
+        // Level picker, optional catalog row, optional alphabet, summary, then a heading and recap for each unit.
+        val headerItems = (if (catalogEntry != null || showEmptyCatalog) 3 else 2) + if (showAlphabet) 1 else 0
         val earlierAssessment = if (hasMidcourse && unitIndex >= midpoint) 1 else 0
         headerItems + unitIndex * 2 + 1 + index + earlierAssessment
     }
@@ -198,6 +200,9 @@ internal fun DialoguePreviewScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+            if (showAlphabet) item {
+                Box(Modifier.padding(vertical = 12.dp)) { AlphabetEntryCard(language, bestRecap, openAlphabet) }
             }
             when {
                 result == null -> item { CircularProgressIndicator() }

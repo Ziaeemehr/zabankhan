@@ -1,0 +1,806 @@
+{
+ "stations": [
+  [
+   {
+    "upper": "А",
+    "word": "арбуз",
+    "wordAudio": "w-430-440-431-443-437",
+    "picture": "melon",
+    "fa": {
+     "sound": "مثل «آ» در «آب»",
+     "meaning": "هندوانه",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like a in father",
+     "meaning": "watermelon",
+     "tip": ""
+    },
+    "lower": "а",
+    "name": "а",
+    "nameAudio": "n-430"
+   },
+   {
+    "upper": "К",
+    "word": "кот",
+    "wordAudio": "w-43a-43e-442",
+    "picture": "cat",
+    "fa": {
+     "sound": "مثل «ک» در «کتاب»، بدون دمیدن هوا",
+     "meaning": "گربهٔ نر",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like k in sky, with no puff of air",
+     "meaning": "cat",
+     "tip": ""
+    },
+    "lower": "к",
+    "name": "ка",
+    "nameAudio": "n-43a-430"
+   },
+   {
+    "upper": "М",
+    "word": "мяч",
+    "wordAudio": "w-43c-44f-447",
+    "picture": "ball",
+    "fa": {
+     "sound": "مثل «م» در «ماه»",
+     "meaning": "توپ",
+     "tip": "شکل کوچک چاپی‌اش همان M بزرگ است، فقط کوتاه‌تر."
+    },
+    "en": {
+     "sound": "like m in moon",
+     "meaning": "ball",
+     "tip": "The small printed letter is a short capital M."
+    },
+    "lower": "м",
+    "name": "эм",
+    "nameAudio": "n-44d-43c"
+   },
+   {
+    "upper": "О",
+    "word": "облако",
+    "wordAudio": "w-43e-431-43b-430-43a-43e",
+    "picture": "cloud",
+    "fa": {
+     "sound": "مثل «اُ» با لب گرد",
+     "meaning": "ابر",
+     "tip": "وقتی تکیه روی آن نباشد، نزدیک به «آ» خوانده می‌شود."
+    },
+    "en": {
+     "sound": "like o in more, with round lips",
+     "meaning": "cloud",
+     "tip": "Without stress it sounds close to a."
+    },
+    "lower": "о",
+    "name": "о",
+    "nameAudio": "n-43e"
+   },
+   {
+    "upper": "Т",
+    "word": "торт",
+    "wordAudio": "w-442-43e-440-442",
+    "picture": "cake",
+    "fa": {
+     "sound": "مثل «ت» در «تاب»",
+     "meaning": "کیک",
+     "tip": "در دست‌خط، т کوچک شبیه m لاتین است."
+    },
+    "en": {
+     "sound": "like t in stop",
+     "meaning": "cake",
+     "tip": "In handwriting, small т looks like a Latin m."
+    },
+    "lower": "т",
+    "name": "тэ",
+    "nameAudio": "n-442-44d"
+   }
+  ],
+  [
+   {
+    "upper": "В",
+    "word": "вода",
+    "wordAudio": "w-432-43e-434-430",
+    "picture": "water",
+    "fa": {
+     "sound": "مثل «و» در «وقت»",
+     "meaning": "آب",
+     "tip": "شبیه B است، ولی «ب» نیست."
+    },
+    "en": {
+     "sound": "like v in very",
+     "meaning": "water",
+     "tip": "It looks like B but is not b."
+    },
+    "lower": "в",
+    "name": "вэ",
+    "nameAudio": "n-432-44d"
+   },
+   {
+    "upper": "Е",
+    "word": "ель",
+    "wordAudio": "w-435-43b-44c",
+    "picture": "spruce",
+    "fa": {
+     "sound": "مثل «یِ» در آغاز کلمه",
+     "meaning": "صنوبر",
+     "tip": "بعد از همخوان، معمولاً آن همخوان را نرم می‌کند و «ی» جدا شنیده نمی‌شود."
+    },
+    "en": {
+     "sound": "like ye in yes",
+     "meaning": "spruce",
+     "tip": "After a consonant it usually softens it, and no separate y is heard."
+    },
+    "lower": "е",
+    "name": "е",
+    "nameAudio": "n-435"
+   },
+   {
+    "upper": "Н",
+    "word": "нос",
+    "wordAudio": "w-43d-43e-441",
+    "picture": "nose",
+    "fa": {
+     "sound": "مثل «ن» در «نان»",
+     "meaning": "بینی",
+     "tip": "شبیه H است، ولی «ه» نیست."
+    },
+    "en": {
+     "sound": "like n in no",
+     "meaning": "nose",
+     "tip": "It looks like H but is not h."
+    },
+    "lower": "н",
+    "name": "эн",
+    "nameAudio": "n-44d-43d"
+   },
+   {
+    "upper": "Р",
+    "word": "рыба",
+    "wordAudio": "w-440-44b-431-430",
+    "picture": "fish",
+    "fa": {
+     "sound": "مثل «ر» لرزان",
+     "meaning": "ماهی",
+     "tip": "شبیه P است، ولی «پ» نیست."
+    },
+    "en": {
+     "sound": "a rolled r",
+     "meaning": "fish",
+     "tip": "It looks like P but is not p."
+    },
+    "lower": "р",
+    "name": "эр",
+    "nameAudio": "n-44d-440"
+   },
+   {
+    "upper": "С",
+    "word": "сыр",
+    "wordAudio": "w-441-44b-440",
+    "picture": "cheese",
+    "fa": {
+     "sound": "مثل «س» در «سیب»",
+     "meaning": "پنیر",
+     "tip": "شبیه C است، ولی «ک» نیست."
+    },
+    "en": {
+     "sound": "like s in sun",
+     "meaning": "cheese",
+     "tip": "It looks like C but is never k."
+    },
+    "lower": "с",
+    "name": "эс",
+    "nameAudio": "n-44d-441"
+   },
+   {
+    "upper": "У",
+    "word": "утка",
+    "wordAudio": "w-443-442-43a-430",
+    "picture": "duck",
+    "fa": {
+     "sound": "مثل «او» در «توت»",
+     "meaning": "اردک",
+     "tip": "شبیه y است، ولی «او» خوانده می‌شود."
+    },
+    "en": {
+     "sound": "like oo in moon",
+     "meaning": "duck",
+     "tip": "It looks like y but sounds like oo."
+    },
+    "lower": "у",
+    "name": "у",
+    "nameAudio": "n-443"
+   },
+   {
+    "upper": "Х",
+    "word": "хлеб",
+    "wordAudio": "w-445-43b-435-431",
+    "picture": "bread",
+    "fa": {
+     "sound": "مثل «خ»، کمی نرم‌تر",
+     "meaning": "نان",
+     "tip": "شبیه X است، ولی «خ» است."
+    },
+    "en": {
+     "sound": "like ch in Scottish loch",
+     "meaning": "bread",
+     "tip": "It looks like X but sounds like kh."
+    },
+    "lower": "х",
+    "name": "ха",
+    "nameAudio": "n-445-430"
+   }
+  ],
+  [
+   {
+    "upper": "Б",
+    "word": "банан",
+    "wordAudio": "w-431-430-43d-430-43d",
+    "picture": "banana",
+    "fa": {
+     "sound": "مثل «ب» در «باد»",
+     "meaning": "موز",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like b in bad",
+     "meaning": "banana",
+     "tip": ""
+    },
+    "lower": "б",
+    "name": "бэ",
+    "nameAudio": "n-431-44d"
+   },
+   {
+    "upper": "Г",
+    "word": "гриб",
+    "wordAudio": "w-433-440-438-431",
+    "picture": "mushroom",
+    "fa": {
+     "sound": "مثل «گ» در «گل»",
+     "meaning": "قارچ",
+     "tip": "در پایانهٔ его و ого صدای «و» دارد."
+    },
+    "en": {
+     "sound": "like g in go",
+     "meaning": "mushroom",
+     "tip": "In the endings его and ого it sounds like v."
+    },
+    "lower": "г",
+    "name": "гэ",
+    "nameAudio": "n-433-44d"
+   },
+   {
+    "upper": "Д",
+    "word": "дом",
+    "wordAudio": "w-434-43e-43c",
+    "picture": "house",
+    "fa": {
+     "sound": "مثل «د» در «در»",
+     "meaning": "خانه",
+     "tip": "در دست‌خط، д کوچک شبیه g لاتین است."
+    },
+    "en": {
+     "sound": "like d in day",
+     "meaning": "house",
+     "tip": "In handwriting, small д looks like a Latin g."
+    },
+    "lower": "д",
+    "name": "дэ",
+    "nameAudio": "n-434-44d"
+   },
+   {
+    "upper": "З",
+    "word": "зонт",
+    "wordAudio": "w-437-43e-43d-442",
+    "picture": "umbrella",
+    "fa": {
+     "sound": "مثل «ز» در «زرد»",
+     "meaning": "چتر",
+     "tip": "با عدد 3 اشتباه نشود."
+    },
+    "en": {
+     "sound": "like z in zoo",
+     "meaning": "umbrella",
+     "tip": "Do not mix it up with the number 3."
+    },
+    "lower": "з",
+    "name": "зэ",
+    "nameAudio": "n-437-44d"
+   },
+   {
+    "upper": "И",
+    "word": "игра",
+    "wordAudio": "w-438-433-440-430",
+    "picture": "game",
+    "fa": {
+     "sound": "مثل «ای» در «ایران»",
+     "meaning": "بازی",
+     "tip": "در دست‌خط، и کوچک شبیه u لاتین است."
+    },
+    "en": {
+     "sound": "like ee in see",
+     "meaning": "game",
+     "tip": "In handwriting, small и looks like a Latin u."
+    },
+    "lower": "и",
+    "name": "и",
+    "nameAudio": "n-438"
+   },
+   {
+    "upper": "Й",
+    "word": "йога",
+    "wordAudio": "w-439-43e-433-430",
+    "picture": "yoga",
+    "fa": {
+     "sound": "مثل «ی» کوتاه در «چای»",
+     "meaning": "یوگا",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like y in boy",
+     "meaning": "yoga",
+     "tip": ""
+    },
+    "lower": "й",
+    "name": "и краткое",
+    "nameAudio": "n-438-20-43a-440-430-442-43a-43e-435"
+   },
+   {
+    "upper": "Л",
+    "word": "луна",
+    "wordAudio": "w-43b-443-43d-430",
+    "picture": "moon",
+    "fa": {
+     "sound": "مثل «ل»، کمی پُرتر",
+     "meaning": "ماه",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like l in full",
+     "meaning": "moon",
+     "tip": ""
+    },
+    "lower": "л",
+    "name": "эль",
+    "nameAudio": "n-44d-43b-44c"
+   },
+   {
+    "upper": "П",
+    "word": "письмо",
+    "wordAudio": "w-43f-438-441-44c-43c-43e",
+    "picture": "letter",
+    "fa": {
+     "sound": "مثل «پ» در «پا»، بدون دمیدن هوا",
+     "meaning": "نامه",
+     "tip": "در دست‌خط، п کوچک شبیه n لاتین است."
+    },
+    "en": {
+     "sound": "like p in spot",
+     "meaning": "letter",
+     "tip": "In handwriting, small п looks like a Latin n."
+    },
+    "lower": "п",
+    "name": "пэ",
+    "nameAudio": "n-43f-44d"
+   },
+   {
+    "upper": "Ф",
+    "word": "фото",
+    "wordAudio": "w-444-43e-442-43e",
+    "picture": "photo",
+    "fa": {
+     "sound": "مثل «ف» در «فیل»",
+     "meaning": "عکس",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like f in fish",
+     "meaning": "photo",
+     "tip": ""
+    },
+    "lower": "ф",
+    "name": "эф",
+    "nameAudio": "n-44d-444"
+   },
+   {
+    "upper": "Э",
+    "word": "эльф",
+    "wordAudio": "w-44d-43b-44c-444",
+    "picture": "elf",
+    "fa": {
+     "sound": "مثل «اِ» در «اِمروز»",
+     "meaning": "اِلف، موجود افسانه‌ای",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like e in met",
+     "meaning": "elf",
+     "tip": ""
+    },
+    "lower": "э",
+    "name": "э",
+    "nameAudio": "n-44d"
+   },
+   {
+    "upper": "Ю",
+    "word": "юг",
+    "wordAudio": "w-44e-433",
+    "picture": "compass",
+    "fa": {
+     "sound": "مثل «یو» در «یونان»",
+     "meaning": "جنوب",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like you",
+     "meaning": "south",
+     "tip": ""
+    },
+    "lower": "ю",
+    "name": "ю",
+    "nameAudio": "n-44e"
+   },
+   {
+    "upper": "Я",
+    "word": "яблоко",
+    "wordAudio": "w-44f-431-43b-43e-43a-43e",
+    "picture": "apple",
+    "fa": {
+     "sound": "مثل «یا» در «یاس»",
+     "meaning": "سیب",
+     "tip": "به‌تنهایی یک کلمه است و یعنی «من»."
+    },
+    "en": {
+     "sound": "like ya in yard",
+     "meaning": "apple",
+     "tip": "On its own it is a word: I."
+    },
+    "lower": "я",
+    "name": "я",
+    "nameAudio": "n-44f"
+   },
+   {
+    "upper": "Ё",
+    "word": "ёлка",
+    "wordAudio": "w-451-43b-43a-430",
+    "picture": "firtree",
+    "fa": {
+     "sound": "مثل «یُ»، همیشه با تکیه",
+     "meaning": "درخت کاج",
+     "tip": "در بیشتر متن‌ها بدون دو نقطه و به شکل е چاپ می‌شود."
+    },
+    "en": {
+     "sound": "like yo in yore, always stressed",
+     "meaning": "fir tree",
+     "tip": "Most texts print it without the dots, as е."
+    },
+    "lower": "ё",
+    "name": "ё",
+    "nameAudio": "n-451"
+   }
+  ],
+  [
+   {
+    "upper": "Ж",
+    "word": "жук",
+    "wordAudio": "w-436-443-43a",
+    "picture": "beetle",
+    "fa": {
+     "sound": "مثل «ژ»، پُرتر",
+     "meaning": "سوسک",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like s in measure, but harder",
+     "meaning": "beetle",
+     "tip": ""
+    },
+    "lower": "ж",
+    "name": "жэ",
+    "nameAudio": "n-436-44d"
+   },
+   {
+    "upper": "Ц",
+    "word": "цветок",
+    "wordAudio": "w-446-432-435-442-43e-43a",
+    "picture": "flower",
+    "fa": {
+     "sound": "«تْس» در یک حرکت",
+     "meaning": "گل",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like ts in cats",
+     "meaning": "flower",
+     "tip": ""
+    },
+    "lower": "ц",
+    "name": "цэ",
+    "nameAudio": "n-446-44d"
+   },
+   {
+    "upper": "Ч",
+    "word": "чай",
+    "wordAudio": "w-447-430-439",
+    "picture": "cup",
+    "fa": {
+     "sound": "مثل «چ» در «چای»",
+     "meaning": "چای",
+     "tip": "این کلمه را از فارسی بلدید."
+    },
+    "en": {
+     "sound": "like ch in cheese",
+     "meaning": "tea",
+     "tip": ""
+    },
+    "lower": "ч",
+    "name": "че",
+    "nameAudio": "n-447-435"
+   },
+   {
+    "upper": "Ш",
+    "word": "шоколад",
+    "wordAudio": "w-448-43e-43a-43e-43b-430-434",
+    "picture": "chocolate",
+    "fa": {
+     "sound": "مثل «ش»، پُرتر و عقب‌تر",
+     "meaning": "شکلات",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like sh in shop, but harder",
+     "meaning": "chocolate",
+     "tip": ""
+    },
+    "lower": "ш",
+    "name": "ша",
+    "nameAudio": "n-448-430"
+   },
+   {
+    "upper": "Щ",
+    "word": "щётка",
+    "wordAudio": "w-449-451-442-43a-430",
+    "picture": "toothbrush",
+    "fa": {
+     "sound": "«ش» نرم و کشیده",
+     "meaning": "برس، مسواک",
+     "tip": "یک دُم کوچک دارد و با Ш فرق می‌کند."
+    },
+    "en": {
+     "sound": "a long, soft sh",
+     "meaning": "brush",
+     "tip": "A small tail sets it apart from Ш."
+    },
+    "lower": "щ",
+    "name": "ща",
+    "nameAudio": "n-449-430"
+   },
+   {
+    "upper": "Ы",
+    "word": "сыр",
+    "wordAudio": "w-441-44b-440",
+    "picture": "cheese",
+    "fa": {
+     "sound": "در فارسی نیست. زبان را عقب بکشید و «ای» بگویید",
+     "meaning": "پنیر",
+     "tip": "واژه‌های معمول روسی با این حرف شروع نمی‌شوند."
+    },
+    "en": {
+     "sound": "say ee with the tongue pulled back",
+     "meaning": "cheese",
+     "tip": "Ordinary Russian words do not start with it."
+    },
+    "lower": "ы",
+    "name": "ы",
+    "nameAudio": "n-44b"
+   },
+   {
+    "upper": "Ъ",
+    "word": "подъезд",
+    "wordAudio": "w-43f-43e-434-44a-435-437-434",
+    "picture": "door",
+    "fa": {
+     "sound": "صدا ندارد. همخوان را از صدای بعدی جدا می‌کند",
+     "meaning": "ورودی ساختمان",
+     "tip": "نامش «نشانهٔ سخت» است و کم دیده می‌شود."
+    },
+    "en": {
+     "sound": "silent: separates a consonant from the next vowel",
+     "meaning": "building entrance",
+     "tip": "It is called the hard sign and is rare."
+    },
+    "lower": "ъ",
+    "name": "твёрдый знак",
+    "nameAudio": "n-442-432-451-440-434-44b-439-20-437-43d-430-43a"
+   },
+   {
+    "upper": "Ь",
+    "word": "соль",
+    "wordAudio": "w-441-43e-43b-44c",
+    "picture": "salt",
+    "fa": {
+     "sound": "صدا ندارد. همخوان پیش از خود را نرم می‌کند",
+     "meaning": "نمک",
+     "tip": "نامش «نشانهٔ نرم» است."
+    },
+    "en": {
+     "sound": "silent: softens the consonant before it",
+     "meaning": "salt",
+     "tip": "It is called the soft sign."
+    },
+    "lower": "ь",
+    "name": "мягкий знак",
+    "nameAudio": "n-43c-44f-433-43a-438-439-20-437-43d-430-43a"
+   }
+  ]
+ ],
+ "letters": [
+  {
+   "letter": "Аа",
+   "name": "а",
+   "audio": "n-430"
+  },
+  {
+   "letter": "Бб",
+   "name": "бэ",
+   "audio": "n-431-44d"
+  },
+  {
+   "letter": "Вв",
+   "name": "вэ",
+   "audio": "n-432-44d"
+  },
+  {
+   "letter": "Гг",
+   "name": "гэ",
+   "audio": "n-433-44d"
+  },
+  {
+   "letter": "Дд",
+   "name": "дэ",
+   "audio": "n-434-44d"
+  },
+  {
+   "letter": "Ее",
+   "name": "е",
+   "audio": "n-435"
+  },
+  {
+   "letter": "Ёё",
+   "name": "ё",
+   "audio": "n-451"
+  },
+  {
+   "letter": "Жж",
+   "name": "жэ",
+   "audio": "n-436-44d"
+  },
+  {
+   "letter": "Зз",
+   "name": "зэ",
+   "audio": "n-437-44d"
+  },
+  {
+   "letter": "Ии",
+   "name": "и",
+   "audio": "n-438"
+  },
+  {
+   "letter": "Йй",
+   "name": "и краткое",
+   "audio": "n-438-20-43a-440-430-442-43a-43e-435"
+  },
+  {
+   "letter": "Кк",
+   "name": "ка",
+   "audio": "n-43a-430"
+  },
+  {
+   "letter": "Лл",
+   "name": "эль",
+   "audio": "n-44d-43b-44c"
+  },
+  {
+   "letter": "Мм",
+   "name": "эм",
+   "audio": "n-44d-43c"
+  },
+  {
+   "letter": "Нн",
+   "name": "эн",
+   "audio": "n-44d-43d"
+  },
+  {
+   "letter": "Оо",
+   "name": "о",
+   "audio": "n-43e"
+  },
+  {
+   "letter": "Пп",
+   "name": "пэ",
+   "audio": "n-43f-44d"
+  },
+  {
+   "letter": "Рр",
+   "name": "эр",
+   "audio": "n-44d-440"
+  },
+  {
+   "letter": "Сс",
+   "name": "эс",
+   "audio": "n-44d-441"
+  },
+  {
+   "letter": "Тт",
+   "name": "тэ",
+   "audio": "n-442-44d"
+  },
+  {
+   "letter": "Уу",
+   "name": "у",
+   "audio": "n-443"
+  },
+  {
+   "letter": "Фф",
+   "name": "эф",
+   "audio": "n-44d-444"
+  },
+  {
+   "letter": "Хх",
+   "name": "ха",
+   "audio": "n-445-430"
+  },
+  {
+   "letter": "Цц",
+   "name": "цэ",
+   "audio": "n-446-44d"
+  },
+  {
+   "letter": "Чч",
+   "name": "че",
+   "audio": "n-447-435"
+  },
+  {
+   "letter": "Шш",
+   "name": "ша",
+   "audio": "n-448-430"
+  },
+  {
+   "letter": "Щщ",
+   "name": "ща",
+   "audio": "n-449-430"
+  },
+  {
+   "letter": "Ъъ",
+   "name": "твёрдый знак",
+   "audio": "n-442-432-451-440-434-44b-439-20-437-43d-430-43a"
+  },
+  {
+   "letter": "Ыы",
+   "name": "ы",
+   "audio": "n-44b"
+  },
+  {
+   "letter": "Ьь",
+   "name": "мягкий знак",
+   "audio": "n-43c-44f-433-43a-438-439-20-437-43d-430-43a"
+  },
+  {
+   "letter": "Ээ",
+   "name": "э",
+   "audio": "n-44d"
+  },
+  {
+   "letter": "Юю",
+   "name": "ю",
+   "audio": "n-44e"
+  },
+  {
+   "letter": "Яя",
+   "name": "я",
+   "audio": "n-44f"
+  }
+ ]
+}

@@ -293,7 +293,7 @@ private fun NavHostController.navigateToTab(route: String) {
                 !it.startsWith("reader/") && !it.startsWith("pdf/") &&
                     !it.startsWith("watch?") && it != "achievements"
             } ?: false
-            val lessonSurface = route?.startsWith("learn/resources") == true || route == "learn/questions/{level}/{id}" || route == "learn/recap/{level}/{id}"
+            val lessonSurface = route?.startsWith("learn/resources") == true || route == "learn/alphabet" || route == "learn/questions/{level}/{id}" || route == "learn/recap/{level}/{id}"
             Scaffold(
                 containerColor = when {
                     lessonSurface -> com.ziaee.zabankhan.learning.interactiveLessonColors().page
@@ -376,6 +376,7 @@ private fun NavHostController.navigateToTab(route: String) {
                         val language = prefs.learningLang.orEmpty()
                         val documents by remember(language) { container.texts.observeAll(language) }.collectAsState(emptyList())
                         val bestCorrect by container.settings.lessonAnswers.best.collectAsState(emptyMap())
+                        val bestRecap by container.settings.recapAnswers.best.collectAsState(emptyMap())
                         LearnScreen(
                             language = language,
                             documents = documents,
@@ -394,6 +395,22 @@ private fun NavHostController.navigateToTab(route: String) {
                             downloads = lessonDownloads,
                             openReview = { nav.navigate("review") },
                             downloadsRevision = lessonDownloads.revision,
+                            finishedStudies = bestRecap,
+                            openAlphabet = { nav.navigate("learn/alphabet") },
+                        )
+                    }
+                    composable("learn/alphabet") {
+                        val bestRecap by container.settings.recapAnswers.best.collectAsState(emptyMap())
+                        com.ziaee.zabankhan.learning.AlphabetScreen(
+                            language = prefs.learningLang.orEmpty(),
+                            meaningLocale = prefs.meaningLang,
+                            finished = bestRecap,
+                            record = { key, correct -> container.settings.recapAnswers.record(key, correct) },
+                            feedbackPrefs = container.settings.lessonFeedback,
+                            back = { nav.popBackStack() },
+                            openFirstLesson = {
+                                nav.navigate("learn/dialogues?level=${com.ziaee.zabankhan.learning.learningLevels.first()}") { popUpTo("learn") }
+                            },
                         )
                     }
                     composable("learn/daily-writing") {
@@ -418,6 +435,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             bestCorrect = bestCorrect,
                             bestRecap = bestRecap,
                             openRecap = { unit -> nav.navigate("learn/recap/${unit.level}/${unit.id}") },
+                            openAlphabet = { nav.navigate("learn/alphabet") },
                             openLesson = openDialogueLesson,
                             initialLevel = navEntry.arguments?.read { getString("level") },
                             openAssessment = { level -> nav.navigate("learn/assessment/$level") },

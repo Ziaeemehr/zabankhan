@@ -20,6 +20,8 @@
   <string name="about_star_detail">Si l\'app vous aide, une étoile aide d\'autres à la trouver</string>
   <string name="about_title">À propos</string>
   <string name="about_vazirmatn_credit">Police de caractères persane et arabe</string>
+  <string name="about_alphabet_pictures_credit">Images de la leçon d’alphabet, par Microsoft</string>
+  <string name="about_alphabet_fonts_credit">Lettres et écriture manuscrite de la leçon d’alphabet</string>
   <string name="about_version">Version %1$s</string>
   <string name="about_wiktionary_credit">Expressions et définitions monolingues : contributeurs du Wiktionary et du Wiktionnaire, via Kaikki Wiktextract — CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).</string>
   <string name="about_english_dictionary_credit">Données du dictionnaire anglais : Wiktionary anglais via Kaikki Wiktextract (CC BY-SA 4.0) ; Open English WordNet (CC BY 4.0) ; CMUdict ; phrases d\'exemple de Tatoeba (CC BY 2.0 FR, https://tatoeba.org).</string>

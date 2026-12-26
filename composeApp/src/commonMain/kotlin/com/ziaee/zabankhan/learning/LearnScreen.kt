@@ -90,6 +90,8 @@ internal fun LearnScreen(
     downloadsRevision: Int,
     openLevel: (String) -> Unit,
     downloads: LessonDownloadsState,
+    finishedStudies: Map<String, Int>,
+    openAlphabet: () -> Unit,
 ) {
     val bundle by produceState<DialoguePreviewBundle?>(null, language, downloadsRevision) {
         value = try {
@@ -130,6 +132,8 @@ internal fun LearnScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            // Bundled, so it also serves a beginner who has not downloaded any lesson.
+            if (hasAlphabetLesson(language)) item { AlphabetEntryCard(language, finishedStudies, openAlphabet) }
             if (Languages.byCode(language)?.experimental == true && levelRows.isEmpty()) {
                 item { ResourceMessage(stringResource(Res.string.learn_catalog_empty)) }
                 return@LazyColumn

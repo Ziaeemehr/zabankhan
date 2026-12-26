@@ -1,0 +1,271 @@
+{
+ "stations": [
+  [
+   {
+    "upper": "Ñ",
+    "word": "niño",
+    "wordAudio": "w-6e-69-f1-6f",
+    "picture": "boy",
+    "fa": {
+     "sound": "نزدیک به «نی»، در یک حرکت",
+     "meaning": "پسربچه",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like ny in canyon",
+     "meaning": "boy",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "J",
+    "word": "jirafa",
+    "wordAudio": "w-6a-69-72-61-66-61",
+    "picture": "giraffe",
+    "fa": {
+     "sound": "صدای «خ»",
+     "meaning": "زرافه",
+     "tip": "در بخش‌هایی از آمریکای لاتین نرم‌تر و شبیه «ه» است."
+    },
+    "en": {
+     "sound": "like ch in Scottish loch",
+     "meaning": "giraffe",
+     "tip": "In parts of Latin America it is softer, like h."
+    }
+   },
+   {
+    "upper": "H",
+    "word": "hola",
+    "wordAudio": "w-68-6f-6c-61",
+    "picture": "hello",
+    "fa": {
+     "sound": "صدا ندارد",
+     "meaning": "سلام",
+     "tip": ""
+    },
+    "en": {
+     "sound": "silent",
+     "meaning": "hello",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "LL",
+    "word": "llave",
+    "wordAudio": "w-6c-6c-61-76-65",
+    "picture": "key",
+    "fa": {
+     "sound": "معمولاً نزدیک به «ی»",
+     "meaning": "کلید",
+     "tip": ""
+    },
+    "en": {
+     "sound": "usually close to y in yes",
+     "meaning": "key",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "RR",
+    "word": "perro",
+    "wordAudio": "w-70-65-72-72-6f",
+    "picture": "dog",
+    "fa": {
+     "sound": "«ر» با چند ضربهٔ زبان",
+     "meaning": "سگ",
+     "tip": "با یک ر، pero یعنی «ولی»."
+    },
+    "en": {
+     "sound": "a rolled r",
+     "meaning": "dog",
+     "tip": "With one r, pero means but."
+    }
+   },
+   {
+    "upper": "QU",
+    "word": "queso",
+    "wordAudio": "w-71-75-65-73-6f",
+    "picture": "cheese",
+    "fa": {
+     "sound": "صدای «ک»",
+     "meaning": "پنیر",
+     "tip": "در que و qui حرف u خوانده نمی‌شود."
+    },
+    "en": {
+     "sound": "like k",
+     "meaning": "cheese",
+     "tip": "The u in que and qui is silent."
+    }
+   },
+   {
+    "upper": "C + e, i",
+    "word": "cine",
+    "wordAudio": "w-63-69-6e-65",
+    "picture": "cinema",
+    "fa": {
+     "sound": "در بیشتر اسپانیا مثل th در think",
+     "meaning": "سینما",
+     "tip": "حرف z هم همین صدا را دارد. در بیشتر آمریکای لاتین هر دو «س» هستند."
+    },
+    "en": {
+     "sound": "like th in think in most of Spain",
+     "meaning": "cinema",
+     "tip": "The letter z sounds the same. In most of Latin America both are s."
+    }
+   },
+   {
+    "upper": "G + e, i",
+    "word": "girasol",
+    "wordAudio": "w-67-69-72-61-73-6f-6c",
+    "picture": "sunflower",
+    "fa": {
+     "sound": "صدای «خ»، مثل حرف j",
+     "meaning": "آفتابگردان",
+     "tip": "پیش از a, o, u صدای «گ» دارد: gato"
+    },
+    "en": {
+     "sound": "like the Spanish j",
+     "meaning": "sunflower",
+     "tip": "Before a, o, u it is a hard g: gato"
+    }
+   }
+  ]
+ ],
+ "letters": [
+  {
+   "letter": "Aa",
+   "name": "a",
+   "audio": "n-41"
+  },
+  {
+   "letter": "Bb",
+   "name": "be",
+   "audio": "n-42"
+  },
+  {
+   "letter": "Cc",
+   "name": "ce",
+   "audio": "n-43"
+  },
+  {
+   "letter": "Dd",
+   "name": "de",
+   "audio": "n-44"
+  },
+  {
+   "letter": "Ee",
+   "name": "e",
+   "audio": "n-45"
+  },
+  {
+   "letter": "Ff",
+   "name": "efe",
+   "audio": "n-46"
+  },
+  {
+   "letter": "Gg",
+   "name": "ge",
+   "audio": "n-47"
+  },
+  {
+   "letter": "Hh",
+   "name": "hache",
+   "audio": "n-48"
+  },
+  {
+   "letter": "Ii",
+   "name": "i",
+   "audio": "n-49"
+  },
+  {
+   "letter": "Jj",
+   "name": "jota",
+   "audio": "n-4a"
+  },
+  {
+   "letter": "Kk",
+   "name": "ka",
+   "audio": "n-4b"
+  },
+  {
+   "letter": "Ll",
+   "name": "ele",
+   "audio": "n-4c"
+  },
+  {
+   "letter": "Mm",
+   "name": "eme",
+   "audio": "n-4d"
+  },
+  {
+   "letter": "Nn",
+   "name": "ene",
+   "audio": "n-4e"
+  },
+  {
+   "letter": "Ññ",
+   "name": "eñe",
+   "audio": "n-d1"
+  },
+  {
+   "letter": "Oo",
+   "name": "o",
+   "audio": "n-4f"
+  },
+  {
+   "letter": "Pp",
+   "name": "pe",
+   "audio": "n-50"
+  },
+  {
+   "letter": "Qq",
+   "name": "cu",
+   "audio": "n-51"
+  },
+  {
+   "letter": "Rr",
+   "name": "erre",
+   "audio": "n-52"
+  },
+  {
+   "letter": "Ss",
+   "name": "ese",
+   "audio": "n-53"
+  },
+  {
+   "letter": "Tt",
+   "name": "te",
+   "audio": "n-54"
+  },
+  {
+   "letter": "Uu",
+   "name": "u",
+   "audio": "n-55"
+  },
+  {
+   "letter": "Vv",
+   "name": "uve",
+   "audio": "n-56"
+  },
+  {
+   "letter": "Ww",
+   "name": "uve doble",
+   "audio": "n-57"
+  },
+  {
+   "letter": "Xx",
+   "name": "equis",
+   "audio": "n-58"
+  },
+  {
+   "letter": "Yy",
+   "name": "ye",
+   "audio": "n-59"
+  },
+  {
+   "letter": "Zz",
+   "name": "zeta",
+   "audio": "n-5a"
+  }
+ ]
+}

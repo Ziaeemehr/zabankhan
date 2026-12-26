@@ -1,0 +1,318 @@
+{
+ "stations": [
+  [
+   {
+    "upper": "Ä",
+    "word": "Äpfel",
+    "wordAudio": "w-c4-70-66-65-6c",
+    "picture": "apples",
+    "fa": {
+     "sound": "نزدیک به «اِ»",
+     "meaning": "سیب‌ها",
+     "tip": ""
+    },
+    "en": {
+     "sound": "close to e in bed",
+     "meaning": "apples",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "Ö",
+    "word": "Löwe",
+    "wordAudio": "w-4c-f6-77-65",
+    "picture": "lion",
+    "fa": {
+     "sound": "زبان در جای «اِ»، لب‌ها گرد",
+     "meaning": "شیر جنگل",
+     "tip": ""
+    },
+    "en": {
+     "sound": "say e with round lips",
+     "meaning": "lion",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "Ü",
+    "word": "Tür",
+    "wordAudio": "w-54-fc-72",
+    "picture": "door",
+    "fa": {
+     "sound": "زبان در جای «ای»، لب‌ها گرد",
+     "meaning": "در",
+     "tip": ""
+    },
+    "en": {
+     "sound": "say ee with round lips",
+     "meaning": "door",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "ß",
+    "word": "Straße",
+    "wordAudio": "w-53-74-72-61-df-65",
+    "picture": "road",
+    "fa": {
+     "sound": "صدای «س»",
+     "meaning": "خیابان",
+     "tip": "نامش Eszett است."
+    },
+    "en": {
+     "sound": "like s in sun",
+     "meaning": "street",
+     "tip": "It is called Eszett."
+    }
+   },
+   {
+    "upper": "EI",
+    "word": "Ei",
+    "wordAudio": "w-45-69",
+    "picture": "egg",
+    "fa": {
+     "sound": "صدای «آی»",
+     "meaning": "تخم‌مرغ",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like eye",
+     "meaning": "egg",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "IE",
+    "word": "Liebe",
+    "wordAudio": "w-4c-69-65-62-65",
+    "picture": "heart",
+    "fa": {
+     "sound": "«ای» کشیده",
+     "meaning": "عشق",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like ee in see",
+     "meaning": "love",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "SCH",
+    "word": "Schule",
+    "wordAudio": "w-53-63-68-75-6c-65",
+    "picture": "school",
+    "fa": {
+     "sound": "صدای «ش»",
+     "meaning": "مدرسه",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like sh in shop",
+     "meaning": "school",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "CH",
+    "word": "Buch",
+    "wordAudio": "w-42-75-63-68",
+    "picture": "book",
+    "fa": {
+     "sound": "بعد از a, o, u نزدیک به «خ»",
+     "meaning": "کتاب",
+     "tip": "در ich نرم‌تر و جلوتر است."
+    },
+    "en": {
+     "sound": "after a, o, u like ch in Scottish loch",
+     "meaning": "book",
+     "tip": "In ich it is softer and further forward."
+    }
+   },
+   {
+    "upper": "Z",
+    "word": "Zug",
+    "wordAudio": "w-5a-75-67",
+    "picture": "train",
+    "fa": {
+     "sound": "«تْس» در یک حرکت",
+     "meaning": "قطار",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like ts in cats",
+     "meaning": "train",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "W",
+    "word": "Wasser",
+    "wordAudio": "w-57-61-73-73-65-72",
+    "picture": "water",
+    "fa": {
+     "sound": "صدای «و» فارسی",
+     "meaning": "آب",
+     "tip": "حرف V در بیشتر واژه‌های آلمانی «ف» است: Vogel"
+    },
+    "en": {
+     "sound": "like v in very",
+     "meaning": "water",
+     "tip": "The letter V is f in most German words: Vogel"
+    }
+   }
+  ]
+ ],
+ "letters": [
+  {
+   "letter": "Aa",
+   "name": "A",
+   "audio": "n-41"
+  },
+  {
+   "letter": "Bb",
+   "name": "Be",
+   "audio": "n-42"
+  },
+  {
+   "letter": "Cc",
+   "name": "Ce",
+   "audio": "n-43"
+  },
+  {
+   "letter": "Dd",
+   "name": "De",
+   "audio": "n-44"
+  },
+  {
+   "letter": "Ee",
+   "name": "E",
+   "audio": "n-45"
+  },
+  {
+   "letter": "Ff",
+   "name": "Eff",
+   "audio": "n-46"
+  },
+  {
+   "letter": "Gg",
+   "name": "Ge",
+   "audio": "n-47"
+  },
+  {
+   "letter": "Hh",
+   "name": "Ha",
+   "audio": "n-48"
+  },
+  {
+   "letter": "Ii",
+   "name": "I",
+   "audio": "n-49"
+  },
+  {
+   "letter": "Jj",
+   "name": "Jott",
+   "audio": "n-4a"
+  },
+  {
+   "letter": "Kk",
+   "name": "Ka",
+   "audio": "n-4b"
+  },
+  {
+   "letter": "Ll",
+   "name": "Ell",
+   "audio": "n-4c"
+  },
+  {
+   "letter": "Mm",
+   "name": "Emm",
+   "audio": "n-4d"
+  },
+  {
+   "letter": "Nn",
+   "name": "Enn",
+   "audio": "n-4e"
+  },
+  {
+   "letter": "Oo",
+   "name": "O",
+   "audio": "n-4f"
+  },
+  {
+   "letter": "Pp",
+   "name": "Pe",
+   "audio": "n-50"
+  },
+  {
+   "letter": "Qq",
+   "name": "Ku",
+   "audio": "n-51"
+  },
+  {
+   "letter": "Rr",
+   "name": "Err",
+   "audio": "n-52"
+  },
+  {
+   "letter": "Ss",
+   "name": "Ess",
+   "audio": "n-53"
+  },
+  {
+   "letter": "Tt",
+   "name": "Te",
+   "audio": "n-54"
+  },
+  {
+   "letter": "Uu",
+   "name": "U",
+   "audio": "n-55"
+  },
+  {
+   "letter": "Vv",
+   "name": "Vau",
+   "audio": "n-56"
+  },
+  {
+   "letter": "Ww",
+   "name": "We",
+   "audio": "n-57"
+  },
+  {
+   "letter": "Xx",
+   "name": "Ix",
+   "audio": "n-58"
+  },
+  {
+   "letter": "Yy",
+   "name": "Ypsilon",
+   "audio": "n-59"
+  },
+  {
+   "letter": "Zz",
+   "name": "Zett",
+   "audio": "n-5a"
+  },
+  {
+   "letter": "Ää",
+   "name": "Ä",
+   "audio": "n-c4"
+  },
+  {
+   "letter": "Öö",
+   "name": "Ö",
+   "audio": "n-d6"
+  },
+  {
+   "letter": "Üü",
+   "name": "Ü",
+   "audio": "n-dc"
+  },
+  {
+   "letter": "ß",
+   "name": "Eszett",
+   "audio": "n-df"
+  }
+ ]
+}

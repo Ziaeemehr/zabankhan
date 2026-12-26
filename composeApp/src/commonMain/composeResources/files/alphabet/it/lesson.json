@@ -1,0 +1,257 @@
+{
+ "stations": [
+  [
+   {
+    "upper": "C + e, i",
+    "word": "cena",
+    "wordAudio": "w-63-65-6e-61",
+    "picture": "dinner",
+    "fa": {
+     "sound": "صدای «چ»",
+     "meaning": "شام",
+     "tip": "پیش از a, o, u صدای «ک» دارد: casa"
+    },
+    "en": {
+     "sound": "like ch in cheese",
+     "meaning": "dinner",
+     "tip": "Before a, o, u it is k: casa"
+    }
+   },
+   {
+    "upper": "CH",
+    "word": "chiave",
+    "wordAudio": "w-63-68-69-61-76-65",
+    "picture": "key",
+    "fa": {
+     "sound": "صدای «ک»",
+     "meaning": "کلید",
+     "tip": "حرف h صدای «ک» را پیش از e و i نگه می‌دارد."
+    },
+    "en": {
+     "sound": "like k",
+     "meaning": "key",
+     "tip": "The h keeps the k sound before e and i."
+    }
+   },
+   {
+    "upper": "G + e, i",
+    "word": "gelato",
+    "wordAudio": "w-67-65-6c-61-74-6f",
+    "picture": "icecream",
+    "fa": {
+     "sound": "صدای «ج»",
+     "meaning": "بستنی",
+     "tip": "پیش از a, o, u صدای «گ» دارد: gatto"
+    },
+    "en": {
+     "sound": "like j in jam",
+     "meaning": "ice cream",
+     "tip": "Before a, o, u it is a hard g: gatto"
+    }
+   },
+   {
+    "upper": "GH",
+    "word": "funghi",
+    "wordAudio": "w-66-75-6e-67-68-69",
+    "picture": "mushroom",
+    "fa": {
+     "sound": "صدای «گ»",
+     "meaning": "قارچ‌ها",
+     "tip": "حرف h صدای «گ» را پیش از e و i نگه می‌دارد."
+    },
+    "en": {
+     "sound": "like g in go",
+     "meaning": "mushrooms",
+     "tip": "The h keeps the hard g before e and i."
+    }
+   },
+   {
+    "upper": "SC + e, i",
+    "word": "pesce",
+    "wordAudio": "w-70-65-73-63-65",
+    "picture": "fish",
+    "fa": {
+     "sound": "صدای «ش»",
+     "meaning": "ماهی",
+     "tip": "پیش از a, o, u صدای «سک» دارد: scuola"
+    },
+    "en": {
+     "sound": "like sh in shop",
+     "meaning": "fish",
+     "tip": "Before a, o, u it is sk: scuola"
+    }
+   },
+   {
+    "upper": "GN",
+    "word": "montagna",
+    "wordAudio": "w-6d-6f-6e-74-61-67-6e-61",
+    "picture": "mountain",
+    "fa": {
+     "sound": "نزدیک به «نی»، در یک حرکت",
+     "meaning": "کوه",
+     "tip": ""
+    },
+    "en": {
+     "sound": "like ny in canyon",
+     "meaning": "mountain",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "GLI",
+    "word": "coniglio",
+    "wordAudio": "w-63-6f-6e-69-67-6c-69-6f",
+    "picture": "rabbit",
+    "fa": {
+     "sound": "نزدیک به «لی» فشرده",
+     "meaning": "خرگوش",
+     "tip": ""
+    },
+    "en": {
+     "sound": "close to lli in million",
+     "meaning": "rabbit",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "H",
+    "word": "hotel",
+    "wordAudio": "w-68-6f-74-65-6c",
+    "picture": "hotel",
+    "fa": {
+     "sound": "صدا ندارد",
+     "meaning": "هتل",
+     "tip": ""
+    },
+    "en": {
+     "sound": "silent",
+     "meaning": "hotel",
+     "tip": ""
+    }
+   },
+   {
+    "upper": "TT, NN, LL",
+    "word": "gatto",
+    "wordAudio": "w-67-61-74-74-6f",
+    "picture": "cat",
+    "fa": {
+     "sound": "همخوان دوتایی، کشیده و محکم",
+     "meaning": "گربه",
+     "tip": "معنی را عوض می‌کند: nono یعنی «نهم» و nonno یعنی «پدربزرگ»."
+    },
+    "en": {
+     "sound": "double consonants are held longer",
+     "meaning": "cat",
+     "tip": "It can change the meaning: nono is ninth, nonno is grandfather."
+    }
+   }
+  ]
+ ],
+ "letters": [
+  {
+   "letter": "Aa",
+   "name": "a",
+   "audio": "n-41"
+  },
+  {
+   "letter": "Bb",
+   "name": "bi",
+   "audio": "n-42"
+  },
+  {
+   "letter": "Cc",
+   "name": "ci",
+   "audio": "n-43"
+  },
+  {
+   "letter": "Dd",
+   "name": "di",
+   "audio": "n-44"
+  },
+  {
+   "letter": "Ee",
+   "name": "e",
+   "audio": "n-45"
+  },
+  {
+   "letter": "Ff",
+   "name": "effe",
+   "audio": "n-46"
+  },
+  {
+   "letter": "Gg",
+   "name": "gi",
+   "audio": "n-47"
+  },
+  {
+   "letter": "Hh",
+   "name": "acca",
+   "audio": "n-48"
+  },
+  {
+   "letter": "Ii",
+   "name": "i",
+   "audio": "n-49"
+  },
+  {
+   "letter": "Ll",
+   "name": "elle",
+   "audio": "n-4c"
+  },
+  {
+   "letter": "Mm",
+   "name": "emme",
+   "audio": "n-4d"
+  },
+  {
+   "letter": "Nn",
+   "name": "enne",
+   "audio": "n-4e"
+  },
+  {
+   "letter": "Oo",
+   "name": "o",
+   "audio": "n-4f"
+  },
+  {
+   "letter": "Pp",
+   "name": "pi",
+   "audio": "n-50"
+  },
+  {
+   "letter": "Qq",
+   "name": "cu",
+   "audio": "n-51"
+  },
+  {
+   "letter": "Rr",
+   "name": "erre",
+   "audio": "n-52"
+  },
+  {
+   "letter": "Ss",
+   "name": "esse",
+   "audio": "n-53"
+  },
+  {
+   "letter": "Tt",
+   "name": "ti",
+   "audio": "n-54"
+  },
+  {
+   "letter": "Uu",
+   "name": "u",
+   "audio": "n-55"
+  },
+  {
+   "letter": "Vv",
+   "name": "vu",
+   "audio": "n-56"
+  },
+  {
+   "letter": "Zz",
+   "name": "zeta",
+   "audio": "n-5a"
+  }
+ ]
+}
