@@ -94,9 +94,8 @@ private val other = listOf()
 
     def test_italian_catalog_and_elision_postings(self):
         catalog = MODULE_PATH.parents[2] / "composeApp/src/commonMain/kotlin/com/ziaee/zabankhan/watch/VideoCatalog.kt"
-        source = catalog.read_text(encoding="utf-8").replace(
-            "// ITALIAN_CHANNELS", 'VideoChannel("italian-channel", "Italiano", category = "education"),')
-        self.assertIn("Italiano", {channel["title"] for channel in build_pack.parse_channels(source, "it")})
+        source = catalog.read_text(encoding="utf-8")
+        self.assertIn("Easy Italian", {channel["title"] for channel in build_pack.parse_channels(source, "it")})
         self.assertEqual(build_pack.norm_text("L'amico, un’amica, dell’acqua: dov'è? Quest’anno c’è!", "it"),
                          "l amico un amica dell acqua dov e quest anno c e")
         self.assertEqual(build_pack.norm_text("PERCHÉ perchè perche\u0301 là lì ciò più", "it"),
