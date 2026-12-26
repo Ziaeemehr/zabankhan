@@ -25,6 +25,14 @@ class DatasetTest {
         assertNull(index.get("Bonjour!", "fa"))
     }
 
+    @Test fun storySentencesCarryTranslationsAndStayOptional() {
+        val json = """[{"key":"a","title":"A","body":"Ciao."},{"key":"b","title":"B","body":"Un elefante beve.","sentences":[{"s":"Un elefante beve.","st":{"fa":"یک فیل آب می‌خورد."}}]}]"""
+        val index = BundledSentenceTranslations(Languages.ITALIAN) { parseDatasetStorySentences(json) }
+        assertEquals("یک فیل آب می‌خورد.", index.get("Un elefante beve.", "fa"))
+        assertNull(index.get("Ciao.", "fa"))
+        assertEquals(2, parseDatasetStories(json).size)
+    }
+
     @Test fun repeatedNormalizedSentenceKeepsFirstTranslation() {
         val index = BundledSentenceTranslations(Languages.ENGLISH) {
             listOf(

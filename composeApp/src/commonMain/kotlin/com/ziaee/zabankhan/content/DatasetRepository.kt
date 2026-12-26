@@ -284,6 +284,7 @@ class DatasetRepository(
     suspend fun installStories(pack: DatasetStoryPack, progress: (Long, Long?) -> Unit = { _, _ -> }): DatasetInstallResult = withContext(Dispatchers.IO) {
         download(pack, progress)
         val rows = parseDatasetStories(asset(pack.sourceRef, pack.file))
+        if (pack.sourceRef is DatasetSource.Remote) BundledSentenceTranslations.downloadsVersion++
         db.useWriterConnection { connection -> connection.immediateTransaction {
             val folders = db.libraryOrganizer()
             val metadata = loadManifest()

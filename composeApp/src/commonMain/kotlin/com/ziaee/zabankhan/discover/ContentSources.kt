@@ -44,6 +44,7 @@ object ContentSources {
         Languages.SPANISH.code to listOf(
             NewsSource("dw_es", "DW Español", "https://rss.dw.com/xml/rss-sp-all", listOf("all", "world", "europe", "politics", "culture", "science", "society", "economy")),
             NewsSource("bbc_mundo", "BBC News Mundo", "https://feeds.bbci.co.uk/mundo/rss.xml", listOf("all", "world", "culture", "science", "society", "economy")),
+            WikiSource("vikidia", "Vikidia", "es.vikidia.org"),
             WikiSource("wikipedia", "Wikipedia", "es.wikipedia.org"),
             WikiSource("wikisource", "Wikisource", "es.wikisource.org"),
         ),
@@ -76,6 +77,7 @@ object ContentSources {
             NewsSource("finestre_arte", "Finestre sull'Arte", "https://www.finestresullarte.info/rss", listOf("all", "culture")),
             NewsSource("focus", "Focus", "https://www.focus.it/rss", listOf("all", "science")),
             NewsSource("media_inaf", "Media INAF", "https://www.media.inaf.it/feed/", listOf("all", "science")),
+            WikiSource("vikidia", "Vikidia", "it.vikidia.org"),
             WikiSource("wikipedia", "Wikipedia", "it.wikipedia.org"),
             WikiSource("wikisource", "Wikisource", "it.wikisource.org"),
         ),

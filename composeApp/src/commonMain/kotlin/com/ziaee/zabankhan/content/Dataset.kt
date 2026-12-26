@@ -115,8 +115,16 @@ internal fun mergeDatasetManifests(bundled: DatasetManifest?, remote: DatasetMan
     )
 }
 
-internal fun parseDatasetDeck(json: String): List<DatasetDeckRow> =
-    Json.parseToJsonElement(json).jsonArray.map { value ->
+internal fun parseDatasetDeck(json: String): List<DatasetDeckRow> = datasetRows(Json.parseToJsonElement(json).jsonArray)
+
+/** Translated sentences that a story carries in its optional "sentences" list. */
+internal fun parseDatasetStorySentences(json: String): List<DatasetDeckRow> =
+    Json.parseToJsonElement(json).jsonArray.flatMap { story ->
+        (story.jsonObject["sentences"] as? JsonArray)?.let(::datasetRows).orEmpty()
+    }
+
+private fun datasetRows(rows: JsonArray): List<DatasetDeckRow> =
+    rows.map { value ->
         val row = value.jsonObject
         val sentence = row.string("s")
         val sourceHash by lazy { sentence.encodeUtf8().sha256().hex() }

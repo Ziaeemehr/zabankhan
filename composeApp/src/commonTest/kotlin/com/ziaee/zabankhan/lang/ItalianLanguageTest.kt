@@ -71,7 +71,7 @@ class ItalianLanguageTest {
         val news = sources.filterIsInstance<NewsSource>()
         assertTrue(setOf("ANSA", "Il Post", "Rai News").all { name -> news.any { it.name == name } })
         assertTrue(news.flatMap { it.categories }.containsAll(listOf("sports", "cooking", "culture", "science")))
-        assertEquals(setOf("it.wikipedia.org", "it.wikisource.org"), sources.filterIsInstance<WikiSource>().map { it.host }.toSet())
+        assertEquals(setOf("it.vikidia.org", "it.wikipedia.org", "it.wikisource.org"), sources.filterIsInstance<WikiSource>().map { it.host }.toSet())
     }
 
     @Test fun allItalianDownloadsComeFromOneRepository() {
