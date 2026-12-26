@@ -53,8 +53,9 @@ class DailyPlanTest {
         store.edit { it[stringPreferencesKey("daily_plan_days")] = """{"2026-12-26|fr":{"reviews":6,"videoMinutes":7}}""" }
         assertEquals(mapOf("2026-12-26|fr" to PlanTargets(videoMinutes = 7)), prefs.state.first().days)
         prefs.setHidden(true)
-        assertTrue(prefs.state.first().hidden)
+        prefs.setMinimized(true)
+        assertTrue(prefs.state.first().let { it.hidden && it.minimized })
         prefs.setLevel("de", "A1", "2026-12-26")
-        assertFalse(prefs.state.first().hidden)
+        assertFalse(prefs.state.first().let { it.hidden || it.minimized })
     }
 }

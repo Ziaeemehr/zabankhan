@@ -35,15 +35,53 @@ import kotlin.math.roundToInt
 internal class PlanActions(
     val lesson: (PlanLesson) -> Unit, val read: () -> Unit, val video: (PlanVideo?) -> Unit,
     val swapLesson: () -> Unit, val swapVideo: () -> Unit,
-    val changeLevel: () -> Unit, val hide: () -> Unit,
+    val changeLevel: () -> Unit, val minimize: () -> Unit, val hide: () -> Unit,
 )
+
+/** The plan as one line, so that the rest of Home fits on the screen. */
+@Composable
+internal fun PlanMiniCard(targets: PlanTargets?, status: PlanStatus?, onExpand: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    EditorialCard(onClick = onExpand) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(if (status?.complete == true) Res.string.plan_done_title else Res.string.plan_title),
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(if (targets != null && status != null && !status.complete) planSummary(targets, status) else "", Modifier.weight(1f),
+                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Icon(Icons.Default.ExpandMore, stringResource(Res.string.plan_expand), tint = colors.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun MinimizeButton(onClick: () -> Unit) = IconButton(onClick) {
+    Icon(Icons.Default.ExpandLess, stringResource(Res.string.plan_minimize), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun planSummary(targets: PlanTargets, status: PlanStatus): String {
+    val left = listOf(
+        if (targets.lesson && !status.lesson) LESSON_MINUTES else 0,
+        if (status.reading) 0 else targets.readingMinutes,
+        if (status.video) 0 else targets.videoMinutes,
+    ).sum()
+    return when {
+        status.complete -> stringResource(Res.string.plan_done_text, formatReaderNumber(PLAN_BONUS_POINTS.toInt()))
+        status.done == 0 -> stringResource(Res.string.plan_start_text, formatReaderNumber(status.total), formatReaderNumber(left))
+        else -> stringResource(Res.string.plan_left_text, formatReaderNumber(status.done), formatReaderNumber(status.total), formatReaderNumber(left))
+    }
+}
 
 /** Invites a learner without a chosen level; the rest of Home works without it. */
 @Composable
-internal fun PlanSetupCard(onStart: () -> Unit, onHide: () -> Unit) {
+internal fun PlanSetupCard(onStart: () -> Unit, onMinimize: () -> Unit, onHide: () -> Unit) {
     EditorialCard {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(Res.string.plan_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(Res.string.plan_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                MinimizeButton(onMinimize)
+            }
             Text(stringResource(Res.string.plan_setup_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(onStart, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(Res.string.plan_setup_button)) }
             TextButton(onHide, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(Res.string.plan_hide)) }
@@ -60,28 +98,22 @@ internal fun DailyPlanCard(targets: PlanTargets, status: PlanStatus, picks: Plan
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(if (status.complete) Res.string.plan_done_title else Res.string.plan_title),
                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    val left = listOf(
-                        if (targets.lesson && !status.lesson) LESSON_MINUTES else 0,
-                        if (status.reading) 0 else targets.readingMinutes,
-                        if (status.video) 0 else targets.videoMinutes,
-                    ).sum()
-                    Text(when {
-                        status.complete -> stringResource(Res.string.plan_done_text, formatReaderNumber(PLAN_BONUS_POINTS.toInt()))
-                        status.done == 0 -> stringResource(Res.string.plan_start_text, formatReaderNumber(status.total), formatReaderNumber(left))
-                        else -> stringResource(Res.string.plan_left_text, formatReaderNumber(status.done), formatReaderNumber(status.total), formatReaderNumber(left))
-                    }, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    Text(planSummary(targets, status), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     repeat(status.total) { index ->
                         Box(Modifier.size(width = 22.dp, height = 7.dp).background(if (index < status.done) DoneColor else colors.surfaceVariant, CircleShape))
                     }
                 }
-                Box {
-                    var menuOpen by remember { mutableStateOf(false) }
-                    IconButton({ menuOpen = true }) { Icon(Icons.Default.MoreVert, stringResource(Res.string.plan_options), tint = colors.onSurfaceVariant) }
-                    DropdownMenu(menuOpen, { menuOpen = false }) {
-                        DropdownMenuItem({ Text(stringResource(Res.string.plan_change_level)) }, { menuOpen = false; actions.changeLevel() })
-                        DropdownMenuItem({ Text(stringResource(Res.string.plan_hide)) }, { menuOpen = false; actions.hide() })
+                Row {
+                    MinimizeButton(actions.minimize)
+                    Box {
+                        var menuOpen by remember { mutableStateOf(false) }
+                        IconButton({ menuOpen = true }) { Icon(Icons.Default.MoreVert, stringResource(Res.string.plan_options), tint = colors.onSurfaceVariant) }
+                        DropdownMenu(menuOpen, { menuOpen = false }) {
+                            DropdownMenuItem({ Text(stringResource(Res.string.plan_change_level)) }, { menuOpen = false; actions.changeLevel() })
+                            DropdownMenuItem({ Text(stringResource(Res.string.plan_hide)) }, { menuOpen = false; actions.hide() })
+                        }
                     }
                 }
             }

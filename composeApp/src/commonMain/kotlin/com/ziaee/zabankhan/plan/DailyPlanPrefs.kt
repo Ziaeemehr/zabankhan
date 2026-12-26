@@ -35,12 +35,13 @@ data class DailyPlanState(
     val picks: Map<String, PlanPicks> = emptyMap(),
     val lessons: Map<String, Set<String>> = emptyMap(),
     val hidden: Boolean = false,
+    val minimized: Boolean = false,
 )
 
 class DailyPlanPrefs(private val store: DataStore<Preferences>) {
     val state: Flow<DailyPlanState> = store.data.map(::read).distinctUntilChanged()
 
-    /** A new level or time makes a new plan for [today], and shows it. */
+    /** A new level or time makes a new plan for [today], and shows it in full. */
     suspend fun setLevel(language: String, level: String, today: String) {
         require(level in planLevels)
         store.edit { prefs ->
@@ -49,10 +50,13 @@ class DailyPlanPrefs(private val store: DataStore<Preferences>) {
             prefs[daysKey] = Json.encodeToString(old.days - planKey(today, language))
             prefs[picksKey] = Json.encodeToString(old.picks - language)
             prefs[hiddenKey] = false
+            prefs[minimizedKey] = false
         }
     }
 
     suspend fun setHidden(hidden: Boolean) { store.edit { it[hiddenKey] = hidden } }
+
+    suspend fun setMinimized(minimized: Boolean) { store.edit { it[minimizedKey] = minimized } }
 
     suspend fun setTargets(today: String, language: String, targets: PlanTargets) {
         store.edit { it[daysKey] = Json.encodeToString(read(it).days + (planKey(today, language) to targets)) }
@@ -80,6 +84,7 @@ class DailyPlanPrefs(private val store: DataStore<Preferences>) {
         private val picksKey = stringPreferencesKey("daily_plan_picks")
         private val lessonsKey = stringPreferencesKey("daily_finished_lessons")
         private val hiddenKey = booleanPreferencesKey("daily_plan_hidden")
+        private val minimizedKey = booleanPreferencesKey("daily_plan_minimized")
 
         // Days stored by older versions also hold a review task.
         private val json = Json { ignoreUnknownKeys = true }
@@ -88,7 +93,7 @@ class DailyPlanPrefs(private val store: DataStore<Preferences>) {
             runCatching { json.decodeFromString<Map<String, T>>(raw ?: "{}") }.getOrDefault(emptyMap())
 
         private fun read(prefs: Preferences) = DailyPlanState(
-            decode(prefs[levelsKey]), decode(prefs[daysKey]), decode(prefs[picksKey]), decode(prefs[lessonsKey]), prefs[hiddenKey] ?: false)
+            decode(prefs[levelsKey]), decode(prefs[daysKey]), decode(prefs[picksKey]), decode(prefs[lessonsKey]), prefs[hiddenKey] ?: false, prefs[minimizedKey] ?: false)
 
         /** Runs inside the transaction that stores the lesson score. */
         internal fun recordLesson(prefs: MutablePreferences, date: String, language: String, lesson: String) {

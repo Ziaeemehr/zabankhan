@@ -21,6 +21,8 @@
     <string name="plan_minutes">%1$s دقیقه</string>
     <string name="plan_hide">پنهان کردن از خانه</string>
     <string name="plan_options">گزینه‌های برنامه</string>
+    <string name="plan_minimize">کوچک کردن برنامه</string>
+    <string name="plan_expand">نمایش کامل برنامه</string>
     <string name="plan_setting_title">برنامهٔ امروز در خانه</string>
     <string name="plan_setting_text">هر روز چند کار کوتاه هم‌سطح پیشنهاد می‌دهد.</string>
     <string name="plan_change_level">سطح و زمان روزانه</string>

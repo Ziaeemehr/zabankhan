@@ -88,6 +88,8 @@ import com.ziaee.zabankhan.watch.WatchHistory
     }
     val due = reviewableCount(activeCards, now, remaining)
     val planShown = planState?.hidden == false
+    fun minimizePlan(minimized: Boolean) = vm.action { vm.container.settings.dailyPlan.setMinimized(minimized) }
+    fun hidePlan() = vm.action { vm.container.settings.dailyPlan.setHidden(true) }
     LaunchedEffect(lang, level, planShown, today, statsReady, lessonDownloads?.revision) {
         if (level != null && planShown && statsReady) prepareDailyPlan(vm.container, spec, level, settings.dailyGoalMinutes, today)
     }
@@ -198,17 +200,18 @@ import com.ziaee.zabankhan.watch.WatchHistory
                         onOpen = progress, onSavedWords = words, motivation = motivation,
                     )
                 }
-                if (statsReady && planShown && level == null) item(key = "plan-setup") { PlanSetupCard(planLevel) { vm.action { vm.container.settings.dailyPlan.setHidden(true) } } }
+                if (statsReady && planShown && level == null) item(key = "plan-setup") {
+                    if (planState?.minimized == true) PlanMiniCard(null, null) { minimizePlan(false) } else PlanSetupCard(planLevel, { minimizePlan(true) }, ::hidePlan)
+                }
                 if (statsReady && level != null && planTargets != null && planStatus != null && planStatus.total > 0) item(key = "daily-plan") {
                     val plan = vm.container.settings.dailyPlan
-                    DailyPlanCard(planTargets, planStatus, planPicks, level, PlanActions(
+                    if (planState?.minimized == true) PlanMiniCard(planTargets, planStatus) { minimizePlan(false) } else DailyPlanCard(planTargets, planStatus, planPicks, level, PlanActions(
                         lesson = { pick -> vm.action { loadDialogueBundle(lang, level).lessons.firstOrNull { it.id == pick.id }?.let(openLesson) } },
                         read = { recentState?.firstOrNull()?.let { open(it.id) } ?: library() },
                         video = { pick -> if (pick == null) watch() else watchVideo(pick.id, "", "") },
                         swapLesson = { vm.action { plan.updatePicks(lang) { old -> requireNotNull(old).let { it.copy(lessonIndex = (it.lessonIndex + 1) % it.lessons.size) } } } },
                         swapVideo = { vm.action { plan.updatePicks(lang) { old -> requireNotNull(old).let { it.copy(videoIndex = (it.videoIndex + 1) % it.videos.size) } } } },
-                        changeLevel = planLevel,
-                        hide = { vm.action { plan.setHidden(true) } },
+                        changeLevel = planLevel, minimize = { minimizePlan(true) }, hide = ::hidePlan,
                     ), lessonDownload = { lessonDownloads?.let { PlanLessonDownload(lang, level, it) } })
                 }
                 if (showSignIn) item(key = "sign-in-reminder") {
