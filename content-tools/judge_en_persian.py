@@ -4,11 +4,11 @@
     judge_en_persian.py [--lang en|de|es|it|ru] [--db PATH] [--n 500] [--seed 7] [--out out/en/judge.jsonl]
 Verdict per sense: ok | wrong_sense | wrong_word | awkward. Prints the error rate and writes the failures for review.
 """
-import argparse, json, random, subprocess, tempfile
+import argparse, json, random
 from collections import Counter
 from contextlib import closing
 
-from select_en_persian import ITALIAN_NOTES, LANGUAGE_NAMES, RUSSIAN_NOTES, add_language_options, selected_words, sense_payload, shard_indices, work_db
+from select_en_persian import ITALIAN_NOTES, LANGUAGE_NAMES, RUSSIAN_NOTES, add_language_options, ask, selected_words, sense_payload, shard_indices, work_db
 from pathlib import Path
 
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["items"], "properties": {"items": {"type": "array", "items": {
@@ -20,17 +20,6 @@ Verdict: ok = fa is a correct, natural equivalent of THIS sense; wrong_sense = c
 Answer JSON only: {"items":[{"id":...,"verdict":...,"note":...}]} covering every id.
 
 """
-
-
-def ask(prompt):
-    with tempfile.TemporaryDirectory() as tmp:
-        Path(tmp, "s.json").write_text(json.dumps(SCHEMA))
-        r = subprocess.run(["codex", "exec", "-m", "gpt-6-luna", "-c", "model_reasoning_effort=low", "-s", "read-only", "--ephemeral",
-                            "--skip-git-repo-check", "-C", tmp, "--output-schema", f"{tmp}/s.json", "-o", f"{tmp}/a.json", prompt],
-                           capture_output=True, text=True, timeout=900, stdin=subprocess.DEVNULL)
-        if r.returncode:
-            raise RuntimeError(r.stderr[-300:])
-        return json.loads(Path(tmp, "a.json").read_text())
 
 
 def main():
@@ -107,7 +96,7 @@ def main():
                 got = {}
                 for _ in range(3):
                     try:
-                        got = {x["id"]: x for x in ask(prompt + "\n".join(lines))["items"]}
+                        got = {x["id"]: x for x in ask(prompt + "\n".join(lines), SCHEMA)["items"]}
                         break
                     except Exception as e:
                         print("retry:", e, flush=True)

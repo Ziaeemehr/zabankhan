@@ -29,9 +29,9 @@ Answer JSON only: {"items":[{"id":...,"fa":...,"confidence":"high|low"}]} coveri
 """
 
 
-def ask(prompt):
+def ask(prompt, schema=SCHEMA):
     with tempfile.TemporaryDirectory() as tmp:
-        Path(tmp, "s.json").write_text(json.dumps(SCHEMA))
+        Path(tmp, "s.json").write_text(json.dumps(schema))
         Path(tmp, "role.md").write_text("You are a careful bilingual lexicographer. Answer only with the requested JSON.")
         # Without the user's plugins, tools and agent instructions a call costs 8k tokens before the batch instead of 19k.
         lean = ["--ignore-user-config", "--ignore-rules", "-c", "web_search=disabled", "-c", f"model_instructions_file={tmp}/role.md"]
@@ -59,7 +59,10 @@ ITALIAN_NOTES = (
     "(è/e, tè/te). Noun articles signal gender (l' can be masculine or feminine), "
     "and Persian usually leaves grammatical gender implicit. Respect reflexive and "
     "pronominal meanings such as chiamarsi 'to be called', and idiomatic contractions "
-    "such as c'è 'there is'. Judge or translate only the supplied sense.\n\n"
+    "such as c'è 'there is'. A gloss 'reflexive of X' is not a pure grammar gloss: give the "
+    "usual meaning of the -si verb itself (accendersi: روشن شدن). A gloss 'Used other than "
+    "figuratively' asks for the literal meaning of the phrase. "
+    "Judge or translate only the supplied sense.\n\n"
 )
 
 RUSSIAN_NOTES = (
