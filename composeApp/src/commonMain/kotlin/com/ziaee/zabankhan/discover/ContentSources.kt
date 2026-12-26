@@ -47,6 +47,20 @@ object ContentSources {
             WikiSource("wikipedia", "Wikipedia", "es.wikipedia.org"),
             WikiSource("wikisource", "Wikisource", "es.wikisource.org"),
         ),
+        Languages.ITALIAN.code to listOf(
+            NewsSource("ansa", "ANSA", "https://www.ansa.it/sito/ansait_rss.xml", listOf("all", "world", "europe", "politics", "society", "economy")),
+            NewsSource("il_post", "Il Post", "https://www.ilpost.it/feed", listOf("all", "world", "politics", "culture", "society")),
+            NewsSource("rai_news", "Rai News", "https://www.rainews.it/rss/tutti", listOf("all", "world", "europe", "politics", "society", "economy")),
+            NewsSource("gazzetta", "La Gazzetta dello Sport", "https://www.gazzetta.it/dynamic-feed/rss/section/last.xml", listOf("all", "sports")),
+            NewsSource("cucina_italiana", "La Cucina Italiana", "https://www.lacucinaitaliana.it/feed/rss", listOf("all", "cooking")),
+            NewsSource("misya", "Misya", "https://www.misya.info/feed", listOf("all", "cooking")),
+            NewsSource("ansa_cultura", "ANSA Cultura", "https://www.ansa.it/sito/notizie/cultura/cultura_rss.xml", listOf("all", "culture")),
+            NewsSource("finestre_arte", "Finestre sull'Arte", "https://www.finestresullarte.info/rss", listOf("all", "culture")),
+            NewsSource("focus", "Focus", "https://www.focus.it/rss", listOf("all", "science")),
+            NewsSource("media_inaf", "Media INAF", "https://www.media.inaf.it/feed/", listOf("all", "science")),
+            WikiSource("wikipedia", "Wikipedia", "it.wikipedia.org"),
+            WikiSource("wikisource", "Wikisource", "it.wikisource.org"),
+        ),
     )
     fun forLanguage(spec: LanguageSpec): List<ContentSource> = byLanguage[spec.code].orEmpty()
 }

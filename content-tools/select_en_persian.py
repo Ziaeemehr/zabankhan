@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pick Persian meanings per sense with Luna (effort low) from the candidates in the language work database.
 
-    select_en_persian.py [--lang en|de|es] [--db PATH] [--words 5000] [--shard I/N] [--batch 30]
+    select_en_persian.py [--lang en|de|es|it] [--db PATH] [--words 5000] [--shard I/N] [--batch 30]
 
 Takes the `--words` most frequent single-word lemmas, every `todo` sense of them, and the `fa_cand` candidates
 (Wiktionary with sense hint, shirin without POS). Luna chooses or corrects 1-3 equivalents per sense.
@@ -29,10 +29,15 @@ Answer JSON only: {"items":[{"id":...,"fa":...,"confidence":"high|low"}]} coveri
 """
 
 
-def ask(prompt):
+def ask(prompt, schema=SCHEMA):
     with tempfile.TemporaryDirectory() as tmp:
-        Path(tmp, "s.json").write_text(json.dumps(SCHEMA))
-        r = subprocess.run(["codex", "exec", "-m", "gpt-6-luna", "-c", "model_reasoning_effort=low", "-s", "read-only", "--ephemeral",
+        Path(tmp, "s.json").write_text(json.dumps(schema))
+        Path(tmp, "role.md").write_text("You are a careful bilingual lexicographer. Answer only with the requested JSON.")
+        # Without the user's plugins, tools and agent instructions a call costs 8k tokens before the batch instead of 19k.
+        lean = ["--ignore-user-config", "--ignore-rules", "-c", "web_search=disabled", "-c", f"model_instructions_file={tmp}/role.md"]
+        for feature in ("shell_tool", "apps", "plugins", "multi_agent"):
+            lean += ["--disable", feature]
+        r = subprocess.run(["codex", "exec", *lean, "-m", "gpt-6-luna", "-c", "model_reasoning_effort=low", "-s", "read-only", "--ephemeral",
                             "--skip-git-repo-check", "-C", tmp, "--output-schema", f"{tmp}/s.json", "-o", f"{tmp}/a.json", prompt],
                            capture_output=True, text=True, timeout=900, stdin=subprocess.DEVNULL)
         if r.returncode:
@@ -47,7 +52,26 @@ def valid(fa):
 
 
 ARTICLES = {"m": "der", "f": "die", "n": "das", "p": "die"}
-LANGUAGE_NAMES = {"de": "German", "es": "Spanish"}
+LANGUAGE_NAMES = {"de": "German", "es": "Spanish", "it": "Italian"}
+ITALIAN_NOTES = (
+    "Italian: use the English gloss and part of speech to distinguish homographs "
+    "(pesca 'peach' or 'fishing', ancora 'anchor' or 'still'). Distinguish orthographic accents "
+    "(è/e, tè/te). Noun articles signal gender (l' can be masculine or feminine), "
+    "and Persian usually leaves grammatical gender implicit. Respect reflexive and "
+    "pronominal meanings such as chiamarsi 'to be called', and idiomatic contractions "
+    "such as c'è 'there is'. A gloss 'reflexive of X' is not a pure grammar gloss: give the "
+    "usual meaning of the -si verb itself (accendersi: روشن شدن). A gloss 'Used other than "
+    "figuratively' asks for the literal meaning of the phrase. "
+    "Judge or translate only the supplied sense.\n\n"
+)
+
+
+def italian_article(word, gender):
+    first = word.lower().split()[0]
+    elided = first.startswith(tuple("aeiouàèéìòóù"))
+    masculine = "l' (m)" if elided else "lo" if re.match(r"^(?:[xz]|s[^aeiou]|gn|pn|ps|[iy][aeou])", first) else "il"
+    feminine = "l' (f)" if elided else "la"
+    return {"m": masculine, "f": feminine, "mf": f"{masculine}/{feminine}"}.get(gender, "")
 
 
 def spanish_article(word, gender):
@@ -109,13 +133,15 @@ def sense_payload(lang, row, ident, **extra):
         payload["article"] = "/".join(dict.fromkeys(articles))
     if lang == "es" and pos == "noun":
         payload["article"] = spanish_article(word, gender)
+    if lang == "it" and pos == "noun":
+        payload["article"] = italian_article(word, gender)
     return payload | extra
 
 
 def main():
     p = argparse.ArgumentParser()
     add_language_options(p)
-    p.add_argument("--words", type=int, help="cap selected spellings (all German or Spanish entries, or 5,000 English single words by default)")
+    p.add_argument("--words", type=int, help="cap selected spellings (all German, Spanish or Italian entries, or 5,000 English single words by default)")
     p.add_argument("--batch", type=int, default=30)
     p.add_argument("--expressions", action="store_true", help="restrict to multi-word entries")
     p.add_argument("--status", default="todo", choices=["todo", "uncertain"], help="uncertain = second pass over rows the first pass left unsure")
@@ -129,6 +155,8 @@ def main():
         language = LANGUAGE_NAMES[a.lang]
         prompt = PROMPT.replace("an English", f"a {language}", 1).replace(
             "id, word, pos", f"id, {language} word (case-sensitive), optional noun article, pos", 1)
+    if a.lang == "it":
+        prompt += ITALIAN_NOTES
     with closing(work_db(a)) as db:
         if not a.dry_run and db.execute("PRAGMA journal_mode").fetchone()[0] != "wal":
             db.execute("PRAGMA journal_mode=WAL")
@@ -140,7 +168,7 @@ def main():
             if len(c) < 12:
                 c.append({"fa": fa, "hint": hint} if hint else fa)
         todo = []
-        sense_limit = "" if a.lang == "es" else "AND f.sense<5"
+        sense_limit = "" if a.lang in {"es", "it"} else "AND f.sense<5"
         for w in mine:
             todo.extend(db.execute(f"""SELECT f.word,f.pos,f.sense,f.gloss,e.gender
                 FROM sense_fa f JOIN entry e ON e.word=f.word AND e.pos=f.pos

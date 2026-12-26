@@ -25,24 +25,27 @@ fun tokenizeSurface(text: String, lang: LanguageSpec): List<Token> = buildList {
     }
 }
 
-fun tokenize(text: String, lang: LanguageSpec): List<Token> = tokenizeSurface(text, lang).map { token ->
-    var start = token.start
-    while (start < token.end) {
-        val normalized = normalizeForMatch(text.substring(start, token.end), lang)
-        val prefix = lang.elisionPrefixes.sortedByDescending { it.length }.firstOrNull {
+fun tokenize(text: String, lang: LanguageSpec): List<Token> =
+    tokenizeSurface(text, lang).map { it.withoutElision(lang) }
+
+internal fun Token.withoutElision(lang: LanguageSpec): Token {
+    var prefixLength = 0
+    while (prefixLength < text.length && lang.elisionPrefixes.isNotEmpty()) {
+        val normalized = normalizeForMatch(text.substring(prefixLength), lang)
+        val prefix = lang.elisionPrefixes.filter {
             normalized.startsWith(normalizeForMatch(it, lang)) && normalized.length > it.length
-        } ?: break
-        start += prefix.length
+        }.maxByOrNull { it.length } ?: break
+        prefixLength += prefix.length
     }
-    Token(text.substring(start, token.end), start, token.end)
+    return if (prefixLength == 0) this else Token(text.drop(prefixLength), start + prefixLength, end)
 }
 
 fun wordAt(text: String, offset: Int, lang: LanguageSpec): Token? {
     if (text.isEmpty()) return null
     val position = offset.coerceIn(0, text.length)
-    val tokens = tokenize(text, lang)
-    return tokens.firstOrNull { position >= it.start && position < it.end }
-        ?: tokens.firstOrNull { position == it.end }
+    val tokens = tokenizeSurface(text, lang)
+    return (tokens.firstOrNull { position >= it.start && position < it.end }
+        ?: tokens.firstOrNull { position == it.end })?.withoutElision(lang)
 }
 
 fun sentenceAround(text: String, offset: Int, lang: LanguageSpec): IntRange {

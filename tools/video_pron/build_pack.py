@@ -1,6 +1,7 @@
 """Build a small offline searchable video caption pack."""
 import argparse
 import hashlib
+import html
 import json
 import math
 import random
@@ -18,23 +19,24 @@ BOOSTED = {"Friends": 120}
 
 # Broadcasters' manual captions in these languages are condensed and do not match the speech word for word,
 # so the automatic track of the spoken language is used first. It also carries the time of every word.
-VERBATIM_AUTO = {"de", "es"}
+VERBATIM_AUTO = {"de", "es", "it"}
 
 # Accented letters that make different words ("schon" / "schön"). Must match LanguageSpec.distinctAccents.
 DISTINCT_ACCENTS = {"de": "äöü", "es": "ñ"}
 
 
 def parse_channels(kt_text, lang):
-    names = {"fr": "frenchChannels", "en": "englishChannels", "de": "germanChannels", "es": "spanishChannels"}
+    names = {"fr": "frenchChannels", "en": "englishChannels", "de": "germanChannels",
+             "es": "spanishChannels", "it": "italianChannels"}
     if lang not in names:
         raise ValueError("unsupported language: " + lang)
     name = names[lang]
-    declaration = re.search(r"(?m)^(\s*)(?:private\s+)?val\s+" + name + r"\s*=\s*listOf\(", kt_text)
+    declaration = re.search(r"(?m)^([ \t]*)(?:private\s+)?val\s+" + name + r"\s*=\s*listOf(?:<VideoChannel>)?\(", kt_text)
     if not declaration:
         raise ValueError("channel declaration not found: " + name)
     indent = len(declaration.group(1))
     end = len(kt_text)
-    for line in re.finditer(r"(?m)^( *)(?:private\s+)?(?:val|fun)\b|^( *)\}", kt_text[declaration.end():]):
+    for line in re.finditer(r"(?m)^( *)(?:private\s+)?(?:val|fun)\b|^( *)[)}]", kt_text[declaration.end():]):
         level = len(line.group(1) if line.group(1) is not None else line.group(2))
         if level <= indent:
             end = declaration.end() + line.start()
@@ -167,7 +169,7 @@ def parse_vtt(text):
             i += 1
         # Auto captions roll: each cue repeats the previous line, so keep only lines not just emitted.
         for raw in content:
-            value = re.sub(r"\s+", " ", re.sub(r"<[^>]*>", "", raw)).strip()
+            value = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]*>", "", raw))).strip()
             if not value:
                 continue
             full, value = value, value[len(previous):].strip() if previous and value.startswith(previous + " ") else value
@@ -183,18 +185,25 @@ CUE_TIME = re.compile(r"(\d{2,}):(\d{2}):(\d{2})\.(\d{3}) --> (\d{2,}):(\d{2}):(
 # A full stop after these does not end a sentence: ordinals and dates ("am 3. Oktober"), initials, abbreviations.
 NO_SENTENCE_END = re.compile(r"(?:\d{1,2}|\w|z\.\s?B|d\.\s?h|u\.\s?a|Dr|Prof|Nr|St|ca|bzw|usw|etc|Mio|Mrd)\.", re.IGNORECASE)
 
-SPANISH_ABBREVIATION = re.compile(
-    r"(?<![^\W\d_])(?:sra?|srt[ao]|dr[ao]?|uds?|vds?|prof[ao]?|d|dña|núm|pág|p\.\s*ej|ee\.\s*uu|rr\.\s*hh|cc\.\s*oo)\.",
-    re.IGNORECASE,
-)
+SENTENCE_ABBREVIATIONS = {
+    "es": re.compile(
+        r"(?<![^\W\d_])(?:sra?|srt[ao]|dr[ao]?|uds?|vds?|prof[ao]?|d|dña|núm|pág|p\.\s*ej|ee\.\s*uu|rr\.\s*hh|cc\.\s*oo)\.",
+        re.IGNORECASE,
+    ),
+    "it": re.compile(
+        r"(?<![^\W\d_])(?:sig(?:\.\s*ra|\.\s*na|g)?|dott(?:\.\s*ssa)?|prof(?:\.\s*ssa)?|avv|ing|geom|ecc|es|p\.\s*es|pag|pp|n|art|cap|a\.\s*c|d\.\s*c)\.",
+        re.IGNORECASE,
+    ),
+}
+SENTENCE_OPENERS = {"es": ("¿", "¡")}
 
 
-def spanish_sentence_end(text, next_text):
+def language_sentence_end(text, next_text, lang):
     end = text.rstrip(" \t\n\"'»”’)]}")
     start = next_text.lstrip(" \t\n\"'«“‘([{")
     if not end.endswith((".", "!", "?", "…")):
         return False
-    if end.endswith(("!", "?")) or start.startswith(("¿", "¡")):
+    if end.endswith(("!", "?")) or start.startswith(SENTENCE_OPENERS.get(lang, ())):
         return True
     if end.endswith(("…", "...")):
         return bool(start and start[0].isupper())
@@ -202,7 +211,7 @@ def spanish_sentence_end(text, next_text):
     if before.split()[-1].lower() == "etc.":
         return not (start and (start[0].islower() or start[0].isdigit()))
     if any(match.start() <= len(before) - 1 < match.end()
-           for match in SPANISH_ABBREVIATION.finditer(before + " " + start[:12])):
+           for match in SENTENCE_ABBREVIATIONS[lang].finditer(before + " " + start[:12])):
         return False
     if re.fullmatch(r"[^\W\d_]\.", before.split()[-1], re.UNICODE):
         return not before[-2].isupper()
@@ -232,7 +241,7 @@ def parse_word_times(text):
             timed = [(cue_start, parts[0])]
             for i in range(1, len(parts), 5):
                 timed.append((millis(parts[i:i + 4]), parts[i + 4]))
-            timed = [(t, re.sub(r"<[^>]*>|&gt;|>>", "", w).replace("&nbsp;", " ").strip()) for t, w in timed]
+            timed = [(t, re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]*>|&gt;|>>", "", w))).strip()) for t, w in timed]
             timed = [(t, w) for t, w in timed if w]
             for i, (start, word) in enumerate(timed):
                 words.append((start, timed[i + 1][0] if i + 1 < len(timed) else cue_end, word))
@@ -249,9 +258,9 @@ def word_sentences(words, gap_ms=1500, lang=""):
             _append_sentence(result, current)
             current = []
         current.append((start, end, word))
-        if lang == "es":
+        if lang in SENTENCE_ABBREVIATIONS:
             next_text = words[index + 1][2] if index + 1 < len(words) else ""
-            sentence_end = spanish_sentence_end(" ".join(item[2] for item in current[-3:]), next_text)
+            sentence_end = language_sentence_end(" ".join(item[2] for item in current[-3:]), next_text, lang)
         else:
             sentence_end = re.search(r"[.?!…]['\"“”»«]?$", word) and not NO_SENTENCE_END.fullmatch(word)
         if sentence_end:
@@ -277,9 +286,9 @@ def merge_sentences(cues, gap_ms=1500, lang=""):
             _append_sentence(result, current)
             current = []
         current.append(cue)
-        if lang == "es":
+        if lang in SENTENCE_ABBREVIATIONS:
             next_text = cues[index + 1][2] if index + 1 < len(cues) else ""
-            sentence_end = spanish_sentence_end(" ".join(item[2] for item in current[-3:]), next_text)
+            sentence_end = language_sentence_end(" ".join(item[2] for item in current[-3:]), next_text, lang)
         else:
             sentence_end = re.search(r"[.?！!…]$", cue[2])
         if sentence_end:
@@ -293,7 +302,7 @@ def merge_sentences(cues, gap_ms=1500, lang=""):
 def _append_sentence(result, cues):
     if not cues:
         return
-    text = re.sub(r"\s+", " ", " ".join(c[2] for c in cues)).strip()
+    text = re.sub(r"\s+", " ", re.sub(r">{2,}", " ", " ".join(c[2] for c in cues))).strip()
     words = text.split()
     noise = re.sub(r"\[[^]]*\]|\([^)]*\)|♪+", "", text).strip()
     if 2 <= len(words) <= 25 and noise:
@@ -302,6 +311,7 @@ def _append_sentence(result, cues):
 
 def norm_text(s, lang=""):
     kept = DISTINCT_ACCENTS.get(lang, "")
+    # Split elisions into separate postings, so amico matches both l'amico and l’amico.
     s = unicodedata.normalize("NFC", s.lower().replace("'", " ").replace("’", " ").replace("œ", "oe").replace("æ", "ae"))
     s = "".join(c if c in kept else "".join(d for d in unicodedata.normalize("NFD", c) if not unicodedata.combining(d)) for c in s)
     s = "".join(c if c.isalnum() or c.isspace() else " " for c in s)

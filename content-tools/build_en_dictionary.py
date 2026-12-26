@@ -504,7 +504,9 @@ def build_shards(items, build_payload, width=2, split=None, out=None, *, key_for
 
 
 def v2_payload(model):
-    ids = {(e["word"], e["pos"]): e["id"] for e in model["entries"]}
+    ids = defaultdict(list)
+    for entry in model["entries"]:
+        ids[entry["word"], entry["pos"]].append(entry["id"])
 
     def payload_for(objs):
         entries = [o for o in objs if o[0] == "e"]
@@ -512,9 +514,9 @@ def v2_payload(model):
         labels, redirects, targets = {}, {}, {}
         for _, form, lemma, pos, label in reds:
             label_index = labels.setdefault(label, len(labels))
-            eid = ids[(lemma, pos)]
-            targets[str(eid)] = [lemma, pos]
-            redirects.setdefault(form, []).append([eid, label_index])
+            for eid in ids[lemma, pos]:
+                targets[str(eid)] = [lemma, pos]
+                redirects.setdefault(form, []).append([eid, label_index])
         return {"entries": [o[1] for o in entries], "redirects": redirects, "targets": targets, "form_labels": list(labels)}
     return payload_for
 

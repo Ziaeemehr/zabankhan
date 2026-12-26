@@ -81,7 +81,7 @@ class IdiomMatcher(private val idioms: InMemoryIdiomLexicon, private val lang: L
         Languages.FRENCH.code -> token.surface in gapWords || token.lemmas.any { it == "avoir" || it == "etre" }
         Languages.GERMAN.code -> token.surface in germanGapWords || token.lemmas.any { it in germanAuxiliaries }
         Languages.ENGLISH.code -> token.surface in englishGapWords
-        else -> false
+        else -> token.surface in lang.idiomGapWords || token.lemmas.any { it in lang.idiomGapLemmas }
     }
 
     private companion object {

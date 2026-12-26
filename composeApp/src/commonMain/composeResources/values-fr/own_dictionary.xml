@@ -80,4 +80,8 @@
     <string name="own_es_subjunctive_imperfect">imparfait du subjonctif (-ra)</string>
     <string name="own_es_subjunctive_imperfect_se">imparfait du subjonctif (-se)</string>
     <string name="own_es_gerund">gérondif</string>
+    <string name="own_it_imperfect">imparfait</string>
+    <string name="own_it_past_historic">passé simple</string>
+    <string name="own_it_present_perfect">passé composé</string>
+    <string name="own_it_subjunctive_imperfect">imparfait du subjonctif</string>
 </resources>

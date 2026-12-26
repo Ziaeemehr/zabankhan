@@ -331,6 +331,25 @@ private val spanishTenseResources = linkedMapOf(
     "imperative" to Res.string.own_form_imp,
 )
 
+private val italianTenseResources = linkedMapOf(
+    "pres" to Res.string.own_form_pres,
+    "impf" to Res.string.own_it_imperfect,
+    "past_historic" to Res.string.own_it_past_historic,
+    "fut" to Res.string.own_form_fut,
+    "cond" to Res.string.own_form_cond,
+    "present_perfect" to Res.string.own_it_present_perfect,
+    "subjunctive_present" to Res.string.own_de_subjunctive_present,
+    "subjunctive_imperfect" to Res.string.own_it_subjunctive_imperfect,
+    "imperative" to Res.string.own_form_imp,
+)
+
+private fun conjugationResources(lang: LanguageSpec) = when (lang.code) {
+    Languages.GERMAN.code -> germanTenseResources
+    Languages.SPANISH.code -> spanishTenseResources
+    Languages.ITALIAN.code -> italianTenseResources
+    else -> emptyMap()
+}
+
 private fun germanTenseKey(code: String): String = when (code.removeSuffix("_subordinate")) {
     "present" -> "pres"
     "future" -> "fut"
@@ -338,12 +357,14 @@ private fun germanTenseKey(code: String): String = when (code.removeSuffix("_sub
 }
 
 internal fun germanConjugationTenses(forms: Map<String, List<String>>): List<String> =
-    conjugationTenses(forms, germanTenseResources.keys, ::germanTenseKey)
+    dictionaryConjugationTenses(forms, Languages.GERMAN)
 
-private fun conjugationTenses(
-    forms: Map<String, List<String>>, order: Set<String>, tenseKey: (String) -> String,
-): List<String> = forms.keys.filter { tenseKey(it) in order && forms.getValue(it).any(String::isNotBlank) }
-    .sortedBy { order.indexOf(tenseKey(it)) }
+internal fun dictionaryConjugationTenses(forms: Map<String, List<String>>, lang: LanguageSpec): List<String> {
+    val order = conjugationResources(lang).keys
+    val tenseKey: (String) -> String = if (lang.code == Languages.GERMAN.code) ::germanTenseKey else { code -> code }
+    return forms.keys.filter { tenseKey(it) in order && forms.getValue(it).any(String::isNotBlank) }
+        .sortedBy { order.indexOf(tenseKey(it)) }
+}
 
 private val personCodes = listOf("1s", "2s", "3s", "1p", "2p", "3p")
 
@@ -364,8 +385,16 @@ private fun formCodeNames(lang: LanguageSpec): Map<String, String> {
     "pl" to stringResource(Res.string.own_form_pl), "refl" to stringResource(Res.string.own_form_refl),
     "form" to stringResource(Res.string.own_form_form)
     )
+    val tenses = conjugationResources(lang).mapValues { (_, name) -> stringResource(name) }
+    if (lang.code == Languages.ITALIAN.code) {
+        return common + tenses + mapOf(
+            "plural" to common.getValue("pl"), "feminine" to common.getValue("f"),
+            "gerund" to stringResource(Res.string.own_es_gerund), "past_participle" to common.getValue("pp"),
+            "aux" to stringResource(Res.string.own_de_auxiliary),
+            "auxiliary" to stringResource(Res.string.own_de_auxiliary),
+        ) + personCodes.zip(lang.dictionaryPronouns)
+    }
     if (lang.code == Languages.SPANISH.code) {
-        val tenses = spanishTenseResources.mapValues { (_, name) -> stringResource(name) }
         return common + tenses + mapOf(
             "present" to tenses.getValue("pres"), "imperfect" to tenses.getValue("impf"),
             "future" to tenses.getValue("fut"), "conditional" to tenses.getValue("cond"),
@@ -375,7 +404,6 @@ private fun formCodeNames(lang: LanguageSpec): Map<String, String> {
         ) + personCodes.zip(lang.dictionaryPronouns)
     }
     if (lang.code != Languages.GERMAN.code) return common
-    val tenses = germanTenseResources.mapValues { (_, name) -> stringResource(name) }
     return common + tenses + mapOf(
         "past" to tenses.getValue("preterite"),
         "genitive" to stringResource(Res.string.own_de_genitive),
@@ -564,14 +592,10 @@ internal fun OwnDictionaryForms(entry: Entry, lang: LanguageSpec) {
     val german = lang.code == Languages.GERMAN.code
     val names = formCodeNames(lang)
     val structuredForms = lang.dictionaryPronouns.isNotEmpty()
-    val tenseKeys = when (lang.code) {
-        Languages.GERMAN.code -> germanTenseResources.keys
-        Languages.SPANISH.code -> spanishTenseResources.keys
-        else -> emptySet()
-    }
+    val tenseKeys = conjugationResources(lang).keys
     val tenseKey: (String) -> String = if (german) ::germanTenseKey else { code -> code }
     val tenses = when {
-        structuredForms -> conjugationTenses(entry.forms, tenseKeys, tenseKey)
+        structuredForms -> dictionaryConjugationTenses(entry.forms, lang)
         entry.pos.contains("verb", true) || entry.forms.keys.any { it in setOf("ind", "subj", "cond", "imp") } ->
             listOf("pres", "impf", "fut", "cond", "subj")
         else -> emptyList()
@@ -617,9 +641,8 @@ internal fun OwnDictionaryForms(entry: Entry, lang: LanguageSpec) {
                     Text(if (values.first() == "true") label else stringResource(Res.string.own_de_inseparable),
                         style = MaterialTheme.typography.bodySmall)
                 } else {
-                    val article = lang.dictionaryPluralArticles[entry.gender]
-                        ?.takeIf { key == "plural" && entry.pos == "noun" }
                     val text = values.joinToString(", ") { value ->
+                        val article = if (key == "plural" && entry.pos == "noun") dictionaryPluralArticle(value, entry.gender, lang) else null
                         if (article == null || value.substringBefore(' ').lowercase() in lang.dictionaryLeadingArticles) value
                         else "$article $value"
                     }

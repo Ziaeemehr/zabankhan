@@ -82,7 +82,7 @@ private fun dictionaryShardKey(word: String, shouldSplit: (String) -> Boolean): 
     return result
 }
 
-// Spanish shares v2 shards for n and ñ, then compares the original strings within the shard.
+// Compare significant accents within the shared accent-folded v2 shards.
 private fun matchDictionarySpelling(
     value: String, query: String, lang: LanguageSpec, prefix: Boolean = false,
 ): Boolean {
@@ -461,7 +461,7 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
     private suspend fun fetch(lang: LanguageSpec, name: String): String {
         readDictionaryPreviewFile("${lang.code}/v2/$name.json")?.let { return it }
         if (name != "index") peerShard("${lang.code}/v2", name)?.let { return it }
-        val response = http.get("https://ziaeemehr.github.io/zabankhan-dict/${lang.code}/v2/$name.json")
+        val response = http.get("${lang.dictionaryBase}${lang.code}/v2/$name.json")
         check(response.status.value in 200..299) { "Dictionary HTTP ${response.status.value}" }
         return response.bodyAsText()
     }
@@ -610,7 +610,7 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
 
     private suspend fun fetchDefinitionPack(pack: String, key: String): String {
         if (key != "index") peerShard("$pack/v1", key)?.let { return it }
-        val response = http.get("https://ziaeemehr.github.io/zabankhan-dict/$pack/v1/$key.json")
+        val response = http.get("${(Languages.byCode(pack.substringBefore('/')) ?: Languages.FRENCH).dictionaryBase}$pack/v1/$key.json")
         check(response.status.value in 200..299) { "Dictionary HTTP ${response.status.value}" }
         return response.bodyAsText()
     }
@@ -805,9 +805,12 @@ class OwnDictionary(private val http: HttpClient, @Suppress("UNUSED_PARAMETER") 
 
     suspend fun search(prefix: String, lang: LanguageSpec, limit: Int = 30): List<Entry> {
         val exact = searchSpelling(prefix, lang, limit)
-        val typed = normalizeForMatch(prefix, lang)
-        if (lang.matchDistinctAccents.isEmpty() || exact.size >= limit || lang.matchDistinctAccents.any { it in typed }) return exact
-        // Keyboards without ñ: "nino" still finds "niño", listed after the words spelled as typed.
+        if (lang.matchDistinctAccents.isEmpty() || exact.size >= limit) return exact
+        if (!lang.dictionarySearchFoldsTypedAccents) {
+            val typed = normalizeForMatch(prefix, lang)
+            if (lang.matchDistinctAccents.any { it in typed }) return exact
+        }
+        // Fold accents for the second pass, keeping words spelled as typed first.
         return (exact + searchSpelling(prefix, lang.copy(matchDistinctAccents = ""), limit)).distinctBy { it.id }.take(limit)
     }
 

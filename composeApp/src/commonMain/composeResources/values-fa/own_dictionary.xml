@@ -80,4 +80,8 @@
     <string name="own_es_subjunctive_imperfect">گذشتهٔ التزامی (-ra)</string>
     <string name="own_es_subjunctive_imperfect_se">گذشتهٔ التزامی (-se)</string>
     <string name="own_es_gerund">اسم فعل</string>
+    <string name="own_it_imperfect">گذشتهٔ استمراری</string>
+    <string name="own_it_past_historic">گذشتهٔ دور (passato remoto)</string>
+    <string name="own_it_present_perfect">ماضی نقلی (passato prossimo)</string>
+    <string name="own_it_subjunctive_imperfect">گذشتهٔ التزامی</string>
 </resources>

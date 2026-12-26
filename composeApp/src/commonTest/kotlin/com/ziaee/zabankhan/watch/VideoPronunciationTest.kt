@@ -43,6 +43,14 @@ class VideoPronunciationTest {
         assertEquals(listOf(6..9), pronunciationMatch("Es un an\u0303o.", "año", kept)?.words)
     }
 
+    @Test fun italianFoldsVowelAccentsAndIndexesElidedWords() {
+        val kept = Languages.ITALIAN.distinctAccents
+        assertEquals("l amico un amica dell acqua dov e quest anno c e",
+            normalizePronunciationText("L'amico, un’amica, dell’acqua: dov'è? Quest’anno c’è!", kept))
+        assertEquals(listOf(5..9), pronunciationMatch("Dell’acqua.", "acqua", kept)?.words)
+        assertEquals(listOf(0..6), pronunciationMatch("Perche\u0301?", "perchè", kept)?.words)
+    }
+
     @Test fun searchesOneShardVerifiesItAndReusesTheCache() = runTest {
         val key = pronunciationShardKey("chair")
         val shard = """{"chair":[[0,1000,2500,"Ça me donne la chair de poule."],[1,5,9,"La chair est fraîche."]]}"""
@@ -60,7 +68,7 @@ class VideoPronunciationTest {
         val fs = FileSystem.SYSTEM
         val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "video-pronunciation-${Random.nextLong()}"
         try {
-            val repo = VideoPronunciationRepository(http, root, fs, "https://example.test/vp")
+            val repo = VideoPronunciationRepository(http, root, fs, { "https://example.test/vp" })
             val hits = repo.search(Languages.FRENCH, "Chair de poule")
             assertEquals(listOf(PronunciationHit("vid1", "Chan A", 1000, 2500, "Ça me donne la chair de poule.")), hits)
             assertEquals(2, requests.size)
@@ -80,7 +88,7 @@ class VideoPronunciationTest {
         })
         val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "video-pronunciation-${Random.nextLong()}"
         try {
-            assertFails { VideoPronunciationRepository(http, root, FileSystem.SYSTEM, "https://example.test/vp").search(Languages.FRENCH, "poule") }
+            assertFails { VideoPronunciationRepository(http, root, FileSystem.SYSTEM, { "https://example.test/vp" }).search(Languages.FRENCH, "poule") }
         } finally { FileSystem.SYSTEM.deleteRecursively(root) }
     }
 

@@ -37,6 +37,10 @@ private val other = listOf()
         self.assertEqual(build_pack.parse_vtt(vtt), [
             (1000, 2000, "Bonjour"), (2000, 3000, "tout"), (3000, 4000, "le monde.")])
 
+    def test_html_entities_are_decoded(self):
+        vtt = "WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n&gt;&gt; Tom &amp;&nbsp;Anna sono qui.\n"
+        self.assertEqual("Tom & Anna sono qui.", build_pack.merge_sentences(build_pack.parse_vtt(vtt))[0][2])
+
     def test_merge_splits_and_filters(self):
         cues = [(0, 500, "Ceci est bon."), (600, 900, "[Music]."),
                 (1000, 1200, "No."), (3000, 3500, "On continue sans fin avec beaucoup de mots pour dépasser la limite de vingt cinq mots et être rejeté par le filtre car cette phrase contient encore plusieurs mots supplémentaires pour dépasser vingt cinq."),
@@ -89,8 +93,26 @@ private val other = listOf()
         expected = [(0, 900, "El Sr. García vive en EE. UU. desde abril."), (900, 1100, "¿Desde cuándo?")]
         self.assertEqual(build_pack.word_sentences(timed, lang="es"), expected)
         self.assertEqual(build_pack.merge_sentences(timed, lang="es"), expected)
-        self.assertFalse(build_pack.spanish_sentence_end("Dijo p.", "ej. Madrid"))
-        self.assertTrue(build_pack.spanish_sentence_end("Dijo eso…", "¡sí!"))
+        self.assertFalse(build_pack.language_sentence_end("Dijo p.", "ej. Madrid", "es"))
+        self.assertTrue(build_pack.language_sentence_end("Dijo eso…", "¡sí!", "es"))
+
+    def test_italian_catalog_and_elision_postings(self):
+        catalog = MODULE_PATH.parents[2] / "composeApp/src/commonMain/kotlin/com/ziaee/zabankhan/watch/VideoCatalog.kt"
+        source = catalog.read_text(encoding="utf-8")
+        self.assertIn("Easy Italian", {channel["title"] for channel in build_pack.parse_channels(source, "it")})
+        self.assertEqual(build_pack.norm_text("L'amico, un’amica, dell’acqua: dov'è? Quest’anno c’è!", "it"),
+                         "l amico un amica dell acqua dov e quest anno c e")
+        self.assertEqual(build_pack.norm_text("PERCHÉ perchè perche\u0301 là lì ciò più", "it"),
+                         "perche perche perche la li cio piu")
+
+    def test_italian_caption_abbreviations(self):
+        words = ["La", "sig.ra", "Rossi", "citò", "p.", "es.", "l’art.", "3.", "Poi", "uscì."]
+        timed = [(i * 100, (i + 1) * 100, word) for i, word in enumerate(words)]
+        expected = [(0, 800, "La sig.ra Rossi citò p. es. l’art. 3."), (800, 1000, "Poi uscì.")]
+        self.assertEqual(build_pack.word_sentences(timed, lang="it"), expected)
+        self.assertEqual(build_pack.merge_sentences(timed, lang="it"), expected)
+        self.assertFalse(build_pack.language_sentence_end("Nel 44 a.", "C. a Roma", "it"))
+        self.assertFalse(build_pack.language_sentence_end("Il dott.", "Verdi", "it"))
 
     def test_word_times_cut_sentences_inside_a_line(self):
         vtt = """WEBVTT

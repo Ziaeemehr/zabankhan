@@ -36,10 +36,22 @@ private fun foldChar(c: Char, lang: LanguageSpec): String {
     }
 }
 
+private val composedMatchAccents = mapOf(
+    'n' to '\u0303' to 'ñ', 'e' to '\u0301' to 'é',
+    'a' to '\u0300' to 'à', 'e' to '\u0300' to 'è', 'i' to '\u0300' to 'ì',
+    'o' to '\u0300' to 'ò', 'u' to '\u0300' to 'ù',
+)
+
 internal fun foldMatchChar(text: String, index: Int, lang: LanguageSpec): String {
-    val letter = text[index].lowercaseChar()
-    if (letter in lang.matchDistinctAccents) return letter.toString()
-    if ('ñ' in lang.matchDistinctAccents && letter == 'n' && text.getOrNull(index + 1) == '\u0303') return "ñ"
+    if (lang.matchDistinctAccents.isNotEmpty()) {
+        val letter = text[index].lowercaseChar()
+        if (letter in lang.matchDistinctAccents) return letter.toString()
+        val mark = text.getOrNull(index + 1)
+        if (mark != null && isCombiningMark(mark)) {
+            val composed = composedMatchAccents[letter to mark]
+            if (composed != null && composed in lang.matchDistinctAccents) return composed.toString()
+        }
+    }
     return foldChar(text[index], lang)
 }
 

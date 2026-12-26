@@ -146,7 +146,7 @@ class LearningPackRepositoryTest {
         storage.write("en-a1-v9.json", payload)
         val repository = LearningPackRepository(http, storage, root, englishCatalog = { null })
         try {
-            assertEquals(catalog, repository.fetchCatalog())
+            assertEquals(catalog, repository.fetchCatalog("fr"))
             assertEquals(listOf("catalog.json"), requests)
             assertNull(repository.installation("fr", "B1"))
             assertFalse(fs.exists(root))

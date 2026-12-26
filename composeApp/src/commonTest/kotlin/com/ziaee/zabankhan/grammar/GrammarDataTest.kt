@@ -163,4 +163,17 @@ class GrammarDataTest {
         val posters = parseGrammarPosters("""{"version":1,"posters":[{"id":"articles","titleEs":"Artículos","titleFa":"حرف تعریف","file":"articles.webp","notes":["articles"]}]}""", Languages.SPANISH)
         assertEquals("Artículos", posters.single().titleLearning)
     }
+
+    @Test fun italianGrammarReadsItSuffixedPackFields() {
+        val noteJson = """{"version":1,"notes":[{"id":"articles","group":"basics","level":"A1","titleIt":"Articoli","titleFa":"حرف تعریف","aliasesIt":["il lo la i gli le"],"aliasesFa":[],"related":[],"blocks":[{"type":"summary","markdown":[]},{"type":"usage","markdown":[]},{"type":"structure","patterns":[],"text":[]},{"type":"examples","items":[{"id":"one","it":"La casa","fa":"خانه","highlights":[[0,2]]}]}]}]}"""
+        val note = parseGrammarNotes(noteJson, Languages.ITALIAN).single()
+        assertEquals("Articoli", note.titleLearning)
+        assertEquals(listOf("il lo la i gli le"), note.aliasesLearning)
+        assertEquals("La casa", (note.blocks.last() as GrammarBlock.Examples).items.single().learning.text)
+
+        val index = """{"version":1,"sections":[{"id":"basics","titleIt":"Concetti di base","titleFa":"پایه","notes":["articles"],"aliases":[]}]}"""
+        assertEquals("Concetti di base", parseGrammarIndex(index, Languages.ITALIAN, listOf(note)).single().titleLearning)
+        val posters = parseGrammarPosters("""{"version":1,"posters":[{"id":"articles","titleIt":"Articoli","titleFa":"حرف تعریف","file":"articles.webp","notes":["articles"]}]}""", Languages.ITALIAN)
+        assertEquals("Articoli", posters.single().titleLearning)
+    }
 }

@@ -148,7 +148,7 @@ internal class LocalTts(private val context: android.content.Context, private va
             "en" -> listOf("english")
             "es" -> listOf("spanish", "español", "espanol")
             "de" -> listOf("german", "deutsch", "thorsten", "de-de", "de-at", "de-ch", "de_de", "de_at", "de_ch")
-            "it" -> listOf("italian", "italiano")
+            "it" -> listOf("italian", "italiano", "paola", "it-it", "it_it")
             "ar" -> listOf("arabic", "العربية")
             else -> listOf(language)
         }

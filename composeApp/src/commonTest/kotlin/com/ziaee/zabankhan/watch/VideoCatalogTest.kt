@@ -34,6 +34,8 @@ class VideoCatalogTest {
         assertTrue(spanish.size in 25..35)
         assertEquals(VideoCatalog.categories.toSet(), spanish.map { it.category }.toSet())
         assertTrue(spanish.all { it.level != null && it.description.keys == setOf("en", "fr", "fa") })
+        val italian = VideoCatalog.channels(Languages.ITALIAN)
+        assertTrue(italian.all { it.category in VideoCatalog.categories && it.level != null && it.description.keys == setOf("en", "fr", "fa") })
         assertTrue(VideoCatalog.channels(Languages.PERSIAN).isEmpty())
         for (lang in Languages.learnable) {
             val channels = VideoCatalog.channels(lang)

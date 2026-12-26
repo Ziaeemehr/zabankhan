@@ -302,6 +302,17 @@ internal fun dictionaryGenderLabel(entry: Entry, lang: LanguageSpec): String {
     }
 }
 
+internal fun dictionaryPluralArticle(word: String, gender: String, lang: LanguageSpec): String? {
+    val rule = lang.dictionaryMasculineArticleRules.firstOrNull { it.initial.containsMatchIn(word) }
+    return when (gender) {
+        "m" -> rule?.plural
+        "mf" -> rule?.let { "${it.plural}/${lang.dictionaryPluralArticles.getValue("f")}" }
+        else -> null
+    } ?: lang.dictionaryPluralArticles[gender]
+}
+
+private fun String.beforeHeadword(): String = if (endsWith("'")) this else "$this "
+
 internal fun Entry.wordFamilyArticle(lang: LanguageSpec): String? {
     if (lang.code == Languages.GERMAN.code && pos in setOf("noun", "proper noun")) {
         val articles = gender.split('/').mapNotNull(lang.dictionaryNounArticles::get).distinct()
@@ -309,6 +320,14 @@ internal fun Entry.wordFamilyArticle(lang: LanguageSpec): String? {
     }
     if (pos != "noun" && !(lang.dictionaryHeadwordArticles && pos == "proper noun")) return null
     val article = lang.dictionaryNounArticles[gender] ?: return null
+    val rule = lang.dictionaryMasculineArticleRules.firstOrNull { it.initial.containsMatchIn(word) }
+    if (rule != null) {
+        if (gender == "m") return rule.singular.beforeHeadword()
+        if (gender == "mf") {
+            val feminine = copy(gender = "f").wordFamilyArticle(lang)?.trimEnd()
+            return listOfNotNull(rule.singular, feminine).distinct().joinToString("/").beforeHeadword()
+        }
+    }
     if (gender == "f") {
         lang.dictionaryFeminineArticleOverrides[word.lowercase()]?.let { return "$it " }
         // Spelling alone may not resolve stress or exceptions such as "la a".
