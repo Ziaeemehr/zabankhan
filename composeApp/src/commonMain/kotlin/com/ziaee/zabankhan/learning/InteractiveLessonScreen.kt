@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -97,7 +98,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.StringResource
@@ -108,6 +110,8 @@ private val lessonBlueEdge = Color(0xFF1C4BD1)
 private val lessonStreak = Color(0xFFE8730C)
 private val lessonGreen = Color(0xFF22A06B)
 internal val lessonRed = Color(0xFFE5484D)
+/** Room at the end of every scrolling lesson page, so its last line can clear the floating assistant button. */
+private val assistantFabClearance = 64.dp
 private val lessonEasing = CubicBezierEasing(.2f, .8f, .2f, 1f)
 private enum class InteractiveLessonPage { None, Retell, Resources }
 private fun wordsMatchRate(words: List<DictationWord>): Float = if (words.isEmpty()) 1f else words.count { it.matches }.toFloat() / words.size
@@ -290,6 +294,7 @@ internal fun InteractiveLessonScreen(
         return
     }
     var feedbackHeight by remember { mutableIntStateOf(0) }
+    val hasActionBar = step is LessonStep.Dialogue || task != null && checked == null
     Box(Modifier.fillMaxSize()) {
       Column(
         Modifier.fillMaxSize().background(colors.page)
@@ -396,7 +401,7 @@ internal fun InteractiveLessonScreen(
                 }
             }
         }
-        if (step is LessonStep.Dialogue || task != null && checked == null) {
+        if (hasActionBar) {
             Box(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 28.dp)) {
                 if (task == null) {
                     LessonAction(continueLabel, !working, colors, onClick = ::advance)
@@ -438,8 +443,8 @@ internal fun InteractiveLessonScreen(
       AssistantFab(
           Modifier.align(Alignment.BottomEnd).padding(
               end = 20.dp,
-              // Above the feedback sheet, so the button never covers its text.
-              bottom = maxOf(88.dp, with(LocalDensity.current) { (if (checked != null) feedbackHeight else 0).toDp() } + 12.dp),
+              // Above the action bar or the feedback sheet, so the button never covers them.
+              bottom = if (hasActionBar) 96.dp else with(LocalDensity.current) { (if (checked != null) feedbackHeight else 0).toDp() } + 12.dp,
           ),
           context = { AssistantContext(lesson.titleFr, lesson.asMarkdown(meaningLocale), lesson.targetLanguage, threadKey = "lesson:${lesson.id}") },
       )
@@ -709,12 +714,14 @@ private fun LessonDialogue(
     val scroll = rememberScrollState()
     LaunchedEffect(step, motion, visibleTo) {
         if (step.from > 0 || visibleTo > 1) {
-            val bottom = snapshotFlow { scroll.maxValue }.first { it != Int.MAX_VALUE }
-            if (motion) scroll.animateScrollTo(bottom, tween(300)) else scroll.scrollTo(bottom)
+            // Follow the end: the new line and the cover are measured after this effect starts.
+            snapshotFlow { scroll.maxValue }.filter { it != Int.MAX_VALUE }.collectLatest { bottom ->
+                if (motion) scroll.animateScrollTo(bottom, tween(300)) else scroll.scrollTo(bottom)
+            }
         }
     }
     Column(
-        Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 18.dp, vertical = 8.dp),
+        Modifier.fillMaxSize().verticalScroll(scroll).padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = assistantFabClearance),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -820,7 +827,7 @@ private fun LessonRepeatSentence(
     val notHeard = (phase as? ShadowPhase.Error)?.notHeard == true
     val unavailable = startFailed || (phase is ShadowPhase.Error && !notHeard)
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = assistantFabClearance),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -1027,7 +1034,7 @@ private fun LessonTaskContent(
         offset.value
     } else 0f
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = assistantFabClearance),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         val onPlay = task.audioTurnId?.let { id -> playTurn?.let { play -> { play(id) } } }
@@ -1282,8 +1289,7 @@ private fun LessonFeedbackSheet(
 private fun LessonScene(
     cover: String?,
     motion: Boolean,
-    height: androidx.compose.ui.unit.Dp = 96.dp,
-    contentAlignment: Alignment = Alignment.Center,
+    maxHeight: androidx.compose.ui.unit.Dp = 200.dp,
     badge: (@Composable BoxScope.() -> Unit)? = null,
 ) {
     val entrance = remember(cover, motion) { Animatable(if (motion) 0f else 1f) }
@@ -1292,15 +1298,15 @@ private fun LessonScene(
     }
     LessonCoverImage(
         cover,
-        // The wide desktop column would crop the picture to a thin band through the faces.
-        Modifier.fillMaxWidth().height(if (LocalDesktopLayout.current) 250.dp else height).graphicsLayer {
+        // Cut only from the bottom, never through the faces, and low enough that two lines fit without scrolling it away.
+        Modifier.fillMaxWidth().heightIn(max = if (LocalDesktopLayout.current) 250.dp else maxHeight).graphicsLayer {
             alpha = entrance.value
             scaleX = .96f + .04f * entrance.value
             scaleY = scaleX
         }.clip(RoundedCornerShape(20.dp)),
         showPlaceholder = false,
         overlay = badge,
-        contentAlignment = contentAlignment,
+        contentScale = ContentScale.FillWidth,
     )
 }
 
@@ -1325,11 +1331,11 @@ private fun InteractiveLessonSummary(
 ) {
     val title = stringResource(Res.string.learn_lesson_finished)
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = assistantFabClearance),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        LessonScene(cover, motion, height = 180.dp, contentAlignment = Alignment.TopCenter) {
+        LessonScene(cover, motion, maxHeight = 180.dp) {
             Icon(
                 Icons.Default.CheckCircle, null,
                 Modifier.align(Alignment.TopEnd).padding(10.dp).size(40.dp)

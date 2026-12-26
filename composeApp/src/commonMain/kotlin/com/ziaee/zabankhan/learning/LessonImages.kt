@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -138,7 +139,7 @@ internal fun LessonCoverImage(
     modifier: Modifier = Modifier,
     showPlaceholder: Boolean = true,
     overlay: (@Composable BoxScope.() -> Unit)? = null,
-    contentAlignment: Alignment = Alignment.Center,
+    contentScale: ContentScale = ContentScale.Crop,
     placeholder: @Composable BoxScope.() -> Unit = {},
 ) {
     val bundled = bundledLessonCover(key)
@@ -150,10 +151,10 @@ internal fun LessonCoverImage(
     }
     if (painter != null) {
         if (overlay == null) {
-            Image(painter, null, modifier, contentScale = ContentScale.Crop, alignment = contentAlignment)
+            Image(painter, null, modifier, contentScale = contentScale, alignment = Alignment.TopCenter)
         } else {
             Box(modifier) {
-                Image(painter, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop, alignment = contentAlignment)
+                Image(painter, null, Modifier.fillMaxWidth(), contentScale = contentScale, alignment = Alignment.TopCenter)
                 overlay()
             }
         }
