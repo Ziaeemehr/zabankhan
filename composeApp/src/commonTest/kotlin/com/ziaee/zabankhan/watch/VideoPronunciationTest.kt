@@ -43,6 +43,14 @@ class VideoPronunciationTest {
         assertEquals(listOf(6..9), pronunciationMatch("Es un an\u0303o.", "año", kept)?.words)
     }
 
+    @Test fun italianFoldsVowelAccentsAndIndexesElidedWords() {
+        val kept = Languages.ITALIAN.distinctAccents
+        assertEquals("l amico un amica dell acqua dov e quest anno c e",
+            normalizePronunciationText("L'amico, un’amica, dell’acqua: dov'è? Quest’anno c’è!", kept))
+        assertEquals(listOf(5..9), pronunciationMatch("Dell’acqua.", "acqua", kept)?.words)
+        assertEquals(listOf(0..6), pronunciationMatch("Perche\u0301?", "perchè", kept)?.words)
+    }
+
     @Test fun searchesOneShardVerifiesItAndReusesTheCache() = runTest {
         val key = pronunciationShardKey("chair")
         val shard = """{"chair":[[0,1000,2500,"Ça me donne la chair de poule."],[1,5,9,"La chair est fraîche."]]}"""

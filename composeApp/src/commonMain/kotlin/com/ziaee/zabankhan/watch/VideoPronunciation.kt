@@ -44,7 +44,7 @@ internal fun pronunciationMatch(text: String, query: String, distinctAccents: St
     var start = -1
     for (i in 0..text.length) {
         val inWord = i < text.length && (text[i].isLetterOrDigit() ||
-            ('ñ' in distinctAccents && start >= 0 && text[i].category == CharCategory.NON_SPACING_MARK))
+            (start >= 0 && text[i].category == CharCategory.NON_SPACING_MARK))
         if (inWord && start < 0) start = i
         if (!inWord && start >= 0) { words += (start until i) to normalizePronunciationText(text.substring(start, i), distinctAccents); start = -1 }
     }

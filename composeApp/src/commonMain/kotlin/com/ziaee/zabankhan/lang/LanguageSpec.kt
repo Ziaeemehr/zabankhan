@@ -26,6 +26,8 @@ class OfflineTtsModel(
     val downloadMb get() = (sizeBytes / 1_000_000).toInt()
 }
 
+data class DictionaryArticleRule(val initial: Regex, val singular: String, val plural: String)
+
 data class LanguageSpec(
     val code: String,
     val englishName: String,
@@ -69,6 +71,10 @@ data class LanguageSpec(
     val dictionaryPluralArticles: Map<String, String> = emptyMap(),
     val dictionaryPronouns: List<String> = emptyList(),
     val meaningVerbSubjects: Set<String> = emptySet(),
+    val dictionaryMasculineArticleRules: List<DictionaryArticleRule> = emptyList(),
+    val dictionarySearchFoldsTypedAccents: Boolean = false,
+    val idiomGapWords: Set<String> = emptySet(),
+    val idiomGapLemmas: Set<String> = emptySet(),
 )
 
 object Languages {
@@ -237,6 +243,56 @@ object Languages {
         matchDistinctAccents = "ñ",
         experimental = true,
     )
+    val ITALIAN = LanguageSpec(
+        "it", "Italian", "Italiano", Script.LATIN, TextDir.LTR,
+        listOf("l'", "un'", "dell'", "all'", "dall'", "nell'", "sull'", "coll'", "d'", "c'", "dov'", "com'", "quest'", "quell'", "bell'", "sant'"),
+        "it-IT", "it-IT", listOf(
+            DictionaryLink("Treccani", "https://www.treccani.it/vocabolario/{word}/"),
+            DictionaryLink("WordReference", "https://www.wordreference.com/iten/{word}", setOf("en")),
+            DictionaryLink("Reverso Context", "https://context.reverso.net/translation/italian-english/{word}", setOf("en")),
+            DictionaryLink("Collins", "https://www.collinsdictionary.com/dictionary/italian-english/{word}", setOf("en")),
+            DictionaryLink("Wiktionary", "https://it.wiktionary.org/wiki/{word}"),
+            DictionaryLink("Reverso Coniugazione", "https://conjugator.reverso.net/conjugation-italian-verb-{word}.html"),
+        ),
+        onlineVoices = listOf("it-IT-IsabellaNeural", "it-IT-DiegoNeural", "it-IT-ElsaNeural", "it-IT-GiuseppeMultilingualNeural"),
+        offlineSpeechModel = OfflineSpeechModel(
+            "vosk-model-small-it-0.22", "https://alphacephei.com/vosk/models/vosk-model-small-it-0.22.zip", 48,
+        ),
+        offlineTtsModel = OfflineTtsModel(
+            dirName = "vits-piper-it_IT-paola-medium",
+            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-it_IT-paola-medium.tar.bz2",
+            sha256 = "7541f75778afa164e44e34baaef63befad7698595df26a95ca944b63ef1a16b4",
+            sizeBytes = 67_221_173L,
+            modelFile = "it_IT-paola-medium.onnx",
+            voiceId = "paola",
+            voiceLabel = "Paola (it)",
+        ),
+        voicePreview = "Ciao! Ecco come suona questa voce quando legge ad alta voce.",
+        grammarSearchStopWords = setOf("e", "o", "vs", "il", "lo", "la", "i", "gli", "le", "un", "uno", "una", "di", "del"),
+        grammarAlternativeSeparator = " o ",
+        ownDictionaryAvailable = true,
+        dictionaryLeadingArticles = setOf("il", "lo", "la", "i", "gli", "le", "l'", "un", "uno", "una", "un'"),
+        dictionaryNounArticles = mapOf("m" to "il", "f" to "la", "mf" to "il/la"),
+        dictionaryElidingInitials = "aàeèéiìoòuù",
+        dictionaryMasculineArticleRules = listOf(
+            DictionaryArticleRule(Regex("^(?:s[^aeiouàèéìòù]|[zx]|gn|pn|ps|[iy][aeiou])", RegexOption.IGNORE_CASE), "lo", "gli"),
+            DictionaryArticleRule(Regex("^[aàeèéiìoòuù]", RegexOption.IGNORE_CASE), "l'", "gli"),
+        ),
+        dictionaryHeadwordArticles = true,
+        dictionaryPluralArticles = mapOf("m" to "i", "f" to "le", "mf" to "i/le"),
+        dictionaryPronouns = listOf("io", "tu", "lui/lei", "noi", "voi", "loro"),
+        meaningVerbSubjects = setOf("io", "tu", "lui", "lei", "noi", "voi", "loro", "egli", "ella", "essi", "esse"),
+        idiomGapWords = setOf("mi", "ti", "si", "ci", "vi", "lo", "la", "li", "le", "gli", "ne", "non", "mai", "già", "sempre", "ancora", "davvero", "molto"),
+        idiomGapLemmas = setOf("essere", "avere"),
+        sentenceAbbreviations = Regex(
+            """(?<!\p{L})(?:sig(?:\.\s*ra|\.\s*na|g)?|dott(?:\.\s*ssa)?|prof(?:\.\s*ssa)?|avv|ing|geom|ecc|es|p\.\s*es|pag|pp|n|art|cap|a\.\s*c|d\.\s*c)\.""",
+            RegexOption.IGNORE_CASE,
+        ),
+        dictionaryIgnoredPunctuation = "«»?!",
+        matchDistinctAccents = "èéàìòù",
+        dictionarySearchFoldsTypedAccents = true,
+        experimental = true,
+    )
     val PERSIAN = LanguageSpec(
         "fa", "Persian", "فارسی", Script.ARABIC, TextDir.RTL, emptyList(), "fa-IR", "fa-IR", listOf(
             DictionaryLink("Dehkhoda / Vajehyab", "https://vajehyab.com/?q={word}"),
@@ -244,10 +300,10 @@ object Languages {
             DictionaryLink("Abadis", "https://abadis.ir/fatofa/{word}/"),
         ),
     )
-    val all: List<LanguageSpec> = listOf(FRENCH, ENGLISH, GERMAN, SPANISH, PERSIAN)
+    val all: List<LanguageSpec> = listOf(FRENCH, ENGLISH, GERMAN, SPANISH, ITALIAN, PERSIAN)
 
     /** Supported learning content. */
-    val learnable: List<LanguageSpec> = listOf(FRENCH, ENGLISH, GERMAN, SPANISH)
+    val learnable: List<LanguageSpec> = listOf(FRENCH, ENGLISH, GERMAN, SPANISH, ITALIAN)
     /** Languages currently selectable in onboarding and settings. */
     val enabledLearning: List<LanguageSpec> = learnable
     fun byCode(code: String): LanguageSpec? = all.firstOrNull { it.code == code.lowercase() }

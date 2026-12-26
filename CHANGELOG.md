@@ -2,6 +2,10 @@
 
 User-visible changes per release. Release notes on GitHub carry the same text in English and Persian.
 
+## Unreleased
+
+- Added Italian as an experimental learning language: offline dictionary with Persian and English meanings, grammar from A1 to B2 with posters and exercises, 4 lessons, starter texts and words, online and offline voices, speech recognition, news and recipes, Wikipedia, Wikisource, and video channels.
+
 ## 2.1.2
 
 - Restoring a backup works again. Since version 1.9.0 or earlier, the app refused every backup made by a recent version, and its error message was easy to miss.

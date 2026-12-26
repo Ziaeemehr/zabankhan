@@ -504,6 +504,69 @@ class OwnDictionaryTest {
         }
     }
 
+    @Test fun italianLookupAndSearchShareFoldedShardsButRankExactAccentsFirst() = runTest {
+        val lang = Languages.ITALIAN
+        assertEquals("per", dictionaryShardKey("perché", setOf("pe")))
+        assertEquals(listOf("l'amico", "amico"), dictionaryLookupCandidates("«l’amico»", lang))
+        assertEquals(listOf("un'amica", "amica"), dictionaryLookupCandidates("un'amica", lang))
+        val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "dictionary-italian-${Random.nextLong()}"
+        val shards = mapOf(
+            "am" to """{"entries":[[1,"amico","noun",4,"","m"]]}""",
+            "e_" to """{"entries":[[2,"è","verb",9],[3,"e","conjunction",4]]}""",
+            "te" to """{"entries":[[4,"tè","noun",9,"","m"],[5,"te","pronoun",4]]}""",
+            "la" to """{"entries":[[6,"là","adverb",9],[7,"la","article",4]]}""",
+            "per" to """{"entries":[[8,"perché","conjunction",4]]}""",
+        )
+        val http = HttpClient(MockEngine { request ->
+            val path = request.url.encodedPath
+            assertTrue(path.contains("/it/v2/"), path)
+            val key = path.substringAfterLast('/').removeSuffix(".json")
+            respond(if (key == "index") {
+                """{"lang":"it","format":2,"version":1,"shards":["am","e_","te","la","per"],"split":{"pe":3}}"""
+            } else shards.getValue(key))
+        })
+        try {
+            val dictionary = OwnDictionary(http, InMemoryKeyValueCache(), root)
+            assertEquals("amico", dictionary.lookup("l’amico", lang).entries.single().word)
+            assertEquals("è", dictionary.lookup("e\u0300", lang).entries.single().word)
+            for ((plain, accented) in listOf("e" to "è", "te" to "tè", "la" to "là")) {
+                assertEquals(listOf(plain, accented), dictionary.search(plain, lang).map { it.word })
+                assertEquals(listOf(accented, plain), dictionary.search(accented, lang).map { it.word })
+            }
+            for (query in listOf("perche", "perchè", "perché")) {
+                assertEquals("perché", dictionary.search(query, lang).single().word)
+            }
+        } finally {
+            http.close()
+            FileSystem.SYSTEM.deleteRecursively(root, mustExist = false)
+        }
+    }
+
+    @Test fun italianNounArticlesAndVerbFormsFollowThePackContract() {
+        val lang = Languages.ITALIAN
+        val noun = decodeDictionaryEntry(Json.parseToJsonElement(
+            """[1,"acqua","noun",4,"","f","",[],{"plural":["acque"]}]"""))
+        assertEquals("l'acqua", noun.displayDictionaryHeadword(lang))
+        assertEquals("il cane", noun.copy(word = "cane", gender = "m").displayDictionaryHeadword(lang))
+        assertEquals("lo zaino", noun.copy(word = "zaino", gender = "m").displayDictionaryHeadword(lang))
+        assertEquals("l'amico", noun.copy(word = "amico", gender = "m").displayDictionaryHeadword(lang))
+        assertEquals("l'artista", noun.copy(word = "artista", gender = "mf").displayDictionaryHeadword(lang))
+        assertEquals("i", dictionaryPluralArticle("cani", "m", lang))
+        assertEquals("gli", dictionaryPluralArticle("zaini", "m", lang))
+        assertEquals("gli", dictionaryPluralArticle("amici", "m", lang))
+        assertEquals("le", dictionaryPluralArticle("acque", "f", lang))
+        val verb = decodeDictionaryEntry(Json.parseToJsonElement(
+            """[2,"parlare","verb",4,"","","",[],{"present":["parlo","parli","parla","parliamo","parlate","parlano"],"imperfect":["parlavo"],"past_historic":["parlai"],"future":["parlerò"],"conditional":["parlerei"],"present_perfect":["ho parlato"],"subjunctive_present":["parli"],"subjunctive_imperfect":["parlassi"],"imperative":["","parla","parli","parliamo","parlate","parlino"],"gerund":["parlando"],"past_participle":["parlato"],"auxiliary":["avere"]}]"""))
+        assertEquals(listOf("io", "tu", "lui/lei", "noi", "voi", "loro"), lang.dictionaryPronouns)
+        assertEquals(listOf("pres", "impf", "past_historic", "fut", "cond", "present_perfect", "subjunctive_present", "subjunctive_imperfect", "imperative"),
+            dictionaryConjugationTenses(verb.forms, lang))
+        assertEquals(listOf("parlo", "parli", "parla", "parliamo", "parlate", "parlano"), verb.forms["pres"])
+        assertEquals(listOf("", "parla", "parli", "parliamo", "parlate", "parlino"), verb.forms["imperative"])
+        assertEquals(listOf("parlando"), verb.forms["gerund"])
+        assertEquals(listOf("parlato"), verb.forms["pp"])
+        assertEquals(listOf("avere"), verb.forms["aux"])
+    }
+
     @Test fun spanishNounArticlesAndVerbFormsFollowThePackContract() {
         val lang = Languages.SPANISH
         val noun = decodeDictionaryEntry(Json.parseToJsonElement(

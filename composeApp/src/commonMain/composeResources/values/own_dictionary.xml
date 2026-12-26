@@ -83,4 +83,8 @@
     <string name="own_es_subjunctive_imperfect">imperfect subjunctive (-ra)</string>
     <string name="own_es_subjunctive_imperfect_se">imperfect subjunctive (-se)</string>
     <string name="own_es_gerund">gerund</string>
+    <string name="own_it_imperfect">imperfect</string>
+    <string name="own_it_past_historic">past historic</string>
+    <string name="own_it_present_perfect">present perfect</string>
+    <string name="own_it_subjunctive_imperfect">imperfect subjunctive</string>
 </resources>

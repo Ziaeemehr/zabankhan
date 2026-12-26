@@ -2,6 +2,7 @@ package com.ziaee.zabankhan.translate
 
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.lang.tokenizeSurface
+import com.ziaee.zabankhan.lang.withoutElision
 import com.ziaee.zabankhan.lang.TextDir
 
 data class MeaningOption(val text: String, val gloss: String?, val partOfSpeech: String?)
@@ -95,9 +96,15 @@ internal fun guessPartOfSpeech(sentence: String, word: String, source: String): 
     val language = Languages.byCode(TranslationService.baseLanguage(source)) ?: return null
     if (language == Languages.FRENCH) return guessFrenchPartOfSpeech(sentence, word)
     if (language.meaningVerbSubjects.isEmpty()) return null
-    val target = tokenizeSurface(word, language).singleOrNull()?.text ?: return null
+    val target = tokenizeSurface(word, language).singleOrNull()?.withoutElision(language)?.text ?: return null
     val tokens = tokenizeSurface(sentence, language)
-    val index = tokens.indexOfFirst { it.text.equals(target, ignoreCase = true) }
+    val index = tokens.indexOfFirst { it.withoutElision(language).text.equals(target, ignoreCase = true) }
+    val token = tokens.getOrNull(index) ?: return null
+    val elisionLength = token.withoutElision(language).start - token.start
+    if (elisionLength > 0) {
+        val prefix = token.text.take(elisionLength).lowercase().replace('’', '\'')
+        if (prefix in language.dictionaryLeadingArticles) return "noun"
+    }
     val previous = tokens.getOrNull(index - 1)?.text?.lowercase() ?: return null
     return when {
         previous in language.meaningVerbSubjects -> "verb"

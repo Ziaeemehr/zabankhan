@@ -89,8 +89,27 @@ private val other = listOf()
         expected = [(0, 900, "El Sr. García vive en EE. UU. desde abril."), (900, 1100, "¿Desde cuándo?")]
         self.assertEqual(build_pack.word_sentences(timed, lang="es"), expected)
         self.assertEqual(build_pack.merge_sentences(timed, lang="es"), expected)
-        self.assertFalse(build_pack.spanish_sentence_end("Dijo p.", "ej. Madrid"))
-        self.assertTrue(build_pack.spanish_sentence_end("Dijo eso…", "¡sí!"))
+        self.assertFalse(build_pack.language_sentence_end("Dijo p.", "ej. Madrid", "es"))
+        self.assertTrue(build_pack.language_sentence_end("Dijo eso…", "¡sí!", "es"))
+
+    def test_italian_catalog_and_elision_postings(self):
+        catalog = MODULE_PATH.parents[2] / "composeApp/src/commonMain/kotlin/com/ziaee/zabankhan/watch/VideoCatalog.kt"
+        source = catalog.read_text(encoding="utf-8").replace(
+            "// ITALIAN_CHANNELS", 'VideoChannel("italian-channel", "Italiano", category = "education"),')
+        self.assertIn("Italiano", {channel["title"] for channel in build_pack.parse_channels(source, "it")})
+        self.assertEqual(build_pack.norm_text("L'amico, un’amica, dell’acqua: dov'è? Quest’anno c’è!", "it"),
+                         "l amico un amica dell acqua dov e quest anno c e")
+        self.assertEqual(build_pack.norm_text("PERCHÉ perchè perche\u0301 là lì ciò più", "it"),
+                         "perche perche perche la li cio piu")
+
+    def test_italian_caption_abbreviations(self):
+        words = ["La", "sig.ra", "Rossi", "citò", "p.", "es.", "l’art.", "3.", "Poi", "uscì."]
+        timed = [(i * 100, (i + 1) * 100, word) for i, word in enumerate(words)]
+        expected = [(0, 800, "La sig.ra Rossi citò p. es. l’art. 3."), (800, 1000, "Poi uscì.")]
+        self.assertEqual(build_pack.word_sentences(timed, lang="it"), expected)
+        self.assertEqual(build_pack.merge_sentences(timed, lang="it"), expected)
+        self.assertFalse(build_pack.language_sentence_end("Nel 44 a.", "C. a Roma", "it"))
+        self.assertFalse(build_pack.language_sentence_end("Il dott.", "Verdi", "it"))
 
     def test_word_times_cut_sentences_inside_a_line(self):
         vtt = """WEBVTT

@@ -662,22 +662,25 @@ def export_persian(out, *, lang="de", sources=SOURCES):
     approved = load_fa(db_path)
     pack = out / "v2"
     index = json.loads((pack / "index.json").read_text(encoding="utf-8"))
-    wires, redirects = [], []
+    wires, redirects = [], {}
+    sense_offsets = defaultdict(int)
     for key in index["shards"]:
         shard = json.loads((pack / f"{key}.json").read_text(encoding="utf-8"))
         for e in shard["entries"]:
-            translations = approved.get((e[1], e[2]), {})
-            for i, sense in enumerate(e[7]):
+            pair = e[1], e[2]
+            translations = approved.get(pair, {})
+            for i, sense in enumerate(e[7], start=sense_offsets[pair]):
                 gloss, fa = translations.get(i, ("", ""))
                 sense[1] = fa if gloss == sense[0] else ""
+            sense_offsets[pair] += len(e[7])
             wires.append(e)
         for word, links in shard["redirects"].items():
             for eid, code in links:
-                redirects.append((word, *shard["targets"][str(eid)], shard["form_labels"][code]))
+                redirects[(word, *shard["targets"][str(eid)], shard["form_labels"][code])] = None
     return publish(out, wires, redirects, index["frequency_source"], lang=lang, sources=sources)
 
 
-def check_lookups(out, queries):
+def check_lookups(out, queries, *, prefer_exact=False):
     index = json.loads((out / "index.json").read_text(encoding="utf-8"))
 
     cached_shards = {}
@@ -693,13 +696,20 @@ def check_lookups(out, queries):
         return cached_shards[key]
 
     for query in queries:
+        typed = spelling(query).lower()
         shard = read_shard(query)
         norm = app_normalize(query)
         direct = [e for e in shard.get("entries", []) if app_normalize(e[1]) == norm]
         direct.sort(key=lambda e: (e[1].lower() != query.lower(), -e[3], -len(e[7])))
         matching = [(form, records) for form, records in shard.get("redirects", {}).items()
                     if app_normalize(form) == norm]
-        matching = [m for m in matching if m[0].lower() == query.lower()] or matching
+        exact_forms = [m for m in matching if m[0].lower() == typed]
+        if prefer_exact:
+            exact_heads = [e for e in direct if e[1].lower() == typed]
+            if exact_heads or exact_forms:
+                direct, matching = exact_heads, exact_forms
+        else:
+            matching = exact_forms or matching
         targets = {e[0]: (e[1], e[2]) for e in direct}
         for form, records in matching:
             for eid, code in records:
