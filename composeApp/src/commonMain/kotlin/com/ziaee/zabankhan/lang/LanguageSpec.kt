@@ -339,6 +339,7 @@ object Languages {
         distinctAccents = "й",
         matchDistinctAccents = "й",
         experimental = true,
+        contentRepo = "zabankhan-langs",
     )
     val PERSIAN = LanguageSpec(
         "fa", "Persian", "فارسی", Script.ARABIC, TextDir.RTL, emptyList(), "fa-IR", "fa-IR", listOf(

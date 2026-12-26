@@ -60,4 +60,9 @@ class RussianLanguageTest {
         assertTrue(categories.containsAll(listOf("sports", "cooking", "culture", "science")))
         assertEquals(setOf("ru.wikipedia.org", "ru.wikisource.org"), sources.filterIsInstance<WikiSource>().map { it.host }.toSet())
     }
+
+    @Test fun allRussianDownloadsComeFromOneRepository() {
+        val repo = "https://ziaeemehr.github.io/zabankhan-langs/"
+        assertEquals(listOf(repo, repo, repo), listOf(russian.learnBase, russian.dictionaryBase, learnBase("ru")))
+    }
 }
