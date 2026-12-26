@@ -8,8 +8,6 @@
     <string name="plan_start_text">Tasks: %1$s · %2$s min</string>
     <string name="plan_left_text">%1$s of %2$s done · %3$s min left</string>
     <string name="plan_task_done">Done</string>
-    <string name="plan_review_title">Review cards: %1$s</string>
-    <string name="plan_review_meta">Review · %1$s min</string>
     <string name="plan_lesson_generic">Next lesson</string>
     <string name="plan_lesson_meta">Lesson · %1$s · %2$s min</string>
     <string name="plan_reading_title">Read a text</string>
@@ -21,6 +19,10 @@
     <string name="plan_swap">Another suggestion</string>
     <string name="plan_points">+%1$s</string>
     <string name="plan_minutes">%1$s min</string>
+    <string name="plan_hide">Hide from Home</string>
+    <string name="plan_options">Plan options</string>
+    <string name="plan_setting_title">Today's plan on Home</string>
+    <string name="plan_setting_text">Suggests a few short tasks for your level every day.</string>
     <string name="plan_change_level">Level and daily time</string>
     <string name="plan_level_title">Your level in %1$s</string>
     <string name="plan_level_question">Which sentence fits you best? Your daily lesson, text and video follow it.</string>

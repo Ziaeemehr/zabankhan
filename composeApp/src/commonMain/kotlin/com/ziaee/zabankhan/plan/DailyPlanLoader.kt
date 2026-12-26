@@ -13,7 +13,7 @@ import kotlinx.datetime.toLocalDateTime
 private const val CHOICES = 3
 
 /** Makes today's plan once. A plan that exists keeps its targets; only missing suggestions are looked up again. */
-internal suspend fun prepareDailyPlan(container: AppContainer, language: LanguageSpec, level: String, minutes: Int, due: Int, today: LocalDate) {
+internal suspend fun prepareDailyPlan(container: AppContainer, language: LanguageSpec, level: String, minutes: Int, today: LocalDate) {
     val prefs = container.settings.dailyPlan
     val state = prefs.state.first()
     val date = today.toString()
@@ -37,7 +37,7 @@ internal suspend fun prepareDailyPlan(container: AppContainer, language: Languag
     }
     val channels = levelChannels(container, language, level)
     if (state.days[planKey(date, language.code)] == null) {
-        prefs.setTargets(date, language.code, planTargets(minutes, due, picks.lessons.isNotEmpty(), channels.isNotEmpty(), today))
+        prefs.setTargets(date, language.code, planTargets(minutes, picks.lessons.isNotEmpty(), channels.isNotEmpty(), today))
     }
     if (picks.videos.isEmpty() && channels.isNotEmpty()) {
         val videos = levelVideos(container, language, level, channels)

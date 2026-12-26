@@ -8,8 +8,6 @@
     <string name="plan_start_text">%1$s کار کوتاه · %2$s دقیقه</string>
     <string name="plan_left_text">%1$s از %2$s انجام شد · %3$s دقیقه مانده</string>
     <string name="plan_task_done">انجام شد</string>
-    <string name="plan_review_title">مرور %1$s کارت</string>
-    <string name="plan_review_meta">مرور · %1$s دقیقه</string>
     <string name="plan_lesson_generic">درس بعدی</string>
     <string name="plan_lesson_meta">درس · سطح %1$s‏ · %2$s دقیقه</string>
     <string name="plan_reading_title">خواندن یک متن</string>
@@ -21,6 +19,10 @@
     <string name="plan_swap">پیشنهاد دیگر</string>
     <string name="plan_points">‎+%1$s</string>
     <string name="plan_minutes">%1$s دقیقه</string>
+    <string name="plan_hide">پنهان کردن از خانه</string>
+    <string name="plan_options">گزینه‌های برنامه</string>
+    <string name="plan_setting_title">برنامهٔ امروز در خانه</string>
+    <string name="plan_setting_text">هر روز چند کار کوتاه هم‌سطح پیشنهاد می‌دهد.</string>
     <string name="plan_change_level">سطح و زمان روزانه</string>
     <string name="plan_level_title">سطح شما در %1$s</string>
     <string name="plan_level_question">کدام جمله به شما نزدیک‌تر است؟ درس، متن و ویدیوی هر روز بر همین اساس انتخاب می‌شود.</string>

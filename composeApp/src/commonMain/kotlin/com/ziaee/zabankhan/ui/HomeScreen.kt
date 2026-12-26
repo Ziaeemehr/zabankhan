@@ -74,8 +74,6 @@ import com.ziaee.zabankhan.watch.WatchHistory
     }
     val planState by vm.container.settings.dailyPlan.state.collectAsState(null)
     val level = planState?.levels?.get(lang)
-    // The daily plan already suggests a video, so the popup is only for learners without a plan.
-    if (planState != null && level == null) com.ziaee.zabankhan.watch.VideoSuggestionDialog(vm, settings, spec) { id -> watchVideo(id, "", "") }
     val reviews = reviewState.orEmpty()
     val reviewMinutes = remember(reviewState) { com.ziaee.zabankhan.statistics.reviewMinutesByDate(reviewState.orEmpty()) }
     val allWords = wordsState.orEmpty()
@@ -89,19 +87,16 @@ import com.ziaee.zabankhan.watch.WatchHistory
             .map { it.reviewCard() }
     }
     val due = reviewableCount(activeCards, now, remaining)
-    LaunchedEffect(lang, level, today, statsReady, lessonDownloads?.revision) {
-        if (level != null && statsReady) prepareDailyPlan(vm.container, spec, level, settings.dailyGoalMinutes, due, today)
+    val planShown = planState?.hidden == false
+    LaunchedEffect(lang, level, planShown, today, statsReady, lessonDownloads?.revision) {
+        if (level != null && planShown && statsReady) prepareDailyPlan(vm.container, spec, level, settings.dailyGoalMinutes, today)
     }
     val todayKey = planKey(today.toString(), lang)
-    val planTargets = planState?.days?.get(todayKey)?.takeIf { level != null }
+    val planTargets = planState?.days?.get(todayKey)?.takeIf { level != null && planShown }
     val planPicks = planState?.picks?.get(lang)?.takeIf { it.date == today.toString() }
     val planStatus = planTargets?.let { targets ->
-        val facts = remember(activity, reviewState, planState) {
-            planFacts(activity, reviews, planState?.lessons.orEmpty(), kotlinx.datetime.TimeZone.currentSystemDefault())[todayKey] ?: PlanFacts()
-        }
-        // Cards can disappear from the queue (deleted, suspended, synced); a task must stay reachable.
-        LaunchedEffect(statsReady, due, facts.reviews, targets) {
-            if (statsReady && due == 0 && facts.reviews < targets.reviews) vm.container.settings.dailyPlan.setTargets(today.toString(), lang, targets.copy(reviews = facts.reviews))
+        val facts = remember(activity, planState) {
+            planFacts(activity, planState?.lessons.orEmpty())[todayKey] ?: PlanFacts()
         }
         planStatus(targets, facts)
     }
@@ -203,16 +198,17 @@ import com.ziaee.zabankhan.watch.WatchHistory
                         onOpen = progress, onSavedWords = words, motivation = motivation,
                     )
                 }
-                if (statsReady && planState != null && level == null) item(key = "plan-setup") { PlanSetupCard(planLevel) }
+                if (statsReady && planShown && level == null) item(key = "plan-setup") { PlanSetupCard(planLevel) { vm.action { vm.container.settings.dailyPlan.setHidden(true) } } }
                 if (statsReady && level != null && planTargets != null && planStatus != null && planStatus.total > 0) item(key = "daily-plan") {
                     val plan = vm.container.settings.dailyPlan
                     DailyPlanCard(planTargets, planStatus, planPicks, level, PlanActions(
-                        review = review,
                         lesson = { pick -> vm.action { loadDialogueBundle(lang, level).lessons.firstOrNull { it.id == pick.id }?.let(openLesson) } },
                         read = { recentState?.firstOrNull()?.let { open(it.id) } ?: library() },
                         video = { pick -> if (pick == null) watch() else watchVideo(pick.id, "", "") },
                         swapLesson = { vm.action { plan.updatePicks(lang) { old -> requireNotNull(old).let { it.copy(lessonIndex = (it.lessonIndex + 1) % it.lessons.size) } } } },
                         swapVideo = { vm.action { plan.updatePicks(lang) { old -> requireNotNull(old).let { it.copy(videoIndex = (it.videoIndex + 1) % it.videos.size) } } } },
+                        changeLevel = planLevel,
+                        hide = { vm.action { plan.setHidden(true) } },
                     ), lessonDownload = { lessonDownloads?.let { PlanLessonDownload(lang, level, it) } })
                 }
                 if (showSignIn) item(key = "sign-in-reminder") {
@@ -262,8 +258,7 @@ import com.ziaee.zabankhan.watch.WatchHistory
                         },
                     )
                 }
-                // Within the plan the review is its first row; the rest of the queue is offered once the day is complete.
-                if (statsReady && (planStatus == null || planStatus.total == 0 || (planStatus.complete && due > 0))) item(key = "daily-review") { DailyReviewCard(due, review) }
+                if (statsReady) item(key = "daily-review") { DailyReviewCard(due, review) }
                 item(key = "shortcuts") {
                     HomeShortcuts(spec, headlineCount, watch, shadow, news, grammar, datasets, exams)
                 }

@@ -300,6 +300,12 @@ fun SettingsScreen(
                                         com.ziaee.zabankhan.progress.MIN_WEEKLY_GOAL, com.ziaee.zabankhan.progress.MAX_WEEKLY_GOAL) {
                                         vm.action { repository.setWeeklyPointsGoal(it) }
                                     }
+                                    val plan by repository.dailyPlan.state.collectAsState(null)
+                                    plan?.let { state ->
+                                        SettingsSwitchRow(stringResource(Res.string.plan_setting_title), stringResource(Res.string.plan_setting_text), !state.hidden) {
+                                            vm.action { repository.dailyPlan.setHidden(!it) }
+                                        }
+                                    }
                                 }
                                 com.ziaee.zabankhan.reminder.ReviewReminderSettings(vm, settings)
                                 com.ziaee.zabankhan.update.UpdateSettings(vm.container.http)

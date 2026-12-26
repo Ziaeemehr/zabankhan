@@ -9,8 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,18 +33,20 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 internal class PlanActions(
-    val review: () -> Unit, val lesson: (PlanLesson) -> Unit, val read: () -> Unit, val video: (PlanVideo?) -> Unit,
+    val lesson: (PlanLesson) -> Unit, val read: () -> Unit, val video: (PlanVideo?) -> Unit,
     val swapLesson: () -> Unit, val swapVideo: () -> Unit,
+    val changeLevel: () -> Unit, val hide: () -> Unit,
 )
 
 /** Invites a learner without a chosen level; the rest of Home works without it. */
 @Composable
-internal fun PlanSetupCard(onStart: () -> Unit) {
+internal fun PlanSetupCard(onStart: () -> Unit, onHide: () -> Unit) {
     EditorialCard {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(Res.string.plan_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(stringResource(Res.string.plan_setup_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(onStart, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(Res.string.plan_setup_button)) }
+            TextButton(onHide, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(Res.string.plan_hide)) }
         }
     }
 }
@@ -60,7 +61,6 @@ internal fun DailyPlanCard(targets: PlanTargets, status: PlanStatus, picks: Plan
                     Text(stringResource(if (status.complete) Res.string.plan_done_title else Res.string.plan_title),
                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     val left = listOf(
-                        if (status.reviews) 0 else reviewTaskMinutes(targets.reviews),
                         if (targets.lesson && !status.lesson) LESSON_MINUTES else 0,
                         if (status.reading) 0 else targets.readingMinutes,
                         if (status.video) 0 else targets.videoMinutes,
@@ -76,10 +76,15 @@ internal fun DailyPlanCard(targets: PlanTargets, status: PlanStatus, picks: Plan
                         Box(Modifier.size(width = 22.dp, height = 7.dp).background(if (index < status.done) DoneColor else colors.surfaceVariant, CircleShape))
                     }
                 }
+                Box {
+                    var menuOpen by remember { mutableStateOf(false) }
+                    IconButton({ menuOpen = true }) { Icon(Icons.Default.MoreVert, stringResource(Res.string.plan_options), tint = colors.onSurfaceVariant) }
+                    DropdownMenu(menuOpen, { menuOpen = false }) {
+                        DropdownMenuItem({ Text(stringResource(Res.string.plan_change_level)) }, { menuOpen = false; actions.changeLevel() })
+                        DropdownMenuItem({ Text(stringResource(Res.string.plan_hide)) }, { menuOpen = false; actions.hide() })
+                    }
+                }
             }
-            if (targets.reviews > 0) PlanRow(
-                Icons.Default.Style, stringResource(Res.string.plan_review_title, formatReaderNumber(targets.reviews)),
-                stringResource(Res.string.plan_review_meta, formatReaderNumber(reviewTaskMinutes(targets.reviews))), targets.reviews * 2, status.reviews, actions.review)
             if (targets.lesson) {
                 val lesson = picks?.lesson
                 PlanRow(Icons.Default.School, lesson?.title ?: stringResource(Res.string.plan_lesson_generic),
