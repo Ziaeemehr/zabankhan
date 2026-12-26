@@ -317,7 +317,7 @@ private fun NavHostController.navigateToTab(route: String) {
                     else -> MaterialTheme.colorScheme.background
                 },
                 snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
-                if (!wide && route in routes && !(route == "review" && (if (desktop) hideRail else reviewingCards))) {
+                if (!wide && route in routes && route != "dictionary" && !(route == "review" && (if (desktop) hideRail else reviewingCards))) {
                     val baseColors = MaterialTheme.colorScheme
                     val colors = if (route == "home") homeLibraryColors(baseColors) else baseColors
                     Column {
