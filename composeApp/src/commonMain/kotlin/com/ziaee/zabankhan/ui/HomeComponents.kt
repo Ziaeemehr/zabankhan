@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -71,17 +70,6 @@ internal fun homeLibraryColors(base: ColorScheme): ColorScheme {
         secondaryContainer = ink(0xFFF1E5CF, 0xFF42382B),
         onSecondaryContainer = ink(0xFF4F3A25, 0xFFF2DFC2),
     )
-}
-
-@Composable
-internal fun FrenchFlag() {
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(Modifier.size(width = 17.dp, height = 12.dp).clip(RoundedCornerShape(2.dp))) {
-            for (color in listOf(Color(0xFF365B8C), Color(0xFFFFFBEF), Color(0xFFA64C4F))) {
-                Box(Modifier.weight(1f).fillMaxHeight().background(color))
-            }
-        }
-    }
 }
 
 data class HomeProgress(val streakDays: Int, val weekNewWords: Int, val learnedWords: Int, val todayMinutes: Int, val goalMinutes: Int)

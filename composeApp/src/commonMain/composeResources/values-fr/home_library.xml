@@ -136,6 +136,7 @@
     <string name="videos_nudge_documentaries">Installe-toi avec quelque chose à apprendre et à écouter.</string>
     <string name="videos_nudge_films">Détends-toi en français : quelques minutes suffisent.</string>
     <string name="videos_nudge_other">Quelques minutes de français aujourd’hui suffisent.</string>
+    <string name="add_language">Ajouter une langue</string>
     <string name="remove_language_title">Retirer %1$s ?</string>
     <string name="remove_language_message">La langue disparaît de ce menu. Tes mots, textes et progrès enregistrés sont conservés et reviennent si tu la rajoutes.</string>
 </resources>

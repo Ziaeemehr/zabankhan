@@ -1,7 +1,6 @@
 package com.ziaee.zabankhan.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
@@ -11,7 +10,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.AppViewModel
@@ -80,7 +78,6 @@ import com.ziaee.zabankhan.watch.WatchHistory
             .map { it.reviewCard() }
     }
     val due = reviewableCount(activeCards, now, remaining)
-    val languageLabel = languageName(spec)
     val spacing = ZabankhanDesign.spacing
     val container = vm.container
     val drive = rememberDriveAuth()
@@ -113,7 +110,6 @@ import com.ziaee.zabankhan.watch.WatchHistory
                         val title = stringResource(Res.string.app_name)
                         Text(title, style = editorialStyle(title, EditorialRole.SectionTitle).copy(fontSize = 21.sp, lineHeight = 26.sp),
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        var languageMenu by remember { mutableStateOf(false) }
                         var removeTarget by remember { mutableStateOf<LanguageSpec?>(null) }
                         removeTarget?.let { target ->
                             AlertDialog(
@@ -131,45 +127,25 @@ import com.ziaee.zabankhan.watch.WatchHistory
                                 dismissButton = { TextButton({ removeTarget = null }) { Text(stringResource(Res.string.cancel)) } },
                             )
                         }
-                        Box {
-                            val menuLabel = stringResource(Res.string.learning_languages)
-                            Row(Modifier.heightIn(min = 44.dp).clickable(role = Role.Button, onClickLabel = menuLabel) {
-                                languageMenu = true
-                            }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                if (spec == Languages.FRENCH) FrenchFlag()
-                                Text(languageLabel, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Icon(Icons.Default.KeyboardArrowDown, null, Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            DropdownMenu(languageMenu, { languageMenu = false }) {
-                                settings.learningLangs.mapNotNull { Languages.byCode(it) }.forEach { option ->
-                                    DropdownMenuItem(text = { Text(languageName(option)) }, onClick = {
-                                        languageMenu = false
-                                        vm.action {
-                                            vm.container.settings.setLearningLang(option.code)
-                                            if (settings.meaningLang == option.code) vm.container.settings.setMeaningLang(if (option.code == Languages.PERSIAN.code) Languages.ENGLISH.code else Languages.PERSIAN.code)
-                                        }
-                                    }, trailingIcon = if (settings.learningLangs.size > 1) ({
-                                        IconButton({
-                                            languageMenu = false
-                                            removeTarget = option
-                                        }) { Icon(Icons.Default.Close, stringResource(Res.string.remove)) }
-                                    }) else null)
+                        LanguageMenu(
+                            current = spec,
+                            learning = settings.learningLangs.mapNotNull { Languages.byCode(it) },
+                            available = Languages.enabledLearning.filter { it.code !in settings.learningLangs },
+                            select = { option ->
+                                vm.action {
+                                    vm.container.settings.setLearningLang(option.code)
+                                    if (settings.meaningLang == option.code) vm.container.settings.setMeaningLang(if (option.code == Languages.PERSIAN.code) Languages.ENGLISH.code else Languages.PERSIAN.code)
                                 }
-                                Languages.enabledLearning.filter { it.code !in settings.learningLangs }.forEach { option ->
-                                    DropdownMenuItem(text = { Text("${stringResource(Res.string.add)}: ${learningLanguageLabel(option)}") },
-                                        leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = {
-                                            languageMenu = false
-                                            vm.action {
-                                                vm.container.settings.addLearningLang(option.code)
-                                                val active = vm.container.settings.current().learningLang
-                                                if (active == settings.meaningLang) vm.container.settings.setMeaningLang(if (active == Languages.PERSIAN.code) Languages.ENGLISH.code else Languages.PERSIAN.code)
-                                            }
-                                        })
+                            },
+                            add = { option ->
+                                vm.action {
+                                    vm.container.settings.addLearningLang(option.code)
+                                    val active = vm.container.settings.current().learningLang
+                                    if (active == settings.meaningLang) vm.container.settings.setMeaningLang(if (active == Languages.PERSIAN.code) Languages.ENGLISH.code else Languages.PERSIAN.code)
                                 }
-                            }
-                        }
+                            },
+                            remove = { removeTarget = it },
+                        )
                     }
                     IconButton(onClick = openDictionary) { Icon(Icons.Default.Search, stringResource(Res.string.own_search)) }
                     ImportAddMenu(vm, settings, add, open, watch, discover, openDatasets = datasets, trigger = { onImport, busy ->
