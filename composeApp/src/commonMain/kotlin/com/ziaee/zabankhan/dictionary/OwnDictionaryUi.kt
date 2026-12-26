@@ -18,6 +18,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.rotate
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -55,13 +59,15 @@ import com.ziaee.zabankhan.ui.theme.FontScale
 fun OwnDictionaryBlock(lookup: DictionaryLookup, lang: LanguageSpec, target: String, vm: AppViewModel,
     textId: Long, sentence: String, speak: (String) -> Unit, onLookup: (String) -> Unit,
     loading: Boolean = false, failed: Boolean = false,
+    /** Takes the place of the dictionary's name beside the language buttons. */
+    title: (@Composable () -> Unit)? = null,
     onFamilyLookup: (DictionaryHeadword) -> Unit) {
     // The dictionary has its own font-size setting, applied on top of the system font size.
     val settings by vm.settings.collectAsState()
     val scale = FontScale.entries.firstOrNull { it.name == settings?.dictionaryFontScale }?.multiplier ?: 1f
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * scale)) {
-        OwnDictionaryBlockContent(lookup, lang, target, vm, textId, sentence, speak, onLookup, loading, failed, onFamilyLookup)
+        OwnDictionaryBlockContent(lookup, lang, target, vm, textId, sentence, speak, onLookup, loading, failed, title, onFamilyLookup)
     }
 }
 
@@ -69,13 +75,13 @@ fun OwnDictionaryBlock(lookup: DictionaryLookup, lang: LanguageSpec, target: Str
 @Composable
 private fun OwnDictionaryBlockContent(lookup: DictionaryLookup, lang: LanguageSpec, target: String, vm: AppViewModel,
     textId: Long, sentence: String, speak: (String) -> Unit, onLookup: (String) -> Unit,
-    loading: Boolean, failed: Boolean,
+    loading: Boolean, failed: Boolean, title: (@Composable () -> Unit)?,
     onFamilyLookup: (DictionaryHeadword) -> Unit) {
     val entries = lookup.entries + lookup.idioms
     val settings by vm.settings.collectAsState()
     settings?.let { loaded ->
-        DictionarySectionMemory.bind(loaded.collapsedDictionarySections) { sections ->
-            vm.viewModelScope.launch { vm.container.settings.setCollapsedDictionarySections(sections) }
+        DictionarySectionMemory.bind(loaded.expandedDictionarySections) { sections ->
+            vm.viewModelScope.launch { vm.container.settings.setExpandedDictionarySections(sections) }
         }
     }
     var localChoice by remember(lookup.query) { mutableStateOf<String?>(null) }
@@ -83,7 +89,8 @@ private fun OwnDictionaryBlockContent(lookup: DictionaryLookup, lang: LanguageSp
     val hasMonolingualDefinitions = entries.any { it.learner != null || it.monolingualDefinitions.isNotEmpty() || it.wordFamily.isNotEmpty() }
     val monolingualSelected = effectiveTarget == lang.code && lang.monolingualPackId != null
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(Res.string.own_dictionary_title), Modifier.align(Alignment.CenterVertically), style = MaterialTheme.typography.titleSmall)
+        if (title != null) title()
+        else Text(stringResource(Res.string.own_dictionary_title), Modifier.align(Alignment.CenterVertically), style = MaterialTheme.typography.titleSmall)
         listOf(Languages.PERSIAN.code to "فا", Languages.ENGLISH.code to "EN").forEach { (code, label) ->
             TextButton(onClick = {
                 localChoice = code; vm.action { vm.container.settings.setDictionaryMeaningLang(code) }
@@ -145,106 +152,42 @@ private fun OwnDictionaryBlockContent(lookup: DictionaryLookup, lang: LanguageSp
         }
     }
     val familySection: @Composable (Entry) -> Unit = { entry ->
-        WordFamilySection(entry, families[entry.id].orEmpty(), lang, effectiveTarget, onFamilyLookup,
-            expanded = "word-family" !in DictionarySectionMemory.collapsed,
-            onExpandChange = { DictionarySectionMemory.set("word-family", it) })
+        WordFamilySection(entry, families[entry.id].orEmpty(), lang, effectiveTarget, onFamilyLookup)
     }
     if (lookup.via.isNotEmpty()) {
         val names = formCodeNames(lang)
-        fun labels(redirect: DictionaryRedirect) =
-            formLabelText(redirect.labels.joinToString(";")) { names[it] ?: it }
+        // Verb forms can match a dozen analyses; two short lines keep the entry on the first screen, a tap shows them all.
+        var showAll by remember(lookup) { mutableStateOf(false) }
+        var cut by remember(lookup) { mutableStateOf(lookup.via.size > 2) }
         Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) {
-            if (lang.dictionaryPronouns.isNotEmpty()) {
-                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    lookup.via.forEach { redirect ->
-                        val words = "${redirect.form} → ${redirect.lemma}"
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(words, style = contentStyle(words))
-                            val label = labels(redirect)
-                            Text(label, Modifier.weight(1f), style = contentStyle(label))
-                        }
+            Row(
+                Modifier.fillMaxWidth().then(if (cut) Modifier.clickable(role = Role.Button) { showAll = !showAll } else Modifier)
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    (if (showAll) lookup.via else lookup.via.take(2)).forEach { redirect ->
+                        val codes = redirect.labels.filter { it != "form" }
+                        val line = listOf("${redirect.form} → ${redirect.lemma}", formLabelText(codes.joinToString(";")) { names[it] ?: it })
+                            .filter(String::isNotBlank).joinToString(" · ")
+                        Text(
+                            line, style = sizedContentStyle(line, MaterialTheme.typography.bodyMedium),
+                            maxLines = if (showAll) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis,
+                            onTextLayout = { if (it.hasVisualOverflow) cut = true },
+                        )
                     }
                 }
-            } else {
-                Text(lookup.via.joinToString(" · ") { "${it.form} → ${it.lemma} · ${labels(it)}" },
-                    Modifier.fillMaxWidth().padding(12.dp), style = MaterialTheme.typography.bodyMedium.merge(contentStyle(lookup.query)))
+                if (cut) Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, modifier = Modifier.rotate(if (showAll) 180f else 0f))
             }
         }
     }
-    if (monolingualSelected) {
-        val uri = LocalUriHandler.current
-        entries.distinctBy { it.id }.filter { it.learner != null || it.monolingualDefinitions.isNotEmpty() || it.wordFamily.isNotEmpty() }.take(8).forEach { entry ->
-            Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(entry.word, style = MaterialTheme.typography.titleMedium.merge(contentStyle(entry.word)))
-                    val learner = entry.learner
-                    val definitions = entry.monolingualDefinitions
-                    val pos = partOfSpeechResource(entry.pos)?.let { stringResource(it) } ?: entry.pos
-                    val gender = when (entry.gender) {
-                        "m" -> stringResource(Res.string.own_form_m)
-                        "f" -> stringResource(Res.string.own_form_f)
-                        else -> entry.gender
-                    }
-                    Text(listOf(pos, gender.takeIf(String::isNotBlank)).filterNotNull().joinToString(" · "),
-                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    var expanded by remember(entry.id) { mutableStateOf(true) }
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                        if (learner != null) {
-                            learner.senses.forEachIndexed { index, sense ->
-                                SelectionContainer {
-                                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        TappableLearningText("${index + 1}. ${sense.definition}", lang, onLookup, selectable = true, style = MaterialTheme.typography.bodyLarge)
-                                        if (sense.register.isNotBlank()) Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small) {
-                                            Text(sense.register, Modifier.padding(horizontal = 6.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall)
-                                        }
-                                        if (sense.example.isNotBlank()) TappableLearningText(sense.example, lang, onLookup, selectable = true, style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.onSurfaceVariant))
-                                        LearnerTags(stringResource(Res.string.own_dictionary_synonyms), sense.synonyms, onLookup)
-                                        LearnerTags(stringResource(Res.string.own_dictionary_antonyms), sense.antonyms, onLookup)
-                                    }
-                                }
-                            }
-                            learner.phrases.forEach { phrase ->
-                                SelectionContainer { val text = buildAnnotatedString { withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(phrase.phrase) }; if (phrase.definition.isNotBlank()) append(" — ${phrase.definition}") }; TappableLearningText(text.text, lang, onLookup, selectable = true, style = MaterialTheme.typography.bodyMedium, annotatedText = text) }
-                            }
-                            if (learner.pattern.isNotBlank()) SelectionContainer { TappableLearningText(learner.pattern, lang, onLookup, selectable = true, style = MaterialTheme.typography.bodyMedium) }
-                            if (learner.note.isNotBlank()) SelectionContainer { TappableLearningText(learner.note, lang, onLookup, selectable = true, style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)) }
-                            if (learner.more.isNotEmpty()) {
-                                if (expanded) learner.more.forEach { SelectionContainer { TappableLearningText(it, lang, onLookup, selectable = true, style = MaterialTheme.typography.bodyMedium) } }
-                                TextButton(onClick = { expanded = !expanded }, contentPadding = PaddingValues(0.dp)) {
-                                    Text(if (expanded) stringResource(Res.string.own_dictionary_show_less) else stringResource(Res.string.own_dictionary_show_more), style = MaterialTheme.typography.labelSmall)
-                                }
-                            }
-                        } else {
-                        definitions.take(if (expanded || definitions.size <= 2) definitions.size else 2).forEachIndexed { index, sense ->
-                            SelectionContainer {
-                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    TappableLearningText("${index + 1}. ${sense.definition}", lang, onLookup, selectable = true, style = MaterialTheme.typography.bodyLarge)
-                                    if (sense.tags.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        sense.tags.forEach { tag -> Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small) {
-                                            Text(tag, Modifier.padding(horizontal = 6.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall)
-                                        } }
-                                    }
-                                    if (sense.example.isNotBlank()) TappableLearningText(sense.example, lang, onLookup, selectable = true, style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.onSurfaceVariant))
-                                }
-                            }
-                        }
-                        }
-                    }
-                    if (learner == null && definitions.size > 2) TextButton(onClick = { expanded = !expanded }, contentPadding = PaddingValues(0.dp)) {
-                        Text(if (expanded) stringResource(Res.string.own_dictionary_show_less) else stringResource(Res.string.own_dictionary_show_more), style = MaterialTheme.typography.labelSmall)
-                    }
-                    familySection(entry)
-                    TextButton(onClick = { lang.monolingualSourceUrlTemplate?.let { uri.openUri(it.replace("{word}", entry.word.replace(" ", "_"))) } }, contentPadding = PaddingValues(0.dp)) {
-                        Text(stringResource(Res.string.own_dictionary_french_source), style = MaterialTheme.typography.labelSmall)
-                    }
-                }
-            }
-        }
-        Text(stringResource(Res.string.own_dictionary_french_attribution), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    } else entries.distinctBy { it.id }.take(8).forEachIndexed { index, entry ->
-        CompactEntryCard(entry, meanings[entry.id].orEmpty(), lang, effectiveTarget, vm, textId, sentence, speak, onLookup, vocabEntries, lists,
-            initiallyExpanded = index == 0) { familySection(entry) }
+    val shownEntries = entries.distinctBy { it.id }
+        .filter { !monolingualSelected || it.learner != null || it.monolingualDefinitions.isNotEmpty() || it.wordFamily.isNotEmpty() }.take(8)
+    shownEntries.forEachIndexed { index, entry ->
+        CompactEntryCard(entry, meanings[entry.id].orEmpty(), lang, effectiveTarget, monolingualSelected, vm, textId, sentence, speak, onLookup, onFamilyLookup,
+            vocabEntries, lists, initiallyExpanded = index == 0) { familySection(entry) }
     }
+    if (monolingualSelected) Text(stringResource(Res.string.own_dictionary_french_attribution), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     HorizontalDivider()
 }
 
@@ -276,7 +219,7 @@ private fun DictionaryMachineFallback(
             val value = requireNotNull(translated)
             val savedEntry = vocabEntries.firstOrNull { it.lang == source && it.word.equals(query, true) &&
                 it.meaningLang == target && it.meaning == value.text && it.sentence == sentence }
-            SelectionContainer(Modifier.weight(1f)) { Text(value.text, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(value.text))) }
+            SelectionContainer(Modifier.weight(1f)) { Text(value.text, style = sizedContentStyle(value.text, MaterialTheme.typography.bodyLarge)) }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 TranslationSourceIcon(value)
                 Text(stringResource(Res.string.own_dictionary_machine_translation), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -398,7 +341,12 @@ private fun formCodeNames(lang: LanguageSpec): Map<String, String> {
     "3p" to stringResource(Res.string.own_form_3p), "m" to stringResource(Res.string.own_form_m),
     "f" to stringResource(Res.string.own_form_f), "sg" to stringResource(Res.string.own_form_sg),
     "pl" to stringResource(Res.string.own_form_pl), "refl" to stringResource(Res.string.own_form_refl),
-    "form" to stringResource(Res.string.own_form_form)
+    "form" to stringResource(Res.string.own_form_form),
+    "masculine" to stringResource(Res.string.own_form_m), "feminine" to stringResource(Res.string.own_form_f),
+    "plural" to stringResource(Res.string.own_form_pl), "masculine_plural" to stringResource(Res.string.own_form_m_pl),
+    "feminine_plural" to stringResource(Res.string.own_form_f_pl), "plural_feminine" to stringResource(Res.string.own_form_f_pl),
+    "comparative" to stringResource(Res.string.own_de_comparative), "superlative" to stringResource(Res.string.own_de_superlative),
+    "third_person" to stringResource(Res.string.own_form_3s),
     )
     val tenses = conjugationResources(lang).mapValues { (_, name) -> stringResource(name) }
     if (lang.code == Languages.RUSSIAN.code) return common + tenses + russianFormNames()
@@ -518,105 +466,48 @@ internal fun OwnDictionarySenseSaveControl(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LearnerTags(label: String, values: List<String>, onLookup: (String) -> Unit) {
-    if (values.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("$label:", style = MaterialTheme.typography.labelSmall, modifier = Modifier.align(Alignment.CenterVertically))
-        values.forEach { value -> Surface(onClick = { onLookup(value) }, color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small) {
-            Text(value, Modifier.padding(horizontal = 6.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall)
-        } }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
-@Composable
-internal fun OwnDictionaryEntryCard(entry: Entry, meanings: List<SenseMeaning>, target: String, lang: LanguageSpec,
-    speak: (String) -> Unit, onLookup: (String) -> Unit) {
-    var expressionExpanded by remember(entry.id) { mutableStateOf(true) }
-    var sensesExpanded by remember(entry.id) { mutableStateOf(true) }
-    Card(Modifier.fillMaxWidth().padding(vertical = ZabankhanDesign.spacing.xSmall), shape = MaterialTheme.shapes.large, elevation = CardDefaults.cardElevation(defaultElevation = ZabankhanDesign.elevations.card)) {
-        Column(Modifier.fillMaxWidth().padding(ZabankhanDesign.spacing.small), verticalArrangement = Arrangement.spacedBy(ZabankhanDesign.spacing.xSmall)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val headword = entry.displayDictionaryHeadword(lang)
-                    SelectionContainer { Text(headword, style = MaterialTheme.typography.headlineMedium.merge(contentStyle(headword))) }
-                    if (entry.ipa.isNotBlank()) Text(entry.ipa, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(entry.ipa)), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                IconButton(onClick = { speak(entry.word) }) { Icon(Icons.Default.VolumeUp, stringResource(Res.string.own_listen)) }
+internal fun LearnerTags(label: String, values: List<String>, onLookup: (String) -> Unit, opposite: Boolean = false) {
+    // Wrapped rows of 48dp targets leave large gaps between small tags.
+    if (values.isNotEmpty()) CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 32.dp) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("$label:", style = MaterialTheme.typography.labelSmall, modifier = Modifier.align(Alignment.CenterVertically))
+            values.forEach { value ->
+                Surface(
+                    onClick = { onLookup(value) }, shape = MaterialTheme.shapes.small,
+                    color = if (opposite) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.secondaryContainer,
+                ) { Text(value, Modifier.padding(horizontal = 6.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall) }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                listOf(entry.pos, dictionaryGenderLabel(entry, lang)).filter(String::isNotBlank).forEach { DictionaryLabel(it) }
-                if (entry.freq > 0) {
-                    Text(if (entry.freq >= 4) stringResource(Res.string.own_frequency_very_common) else stringResource(Res.string.own_frequency_common), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            val shownSenses = entry.senses.take(if (sensesExpanded) entry.senses.size else 3)
-            shownSenses.forEachIndexed { index, sense ->
-                val meaning = meanings.getOrNull(index)?.text ?: sense.en
-                // Show up to 2 entry-level examples under the first senses that have none.
-                val fallback = if (sense.examples.isEmpty() && index < 2) entry.moreExamples.drop(index * 2).take(2).map { Example(it, "", "") } else emptyList()
-                Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(verticalAlignment = Alignment.Top) {
-                        Text("${index + 1}. ", style = MaterialTheme.typography.bodyLarge)
-                        SelectionContainer(Modifier.weight(1f)) { Text(meaning, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(meaning))) }
-                        if (meanings.getOrNull(index)?.translation != null) TranslationSourceIcon(meanings[index].translation)
-                        else if (target == Languages.PERSIAN.code && sense.fa.isBlank()) TranslationSourceIcon(ExampleSource.DICTIONARY)
-                    }
-                    if (sense.tags.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { sense.tags.forEach { DictionaryLabel(it) } }
-                    (sense.examples + fallback).forEach { example ->
-                        val accent = MaterialTheme.colorScheme.primary
-                        Row(Modifier.fillMaxWidth().padding(start = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-                            Box(Modifier.width(2.dp).fillMaxHeight().background(accent))
-                            Column(Modifier.weight(1f)) {
-                                Row(verticalAlignment = Alignment.Top) {
-                                    SelectionContainer(Modifier.weight(1f)) { Text(example.text, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(example.text)).copy(fontStyle = FontStyle.Italic)) }
-                                    IconButton(onClick = { speak(example.text) }, Modifier.size(32.dp)) { Icon(Icons.Default.VolumeUp, stringResource(Res.string.own_listen), Modifier.size(16.dp)) }
-                                }
-                                // Persian missing in data for many entries: fall back to English.
-                                val translated = when (target) { Languages.PERSIAN.code -> example.fa.ifBlank { example.en }; Languages.ENGLISH.code -> example.en; else -> "" }
-                                if (translated.isNotBlank()) Text(translated, style = MaterialTheme.typography.bodySmall.merge(contentStyle(translated)), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
-                    if (sense.synonyms.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        sense.synonyms.forEach { Text(it, Modifier.clickable { onLookup(it) }.padding(vertical = 4.dp), style = MaterialTheme.typography.bodySmall.merge(contentStyle(it)), color = MaterialTheme.colorScheme.primary) }
-                    }
-                }
-                if (index < shownSenses.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .45f))
-            }
-            if (entry.senses.size > 3) TextButton(onClick = { sensesExpanded = !sensesExpanded }, contentPadding = PaddingValues(0.dp)) { Text(if (sensesExpanded) stringResource(Res.string.own_show_less) else stringResource(Res.string.own_show_all_meanings, entry.senses.size)) }
-            if (entry.moreExamples.size > 4 || (entry.moreExamples.isNotEmpty() && entry.senses.none { it.examples.isEmpty() })) {
-                HorizontalDivider()
-                Text(stringResource(Res.string.own_more_examples), style = MaterialTheme.typography.titleSmall)
-                entry.moreExamples.drop(if (entry.senses.any { it.examples.isEmpty() }) 4 else 0).take(5).forEach { TextButton(onClick = { speak(it) }, contentPadding = PaddingValues(0.dp)) { Text(it, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(it)).copy(fontStyle = FontStyle.Italic)) } }
-            }
-            if (entry.expressions.isNotEmpty()) {
-                HorizontalDivider()
-                Text(stringResource(Res.string.own_expressions), style = MaterialTheme.typography.titleSmall)
-                Column { entry.expressions.take(if (expressionExpanded) entry.expressions.size else 6).forEach { expression ->
-                    TextButton(onClick = { onLookup(expression) }, contentPadding = PaddingValues(vertical = 4.dp)) { Text(expression, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium.merge(contentStyle(expression))) }
-                }
-                if (entry.expressions.size > 6) TextButton(onClick = { expressionExpanded = !expressionExpanded }) { Text(stringResource(if (expressionExpanded) Res.string.own_show_less else Res.string.own_show_more)) } }
-            }
-            if (entry.forms.isNotEmpty()) OwnDictionaryForms(entry, lang)
         }
     }
 }
 
+private val tableTenses = listOf("pres", "impf", "fut", "cond", "subj")
+
+private fun entryTenses(entry: Entry, lang: LanguageSpec): List<String> =
+    if (lang.dictionaryPronouns.isNotEmpty()) dictionaryConjugationTenses(entry.forms, lang)
+    else tableTenses.filter { key -> entry.forms[key].orEmpty().any(String::isNotBlank) }
+
+/** Forms outside the tables that the top of the entry does not already show. */
+private fun remainingForms(entry: Entry, lang: LanguageSpec, shown: Set<String>): Map<String, List<String>> {
+    val hidden = shown + entryTenses(entry, lang) + setOf("separable", "aspect", "animacy", "indeclinable", "stressed") +
+        (if (lang.code == Languages.RUSSIAN.code) russianCases else emptySet())
+    return entry.forms.filter { (key, values) -> key !in hidden && values.any(String::isNotBlank) && !(key == "inf" && values == listOf(entry.word)) }
+}
+
+/** Number of tenses, cases and other forms the forms section would show; 0 hides it. */
+internal fun dictionaryFormCount(entry: Entry, lang: LanguageSpec, shown: Set<String>): Int =
+    entryTenses(entry, lang).size + remainingForms(entry, lang, shown).size +
+        if (lang.code == Languages.RUSSIAN.code) russianCaseRows(entry.forms).size else 0
+
 @Composable
-internal fun OwnDictionaryForms(entry: Entry, lang: LanguageSpec) {
+internal fun OwnDictionaryForms(entry: Entry, lang: LanguageSpec, shown: Set<String>) {
     val german = lang.code == Languages.GERMAN.code
     val names = formCodeNames(lang)
     val structuredForms = lang.dictionaryPronouns.isNotEmpty()
-    val tenseKeys = conjugationResources(lang).keys
     val tenseKey: (String) -> String = if (german) ::germanTenseKey else { code -> code }
-    val tenses = when {
-        structuredForms -> dictionaryConjugationTenses(entry.forms, lang)
-        entry.pos.contains("verb", true) || entry.forms.keys.any { it in setOf("ind", "subj", "cond", "imp") } ->
-            listOf("pres", "impf", "fut", "cond", "subj")
-        else -> emptyList()
-    }
-    Text(stringResource(Res.string.own_dictionary_forms), style = MaterialTheme.typography.titleSmall)
+    val tenses = entryTenses(entry, lang)
     if (tenses.isNotEmpty()) {
         var tense by remember(entry.id, tenses) { mutableStateOf(tenses.first()) }
         val pronouns = dictionaryTensePronouns(tense, lang)
@@ -627,7 +518,10 @@ internal fun OwnDictionaryForms(entry: Entry, lang: LanguageSpec) {
             return if (code.endsWith("_subordinate")) "$label ($subordinate)" else label
         }
         Box {
-            TextButton(onClick = { expanded = true }) { Text(tenseName(tense)) }
+            TextButton(onClick = { expanded = true }) {
+                Text(tenseName(tense))
+                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+            }
             EditorialActionMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 tenses.forEach { code ->
                     DropdownMenuItem(text = { Text(tenseName(code)) }, onClick = { tense = code; expanded = false })
@@ -640,53 +534,31 @@ internal fun OwnDictionaryForms(entry: Entry, lang: LanguageSpec) {
                     if (!structuredForms || form.isNotBlank()) {
                         val pronoun = pronouns.getOrElse(index) { "" }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(pronoun, color = MaterialTheme.colorScheme.onSurfaceVariant, style = contentStyle(pronoun))
-                            Text(form, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(form)))
+                            Text(pronoun, color = MaterialTheme.colorScheme.onSurfaceVariant, style = sizedContentStyle(pronoun, MaterialTheme.typography.bodyMedium))
+                            Text(form, style = sizedContentStyle(form, MaterialTheme.typography.bodyMedium))
                         }
                     }
                 }
             }
         }
     }
-    val russian = lang.code == Languages.RUSSIAN.code
-    if (russian) RussianCaseTable(entry.forms)
-    if (structuredForms) {
-        entry.forms.filterKeys { tenseKey(it) !in tenseKeys && !(russian && (it == "stressed" || it in russianCases)) }.forEach { (key, forms) ->
-            val values = forms.filter(String::isNotBlank).let { found ->
-                if (russian && key in setOf("aspect", "animacy", "indeclinable")) found.map { names[it] ?: it } else found
-            }
-            if (values.isNotEmpty()) {
-                val label = names[key] ?: key
-                if (german && key == "separable") {
-                    Text(if (values.first() == "true") label else stringResource(Res.string.own_de_inseparable),
-                        style = MaterialTheme.typography.bodySmall)
-                } else {
-                    val text = values.joinToString(", ") { value ->
-                        val article = if (key == "plural" && entry.pos == "noun") dictionaryPluralArticle(value, entry.gender, lang) else null
-                        if (article == null || value.substringBefore(' ').lowercase() in lang.dictionaryLeadingArticles) value
-                        else "$article $value"
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(label, style = MaterialTheme.typography.bodySmall.merge(contentStyle(label)))
-                        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall.merge(contentStyle(text)))
-                    }
-                }
-            }
+    if (lang.code == Languages.RUSSIAN.code) RussianCaseTable(entry.forms)
+    remainingForms(entry, lang, shown).forEach { (key, forms) ->
+        val label = names[key] ?: key
+        val text = forms.filter(String::isNotBlank).joinToString(", ") {
+            if (key == "plural" && entry.pos == "noun") withPluralArticle(it, entry.gender, lang) else it
         }
-    } else if (tenses.isNotEmpty()) {
-        listOf("pp", "ppr", "inf", "aux").forEach { key ->
-            entry.forms[key]?.firstOrNull()?.let { Text("${names[key] ?: key}: $it", style = MaterialTheme.typography.bodySmall.merge(contentStyle(it))) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(label, style = sizedContentStyle(label, MaterialTheme.typography.bodySmall))
+            Text(text, Modifier.weight(1f), style = sizedContentStyle(text, MaterialTheme.typography.bodySmall))
         }
-    } else {
-        Text(entry.forms.entries.joinToString(" · ") { (key, values) -> "${names[key] ?: key}: ${values.joinToString(", ")}" },
-            style = MaterialTheme.typography.bodyMedium.merge(contentStyle(entry.word)))
     }
 }
 
 @Composable
-private fun DictionaryLabel(text: String) {
+internal fun DictionaryLabel(text: String) {
     Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = .65f)) {
-        Text(text, Modifier.padding(horizontal = 8.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall.merge(contentStyle(text)), color = MaterialTheme.colorScheme.onSecondaryContainer)
+        Text(text, Modifier.padding(horizontal = 8.dp, vertical = 3.dp), style = sizedContentStyle(text, MaterialTheme.typography.labelSmall), color = MaterialTheme.colorScheme.onSecondaryContainer)
     }
 }
 

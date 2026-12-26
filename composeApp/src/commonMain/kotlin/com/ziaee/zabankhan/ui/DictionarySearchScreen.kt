@@ -9,11 +9,14 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -31,6 +34,7 @@ import com.ziaee.zabankhan.speech.togglePronounce
 import com.ziaee.zabankhan.ui.reader.partOfSpeechResource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
 
@@ -71,11 +75,11 @@ fun DictionarySearchScreen(
         }
     }) { padding ->
         DictionarySearchContent(vm, settings, Modifier.fillMaxSize().padding(padding)
-            .consumeWindowInsets(padding).imePadding().padding(16.dp))
+            .consumeWindowInsets(padding).imePadding().padding(start = 16.dp, end = 16.dp, top = 8.dp))
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalComposeUiApi::class)
 @Composable
 fun DictionarySearchContent(vm: AppViewModel, settings: AppSettings, modifier: Modifier = Modifier, initialQuery: String = "") {
     val lang = settings.learningLang?.let(Languages::byCode) ?: return
@@ -91,11 +95,36 @@ fun DictionarySearchContent(vm: AppViewModel, settings: AppSettings, modifier: M
     val target = settings.meaningLang
     val dictionary = vm.container.ownDictionary
     val listState = key(query) { rememberLazyListState() }
+    // Entries left by tapping an expression or relative, with the scroll position to come back to.
+    var trail by remember(lang, initialQuery) { mutableStateOf(emptyList<Pair<DictionaryHeadword, Int>>()) }
+    var restoreScroll by remember { mutableStateOf(0) }
     fun selectHeadword(headword: DictionaryHeadword) {
         val recent = lang.code to headword
         vm.recentDictionaryHeadwords = (listOf(recent) + vm.recentDictionaryHeadwords.filterNot { it == recent }).take(8)
         keyboard?.hide()
         selected = headword
+    }
+    fun openFromEntry(next: DictionaryHeadword, scroll: Int) {
+        selected?.let { trail = trail + (it to scroll) }
+        selectHeadword(next)
+    }
+    val scope = rememberCoroutineScope()
+    /** A synonym or any tapped word: its entry (same part of speech first), or the results when it has none. */
+    fun openWord(word: String, scroll: Int) {
+        val from = selected
+        scope.launch {
+            val entries = try {
+                dictionary.lookup(word, lang).entries
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                emptyList()
+            }
+            if (selected != from) return@launch
+            val entry = entries.firstOrNull { it.pos == from?.pos } ?: entries.firstOrNull()
+            if (entry != null) openFromEntry(DictionaryHeadword(entry.word, entry.pos), scroll)
+            else { query = word; selected = null; trail = emptyList() }
+        }
     }
 
     LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
@@ -136,15 +165,15 @@ fun DictionarySearchContent(vm: AppViewModel, settings: AppSettings, modifier: M
         }
     }
     val hint = stringResource(Res.string.own_search_hint, lang.nativeName)
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         EditorialSearchEntry(
             value = query,
-            onValueChange = { query = it; selected = null },
+            onValueChange = { query = it; selected = null; trail = emptyList() },
             modifier = Modifier.focusRequester(focusRequester),
             hint = hint,
             trailingIcon = {
                 if (query.isNotEmpty()) EditorialIconButton(
-                    onClick = { query = ""; selected = null; focusRequester.requestFocus() },
+                    onClick = { query = ""; selected = null; trail = emptyList(); focusRequester.requestFocus() },
                     icon = Icons.Default.Close,
                     contentDescription = stringResource(Res.string.action_clear),
                 )
@@ -152,19 +181,30 @@ fun DictionarySearchContent(vm: AppViewModel, settings: AppSettings, modifier: M
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
         )
-        if (selected != null) {
-            TextButton(onClick = { selected = null }) { Text(stringResource(Res.string.own_search_results)) }
+        val previous = trail.lastOrNull()
+        fun back() {
+            trail = trail.dropLast(1)
+            restoreScroll = previous?.second ?: 0
+            selected = previous?.first
         }
+        BackHandler(enabled = selected != null) { back() }
         val current = lookup
         if (current != null) {
             val scroll = rememberScrollState()
-            LaunchedEffect(current) { scroll.scrollTo(0) }
+            LaunchedEffect(current) { scroll.scrollToWhenReady(restoreScroll); restoreScroll = 0 }
             Column(Modifier.weight(1f).verticalScroll(scroll)) {
                 OwnDictionaryBlock(
                     current, lang, target, vm, 0L, "",
                     speak = { tts.togglePronounce(it, lang.code, settings) },
-                    onLookup = { word -> query = word; selected = null },
-                    onFamilyLookup = ::selectHeadword,
+                    title = {
+                        TextButton(onClick = ::back, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (previous != null) stringResource(Res.string.own_back_to, previous.first.word) else stringResource(Res.string.own_search_results))
+                        }
+                    },
+                    onLookup = { openWord(it, scroll.value) },
+                    onFamilyLookup = { openFromEntry(it, scroll.value) },
                 )
             }
         } else {
