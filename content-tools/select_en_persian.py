@@ -72,7 +72,9 @@ RUSSIAN_NOTES = (
     "or two-way trips; keep foot and vehicle apart where Persian would. ё and е spell the same "
     "sound but все 'all' and всё 'everything' differ. Stress separates homographs (за́мок 'castle', "
     "замо́к 'lock'; му́ка 'torment', мука́ 'flour'), so follow the English gloss. Russian animacy "
-    "and grammatical gender stay implicit in Persian. Judge or translate only the supplied sense.\n\n"
+    "and grammatical gender stay implicit in Persian. A gloss 'passive of X' is not a pure grammar "
+    "gloss: give the usual meaning of the -ся verb itself (продолжаться: ادامه یافتن). A gloss 'Used "
+    "other than figuratively' asks for the literal meaning of the phrase. Judge or translate only the supplied sense.\n\n"
 )
 
 
