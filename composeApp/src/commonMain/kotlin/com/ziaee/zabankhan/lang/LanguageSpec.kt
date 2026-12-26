@@ -75,7 +75,15 @@ data class LanguageSpec(
     val dictionarySearchFoldsTypedAccents: Boolean = false,
     val idiomGapWords: Set<String> = emptySet(),
     val idiomGapLemmas: Set<String> = emptySet(),
-)
+    /** Repository that serves all downloads of this language; null keeps the original learn and dict repositories, which are near the 1 GB Pages limit. */
+    val contentRepo: String? = null,
+) {
+    /** Lessons, images, audio, datasets and video clips. */
+    val learnBase: String get() = PAGES + (contentRepo ?: "zabankhan-learn") + "/"
+    val dictionaryBase: String get() = PAGES + (contentRepo ?: "zabankhan-dict") + "/"
+}
+
+private const val PAGES = "https://ziaeemehr.github.io/"
 
 object Languages {
     val FRENCH = LanguageSpec(
@@ -292,6 +300,7 @@ object Languages {
         matchDistinctAccents = "èéàìòù",
         dictionarySearchFoldsTypedAccents = true,
         experimental = true,
+        contentRepo = "zabankhan-langs",
     )
     val RUSSIAN = LanguageSpec(
         "ru", "Russian", "Русский", Script.CYRILLIC, TextDir.LTR, emptyList(), "ru-RU", "ru-RU", listOf(
@@ -356,3 +365,6 @@ fun percentEncode(word: String): String = buildString {
         else { append('%'); append(hex[value shr 4]); append(hex[value and 15]) }
     }
 }
+
+/** Folders that are not a language (old French paths such as `images/a2`) stay in the original repository. */
+fun learnBase(code: String): String = (Languages.byCode(code) ?: Languages.FRENCH).learnBase
