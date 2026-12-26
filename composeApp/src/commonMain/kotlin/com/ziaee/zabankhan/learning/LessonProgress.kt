@@ -14,6 +14,8 @@ import com.ziaee.zabankhan.lang.normalizeVocabWord
 import com.ziaee.zabankhan.lang.VocabHighlighter
 import com.ziaee.zabankhan.lang.SavedVocab
 import com.ziaee.zabankhan.srs.VocabStatus
+import com.ziaee.zabankhan.plan.DailyPlanPrefs
+import com.ziaee.zabankhan.statistics.localToday
 import com.ziaee.zabankhan.data.VocabEntry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -232,6 +234,7 @@ class LessonAnswerPrefs(private val store: DataStore<Preferences>, keyName: Stri
             store.edit { prefs ->
                 updateBest(prefs, lessonId, correct)
                 prefs.remove(draftKey(language, level, lessonId))
+                DailyPlanPrefs.recordLesson(prefs, localToday().toString(), language, "$level:$lessonId")
             }
         }
     }

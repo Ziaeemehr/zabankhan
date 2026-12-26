@@ -18,6 +18,10 @@ import com.ziaee.zabankhan.data.*
 import com.ziaee.zabankhan.discover.*
 import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.feedback.HomeFeedbackEntry
+import com.ziaee.zabankhan.learning.DialoguePreviewLesson
+import com.ziaee.zabankhan.learning.LessonDownloadsState
+import com.ziaee.zabankhan.learning.loadDialogueBundle
+import com.ziaee.zabankhan.plan.*
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.srs.*
 import com.ziaee.zabankhan.statistics.*
@@ -36,7 +40,7 @@ import com.ziaee.zabankhan.watch.WatchHistory
 
 /** Home dashboard ported from French Reader's ui/home/HomeScreen.kt: progress, resume cards, review, then resource cards. */
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable fun HomeScreen(
+@Composable internal fun HomeScreen(
     vm: AppViewModel, settings: AppSettings, open: (Long) -> Unit, add: () -> Unit,
     review: () -> Unit, watch: () -> Unit, progress: () -> Unit = {}, discover: () -> Unit = {},
     grammar: () -> Unit = {}, exams: () -> Unit = {}, openSettings: () -> Unit = {},
@@ -46,6 +50,10 @@ import com.ziaee.zabankhan.watch.WatchHistory
     feedback: (() -> Unit)? = null,
     openDictionary: () -> Unit = {},
     releaseAnnouncements: () -> Unit = {},
+    openLesson: (DialoguePreviewLesson) -> Unit = {},
+    library: () -> Unit = {},
+    planLevel: () -> Unit = {},
+    lessonDownloads: LessonDownloadsState? = null,
 ) {
     val motivation by vm.progress.collectAsState()
     val lang = requireNotNull(settings.learningLang)
@@ -64,7 +72,10 @@ import com.ziaee.zabankhan.watch.WatchHistory
         val sources = ContentSources.forLanguage(spec).filterIsInstance<NewsSource>()
         value = loadNews(sources) { NewsFetcher(vm.container.http).fetchItems(it.feedUrl, 25) }.headlines.size
     }
-    com.ziaee.zabankhan.watch.VideoSuggestionDialog(vm, settings, spec) { id -> watchVideo(id, "", "") }
+    val planState by vm.container.settings.dailyPlan.state.collectAsState(null)
+    val level = planState?.levels?.get(lang)
+    // The daily plan already suggests a video, so the popup is only for learners without a plan.
+    if (planState != null && level == null) com.ziaee.zabankhan.watch.VideoSuggestionDialog(vm, settings, spec) { id -> watchVideo(id, "", "") }
     val reviews = reviewState.orEmpty()
     val reviewMinutes = remember(reviewState) { com.ziaee.zabankhan.statistics.reviewMinutesByDate(reviewState.orEmpty()) }
     val allWords = wordsState.orEmpty()
@@ -78,6 +89,22 @@ import com.ziaee.zabankhan.watch.WatchHistory
             .map { it.reviewCard() }
     }
     val due = reviewableCount(activeCards, now, remaining)
+    LaunchedEffect(lang, level, today, statsReady, lessonDownloads?.revision) {
+        if (level != null && statsReady) prepareDailyPlan(vm.container, spec, level, settings.dailyGoalMinutes, due, today)
+    }
+    val todayKey = planKey(today.toString(), lang)
+    val planTargets = planState?.days?.get(todayKey)?.takeIf { level != null }
+    val planPicks = planState?.picks?.get(lang)?.takeIf { it.date == today.toString() }
+    val planStatus = planTargets?.let { targets ->
+        val facts = remember(activity, reviewState, planState) {
+            planFacts(activity, reviews, planState?.lessons.orEmpty(), kotlinx.datetime.TimeZone.currentSystemDefault())[todayKey] ?: PlanFacts()
+        }
+        // Cards can disappear from the queue (deleted, suspended, synced); a task must stay reachable.
+        LaunchedEffect(statsReady, due, facts.reviews, targets) {
+            if (statsReady && due == 0 && facts.reviews < targets.reviews) vm.container.settings.dailyPlan.setTargets(today.toString(), lang, targets.copy(reviews = facts.reviews))
+        }
+        planStatus(targets, facts)
+    }
     val spacing = ZabankhanDesign.spacing
     val container = vm.container
     val drive = rememberDriveAuth()
@@ -145,6 +172,8 @@ import com.ziaee.zabankhan.watch.WatchHistory
                                 }
                             },
                             remove = { removeTarget = it },
+                            level = level,
+                            changeLevel = planLevel,
                         )
                     }
                     IconButton(onClick = openDictionary) { Icon(Icons.Default.Search, stringResource(Res.string.own_search)) }
@@ -170,9 +199,21 @@ import com.ziaee.zabankhan.watch.WatchHistory
                 if (statsReady) item {
                     ProgressCard(
                         HomeProgress(activityStreak(activity, today, reviews, attemptsState.orEmpty()), allWords.count { it.createdAtMs >= com.ziaee.zabankhan.data.nowMs() - 7 * 86_400_000L },
-                            allWords.count { it.srsState().status() == VocabStatus.LEARNED }, (activityMinutes(activity, today, 1).total + (reviewMinutes[today.toString()] ?: 0.0)).roundToInt(), settings.dailyGoalMinutes),
-                        onOpen = progress, onSavedWords = words, motivation = motivation, onAchievements = achievements,
+                            allWords.count { it.srsState().status() == VocabStatus.LEARNED }, (activityMinutes(activity, today, 1).total + (reviewMinutes[today.toString()] ?: 0.0)).roundToInt()),
+                        onOpen = progress, onSavedWords = words, motivation = motivation,
                     )
+                }
+                if (statsReady && planState != null && level == null) item(key = "plan-setup") { PlanSetupCard(planLevel) }
+                if (statsReady && level != null && planTargets != null && planStatus != null && planStatus.total > 0) item(key = "daily-plan") {
+                    val plan = vm.container.settings.dailyPlan
+                    DailyPlanCard(planTargets, planStatus, planPicks, level, PlanActions(
+                        review = review,
+                        lesson = { pick -> vm.action { loadDialogueBundle(lang, level).lessons.firstOrNull { it.id == pick.id }?.let(openLesson) } },
+                        read = { recentState?.firstOrNull()?.let { open(it.id) } ?: library() },
+                        video = { pick -> if (pick == null) watch() else watchVideo(pick.id, "", "") },
+                        swapLesson = { vm.action { plan.updatePicks(lang) { old -> requireNotNull(old).let { it.copy(lessonIndex = (it.lessonIndex + 1) % it.lessons.size) } } } },
+                        swapVideo = { vm.action { plan.updatePicks(lang) { old -> requireNotNull(old).let { it.copy(videoIndex = (it.videoIndex + 1) % it.videos.size) } } } },
+                    ), lessonDownload = { lessonDownloads?.let { PlanLessonDownload(lang, level, it) } })
                 }
                 if (showSignIn) item(key = "sign-in-reminder") {
                     SignInCard(
@@ -221,7 +262,8 @@ import com.ziaee.zabankhan.watch.WatchHistory
                         },
                     )
                 }
-                if (statsReady) item(key = "daily-review") { DailyReviewCard(due, review) }
+                // Within the plan the review is its first row; the rest of the queue is offered once the day is complete.
+                if (statsReady && (planStatus == null || planStatus.total == 0 || (planStatus.complete && due > 0))) item(key = "daily-review") { DailyReviewCard(due, review) }
                 item(key = "shortcuts") {
                     HomeShortcuts(spec, headlineCount, watch, shadow, news, grammar, datasets, exams)
                 }

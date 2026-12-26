@@ -72,13 +72,11 @@ internal fun homeLibraryColors(base: ColorScheme): ColorScheme {
     )
 }
 
-data class HomeProgress(val streakDays: Int, val weekNewWords: Int, val learnedWords: Int, val todayMinutes: Int, val goalMinutes: Int)
+data class HomeProgress(val streakDays: Int, val weekNewWords: Int, val learnedWords: Int, val todayMinutes: Int)
 
 @Composable
 fun ProgressCard(state: HomeProgress, onOpen: () -> Unit, onSavedWords: () -> Unit, modifier: Modifier = Modifier,
-    motivation: com.ziaee.zabankhan.progress.ProgressSummary? = null, onAchievements: () -> Unit = {}) {
-    val progress = (state.todayMinutes.toFloat() / state.goalMinutes.coerceAtLeast(1)).coerceIn(0f, 1f)
-    val goalReached = progress >= 1f
+    motivation: com.ziaee.zabankhan.progress.ProgressSummary? = null) {
     val colors = MaterialTheme.colorScheme
     EditorialCard(modifier, onClick = onOpen, containerColor = colors.secondaryContainer) {
         Column(Modifier.drawBehind {
@@ -87,18 +85,6 @@ fun ProgressCard(state: HomeProgress, onOpen: () -> Unit, onSavedWords: () -> Un
                 drawCircle(colors.onSecondaryContainer.copy(alpha = .045f), radius.toPx(), edge, style = Stroke(12.dp.toPx()))
             }
         }.padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 6.dp)) {
-            motivation?.let { summary ->
-                Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    AssistChip(onClick = onAchievements, label = { Text(stringResource(Res.string.progress_level, formatReaderNumber(summary.level))) },
-                        leadingIcon = { Icon(Icons.Default.EmojiEvents, null, Modifier.size(16.dp)) })
-                    LinearProgressIndicator(progress = { summary.levelFraction }, modifier = Modifier.weight(1f).height(3.dp),
-                        drawStopIndicator = {})
-                    IconButton(onClick = onOpen) {
-                        Icon(Icons.Default.BarChart, stringResource(Res.string.home_progress_details))
-                    }
-                }
-            }
             Row(Modifier.fillMaxWidth().padding(end = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ProgressStat(Icons.Default.LocalFireDepartment, Color(0xFFF2994A), formatReaderNumber(state.streakDays),
                     pluralStringResource(Res.plurals.home_streak_days, state.streakDays), Modifier.weight(1f))
@@ -109,21 +95,19 @@ fun ProgressCard(state: HomeProgress, onOpen: () -> Unit, onSavedWords: () -> Un
                     stringResource(Res.string.home_learned_short),
                     Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable(onClick = onSavedWords))
             }
-            val fill = if (goalReached) listOf(colors.tertiary, Color(0xFF3F9D6B)) else listOf(colors.primary, Color(0xFFF2994A))
-            Column(Modifier.fillMaxWidth().padding(end = 8.dp, top = 6.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(if (goalReached) Icons.Default.CheckCircle else Icons.Default.Timer, null, Modifier.size(16.dp),
-                        tint = if (goalReached) colors.tertiary else colors.primary)
-                    Text(if (goalReached) stringResource(Res.string.activity_goal_done).replace("✓", "").trim()
-                        else stringResource(Res.string.home_goal_caption, formatReaderNumber(state.todayMinutes), formatReaderNumber(state.goalMinutes)),
-                        Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = colors.onSecondaryContainer, maxLines = 1)
-                    Text(formatReaderNumber((progress * 100).roundToInt()) + "%",
-                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
-                        color = if (goalReached) colors.tertiary else colors.primary)
-                }
-                Box(Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(50)).background(colors.onSurface.copy(alpha = 0.08f))) {
-                    if (progress > 0f) Box(Modifier.fillMaxWidth(progress.coerceAtLeast(0.04f)).fillMaxHeight()
-                        .clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(fill)))
+            motivation?.let { summary ->
+                val progress = (summary.weeklyPoints.toFloat() / summary.weeklyGoal).coerceIn(0f, 1f)
+                Column(Modifier.fillMaxWidth().padding(end = 8.dp, top = 6.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(Res.string.progress_weekly, formatReaderNumber(summary.weeklyPoints.toInt()), formatReaderNumber(summary.weeklyGoal)),
+                            Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = colors.onSecondaryContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(stringResource(Res.string.home_progress_details), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = colors.primary)
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(16.dp), tint = colors.primary)
+                    }
+                    Box(Modifier.fillMaxWidth().height(9.dp).clip(RoundedCornerShape(50)).background(colors.onSurface.copy(alpha = 0.08f))) {
+                        if (progress > 0f) Box(Modifier.fillMaxWidth(progress.coerceAtLeast(0.03f)).fillMaxHeight()
+                            .clip(RoundedCornerShape(50)).background(colors.primary))
+                    }
                 }
             }
         }

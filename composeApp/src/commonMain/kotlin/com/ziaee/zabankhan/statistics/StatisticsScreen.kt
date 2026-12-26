@@ -25,11 +25,13 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.layout.FlowRow
 import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.data.*
+import com.ziaee.zabankhan.plan.*
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.srs.VocabStatus
 import com.ziaee.zabankhan.srs.status
@@ -46,7 +48,7 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atStartOfDayIn
 
-@Composable fun StatisticsScreen(vm: AppViewModel, settings: AppSettings, back: () -> Unit, openStudyLog: () -> Unit = {}) {
+@Composable fun StatisticsScreen(vm: AppViewModel, settings: AppSettings, back: () -> Unit, openStudyLog: () -> Unit = {}, openAchievements: () -> Unit = {}) {
     val lang = requireNotNull(settings.learningLang)
     val rows by remember(lang) { vm.container.database.activity().observe(lang) }.collectAsState(emptyList())
     val writing = if (lang == Languages.FRENCH.code) {
@@ -63,12 +65,42 @@ import kotlinx.datetime.atStartOfDayIn
     var reviews by remember(lang) { mutableStateOf(emptyList<ReviewLogEntry>()) }
     LaunchedEffect(lang) { while (true) { today = localToday(); reviews = vm.container.vocab.reviewLogSince(lang, 0); delay(30_000) } }
     Page(topBar = { EditorialTopAppBar(stringResource(Res.string.h2_progress), back) }) {
+        val dayReviewMinutes = remember(reviews) { reviewMinutesByDate(reviews) }
+        val week = remember(rows, studyState.allSessions, dayReviewMinutes, today) {
+            weekComparison(today) { studyPeriodMinutes(rows, studyState.allSessions, dayReviewMinutes, it, 1) }
+        }
+        val plan by vm.container.settings.dailyPlan.state.collectAsState(DailyPlanState())
+        val fullDays = remember(plan, rows, reviews, lang) {
+            completedPlanKeys(plan.days.filterKeys { it.endsWith("|$lang") }, planFacts(rows, reviews, plan.lessons, kotlinx.datetime.TimeZone.currentSystemDefault()))
+                .mapTo(mutableSetOf()) { it.substringBefore('|') }
+        }
+        val summary by vm.progress.collectAsState()
+        WeekComparisonCard(week, today)
+        if (lang in plan.levels) FullDaysCard(fullDays, today)
+        summary?.let { loaded ->
+            WeekPointsCard(loaded)
+            EditorialCard(onClick = openAchievements, containerColor = MaterialTheme.colorScheme.tertiaryContainer) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(Icons.Default.EmojiEvents, null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(Res.string.progress_level, formatReaderNumber(loaded.level)), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(Res.string.progress_achievements), style = MaterialTheme.typography.bodySmall)
+                    }
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+                }
+            }
+        }
+        var showDetails by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
         FilledTonalButton(onClick = openStudyLog, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
             Icon(Icons.Default.Add, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text(stringResource(Res.string.study_log_title) + " · " + stringResource(Res.string.study_log_add_time))
         }
-        val reviewMinutes = remember(reviews) { reviewMinutesByDate(reviews) }
+        OutlinedButton({ showDetails = !showDetails }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Text(stringResource(if (showDetails) Res.string.week_hide_details else Res.string.week_show_details))
+        }
+        if (!showDetails) return@Page
+        val reviewMinutes = dayReviewMinutes
         val streak = activityStreak(rows, today, reviews, attempts, manualSessions = studyState.allSessions, lang = lang, writingDays = writing.keys)
         val knownWords = wordStatusCounts(words).known
         val weekMinutes = studyPeriodMinutes(rows, studyState.allSessions, reviewMinutes, today, 7)
