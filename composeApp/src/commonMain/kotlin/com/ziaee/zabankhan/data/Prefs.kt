@@ -515,6 +515,10 @@ internal val AppSettings.translationPrefs: LlmPrefs get() = cloudModelPrefs ?: L
     onlineModel = llmModel.ifBlank { LlmProvider.OPENROUTER.defaultModel }
 )
 
+/** The provider the saved key belongs to. The assistant keeps using it while Google or a local model translates. */
+internal val AppSettings.cloudProviderId: String get() =
+    if (translationEngine(llmProvider) == TranslationEngine.ONLINE) llmProvider else cloudModelPrefs?.onlineProviderId.orEmpty()
+
 /** French Reader VocabPrefs.getIntervals, with the bounds used by its settings stepper. */
 internal fun restoreReviewIntervals(raw: String?): List<Long> = raw?.split(',')
     ?.mapNotNull(String::toLongOrNull)

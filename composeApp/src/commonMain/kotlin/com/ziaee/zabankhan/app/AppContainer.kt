@@ -126,8 +126,9 @@ class AppContainer(
     private var translationConfig: List<String>? = null
     private var repository: TranslationRepository? = null
     private fun llmClient(settings: AppSettings): LlmClient? {
-        val provider = LlmProvider.entries.firstOrNull { it.name == settings.llmProvider }
-        val url = provider?.baseUrl ?: settings.llmProvider.takeIf { it.startsWith("https://") }.orEmpty()
+        val providerId = settings.cloudProviderId
+        val provider = LlmProvider.entries.firstOrNull { it.name == providerId }
+        val url = provider?.baseUrl ?: providerId.takeIf { it.startsWith("https://") }.orEmpty()
         val model = settings.llmModel.ifBlank { provider?.defaultModel.orEmpty() }
         return if (url.isNotBlank() && settings.llmApiKey.isNotBlank() && model.isNotBlank()) {
             LlmClient(http, url, model, settings.llmApiKey, false, provider)
@@ -140,7 +141,8 @@ class AppContainer(
             val provider = LlmProvider.entries.firstOrNull { it.name == settings.llmProvider }
             val url = provider?.baseUrl ?: settings.llmProvider.takeIf { it.startsWith("https://") }.orEmpty()
             val model = settings.llmModel.ifBlank { provider?.defaultModel.orEmpty() }
-            val llm = local?.let { localTranslator(offlineAssistant, it) } ?: llmClient(settings)?.let { LlmTranslator(it, "$url:$model") }
+            val llm = local?.let { localTranslator(offlineAssistant, it) } ?: llmClient(settings)
+                ?.takeIf { translationEngine(settings.llmProvider) == TranslationEngine.ONLINE }?.let { LlmTranslator(it, "$url:$model") }
             repository = TranslationRepository(http, cache, llm)
             translationConfig = config
         }

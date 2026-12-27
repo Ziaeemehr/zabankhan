@@ -2,6 +2,7 @@ package com.ziaee.zabankhan.assistant
 
 import com.ziaee.zabankhan.data.AppSettings
 import com.ziaee.zabankhan.data.SettingsRepository
+import com.ziaee.zabankhan.data.cloudProviderId
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.translate.llm.LlmClient
 import com.ziaee.zabankhan.translate.llm.LlmError
@@ -36,10 +37,10 @@ class AssistantService(
         settings.assistantProvider, offline.activeModel.value != null, cloudConfigured(settings)
     )
     suspend fun chooseProvider(provider: AssistantProvider) = settings.setAssistantProvider(provider.name)
-    fun cloudProviderName(settings: AppSettings): String = LlmProvider.entries.firstOrNull { it.name == settings.llmProvider }?.let {
+    fun cloudProviderName(settings: AppSettings): String = LlmProvider.entries.firstOrNull { it.name == settings.cloudProviderId }?.let {
         when (it) { LlmProvider.OPENROUTER -> "OpenRouter"; LlmProvider.DEEPSEEK -> "DeepSeek"; LlmProvider.QWEN -> "Qwen"; LlmProvider.KIMI -> "Kimi"; LlmProvider.CUSTOM -> "Custom" }
     }
-        ?: settings.llmProvider.takeIf { it.startsWith("https://") }?.let { "Custom" }.orEmpty()
+        ?: settings.cloudProviderId.takeIf { it.startsWith("https://") }?.let { "Custom" }.orEmpty()
     fun providerLabel(provider: AssistantProvider, settings: AppSettings): String = when (provider) {
         AssistantProvider.OFFLINE -> "On-device · ${offline.activeModel.value?.displayName ?: "Gemma"}"
         AssistantProvider.CLOUD -> "Cloud · ${cloudProviderName(settings)}"

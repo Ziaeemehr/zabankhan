@@ -58,8 +58,11 @@ class CloudModelSettingsTest {
         repository.saveCloud("OPENROUTER", "secret", online)
         repository.chooseTranslationEngine(online.copy(engine = TranslationEngine.COMPUTER))
         assertEquals(LOCAL_LLM, repository.current().llmProvider)
+        assertEquals("OPENROUTER", repository.current().cloudProviderId)
         repository.chooseTranslationEngine(online.copy(engine = TranslationEngine.GOOGLE))
         assertEquals("", repository.current().llmProvider)
+        // The assistant stays on the saved cloud model while Google translates.
+        assertEquals("OPENROUTER", repository.current().cloudProviderId)
         repository.setCloudTranslationEnabled(false)
         repository.chooseTranslationEngine(repository.current().translationPrefs.copy(engine = TranslationEngine.ONLINE))
         val restored = repository.current()

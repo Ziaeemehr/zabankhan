@@ -14,6 +14,7 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 - Interactive lessons: tap a word to look it up. Downloading a level also downloads its pictures. Pictures no longer cut off heads, and text no longer hides under the chat button.
 - Dictionary: one compact card per word, with the main meanings first and the rest in sections. The offline dictionaries are one short list.
 - Videos have a seek bar that shows the length.
+- The assistant keeps its cloud model when you choose Google for translation.
 - Easy stories can carry sentence translations that work offline. Vikidia is available for Spanish and Italian.
 - French uses the voice Henri by default, because Denise adds a sound before some single words. A voice that you chose is kept.
 - On the desktop, hovering an icon button shows its name.
