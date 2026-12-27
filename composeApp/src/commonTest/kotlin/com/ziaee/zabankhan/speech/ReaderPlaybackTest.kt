@@ -74,6 +74,23 @@ class ReaderPlaybackTest {
         playback.sentenceOnly("Word.", 20, 1f, null); assertEquals(20..24, playback.sentence.value)
         tts.done(); assertNull(playback.sentence.value); assertEquals("Word.", tts.text)
     }
+    @Test fun playingFromTheTopSwitchesToRecordingsAtTheDialogue() {
+        val tts = FakeTts()
+        val playback = ReaderPlayback(tts, listOf(
+            SpokenParagraph("", 0),
+            SpokenParagraph("Intro. More.", 5),
+            SpokenParagraph("", 20),
+            SpokenParagraph("Hi.", 30, (30..32).toList(), "t1.mp3"),
+            SpokenParagraph("Bye.", 40, (40..43).toList(), "t2.mp3"),
+        ), Languages.ENGLISH)
+        playback.resume(0, 1f, null)
+        assertEquals("Intro. More.", tts.text)
+        tts.done()
+        assertEquals("t1.mp3", tts.recording)
+        tts.done()
+        assertEquals("t2.mp3", tts.recording)
+        assertEquals(1, tts.speakCalls)
+    }
     @Test fun recordedTurnIsOneNavigationStepAndResumesFromItsStart() {
         val tts = FakeTts()
         val playback = ReaderPlayback(tts, listOf(
