@@ -2,12 +2,22 @@
 
 User-visible changes per release. Release notes on GitHub carry the same text in English and Persian.
 
-## Unreleased
+## 2.2.0
 
 - Added Italian as an experimental learning language: offline dictionary with Persian and English meanings, grammar from A1 to B2 with posters and exercises, 4 lessons, starter texts and words, online and offline voices, speech recognition, news and recipes, Wikipedia, Wikisource, and video channels.
 - Added Russian as an experimental learning language: offline dictionary with Persian and English meanings, verb and case tables with stress marks, grammar with posters and exercises, 4 A1 lessons, starter texts and words, online and offline voices, speech recognition, news and recipes, Wikipedia, Wikisource, and video channels.
 - Pronunciation practice accepts correctly spoken words more often with the offline speech model, with no new download.
 - On Android, the phone's own speech recognizer now also works when it has no offline pack for the language: it then recognizes online. A failure is reported as a failure, no longer as "Didn't catch that".
+- An optional alphabet lesson for all six languages: letter and sound cards with recorded audio and pictures, a listening game and a letter board.
+- Home shows a short daily plan for your level, and the progress screen compares this week with the last one. The plan can shrink to one line or be hidden. The video suggestion at launch is gone.
+- One resources page per level, with topics, progress marks, channels, sites and search. It also fixes suggested links, which had been missing since 1.8.0.
+- Interactive lessons: tap a word to look it up. Downloading a level also downloads its pictures. Pictures no longer cut off heads, and text no longer hides under the chat button.
+- Dictionary: one compact card per word, with the main meanings first and the rest in sections. The offline dictionaries are one short list.
+- Videos have a seek bar that shows the length.
+- Easy stories can carry sentence translations that work offline. Vikidia is available for Spanish and Italian.
+- French uses the voice Henri by default, because Denise adds a sound before some single words. A voice that you chose is kept.
+- On the desktop, hovering an icon button shows its name.
+- Android: a smaller APK for 64-bit phones (`play-arm64.apk`) and an install guide.
 
 ## 2.1.2
 

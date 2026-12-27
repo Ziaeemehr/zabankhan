@@ -515,6 +515,8 @@
     <string name="release_announcement_delete">Supprimer</string>
     <string name="release_announcements_empty">Aucune annonce.</string>
     <string name="release_announcement_dismiss">Masquer l’annonce</string>
+    <string name="release_announcement_220_title">Italien, russe et programme du jour</string>
+    <string name="release_announcement_220_body">L’italien et le russe arrivent à titre expérimental : dictionnaire hors ligne, grammaire, voix, vidéos et premières leçons. Les six langues ont une leçon facultative sur l’alphabet, avec sons et images. L’accueil peut afficher un court programme du jour adapté à votre niveau. Dans les leçons interactives, touchez un mot pour voir son sens. La fiche du dictionnaire est plus courte et toutes les ressources sont réunies sur une page.</string>
     <string name="release_announcement_210_title">Synchronisation corrigée et espagnol</string>
     <string name="release_announcement_210_body">Correction importante : dans la version 2.0.0, la synchronisation Drive pouvait supprimer des mots déjà appris. Ce problème est corrigé. S’il vous manque des mots, installez d’abord cette version sur tous vos appareils. Ouvrez ensuite les réglages de sauvegarde et restaurez une sauvegarde protégée antérieure à la perte. L’espagnol arrive à titre expérimental : dictionnaire hors ligne, grammaire, voix, vidéos et premières leçons.</string>
     <string name="release_announcement_200_title">Application de bureau, allemand et leçons d’anglais</string>
