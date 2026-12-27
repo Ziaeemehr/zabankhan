@@ -184,6 +184,22 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      # Runs after the steps above because it overwrites the universal APK and its mapping.
+      - name: Build the smaller 64-bit APK
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          ZABANKHAN_FEEDBACK_ENDPOINT: ${{ vars.ZABANKHAN_FEEDBACK_ENDPOINT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew :composeApp:assemblePlayRelease -PreleaseAbi=arm64-v8a \
+            -PzabankhanSigningProps="$RUNNER_TEMP/release-signing/release.properties" \
+            --console=plain
+          apk="release-assets/zabankhan-$VERSION-play-arm64.apk"
+          cp composeApp/build/outputs/apk/play/release/composeApp-play-release.apk "$apk"
+          abis=$(unzip -Z1 "$apk" 'lib/*' | cut -d/ -f2 | sort -u)
+          [[ "$abis" == arm64-v8a ]] || { echo "::error::Unexpected ABIs: $abis"; exit 1; }
+
       - uses: actions/upload-artifact@v4
         with:
           name: android-release

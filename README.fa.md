@@ -25,7 +25,7 @@
 
 | سیستم | فایل | حداقل سیستم | وضعیت |
 | --- | --- | --- | --- |
-| اندروید | `apk` | اندروید ۸ | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
+| اندروید | `apk` | اندروید ۸ | [دریافت مستقیم](https://github.com/Ziaeemehr/zabankhan/releases/download/v2.1.2/zabankhan-2.1.2-play.apk) · [راهنمای نصب](docs/INSTALL-Android.md) |
 | آی‌اواس | `ipa` بدون امضا | آی‌اواس ۱۶ | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) · [راهنمای نصب](docs/INSTALL-iOS.md) |
 | مک، پردازندهٔ اپل یا اینتل | `dmg` | مک‌اواس ۱۳ | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
 | ویندوز ۶۴ بیتی | `msi` | — | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
