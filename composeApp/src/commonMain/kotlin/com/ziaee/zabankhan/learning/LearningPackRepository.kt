@@ -24,7 +24,7 @@ import okio.Path.Companion.toPath
 
 /** English content is reviewed but not on the published site yet, so its files are read from this fixed commit. */
 internal const val ENGLISH_CONTENT_BASE =
-    "https://raw.githubusercontent.com/Ziaeemehr/zabankhan-learn/58639c3373cd31f433c8c931f5ab227f23c1d269/"
+    "https://raw.githubusercontent.com/Ziaeemehr/zabankhan-learn/69db1a6c6efaace00ad242496a8f76cda9284811/"
 internal val learningPackLanguageCode = Regex("[a-z]{2,8}(-[a-z0-9]{1,8})*")
 
 @Serializable
@@ -242,13 +242,9 @@ private fun installedLearningPackFiles(language: String, level: String, storage:
     }.sortedWith(compareByDescending<InstalledLearningPackFile> { it.version }.thenBy { it.legacy })
 }
 
-// shortcut: the pinned English content has no B1 pictures yet; drop this when ENGLISH_CONTENT_BASE moves to a commit that has them.
-private const val MISSING_COVERS = "images/en/b1/"
-private fun String?.drawn() = this?.takeUnless { it.startsWith(MISSING_COVERS) }
-
 private fun LearningPackBody.asBundle() = DialoguePreviewBundle(
-    units.map { it.asDialogueUnit() }.map { it.copy(cover = it.cover.drawn()) },
-    lessons.map { it.copy(cover = it.cover.drawn()) },
+    units.map { it.asDialogueUnit() },
+    lessons,
 )
 
 /** Downloaded packs may carry authoring fields this version does not read. */
