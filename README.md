@@ -21,11 +21,11 @@
 
 ### نسخه‌ها
 
-آخرین نسخه **۲٫۱٫۲** است. بسته‌های مک و ویندوز امضای رسمی ندارند و سیستم هنگام نصب هشدار می‌دهد. در مک، پس از اولین تلاش برای بازکردن، از **System Settings ← Privacy & Security** گزینهٔ **Open Anyway** را بزنید. در ویندوز **More info** و سپس **Run anyway** را بزنید.
+آخرین نسخه **۲٫۲٫۰** است. بسته‌های مک و ویندوز امضای رسمی ندارند و سیستم هنگام نصب هشدار می‌دهد. در مک، پس از اولین تلاش برای بازکردن، از **System Settings ← Privacy & Security** گزینهٔ **Open Anyway** را بزنید. در ویندوز **More info** و سپس **Run anyway** را بزنید.
 
 | سیستم | فایل | حداقل سیستم | وضعیت |
 | --- | --- | --- | --- |
-| اندروید | `apk` | اندروید ۸ | [دریافت مستقیم](https://github.com/Ziaeemehr/zabankhan/releases/download/v2.1.2/zabankhan-2.1.2-play.apk) · [راهنمای نصب](docs/INSTALL-Android.md) |
+| اندروید | `apk` | اندروید ۸ | [دریافت مستقیم](https://github.com/Ziaeemehr/zabankhan/releases/download/v2.2.0/zabankhan-2.2.0-play.apk) · [راهنمای نصب](docs/INSTALL-Android.md) |
 | آی‌اواس | `ipa` بدون امضا | آی‌اواس ۱۶ | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) · [راهنمای نصب](docs/INSTALL-iOS.md) |
 | مک، پردازندهٔ اپل یا اینتل | `dmg` | مک‌اواس ۱۳ | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
 | ویندوز ۶۴ بیتی | `msi` | — | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
@@ -42,6 +42,14 @@
 | تمرین آزمون | TCF | — | — | — | — | — |
 
 ### تازه‌ها
+
+**در نسخهٔ ۲٫۲**
+
+- **زبان‌های ایتالیایی و روسی (آزمایشی):** دیکشنری آفلاین، دستور زبان، صدا، ویدیو، کلیپ تلفظ و ۴ درس اول.
+- **درس الفبا** با صدا و تصویر برای هر شش زبان.
+- **برنامهٔ روزانه** متناسب با سطح شما در صفحهٔ خانه.
+- **درس‌های تعاملی:** روی هر واژه بزنید تا معنی‌اش را ببینید.
+- **دیکشنری و منابع:** کارت واژه کوتاه‌تر شده و همهٔ منابع یادگیری در یک صفحه آمده‌اند.
 
 **در نسخهٔ ۲٫۱**
 
@@ -101,11 +109,11 @@ Zabankhan helps you learn French, English, German (experimental), Spanish (exper
 
 ### Editions
 
-The latest release is **2.1.2**. The macOS and Windows packages are not signed, so the system warns you when you install them. On macOS, try to open the app once, then choose **Open Anyway** in **System Settings → Privacy & Security**. On Windows, choose **More info**, then **Run anyway**.
+The latest release is **2.2.0**. The macOS and Windows packages are not signed, so the system warns you when you install them. On macOS, try to open the app once, then choose **Open Anyway** in **System Settings → Privacy & Security**. On Windows, choose **More info**, then **Run anyway**.
 
 | System | File | Minimum system | Status |
 | --- | --- | --- | --- |
-| Android | `apk` | Android 8 | [Direct download](https://github.com/Ziaeemehr/zabankhan/releases/download/v2.1.2/zabankhan-2.1.2-play.apk) · [install guide](docs/INSTALL-Android.md) |
+| Android | `apk` | Android 8 | [Direct download](https://github.com/Ziaeemehr/zabankhan/releases/download/v2.2.0/zabankhan-2.2.0-play.apk) · [install guide](docs/INSTALL-Android.md) |
 | iOS | unsigned `ipa` | iOS 16 | [Download](https://github.com/Ziaeemehr/zabankhan/releases/latest) · [install guide](docs/INSTALL-iOS.md) |
 | macOS, Apple silicon or Intel | `dmg` | macOS 13 | [Download](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
 | Windows, 64-bit | `msi` | — | [Download](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
@@ -122,6 +130,14 @@ The latest release is **2.1.2**. The macOS and Windows packages are not signed, 
 | Exam practice | TCF | — | — | — | — | — |
 
 ### What's new
+
+**In 2.2**
+
+- **Italian and Russian (experimental):** offline dictionary, grammar, voices, videos, pronunciation clips and the first 4 lessons.
+- **Alphabet lesson** with sound and pictures for all six languages.
+- **Daily plan** for your level on Home.
+- **Interactive lessons:** tap any word to see its meaning.
+- **Dictionary and resources:** shorter word cards, and all learning resources on one page.
 
 **In 2.1**
 

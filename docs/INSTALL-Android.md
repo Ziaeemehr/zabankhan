@@ -10,7 +10,7 @@
 
 ۳. فایل را باز کنید. اگر گوشی پرسید، اجازهٔ نصب از این منبع را به مرورگر یا مدیر فایل بدهید.
 
-از نسخهٔ بعد از ۲٫۱٫۲ فایل کم‌حجم‌تری هم هست که نامش به `play-arm64.apk` ختم می‌شود. این فایل فقط روی گوشی‌های ۶۴ بیتی نصب می‌شود. اگر نصب نشد، همان `play.apk` را بگیرید.
+از نسخهٔ ۲٫۲٫۰ فایل کم‌حجم‌تری هم هست که نامش به `play-arm64.apk` ختم می‌شود. این فایل فقط روی گوشی‌های ۶۴ بیتی نصب می‌شود. اگر نصب نشد، همان `play.apk` را بگیرید.
 
 ## اگر نصب نشد
 
@@ -30,7 +30,7 @@ Minimum system: **Android 8**.
 2. The download is about 150 MB. Let it finish, and have about 1 GB of free space.
 3. Open the file. If the phone asks, allow your browser or file manager to install apps.
 
-Releases after 2.1.2 also have a smaller file that ends in `play-arm64.apk`. It installs on 64-bit phones only. If it fails, use `play.apk`.
+Releases from 2.2.0 also have a smaller file that ends in `play-arm64.apk`. It installs on 64-bit phones only. If it fails, use `play.apk`.
 
 ## If it does not install
 
