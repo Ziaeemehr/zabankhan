@@ -28,8 +28,8 @@ Builds:
   release   Package com.ziaee.zabankhan, minified, signed with the release key.
   latest    android and ipad only. Download the newest published release from
             GitHub and install it. No build.
-            iPad: re-signed with this Mac's development profiles, which must be
-            valid: run 'ipad release' once if they expired.
+            iPad: re-signed with this Mac's development profiles. Expired ones
+            are renewed first (needs the Apple account signed in to Xcode).
 
 Android flavors (ignored for ipad and mac):
   play      Default. Uses Google Play services (Google Drive backup).
@@ -145,6 +145,38 @@ download_latest() {
   grep -F -- "$1" SHA256SUMS | shasum -a 256 -c -
 }
 
+# Get a new profile for bundle id $1: Xcode only renews one while building, so build an empty app with that id.
+renew_profile() {
+  local team
+  team=$(awk '/DEVELOPMENT_TEAM:/{print $2; exit}' "$ROOT/iosApp/project.yml")
+  echo "Renewing the Apple profile for $1..."
+  rm -rf renew
+  mkdir renew
+  cp "$ROOT/iosApp/iosApp/iosApp.entitlements" renew/
+  echo '@main struct Stub { static func main() {} }' > renew/Stub.swift
+  cat > renew/project.yml <<YML
+name: Stub
+targets:
+  Stub:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources: [Stub.swift]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $1
+      DEVELOPMENT_TEAM: $team
+      CODE_SIGN_STYLE: Automatic
+      CODE_SIGN_ENTITLEMENTS: iosApp.entitlements
+      GENERATE_INFOPLIST_FILE: YES
+      SWIFT_VERSION: "5.0"
+YML
+  xcodegen generate -q --spec renew/project.yml &&
+    xcodebuild -quiet -project renew/Stub.xcodeproj -scheme Stub -configuration Release \
+      -destination "generic/platform=iOS" -derivedDataPath renew/dd -allowProvisioningUpdates \
+      CONFIGURATION_BUILD_DIR="$PWD/renew/out" build &&
+    [[ -f renew/out/Stub.app/embedded.mobileprovision ]]
+}
+
 case $TARGET in
   status)
     if connect_phone 2>/dev/null; then echo "android wifi"
@@ -203,7 +235,11 @@ case $TARGET in
           [[ $(date -j -f '%a %b %d %T %Z %Y' "$(/usr/libexec/PlistBuddy -c 'Print ExpirationDate' p.plist)" +%s) -gt $(date +%s) ]] || continue
           found=$prof; break
         done
-        [[ -n $found ]] || { echo "No valid profile for $id. Run: $0 ipad release" >&2; exit 1; }
+        if [[ -z $found ]]; then
+          renew_profile "$id" || { echo "No valid profile for $id. Run: $0 ipad release" >&2; exit 1; }
+          found=renew/out/Stub.app/embedded.mobileprovision
+          security cms -D -i "$found" > p.plist
+        fi
         cp "$found" "$bundle/embedded.mobileprovision"
         /usr/libexec/PlistBuddy -x -c 'Print Entitlements' p.plist > ent.plist
         codesign -f -s "$IDENTITY" --entitlements ent.plist "$bundle"

@@ -43,6 +43,7 @@ func failure(from log: String) -> Outcome {
     if log.contains("No valid profile for") { return .profileExpired }
     let reasons = [
         ("Cannot connect to the phone", "گوشی پیدا نشد. روی گوشی Wireless debugging را روشن کن، یا آدرسش را در کادر بالا بنویس."),
+        ("A connection to this device could not be established", "اتصال به آیپد برقرار نشد. قفل آیپد را باز کن یا کابل را وصل کن و دوباره بزن."),
         ("INSTALL_FAILED_VERSION_DOWNGRADE", "نسخهٔ روی گوشی جدیدتر از این نسخه است."),
         ("INSTALL_FAILED_UPDATE_INCOMPATIBLE", "امضای نسخهٔ روی گوشی فرق دارد. برنامه را پاک نکن، چون داده‌ها هم پاک می‌شوند."),
         ("file yet.", "فایل این دستگاه هنوز به آخرین انتشار گیت‌هاب اضافه نشده. کمی بعد دوباره امتحان کن."),
@@ -258,7 +259,7 @@ struct ContentView: View {
             Label(reason, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
         case .profileExpired:
             HStack {
-                Label("پروفایل آیپد منقضی شده. یک بار رلیز را از کد فعلی بساز تا تمدید شود.",
+                Label("تمدید خودکار پروفایل آیپد انجام نشد. اینترنت و ورود حساب اپل در Xcode را بررسی کن، یا رلیز را از کد فعلی بساز.",
                       systemImage: "clock.badge.exclamationmark").foregroundStyle(.orange)
                 Spacer()
                 Button("ساخت رلیز") { Task { await installer.install(.ipad, .release, phoneIP: ip) } }
