@@ -1,4 +1,5 @@
 // Small Mac window around scripts/install.sh. All install logic stays in the script.
+import CoreImage.CIFilterBuiltins
 import SwiftUI
 
 enum Device: String, CaseIterable, Identifiable {
@@ -38,11 +39,29 @@ enum Outcome: Equatable {
     case idle, running, done, stopped, failed(String), profileExpired
 }
 
+/// One-time code for Android's "Pair device with QR code" screen.
+struct PairingCode {
+    let name = "zabankhan-" + random(8)
+    let password = random(12)
+
+    private static func random(_ length: Int) -> String {
+        String((0..<length).map { _ in "abcdefghijkmnpqrstuvwxyz23456789".randomElement()! })
+    }
+
+    var image: NSImage {
+        let filter = CIFilter.qrCodeGenerator()
+        filter.message = Data("WIFI:T:ADB;S:\(name);P:\(password);;".utf8)
+        let output = filter.outputImage!
+        // A plain bitmap: SwiftUI scales it without blurring the squares.
+        return NSImage(cgImage: CIContext().createCGImage(output, from: output.extent)!, size: output.extent.size)
+    }
+}
+
 /// Plain Persian reason for a failed run, from the script's output.
 func failure(from log: String) -> Outcome {
     if log.contains("No valid profile for") { return .profileExpired }
     let reasons = [
-        ("Cannot connect to the phone", "گوشی پیدا نشد. روی گوشی Wireless debugging را روشن کن، یا آدرسش را در کادر بالا بنویس."),
+        ("Cannot connect to the phone", "گوشی پیدا نشد. بعد از هر ری‌استارت، Wireless debugging را روی گوشی دوباره روشن کن و کادر آدرس را خالی بگذار. اگر باز هم پیدا نشد، «اتصال با QR» را بزن."),
         ("A connection to this device could not be established", "اتصال به آیپد برقرار نشد. قفل آیپد را باز کن یا کابل را وصل کن و دوباره بزن."),
         ("INSTALL_FAILED_VERSION_DOWNGRADE", "نسخهٔ روی گوشی جدیدتر از این نسخه است."),
         ("INSTALL_FAILED_UPDATE_INCOMPATIBLE", "امضای نسخهٔ روی گوشی فرق دارد. برنامه را پاک نکن، چون داده‌ها هم پاک می‌شوند."),
@@ -60,7 +79,9 @@ final class Installer: ObservableObject {
     @Published var outcome = Outcome.idle
     @Published var status: [Device: String] = [:]
     @Published var checking = false
+    @Published var pairingLog = ""
     private var process: Process?
+    private var pairing: Process?
     private var stopping = false
 
     private let root = Bundle.main.object(forInfoDictionaryKey: "RepoRoot") as? String ?? ""
@@ -126,9 +147,27 @@ final class Installer: ObservableObject {
         outcome = stopping ? .stopped : code == 0 ? .done : failure(from: log)
     }
 
+    /// Waits until the phone has scanned `code`. Returns whether it is connected.
+    func pair(_ code: PairingCode) async -> Bool {
+        pairingLog = ""
+        let result = await run(["pair", code.name, code.password], phoneIP: "", started: { pairing = $0 }) {
+            self.pairingLog += $0
+        }
+        pairing = nil
+        return result == 0
+    }
+
+    func stopPairing() {
+        if let pairing { stop(pairing.processIdentifier) }
+    }
+
     func stop() {
         guard let pid = process?.processIdentifier else { return }
         stopping = true
+        stop(pid)
+    }
+
+    private func stop(_ pid: pid_t) {
         // The script's children (Gradle, xcodebuild) must stop too.
         for child in descendants(of: pid) + [pid] { kill(child, SIGTERM) }
     }
@@ -141,10 +180,57 @@ final class Installer: ObservableObject {
     }
 }
 
+struct PairingView: View {
+    @ObservedObject var installer: Installer
+    let connected: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var code = PairingCode()
+    @State private var attempt = 0
+    @State private var failed = false
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Text("اتصال گوشی با QR").font(.headline)
+            Image(nsImage: code.image)
+                .interpolation(.none).resizable()
+                .frame(width: 220, height: 220)
+                .padding(14).background(.white, in: RoundedRectangle(cornerRadius: 10))
+                .opacity(failed ? 0.2 : 1)
+                .accessibilityLabel("کد QR برای اتصال گوشی")
+            VStack(alignment: .leading, spacing: 6) {
+                Text("۱. گوشی و مک را روی یک وای‌فای بگذار.")
+                Text("۲. در گوشی، Developer options و بعد Wireless debugging را باز و روشن کن.")
+                Text("۳. گزینهٔ Pair device with QR code را بزن و این کد را اسکن کن.")
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            if failed {
+                Label(installer.pairingLog.contains("not scanned") ? "کد اسکن نشد." : "اتصال انجام نشد. دوباره امتحان کن.",
+                      systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
+            } else {
+                HStack { ProgressView().controlSize(.small); Text("منتظر اسکن گوشی") }
+            }
+            HStack {
+                if failed { Button("کد تازه") { code = PairingCode(); failed = false; attempt += 1 } }
+                Button("بستن", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+            }
+        }
+        .padding(24)
+        .frame(width: 440)
+        .environment(\.layoutDirection, .rightToLeft)
+        .task(id: attempt) {
+            let ok = await installer.pair(code)
+            guard !Task.isCancelled else { return }
+            if ok { connected(); dismiss() } else { failed = true }
+        }
+        .onDisappear { installer.stopPairing() }
+    }
+}
+
 struct ContentView: View {
     @StateObject private var installer = Installer()
     @AppStorage("device") private var device = Device.android
     @AppStorage("phoneIP") private var phoneIP = ""
+    @State private var showPairing = false
     private var running: Bool { installer.outcome == .running }
     private var ip: String { phoneIP.trimmingCharacters(in: .whitespaces) }
 
@@ -167,6 +253,15 @@ struct ContentView: View {
                         .frame(width: 190)
                         .onSubmit { Task { await installer.refresh(phoneIP: ip) } }
                     Text("فقط اگر خودکار پیدا نشد").foregroundStyle(.secondary)
+                    Spacer()
+                    Button { showPairing = true } label: { Label("اتصال با QR", systemImage: "qrcode") }
+                        .disabled(running || installer.checking)
+                }
+                .sheet(isPresented: $showPairing) {
+                    PairingView(installer: installer) {
+                        phoneIP = "" // the phone is known now; an old typed address would only get in the way
+                        Task { await installer.refresh(phoneIP: "") }
+                    }
                 }
             }
             HStack(spacing: 12) {

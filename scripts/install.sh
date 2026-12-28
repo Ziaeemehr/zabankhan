@@ -2,9 +2,11 @@
 # Build and install zabankhan on a device.
 # Usage: scripts/install.sh <android|ipad|mac> <debug|release|latest> [play]
 #        scripts/install.sh status
+#        scripts/install.sh pair <name> <password>
 #   android latest: download the newest GitHub release APK and install it (no build).
 #   ipad latest: download the newest GitHub release IPA, re-sign it with the local profiles, install (no build).
 #   android: flavor defaults to play. Tries Wi-Fi first, then USB. Pick a device with ANDROID_SERIAL.
+#   pair: wait for the phone to scan the QR code WIFI:T:ADB;S:<name>;P:<password>;; and pair with it.
 #   status: print which devices are reachable. Read by the Mac app (scripts/installer).
 #   ipad:    DEVICE_ID overrides the iPad id.
 #   mac:     runs the iPad app on this Apple Silicon Mac (Designed for iPad), installed in ~/Applications.
@@ -17,6 +19,7 @@ usage() {
   cat >&2 <<'HELP'
 Usage: scripts/install.sh <android|ipad|mac> <debug|release|latest> [play]
        scripts/install.sh status
+       scripts/install.sh pair <name> <password>   (used by the installer's QR code)
 
 Targets:
   android   Install on the Android phone (adb): Wi-Fi first, USB as fallback.
@@ -54,8 +57,8 @@ HELP
 [[ ${1:-} == -h || ${1:-} == --help ]] && usage
 [[ $# -ge 2 || ${1:-} == status ]] || usage
 TARGET=$1 BUILD=${2:-} FLAVOR=${3:-play}
-[[ $TARGET == status || $BUILD == debug || $BUILD == release || ($BUILD == latest && $TARGET != mac) ]] || usage
-[[ $FLAVOR == play ]] || usage
+[[ $TARGET == status || ($TARGET == pair && $# == 3) || $BUILD == debug || $BUILD == release || ($BUILD == latest && $TARGET != mac) ]] || usage
+[[ $FLAVOR == play || $TARGET == pair ]] || usage
 
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -63,45 +66,35 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IP_FILE=~/.android/zabankhan-phone-ip
 DEVICE_ID="${DEVICE_ID:-00008122-0019308201B9801C}"
 
+# Print the IP:port of each phone with Wireless debugging on. The port changes on every phone reboot.
+# $1: another service type, $2: only this service name.
+# dns-sd belongs to macOS, so it still works when adb has no access to the local network.
+discover_phones() {
+  local name at type=${1:-_adb-tls-connect._tcp}
+  for name in $(perl -e 'alarm 2; exec @ARGV' dns-sd -B "$type" local. 2>/dev/null | awk -v only="${2:-}" '$2 == "Add" && (only == "" || $NF == only) {print $NF}' | sort -u); do
+    at=$(perl -e 'alarm 2; exec @ARGV' dns-sd -L "$name" "$type" local. 2>/dev/null |
+      sed -n 's/.*can be reached at \([^ ]*\).*/\1/p' | head -1) || true
+    [[ -n $at ]] || continue
+    dscacheutil -q host -a name "${${at%:*}%.}" | awk -v port="${at##*:}" '/^ip_address:/{print $2 ":" port; exit}'
+  done
+}
+
 # Set PHONE to the phone's Wi-Fi serial. Fails if it cannot be reached.
+FOUND=
 connect_wifi() {
   adb start-server >&2 || return 1
   local IP=${PHONE_IP:-$(cat "$IP_FILE" 2>/dev/null || echo 192.168.1.71)}
-  local attempt CONNECTED SERVICES
-  if [[ $IP == *:* ]]; then
+  local HOST=${IP%:*}
+  PHONE=$(adb devices | awk -v ip="$HOST:" '$2 == "device" && index($1, ip) == 1 {print $1; exit}')
+  [[ -z $PHONE ]] || return 0
+  [[ -n $FOUND ]] || FOUND=$(discover_phones)
+  # The discovered port beats a typed one, which may be from before a reboot.
+  PHONE=$(print -r -- "$FOUND" | awk -v ip="$HOST:" 'index($0, ip) == 1 {print; exit}')
+  if [[ -z $PHONE && -z ${PHONE_IP:-} && $(print -r -- "$FOUND" | grep -c :) == 1 ]]; then PHONE=$FOUND; fi
+  if [[ -z $PHONE ]]; then
     PHONE=$IP
-  else
-    # A freshly started adb daemon may take a moment to discover the phone.
-    for attempt in 1 2 3; do
-      CONNECTED=$(adb devices | awk '$2 == "device" {printf "%s ", $1}')
-      SERVICES=$(adb mdns services 2>/dev/null || true)
-      # Match IP:port connections and ADB's mDNS transport aliases.
-      PHONE=$(awk -v ip="$IP" -v allow_other="${PHONE_IP:+no}" -v connected="$CONNECTED" '
-        BEGIN {
-          n = split(connected, devices, " ")
-          for (i = 1; i <= n; i++) online[devices[i]] = 1
-        }
-        $2 == "_adb-tls-connect._tcp" && !seen[$3]++ {
-          alias = $1 "._adb-tls-connect._tcp"
-          serial = (alias in online) ? alias : $3
-          if (index($3, ip ":") == 1) preferred = serial
-          candidate = serial
-          count++
-        }
-        END {
-          for (serial in online) {
-            if (index(serial, ip ":") == 1) { print serial; exit }
-          }
-          if (preferred) print preferred
-          else if (count == 1 && allow_other != "no") print candidate
-        }
-      ' <<< "$SERVICES")
-      [[ -n $PHONE ]] && break
-      [[ $attempt == 3 ]] || sleep 1
-    done
-    PHONE=${PHONE:-"$IP:5555"}
+    [[ $IP == *:* ]] || PHONE="$IP:5555"
   fi
-  [[ $(adb -s "$PHONE" get-state 2>/dev/null) == device ]] && return 0
   # Drop a stale "offline" entry left when the phone slept, or connect does nothing.
   adb disconnect "$PHONE" >/dev/null 2>&1 || true
   # adb itself waits over 30 s for an unreachable address; stop after 6.
@@ -125,6 +118,12 @@ connect_phone() {
   [[ -z ${ADB_SERVER_SOCKET:-} && -z ${ANDROID_ADB_SERVER_PORT:-} ]] || return 1
   export ANDROID_ADB_SERVER_PORT=5038
   OWN_ADB_SERVER=1
+  connect_wifi && return 0
+  # The phone answers but adb cannot reach it: this server was started without local network access.
+  # A new one gets the access of the program that runs this script.
+  nc -z -G 3 "${PHONE%:*}" "${PHONE##*:}" 2>/dev/null || return 1
+  echo "Restarting adb: macOS blocks it from the local network." >&2
+  adb kill-server >&2 || true
   connect_wifi
 }
 
@@ -187,6 +186,27 @@ case $TARGET in
     else
       echo "ipad off"
     fi
+    ;;
+  pair)
+    # A new server gets local network access from the program that runs this script.
+    export ANDROID_ADB_SERVER_PORT=5038
+    adb kill-server >/dev/null 2>&1 || true
+    adb start-server
+    AT=
+    for _ in {1..45}; do # 2 s each
+      AT=$(discover_phones _adb-tls-pairing._tcp "$2" | head -1)
+      [[ -z $AT ]] || break
+    done
+    [[ -n $AT ]] || { echo "The QR code was not scanned." >&2; exit 1; }
+    # adb pair also exits with 0 when pairing fails.
+    adb pair "$AT" "$3" | tee /dev/stderr | grep -q "Successfully paired" || exit 1
+    PHONE_IP=${AT%:*}
+    for _ in 1 2 3; do
+      FOUND=
+      connect_wifi && { echo "$PHONE_IP" > "$IP_FILE"; echo "Connected to $PHONE."; exit 0; }
+    done
+    echo "Paired, but cannot connect to $PHONE_IP." >&2
+    exit 1
     ;;
   android)
     cd "$ROOT"
