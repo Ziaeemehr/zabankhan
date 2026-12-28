@@ -5,6 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import com.ziaee.zabankhan.srs.VocabStatus
+import com.ziaee.zabankhan.ui.theme.HighlightColor
+import com.ziaee.zabankhan.ui.theme.highlightSwatch
 import kotlin.math.ceil
 
 @Composable
@@ -46,6 +48,13 @@ fun VocabStatus.containerColor(dark: Boolean): Color {
         VocabStatus.LEARNED -> if (dark) Color(0xFF193824) else Color(0xFFE8F7EC)
     }
 }
+
+internal const val NO_SAVED_WORD_COLOR = "NONE"
+
+/** Background of a saved word in a text: the learner's own [color], or without one a pale tint of the learning stage. */
+fun VocabStatus.savedWordBackground(color: String, dark: Boolean): Color =
+    if (color == NO_SAVED_WORD_COLOR) Color.Unspecified else (HighlightColor.entries.firstOrNull { it.name == color }?.let { highlightSwatch(it, dark) } ?: containerColor(dark))
+        .copy(alpha = if (this == VocabStatus.LEARNED) .12f else .7f)
 
 @Composable
 fun leitnerBoxColor(box: Int): Color {

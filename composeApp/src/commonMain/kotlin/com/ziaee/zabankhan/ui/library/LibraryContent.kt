@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Stairs
 import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Label
@@ -137,6 +138,7 @@ fun LibraryContent(
     var selectedFolderDeleteFiles by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<TextDocument?>(null) }
     var pendingEdit by remember { mutableStateOf<TextDocument?>(null) }
+    var pendingRename by remember { mutableStateOf<TextDocument?>(null) }
     var pendingEditBody by remember { mutableStateOf<String?>(null) }
     var showOrganizer by remember { mutableStateOf(false) }
     var pendingMove by remember { mutableStateOf<TextDocument?>(null) }
@@ -485,6 +487,7 @@ fun LibraryContent(
                         pendingEdit = doc
                         onLoadBody(doc) { body -> pendingEditBody = body }
                     },
+                    onRenameRequest = { pendingRename = doc },
                     onMoveRequest = { pendingMove = doc },
                     onLevelRequest = { levelTargets = listOf(doc) },
                     onTagsRequest = { pendingTags = doc },
@@ -627,6 +630,11 @@ fun LibraryContent(
         )
     }
 
+    pendingRename?.let { doc ->
+        // An empty body leaves the stored text as it is.
+        RenameDialog(Res.string.library_rename, doc.title, onDismiss = { pendingRename = null }) { onEdit(doc, it, ""); pendingRename = null }
+    }
+
     pendingEdit?.let { doc -> pendingEditBody?.let { body ->
         AddTextEditor(
             learningLanguageName = state.learningLanguageName,
@@ -663,7 +671,7 @@ fun LibraryContent(
     }
 
     renameFolderTarget?.let { folder ->
-        FolderRenameDialog(folder.name, onDismiss = { renameFolderTarget = null }, onSave = {
+        RenameDialog(Res.string.library_rename_folder, folder.name, onDismiss = { renameFolderTarget = null }, onSave = {
             onRenameFolder(folder.id, it); renameFolderTarget = null
         })
     }
@@ -811,13 +819,13 @@ private fun LibraryFolderHeader(
 }
 
 @Composable
-private fun FolderRenameDialog(initialName: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+internal fun RenameDialog(title: org.jetbrains.compose.resources.StringResource, initialName: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var name by remember(initialName) { mutableStateOf(initialName) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.library_rename_folder)) },
+        title = { Text(stringResource(title)) },
         text = { OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true, modifier = Modifier.testTag("folderRenameInput")) },
-        confirmButton = { TextButton(onClick = { onSave(name) }, enabled = name.isNotBlank()) { Text(stringResource(Res.string.action_save)) } },
+        confirmButton = { TextButton(onClick = { onSave(name.trim()) }, enabled = name.isNotBlank()) { Text(stringResource(Res.string.action_save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } }
     )
 }
@@ -850,6 +858,7 @@ private fun LibraryRow(
     selected: Boolean,
     selectionMode: Boolean,
     onEditRequest: () -> Unit,
+    onRenameRequest: () -> Unit,
     onMoveRequest: () -> Unit,
     onLevelRequest: () -> Unit,
     onTagsRequest: () -> Unit,
@@ -949,6 +958,12 @@ private fun LibraryRow(
                         )
                     },
                     onClick = { menuExpanded = false; onReadMarkRequest() }
+                )
+                if (doc.pdfPath != null) DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.library_rename)) },
+                    leadingIcon = { Icon(Icons.Default.DriveFileRenameOutline, contentDescription = null) },
+                    modifier = Modifier.testTag("rename_${doc.id}"),
+                    onClick = { menuExpanded = false; onRenameRequest() }
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.action_edit)) },

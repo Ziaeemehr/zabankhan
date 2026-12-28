@@ -32,4 +32,10 @@
     <string name="pdf_page_number">Page %1$d</string>
     <string name="pdf_contents">Sommaire</string>
     <string name="pdf_contents_none">Ce PDF n’a pas de sommaire.</string>
+    <string name="shadowing_click_to_speak">Cliquez pour parler, cliquez encore pour terminer</string>
+    <string name="library_rename">Renommer</string>
+    <string name="saved_word_color">Couleur des mots enregistrés</string>
+    <string name="saved_word_by_stage">Selon l’étape d’apprentissage</string>
+    <string name="saved_word_one_color">Une seule couleur</string>
+    <string name="saved_word_no_color">Sans couleur</string>
 </resources>

@@ -23,6 +23,7 @@ import com.ziaee.zabankhan.ui.EditorialActionMenu
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import com.ziaee.zabankhan.ui.desktopStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.ziaee.zabankhan.ui.FilledTonalIconButton
 import com.ziaee.zabankhan.ui.Icon
@@ -90,7 +91,7 @@ import com.ziaee.zabankhan.ui.Icon
                 ShadowPhase.Playing -> stringResource(Res.string.speech_listen)
                 is ShadowPhase.Result -> stringResource(Res.string.shadowing_score, p.alignment.matched, p.alignment.total)
                 is ShadowPhase.Error -> stringResource(if (p.notHeard) Res.string.shadowing_not_heard else Res.string.shadowing_engine_failed)
-                else -> stringResource(Res.string.shadowing_hold_to_speak)
+                else -> desktopStringResource(Res.string.shadowing_hold_to_speak, Res.string.shadowing_click_to_speak)
             }
             Text(status, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center,
                 color = if (phase is ShadowPhase.Error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -120,12 +121,12 @@ import com.ziaee.zabankhan.ui.Icon
                     }
                     val recording = phase == ShadowPhase.Recording
                     Surface(
-                        modifier = Modifier.size(64.dp).holdToRecord(::startRecording, controller::finishRecording, controller::cancel),
+                        modifier = Modifier.size(64.dp).holdToRecord(recording, ::startRecording, controller::finishRecording, controller::cancel),
                         shape = CircleShape,
                         color = if (recording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.Mic, stringResource(Res.string.shadowing_hold_to_speak), Modifier.size(32.dp))
+                            Icon(Icons.Default.Mic, desktopStringResource(Res.string.shadowing_hold_to_speak, Res.string.shadowing_click_to_speak), Modifier.size(32.dp))
                         }
                     }
                     FilledTonalIconButton(onClick = { pauseOriginal(); controller.replayMine() },

@@ -32,4 +32,10 @@
     <string name="pdf_page_number">صفحهٔ %1$d</string>
     <string name="pdf_contents">فهرست فصل‌ها</string>
     <string name="pdf_contents_none">این پی‌دی‌اف فهرست ندارد.</string>
+    <string name="shadowing_click_to_speak">برای صحبت کلیک کنید و برای پایان دوباره کلیک کنید</string>
+    <string name="library_rename">تغییر نام</string>
+    <string name="saved_word_color">رنگ واژه‌های ذخیره‌شده</string>
+    <string name="saved_word_by_stage">بر اساس مرحلهٔ یادگیری</string>
+    <string name="saved_word_one_color">یک رنگ ثابت</string>
+    <string name="saved_word_no_color">بدون رنگ</string>
 </resources>

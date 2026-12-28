@@ -14,6 +14,7 @@ import com.ziaee.zabankhan.files.FileKind
 import com.ziaee.zabankhan.files.copyPickedFile
 import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.resources.app_name
+import com.ziaee.zabankhan.speech.SpeechEngine
 import com.ziaee.zabankhan.ui.DesktopEnvironment
 import com.ziaee.zabankhan.ui.LocalNativeVideo
 import com.ziaee.zabankhan.web.ChromiumRuntime
@@ -22,6 +23,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import java.awt.Desktop
 import java.awt.Dimension
+import java.awt.desktop.AppReopenedListener
 import java.awt.event.WindowEvent
 import java.awt.event.WindowFocusListener
 import java.io.File
@@ -53,11 +55,11 @@ private fun start(args: Array<String>) {
         val inbox = DesktopDirs.data.resolve("open-requests")
         val lock = channel.tryLock()
         if (lock == null) {
-            for (arg in args) {
+            for (arg in args.ifEmpty { arrayOf("") }) { // an empty request only shows the window
                 inbox.mkdirs()
                 val staged = File.createTempFile("open-", ".tmp", inbox)
                 try {
-                    staged.writeText(File(arg).absolutePath)
+                    staged.writeText(if (arg.isEmpty()) "" else File(arg).absolutePath)
                     Files.move(staged.toPath(), staged.resolveSibling(staged.nameWithoutExtension + ".path").toPath(), ATOMIC_MOVE)
                 } finally { staged.delete() }
             }
@@ -100,10 +102,13 @@ private fun runDesktop(args: Array<String>, inbox: File) {
             val scope = rememberCoroutineScope()
             var closing by remember { mutableStateOf(false) }
             var backgroundJob by remember { mutableStateOf<Job?>(null) }
+            var closeJob by remember { mutableStateOf<Job?>(null) }
+            // The window goes at once; backup and sync finish behind it.
             val close: () -> Unit = {
                 if (!closing) {
                     closing = true
-                    scope.launch {
+                    SpeechEngine.current?.stop()
+                    closeJob = scope.launch {
                         withTimeoutOrNull(15_000) {
                             backgroundJob?.join()
                             DesktopBackupLifecycle.background(container)
@@ -113,6 +118,8 @@ private fun runDesktop(args: Array<String>, inbox: File) {
                 }
             }
             val closeWindow by rememberUpdatedState(close)
+            // Opened again before the work behind the closed window was done.
+            val reopen: () -> Unit = { closeJob?.cancel(); closing = false }
             DisposableEffect(Unit) {
                 if (desktop?.isSupported(Desktop.Action.APP_QUIT_HANDLER) == true) {
                     desktop.setQuitHandler { _, reply ->
@@ -120,9 +127,12 @@ private fun runDesktop(args: Array<String>, inbox: File) {
                         scope.launch { closeWindow() }
                     }
                 }
+                val reopened = AppReopenedListener { scope.launch { reopen() } }
+                desktop?.addAppEventListener(reopened)
                 BackupRuntime.onRestored = { container.close(); container = newContainer() }
                 DesktopBackupLifecycle.container = { container }
                 onDispose {
+                    desktop?.removeAppEventListener(reopened)
                     if (desktop?.isSupported(Desktop.Action.APP_QUIT_HANDLER) == true) desktop.setQuitHandler(null)
                     BackupRuntime.onRestored = null
                     DesktopBackupLifecycle.container = null
@@ -134,6 +144,8 @@ private fun runDesktop(args: Array<String>, inbox: File) {
                 var id = 0L
                 val kinds = listOf(FileKind.PDF, FileKind.EPUB, FileKind.TEXT)
                 for (file in paths) {
+                    reopen()
+                    if (file.path.isEmpty()) continue
                     val picked = withContext(Dispatchers.IO) { runCatching { copyPickedFile(file, kinds) }.getOrNull() }
                     requests.add(AppOpenRequest(file = picked, importFailed = picked == null, id = ++id))
                 }
@@ -157,6 +169,7 @@ private fun runDesktop(args: Array<String>, inbox: File) {
             }
             Window(
                 onCloseRequest = close,
+                visible = !closing,
                 state = state,
                 title = title,
                 icon = icon,
@@ -206,7 +219,7 @@ private fun runDesktop(args: Array<String>, inbox: File) {
                     LocalDesktopWindowState provides state,
                     LocalBrowserHost provides browserHost,
                     LocalNativeVideo provides (browserHost != null),
-                ) { DesktopEnvironment {
+                ) { if (!closing) DesktopEnvironment { // leaving the screens stops their videos and sound
                     val request = requests.firstOrNull()
                     App(container, request, onRequestHandled = { if (request != null) requests.remove(request) })
                 } }

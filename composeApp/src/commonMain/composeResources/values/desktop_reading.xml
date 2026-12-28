@@ -32,4 +32,10 @@
     <string name="pdf_page_number">Page %1$d</string>
     <string name="pdf_contents">Contents</string>
     <string name="pdf_contents_none">This PDF has no table of contents.</string>
+    <string name="shadowing_click_to_speak">Click to speak, click again to finish</string>
+    <string name="library_rename">Rename</string>
+    <string name="saved_word_color">Color of saved words</string>
+    <string name="saved_word_by_stage">By learning stage</string>
+    <string name="saved_word_one_color">One color</string>
+    <string name="saved_word_no_color">No color</string>
 </resources>

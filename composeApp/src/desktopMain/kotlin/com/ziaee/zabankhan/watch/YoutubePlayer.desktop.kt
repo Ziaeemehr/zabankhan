@@ -58,7 +58,7 @@ actual fun YoutubePlayer(videoId: String, onController: (VideoController) -> Uni
         PauseOnMinimize(controller)
         val onFailure: (Throwable) -> Unit = { controller.error.value = it.message ?: "Chromium initialization failed" }
         fun configure(client: CefClient, browser: CefBrowser, disposed: () -> Boolean) {
-            val html = youtubePlayerHtml(videoId, interactive).replace("</head>", "$WATCH_BRIDGE</head>").encodeToByteArray()
+            val html = youtubePlayerHtml(videoId, interactive, controls = interactive).replace("</head>", "$WATCH_BRIDGE</head>").encodeToByteArray()
             val playerDocument = object : CefResourceRequestHandlerAdapter() {
                 override fun getResourceHandler(browser: CefBrowser?, frame: CefFrame?, request: CefRequest): CefResourceHandler? =
                     if (request.url == PLAYER_URL) PlayerDocument(html) else null

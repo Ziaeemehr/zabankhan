@@ -1,6 +1,14 @@
 package com.ziaee.zabankhan.assistant
 
 import com.ziaee.zabankhan.ui.CoversVideo
+import com.ziaee.zabankhan.ui.LocalDesktopLayout
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.*
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -82,7 +90,10 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
     var messages by remember { mutableStateOf(emptyList<ChatMessage>()) }
     val threadKey = context?.threadKey
     var loaded by remember(threadKey) { mutableStateOf(threadKey == null) }
-    var input by remember { mutableStateOf("") }
+    var input by remember { mutableStateOf(TextFieldValue()) }
+    fun setInput(text: String) { input = TextFieldValue(text, TextRange(text.length)) }
+    fun addDictated(text: String) { if (text.isNotBlank()) setInput(input.text + (if (input.text.isBlank()) "" else " ") + text) }
+    val desktop = LocalDesktopLayout.current
     var listening by remember { mutableStateOf(false) }
     var errorText by remember { mutableStateOf<String?>(null) }
     var streaming by remember { mutableStateOf<Job?>(null) }
@@ -93,7 +104,7 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
     val canDictate = dictLang != null && Languages.enabledLearning.any { it.code == dictLang }
     var dictChoice by remember(dictLang) { mutableStateOf(dictLang) }
     val systemDictation = rememberSystemDictation { result ->
-        result.onSuccess { text -> if (text.isNotBlank()) input = input + (if (input.isBlank()) "" else " ") + text }
+        result.onSuccess(::addDictated)
             .onFailure { errorText = it.message ?: it::class.simpleName.orEmpty() }
     }
     var dictMenu by remember { mutableStateOf(false) }
@@ -109,15 +120,16 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
         val cloud = provider == AssistantProvider.CLOUD
         val newList = messages + listOf(ChatMessage(true, question), ChatMessage(false, "", label, cloud))
         messages = newList
-        input = ""
+        setInput("")
         val job = scope.launch {
             try {
                 val lang = context?.languageCode?.let(Languages::byCode)?.englishName ?: "the target language"
                 // Only question + answer pairs that worked; failed answers and lone questions stay out.
                 val history = newList.dropLast(2).zipWithNext().filter { (q, a) -> q.user && !a.user && a.error == null && a.text.isNotBlank() }
                     .flatMap { (q, a) -> listOf(q.user to q.text, a.user to a.text) }
-                // Offline engine holds 4096 tokens for prompt and answer together.
-                val prompt = buildChatUserPrompt(context, history, question, if (cloud) 6000 else 3500)
+                // The offline engine holds the prompt and the answer together: 4096 tokens, on a computer 8192.
+                val budget = if (desktop) { if (cloud) 24_000 else 9_000 } else if (cloud) 6000 else 3500
+                val prompt = buildChatUserPrompt(context, history, question, budget)
                 service.ask(provider, assistantSystemPrompt(cfg.meaningLang, lang), prompt).collect { chunk ->
                     val last = messages.lastIndex
                     if (last >= 0) messages = messages.toMutableList().also { it[last] = it[last].copy(text = it[last].text + chunk) }
@@ -130,7 +142,7 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
                 // Stop before the first chunk leaves an empty answer bubble: drop it.
                 val last = messages.lastOrNull()
                 if (last != null && !last.user && last.text.isBlank() && last.error == null) {
-                    if (input.isBlank()) input = question
+                    if (input.text.isBlank()) setInput(question)
                     messages = messages.dropLast(2)
                 }
                 if (streaming === coroutineContext[Job]) streaming = null
@@ -148,14 +160,20 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
     }
     val latestPersist by rememberUpdatedState(::persist)
     DisposableEffect(Unit) { onDispose { latestPersist() } }
-    LaunchedEffect(messages.size, streaming) { if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex) }
+    // The newest question moves to the top, and its answer grows below it.
+    LaunchedEffect(messages.size) {
+        val question = messages.indexOfLast { it.user }
+        if (question >= 0) listState.animateScrollToItem(question)
+    }
     CoversVideo()
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().fillMaxHeight().imePadding().navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // The sheet is its own window: its keyboard controller, not the screen's, closes the IME.
             val keyboard = LocalSoftwareKeyboardController.current
             val focus = androidx.compose.ui.platform.LocalFocusManager.current
-            hideKeyboard[0] = { keyboard?.hide(); focus.clearFocus() }
+            val inputFocus = remember { FocusRequester() }
+            LaunchedEffect(Unit) { if (desktop) inputFocus.requestFocus() } // a phone would open its keyboard over the chat
+            hideKeyboard[0] = { if (!desktop) { keyboard?.hide(); focus.clearFocus() } }
             // One compact header row; provider choice lives in a menu so the messages get the screen.
             val activeModel = offline.activeModel.collectAsState().value
             val cloudReady = currentSettings?.let(service::cloudConfigured) == true
@@ -163,11 +181,11 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(AssistantIcon, null)
                 Text(stringResource(Res.string.assistant_chat_title), style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.weight(1f))
                 val modelStates by offline.modelStates.collectAsState()
                 val cloudModel = currentSettings?.llmModel.orEmpty()
                 val cloudTitle = listOf(cloudName, cloudModel).filter(String::isNotBlank).joinToString(" · ")
-                Box {
+                // A long model name must leave room for the new chat and close buttons.
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { Box {
                     AssistChip(
                         onClick = { providerMenu = true },
                         label = {
@@ -219,7 +237,7 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
                             enabled = cloudReady,
                         )
                     }
-                }
+                } }
                 if (threadKey != null) IconButton(onClick = {
                     streaming?.cancel()
                     messages = emptyList()
@@ -246,9 +264,13 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
                 }
             }
             if (modelState is AssistantState.Downloading) LinearProgressIndicator({ (modelState as AssistantState.Downloading).progress }, Modifier.fillMaxWidth())
-            LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            var listHeight by remember { mutableIntStateOf(0) }
+            val answerSpace = with(LocalDensity.current) { listHeight.toDp() }
+            LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth().onSizeChanged { listHeight = it.height }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (messages.isEmpty()) item { Text(stringResource(Res.string.assistant_chat_hint), style = MaterialTheme.typography.bodyMedium) }
-                itemsIndexed(messages, key = { _, message -> message.id }) { _, message -> SpringIn {
+                itemsIndexed(messages, key = { _, message -> message.id }) { index, message -> SpringIn(
+                    // Empty room below a short last answer lets its question reach the top.
+                    if (index == messages.lastIndex && !message.user) Modifier.heightIn(min = answerSpace) else Modifier) {
                     if (message.user) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { Surface(Modifier.fillMaxWidth(.88f), color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.medium) { AssistantSelectable { AssistantMarkdown(message.text, context?.languageCode, Modifier.padding(12.dp)) } } }
                     else Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.medium) {
                         Column(Modifier.padding(12.dp)) {
@@ -268,7 +290,14 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
             // Full-width field: language + mic live inside it, mic turns into send once there is text.
             PlatformTextMenu {
             OutlinedTextField(
-                input, { input = it }, Modifier.fillMaxWidth(),
+                input, { input = it }, Modifier.fillMaxWidth().focusRequester(inputFocus).onPreviewKeyEvent { event ->
+                    if (!desktop || (event.key != Key.Enter && event.key != Key.NumPadEnter) || input.composition != null) return@onPreviewKeyEvent false
+                    if (event.type == KeyEventType.KeyDown) {
+                        if (event.isShiftPressed) input = input.withNewLine()
+                        else if (selected != null) send(input.text)
+                    }
+                    true
+                },
                 placeholder = { Text(stringResource(Res.string.assistant_chat_input_hint)) },
                 minLines = 1, maxLines = 5,
                 shape = RoundedCornerShape(24.dp),
@@ -298,7 +327,7 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
                 trailingIcon = {
                     // Motion: mic and send morph into each other (spring scale + fade).
                     androidx.compose.animation.AnimatedContent(
-                        canDictate && input.isBlank() && streaming == null,
+                        canDictate && input.text.isBlank() && streaming == null,
                         transitionSpec = {
                             (androidx.compose.animation.scaleIn(androidx.compose.animation.core.spring(dampingRatio = .55f, stiffness = 600f), initialScale = .4f) +
                                 androidx.compose.animation.fadeIn()) togetherWith
@@ -311,7 +340,7 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
                     errorText = null
                     // The device recognizer is often on-device only and has no Persian model; use the online system screen.
                     // The outgoing mic stays tappable for a moment while it morphs into send.
-                    if (streaming != null || input.isNotBlank()) Unit
+                    if (streaming != null || input.text.isNotBlank()) Unit
                     else if (dictChoice == "fa" && systemDictation != null) systemDictation("fa-IR")
                     else if (listening) recognizer.stop()
                     else if (!permission.granted) permission.request()
@@ -319,7 +348,7 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
                         listening = true
                         try {
                             val text = recognizer.listenOnce(requireNotNull(dictChoice)).getOrThrow().text
-                            if (text.isNotBlank()) input = input + (if (input.isBlank()) "" else " ") + text
+                            addDictated(text)
                         } catch (cancelled: CancellationException) { throw cancelled }
                         catch (error: Exception) { errorText = error.message ?: error::class.simpleName.orEmpty() }
                         finally { listening = false }
@@ -350,7 +379,7 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
                     }
                 }
                     } else {
-                        IconButton(onClick = { streaming?.cancel() ?: send(input) }, enabled = streaming != null || (input.isNotBlank() && selected != null)) { Icon(if (streaming != null) Icons.Default.Stop else Icons.Default.Send, stringResource(if (streaming != null) Res.string.assistant_stop else Res.string.assistant_send)) }
+                        IconButton(onClick = { streaming?.cancel() ?: send(input.text) }, enabled = streaming != null || (input.text.isNotBlank() && selected != null)) { Icon(if (streaming != null) Icons.Default.Stop else Icons.Default.Send, stringResource(if (streaming != null) Res.string.assistant_stop else Res.string.assistant_send)) }
                     }
                     }
                 },
@@ -360,16 +389,19 @@ fun AssistantChatSheet(context: AssistantContext?, onDismiss: () -> Unit) {
     }
 }
 
+internal fun TextFieldValue.withNewLine(): TextFieldValue =
+    TextFieldValue(text.replaceRange(selection.min, selection.max, "\n"), TextRange(selection.min + 1))
+
 /** Motion: a message slides up and fades in once; scrolling back to it does not replay. */
 @Composable
-private fun SpringIn(content: @Composable () -> Unit) {
+private fun SpringIn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     var shown by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val shift = remember { androidx.compose.animation.core.Animatable(if (shown) 0f else 1f) }
     LaunchedEffect(Unit) {
         shift.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = .7f, stiffness = 380f))
         shown = true
     }
-    Box(Modifier.graphicsLayer {
+    Box(modifier.graphicsLayer {
         translationY = shift.value * 40.dp.toPx()
         alpha = 1f - shift.value.coerceIn(0f, 1f)
     }) { content() }

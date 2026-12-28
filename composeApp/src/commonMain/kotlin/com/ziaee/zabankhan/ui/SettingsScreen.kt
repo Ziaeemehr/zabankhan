@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.ui
 
+import com.ziaee.zabankhan.ui.reader.NO_SAVED_WORD_COLOR
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -326,6 +327,17 @@ fun SettingsScreen(
                                     ReadingColorGrid(HighlightColor.entries, settings.readingHighlightColor,
                                         { highlightSwatch(it, settings.readingBackground in listOf("DARK", "BLACK")) },
                                         { stringResource(it.labelResource()) }) { vm.action { repository.setReadingHighlightColor(it.name) } }
+                                    val oneColor = settings.savedWordColor.isNotEmpty() && settings.savedWordColor != NO_SAVED_WORD_COLOR
+                                    SettingsChoice(stringResource(Res.string.saved_word_color), if (oneColor) HighlightColor.BLUE.name else settings.savedWordColor,
+                                        listOf("" to stringResource(Res.string.saved_word_by_stage), HighlightColor.BLUE.name to stringResource(Res.string.saved_word_one_color),
+                                            NO_SAVED_WORD_COLOR to stringResource(Res.string.saved_word_no_color))) { choice ->
+                                        if (!oneColor || choice != HighlightColor.BLUE.name) vm.action { repository.setSavedWordColor(choice) }
+                                    }
+                                    if (oneColor) {
+                                        ReadingColorGrid(HighlightColor.entries, settings.savedWordColor,
+                                            { highlightSwatch(it, settings.readingBackground in listOf("DARK", "BLACK")) },
+                                            { stringResource(it.labelResource()) }) { vm.action { repository.setSavedWordColor(it.name) } }
+                                    }
                                     SettingsChoice(stringResource(Res.string.reading_font_scale_title), settings.readerFontScale,
                                         FontScale.entries.map { it.name to stringResource(it.labelResource()) }) { vm.action { repository.setReaderFontScale(it) } }
                                 }

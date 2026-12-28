@@ -73,22 +73,23 @@ internal class IframeController : VideoController, VideoStatus {
     fun close() { pause(); ready = false; evaluate = null }
 }
 
-/** With [interactive] false the page ignores touches, so YouTube never draws its title, buttons or play overlay. */
-internal fun youtubePlayerHtml(videoId: String, interactive: Boolean = true): String {
+/** With [interactive] false the page ignores touches, so YouTube never draws its title, buttons or play overlay.
+ * [controls] shows YouTube's own bar with its subtitle and settings menus. */
+internal fun youtubePlayerHtml(videoId: String, interactive: Boolean = true, controls: Boolean = false): String {
     require(Regex("[A-Za-z0-9_-]{11}").matches(videoId))
     return """
         <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
         <style>html,body{margin:0;background:#000;overflow:hidden}#player{position:fixed;inset:0;width:100%;height:100%;border:0${if (interactive) "" else ";pointer-events:none;transform:scale(1.3)"}}</style></head>
         <body><div id="player"></div><script>
-        var player,seekRequest=0,duration=0;
+        var player,seekRequest=0,duration=0,captionsOff=false;
         function bridge(type,value,request){
           if(window.webkit&&window.webkit.messageHandlers.watch){window.webkit.messageHandlers.watch.postMessage({type:type,value:value,request:request||0});}
           else if(window.WatchBridge){if(type==='ready')WatchBridge.ready();else if(type==='time')WatchBridge.time(value,request);else if(type==='duration')WatchBridge.duration(value);else if(type==='state')WatchBridge.state(value);else WatchBridge.error(value);}
         }
         function onYouTubeIframeAPIReady(){player=new YT.Player('player',{videoId:'$videoId',host:'https://www.youtube-nocookie.com',
-          playerVars:{playsinline:1,rel:0,controls:0,disablekb:1,fs:0,iv_load_policy:3,modestbranding:1,origin:'https://www.youtube-nocookie.com'},events:{onReady:function(){bridge('ready',0);},
+          playerVars:{playsinline:1,rel:0,controls:${if (controls) 1 else 0},disablekb:1,fs:0,iv_load_policy:3,modestbranding:1,origin:'https://www.youtube-nocookie.com'},events:{onReady:function(){bridge('ready',0);},
           onStateChange:function(e){bridge('state',e.data);},onError:function(e){bridge('error',e.data);},
-          onApiChange:function(){try{player.unloadModule('captions');}catch(e){}}}});}
+          onApiChange:function(){if(captionsOff)return;captionsOff=$controls;try{player.unloadModule('captions');}catch(e){}}}});}
         setInterval(function(){if(player&&player.getCurrentTime){bridge('time',player.getCurrentTime(),seekRequest);
           var d=player.getDuration();if(d>0&&d!==duration){duration=d;bridge('duration',d);}}},200);
         </script><script src="https://www.youtube.com/iframe_api"></script></body></html>

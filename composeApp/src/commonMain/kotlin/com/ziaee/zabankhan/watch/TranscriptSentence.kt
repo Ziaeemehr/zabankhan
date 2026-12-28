@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.*
@@ -25,18 +26,19 @@ import androidx.compose.ui.unit.em
 import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.srs.VocabStatus
-import com.ziaee.zabankhan.ui.reader.boxColor
+import com.ziaee.zabankhan.ui.reader.savedWordBackground
 import org.jetbrains.compose.resources.stringResource
 
 /** Stable gesture ownership keeps phrase selection alive while playback updates the active cue. */
 @Composable internal fun TranscriptSentence(
-    text: String, lang: LanguageSpec, highlighter: VocabHighlighter, idiomMatcher: IdiomMatcher,
+    text: String, lang: LanguageSpec, highlighter: VocabHighlighter, idiomMatcher: IdiomMatcher, savedWordColor: String,
     textStyle: TextStyle, current: Boolean, activeRange: IntRange?, onLayout: (TextLayoutResult) -> Unit,
     onLookup: (String) -> Unit, onCopy: (() -> Unit)?
 ) {
     val matches = remember(text, highlighter) { highlighter.findMatches(text) }
     val idioms = remember(text, idiomMatcher) { idiomMatcher.match(text) }
-    val colors = mapOf(VocabStatus.NEW to boxColor(1), VocabStatus.LEARNING to boxColor(2), VocabStatus.REVIEWING to boxColor(4), VocabStatus.LEARNED to boxColor(5))
+    val dark = MaterialTheme.colorScheme.surface.luminance() < .5f
+    val colors = remember(savedWordColor, dark) { VocabStatus.entries.associateWith { it.savedWordBackground(savedWordColor, dark) } }
     val ink = MaterialTheme.colorScheme.onSurface
     val idiomColor = MaterialTheme.colorScheme.tertiary
     val annotated = remember(text, lang, matches, colors, current, activeRange, idioms, ink, idiomColor) {
@@ -46,7 +48,7 @@ import org.jetbrains.compose.resources.stringResource
                 append(token.text)
                 if (token.isWord) pop()
             }
-            matches.forEach { match -> addStyle(SpanStyle(background = colors.getValue(match.status).copy(alpha = if (match.status == VocabStatus.LEARNED) .12f else .7f),
+            matches.forEach { match -> addStyle(SpanStyle(background = colors.getValue(match.status),
                 textDecoration = if (match.status == VocabStatus.LEARNED) null else TextDecoration.Underline), match.range.first, match.range.last + 1) }
             if (current) addStyle(SpanStyle(color = ink.copy(alpha = .7f)), 0, length)
             idioms.forEach { addStyle(SpanStyle(color = idiomColor, fontWeight = FontWeight.Medium), it.startChar, it.endChar) }

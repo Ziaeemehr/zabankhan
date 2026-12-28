@@ -57,6 +57,8 @@ data class AppSettings(
     val readingBackground: String = "SEPIA",
     val pageNavigation: String = "SCROLL",
     val readingHighlightColor: String = "YELLOW",
+    /** A [com.ziaee.zabankhan.ui.theme.HighlightColor] for all saved words; empty colors them by learning stage. */
+    val savedWordColor: String = "",
     val readerAutoFollow: Boolean = true,
     val lastHighlightColor: String = "yellow",
     val watchTranslationEnabled: Boolean = false,
@@ -69,6 +71,7 @@ data class AppSettings(
     val watchTranscriptPlace: WatchPlace = WatchPlace.RIGHT,
     val watchDictionaryPlace: WatchPlace = WatchPlace.RIGHT,
     val watchSideFraction: Float = com.ziaee.zabankhan.watch.WATCH_SIDE_DEFAULT,
+    val watchDictionaryFraction: Float = com.ziaee.zabankhan.watch.WATCH_SIDE_DEFAULT,
     val speechRate: Float = 1f,
     // How many times reader playback speaks each sentence before moving on.
     val speechRepeat: Int = 1,
@@ -157,6 +160,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val readingBackground = stringPreferencesKey("reading_background")
         val pageNavigation = stringPreferencesKey("page_navigation")
         val readingHighlight = stringPreferencesKey("reading_highlight_color")
+        val savedWordColor = stringPreferencesKey("saved_word_color")
         val autoFollow = androidx.datastore.preferences.core.booleanPreferencesKey("reader_auto_follow")
         val lastHighlight = stringPreferencesKey("last_highlight_color")
         val pdfInkPalette = stringPreferencesKey("pdf_ink_palette")
@@ -174,6 +178,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val watchTranscriptPlace = stringPreferencesKey("watch_transcript_place")
         val watchDictionaryPlace = stringPreferencesKey("watch_dictionary_place")
         val watchSideFraction = androidx.datastore.preferences.core.floatPreferencesKey("watch_side_fraction")
+        val watchDictionaryFraction = floatPreferencesKey("watch_dictionary_fraction")
         val languageEngines = stringPreferencesKey("voice_engines")
         val watchCompact = androidx.datastore.preferences.core.booleanPreferencesKey("watch_compact_player")
         val speechRate = androidx.datastore.preferences.core.floatPreferencesKey("speech_rate")
@@ -236,6 +241,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             readingBackground = p[K.readingBackground]?.takeIf { value -> com.ziaee.zabankhan.ui.theme.ReadingBackground.entries.any { it.name == value } } ?: "SEPIA",
             pageNavigation = p[K.pageNavigation]?.takeIf { value -> com.ziaee.zabankhan.ui.theme.PageNavigation.entries.any { it.name == value } } ?: "SCROLL",
             readingHighlightColor = p[K.readingHighlight]?.takeIf { value -> com.ziaee.zabankhan.ui.theme.HighlightColor.entries.any { it.name == value } } ?: "YELLOW",
+            savedWordColor = p[K.savedWordColor].orEmpty(),
             readerAutoFollow = p[K.autoFollow] ?: true,
             lastHighlightColor = p[K.lastHighlight] ?: "yellow",
             pdfInkPalette = p[K.pdfInkPalette]?.split(',').orEmpty(),
@@ -254,6 +260,8 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             watchTranscriptPlace = WatchPlace.entries.firstOrNull { it.name == p[K.watchTranscriptPlace] && it != WatchPlace.FLOATING } ?: WatchPlace.RIGHT,
             watchDictionaryPlace = WatchPlace.entries.firstOrNull { it.name == p[K.watchDictionaryPlace] && it != WatchPlace.BELOW } ?: WatchPlace.RIGHT,
             watchSideFraction = p[K.watchSideFraction] ?: com.ziaee.zabankhan.watch.WATCH_SIDE_DEFAULT,
+            // Both panels shared one width before.
+            watchDictionaryFraction = p[K.watchDictionaryFraction] ?: p[K.watchSideFraction] ?: com.ziaee.zabankhan.watch.WATCH_SIDE_DEFAULT,
             speechRate = p[K.speechRate] ?: 1f,
             speechRepeat = (p[K.speechRepeat] ?: 1).coerceIn(1, 3),
             voiceEngine = languageEngines(p)[active] ?: defaultEngine(p),
@@ -399,6 +407,10 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         require(com.ziaee.zabankhan.ui.theme.HighlightColor.entries.any { color -> color.name == value })
         it[K.readingHighlight] = value
     }
+    suspend fun setSavedWordColor(value: String) = store.edit {
+        require(value.isEmpty() || value == com.ziaee.zabankhan.ui.reader.NO_SAVED_WORD_COLOR || com.ziaee.zabankhan.ui.theme.HighlightColor.entries.any { color -> color.name == value })
+        it[K.savedWordColor] = value
+    }
     suspend fun setReaderAutoFollow(value: Boolean) = store.edit { it[K.autoFollow] = value }
     suspend fun setLastHighlightColor(value: String) = store.edit {
         require(value in setOf("yellow", "green", "blue", "pink", "orange"))
@@ -427,7 +439,10 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         it[K.watchTranscriptBeside] = true
     }
     suspend fun setWatchDictionaryPlace(place: WatchPlace) = store.edit { it[K.watchDictionaryPlace] = place.name }
-    suspend fun setWatchSideFraction(fraction: Float) = store.edit { it[K.watchSideFraction] = fraction }
+    internal suspend fun setWatchSides(sides: com.ziaee.zabankhan.watch.WatchSides) = store.edit {
+        it[K.watchSideFraction] = sides.transcript
+        it[K.watchDictionaryFraction] = sides.dictionary
+    }
     suspend fun setWatchCompactPlayer(compact: Boolean) = store.edit { it[K.watchCompact] = compact }
     suspend fun setWatchSubtitleSizePercent(percent: Int) = store.edit {
         require(percent in listOf(85, 100, 115, 130, 150, 175))

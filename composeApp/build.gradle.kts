@@ -382,6 +382,11 @@ val sqliteHostTestRuntime by configurations.creating {
 dependencies {
     add(sqliteHostTestRuntime.name, "androidx.sqlite:sqlite-bundled-jvm:${libs.versions.sqlite.get()}")
 }
+// Tests must never open the data of the app installed on this computer.
+tasks.withType<Test>().matching { it.name == "desktopTest" }.configureEach {
+    systemProperty("zabankhan.home", layout.buildDirectory.dir("desktop-test-home").get().asFile.absolutePath)
+}
+
 tasks.withType<Test>().matching { it.name.endsWith("UnitTest") }.configureEach {
     inputs.files(sqliteHostTestRuntime)
     // AGP assigns the final unit-test classpath after task configuration.
@@ -426,6 +431,9 @@ compose.desktop.application {
             // Chromium, which plays the videos, needs macOS 13.
             minimumSystemVersion = "13.0"
             iconFile.set(project.file("desktop-icons/zabankhan.icns"))
+            // Without the audio-input entitlement macOS gives the signed app silence and never asks for permission.
+            entitlementsFile.set(project.file("desktop-entitlements.plist"))
+            runtimeEntitlementsFile.set(project.file("desktop-entitlements.plist"))
             infoPlist {
                 extraKeysRawXml = """
                     <key>NSMicrophoneUsageDescription</key>

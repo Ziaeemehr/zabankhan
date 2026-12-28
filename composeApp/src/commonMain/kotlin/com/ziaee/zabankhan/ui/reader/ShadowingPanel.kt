@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import com.ziaee.zabankhan.ui.desktopStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
@@ -108,10 +109,10 @@ private fun ShadowingPanel(
             Surface(
                 shape = CircleShape,
                 color = if (recording) MissedColor else palette.accent.copy(alpha = if (isPlaying) 0.4f else 1f),
-                modifier = Modifier.size(72.dp).holdToRecord(onPressStart, onPressEnd, onPressCancel)
+                modifier = Modifier.size(72.dp).holdToRecord(recording, onPressStart, onPressEnd, onPressCancel)
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.Mic, stringResource(Res.string.shadowing_hold_to_speak), tint = Color.White, modifier = Modifier.size(32.dp))
+                    Icon(Icons.Default.Mic, desktopStringResource(Res.string.shadowing_hold_to_speak, Res.string.shadowing_click_to_speak), tint = Color.White, modifier = Modifier.size(32.dp))
                 }
             }
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {

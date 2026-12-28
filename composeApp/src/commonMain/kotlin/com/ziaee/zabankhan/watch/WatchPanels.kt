@@ -97,10 +97,29 @@ internal fun BoxWithConstraintsScope.WatchFloatingPanel(startAtLeft: Boolean, co
     }
 }
 
-/** Panels on both sides leave the video at least two fifths of the window. */
-internal fun watchSideFraction(saved: Float, bothSides: Boolean): Float =
-    saved.coerceIn(WATCH_SIDE_MIN, if (bothSides) .3f else WATCH_SIDE_MAX)
+/** Panel widths as parts of the window; each side has its own. */
+internal data class WatchSides(val transcript: Float, val dictionary: Float) {
+    /** Panels on both sides leave the video at least two fifths of the window. */
+    fun fitted(bothSides: Boolean): WatchSides {
+        if (!bothSides) return WatchSides(transcript.coerceIn(WATCH_SIDE_MIN, WATCH_SIDE_MAX), dictionary.coerceIn(WATCH_SIDE_MIN, WATCH_SIDE_MAX))
+        val first = transcript.coerceIn(WATCH_SIDE_MIN, WATCH_SIDES_MAX - WATCH_SIDE_MIN)
+        val second = dictionary.coerceIn(WATCH_SIDE_MIN, WATCH_SIDES_MAX - WATCH_SIDE_MIN)
+        if (first + second <= WATCH_SIDES_MAX) return WatchSides(first, second)
+        val left = (first * WATCH_SIDES_MAX / (first + second)).coerceIn(WATCH_SIDE_MIN, WATCH_SIDES_MAX - WATCH_SIDE_MIN)
+        return WatchSides(left, WATCH_SIDES_MAX - left)
+    }
 
-internal const val WATCH_SIDE_MIN = .22f
+    /** Changes one panel; the other keeps its width, and so limits how far this one can grow. */
+    fun resized(transcriptPanel: Boolean, step: Float, bothSides: Boolean): WatchSides {
+        val now = fitted(bothSides)
+        val other = if (transcriptPanel) now.dictionary else now.transcript
+        val width = ((if (transcriptPanel) now.transcript else now.dictionary) + step)
+            .coerceIn(WATCH_SIDE_MIN, if (bothSides) WATCH_SIDES_MAX - other else WATCH_SIDE_MAX)
+        return if (transcriptPanel) now.copy(transcript = width) else now.copy(dictionary = width)
+    }
+}
+
+internal const val WATCH_SIDE_MIN = .15f
+private const val WATCH_SIDES_MAX = .6f
 internal const val WATCH_SIDE_MAX = .55f
 internal const val WATCH_SIDE_DEFAULT = .34f

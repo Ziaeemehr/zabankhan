@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.background
@@ -100,26 +102,35 @@ internal fun VoiceSettingsRow(
     }
 }
 
+/** Hold to speak. Nobody holds a mouse button while speaking: there a short click starts and the next click stops. */
 @Composable
 internal fun Modifier.holdToRecord(
+    recording: Boolean,
     onStart: () -> Boolean,
     onRelease: () -> Unit,
     onCancel: () -> Unit,
 ): Modifier {
+    val isRecording by rememberUpdatedState(recording)
     val start by rememberUpdatedState(onStart)
     val release by rememberUpdatedState(onRelease)
     val cancel by rememberUpdatedState(onCancel)
+    DisposableEffect(Unit) { onDispose { if (isRecording) cancel() } }
     return pointerInput(Unit) {
         awaitEachGesture {
-            awaitFirstDown().consume()
-            if (start()) {
-                var released = false
+            val down = awaitFirstDown()
+            down.consume()
+            val mouse = down.type == PointerType.Mouse
+            if (mouse && isRecording) {
+                waitForUpOrCancellation()?.consume()
+                release()
+            } else if (start()) {
+                var up: PointerInputChange? = null
                 try {
-                    val up = waitForUpOrCancellation()
-                    released = up != null
+                    up = waitForUpOrCancellation()
                     up?.consume()
                 } finally {
-                    if (released) release() else cancel()
+                    if (up == null) cancel()
+                    else if (!mouse || up.uptimeMillis - down.uptimeMillis >= 300) release()
                 }
             }
         }
@@ -279,9 +290,9 @@ fun Tts.togglePronounce(text: String, lang: String, settings: AppSettings) {
                     val recording = phase == ShadowPhase.Recording
                     Box(Modifier.size(40.dp).background(
                         if (recording) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer,
-                        CircleShape).holdToRecord({ startRecording() }, controller::finishRecording, controller::cancel),
+                        CircleShape).holdToRecord(recording, { startRecording() }, controller::finishRecording, controller::cancel),
                         contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.Mic, contentDescription = stringResource(Res.string.shadowing_hold_to_speak),
+                        Icon(Icons.Default.Mic, contentDescription = desktopStringResource(Res.string.shadowing_hold_to_speak, Res.string.shadowing_click_to_speak),
                             tint = if (recording) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                     IconButton(onClick = { pauseOriginal(); controller.replayMine() },

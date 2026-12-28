@@ -220,7 +220,8 @@ private data class PdfTextNoteEditor(
         vm.action {
             inkWriteLock.withLock {
                 if (strokes.isEmpty()) inkDao.delete(text.id, index)
-                else inkDao.upsert(PdfInk(textId = text.id, page = index, strokes = encodeInk(strokes)))
+                // A full page is slow to encode, and the next stroke has already begun.
+                else inkDao.upsert(PdfInk(textId = text.id, page = index, strokes = withContext(Dispatchers.Default) { encodeInk(strokes) }))
             }
         }
     }
@@ -242,6 +243,18 @@ private data class PdfTextNoteEditor(
     var inkToolbarVertical by rememberSaveable(path) { mutableStateOf(false) }
     var toolbarFractionX by rememberSaveable(path) { mutableFloatStateOf(.5f) }
     var toolbarFractionY by rememberSaveable(path) { mutableFloatStateOf(.9f) }
+    // One place for the toolbar in all documents: horizontal and vertical position, minimized, vertical.
+    LaunchedEffect(path) {
+        val saved = vm.container.cache.get(INK_TOOLBAR_KEY)?.split(',') ?: return@LaunchedEffect
+        saved.getOrNull(0)?.toFloatOrNull()?.let { toolbarFractionX = it.coerceIn(0f, 1f) }
+        saved.getOrNull(1)?.toFloatOrNull()?.let { toolbarFractionY = it.coerceIn(0f, 1f) }
+        inkToolbarMinimized = saved.getOrNull(2) == "true"
+        inkToolbarVertical = saved.getOrNull(3) == "true"
+    }
+    fun saveInkToolbar() {
+        val value = "$toolbarFractionX,$toolbarFractionY,$inkToolbarMinimized,$inkToolbarVertical"
+        vm.action { vm.container.cache.put(INK_TOOLBAR_KEY, value) }
+    }
     var recentInkColors by rememberSaveable(path) { mutableStateOf(emptyList<String>()) }
     var selection by remember(path) { mutableStateOf<ReaderSelection?>(null) }
     var dictionaryOnTap by remember(path) { mutableStateOf(true) }
@@ -280,6 +293,11 @@ private data class PdfTextNoteEditor(
     val share = rememberPdfShare()
     val shareColors = MaterialTheme.colorScheme
     var overflow by remember(path) { mutableStateOf(false) }
+    var renaming by remember(path) { mutableStateOf(false) }
+    if (renaming) com.ziaee.zabankhan.ui.RenameDialog(Res.string.library_rename, text.title, onDismiss = { renaming = false }) { title ->
+        renaming = false
+        vm.action { vm.updateText(text, title, "") }
+    }
     var lastSentence by remember(path) { mutableStateOf<String?>(null) }
     var translationSource by remember(path) { mutableStateOf<ReaderSelection?>(null) }
     val translationTarget = settings.meaningLang
@@ -500,8 +518,13 @@ private data class PdfTextNoteEditor(
                 Spacer(Modifier.weight(1f))
                 AssistantFab(Modifier.size(40.dp), toolbar = true,
                     context = {
-                    val pageText = layout.get(page.coerceIn(0, (handle.pageCount - 1).coerceAtLeast(0)))
-                        .joinToString(" ") { it.text }.trim()
+                    suspend fun textOf(index: Int) = layout.get(index).joinToString(" ") { it.text }.trim()
+                    var pageText = textOf(page.coerceIn(0, (handle.pageCount - 1).coerceAtLeast(0)))
+                    // A computer has room for more context, so a sentence that runs over the page break stays whole.
+                    if (desktop && pageText.isNotEmpty() && page + 1 < handle.pageCount) {
+                        val next = try { textOf(page + 1) } catch (e: CancellationException) { throw e } catch (_: Exception) { "" }
+                        if (next.isNotEmpty()) pageText += "\n\n[Page ${page + 2}]\n$next"
+                    }
                     if (pageText.isEmpty()) AssistantContext(getString(Res.string.assistant_pdf_no_text), "", text.lang, threadKey = "text:${text.id}")
                     else AssistantContext(getString(Res.string.assistant_pdf_page, page + 1), pageText, text.lang, threadKey = "text:${text.id}")
                 },
@@ -536,6 +559,8 @@ private data class PdfTextNoteEditor(
                             DropdownMenuItem(text = { Text(stringResource(Res.string.pdf_contents)) },
                                 leadingIcon = { Icon(Icons.Default.Toc, null) }, onClick = { overflow = false; sidePanel = PdfPanel.CONTENTS })
                         }
+                        DropdownMenuItem(text = { Text(stringResource(Res.string.library_rename)) },
+                            leadingIcon = { Icon(Icons.Default.DriveFileRenameOutline, null) }, onClick = { overflow = false; renaming = true })
                         DropdownMenuItem(text = { Text(stringResource(Res.string.pdf_share)) },
                             leadingIcon = { Icon(Icons.Default.Share, null) }, onClick = {
                             overflow = false
@@ -638,13 +663,15 @@ private data class PdfTextNoteEditor(
                     }, contentPadding = PaddingValues(horizontal = this@BoxWithConstraints.maxWidth * ((1f - pageWidthScale) / 2f)),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items((0 until handle.pageCount).toList(), key = { it }) { index ->
+                        val savedStrokes = savedInk?.firstOrNull { it.page == index }?.strokes
+                        val decodedInk = remember(savedStrokes) { savedStrokes?.let(::decodeInk).orEmpty() }
                         PdfPage(handle, layout, index, renderZoom, zoom, areaMode, range?.takeIf { it.page == index }, highlights.filter { it.page == index },
                             found = remember(search.hits, index) { search.hits.filter { it.page == index } }, currentHit = search.hits.getOrNull(search.current),
                             notes = notesByPage[index].orEmpty(), notesRtl = notesRtl, onOpenNote = ::openPdfNote,
                             listState = list,
                             penMode = penMode, penColor = activeInkColor, penWidth = if (highlighter) highlighterWidth else penWidth, highlighter = highlighter,
                             eraser = eraser, eraserSize = eraserSize, partialEraser = partialEraser, fingerInk = fingerInk, smoothPen = smoothPen,
-                            ink = pageInk(index),
+                            ink = ink[index] ?: decodedInk,
                             onInk = { inkHistory.record(index, pageInk(index), it); saveInk(index, it) },
                             onError = { failed = true },
                             dictionaryOnTap = dictionaryOnTap,
@@ -694,15 +721,15 @@ private data class PdfTextNoteEditor(
                 })
                 PdfInkToolbar(
                     modifier = dragModifier.onSizeChanged { toolbarSize = it },
-                    onMove = { delta -> moveToolbar(delta) }, onDragEnd = { settleToolbar() },
+                    onMove = { delta -> moveToolbar(delta) }, onDragEnd = { settleToolbar(); saveInkToolbar() },
                     minimized = inkToolbarMinimized, expanded = inkToolbarExpanded,
-                    vertical = inkToolbarVertical, onToggleOrientation = { inkToolbarVertical = !inkToolbarVertical },
+                    vertical = inkToolbarVertical, onToggleOrientation = { inkToolbarVertical = !inkToolbarVertical; saveInkToolbar() },
                     penColor = activeInkColor, recentColors = (recentInkColors + settings.pdfInkPalette + defaultRecentInkColors).distinct().take(6),
                     savedColors = settings.pdfInkPalette,
                     toolSize = if (eraser) eraserSize else if (highlighter) highlighterWidth else penWidth,
                     eraser = eraser, highlighter = highlighter, fingerInk = fingerInk, smoothPen = smoothPen,
                     partialEraser = partialEraser, onPartialEraser = { partialEraser = it },
-                    onMinimize = { inkToolbarMinimized = true }, onRestore = { inkToolbarMinimized = false },
+                    onMinimize = { inkToolbarMinimized = true; saveInkToolbar() }, onRestore = { inkToolbarMinimized = false; saveInkToolbar() },
                     onExpandedChange = { inkToolbarExpanded = it },
                     onColor = { color ->
                         val colorForHighlighter = highlighter && !eraser
@@ -923,6 +950,8 @@ private data class PdfTextNoteEditor(
     var eraserCursor by remember(handle, index) { mutableStateOf<Offset?>(null) }
     var hoverCursor by remember(handle, index) { mutableStateOf<Offset?>(null) }
     val livePoints = remember(handle, index) { mutableStateListOf<Float>() }
+    // Where the pen is now: a smoothed line lags behind it.
+    var liveTip by remember(handle, index) { mutableStateOf<Offset?>(null) }
     val aspect = layout.aspects[index] ?: 1.414f
     var image by remember(handle, index) { mutableStateOf<ImageBitmap?>(layout.cachedImage(index)) }
     var words by remember(handle, index) { mutableStateOf<List<PdfWord>>(emptyList()) }
@@ -1024,10 +1053,10 @@ private data class PdfTextNoteEditor(
                     fun update(point: Offset) {
                         val raw = normalized(point)
                         val n = filtered?.let { previousPoint ->
-                            if (stabilize) smoothInkPoint(previousPoint, raw, viewport, pixelsPerDp)
-                            else previousPoint + (raw - previousPoint) * .5f
+                            if (stabilize) smoothInkPoint(previousPoint, raw, viewport, pixelsPerDp) else raw
                         } ?: raw
                         filtered = n
+                        if (stabilize) liveTip = raw
                         if (erase) {
                             val start = previous ?: n
                             val delta = n - start
@@ -1065,6 +1094,7 @@ private data class PdfTextNoteEditor(
                             change.consume()
                             pressed = change.pressed
                         }
+                        liveTip?.let { points += it.x; points += it.y }
                         val result = if (erase) preview ?: original else original + InkStroke(penColor,
                             width = penWidth * if (highlighter) 3f else 1f,
                             points = simplifyInkPoints(points), highlighter = highlighter)
@@ -1073,6 +1103,7 @@ private data class PdfTextNoteEditor(
                         preview = null
                         eraserCursor = null
                         livePoints.clear()
+                        liveTip = null
                     }
                 }
             }
@@ -1148,7 +1179,8 @@ private data class PdfTextNoteEditor(
         image?.let { Image(it, null, Modifier.fillMaxSize()) }
         if (image == null && !renderFailed) CircularProgressIndicator()
         if (renderFailed) TextButton(onClick = { attempt++ }) { Text(stringResource(Res.string.retry)) }
-        Canvas(Modifier.fillMaxSize()) {
+        // Separate layers: a moving pen redraws only its own line, not the page and all earlier strokes.
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) {
             fun rectangle(rect: PdfRect, color: androidx.compose.ui.graphics.Color) {
                 drawRect(color, Offset(rect.left * size.width, rect.top * size.height),
                     Size((rect.right - rect.left) * size.width, (rect.bottom - rect.top) * size.height))
@@ -1188,7 +1220,7 @@ private data class PdfTextNoteEditor(
             selection?.selected?.forEach { rectangle(it.rect, primary.copy(alpha = .3f)) }
             box?.let { rectangle(it, primary.copy(alpha = .25f)) }
         }
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) {
             hoverCursor?.takeIf { eraserCursor == null }?.let { cursor ->
                 val center = Offset(cursor.x * size.width, cursor.y * size.height)
                 val radius = if (eraser) eraserSize * size.width
@@ -1202,7 +1234,7 @@ private data class PdfTextNoteEditor(
                 drawCircle(Color.White, radius, center, style = Stroke(outline * 3f))
                 drawCircle(Color.Black, radius, center, style = Stroke(outline))
             }
-            val points = livePoints.toList()
+            val points = livePoints + (liveTip?.let { listOf(it.x, it.y) }.orEmpty())
             if (points.size >= 2) {
                 val color = inkColor(penColor, primary, secondary, tertiary).copy(alpha = if (highlighter) .35f else .9f)
                 val radius = penWidth * if (highlighter) 3f else 1f
@@ -1236,6 +1268,7 @@ private data class PdfTextNoteEditor(
     }
 }
 
+private const val INK_TOOLBAR_KEY = "pdf:ink-toolbar"
 private val defaultRecentInkColors = listOf("primary", "secondary", "tertiary", "#FF222222", "#FFB42318", "#FF1570EF")
 
 internal fun inkColor(key: String, primary: androidx.compose.ui.graphics.Color,

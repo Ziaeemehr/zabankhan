@@ -433,16 +433,23 @@ import com.ziaee.zabankhan.ui.Icon
             list.animateScrollToItem(listIndex, offset)
         }
     }
+    /** Practice moves along when the playback buttons, which stay visible on a computer, move the video. */
+    fun followShadow(ms: Long) {
+        if (shadowIndex == null || shadowMode) return
+        shadowUnits.unitIndex(findCueIndex(cueList, ms)).takeIf { it >= 0 }?.let { shadowIndex = it }
+    }
     fun seekToLine(index: Int, startPlayback: Boolean = false) {
         val sentence = sentences.getOrNull(index) ?: return
         freeze = freeze.resume(); gestureActive = false; following = true; lastTouch = -1
         shadowCueEntered = false
+        followShadow(sentence.startMs)
         controller?.seekTo(sentence.startMs)
         if (startPlayback) controller?.play()
     }
     fun seekToTime(ms: Long) {
         freeze = freeze.resume(); gestureActive = false; following = true; lastTouch = -1
         shadowCueEntered = false
+        followShadow(ms)
         controller?.seekTo(ms.coerceAtLeast(0))
     }
     fun skip(delta: Long) = seekToTime(position + delta)
@@ -706,7 +713,7 @@ import com.ziaee.zabankhan.ui.Icon
                     controller?.pause()
                     selection = ReaderSelection(query, sentence.text, offsets[index] until offsets[index] + sentence.text.length, false)
                 }
-                TranscriptSentence(sentence.text, lang, highlighter, idiomMatcher, if (align != null) subtitleStyle.copy(textAlign = align) else subtitleStyle.forList(), current,
+                TranscriptSentence(sentence.text, lang, highlighter, idiomMatcher, settings.savedWordColor, if (align != null) subtitleStyle.copy(textAlign = align) else subtitleStyle.forList(), current,
                     if (current) highlightedRange else null, onLayout = { layouts[index] = it }, onLookup = ::lookup,
                     onCopy = if (!current) null else ({
                         clipboard.setText(AnnotatedString(sentence.text))
@@ -784,7 +791,7 @@ import com.ziaee.zabankhan.ui.Icon
                                     val unit = sentences[shadowIdx]
                                     val mi = merged.unitIndex(findCueIndex(cueList, unit.startMs).coerceAtLeast(0)).coerceIn(0, (sentences.size - 1).coerceAtLeast(0))
                                     val big = MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center, textDirection = TextDirection.Content)
-                                    TranscriptSentence(text, lang, highlighter, idiomMatcher, big, false, null, onLayout = {}, onLookup = { query ->
+                                    TranscriptSentence(text, lang, highlighter, idiomMatcher, settings.savedWordColor, big, false, null, onLayout = {}, onLookup = { query ->
                                         controller?.pause()
                                         sentences.getOrNull(mi)?.let { selection = ReaderSelection(query, it.text, offsets[mi] until offsets[mi] + it.text.length, false) }
                                     }, onCopy = null)
@@ -860,7 +867,8 @@ import com.ziaee.zabankhan.ui.Icon
                         modifier = Modifier,
                     )
                 }
-                if ((selection == null || wideDesktop) && shadowIndex == null && !shadowMode) WatchPlaybackBar(position, duration, ::seekToTime, playing, sentenceIndex > 0, sentenceIndex < sentences.lastIndex && sentences.isNotEmpty(),
+                // YouTube's own controls already have a seek bar on a computer.
+                if ((selection == null || wideDesktop) && (shadowIndex == null || desktop) && !shadowMode) WatchPlaybackBar(seekable = !desktop || path.isNotBlank(), position, duration, ::seekToTime, playing, sentenceIndex > 0, sentenceIndex < sentences.lastIndex && sentences.isNotEmpty(),
                     previous = { seekToLine(sentenceIndex - 1) }, backward = { skip(-5_000) },
                     playPause = ::togglePlayback,
                     forward = { skip(5_000) }, next = { seekToLine(sentenceIndex + 1) })
@@ -872,10 +880,10 @@ import com.ziaee.zabankhan.ui.Icon
                     val dictionaryOpen = selection != null && wideDesktop
                     val transcriptPlace = settings.watchTranscriptPlace.takeIf { transcriptShown }
                     val bothSides = dictionaryOpen && setOf(transcriptPlace, dictionaryPlace) == setOf(WatchPlace.LEFT, WatchPlace.RIGHT)
-                    var dragged by remember { mutableStateOf<Float?>(null) }
-                    val latestFraction by rememberUpdatedState(dragged ?: settings.watchSideFraction)
+                    var dragged by remember { mutableStateOf<WatchSides?>(null) }
+                    val sides = dragged ?: WatchSides(settings.watchSideFraction, settings.watchDictionaryFraction)
                     val totalWidth by rememberUpdatedState(this@BoxWithConstraints.constraints.maxWidth.toFloat())
-                    val sideWidth = this@BoxWithConstraints.maxWidth * watchSideFraction(latestFraction, bothSides)
+                    val fitted = sides.fitted(bothSides)
                     // On the black full-screen background the panels use the dark palette.
                     val palette = if (desktopFullscreen) DarkColors else MaterialTheme.colorScheme
                     val transcriptPanel: @Composable (Modifier) -> Unit = { modifier ->
@@ -889,14 +897,14 @@ import com.ziaee.zabankhan.ui.Icon
                                 WatchPanelDivider(
                                     onDrag = { delta ->
                                         val step = (if (place == WatchPlace.LEFT) delta else -delta) / totalWidth.coerceAtLeast(1f)
-                                        dragged = (latestFraction + step).coerceIn(WATCH_SIDE_MIN, WATCH_SIDE_MAX)
+                                        dragged = (dragged ?: sides).resized(withTranscript, step, bothSides)
                                     },
-                                    onDragEnd = { dragged?.let { fraction -> scope.launch { vm.container.settings.setWatchSideFraction(fraction) } } },
+                                    onDragEnd = { dragged?.let { fraction -> scope.launch { vm.container.settings.setWatchSides(fraction) } } },
                                 )
                             }
                             if (place == WatchPlace.RIGHT) divider()
                             CompositionLocalProvider(LocalLayoutDirection provides direction) {
-                                Column(Modifier.width(sideWidth).fillMaxHeight()) {
+                                Column(Modifier.width(this@BoxWithConstraints.maxWidth * (if (withTranscript) fitted.transcript else fitted.dictionary)).fillMaxHeight()) {
                                     if (withTranscript) transcriptPanel(Modifier.weight(if (withDictionary) .42f else 1f).fillMaxWidth())
                                     if (withTranscript && withDictionary) HorizontalDivider()
                                     if (withDictionary) Surface(Modifier.weight(if (withTranscript) .58f else 1f).fillMaxWidth()) { dictionary() }
@@ -986,7 +994,7 @@ import com.ziaee.zabankhan.ui.Icon
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable private fun WatchPlaybackBar(position: Long, duration: Long, seek: (Long) -> Unit, playing: Boolean, hasPrevious: Boolean, hasNext: Boolean, previous: () -> Unit, backward: () -> Unit,
+@Composable private fun WatchPlaybackBar(seekable: Boolean, position: Long, duration: Long, seek: (Long) -> Unit, playing: Boolean, hasPrevious: Boolean, hasNext: Boolean, previous: () -> Unit, backward: () -> Unit,
     playPause: () -> Unit, forward: () -> Unit, next: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -995,7 +1003,7 @@ import com.ziaee.zabankhan.ui.Icon
                 var dragged by remember { mutableStateOf<Float?>(null) }
                 val shown = dragged ?: position.toFloat()
                 val seekLabel = stringResource(Res.string.watch_seek)
-                Row(Modifier.fillMaxWidth().height(32.dp).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (seekable) Row(Modifier.fillMaxWidth().height(32.dp).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     PlaybackTime(shown.toLong())
                     Slider(
                         value = shown.coerceIn(0f, duration.coerceAtLeast(1).toFloat()), onValueChange = { dragged = it },

@@ -1,6 +1,6 @@
 package com.ziaee.zabankhan.ui
 
-import com.ziaee.zabankhan.watch.watchSideFraction
+import com.ziaee.zabankhan.watch.WatchSides
 import kotlin.test.*
 
 class DesktopRailTest {
@@ -24,8 +24,17 @@ class DesktopRailTest {
     }
 
     @Test fun panelsOnBothSidesLeaveRoomForTheVideo() {
-        assertEquals(.5f, watchSideFraction(.5f, bothSides = false))
-        assertEquals(.3f, watchSideFraction(.5f, bothSides = true))
-        assertEquals(.22f, watchSideFraction(.05f, bothSides = false))
+        assertEquals(WatchSides(.5f, .15f), WatchSides(.5f, .05f).fitted(bothSides = false))
+        assertEquals(WatchSides(.3f, .3f), WatchSides(.5f, .5f).fitted(bothSides = true))
+    }
+
+    @Test fun resizingOnePanelKeepsTheOther() {
+        val narrower = WatchSides(.34f, .34f).resized(transcriptPanel = true, step = -.1f, bothSides = true)
+        assertEquals(.2f, narrower.transcript, .001f)
+        assertEquals(.3f, narrower.dictionary, .001f)
+        assertEquals(narrower, narrower.fitted(bothSides = true))
+        val widest = narrower.resized(transcriptPanel = false, step = 1f, bothSides = true)
+        assertEquals(.2f, widest.transcript, .001f)
+        assertEquals(.4f, widest.dictionary, .001f)
     }
 }

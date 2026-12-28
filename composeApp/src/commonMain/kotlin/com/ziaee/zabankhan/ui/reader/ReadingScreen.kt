@@ -209,6 +209,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
         ReadingBackground.entries.firstOrNull { it.name == settings.readingBackground } ?: ReadingBackground.SEPIA
     val palette = readingPaletteFor(background,
         HighlightColor.entries.firstOrNull { it.name == settings.readingHighlightColor } ?: HighlightColor.YELLOW)
+        .copy(savedWordColor = settings.savedWordColor)
     val fontScale = FontScale.entries.firstOrNull { it.name == settings.readerFontScale } ?: FontScale.MEDIUM
     val tts = remember { createTts() }
     val speechRouter = com.ziaee.zabankhan.speech.SpeechEngine.current as? com.ziaee.zabankhan.speech.SelectedTts
@@ -621,8 +622,9 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
         LocalReaderFindRevision provides findRevision) {
         Scaffold(modifier = Modifier.onGloballyPositioned { selectionToolbarController.coordinates = it }, containerColor = palette.background, floatingActionButton = {
             val anchor = if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex
+            val desktopLayout = com.ziaee.zabankhan.ui.LocalDesktopLayout.current
             AssistantFab(context = {
-                val paragraphs = parts.drop(anchor.coerceIn(0, parts.size)).take(6).map { it.block.plainText }.filter { it.isNotBlank() }
+                val paragraphs = parts.drop(anchor.coerceIn(0, parts.size)).take(if (desktopLayout) 24 else 6).map { it.block.plainText }.filter { it.isNotBlank() }
                 paragraphs.joinToString("\n\n").takeIf(String::isNotBlank)?.let { AssistantContext(text.title, it, lang.code, threadKey = "text:${text.id}") }
             })
         }, topBar = {
@@ -1618,9 +1620,7 @@ internal fun SentenceFlowText(
             // Keep the page's high-contrast ink over the status tint. The
             // status hue remains visible in the background and underline.
             color = palette.ink,
-            background = status.containerColor(darkPage).copy(
-                alpha = if (status == VocabStatus.LEARNED) 0.12f else 0.7f
-            ),
+            background = status.savedWordBackground(palette.savedWordColor, darkPage),
             textDecoration = if (status == VocabStatus.LEARNED) null else TextDecoration.Underline
         )
     }

@@ -64,10 +64,10 @@ internal fun CardShadowingRow(
         Surface(
             shape = CircleShape,
             color = if (state.phase == ShadowPhase.Recording) missedColor else MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(56.dp).holdToRecord(onPressStart, onPressEnd, onPressCancel)
+            modifier = Modifier.size(56.dp).holdToRecord(state.phase == ShadowPhase.Recording, onPressStart, onPressEnd, onPressCancel)
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Mic, stringResource(Res.string.shadowing_hold_to_speak), tint = Color.White, modifier = Modifier.size(24.dp))
+                Icon(Icons.Default.Mic, desktopStringResource(Res.string.shadowing_hold_to_speak, Res.string.shadowing_click_to_speak), tint = Color.White, modifier = Modifier.size(24.dp))
             }
         }
         Column(Modifier.weight(1f)) {
@@ -83,7 +83,7 @@ internal fun CardShadowingRow(
                 }
             }
             val status = when (val phase = state.phase) {
-                ShadowPhase.Idle -> stringResource(Res.string.shadowing_hold_to_speak)
+                ShadowPhase.Idle -> desktopStringResource(Res.string.shadowing_hold_to_speak, Res.string.shadowing_click_to_speak)
                 ShadowPhase.Playing -> stringResource(Res.string.shadowing_waiting_for_audio)
                 ShadowPhase.Recording -> stringResource(Res.string.shadowing_listening)
                 ShadowPhase.Saving -> stringResource(Res.string.shadowing_recognizing)

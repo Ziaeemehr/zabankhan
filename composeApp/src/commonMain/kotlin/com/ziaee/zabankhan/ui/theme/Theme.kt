@@ -128,7 +128,8 @@ data class ReadingPalette(
     val divider: Color,
     val accent: Color,
     val selectionBg: Color,
-    val selectionHandle: Color
+    val selectionHandle: Color,
+    val savedWordColor: String = "",
 )
 
 fun backgroundSwatch(background: ReadingBackground): Color = when (background) {
