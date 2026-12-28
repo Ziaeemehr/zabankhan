@@ -169,12 +169,14 @@ fun Tts.togglePronounce(text: String, lang: String, settings: AppSettings) {
     }) }
     val phase by controller.phase.collectAsState()
     val permission = rememberMicPermission()
+    val modelReady = rememberSpeechModelCheck(container.http, lang)
     val sentence = sentences.getOrNull(index).orEmpty()
     val speedDescription = stringResource(Res.string.watch_shadow_speed, rate.toString())
     fun startRecording(fromAutoRecord: Boolean = false): Boolean {
         if (controller.phase.value == ShadowPhase.Recording) return !fromAutoRecord
         if (controller.phase.value == ShadowPhase.Playing || controller.phase.value == ShadowPhase.Saving) return false
         pauseOriginal()
+        if (!modelReady()) return false
         if (permission.granted) return controller.listen()
         pendingRecording = fromAutoRecord
         permission.request()

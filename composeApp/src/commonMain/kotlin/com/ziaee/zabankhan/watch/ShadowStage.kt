@@ -20,6 +20,7 @@ import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.speech.*
 import com.ziaee.zabankhan.ui.reader.ShadowingAlignment
 import com.ziaee.zabankhan.ui.EditorialActionMenu
+import com.ziaee.zabankhan.ui.rememberSpeechModelCheck
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -41,6 +42,7 @@ import com.ziaee.zabankhan.ui.Icon
     val controller = remember { ShadowingController(scope, recognizer, { container.database.shadowAttempts().insert(it) }) }
     val phase by controller.phase.collectAsState()
     val permission = rememberMicPermission()
+    val modelReady = rememberSpeechModelCheck(container.http, lang)
     var replayJob by remember { mutableStateOf<Job?>(null) }
     var repeats by remember { mutableIntStateOf(1) }
     var speedMenu by remember { mutableStateOf(false) }
@@ -50,6 +52,7 @@ import com.ziaee.zabankhan.ui.Icon
     fun startRecording(): Boolean {
         if (controller.phase.value == ShadowPhase.Playing || busy) return false
         pauseOriginal()
+        if (!modelReady()) return false
         if (permission.granted) return controller.listen()
         permission.request()
         return false

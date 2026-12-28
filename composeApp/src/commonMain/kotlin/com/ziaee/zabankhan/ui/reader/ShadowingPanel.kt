@@ -154,6 +154,7 @@ internal fun ReaderShadowingPanel(container: com.ziaee.zabankhan.app.AppContaine
         com.ziaee.zabankhan.speech.ShadowingController(scope, recognizer, { container.database.shadowAttempts().insert(it) })
     }
     val permission = com.ziaee.zabankhan.speech.rememberMicPermission()
+    val modelReady = com.ziaee.zabankhan.ui.rememberSpeechModelCheck(container.http, lang)
     var index by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(startIndex.coerceIn(0, sentences.lastIndex.coerceAtLeast(0))) }
     val phase by controller.phase.collectAsState()
     val speaking by tts.isSpeaking.collectAsState()
@@ -173,6 +174,6 @@ internal fun ReaderShadowingPanel(container: com.ziaee.zabankhan.app.AppContaine
     ShadowingPanel(ShadowingState(sentence, phase, controller.hasRecording), speaking, palette,
         onPlayOriginal = ::play, onReplayMine = controller::replayMine, onRetry = { controller.retry(); play() },
         onNext = { if (index < sentences.lastIndex) index++ else onFinished() },
-        onPressStart = { if (!permission.granted) { permission.request(); false } else controller.listen() },
+        onPressStart = { if (!modelReady()) false else if (!permission.granted) { permission.request(); false } else controller.listen() },
         onPressEnd = controller::finishRecording, onPressCancel = controller::cancel)
 }
