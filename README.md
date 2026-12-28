@@ -9,6 +9,7 @@
   <a href="https://github.com/Ziaeemehr/zabankhan/releases/latest"><img alt="Android" src="https://img.shields.io/badge/Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white"></a>
   <a href="docs/INSTALL-iOS.md"><img alt="iOS" src="https://img.shields.io/badge/iOS-IPA-000000?style=for-the-badge&logo=apple&logoColor=white"></a>
   <a href="https://github.com/Ziaeemehr/zabankhan/releases/latest"><img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-app-546e7a?style=for-the-badge"></a>
+  <a href="https://ko-fi.com/zabankhan"><img alt="حمایت مالی · Support on Ko-fi" src="https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white"></a>
 </p>
 
 [فارسی](#فارسی) · [English](#english)
@@ -18,6 +19,10 @@
 ## فارسی
 
 زبان‌خوان، همراه مطالعه و یادگیری فرانسوی، انگلیسی، آلمانی (آزمایشی)، اسپانیایی (آزمایشی)، ایتالیایی (آزمایشی) و روسی (آزمایشی) است؛ متن دلخواهت را بخوان، معنی واژه‌ها را به فارسی یا انگلیسی ببین و آن‌ها را مرور کن.
+
+### حمایت مالی
+
+برای کمک به انتشار رایگان زبان‌خوان در اپ‌استور، می‌توانید در تأمین هزینهٔ سالانهٔ حساب توسعه‌دهندگان اپل مشارکت کنید. [حمایت مالی و مشاهدهٔ پیشرفت هدف در Ko-fi](https://ko-fi.com/zabankhan).
 
 ### نسخه‌ها
 
@@ -106,6 +111,10 @@
 ## English
 
 Zabankhan helps you learn French, English, German (experimental), Spanish (experimental), Italian (experimental), and Russian (experimental) through reading. Bring your own texts, look up words with Persian or English meanings, and review what you learn.
+
+### Support Zabankhan
+
+Help bring Zabankhan to the App Store for free by contributing toward the annual Apple Developer Program fee. [Donate and track the fundraising goal on Ko-fi](https://ko-fi.com/zabankhan).
 
 ### Editions
 
