@@ -255,7 +255,8 @@ kotlin {
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.2")
                 implementation("io.github.kdroidfilter:composemediaplayer:0.8.7")
                 implementation("org.apache.pdfbox:pdfbox:2.0.33")
-                implementation("com.alphacephei:vosk:0.3.45")
+                // Not 0.3.45: its macOS library lacks vosk_recognizer_set_grm, so no recognizer loads there.
+                implementation("com.alphacephei:vosk:0.3.38")
                 implementation("javazoom:jlayer:1.0.1")
                 implementation("com.github.javakeyring:java-keyring:1.0.4")
                 implementation("org.apache.commons:commons-compress:1.28.0")
