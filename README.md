@@ -26,11 +26,11 @@
 
 ### نسخه‌ها
 
-آخرین نسخه **۲٫۲٫۰** است. بسته‌های مک و ویندوز امضای رسمی ندارند و سیستم هنگام نصب هشدار می‌دهد. در مک، پس از اولین تلاش برای بازکردن، از **System Settings ← Privacy & Security** گزینهٔ **Open Anyway** را بزنید. در ویندوز **More info** و سپس **Run anyway** را بزنید.
+آخرین نسخه **۲٫۳٫۰** است. بسته‌های مک و ویندوز امضای رسمی ندارند و سیستم هنگام نصب هشدار می‌دهد. در مک، پس از اولین تلاش برای بازکردن، از **System Settings ← Privacy & Security** گزینهٔ **Open Anyway** را بزنید. در ویندوز **More info** و سپس **Run anyway** را بزنید.
 
 | سیستم | فایل | حداقل سیستم | وضعیت |
 | --- | --- | --- | --- |
-| اندروید | `apk` | اندروید ۸ | [دریافت مستقیم](https://github.com/Ziaeemehr/zabankhan/releases/download/v2.2.0/zabankhan-2.2.0-play.apk) · [راهنمای نصب](docs/INSTALL-Android.md) |
+| اندروید | `apk` | اندروید ۸ | [دریافت مستقیم](https://github.com/Ziaeemehr/zabankhan/releases/download/v2.3.0/zabankhan-2.3.0-play.apk) · [راهنمای نصب](docs/INSTALL-Android.md) |
 | آی‌اواس | `ipa` بدون امضا | آی‌اواس ۱۶ | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) · [راهنمای نصب](docs/INSTALL-iOS.md) |
 | مک، پردازندهٔ اپل یا اینتل | `dmg` | مک‌اواس ۱۳ | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
 | ویندوز ۶۴ بیتی | `msi` | — | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
@@ -47,6 +47,13 @@
 | تمرین آزمون | TCF | — | — | — | — | — |
 
 ### تازه‌ها
+
+**در نسخهٔ ۲٫۳**
+
+- **لیگ هفتگی (اختیاری):** مقایسهٔ امتیاز هفته با زبان‌آموزان دیگر، یا با دوستان با کد دعوت. دیگران یک نشان می‌بینند، نه نام و ایمیل گوگل.
+- **دیکته:** ۳۰ درس آماده برای هر زبان، با صدای آفلاین قابل دریافت.
+- **شروع ساده‌تر:** صفحهٔ خانه قدم بعدی را نشان می‌دهد و راهنمای تصویری همهٔ بخش‌ها را دارد.
+- **بازگویی درس:** میکروفون با یک لمس شروع و متوقف می‌شود.
 
 **در نسخهٔ ۲٫۲**
 
@@ -118,11 +125,11 @@ Help bring Zabankhan to the App Store for free by contributing toward the annual
 
 ### Editions
 
-The latest release is **2.2.0**. The macOS and Windows packages are not signed, so the system warns you when you install them. On macOS, try to open the app once, then choose **Open Anyway** in **System Settings → Privacy & Security**. On Windows, choose **More info**, then **Run anyway**.
+The latest release is **2.3.0**. The macOS and Windows packages are not signed, so the system warns you when you install them. On macOS, try to open the app once, then choose **Open Anyway** in **System Settings → Privacy & Security**. On Windows, choose **More info**, then **Run anyway**.
 
 | System | File | Minimum system | Status |
 | --- | --- | --- | --- |
-| Android | `apk` | Android 8 | [Direct download](https://github.com/Ziaeemehr/zabankhan/releases/download/v2.2.0/zabankhan-2.2.0-play.apk) · [install guide](docs/INSTALL-Android.md) |
+| Android | `apk` | Android 8 | [Direct download](https://github.com/Ziaeemehr/zabankhan/releases/download/v2.3.0/zabankhan-2.3.0-play.apk) · [install guide](docs/INSTALL-Android.md) |
 | iOS | unsigned `ipa` | iOS 16 | [Download](https://github.com/Ziaeemehr/zabankhan/releases/latest) · [install guide](docs/INSTALL-iOS.md) |
 | macOS, Apple silicon or Intel | `dmg` | macOS 13 | [Download](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
 | Windows, 64-bit | `msi` | — | [Download](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
@@ -139,6 +146,13 @@ The latest release is **2.2.0**. The macOS and Windows packages are not signed, 
 | Exam practice | TCF | — | — | — | — | — |
 
 ### What's new
+
+**In 2.3**
+
+- **Weekly league (optional):** compare your weekly points with other learners, or with friends through an invite code. Others see an emblem, not your Google name or email.
+- **Dictation:** 30 prepared lessons per language, with offline voices to download.
+- **A clearer start:** Home shows your next step and opens a picture tour of every section.
+- **Retelling a lesson:** the microphone starts and stops with a tap.
 
 **In 2.2**
 
