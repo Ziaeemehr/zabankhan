@@ -12,6 +12,8 @@ object IosDriveBridge {
     var authorizeSilently: (((String?, String?) -> Unit) -> Unit)? = null
     var authorize: (((String?, String?) -> Unit) -> Unit)? = null
     var disconnect: (((String?) -> Unit) -> Unit)? = null
+    /** Returns a Google ID token for the league; independent of the Drive connection. */
+    var identify: (((String?, String?) -> Unit) -> Unit)? = null
 }
 private object IosDriveAuth : DriveAuth {
     override val configured get() = IosDriveBridge.configured

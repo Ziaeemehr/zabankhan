@@ -1,0 +1,159 @@
+<resources>
+    <string name="league_title">Ligue</string>
+    <string name="league_this_week">Cette semaine</string>
+    <string name="league_friends">Amis</string>
+    <string name="league_entry">Ligue de la semaine</string>
+    <string name="league_entry_join">Compare tes points de la semaine avec les autres</string>
+    <string name="league_entry_rank">Rang %1$s sur %2$s</string>
+    <string name="league_entry_start">Gagne un point pour entrer au classement</string>
+    <string name="league_rank">Rang %1$s sur %2$s</string>
+    <string name="league_gap">%1$s points jusqu’au rang %2$s</string>
+    <string name="league_leader">Tu es en tête du classement</string>
+    <string name="league_days_left">Jours restants : %1$s</string>
+    <string name="league_hours_left">Heures restantes : %1$s</string>
+    <string name="league_you">%1$s (toi)</string>
+    <string name="league_tip">Environ %1$s cartes à réviser pour gagner un rang.</string>
+    <string name="league_tip_leader">Révise un peu aujourd’hui pour rester en tête.</string>
+    <string name="league_tip_start">Révise quelques cartes pour entrer au classement.</string>
+    <string name="league_review">Réviser</string>
+    <string name="league_fills">Chacun entre au classement avec ses premiers points de la semaine : il se remplit peu à peu.</string>
+    <string name="league_offline">Pas de connexion. Tes points seront envoyés plus tard.</string>
+    <string name="league_offline_since">Pas de connexion. Ce classement date du %1$s ; tes points seront envoyés plus tard.</string>
+    <string name="league_join_title">Rejoindre la ligue</string>
+    <string name="league_join_heading">Chaque semaine, un groupe de 25 au maximum</string>
+    <string name="league_join_body">Tes points de leçons, de révisions et d’étude décident de ta place.</string>
+    <string name="league_seen_as">Les autres te voient ainsi</string>
+    <string name="league_other_name">Au hasard</string>
+    <string name="league_privacy_name">Ton nom et ton e-mail Google ne sont ni affichés ni conservés.</string>
+    <string name="league_privacy_points">De ton travail, seuls les points de la semaine sont envoyés, ni tes textes ni tes mots.</string>
+    <string name="league_privacy_delete">Tu peux supprimer ton compte de ligue à tout moment.</string>
+    <string name="league_sign_in">Rejoindre avec Google</string>
+    <string name="league_not_now">Pas maintenant</string>
+    <string name="league_group">%1$s</string>
+    <string name="league_group_size">Membres : %1$s · points de la semaine</string>
+    <string name="league_copy">Copier</string>
+    <string name="league_copied">Copié</string>
+    <string name="league_group_leave">Quitter</string>
+    <string name="league_group_leave_body">Tu ne verras plus ce groupe. Tu peux y revenir avec son code tant qu’il a un membre.</string>
+    <string name="league_no_groups">Commence avec tes amis</string>
+    <string name="league_no_groups_body">Crée un groupe et envoie le code d’invitation à tes amis.</string>
+    <string name="league_join_code">Rejoindre avec un code</string>
+    <string name="league_join_group">Rejoindre</string>
+    <string name="league_code_label">Code à six caractères de ton ami</string>
+    <string name="league_code_privacy">Les membres voient ton nom de ligue et tes points de la semaine.</string>
+    <string name="league_create">Créer un groupe</string>
+    <string name="league_create_body">Choisis un nom. Tu recevras ensuite le code d’invitation.</string>
+    <string name="league_settings">Réglages de la ligue</string>
+    <string name="league_rename">Changer de nom et d’emblème</string>
+    <string name="league_save">Enregistrer</string>
+    <string name="league_pause">Quitter la ligue sur cet appareil</string>
+    <string name="league_pause_body">Tes points ne sont plus envoyés. Ton compte reste et tu peux revenir avec Google.</string>
+    <string name="league_delete">Supprimer le compte de ligue</string>
+    <string name="league_delete_body">Les points, le nom et les groupes de la ligue sont supprimés du serveur. Tes mots, textes et progrès restent dans l’application.</string>
+    <string name="league_cancel">Annuler</string>
+    <string name="league_podium_label">%1$s, rang %2$s, points : %3$s</string>
+    <string name="league_result">Résultat de la semaine passée</string>
+    <string name="league_result_rank">Tu finis n° %1$s !</string>
+    <string name="league_result_of">Sur %1$s personnes, avec %2$s points</string>
+    <string name="league_your_points">Tes points de la semaine passée</string>
+    <string name="league_result_open">Ce résultat peut encore changer</string>
+    <string name="league_new_week">Commencer la nouvelle semaine</string>
+    <string name="league_error_offline">Pas de connexion au serveur de la ligue.</string>
+    <string name="league_error_signed_out">Reconnecte-toi avec Google.</string>
+    <string name="league_error_busy">Trop de demandes. Attends une minute.</string>
+    <string name="league_error_no_group">Aucun groupe n’a ce code.</string>
+    <string name="league_error_full">Ce groupe est complet.</string>
+    <string name="league_error_many">Trois groupes au maximum.</string>
+    <string name="league_error_failed">Cela n’a pas marché. Réessaie.</string>
+    <string name="league_error_google">La connexion Google a échoué. Réessaie.</string>
+    <string name="league_retry">Réessayer</string>
+    <string name="league_name">%1$s %2$s</string>
+    <string name="league_change_name">Choisir</string>
+    <string name="about_league_emblems_credit">Emblèmes de la ligue, par les artistes de Game-icons.net</string>
+    <string-array name="league_categories">
+        <item>Espace</item>
+        <item>Nature</item>
+        <item>Vie sauvage</item>
+        <item>Cinéma</item>
+        <item>Légende</item>
+        <item>Jeu et musique</item>
+    </string-array>
+    <string-array name="league_emblems">
+        <item>Comète</item>
+        <item>Galaxie</item>
+        <item>Planète</item>
+        <item>Orbite</item>
+        <item>Astronaute</item>
+        <item>Vaisseau</item>
+        <item>Éclair</item>
+        <item>Vague</item>
+        <item>Sommet</item>
+        <item>Tourbillon</item>
+        <item>Volcan</item>
+        <item>Cristal</item>
+        <item>Aigle</item>
+        <item>Tigre</item>
+        <item>Requin</item>
+        <item>Cerf</item>
+        <item>Corbeau</item>
+        <item>Baleine</item>
+        <item>Détective</item>
+        <item>Ninja</item>
+        <item>Pirate</item>
+        <item>Magicien</item>
+        <item>Samouraï</item>
+        <item>Robot</item>
+        <item>Dragon</item>
+        <item>Griffon</item>
+        <item>Licorne</item>
+        <item>Pégase</item>
+        <item>Serpent de mer</item>
+        <item>Golem</item>
+        <item>Manette</item>
+        <item>Casque</item>
+        <item>Skateboard</item>
+        <item>Radiocassette</item>
+        <item>Cassette</item>
+        <item>Guitare</item>
+    </string-array>
+    <string-array name="league_colors">
+        <item>améthyste</item>
+        <item>rubis</item>
+        <item>émeraude</item>
+        <item>turquoise</item>
+        <item>ambre</item>
+        <item>minuit</item>
+        <item>argent</item>
+        <item>or</item>
+        <item>cuivre</item>
+        <item>glace</item>
+        <item>néon</item>
+        <item>corail</item>
+        <item>lapis</item>
+        <item>fumée</item>
+        <item>lilas</item>
+        <item>feu</item>
+        <item>charbon</item>
+        <item>magenta</item>
+        <item>menthe</item>
+        <item>citron</item>
+        <item>cerise</item>
+        <item>indigo</item>
+        <item>sable</item>
+        <item>neige</item>
+    </string-array>
+    <string-array name="league_group_names">
+        <item>Cigognes</item>
+        <item>Étoiles</item>
+        <item>Alpinistes</item>
+        <item>Navigateurs</item>
+        <item>Explorateurs</item>
+        <item>Lecteurs</item>
+        <item>Soleils</item>
+        <item>Champions</item>
+        <item>Voyageurs</item>
+        <item>Lève-tôt</item>
+        <item>Écrivains</item>
+        <item>Astronautes</item>
+    </string-array>
+</resources>

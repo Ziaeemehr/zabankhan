@@ -1,0 +1,35 @@
+name = "zabankhan-league"
+main = "worker.mjs"
+compatibility_date = "2026-12-03"
+preview_urls = false
+
+[observability]
+enabled = false
+
+[triggers]
+crons = ["0 3 * * 3"]
+
+# Comma-separated OAuth client ids whose ID tokens are accepted. Empty refuses every login.
+[vars]
+GOOGLE_CLIENT_IDS = "229288799193-iebs9psmag7fqe3chmo8uul8j1ofru7a.apps.googleusercontent.com,229288799193-9gq1vd2036i8u3b1r0idtsjv717nit7f.apps.googleusercontent.com,229288799193-ol0dgbfkp6124bmaae7o8lgg9gdc9pja.apps.googleusercontent.com"
+
+[[d1_databases]]
+binding = "LEAGUE"
+database_name = "zabankhan-league"
+database_id = "eca7c989-ec01-46d2-a4d8-de63cbea7c53"
+
+# Many phones can share one mobile-network address, so login allows more than one person needs.
+[[ratelimits]]
+name = "LOGIN_LIMIT"
+namespace_id = "873031"
+simple = { limit = 30, period = 60 }
+
+[[ratelimits]]
+name = "PLAYER_LIMIT"
+namespace_id = "873032"
+simple = { limit = 60, period = 60 }
+
+[[ratelimits]]
+name = "GROUP_LIMIT"
+namespace_id = "873033"
+simple = { limit = 10, period = 60 }

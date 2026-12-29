@@ -82,6 +82,22 @@ class DriveAuthDesktopTest {
     }
 
     @Test
+    fun identitySignInAsksForNothingElseAndLeavesDriveAlone() = runBlocking {
+        withProvider { provider ->
+            val store = MemoryStore()
+            val auth = provider.auth(store) {
+                val query = fields(it.rawQuery)
+                assertEquals("openid", query["scope"])
+                assertNull(query["access_type"])
+                assertEquals(200, callback("${query["redirect_uri"]}?state=${query["state"]}&code=accepted").statusCode())
+            }
+            assertEquals("identity", auth.idToken())
+            assertFalse(auth.connected)
+            assertNull(store.get("drive_refresh_token"))
+        }
+    }
+
+    @Test
     fun invalidGrantDisconnectsWithoutOpeningBrowser() = runBlocking {
         withProvider { provider ->
             provider.invalidGrant = true
@@ -153,7 +169,7 @@ class DriveAuthDesktopTest {
                 requests += request
                 val (status, json) = when {
                     request["grant_type"] == "authorization_code" ->
-                        200 to """{"access_token":"first-access","refresh_token":"saved-refresh","expires_in":59}"""
+                        200 to """{"access_token":"first-access","refresh_token":"saved-refresh","id_token":"identity","expires_in":59}"""
                     invalidGrant -> 400 to """{"error":"invalid_grant"}"""
                     else -> 200 to """{"access_token":"refreshed-access","expires_in":3600}"""
                 }

@@ -105,6 +105,7 @@ class AppContainer(
         if (SpeechEngine.current === tts) SpeechEngine.current = null
         appScope.cancel()
         feedback?.close()
+        league.close()
         http.close()
         sourceHttp.close()
     }
@@ -115,6 +116,9 @@ class AppContainer(
         override suspend fun get(key: String) = database.cache().get(key)
         override suspend fun put(key: String, value: String) = database.cache().put(CacheEntry(key, value))
     }
+    val league = com.ziaee.zabankhan.league.LeagueRepository(
+        com.ziaee.zabankhan.league.LeagueClient(sourceHttp.config { followRedirects = false }), createSecretStore(), cache,
+        { com.ziaee.zabankhan.progress.ProgressRepository(this).finishedWeek() })
     /** Dictionary clips ask the app shell to open a video at a time: (videoId, startMs). */
     val watchRequests = kotlinx.coroutines.flow.MutableSharedFlow<Pair<String, Long>>(extraBufferCapacity = 1)
     internal val dictationVoices by lazy { com.ziaee.zabankhan.learning.DictationVoices(http, appScope) }

@@ -28,3 +28,7 @@
 
 # LiteRT-LM (offline assistant) is driven from native code; keep its classes and members.
 -keep class com.google.ai.edge.litertlm.** { *; }
+
+# Credential Manager finds its Play services provider by class name.
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** { *; }

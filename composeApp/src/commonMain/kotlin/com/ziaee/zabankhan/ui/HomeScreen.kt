@@ -68,8 +68,10 @@ import com.ziaee.zabankhan.ui.Icon
     lessonDownloads: LessonDownloadsState? = null,
     openAlphabet: () -> Unit = {},
     openFirstLesson: () -> Unit = {},
+    openLeague: () -> Unit = {},
 ) {
     val motivation by vm.progress.collectAsState()
+    motivation?.let { LaunchedEffect(it.weekStart, it.weeklyPoints) { vm.container.league.syncQuietly(it) } }
     val lang = requireNotNull(settings.learningLang)
     val spec = requireNotNull(Languages.byCode(lang))
     val recentState by remember(lang) { vm.container.texts.observeRecent(lang) }.collectAsState(initial = null)
@@ -255,7 +257,7 @@ import com.ziaee.zabankhan.ui.Icon
                         ProgressCard(
                             HomeProgress(activityStreak(activity, today, reviews, attemptsState.orEmpty()), allWords.count { it.createdAtMs >= com.ziaee.zabankhan.data.nowMs() - 7 * 86_400_000L },
                                 allWords.count { it.srsState().status() == VocabStatus.LEARNED }, (activityMinutes(activity, today, 1).total + (reviewMinutes[today.toString()] ?: 0.0)).roundToInt()),
-                            onOpen = progress, onSavedWords = words, motivation = motivation,
+                            onOpen = progress, onSavedWords = words, motivation = motivation, openLeague = openLeague,
                         )
                     }
                 }

@@ -1,8 +1,8 @@
 # Privacy Policy
 
-_Last updated: 3 December 2026_
+_Last updated: 29 December 2026_
 
-Zabankhan is an Android and iOS app for learning languages through reading, listening and review. It has no accounts, ads, app-level analytics, crash reporting. Android’s bundled ML Kit SDK has its own diagnostics and usage reporting, described below. The developer does not receive your study data.
+Zabankhan is an Android and iOS app for learning languages through reading, listening and review. It has no ads, app-level analytics or crash reporting, and it needs no account. Only the optional weekly league uses one. Android’s bundled ML Kit SDK has its own diagnostics and usage reporting, described below. The developer does not receive your study data, except your weekly points if you join the league.
 
 ## What the app stores
 
@@ -37,9 +37,25 @@ required. Cloudflare handles network information such as the IP address for
 rate limiting. The feedback inbox stores the submitted fields and receipt time.
 The Home invitation uses a local visit count.
 
+## Optional weekly league
+
+The league compares your weekly points with other learners. Nothing is sent before you join. You join by signing in with Google; the app asks Google only for proof of identity, not for access to your Google Drive or other data. This proof can contain your Google account id, email address, name and picture, depending on the platform. The league server checks it and does not keep it.
+
+The server is run by the developer on Cloudflare. It stores:
+
+- a keyed hash of your Google account id, not your email, name or picture
+- the emblem and color you chose
+- your points for each week, kept for eight weeks
+- a hash of your sign-in session, valid for 180 days
+- the friend groups you create or join
+
+Other learners in your weekly group and your friend groups see only the emblem, its name and the points. Your texts, words and review history are not sent. Cloudflare handles network information such as the IP address, also for rate limiting.
+
+You can pause the league or delete your league account at any time under League settings. Deleting removes all of the above from the server at once; Cloudflare's automatic recovery copies of the database expire within 30 days. If you removed the app, install it again, join with the same Google account and delete the account there.
+
 ## Backups
 
-Local ZIP backups contain the database (texts, vocabulary, history and statistics), settings **excluding the LLM API key**, imported PDFs and videos/subtitles. After restoring, re-enter your API key. They are not encrypted by the app. Keep them private. Automatic local snapshots retain the five newest successful backups; exported copies remain where you put them.
+Local ZIP backups contain the database (texts, vocabulary, history and statistics, and the last league table with your group codes, but not the league sign-in), settings **excluding the LLM API key**, imported PDFs and videos/subtitles. After restoring, re-enter your API key. They are not encrypted by the app. Keep them private. Automatic local snapshots retain the five newest successful backups; exported copies remain where you put them.
 
 Android's system backup is enabled for eligible app data. Cache/no-backup directories are excluded by Android; our rules also exclude the preferences file and the separate encrypted credential preferences, automatic backup archives and restore staging. Android device backup is managed by the operating system and your chosen backup provider.
 

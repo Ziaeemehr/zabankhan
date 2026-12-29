@@ -78,7 +78,7 @@ data class HomeProgress(val streakDays: Int, val weekNewWords: Int, val learnedW
 
 @Composable
 fun ProgressCard(state: HomeProgress, onOpen: () -> Unit, onSavedWords: () -> Unit, modifier: Modifier = Modifier,
-    motivation: com.ziaee.zabankhan.progress.ProgressSummary? = null) {
+    motivation: com.ziaee.zabankhan.progress.ProgressSummary? = null, openLeague: (() -> Unit)? = null) {
     val colors = MaterialTheme.colorScheme
     EditorialCard(modifier, onClick = onOpen, containerColor = colors.secondaryContainer) {
         Column(Modifier.drawBehind {
@@ -112,6 +112,7 @@ fun ProgressCard(state: HomeProgress, onOpen: () -> Unit, onSavedWords: () -> Un
                     }
                 }
             }
+            openLeague?.let { com.ziaee.zabankhan.league.LeagueEntryRow(motivation?.weekStart, it, Modifier.padding(end = 8.dp, top = 4.dp, bottom = 8.dp)) }
         }
     }
 }

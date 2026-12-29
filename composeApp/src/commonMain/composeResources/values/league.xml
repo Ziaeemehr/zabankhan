@@ -1,0 +1,159 @@
+<resources>
+    <string name="league_title">League</string>
+    <string name="league_this_week">This week</string>
+    <string name="league_friends">Friends</string>
+    <string name="league_entry">This week’s league</string>
+    <string name="league_entry_join">Compare your weekly points with other learners</string>
+    <string name="league_entry_rank">Rank %1$s of %2$s</string>
+    <string name="league_entry_start">Earn a point to enter the table</string>
+    <string name="league_rank">Rank %1$s of %2$s</string>
+    <string name="league_gap">%1$s points to rank %2$s</string>
+    <string name="league_leader">You lead the table</string>
+    <string name="league_days_left">Days left: %1$s</string>
+    <string name="league_hours_left">Hours left: %1$s</string>
+    <string name="league_you">%1$s (you)</string>
+    <string name="league_tip">About %1$s review cards take you one rank up.</string>
+    <string name="league_tip_leader">Review a little today to stay first.</string>
+    <string name="league_tip_start">Review a few cards to enter this week’s table.</string>
+    <string name="league_review">Start review</string>
+    <string name="league_fills">Everyone joins the table with their first points of the week, so it fills up slowly.</string>
+    <string name="league_offline">No connection. Your points are sent later.</string>
+    <string name="league_offline_since">No connection. This table is from %1$s, and your points are sent later.</string>
+    <string name="league_join_title">Join the league</string>
+    <string name="league_join_heading">Each week, compete in a group of up to 25</string>
+    <string name="league_join_body">The points you earn from lessons, reviews and study decide your place.</string>
+    <string name="league_seen_as">This is how others see you</string>
+    <string name="league_other_name">Surprise me</string>
+    <string name="league_privacy_name">Your Google name and email are neither shown nor stored.</string>
+    <string name="league_privacy_points">Of your study, only the weekly points are sent, not your texts or words.</string>
+    <string name="league_privacy_delete">You can delete your league account at any time.</string>
+    <string name="league_sign_in">Join with Google</string>
+    <string name="league_not_now">Not now</string>
+    <string name="league_group">%1$s</string>
+    <string name="league_group_size">Members: %1$s · this week’s points</string>
+    <string name="league_copy">Copy code</string>
+    <string name="league_copied">Copied</string>
+    <string name="league_group_leave">Leave group</string>
+    <string name="league_group_leave_body">You no longer see this group. You can return with its code while someone is still in it.</string>
+    <string name="league_no_groups">Start with your friends</string>
+    <string name="league_no_groups_body">Create a group and send the invitation code to your friends.</string>
+    <string name="league_join_code">Join with a code</string>
+    <string name="league_join_group">Join</string>
+    <string name="league_code_label">Six-character code from your friend</string>
+    <string name="league_code_privacy">Members see your league name and weekly points.</string>
+    <string name="league_create">Create a group</string>
+    <string name="league_create_body">Choose a name. You then get the invitation code.</string>
+    <string name="league_settings">League settings</string>
+    <string name="league_rename">Change name and emblem</string>
+    <string name="league_save">Save</string>
+    <string name="league_pause">Leave the league on this device</string>
+    <string name="league_pause_body">Your points are no longer sent. Your account stays, and you can come back with Google.</string>
+    <string name="league_delete">Delete league account</string>
+    <string name="league_delete_body">League points, name and group memberships are deleted from the server. Your words, texts and progress stay in the app.</string>
+    <string name="league_cancel">Cancel</string>
+    <string name="league_podium_label">%1$s, rank %2$s, points: %3$s</string>
+    <string name="league_result">Last week’s result</string>
+    <string name="league_result_rank">You finished #%1$s!</string>
+    <string name="league_result_of">Out of %1$s learners, with %2$s points</string>
+    <string name="league_your_points">Your points last week</string>
+    <string name="league_result_open">This result can still change</string>
+    <string name="league_new_week">Start the new week</string>
+    <string name="league_error_offline">No connection to the league server.</string>
+    <string name="league_error_signed_out">Please join again with Google.</string>
+    <string name="league_error_busy">Too many requests. Wait a minute.</string>
+    <string name="league_error_no_group">No group has this code.</string>
+    <string name="league_error_full">This group is full.</string>
+    <string name="league_error_many">You can be in three groups at most.</string>
+    <string name="league_error_failed">That did not work. Please try again.</string>
+    <string name="league_error_google">Google sign-in failed. Please try again.</string>
+    <string name="league_retry">Try again</string>
+    <string name="league_name">%2$s %1$s</string>
+    <string name="league_change_name">Choose</string>
+    <string name="about_league_emblems_credit">Emblems in the league, by the Game-icons.net artists</string>
+    <string-array name="league_categories">
+        <item>Space</item>
+        <item>Nature</item>
+        <item>Wildlife</item>
+        <item>Cinema</item>
+        <item>Legend</item>
+        <item>Play and music</item>
+    </string-array>
+    <string-array name="league_emblems">
+        <item>Comet</item>
+        <item>Galaxy</item>
+        <item>Planet</item>
+        <item>Orbit</item>
+        <item>Astronaut</item>
+        <item>Spaceship</item>
+        <item>Lightning</item>
+        <item>Wave</item>
+        <item>Summit</item>
+        <item>Whirlwind</item>
+        <item>Volcano</item>
+        <item>Crystal</item>
+        <item>Eagle</item>
+        <item>Tiger</item>
+        <item>Shark</item>
+        <item>Stag</item>
+        <item>Raven</item>
+        <item>Whale</item>
+        <item>Detective</item>
+        <item>Ninja</item>
+        <item>Pirate</item>
+        <item>Wizard</item>
+        <item>Samurai</item>
+        <item>Robot</item>
+        <item>Dragon</item>
+        <item>Griffin</item>
+        <item>Unicorn</item>
+        <item>Pegasus</item>
+        <item>Sea Serpent</item>
+        <item>Golem</item>
+        <item>Gamepad</item>
+        <item>Headphones</item>
+        <item>Skateboard</item>
+        <item>Boombox</item>
+        <item>Cassette</item>
+        <item>Guitar</item>
+    </string-array>
+    <string-array name="league_colors">
+        <item>Violet</item>
+        <item>Crimson</item>
+        <item>Emerald</item>
+        <item>Turquoise</item>
+        <item>Amber</item>
+        <item>Midnight</item>
+        <item>Silver</item>
+        <item>Golden</item>
+        <item>Copper</item>
+        <item>Icy</item>
+        <item>Neon</item>
+        <item>Coral</item>
+        <item>Lapis</item>
+        <item>Smoky</item>
+        <item>Lilac</item>
+        <item>Fiery</item>
+        <item>Charcoal</item>
+        <item>Magenta</item>
+        <item>Mint</item>
+        <item>Lemon</item>
+        <item>Cherry</item>
+        <item>Indigo</item>
+        <item>Sandy</item>
+        <item>Snowy</item>
+    </string-array>
+    <string-array name="league_group_names">
+        <item>Storks</item>
+        <item>Stars</item>
+        <item>Climbers</item>
+        <item>Sailors</item>
+        <item>Explorers</item>
+        <item>Readers</item>
+        <item>Suns</item>
+        <item>Champions</item>
+        <item>Travellers</item>
+        <item>Early birds</item>
+        <item>Writers</item>
+        <item>Astronauts</item>
+    </string-array>
+</resources>

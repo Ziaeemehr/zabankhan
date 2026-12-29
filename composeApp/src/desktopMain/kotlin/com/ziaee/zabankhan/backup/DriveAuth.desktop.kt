@@ -93,7 +93,24 @@ internal class DesktopDriveAuth(
         }
     }
 
-    private suspend fun authorize(): String? {
+    /** Signs in for identity only; the Drive connection and its stored token stay untouched. */
+    suspend fun idToken(): String? = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            if (!configured) return@withLock null
+            val fields = authorizationCode("openid", emptyMap()) ?: return@withLock null
+            val response = post(tokenEndpoint, fields + mapOf("client_id" to clientId, "client_secret" to clientSecret))
+            val body = runCatching { Json.parseToJsonElement(response.body()).jsonObject }.getOrNull()
+            checkNotNull((body?.get("id_token") as? JsonPrimitive)?.contentOrNull?.takeIf { response.statusCode() in 200..299 }) {
+                "Google sign-in failed."
+            }
+        }
+    }
+
+    private suspend fun authorize(): String? =
+        authorizationCode(DRIVE_SCOPE, mapOf("access_type" to "offline", "prompt" to "consent"))?.let { exchange(it) }
+
+    /** Token request fields for a fresh code, or null when the learner cancels. */
+    private suspend fun authorizationCode(scope: String, extra: Map<String, String>): Map<String, String>? {
         val verifier = randomString()
         val state = randomString()
         val challenge = base64(MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray()))
@@ -130,13 +147,11 @@ internal class DesktopDriveAuth(
                 "client_id" to clientId,
                 "redirect_uri" to redirect,
                 "response_type" to "code",
-                "scope" to DRIVE_SCOPE,
+                "scope" to scope,
                 "state" to state,
                 "code_challenge" to challenge,
                 "code_challenge_method" to "S256",
-                "access_type" to "offline",
-                "prompt" to "consent",
-            ))
+            ) + extra)
             withTimeoutOrNull(5 * 60 * 1000L) {
                 val url = URI("$authorizationEndpoint?$query")
                 runInterruptible { browse(url) }
@@ -145,12 +160,12 @@ internal class DesktopDriveAuth(
         } finally {
             server.stop(0)
         } ?: return null
-        return exchange(mapOf(
+        return mapOf(
             "grant_type" to "authorization_code",
             "code" to code,
             "code_verifier" to verifier,
             "redirect_uri" to redirect,
-        ))
+        )
     }
 
     private suspend fun exchange(fields: Map<String, String>): String? {
@@ -224,7 +239,7 @@ private const val INVALID_CALLBACK = """<!doctype html><meta charset="utf-8"><ti
 <p lang="en">This authorization request is invalid.</p>
 <p lang="fa" dir="rtl">این درخواست ورود معتبر نیست.</p>"""
 
-private val driveAuth by lazy {
+internal val driveAuth by lazy {
     val properties = Properties()
     DesktopDriveAuth::class.java.getResourceAsStream("/google-oauth.properties")?.use { properties.load(it) }
     DesktopDriveAuth(properties.getProperty("client_id", "").trim(), properties.getProperty("client_secret", "").trim())

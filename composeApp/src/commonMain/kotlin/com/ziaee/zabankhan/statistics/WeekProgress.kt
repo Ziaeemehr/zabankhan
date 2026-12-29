@@ -139,12 +139,12 @@ internal fun FullDaysCard(completed: Set<String>, today: LocalDate) {
 }
 
 @Composable
-internal fun WeekPointsCard(summary: ProgressSummary) {
+internal fun WeekPointsCard(summary: ProgressSummary, title: String = stringResource(Res.string.week_points)) {
     val colors = MaterialTheme.colorScheme
     EditorialCard {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(Res.string.week_points), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(Res.string.week_points_of, formatReaderNumber(summary.weeklyPoints.toInt()), formatReaderNumber(summary.weeklyGoal)),
                     style = MaterialTheme.typography.titleSmall)
             }

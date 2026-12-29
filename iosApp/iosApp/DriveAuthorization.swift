@@ -44,6 +44,16 @@ final class DriveAuthorization: NSObject, ASWebAuthenticationPresentationContext
             }
 
         }
+        bridge.identify = { completion in
+            self.requestCode(["scope": "openid"]) { fields, error in
+                guard let fields = fields else { _ = completion(nil, error); return }
+                self.post("https://oauth2.googleapis.com/token", fields) { result in
+                    let json = (try? result.get()).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+                    let token = json?["id_token"] as? String
+                    _ = completion(token, token == nil ? "Google sign-in failed." : nil)
+                }
+            }
+        }
         bridge.authorizeSilently = { completion in
             guard let refresh = self.refreshToken() else { _ = completion(nil, nil); return }
             self.exchange(["client_id": self.clientId, "grant_type": "refresh_token", "refresh_token": refresh]) { token, error in
@@ -80,16 +90,20 @@ final class DriveAuthorization: NSObject, ASWebAuthenticationPresentationContext
             exchange(["client_id": clientId, "grant_type": "refresh_token", "refresh_token": refresh], completion)
             return
         }
+        requestCode(["scope": "https://www.googleapis.com/auth/drive.appdata", "access_type": "offline", "prompt": "consent"]) { fields, error in
+            if let fields = fields { self.exchange(fields, completion) } else { completion(nil, error) }
+        }
+    }
+    /// Token request fields for a fresh code; both values are nil when the learner cancels.
+    private func requestCode(_ parameters: [String: String], _ completion: @escaping ([String: String]?, String?) -> Void) {
         guard session == nil else { completion(nil, "Authorization is already open."); return }
         let verifier = random(), state = random()
         let scheme = clientId.split(separator: ".").reversed().joined(separator: ".")
         let redirect = scheme + ":/oauth2redirect"
         var url = URLComponents(string: "https://accounts.google.com/o/oauth2/v2/auth")!
-        url.queryItems = ["client_id": clientId, "redirect_uri": redirect, "response_type": "code",
-            "scope": "https://www.googleapis.com/auth/drive.appdata", "state": state,
-            "code_challenge": base64(Data(SHA256.hash(data: Data(verifier.utf8)))),
-            "code_challenge_method": "S256", "access_type": "offline", "prompt": "consent"]
-            .map { URLQueryItem(name: $0.key, value: $0.value) }
+        url.queryItems = ["client_id": clientId, "redirect_uri": redirect, "response_type": "code", "state": state,
+            "code_challenge": base64(Data(SHA256.hash(data: Data(verifier.utf8)))), "code_challenge_method": "S256"]
+            .merging(parameters) { $1 }.map { URLQueryItem(name: $0.key, value: $0.value) }
         session = ASWebAuthenticationSession(url: url.url!, callbackURLScheme: scheme) { callback, error in
             DispatchQueue.main.async {
                 self.session = nil
@@ -102,8 +116,8 @@ final class DriveAuthorization: NSObject, ASWebAuthenticationPresentationContext
                       let code = items.first(where: { $0.name == "code" })?.value else {
                     completion(nil, "Google authorization failed."); return
                 }
-                self.exchange(["client_id": self.clientId, "code": code, "code_verifier": verifier,
-                    "redirect_uri": redirect, "grant_type": "authorization_code"], completion)
+                completion(["client_id": self.clientId, "code": code, "code_verifier": verifier,
+                    "redirect_uri": redirect, "grant_type": "authorization_code"], nil)
             }
         }
         session?.presentationContextProvider = self

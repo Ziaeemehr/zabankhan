@@ -19,7 +19,7 @@ import com.ziaee.zabankhan.ui.Icon
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun AchievementsScreen(vm: AppViewModel, settings: AppSettings, back: () -> Unit) {
+fun AchievementsScreen(vm: AppViewModel, settings: AppSettings, openLeague: () -> Unit, back: () -> Unit) {
     val summary by vm.progress.collectAsState()
     // Switching language never briefly presents the previous language's badges.
     val loaded = summary?.takeIf { it.badges.firstOrNull()?.language == settings.learningLang }
@@ -48,6 +48,7 @@ fun AchievementsScreen(vm: AppViewModel, settings: AppSettings, back: () -> Unit
                             LinearProgressIndicator(progress = { (loaded.weeklyPoints.toDouble() / loaded.weeklyGoal).toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
                             Text(stringResource(Res.string.progress_weekly_explanation), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            com.ziaee.zabankhan.league.LeagueEntryRow(loaded.weekStart, openLeague)
                         }
                     }
                 }

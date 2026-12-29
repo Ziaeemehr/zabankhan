@@ -1,0 +1,68 @@
+# League server
+
+A Cloudflare Worker with a private D1 database. It holds the weekly tables of
+up to 25 players and the friend groups. Points are computed by the app
+(`Progress.kt`, `weeklyPoints`); the server only cuts impossible values, so
+a modified app can still invent plausible points.
+
+## What is stored
+
+- A keyed hash of the Google account id, never the id, email, name or photo
+- The chosen emblem and color, as numbers the app translates
+- Points per week, kept for eight weeks
+- A hash of each session token, valid for 180 days
+- Friend groups and their members
+
+`DELETE /account` removes every row of a player. Rate limits use the
+connection address and do not store it. Changing `ACCOUNT_KEY` disconnects
+every player from their history, so back it up.
+
+## Addresses
+
+All bodies are JSON. Every address except `/health` and `/login` needs
+`Authorization: Bearer <token>`. `week` is the Monday of the player's local week.
+
+| Address | Body | Answer |
+|---|---|---|
+| `GET /health` | | plain text |
+| `POST /login` | `idToken`, `emblem`, `color` | `token`, `emblem`, `color` |
+| `GET /league?week=` | | `week`, `me`, `table`, `lastWeek`, `lastWeekFinal`, `groups` |
+| `PUT /score` | `week`, `points` | 204 |
+| `PUT /profile` | `emblem`, `color` | 204 |
+| `POST /groups` | `name` | `code`, or 409 at three groups |
+| `POST /groups/join` | `code` | 204, 404 for an unknown code, 409 with `reason`: `group_full` or `too_many_groups` |
+| `POST /groups/leave` | `code` | 204 |
+| `POST /logout`, `DELETE /account` | | 204 |
+
+`lastWeekFinal` turns true on Monday 12:00 UTC; until then the ranking of last week can change.
+
+Other answers: 400 bad value, 401 sign in again, 429 wait a minute.
+Ranges: `emblem` 0-35, `color` 0-23, group `name` 0-11. Extend a list only at its end.
+
+## Deploy
+
+1. Create the database and put its id into `wrangler.toml`.
+
+   ```sh
+   npx wrangler d1 create zabankhan-league
+   npx wrangler d1 migrations apply zabankhan-league --remote
+   ```
+
+2. Put the OAuth client ids of the Android, iOS and desktop sign-in into
+   `GOOGLE_CLIENT_IDS`. While it is empty, every login is refused.
+3. Set the hash key once, from a password manager, then deploy.
+
+   ```sh
+   openssl rand -hex 32
+   npx wrangler secret put ACCOUNT_KEY
+   npx wrangler deploy
+   ```
+
+## Verify
+
+```sh
+node --test worker.test.mjs
+```
+
+Also start it with `npx wrangler dev --local`: the real runtime refuses some
+code that Node accepts.

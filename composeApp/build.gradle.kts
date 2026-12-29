@@ -370,6 +370,10 @@ dependencies {
     listOf("kspAndroid", "kspIosArm64", "kspIosSimulatorArm64", "kspDesktop").forEach { add(it, libs.room.compiler) }
     // Google sign-in for Drive backup ships only in the Play flavour.
     add("playImplementation", "com.google.android.gms:play-services-auth:21.4.0")
+    // Google ID token for the league.
+    add("playImplementation", "androidx.credentials:credentials:1.5.0")
+    add("playImplementation", "androidx.credentials:credentials-play-services-auth:1.5.0")
+    add("playImplementation", "com.google.android.libraries.identity.googleid:googleid:1.1.1")
 }
 
 // Android's SQLite AAR contains device JNI libraries. Unit tests need the host

@@ -147,6 +147,9 @@ fun AboutScreen(
                 AboutLinkRow(Icons.Default.Description, "Fluent Emoji (MIT)", stringResource(Res.string.about_alphabet_pictures_credit)) {
                     openUrl("https://github.com/microsoft/fluentui-emoji")
                 }
+                AboutLinkRow(Icons.Default.Description, "Game-icons.net (CC BY 3.0)", stringResource(Res.string.about_league_emblems_credit)) {
+                    openUrl("https://game-icons.net/")
+                }
                 CreditText(stringResource(Res.string.about_software_credits))
                 com.ziaee.zabankhan.datapack.DataPackCredits()
                 CreditText(stringResource(Res.string.about_content_credits, languageName(learningLang), learningLang.dictionaryLinks.joinToString { it.name }))
