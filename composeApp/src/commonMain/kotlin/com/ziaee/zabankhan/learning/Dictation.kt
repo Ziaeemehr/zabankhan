@@ -86,6 +86,9 @@ internal data class DictationSession(
     val hinted: Boolean = false,
     val answers: List<DictationAnswer> = emptyList(),
     val pendingMeanings: Set<String> = emptySet(),
+    /** The prepared lesson, or blank for a set picked from other sentences. */
+    val lessonId: String = "",
+    val spares: List<DictationSentence> = emptyList(),
 ) {
     val sentence: DictationSentence get() = sentences[index]
     val progress: Float
@@ -126,6 +129,16 @@ internal data class DictationSession(
         return copy(round = DictationRound.DONE, index = 0, typed = "", hinted = false, answers = recorded)
     }
 
+    /** The video of this sentence cannot be played. Nothing has been written yet in the first round, so another sentence takes its place. */
+    fun replaceUnplayable(): DictationSession {
+        val spare = spares.firstOrNull { it.videoId != sentence.videoId } ?: return this
+        if (round != DictationRound.LISTEN) return this
+        return copy(
+            sentences = sentences.toMutableList().also { it[index] = spare }, spares = spares - spare,
+            pendingMeanings = pendingMeanings - sentence.id,
+        )
+    }
+
     /** Keeps the words that are right so far and writes the next one. */
     fun hint(language: LanguageSpec): DictationSession {
         val words = sentence.text.split(' ').filter { it.isNotBlank() }
@@ -145,27 +158,45 @@ internal enum class KeySound(private val files: String?) {
     val clips: List<String> get() = files?.let { set -> listOf("1", "2", "3", "space").map { "typewriter-$set-$it" } }.orEmpty()
 }
 
-internal data class DictationOptions(val sound: KeySound = KeySound.OLD, val strictAccents: Boolean = false, val strictCase: Boolean = true)
+internal data class DictationOptions(val sound: KeySound = KeySound.OLD, val strictAccents: Boolean = false, val strictCase: Boolean = true, val writingSound: Boolean = true) {
+    /** Free writing has its own switch and shares the kind of typewriter. */
+    val writingKeys: KeySound get() = if (!writingSound) KeySound.OFF else sound.takeIf { it != KeySound.OFF } ?: KeySound.OLD
+}
 
 internal class DictationPrefs(private val store: DataStore<Preferences>) {
     private val sound = stringPreferencesKey("dictation_key_sound")
     private val strict = booleanPreferencesKey("dictation_strict_accents")
     private val strictCase = booleanPreferencesKey("dictation_strict_case")
+    private val writingSound = booleanPreferencesKey("writing_key_sound")
     private fun mistakesKey(language: String) = stringPreferencesKey("dictation_mistakes:$language")
+    private fun resultsKey(language: String) = stringPreferencesKey("dictation_results:$language")
+    private fun decodeResults(value: String?): Map<String, Int> =
+        runCatching { Json.decodeFromString<Map<String, Int>>(value ?: "{}") }.getOrDefault(emptyMap())
     private fun decode(value: String?): List<DictationSentence> =
         runCatching { Json.decodeFromString<List<DictationSentence>>(value ?: "[]") }.getOrDefault(emptyList())
 
     val options: Flow<DictationOptions> = store.data.map { prefs ->
-        DictationOptions(KeySound.entries.firstOrNull { it.name == prefs[sound] } ?: KeySound.OLD, prefs[strict] ?: false, prefs[strictCase] ?: true)
+        DictationOptions(KeySound.entries.firstOrNull { it.name == prefs[sound] } ?: KeySound.OLD, prefs[strict] ?: false, prefs[strictCase] ?: true, prefs[writingSound] ?: true)
     }.distinctUntilChanged()
 
     suspend fun setSound(value: KeySound) { store.edit { it[sound] = value.name } }
     suspend fun setStrictAccents(value: Boolean) { store.edit { it[strict] = value } }
     suspend fun setStrictCase(value: Boolean) { store.edit { it[strictCase] = value } }
+    suspend fun setWritingSound(value: Boolean) { store.edit { it[writingSound] = value } }
 
     /** Newest first. */
     fun mistakes(language: String): Flow<List<DictationSentence>> =
         store.data.map { decode(it[mistakesKey(language)]) }.distinctUntilChanged()
+
+    /** Best number of right sentences by lesson. */
+    fun lessonResults(language: String): Flow<Map<String, Int>> = store.data.map { decodeResults(it[resultsKey(language)]) }.distinctUntilChanged()
+
+    suspend fun saveLessonResult(language: String, lessonId: String, right: Int) {
+        store.edit { prefs ->
+            val saved = decodeResults(prefs[resultsKey(language)])
+            prefs[resultsKey(language)] = Json.encodeToString(saved + (lessonId to maxOf(right, saved[lessonId] ?: 0)))
+        }
+    }
 
     suspend fun record(language: String, missed: List<DictationSentence>, known: List<DictationSentence> = emptyList()) {
         val touched = (missed + known).map { it.id }.toSet()

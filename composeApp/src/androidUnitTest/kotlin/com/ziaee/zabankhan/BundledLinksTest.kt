@@ -4,6 +4,7 @@ import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.learning.DialogueUnitFile
 import com.ziaee.zabankhan.learning.LocalLearningResources
 import com.ziaee.zabankhan.learning.bundledAudioLessons
+import com.ziaee.zabankhan.learning.parseDictationCourse
 import com.ziaee.zabankhan.learning.parseKeepItems
 import com.ziaee.zabankhan.learning.parseNoteVideos
 import com.ziaee.zabankhan.learning.parseTopics
@@ -47,6 +48,21 @@ class BundledLinksTest {
             val known = File("src/commonMain/composeResources/files/$language/grammar").listFiles().orEmpty().filter { it.name != "videos.json" }
                 .joinToString("") { if (it.isFile) it.readText() else "" }
             assertEquals(emptyList(), videos.keys.filterNot { "\"$it\"" in known }, language)
+        }
+    }
+
+    @Test fun everyLanguageHasPreparedDictations() {
+        for (language in Languages.learnable.map { it.code }) {
+            val lessons = parseDictationCourse(read("$language/dictation.json")).lessons
+            assertEquals(mapOf("A1" to 10, "A2" to 10, "B1" to 10), lessons.groupingBy { it.level }.eachCount(), language)
+            assertEquals(lessons.size, lessons.map { it.id }.toSet().size, language)
+            for (lesson in lessons) {
+                assertEquals(5, lesson.sentences.size, lesson.id)
+                for (sentence in lesson.sentences + lesson.spares) {
+                    assertEquals(sentence.videoId, YoutubeUrl.videoId(sentence.videoId))
+                    assertTrue(sentence.startMs < sentence.endMs && !sentence.meanings["fa"].isNullOrBlank(), sentence.text)
+                }
+            }
         }
     }
 }

@@ -2,14 +2,13 @@
 <resources>
     <string name="dictation_title">Dictée</string>
     <string name="dictation_lesson_subtitle">Écoutez une phrase et tapez-la</string>
-    <string name="dictation_choose">D’où viennent les phrases d’aujourd’hui ?</string>
+    <string name="dictation_choose">Pour aller plus loin</string>
     <string name="dictation_source_lessons">Les leçons que vous avez lues</string>
     <string name="dictation_source_lessons_text">Des phrases connues, idéal pour commencer</string>
-    <string name="dictation_source_videos">Une vidéo de votre niveau</string>
+    <string name="dictation_source_videos">Une vidéo de votre choix</string>
     <string name="dictation_source_videos_text">De vraies voix, des phrases courtes</string>
     <string name="dictation_source_mistakes">Les phrases avec des fautes</string>
     <string name="dictation_source_mistakes_none">Rien à revoir pour l’instant</string>
-    <string name="dictation_start">Commencer</string>
     <string name="dictation_again">Nouvelle série</string>
     <string name="dictation_no_lessons">Téléchargez d’abord une leçon pour utiliser ses phrases.</string>
     <string name="dictation_no_sentences">Aucune phrase courte et complète ici. Essayez une autre leçon ou une autre vidéo.</string>
@@ -38,4 +37,10 @@
         <item quantity="one">%1$s phrase à revoir</item>
         <item quantity="other">%1$s phrases à revoir</item>
     </plurals>
+    <string name="dictation_suggested">Conseillé</string>
+    <string name="dictation_lesson_done">Terminé</string>
+    <string name="dictation_next_lesson">Leçon suivante</string>
+    <string name="dictation_all_lessons">Toutes les leçons</string>
+    <string name="dictation_repeat_lesson">Refaire cette leçon</string>
+    <string name="learn_write_key_sound">Son du clavier</string>
 </resources>

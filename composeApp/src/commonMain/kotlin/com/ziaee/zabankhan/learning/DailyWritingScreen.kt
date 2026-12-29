@@ -1,5 +1,9 @@
 package com.ziaee.zabankhan.learning
 
+import com.ziaee.zabankhan.app.LocalAppContainer
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
@@ -692,10 +696,23 @@ private fun WritingEditor(
     feedback: @Composable (String) -> Unit,
 ) {
     var showInstructions by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val dictation = LocalAppContainer.current.settings.dictation
+    val typing by dictation.options.collectAsState(null)
+    val clips = rememberKeySounds(typing?.writingKeys ?: KeySound.OFF)
     Dialog(onDismissRequest = back, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().imePadding()) {
-                EditorialTopAppBar(stringResource(Res.string.learn_personal_draft), back, subtitle = title)
+                EditorialTopAppBar(stringResource(Res.string.learn_personal_draft), back, subtitle = title) {
+                    typing?.let { options ->
+                        IconToggleButton(options.writingSound, { on -> scope.launch { dictation.setWritingSound(on) } }) {
+                            Icon(
+                                if (options.writingSound) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+                                stringResource(Res.string.learn_write_key_sound),
+                            )
+                        }
+                    }
+                }
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -713,7 +730,7 @@ private fun WritingEditor(
                 }
                 OutlinedTextField(
                     value = draft,
-                    onValueChange = onValueChange,
+                    onValueChange = { typeWithSound(draft, it, clips, onValueChange) },
                     modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp),
                     enabled = enabled,
                     placeholder = { Text(stringResource(Res.string.learn_write_placeholder)) },

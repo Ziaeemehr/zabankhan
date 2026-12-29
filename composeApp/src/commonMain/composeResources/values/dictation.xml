@@ -2,14 +2,13 @@
 <resources>
     <string name="dictation_title">Dictation</string>
     <string name="dictation_lesson_subtitle">Hear a sentence and type it</string>
-    <string name="dictation_choose">Where should today’s sentences come from?</string>
+    <string name="dictation_choose">More practice</string>
     <string name="dictation_source_lessons">Lessons you have read</string>
     <string name="dictation_source_lessons_text">Familiar sentences, the best start</string>
-    <string name="dictation_source_videos">A video at your level</string>
+    <string name="dictation_source_videos">A video of your choice</string>
     <string name="dictation_source_videos_text">Real voices, short sentences</string>
     <string name="dictation_source_mistakes">Sentences you got wrong</string>
     <string name="dictation_source_mistakes_none">Nothing to review yet</string>
-    <string name="dictation_start">Start</string>
     <string name="dictation_again">New set</string>
     <string name="dictation_no_lessons">Download a lesson first, then its sentences appear here.</string>
     <string name="dictation_no_sentences">No short, complete sentence was found here. Try another lesson or video.</string>
@@ -38,4 +37,10 @@
         <item quantity="one">%1$s sentence to review</item>
         <item quantity="other">%1$s sentences to review</item>
     </plurals>
+    <string name="dictation_suggested">Suggested</string>
+    <string name="dictation_lesson_done">Done</string>
+    <string name="dictation_next_lesson">Next lesson</string>
+    <string name="dictation_all_lessons">All lessons</string>
+    <string name="dictation_repeat_lesson">Repeat this lesson</string>
+    <string name="learn_write_key_sound">Typing sound</string>
 </resources>

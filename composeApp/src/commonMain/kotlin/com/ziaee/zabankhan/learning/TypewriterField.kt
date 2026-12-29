@@ -219,13 +219,13 @@ internal fun rememberKeySounds(sound: KeySound): SoundClips? {
 internal fun SoundClips.playKey(space: Boolean = false, volume: Float = .8f) = play(if (space) 3 else (0..2).random(), volume)
 internal fun SoundClips.playBell() = play(4, .7f)
 
-/** Applies an edit from the keyboard with the sound of its key. */
 private fun String.typingInput() = replace("\n", "").take(DICTATION_INPUT_LIMIT)
 
-private fun typeWithSound(value: String, next: String, clips: SoundClips?, onValueChange: (String) -> Unit) {
+/** Applies an edit from the keyboard with the sound of its key. */
+internal fun typeWithSound(value: String, next: String, clips: SoundClips?, onValueChange: (String) -> Unit) {
     if (next == value) return
     val deleted = next.length < value.length
-    clips?.playKey(space = !deleted && next.endsWith(' '), volume = if (deleted) .4f else .8f)
+    clips?.playKey(space = !deleted && next.last().isWhitespace(), volume = if (deleted) .4f else .8f)
     onValueChange(next)
 }
 

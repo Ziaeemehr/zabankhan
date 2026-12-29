@@ -9,12 +9,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Tune
@@ -129,6 +129,11 @@ internal fun DictationScreen(
     val prefs = container.settings.dictation
     val options by prefs.options.collectAsState(DictationOptions())
     val mistakes by remember(language) { prefs.mistakes(language.code) }.collectAsState(emptyList())
+    val course by produceState(DictationCourse(), language.code) { value = loadDictationCourse(language.code) }
+    val results by remember(language) { prefs.lessonResults(language.code) }.collectAsState(emptyMap())
+    val plan by container.settings.dailyPlan.state.collectAsState(null)
+    var chosenLevel by rememberSaveable(language.code) { mutableStateOf<String?>(null) }
+    val level = chosenLevel ?: course.levelFor(plan?.levels?.get(language.code))
     val colors = interactiveLessonColors()
     val scope = rememberCoroutineScope()
     val fixed = lesson != null || videoId.isNotBlank() || path.isNotBlank()
@@ -177,6 +182,12 @@ internal fun DictationScreen(
         if (fixed && session == null) start()
     }
 
+    fun open(chosen: DictationLesson) {
+        message = null
+        session = chosen.session(settings.meaningLang)
+        setNumber++
+    }
+
     val close: () -> Unit = { if (fixed || session == null) back() else session = null }
     BackHandler { close() }
     KeyboardResizeEffect()
@@ -185,7 +196,10 @@ internal fun DictationScreen(
         session = after
         if (before.round != DictationRound.DONE && after.round == DictationRound.DONE) {
             val missed = after.missed
-            container.appScope.launch { prefs.record(language.code, missed, after.sentences - missed.toSet()) }
+            container.appScope.launch {
+                prefs.record(language.code, missed, after.sentences - missed.toSet())
+                if (after.lessonId.isNotBlank()) prefs.saveLessonResult(language.code, after.lessonId, after.sentences.size - missed.size)
+            }
         } else if (after.answers.size > before.answers.size && !after.answers.last().correct) {
             container.appScope.launch { prefs.record(language.code, listOf(before.sentence)) }
         }
@@ -236,19 +250,29 @@ internal fun DictationScreen(
         val page = Modifier.weight(1f).widthIn(max = 520.dp).fillMaxWidth()
         when {
             loading || fixed && current == null && message == null -> Box(page, Alignment.Center) { CircularProgressIndicator() }
+            current == null && fixed -> Box(page.padding(22.dp), Alignment.Center) { message?.let { DictationMessage(it, colors) } }
             current == null -> DictationStart(
-                page, colors, source.takeUnless { fixed }, mistakes.size, message,
-                select = { source = it; message = null },
-                start = { if (source == DictationSource.VIDEOS) openVideos() else scope.launch { start() } },
+                page, colors, course, results, level, settings.meaningLang, mistakes.size, message,
+                selectLevel = { chosenLevel = it },
+                open = ::open,
+                start = { source = it; message = null; if (it == DictationSource.VIDEOS) openVideos() else scope.launch { start() } },
                 download = openDownloads.takeIf { message == Res.string.dictation_no_lessons },
             )
+            current.round == DictationRound.DONE && current.lessonId.isNotBlank() -> {
+                val next = course.after(current.lessonId)
+                DictationResult(
+                    page, current, language, options, colors,
+                    button = if (next != null) Res.string.dictation_next_lesson else Res.string.dictation_all_lessons,
+                    repeat = { course.lessons.firstOrNull { it.id == current.lessonId }?.let(::open) },
+                ) { if (next != null) open(next) else session = null }
+            }
             current.round == DictationRound.DONE -> DictationResult(page, current, language, options, colors) { scope.launch { start() } }
             else -> DictationExercise(page, container, settings, language, current, options, colors, change = { edited ->
                 val live = session
                 if (live != null && live.round == current.round && live.index == current.index) {
                     session = live.copy(typed = edited.typed, hinted = edited.hinted)
                 }
-            }) { correct ->
+            }, replace = { session = session?.takeIf { it.round == current.round && it.index == current.index }?.replaceUnplayable() ?: session }) { correct ->
                 val live = session
                 if (live != null && live.round == current.round && live.index == current.index) updateSession(live, live.next(correct))
             }
@@ -305,54 +329,93 @@ private fun DictationButton(label: String, color: Color = lessonBlue, enabled: B
 private fun DictationStart(
     modifier: Modifier,
     colors: InteractiveLessonColors,
-    source: DictationSource?,
+    course: DictationCourse,
+    results: Map<String, Int>,
+    level: String?,
+    locale: String,
     mistakes: Int,
     message: StringResource?,
-    select: (DictationSource) -> Unit,
-    start: () -> Unit,
+    selectLevel: (String) -> Unit,
+    open: (DictationLesson) -> Unit,
+    start: (DictationSource) -> Unit,
     download: (() -> Unit)?,
 ) {
+    val shape = RoundedCornerShape(18.dp)
     Column(modifier) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             LessonCoverImage("meeting", Modifier.fillMaxWidth().aspectRatio(440 / 176f).clip(RoundedCornerShape(20.dp)))
-            if (source != null) {
-                DictationText(stringResource(Res.string.dictation_choose), colors.secondary)
-                @Composable fun choice(value: DictationSource, title: StringResource, text: String, enabled: Boolean = true) {
-                    val selected = source == value
-                    val shape = RoundedCornerShape(18.dp)
-                    Column(
-                        Modifier.fillMaxWidth().clip(shape).background(if (selected) colors.blueTint else colors.card)
-                            .border(1.dp, if (selected) lessonBlue else colors.border, shape)
-                            .selectable(selected, enabled = enabled, role = Role.RadioButton) { select(value) }
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                    ) {
-                        Text(stringResource(title), color = if (enabled) colors.ink else colors.muted, style = MaterialTheme.typography.titleMedium)
-                        Text(text, color = colors.secondary, style = MaterialTheme.typography.bodySmall)
+            if (course.lessons.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    course.levels.forEach { value ->
+                        val done = course.lessons.count { it.level == value && it.id in results }
+                        val total = course.lessons.count { it.level == value }
+                        FilterChip(level == value, { selectLevel(value) }, { Text("$value · ${formatReaderNumber(done)}/${formatReaderNumber(total)}") })
                     }
                 }
-                choice(DictationSource.LESSONS, Res.string.dictation_source_lessons, stringResource(Res.string.dictation_source_lessons_text))
-                choice(DictationSource.VIDEOS, Res.string.dictation_source_videos, stringResource(Res.string.dictation_source_videos_text))
-                choice(
-                    DictationSource.MISTAKES, Res.string.dictation_source_mistakes,
-                    if (mistakes == 0) stringResource(Res.string.dictation_source_mistakes_none)
-                    else pluralStringResource(Res.plurals.dictation_source_mistakes_count, mistakes, formatReaderNumber(mistakes)),
-                    enabled = mistakes > 0,
+                val suggested = course.suggested(level, results.keys)
+                course.lessons.filter { it.level == level }.forEachIndexed { index, lesson ->
+                    val next = lesson == suggested
+                    val right = results[lesson.id]
+                    Row(
+                        Modifier.fillMaxWidth().clip(shape).background(if (next) colors.blueTint else colors.card)
+                            .border(1.dp, if (next) lessonBlue else colors.border, shape)
+                            .clickable(role = Role.Button) { open(lesson) }.padding(horizontal = 14.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Box(
+                            Modifier.size(34.dp).background(if (right != null) lessonGreen else if (next) lessonBlue else colors.border, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (right != null) Icon(Icons.Default.Check, stringResource(Res.string.dictation_lesson_done), Modifier.size(18.dp), tint = Color.White)
+                            else Text(formatReaderNumber(index + 1), color = if (next) Color.White else colors.secondary, style = MaterialTheme.typography.labelLarge)
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(lesson.title, color = colors.ink, style = MaterialTheme.typography.titleMedium.forContent(lesson.title))
+                            val subtitle = lesson.titles[locale].orEmpty()
+                            if (subtitle.isNotBlank() && subtitle != lesson.title) {
+                                Text(subtitle, color = colors.secondary, style = MaterialTheme.typography.bodySmall.forContent(subtitle))
+                            }
+                        }
+                        if (right != null) Text(
+                            stringResource(Res.string.dictation_count, formatReaderNumber(right), formatReaderNumber(lesson.sentences.size)),
+                            color = colors.greenInk, style = MaterialTheme.typography.labelMedium,
+                        ) else if (next) Text(stringResource(Res.string.dictation_suggested), color = lessonBlue, style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+                Text(
+                    stringResource(Res.string.dictation_choose), Modifier.fillMaxWidth().padding(top = 10.dp),
+                    color = colors.secondary, style = MaterialTheme.typography.titleSmall,
                 )
             }
-            message?.let {
-                DictationText(stringResource(it), colors.orangeInk, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            @Composable fun choice(value: DictationSource, title: StringResource, text: String, enabled: Boolean = true) {
+                Column(
+                    Modifier.fillMaxWidth().clip(shape).background(colors.card).border(1.dp, colors.border, shape)
+                        .clickable(enabled, role = Role.Button) { start(value) }.padding(horizontal = 16.dp, vertical = 12.dp),
+                ) {
+                    Text(stringResource(title), color = if (enabled) colors.ink else colors.muted, style = MaterialTheme.typography.titleMedium)
+                    Text(text, color = colors.secondary, style = MaterialTheme.typography.bodySmall)
+                }
             }
+            choice(
+                DictationSource.MISTAKES, Res.string.dictation_source_mistakes,
+                if (mistakes == 0) stringResource(Res.string.dictation_source_mistakes_none)
+                else pluralStringResource(Res.plurals.dictation_source_mistakes_count, mistakes, formatReaderNumber(mistakes)),
+                enabled = mistakes > 0,
+            )
+            choice(DictationSource.LESSONS, Res.string.dictation_source_lessons, stringResource(Res.string.dictation_source_lessons_text))
+            choice(DictationSource.VIDEOS, Res.string.dictation_source_videos, stringResource(Res.string.dictation_source_videos_text))
+            message?.let { DictationMessage(it, colors) }
         }
         if (download != null) DictationButton(stringResource(Res.string.learn_downloads_title), onClick = download)
-        else if (source != null) DictationButton(
-            stringResource(Res.string.dictation_start),
-            enabled = source != DictationSource.MISTAKES || mistakes > 0, onClick = start,
-        )
     }
 }
+
+@Composable
+private fun DictationMessage(message: StringResource, colors: InteractiveLessonColors) =
+    DictationText(stringResource(message), colors.orangeInk, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 
 @Composable
 private fun DictationExercise(
@@ -364,6 +427,7 @@ private fun DictationExercise(
     options: DictationOptions,
     colors: InteractiveLessonColors,
     change: (DictationSession) -> Unit,
+    replace: () -> Unit,
     next: (correct: Boolean) -> Unit,
 ) {
     val sentence = session.sentence
@@ -410,7 +474,9 @@ private fun DictationExercise(
             playing = false
         }
     }
+    // Sentences of a prepared lesson have a stand-in for a video that was removed.
     val videoError by ((controller as? VideoStatus)?.error ?: remember { MutableStateFlow<String?>(null) }).collectAsState()
+    LaunchedEffect(videoError, sentence.id) { if (videoError != null) replace() }
 
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val direction = if (language.direction == TextDir.RTL) TextDirection.Rtl else TextDirection.Ltr
@@ -594,7 +660,9 @@ private fun DictationResult(
     language: LanguageSpec,
     options: DictationOptions,
     colors: InteractiveLessonColors,
-    again: () -> Unit,
+    button: StringResource = Res.string.dictation_again,
+    repeat: (() -> Unit)? = null,
+    next: () -> Unit,
 ) {
     Column(modifier) {
         Column(
@@ -635,7 +703,8 @@ private fun DictationResult(
             }
             if (session.missed.isNotEmpty()) DictationText(stringResource(Res.string.dictation_result_saved), colors.secondary, style = MaterialTheme.typography.bodySmall)
         }
-        DictationButton(stringResource(Res.string.dictation_again), onClick = again)
+        if (repeat != null) TextButton(repeat, Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(Res.string.dictation_repeat_lesson)) }
+        DictationButton(stringResource(button), onClick = next)
     }
 }
 
