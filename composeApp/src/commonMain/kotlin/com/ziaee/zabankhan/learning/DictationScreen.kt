@@ -28,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -70,6 +72,7 @@ import com.ziaee.zabankhan.ui.EditorialBottomSheet
 import com.ziaee.zabankhan.ui.Icon
 import com.ziaee.zabankhan.ui.IconButton
 import com.ziaee.zabankhan.ui.KeyboardResizeEffect
+import com.ziaee.zabankhan.ui.LocalDesktopLayout
 import com.ziaee.zabankhan.ui.contentStyle
 import com.ziaee.zabankhan.ui.reader.formatReaderNumber
 import com.ziaee.zabankhan.watch.CaptionCache
@@ -504,6 +507,12 @@ private fun DictationExercise(
     val videoError by ((controller as? VideoStatus)?.error ?: remember { MutableStateFlow<String?>(null) }).collectAsState()
     LaunchedEffect(videoError, sentence.id) { if (videoError != null) removed = removed + sentence.id }
 
+    // On a computer the learner types at once. Without this the button pressed last keeps the focus, and a space presses it again.
+    val paperFocus = remember { FocusRequester() }
+    if (LocalDesktopLayout.current && round != DictationRound.LISTEN && !session.waitingForMeaning) {
+        LaunchedEffect(sentence.id, round, request, session.typed) { paperFocus.requestFocus() }
+    }
+
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val direction = if (language.direction == TextDir.RTL) TextDirection.Rtl else TextDirection.Ltr
     Column(modifier) {
@@ -559,6 +568,7 @@ private fun DictationExercise(
                 } else PaperTypingField(
                     session.typed, { change(session.copy(typed = it)) }, sentence.text, direction, marks, options.strictAccents,
                     clips, ink, red, orange, onDone = if (solved) ({ next(true) }) else null,
+                    modifier = Modifier.focusRequester(paperFocus),
                 )
             }
             if (round == DictationRound.LISTEN) {
