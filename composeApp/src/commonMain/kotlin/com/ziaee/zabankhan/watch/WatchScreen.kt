@@ -66,7 +66,7 @@ import com.ziaee.zabankhan.ui.IconButton
 import com.ziaee.zabankhan.ui.Icon
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
-@Composable fun WatchScreen(vm: AppViewModel, settings: AppSettings, videoId: String, path: String, subs: String, shadowMode: Boolean = false, startMs: Long = 0L, onFullscreenChanged: (Boolean) -> Unit = {}, back: () -> Unit) {
+@Composable fun WatchScreen(vm: AppViewModel, settings: AppSettings, videoId: String, path: String, subs: String, shadowMode: Boolean = false, startMs: Long = 0L, onFullscreenChanged: (Boolean) -> Unit = {}, openDictation: (subs: String) -> Unit = {}, back: () -> Unit) {
     val lang = Languages.learnable.firstOrNull { it.code == settings.learningLang } ?: return
     val identity = path.ifBlank { videoId }
     var videoFullscreen by rememberSaveable(identity) { mutableStateOf(false) }
@@ -665,8 +665,8 @@ import com.ziaee.zabankhan.ui.Icon
             }
             val actions: @Composable () -> Unit = {
                 if (!shadowMode) FlowRow(
-                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                         WatchActionButton(Icons.Default.Subtitles, stringResource(Res.string.watch_toolbar_subtitles), false, !loading && !correctionWorking, onClick = subtitlePicker)
@@ -677,6 +677,10 @@ import com.ziaee.zabankhan.ui.Icon
                         WatchEngineMenu(vm, settings, translations.states[sentences.getOrNull(listIndex)?.text]?.provenance)
                     WatchActionButton(Icons.Default.RecordVoiceOver, stringResource(Res.string.watch_toolbar_shadow), shadowIndex != null, shadowSentenceIndex >= 0, Modifier.tourTarget(TourTarget.PRACTICE)) {
                             if (shadowIndex == null) { controller?.pause(); shadowIndex = shadowSentenceIndex } else shadowIndex = null
+                        }
+                        WatchActionButton(Icons.Default.Keyboard, stringResource(Res.string.dictation_title), false, sentences.isNotEmpty() && !unavailable) {
+                            controller?.pause()
+                            openDictation(subtitlePath)
                         }
                         if (shadowIndex != null) WatchActionButton(Icons.Default.PauseCircle, stringResource(Res.string.watch_shadow_auto_pause), autoPauseShadow, true) {
                             autoPauseShadow = !autoPauseShadow

@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 class TypingMistakesTest {
     private val sentence = "Non, j’habite à Lyon."
     private fun red(typed: String, expected: String = sentence) =
-        typingMistakes(typed, expected, Languages.FRENCH).sorted().map { typed[it] }.joinToString("")
+        typingMarks(typed, expected, Languages.FRENCH).wrong.sorted().map { typed[it] }.joinToString("")
 
     @Test fun everyCorrectPrefixStaysClean() {
         listOf(sentence, "non j'habite a lyon ", "NON, J'HABITE À LYON").forEach { typed ->
@@ -36,5 +36,26 @@ class TypingMistakesTest {
     @Test fun ligaturesAndHyphensFollowTheCheck() {
         assertEquals("", red("Ma soeur", "Ma sœur est là"))
         assertEquals("", red("Allez-", "Allez-vous bien ?"))
+    }
+
+    @Test fun digitsAreMarkedAndInternalPunctuationIsOptional() {
+        assertEquals("3", red("Il a 13 pommes", "Il a 12 pommes."))
+        assertEquals("p", red("Il a pommes", "Il a 12 pommes."))
+        assertEquals("", red("Allez vous bien", "Allez-vous bien ?"))
+        assertEquals("", red("jhabite à Lyon", "J’habite à Lyon."))
+        assertEquals("", red("j habite à Lyon", "J’habite à Lyon."))
+        assertEquals("o", red("j hobite à Lyon", "J’habite à Lyon."))
+        assertEquals(emptySet(), typingMarks("I dont know", "I don't know", Languages.ENGLISH).wrong)
+    }
+
+    @Test fun vowelAccentsAreOrangeAndDistinctLettersAreWrong() {
+        for (typed in listOf("citta", "cittá", "citta\u0301")) {
+            val marks = typingMarks(typed, "città", Languages.ITALIAN)
+            assertEquals(emptySet(), marks.wrong)
+            assertEquals(setOf(4), marks.accents)
+        }
+        assertEquals(setOf(1), typingMarks("ano", "año", Languages.SPANISH).wrong)
+        assertEquals(setOf(2), typingMarks("маи", "май", Languages.RUSSIAN).wrong)
+        assertEquals(setOf(3), typingMarks("schon", "schön", Languages.GERMAN).accents)
     }
 }

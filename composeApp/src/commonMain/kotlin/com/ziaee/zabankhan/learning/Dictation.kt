@@ -1,0 +1,177 @@
+package com.ziaee.zabankhan.learning
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.ziaee.zabankhan.lang.LanguageSpec
+import com.ziaee.zabankhan.lang.tokenizeSurface
+import com.ziaee.zabankhan.watch.SubtitleCue
+import com.ziaee.zabankhan.watch.mergeIntoSentences
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import kotlin.random.Random
+
+internal const val DICTATION_SET_SIZE = 5
+private val dictationWordCount = 3..10
+private const val MAX_SAVED_MISTAKES = 60
+
+/** One sentence to write, heard from a lesson recording ([lessonId], [turnId]) or from a piece of a video. */
+@Serializable
+internal data class DictationSentence(
+    val text: String,
+    /** Blank until a video sentence has been translated. */
+    val meaning: String = "",
+    val picture: String? = null,
+    val level: String = "",
+    val lessonId: String = "",
+    val turnId: String = "",
+    val videoId: String = "",
+    val path: String = "",
+    val startMs: Long = 0,
+    val endMs: Long = 0,
+    val meaningLocale: String? = null,
+) {
+    val video: Boolean get() = videoId.isNotBlank() || path.isNotBlank()
+    val id: String get() = if (video) "$videoId$path:$startMs" else "$lessonId:$turnId"
+    fun meaningFor(locale: String): String = meaning.takeIf { meaningLocale == locale }.orEmpty()
+}
+
+private fun fitsDictation(text: String, language: LanguageSpec): Boolean =
+    '♪' !in text && tokenizeSurface(text, language).size in dictationWordCount
+
+internal fun lessonDictation(lesson: DialoguePreviewLesson, language: LanguageSpec, meaningLocale: String): List<DictationSentence> =
+    lesson.turns.filter { fitsDictation(it.french, language) }.map { turn ->
+        val locale = meaningLocale.takeIf { it in turn.persianI18n } ?: LESSON_MEANING_LOCALE
+        DictationSentence(
+            turn.french, meaningText(turn.persian, turn.persianI18n, locale), lesson.cover, lesson.level, lesson.id, turn.id,
+            meaningLocale = locale,
+        )
+    }
+
+/** Only whole sentences: captions without full stops would give pieces cut in the middle. */
+internal fun videoDictation(cues: List<SubtitleCue>, language: LanguageSpec, videoId: String, path: String): List<DictationSentence> =
+    mergeIntoSentences(cues, language).filter { unit ->
+        val end = unit.text.trimEnd('"', '»', '”', ')', ' ', '\u00A0').lastOrNull()
+        unit.endMs - unit.startMs in 700..12_000 && end != null && end in ".!?…" &&
+            unit.text.firstOrNull { it.isLetterOrDigit() }?.isLowerCase() == false &&
+            unit.text.any { it.isLowerCase() } && fitsDictation(unit.text, language)
+    }.map { DictationSentence(it.text, videoId = videoId, path = path, startMs = it.startMs, endMs = it.endMs) }
+
+/** Sentences of the [previous] set come back only when the pool has nothing newer. The order of the pool is kept. */
+internal fun pickDictation(pool: List<DictationSentence>, previous: Set<String>, random: Random = Random): List<DictationSentence> {
+    val (old, fresh) = pool.distinctBy { it.text.lowercase() }.shuffled(random).partition { it.id in previous }
+    val chosen = (fresh + old).take(DICTATION_SET_SIZE).map { it.id }.toSet()
+    return pool.filter { it.id in chosen }.distinctBy { it.id }
+}
+
+internal enum class DictationRound { LISTEN, HEAR, MEANING, DONE }
+
+@Serializable
+internal data class DictationAnswer(val round: DictationRound, val sentence: String, val typed: String, val correct: Boolean)
+
+/** The whole set is heard with its text, then written from hearing, then written from its meaning. */
+@Serializable
+internal data class DictationSession(
+    val sentences: List<DictationSentence>,
+    val round: DictationRound = DictationRound.LISTEN,
+    val index: Int = 0,
+    val typed: String = "",
+    /** A word was shown, so the sentence does not count as known. */
+    val hinted: Boolean = false,
+    val answers: List<DictationAnswer> = emptyList(),
+    val pendingMeanings: Set<String> = emptySet(),
+) {
+    val sentence: DictationSentence get() = sentences[index]
+    val progress: Float
+        get() = if (round == DictationRound.DONE) 1f else (round.ordinal * sentences.size + index).toFloat() / (3 * sentences.size)
+    /** Sentences with a wrong answer in any round. */
+    val missed: List<DictationSentence> get() = sentences.filter { s -> answers.any { it.sentence == s.id && !it.correct } }
+
+    val waitingForMeaning: Boolean get() = round == DictationRound.MEANING && sentence.id in pendingMeanings
+    val skippedMeanings: Boolean get() = round == DictationRound.DONE && answers.count { it.round == DictationRound.MEANING } < sentences.size
+
+    fun resolveMeaning(id: String, text: String, locale: String): DictationSession {
+        if (id !in pendingMeanings) return this
+        val resolved = copy(
+            sentences = sentences.map { if (it.id == id) it.copy(meaning = text, meaningLocale = locale) else it },
+            pendingMeanings = pendingMeanings - id,
+        )
+        return if (waitingForMeaning && sentence.id == id && text.isBlank()) resolved.advance(answers) else resolved
+    }
+
+    fun next(correct: Boolean): DictationSession {
+        if (waitingForMeaning) return this
+        val recorded = if (round == DictationRound.LISTEN) answers
+            else answers + DictationAnswer(round, sentence.id, typed.take(DICTATION_INPUT_LIMIT).trim(), correct && !hinted)
+        return advance(recorded)
+    }
+
+    private fun advance(recorded: List<DictationAnswer>): DictationSession {
+        var nextRound = round
+        var from = index + 1
+        while (nextRound != DictationRound.DONE) {
+            val found = (from..sentences.lastIndex).firstOrNull {
+                nextRound != DictationRound.MEANING || sentences[it].meaning.isNotBlank() || sentences[it].id in pendingMeanings
+            }
+            if (found != null) return copy(round = nextRound, index = found, typed = "", hinted = false, answers = recorded)
+            nextRound = DictationRound.entries[nextRound.ordinal + 1]
+            from = 0
+        }
+        return copy(round = DictationRound.DONE, index = 0, typed = "", hinted = false, answers = recorded)
+    }
+
+    /** Keeps the words that are right so far and writes the next one. */
+    fun hint(language: LanguageSpec): DictationSession {
+        val words = sentence.text.split(' ').filter { it.isNotBlank() }
+        val typedWords = typed.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+        val right = words.zip(typedWords).takeWhile { (word, entered) ->
+            word == entered || matchesDictation(entered, word, language)
+        }.size
+        val hint = words.take(right + 1).joinToString(" ", postfix = if (right + 1 < words.size) " " else "")
+        return copy(typed = hint.take(DICTATION_INPUT_LIMIT), hinted = true)
+    }
+}
+
+internal enum class KeySound(private val files: String?) {
+    OLD("old"), FINE("dry"), SOFT("key"), OFF(null);
+
+    /** Three letters and the space bar. */
+    val clips: List<String> get() = files?.let { set -> listOf("1", "2", "3", "space").map { "typewriter-$set-$it" } }.orEmpty()
+}
+
+internal data class DictationOptions(val sound: KeySound = KeySound.OLD, val strictAccents: Boolean = false, val strictCase: Boolean = true)
+
+internal class DictationPrefs(private val store: DataStore<Preferences>) {
+    private val sound = stringPreferencesKey("dictation_key_sound")
+    private val strict = booleanPreferencesKey("dictation_strict_accents")
+    private val strictCase = booleanPreferencesKey("dictation_strict_case")
+    private fun mistakesKey(language: String) = stringPreferencesKey("dictation_mistakes:$language")
+    private fun decode(value: String?): List<DictationSentence> =
+        runCatching { Json.decodeFromString<List<DictationSentence>>(value ?: "[]") }.getOrDefault(emptyList())
+
+    val options: Flow<DictationOptions> = store.data.map { prefs ->
+        DictationOptions(KeySound.entries.firstOrNull { it.name == prefs[sound] } ?: KeySound.OLD, prefs[strict] ?: false, prefs[strictCase] ?: true)
+    }.distinctUntilChanged()
+
+    suspend fun setSound(value: KeySound) { store.edit { it[sound] = value.name } }
+    suspend fun setStrictAccents(value: Boolean) { store.edit { it[strict] = value } }
+    suspend fun setStrictCase(value: Boolean) { store.edit { it[strictCase] = value } }
+
+    /** Newest first. */
+    fun mistakes(language: String): Flow<List<DictationSentence>> =
+        store.data.map { decode(it[mistakesKey(language)]) }.distinctUntilChanged()
+
+    suspend fun record(language: String, missed: List<DictationSentence>, known: List<DictationSentence> = emptyList()) {
+        val touched = (missed + known).map { it.id }.toSet()
+        store.edit { prefs ->
+            val kept = missed + decode(prefs[mistakesKey(language)]).filter { it.id !in touched }
+            prefs[mistakesKey(language)] = Json.encodeToString(kept.take(MAX_SAVED_MISTAKES))
+        }
+    }
+}

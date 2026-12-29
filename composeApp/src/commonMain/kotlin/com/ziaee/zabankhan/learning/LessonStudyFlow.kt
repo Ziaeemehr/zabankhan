@@ -161,14 +161,22 @@ private fun LessonProductionCard(lesson: DialoguePreviewLesson, meaningLocale: S
     // The tools open on their own page: the lesson text stays short, and both lesson views share one design.
     var open by rememberSaveable(lesson.id) { mutableStateOf(false) }
     val page = interactiveLessonColors()
+    val tile = page.copy(card = colors.surface, border = colors.outlineVariant, ink = colors.onSurface, muted = colors.onSurfaceVariant, blueInk = colors.primary)
     SummaryTile(
         stringResource(Res.string.learn_retell_tile_title), stringResource(Res.string.learn_retell_tile_subtitle), Icons.Default.Mic,
-        page.copy(card = colors.surface, border = colors.outlineVariant, ink = colors.onSurface, muted = colors.onSurfaceVariant, blueInk = colors.primary),
+        tile,
         { open = true }, Modifier.fillMaxWidth(),
     )
     if (open) Dialog({ open = false }, DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(page.page).safeDrawingPadding()) {
             RetellScreen(lesson, meaningLocale, { open = false }, settings)
+        }
+    }
+    var dictation by rememberSaveable(lesson.id) { mutableStateOf(false) }
+    DictationTile(tile) { dictation = true }
+    if (dictation && settings != null) Dialog({ dictation = false }, DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize().background(page.page).safeDrawingPadding()) {
+            DictationScreen(settings, lesson = lesson, back = { dictation = false })
         }
     }
 }
@@ -477,6 +485,7 @@ internal fun DialogueQuestionsRoute(
                 retellPage = { close ->
                     RetellScreen(lesson, meaningLocale, close, settings)
                 },
+                dictationPage = { close -> DictationScreen(settings, lesson = lesson, back = close) },
                 otherLessonQuestions = remember(bundle, language, level, lesson.id) {
                     bundle.orderedLessons(language, level).filter { it.id != lesson.id }.flatMap { it.questions }
                 },
@@ -486,10 +495,11 @@ internal fun DialogueQuestionsRoute(
                         "practice.${lesson.id}", lesson.titleFr, questions, {}, close, meaningLocale, language, vm, settings,
                     )
                 },
-                resourcesPage = { close, openRetell -> InteractiveLessonResourcesPage(
+                resourcesPage = { close, openRetell, openDictation -> InteractiveLessonResourcesPage(
                     lesson, vm, meaningLocale, interactiveLessonColors(),
                     openGrammarNote = openGrammarNote.takeIf { LanguageDataPacks.available(lesson.targetLanguage) },
                     openRetell = openRetell,
+                    openDictation = openDictation,
                     back = close,
                 ) },
             )
@@ -535,6 +545,7 @@ private fun InteractiveLessonResourcesPage(
     colors: InteractiveLessonColors,
     openGrammarNote: ((String) -> Unit)?,
     openRetell: () -> Unit,
+    openDictation: () -> Unit,
     back: () -> Unit,
 ) {
     val language = requireNotNull(Languages.byCode(lesson.targetLanguage))
@@ -549,6 +560,7 @@ private fun InteractiveLessonResourcesPage(
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             // Reachable from any step, so practising it again does not mean repeating the lesson.
             SummaryTile(stringResource(Res.string.learn_retell_tile_title), stringResource(Res.string.learn_retell_tile_subtitle), Icons.Default.Mic, colors, openRetell, Modifier.fillMaxWidth())
+            DictationTile(colors, openDictation)
             val savedCount = lesson.vocabulary.count { normalizeVocabWord(it.french, language) in savedByWord }
             val canFill = lesson.vocabulary.any { pair -> savedByWord[normalizeVocabWord(pair.french, language)]?.singleOrNull()?.canFillLessonExample(pair) == true }
             Button(onClick = { vm.action { saveLessonVocabulary(container.database, lesson, getString(Res.string.learn_vocabulary_deck_name, lesson.level)) } }, Modifier.fillMaxWidth().height(56.dp), enabled = savedCount < lesson.vocabulary.size || canFill, colors = ButtonDefaults.buttonColors(disabledContainerColor = colors.disabled, disabledContentColor = colors.ink)) {

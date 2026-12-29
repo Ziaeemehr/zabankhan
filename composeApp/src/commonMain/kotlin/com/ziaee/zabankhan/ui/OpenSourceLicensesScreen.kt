@@ -27,6 +27,9 @@ fun OpenSourceLicensesScreen(onBack: () -> Unit) {
                 LicenseRow("java-keyring", "BSD-3-Clause", "https://github.com/javakeyring/java-keyring")
                 LicenseRow("XTTS-v2", "Coqui Public Model License", "https://huggingface.co/coqui/XTTS-v2")
             }
+            LicenseRow("Typewriter key sounds · yottasounds", "CC0", "https://freesound.org/s/380138")
+            LicenseRow("Typewriter snippet · cabled_mess", "CC0", "https://freesound.org/s/360601")
+            LicenseRow("Typewriter bell · ramsamba", "CC0", "https://freesound.org/s/318687")
             LicenseRow("Zabankhan", "MIT", "")
         }
     }

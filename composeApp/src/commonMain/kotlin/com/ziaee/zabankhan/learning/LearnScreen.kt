@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Spellcheck
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material3.AlertDialog
@@ -67,6 +68,7 @@ internal fun LearnScreen(
     openLesson: (DialoguePreviewLesson) -> Unit,
     openGeneral: () -> Unit,
     openDailyWriting: (() -> Unit)?,
+    openDictation: () -> Unit,
     openExams: (() -> Unit)?,
     openResources: () -> Unit,
     openDownloads: () -> Unit,
@@ -176,6 +178,11 @@ internal fun LearnScreen(
                     EditorialCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
                         EditorialListRow(stringResource(Res.string.learn_daily_writing), Icons.Default.Spellcheck, open)
                     }
+                }
+            }
+            item {
+                EditorialCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
+                    EditorialListRow(stringResource(Res.string.dictation_title), Icons.Default.Keyboard, openDictation)
                 }
             }
             item {

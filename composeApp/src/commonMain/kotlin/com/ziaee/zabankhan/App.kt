@@ -409,8 +409,21 @@ private fun NavHostController.navigateToTab(route: String) {
                                 if (fullscreen) fullscreenWatch = entry
                                 else if (fullscreenWatch === entry) fullscreenWatch = null
                             },
+                            openDictation = { subs -> nav.navigate(com.ziaee.zabankhan.watch.dictationRoute(entry.arguments?.read { getString("videoId") }.orEmpty(), entry.arguments?.read { getString("path") }.orEmpty(), subs)) },
                         ) { nav.popBackStack() }
                     }
+                    composable("dictation?videoId={videoId}&path={path}&subs={subs}", arguments = listOf("videoId", "path", "subs").map { name -> navArgument(name) { type = NavType.StringType; defaultValue = "" } }) { entry ->
+                        com.ziaee.zabankhan.learning.DictationScreen(
+                            prefs,
+                            videoId = entry.arguments?.read { getString("videoId") }.orEmpty(),
+                            path = entry.arguments?.read { getString("path") }.orEmpty(),
+                            subs = entry.arguments?.read { getString("subs") }.orEmpty(),
+                            openVideos = { nav.navigate("dictation-videos") },
+                            openDownloads = { nav.navigate("learn/downloads") },
+                            back = { nav.popBackStack() },
+                        )
+                    }
+                    composable("dictation-videos") { VideoPickerScreen(vm, prefs, { nav.popBackStack() }) { video, path, subs -> nav.navigate(com.ziaee.zabankhan.watch.dictationRoute(video, path, subs)) } }
                     composable("news") { NewsScreen(vm, prefs, { nav.popBackStack() }) { id -> nav.navigate("reader/$id") } }
                     composable("achievements") { com.ziaee.zabankhan.progress.AchievementsScreen(vm, prefs) { nav.popBackStack() } }
                     composable("statistics") { com.ziaee.zabankhan.statistics.StatisticsScreen(vm, prefs, { nav.popBackStack() }, { nav.navigate("study-log") }, { nav.navigate("achievements") }) }
@@ -436,6 +449,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             openDailyWriting = if (language == com.ziaee.zabankhan.lang.Languages.FRENCH.code) {
                                 { nav.navigate("learn/daily-writing") }
                             } else null,
+                            openDictation = { nav.navigate(com.ziaee.zabankhan.watch.dictationRoute()) },
                             openExams = if (LanguageDataPacks.hasExams(language)) ({ nav.navigate("exams") }) else null,
                             openResources = { nav.navigate("resources") },
                             openDownloads = { nav.navigate("learn/downloads") },

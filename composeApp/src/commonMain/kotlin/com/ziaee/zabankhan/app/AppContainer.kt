@@ -39,12 +39,12 @@ class AppContainer(
         FeedbackClient(http.config { followRedirects = false }, endpoint)
     }
     internal val videoThumbnails = com.ziaee.zabankhan.watch.VideoThumbnailLoader(this.http)
-    private val speechScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    internal val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val syncDeviceId: String = loadOrCreateSyncDeviceId()
     val ttsCache = TtsCache("${AppFiles.cacheDir}/tts")
     private val tts = SelectedTts(
-        EdgeTts(EdgeTtsClient(this.http), ttsCache, createAudioPlayer(), speechScope),
-        createDeviceTts(), speechScope, createLocalTts(),
+        EdgeTts(EdgeTtsClient(this.http), ttsCache, createAudioPlayer(), appScope),
+        createDeviceTts(), appScope, createLocalTts(),
         offline = createOfflineTts(),
         internetAvailable = ::offlineInternetAvailable,
         modelPresent = ::offlineModelPresent,
@@ -53,11 +53,11 @@ class AppContainer(
     init {
         SpeechEngine.current?.stop()
         SpeechEngine.current = tts
-        speechScope.launch {
+        appScope.launch {
             database.sync().setMetadata(SyncMetadataEntry("device_id", syncDeviceId))
         }
         driveSync?.let { sync ->
-            speechScope.launch {
+            appScope.launch {
                 var previousCount: Int? = null
                 database.sync().observeJournalCount().collect { count ->
                     if (previousCount != null && count > previousCount!!) sync.onLocalChange()
@@ -66,7 +66,7 @@ class AppContainer(
             }
         }
         driveSync?.let { sync ->
-            speechScope.launch {
+            appScope.launch {
                 var first = true
                 database.librarySync().observeLibraryStamp().distinctUntilChanged().collect {
                     if (!first) sync.onLibraryChange()
@@ -75,7 +75,7 @@ class AppContainer(
             }
         }
         driveSync?.let { sync ->
-            speechScope.launch {
+            appScope.launch {
                 var first = true
                 database.librarySync().observeTextsStamp().distinctUntilChanged().collect {
                     if (!first) sync.onLibraryChange()
@@ -83,7 +83,7 @@ class AppContainer(
                 }
             }
         }
-        speechScope.launch {
+        appScope.launch {
             settings.settings.collect { value ->
                 SpeechEngine.configure(value)
                 ttsCache.configure(value.ttsCacheMaxSizeMb, value.ttsCacheMaxAgeDays)
@@ -103,7 +103,7 @@ class AppContainer(
         driveSync?.close()
         tts.stop()
         if (SpeechEngine.current === tts) SpeechEngine.current = null
-        speechScope.cancel()
+        appScope.cancel()
         feedback?.close()
         http.close()
         sourceHttp.close()

@@ -39,6 +39,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.filled.Stop
@@ -117,17 +118,17 @@ import org.jetbrains.compose.resources.stringResource
 import com.ziaee.zabankhan.ui.IconButton
 import com.ziaee.zabankhan.ui.Icon
 
-private val lessonBlue = Color(0xFF2F6BFF)
+internal val lessonBlue = Color(0xFF2F6BFF)
 private val lessonBlueEdge = Color(0xFF1C4BD1)
 private val lessonStreak = Color(0xFFE8730C)
-private val lessonGreen = Color(0xFF22A06B)
+internal val lessonGreen = Color(0xFF22A06B)
 internal val lessonRed = Color(0xFFE5484D)
 /** Room at the end of every scrolling lesson page, so its last line can clear the floating assistant button. */
 private val assistantFabClearance = 64.dp
 private val lessonEasing = CubicBezierEasing(.2f, .8f, .2f, 1f)
 private class LessonWordTap(val language: LanguageSpec, val open: (ReaderSelection) -> Unit)
 private val LocalLessonWordTap = staticCompositionLocalOf<LessonWordTap?> { null }
-private enum class InteractiveLessonPage { None, Retell, Resources }
+private enum class InteractiveLessonPage { None, Retell, Dictation, Resources }
 private fun wordsMatchRate(words: List<DictationWord>): Float = if (words.isEmpty()) 1f else words.count { it.matches }.toFloat() / words.size
 private val interactiveDraftSaver = Saver<LessonQuestionDraft, String>(
     save = { Json.encodeToString(LessonQuestionDraft.serializer(), it) },
@@ -153,7 +154,8 @@ internal fun InteractiveLessonScreen(
     nextLabel: StringResource,
     requirePass: Boolean,
     retellPage: @Composable (back: () -> Unit) -> Unit,
-    resourcesPage: @Composable (back: () -> Unit, openRetell: () -> Unit) -> Unit,
+    dictationPage: @Composable (back: () -> Unit) -> Unit,
+    resourcesPage: @Composable (back: () -> Unit, openRetell: () -> Unit, openDictation: () -> Unit) -> Unit,
     otherLessonQuestions: List<DialogueQuestion> = emptyList(),
     openGrammarNote: ((String) -> Unit)? = null,
     practicePage: @Composable (questions: List<DialogueQuestion>, back: () -> Unit) -> Unit = { _, _ -> },
@@ -163,6 +165,7 @@ internal fun InteractiveLessonScreen(
     val steps = remember(lesson, meaningLocale) { lessonSteps(lesson, meaningLocale) }
     val questions = remember(lesson) { lesson.questions.sortedBy { it.isGrammar } }
     val feedback by feedbackPrefs.options.collectAsState(initial = null)
+    val dictationOptions by com.ziaee.zabankhan.app.LocalAppContainer.current.settings.dictation.options.collectAsState(DictationOptions())
     var practice by rememberSaveable(lesson.id, stateSaver = interactiveDraftSaver) {
         mutableStateOf(restoreInteractiveDraft(steps, draft))
     }
@@ -252,13 +255,18 @@ internal fun InteractiveLessonScreen(
         player.stop()
         tts.stop()
     }
+    fun openPage(destination: InteractiveLessonPage) {
+        stopTurn()
+        page = destination
+    }
     DisposableEffect(player, tts) {
         onDispose {
             player.stop()
             tts.stop()
         }
     }
-    LaunchedEffect(lesson.id, stepIndex, audioRequest) {
+    LaunchedEffect(lesson.id, stepIndex, audioRequest, page) {
+        if (page != InteractiveLessonPage.None) return@LaunchedEffect
         val request = audioRequest
         val dictation = (step as? LessonStep.Exercise)?.spec as? LessonExercise.Dictation
         val turnIds = when {
@@ -301,7 +309,8 @@ internal fun InteractiveLessonScreen(
     SectionTour(TourSection.LESSON, ready = !summary && !working && !dictionaryOpen && practiceNote == null && page == InteractiveLessonPage.None,
         onStart = ::stopTurn, onEnd = { revealedTurns = (step as? LessonStep.Dialogue)?.from ?: 0; audioRequest = null })
 
-    val task = interactiveTask(step, lesson, questions, meaningLocale)
+    val task = interactiveTask(step, lesson, questions, meaningLocale, dictationOptions)
+    com.ziaee.zabankhan.ui.KeyboardResizeEffect(task?.dictation == true)
     val continueLabel = stringResource(Res.string.learn_lesson_continue)
     val focusManager = LocalFocusManager.current
     practiceNote?.let { noteId ->
@@ -309,7 +318,12 @@ internal fun InteractiveLessonScreen(
         return
     }
     if (page != InteractiveLessonPage.None) {
-        if (page == InteractiveLessonPage.Retell) retellPage { page = InteractiveLessonPage.None } else resourcesPage({ page = InteractiveLessonPage.None }, { page = InteractiveLessonPage.Retell })
+        val close = { page = InteractiveLessonPage.None }
+        when (page) {
+            InteractiveLessonPage.Retell -> retellPage(close)
+            InteractiveLessonPage.Dictation -> dictationPage(close)
+            else -> resourcesPage(close, { openPage(InteractiveLessonPage.Retell) }, { openPage(InteractiveLessonPage.Dictation) })
+        }
         return
     }
     var feedbackHeight by remember { mutableIntStateOf(0) }
@@ -340,7 +354,7 @@ internal fun InteractiveLessonScreen(
             close = { leave(back) },
             openDictionary = { dictionaryOpen = true },
             openLessonText = { leave(openLessonText) },
-            openResources = { page = InteractiveLessonPage.Resources },
+            openResources = { openPage(InteractiveLessonPage.Resources) },
         )
         AnimatedContent(
             targetState = stepIndex,
@@ -364,7 +378,7 @@ internal fun InteractiveLessonScreen(
                     visibleTo = if (active) revealedTurns.coerceIn(displayed.from, displayed.to) else displayed.to,
                 )
                 is LessonStep.Exercise, is LessonStep.Comprehension -> {
-                    val displayedTask = if (active) task else interactiveTask(displayed, lesson, questions, meaningLocale)
+                    val displayedTask = if (active) task else interactiveTask(displayed, lesson, questions, meaningLocale, dictationOptions)
                     if (displayedTask != null) {
                         LessonTaskContent(
                             task = displayedTask,
@@ -373,7 +387,7 @@ internal fun InteractiveLessonScreen(
                             animateCheck = motion && active && checkAnimation > 0,
                             enabled = active && !working && checked == null,
                             colors = colors,
-                            sound = options.sound,
+                            typing = if (options.sound) dictationOptions else dictationOptions.copy(sound = KeySound.OFF),
                             select = { value ->
                                 if (active && !working && !practice.checked) {
                                     val answers = practice.answers - ACTIVE_ANSWER
@@ -418,8 +432,9 @@ internal fun InteractiveLessonScreen(
                         enabled = active && !working && summaryRecorded,
                         restart = restart,
                         retryFinish = if (active && finishFailed && !working) ({ finishFailed = false }) else null,
-                        onRetell = { page = InteractiveLessonPage.Retell },
-                        onResources = { page = InteractiveLessonPage.Resources },
+                        onRetell = { openPage(InteractiveLessonPage.Retell) },
+                        onDictation = { openPage(InteractiveLessonPage.Dictation) },
+                        onResources = { openPage(InteractiveLessonPage.Resources) },
                     ) {
                         val passed = passesLesson(score.comprehensionCorrect, steps.count { it is LessonStep.Comprehension })
                         if (!requirePass || options.unlockLessons || passed) {
@@ -517,6 +532,7 @@ private fun interactiveTask(
     lesson: DialoguePreviewLesson,
     questions: List<DialogueQuestion>,
     locale: String,
+    typing: DictationOptions,
 ): InteractiveTask? = when (step) {
     is LessonStep.Exercise -> when (val exercise = step.spec) {
         is LessonExercise.MeaningChoice -> choiceTask(
@@ -547,13 +563,13 @@ private fun interactiveTask(
             InteractiveTask(
                 prompt = stringResource(Res.string.learn_lesson_dictation_prompt),
                 audioTurnId = exercise.turnId,
-                wordDiff = { dictationDiff(it, exercise.sentence, language) },
+                wordDiff = { dictationDiff(it, exercise.sentence, language, typing.strictAccents, typing.strictCase) },
                 dictationLanguage = language,
                 inputDirection = if (language.direction == TextDir.RTL) TextDirection.Rtl else TextDirection.Ltr,
                 correctAnswer = exercise.sentence,
                 // Never a dead end: an empty answer shows the sentence and the lesson goes on.
                 answered = { true },
-                isCorrect = { matchesDictation(it, exercise.sentence, language) },
+                isCorrect = { dictationCorrect(it, exercise.sentence, language, typing.strictAccents, typing.strictCase) },
                 explanation = { exercise.why },
             )
         }
@@ -1087,7 +1103,7 @@ private fun LessonTaskContent(
     animateCheck: Boolean,
     enabled: Boolean,
     colors: InteractiveLessonColors,
-    sound: Boolean,
+    typing: DictationOptions,
     select: (String?) -> Unit,
     playTurn: ((String) -> Unit)?,
 ) {
@@ -1131,7 +1147,7 @@ private fun LessonTaskContent(
                 language = requireNotNull(task.dictationLanguage),
                 direction = task.inputDirection,
                 enabled = enabled && checked == null,
-                sound = sound,
+                options = typing,
             )
         } else if (task.tokens.isNotEmpty()) {
             LessonTiles(task.tokens, task.correctAnswer, answer, checked, pop, shake, enabled, colors, select)
@@ -1404,6 +1420,7 @@ private fun InteractiveLessonSummary(
     restart: () -> Unit,
     retryFinish: (() -> Unit)?,
     onRetell: () -> Unit,
+    onDictation: () -> Unit,
     onResources: () -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -1457,6 +1474,7 @@ private fun InteractiveLessonSummary(
                 SummaryTile(stringResource(Res.string.learn_retell_tile_title), stringResource(Res.string.learn_retell_tile_subtitle), Icons.Default.Mic, colors, onRetell, Modifier.weight(1f).fillMaxHeight())
                 SummaryTile(stringResource(Res.string.learn_resources_tile_title), stringResource(Res.string.learn_resources_tile_subtitle), Icons.AutoMirrored.Outlined.Article, colors, onResources, Modifier.weight(1f).fillMaxHeight())
             }
+            DictationTile(colors, onDictation)
         }
     }
 }
@@ -1514,3 +1532,7 @@ private fun WeakTopicCard(
         }
     }
 }
+
+@Composable
+internal fun DictationTile(colors: InteractiveLessonColors, onClick: () -> Unit) =
+    SummaryTile(stringResource(Res.string.dictation_title), stringResource(Res.string.dictation_lesson_subtitle), Icons.Default.Keyboard, colors, onClick, Modifier.fillMaxWidth())

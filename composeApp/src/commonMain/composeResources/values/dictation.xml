@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dictation_title">Dictation</string>
+    <string name="dictation_lesson_subtitle">Hear a sentence and type it</string>
+    <string name="dictation_choose">Where should today’s sentences come from?</string>
+    <string name="dictation_source_lessons">Lessons you have read</string>
+    <string name="dictation_source_lessons_text">Familiar sentences, the best start</string>
+    <string name="dictation_source_videos">A video at your level</string>
+    <string name="dictation_source_videos_text">Real voices, short sentences</string>
+    <string name="dictation_source_mistakes">Sentences you got wrong</string>
+    <string name="dictation_source_mistakes_none">Nothing to review yet</string>
+    <string name="dictation_start">Start</string>
+    <string name="dictation_again">New set</string>
+    <string name="dictation_no_lessons">Download a lesson first, then its sentences appear here.</string>
+    <string name="dictation_no_sentences">No short, complete sentence was found here. Try another lesson or video.</string>
+    <string name="dictation_round_listen">Listen and read</string>
+    <string name="dictation_round_hear">Write what you hear</string>
+    <string name="dictation_round_meaning">Write it from its meaning</string>
+    <string name="dictation_play">Play the sentence</string>
+    <string name="dictation_play_slow">Play slowly</string>
+    <string name="dictation_hint">Show one word</string>
+    <string name="dictation_accent_note">Orange: check the accent. It does not count as a mistake.</string>
+    <string name="dictation_settings">Sound and accents</string>
+    <string name="dictation_key_sound">Key sound</string>
+    <string name="dictation_sound_old">Old</string>
+    <string name="dictation_sound_fine">Fine</string>
+    <string name="dictation_sound_soft">Soft</string>
+    <string name="dictation_sound_off">Off</string>
+    <string name="dictation_case">Capital letters</string>
+    <string name="dictation_case_text">A small letter in place of a capital, or the reverse, is red and counts as a mistake.</string>
+    <string name="dictation_strict">Strict accents</string>
+    <string name="dictation_strict_text">A missing accent is red and counts as a mistake.</string>
+    <string name="dictation_count">%1$s of %2$s</string>
+    <string name="dictation_result_text">sentences right without help</string>
+    <string name="dictation_result_saved">Wrong sentences are kept for review.</string>
+    <string name="dictation_no_translation">No translation was available, so the third round was skipped.</string>
+    <plurals name="dictation_source_mistakes_count">
+        <item quantity="one">%1$s sentence to review</item>
+        <item quantity="other">%1$s sentences to review</item>
+    </plurals>
+</resources>

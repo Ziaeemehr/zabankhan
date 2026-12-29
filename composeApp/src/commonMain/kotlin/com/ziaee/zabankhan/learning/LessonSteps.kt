@@ -2,7 +2,6 @@ package com.ziaee.zabankhan.learning
 
 import com.ziaee.zabankhan.lang.LanguageSpec
 import com.ziaee.zabankhan.lang.Languages
-import com.ziaee.zabankhan.lang.normalizeForMatch
 import com.ziaee.zabankhan.lang.tokenize
 import com.ziaee.zabankhan.lang.tokenizeSurface
 import kotlin.random.Random
@@ -202,25 +201,16 @@ internal fun lessonSteps(
     }
 }
 
-private fun dictationWords(text: String, language: LanguageSpec): List<String> =
-    tokenizeSurface(text, language).map { it.text.trimEnd('\'', '’', 'ʼ') }
-
-private fun String.dictationKey(language: LanguageSpec): String =
-    normalizeForMatch(normalizeLearningNfc(this), language)
-
-internal fun matchesDictation(answer: String, sentence: String, language: LanguageSpec): Boolean {
-    val expected = dictationWords(sentence, language)
-    return expected.isNotEmpty() && dictationWords(answer, language).map { it.dictationKey(language) } ==
-        expected.map { it.dictationKey(language) }
-}
+internal fun matchesDictation(answer: String, sentence: String, language: LanguageSpec): Boolean =
+    dictationCorrect(answer, sentence, language, strictAccents = false)
 
 internal data class DictationWord(val entered: String?, val expected: String?, val matches: Boolean = false)
 
-internal fun dictationDiff(answer: String, sentence: String, language: LanguageSpec): List<DictationWord> {
-    val entered = dictationWords(answer, language)
-    val expected = dictationWords(sentence, language)
-    val enteredKeys = entered.map { it.dictationKey(language) }
-    val expectedKeys = expected.map { it.dictationKey(language) }
+internal fun dictationDiff(answer: String, sentence: String, language: LanguageSpec, strictAccents: Boolean = false, strictCase: Boolean = false): List<DictationWord> {
+    val (entered, expected) = dictationWordPairs(answer, sentence, language)
+    val matches = Array(expected.size) { i ->
+        BooleanArray(entered.size) { j -> matchesDictation(entered[j], expected[i], language) }
+    }
     // Minimum edits from each pair of suffixes keep later matching words aligned after an omission or insertion.
     val costs = Array(expected.size + 1) { IntArray(entered.size + 1) }
     for (i in expected.size downTo 0) {
@@ -228,7 +218,7 @@ internal fun dictationDiff(answer: String, sentence: String, language: LanguageS
             costs[i][j] = when {
                 i == expected.size -> entered.size - j
                 j == entered.size -> expected.size - i
-                expectedKeys[i] == enteredKeys[j] -> costs[i + 1][j + 1]
+                matches[i][j] -> costs[i + 1][j + 1]
                 else -> 1 + minOf(costs[i + 1][j + 1], costs[i + 1][j], costs[i][j + 1])
             }
         }
@@ -240,8 +230,9 @@ internal fun dictationDiff(answer: String, sentence: String, language: LanguageS
             val cost = costs[i][j]
             when {
                 i < expected.size && j < entered.size &&
-                    (expectedKeys[i] == enteredKeys[j] || cost == 1 + costs[i + 1][j + 1]) -> {
-                    add(DictationWord(entered[j], expected[i], enteredKeys[j] == expectedKeys[i]))
+                    (matches[i][j] || cost == 1 + costs[i + 1][j + 1]) -> {
+                    add(DictationWord(entered[j], expected[i], matches[i][j] &&
+                        dictationCorrect(entered[j], expected[i], language, strictAccents, strictCase)))
                     i++
                     j++
                 }

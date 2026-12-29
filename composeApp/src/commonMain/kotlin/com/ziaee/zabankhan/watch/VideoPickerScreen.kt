@@ -49,6 +49,9 @@ fun watchRoute(videoId: String = "", path: String = "", subs: String = "", shado
     "watch?videoId=${percentEncode(videoId)}&path=${percentEncode(path)}&subs=${percentEncode(subs)}" +
         (if (shadow) "&shadow=true" else "") + (if (startMs > 0) "&startMs=$startMs" else "")
 
+fun dictationRoute(videoId: String = "", path: String = "", subs: String = "") =
+    "dictation?videoId=${percentEncode(videoId)}&path=${percentEncode(path)}&subs=${percentEncode(subs)}"
+
 @Composable fun ShadowEntryScreen(vm: AppViewModel, settings: AppSettings, back: () -> Unit, choose: () -> Unit, resume: (RecentVideo) -> Unit) {
     val lang = Languages.learnable.firstOrNull { it.code == settings.learningLang } ?: return
     var recent by remember(lang) { mutableStateOf<RecentVideo?>(null) }

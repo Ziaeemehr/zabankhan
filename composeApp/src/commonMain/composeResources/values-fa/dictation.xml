@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dictation_title">دیکته</string>
+    <string name="dictation_lesson_subtitle">جمله را بشنوید و تایپ کنید</string>
+    <string name="dictation_choose">امروز از کجا دیکته بنویسیم؟</string>
+    <string name="dictation_source_lessons">درس‌هایی که خوانده‌اید</string>
+    <string name="dictation_source_lessons_text">جمله‌های آشنا، بهترین شروع</string>
+    <string name="dictation_source_videos">یک ویدیوی هم‌سطح شما</string>
+    <string name="dictation_source_videos_text">صدای واقعی، جمله‌های کوتاه</string>
+    <string name="dictation_source_mistakes">جمله‌هایی که اشتباه نوشتید</string>
+    <string name="dictation_source_mistakes_none">هنوز جمله‌ای برای مرور نیست</string>
+    <string name="dictation_start">شروع</string>
+    <string name="dictation_again">تمرین دوباره</string>
+    <string name="dictation_no_lessons">اول یک درس دانلود کنید تا جمله‌هایش اینجا بیاید.</string>
+    <string name="dictation_no_sentences">جملهٔ کوتاه و کامل اینجا پیدا نشد. درس یا ویدیوی دیگری را امتحان کنید.</string>
+    <string name="dictation_round_listen">گوش بدهید و متن را ببینید</string>
+    <string name="dictation_round_hear">آنچه می‌شنوید بنویسید</string>
+    <string name="dictation_round_meaning">از روی معنی بنویسید</string>
+    <string name="dictation_play">پخش جمله</string>
+    <string name="dictation_play_slow">پخش آهسته</string>
+    <string name="dictation_hint">یک واژه نشان بده</string>
+    <string name="dictation_accent_note">نارنجی یعنی اکسان را نگاه کنید. غلط حساب نمی‌شود.</string>
+    <string name="dictation_settings">صدا و اکسان</string>
+    <string name="dictation_key_sound">صدای کلید</string>
+    <string name="dictation_sound_old">قدیمی</string>
+    <string name="dictation_sound_fine">ظریف</string>
+    <string name="dictation_sound_soft">نرم</string>
+    <string name="dictation_sound_off">خاموش</string>
+    <string name="dictation_case">حساس به حرف بزرگ و کوچک</string>
+    <string name="dictation_case_text">حرف کوچک به جای بزرگ، یا برعکس، قرمز می‌شود و غلط حساب می‌شود.</string>
+    <string name="dictation_strict">اکسان دقیق</string>
+    <string name="dictation_strict_text">اکسان جاافتاده قرمز می‌شود و غلط حساب می‌شود.</string>
+    <string name="dictation_count">%1$s از %2$s</string>
+    <string name="dictation_result_text">جملهٔ درست بدون کمک</string>
+    <string name="dictation_result_saved">جمله‌های اشتباه برای مرور می‌مانند.</string>
+    <string name="dictation_no_translation">ترجمه در دسترس نبود، برای همین دور سوم انجام نشد.</string>
+    <plurals name="dictation_source_mistakes_count">
+        <item quantity="one">%1$s جمله آمادهٔ مرور</item>
+        <item quantity="other">%1$s جمله آمادهٔ مرور</item>
+    </plurals>
+</resources>
