@@ -36,6 +36,8 @@ internal data class DictationSentence(
     val startMs: Long = 0,
     val endMs: Long = 0,
     val meaningLocale: String? = null,
+    /** A recording that comes with the app and says the same as the video. */
+    val clip: String = "",
 ) {
     val video: Boolean get() = videoId.isNotBlank() || path.isNotBlank()
     val id: String get() = if (video) "$videoId$path:$startMs" else "$lessonId:$turnId"
@@ -88,7 +90,6 @@ internal data class DictationSession(
     val pendingMeanings: Set<String> = emptySet(),
     /** The prepared lesson, or blank for a set picked from other sentences. */
     val lessonId: String = "",
-    val spares: List<DictationSentence> = emptyList(),
 ) {
     val sentence: DictationSentence get() = sentences[index]
     val progress: Float
@@ -129,16 +130,6 @@ internal data class DictationSession(
         return copy(round = DictationRound.DONE, index = 0, typed = "", hinted = false, answers = recorded)
     }
 
-    /** The video of this sentence cannot be played. Nothing has been written yet in the first round, so another sentence takes its place. */
-    fun replaceUnplayable(): DictationSession {
-        val spare = spares.firstOrNull { it.videoId != sentence.videoId } ?: return this
-        if (round != DictationRound.LISTEN) return this
-        return copy(
-            sentences = sentences.toMutableList().also { it[index] = spare }, spares = spares - spare,
-            pendingMeanings = pendingMeanings - sentence.id,
-        )
-    }
-
     /** Keeps the words that are right so far and writes the next one. */
     fun hint(language: LanguageSpec): DictationSession {
         val words = sentence.text.split(' ').filter { it.isNotBlank() }
@@ -151,14 +142,24 @@ internal data class DictationSession(
     }
 }
 
+private const val LETTER_CLIPS = 32
+/** The letters, two for the space bar and one for delete. */
+internal const val KEY_CLIPS = LETTER_CLIPS + 3
+
+/** Each letter keeps its own sound: the low five bits differ for all of a-z and for all of а-я. Null is the delete key. */
+internal fun keyClip(char: Char?, even: Boolean = false): Int = when {
+    char == null -> KEY_CLIPS - 1
+    char.isWhitespace() -> LETTER_CLIPS + if (even) 1 else 0
+    else -> char.lowercaseChar().code and LETTER_CLIPS - 1
+}
+
 internal enum class KeySound(private val files: String?) {
     OLD("old"), FINE("dry"), SOFT("key"), OFF(null);
 
-    /** Three letters and the space bar. */
-    val clips: List<String> get() = files?.let { set -> listOf("1", "2", "3", "space").map { "typewriter-$set-$it" } }.orEmpty()
+    val clips: List<String> get() = files?.let { set -> List(KEY_CLIPS) { "typewriter-$set-$it" } }.orEmpty()
 }
 
-internal data class DictationOptions(val sound: KeySound = KeySound.OLD, val strictAccents: Boolean = false, val strictCase: Boolean = true, val writingSound: Boolean = true) {
+internal data class DictationOptions(val sound: KeySound = KeySound.OLD, val strictAccents: Boolean = false, val strictCase: Boolean = true, val writingSound: Boolean = true, val offline: Boolean = false) {
     /** Free writing has its own switch and shares the kind of typewriter. */
     val writingKeys: KeySound get() = if (!writingSound) KeySound.OFF else sound.takeIf { it != KeySound.OFF } ?: KeySound.OLD
 }
@@ -168,6 +169,7 @@ internal class DictationPrefs(private val store: DataStore<Preferences>) {
     private val strict = booleanPreferencesKey("dictation_strict_accents")
     private val strictCase = booleanPreferencesKey("dictation_strict_case")
     private val writingSound = booleanPreferencesKey("writing_key_sound")
+    private val offline = booleanPreferencesKey("dictation_offline")
     private fun mistakesKey(language: String) = stringPreferencesKey("dictation_mistakes:$language")
     private fun resultsKey(language: String) = stringPreferencesKey("dictation_results:$language")
     private fun decodeResults(value: String?): Map<String, Int> =
@@ -176,12 +178,13 @@ internal class DictationPrefs(private val store: DataStore<Preferences>) {
         runCatching { Json.decodeFromString<List<DictationSentence>>(value ?: "[]") }.getOrDefault(emptyList())
 
     val options: Flow<DictationOptions> = store.data.map { prefs ->
-        DictationOptions(KeySound.entries.firstOrNull { it.name == prefs[sound] } ?: KeySound.OLD, prefs[strict] ?: false, prefs[strictCase] ?: true, prefs[writingSound] ?: true)
+        DictationOptions(KeySound.entries.firstOrNull { it.name == prefs[sound] } ?: KeySound.OLD, prefs[strict] ?: false, prefs[strictCase] ?: true, prefs[writingSound] ?: true, prefs[offline] ?: false)
     }.distinctUntilChanged()
 
     suspend fun setSound(value: KeySound) { store.edit { it[sound] = value.name } }
     suspend fun setStrictAccents(value: Boolean) { store.edit { it[strict] = value } }
     suspend fun setStrictCase(value: Boolean) { store.edit { it[strictCase] = value } }
+    suspend fun setOffline(value: Boolean) { store.edit { it[offline] = value } }
     suspend fun setWritingSound(value: Boolean) { store.edit { it[writingSound] = value } }
 
     /** Newest first. */

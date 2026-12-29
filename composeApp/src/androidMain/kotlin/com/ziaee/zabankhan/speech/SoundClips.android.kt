@@ -4,7 +4,7 @@ import android.media.AudioAttributes
 import android.media.SoundPool
 
 actual fun createSoundClips(paths: List<String>): SoundClips = object : SoundClips {
-    private val pool = SoundPool.Builder().setMaxStreams(4).setAudioAttributes(
+    private val pool = SoundPool.Builder().setMaxStreams(6).setAudioAttributes(
         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
     ).build()

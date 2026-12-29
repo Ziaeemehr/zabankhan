@@ -39,7 +39,11 @@ import com.ziaee.zabankhan.speech.SoundClips
 import com.ziaee.zabankhan.speech.createSoundClips
 import com.ziaee.zabankhan.ui.contentStyle
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.withContext
+import kotlin.random.Random
 import org.jetbrains.compose.resources.stringResource
 
 private class TypingKey(val char: Char, val offset: Int, val end: Int, val written: String? = null, val optional: Boolean = false, val upper: Boolean = false)
@@ -199,7 +203,8 @@ internal fun rememberKeySounds(sound: KeySound): SoundClips? {
     LaunchedEffect(sound) {
         if (sound == KeySound.OFF) return@LaunchedEffect
         val loaded = try {
-            createSoundClips((sound.clips + "typewriter-bell").map { lessonSoundPath(it) })
+            val paths = (sound.clips + "typewriter-bell").map { lessonSoundPath(it) }
+            withContext(NonCancellable + Dispatchers.Default) { createSoundClips(paths) }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -216,16 +221,16 @@ internal fun rememberKeySounds(sound: KeySound): SoundClips? {
     return clips
 }
 
-internal fun SoundClips.playKey(space: Boolean = false, volume: Float = .8f) = play(if (space) 3 else (0..2).random(), volume)
-internal fun SoundClips.playBell() = play(4, .7f)
+/** The same key is never hit twice with the same strength. */
+internal fun SoundClips.playKey(char: Char?) = play(keyClip(char, Random.nextBoolean()), (if (char == null) .5f else .8f) * (.8f + .2f * Random.nextFloat()))
+internal fun SoundClips.playBell() = play(KEY_CLIPS, .7f)
 
 private fun String.typingInput() = replace("\n", "").take(DICTATION_INPUT_LIMIT)
 
 /** Applies an edit from the keyboard with the sound of its key. */
 internal fun typeWithSound(value: String, next: String, clips: SoundClips?, onValueChange: (String) -> Unit) {
     if (next == value) return
-    val deleted = next.length < value.length
-    clips?.playKey(space = !deleted && next.last().isWhitespace(), volume = if (deleted) .4f else .8f)
+    clips?.playKey(if (next.length < value.length) null else next[next.commonPrefixWith(value).length.coerceAtMost(next.lastIndex)])
     onValueChange(next)
 }
 

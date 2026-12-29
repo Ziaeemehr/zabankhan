@@ -43,4 +43,9 @@
     <string name="dictation_all_lessons">All lessons</string>
     <string name="dictation_repeat_lesson">Repeat this lesson</string>
     <string name="learn_write_key_sound">Typing sound</string>
+    <string name="dictation_voice_video">Video</string>
+    <string name="dictation_voice_offline">Offline voice</string>
+    <string name="dictation_voice_video_text">From YouTube. Without a connection, the offline voice takes over.</string>
+    <string name="dictation_voice_offline_text">Recorded voices that come with the app. No internet is used.</string>
+    <string name="dictation_video_replaced">The video did not open, so you hear the offline voice.</string>
 </resources>

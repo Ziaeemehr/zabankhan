@@ -43,4 +43,9 @@
     <string name="dictation_all_lessons">همهٔ درس‌ها</string>
     <string name="dictation_repeat_lesson">تکرار همین درس</string>
     <string name="learn_write_key_sound">صدای تایپ</string>
+    <string name="dictation_voice_video">ویدیو</string>
+    <string name="dictation_voice_offline">صدای آفلاین</string>
+    <string name="dictation_voice_video_text">از یوتیوب پخش می‌شود. اگر باز نشد، صدای آفلاین جایش را می‌گیرد.</string>
+    <string name="dictation_voice_offline_text">صدای ضبط‌شدهٔ همراه برنامه، بدون مصرف اینترنت.</string>
+    <string name="dictation_video_replaced">ویدیو باز نشد و صدای آفلاین پخش می‌شود.</string>
 </resources>

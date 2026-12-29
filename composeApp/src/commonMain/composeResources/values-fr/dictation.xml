@@ -43,4 +43,9 @@
     <string name="dictation_all_lessons">Toutes les leçons</string>
     <string name="dictation_repeat_lesson">Refaire cette leçon</string>
     <string name="learn_write_key_sound">Son du clavier</string>
+    <string name="dictation_voice_video">Vidéo</string>
+    <string name="dictation_voice_offline">Voix hors ligne</string>
+    <string name="dictation_voice_video_text">Depuis YouTube. Sans connexion, la voix hors ligne prend le relais.</string>
+    <string name="dictation_voice_offline_text">Des voix enregistrées, fournies avec l’application. Aucune connexion utilisée.</string>
+    <string name="dictation_video_replaced">La vidéo ne s’est pas ouverte : vous entendez la voix hors ligne.</string>
 </resources>

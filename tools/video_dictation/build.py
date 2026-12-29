@@ -2,6 +2,7 @@
 
 usage: build.py <lang> <picks.json> <candidates.tsv> <heard.json> <drop.txt> <VideoCatalog.kt> <out.json>
 Sentences that were right in the audio come first, then captions nobody listened to; in both, teaching channels lead.
+Record the voices again with voices.py when sentences change.
 drop.txt holds the start of sentences rejected by a reader, one a line.
 """
 import json
@@ -9,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-SIZE, SPARES = 5, 2
+SIZE = 5
 # Median distance between captions and speech in the sentences that were heard; the app adds 250 ms before the start.
 CAPTION_START, CAPTION_END = -300, 250
 
@@ -45,9 +46,9 @@ def main(lang, picks, tsv, heard, drop, catalog, out):
                 if len(good) < 3:
                     continue
             chosen = sorted(good[:SIZE], key=lambda g: len(g["text"].split()))
-            _, fa, en = names[level][topic["topic"]]
+            _, fa, en, picture = names[level][topic["topic"]]
             lessons.append({"id": f"{lang}.{level}.{topic['topic']}", "level": level.upper(), "title": topic["title"],
-                            "titles": {"fa": fa, "en": en}, "sentences": chosen, "spares": good[SIZE:SIZE + SPARES]})
+                            "titles": {"fa": fa, "en": en}, "picture": picture, "sentences": chosen})
     Path(out).write_text(json.dumps({"lessons": lessons}, ensure_ascii=False, separators=(",", ":")) + "\n")
     print(lang, len(lessons), "lessons,", sum(len(x["sentences"]) for x in lessons), "sentences,", unheard, "only from captions; short:", " ".join(short) or "none")
 

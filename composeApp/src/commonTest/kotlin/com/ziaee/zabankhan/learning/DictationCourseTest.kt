@@ -6,7 +6,7 @@ import kotlin.test.assertNull
 
 class DictationCourseTest {
     private fun sentence(id: String) = DictationCourseSentence("Phrase $id.", id, 1000, 2000, mapOf("fa" to "جمله"))
-    private fun lesson(id: String, level: String) = DictationLesson(id, level, id, sentences = listOf(sentence("$id-1"), sentence("$id-2")), spares = listOf(sentence("$id-3")))
+    private fun lesson(id: String, level: String) = DictationLesson(id, level, id, sentences = listOf(sentence("$id-1"), sentence("$id-2")))
     private val course = DictationCourse(listOf(lesson("a", "A1"), lesson("b", "A1"), lesson("c", "B1")))
 
     @Test fun suggestsTheFirstLessonLeftInTheLevel() {
@@ -24,17 +24,24 @@ class DictationCourseTest {
         assertNull(DictationCourse().levelFor("A1"))
     }
 
-    @Test fun aSpareReplacesAnUnplayableVideoOnlyBeforeWriting() {
-        val session = course.lessons.first().session("fa")
-        assertEquals(listOf("a-3", "a-2"), session.replaceUnplayable().sentences.map { it.videoId })
-        assertEquals(emptyList(), session.replaceUnplayable().spares)
-        val writing = session.next(true).next(true)
-        assertEquals(DictationRound.HEAR, writing.round)
-        assertEquals(writing, writing.replaceUnplayable())
+    @Test fun everySentenceHasARecordingEvenAnOlderSavedMistake() {
+        val sentence = course.lessons.first().session("fa").sentences[1]
+        assertEquals("a.2", sentence.clip)
+        assertEquals("a.2", course.withRecording(sentence.copy(clip = "")).clip)
+        val other = sentence.copy(videoId = "unknown", clip = "")
+        assertEquals(other, course.withRecording(other))
     }
 
     @Test fun waitsForAMeaningThatIsNotPrepared() {
         assertEquals(emptySet(), course.lessons.first().session("fa").pendingMeanings)
         assertEquals(2, course.lessons.first().session("en").pendingMeanings.size)
+    }
+
+    @Test fun everyLetterHasItsOwnKeySound() {
+        assertEquals(26, ('a'..'z').map { keyClip(it) }.toSet().size)
+        assertEquals(32, ('а'..'я').map { keyClip(it) }.toSet().size)
+        assertEquals(keyClip('e'), keyClip('E'))
+        val others = listOf(keyClip(' '), keyClip(' ', even = true), keyClip(null))
+        assertEquals(listOf(32, 33, 34), others)
     }
 }

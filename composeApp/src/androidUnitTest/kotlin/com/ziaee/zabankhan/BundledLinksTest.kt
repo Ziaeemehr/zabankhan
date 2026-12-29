@@ -56,9 +56,11 @@ class BundledLinksTest {
             val lessons = parseDictationCourse(read("$language/dictation.json")).lessons
             assertEquals(mapOf("A1" to 10, "A2" to 10, "B1" to 10), lessons.groupingBy { it.level }.eachCount(), language)
             assertEquals(lessons.size, lessons.map { it.id }.toSet().size, language)
+            val clips = File("src/commonMain/composeResources/files/$language/dictation").list().orEmpty().toSet()
+            assertEquals(lessons.flatMap { lesson -> lesson.recorded("fa").map { "${it.clip}.mp3" } }.toSet(), clips, language)
             for (lesson in lessons) {
                 assertEquals(5, lesson.sentences.size, lesson.id)
-                for (sentence in lesson.sentences + lesson.spares) {
+                for (sentence in lesson.sentences) {
                     assertEquals(sentence.videoId, YoutubeUrl.videoId(sentence.videoId))
                     assertTrue(sentence.startMs < sentence.endMs && !sentence.meanings["fa"].isNullOrBlank(), sentence.text)
                 }
