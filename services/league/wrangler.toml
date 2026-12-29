@@ -11,7 +11,7 @@ crons = ["0 3 * * 3"]
 
 # Comma-separated OAuth client ids whose ID tokens are accepted. Empty refuses every login.
 [vars]
-GOOGLE_CLIENT_IDS = "229288799193-iebs9psmag7fqe3chmo8uul8j1ofru7a.apps.googleusercontent.com,229288799193-9gq1vd2036i8u3b1r0idtsjv717nit7f.apps.googleusercontent.com,229288799193-ol0dgbfkp6124bmaae7o8lgg9gdc9pja.apps.googleusercontent.com"
+GOOGLE_CLIENT_IDS = "229288799193-iebs9psmag7fqe3chmo8uul8j1ofru7a.apps.googleusercontent.com,229288799193-9gq1vd2036i8u3b1r0idtsjv717nit7f.apps.googleusercontent.com,229288799193-ol0dgbfkp6124bmaae7o8lgg9gdc9pja.apps.googleusercontent.com,229288799193-ppe8abb6nhr476nbono8iunm2m5ihe4m.apps.googleusercontent.com"
 
 [[d1_databases]]
 binding = "LEAGUE"

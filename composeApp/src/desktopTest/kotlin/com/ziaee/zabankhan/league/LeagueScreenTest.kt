@@ -16,6 +16,7 @@ import com.ziaee.zabankhan.data.nowMs
 import com.ziaee.zabankhan.progress.PointKind
 import com.ziaee.zabankhan.progress.PointSource
 import com.ziaee.zabankhan.progress.ProgressSummary
+import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.DesktopEnvironment
 import com.ziaee.zabankhan.ui.theme.ThemeMode
 import com.ziaee.zabankhan.ui.theme.ZabankhanTheme
@@ -24,7 +25,9 @@ import java.util.Locale
 import javax.imageio.ImageIO
 import kotlin.test.*
 import kotlin.time.Clock
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.*
+import org.jetbrains.compose.resources.getStringArray
 
 /** Pictures for a visual check go to build/league-screens. */
 class LeagueScreenTest {
@@ -112,6 +115,24 @@ class LeagueScreenTest {
         ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File("build/league-screens").apply { mkdirs() }.resolve("en-picker.png"))
         onNodeWithText("Join with Google").performClick()
         assertEquals(LeagueName(19, 3), joinedAs)
+    }
+
+    @Test fun everyNumberTheServerKnowsHasANameAndAPicture() {
+        assertEquals(LEAGUE_EMBLEMS, emblems.toSet().size)
+        assertEquals(LEAGUE_COLORS, emblemColors.toSet().size)
+        val before = Locale.getDefault()
+        try {
+            for (language in listOf("fa", "en", "fr")) {
+                Locale.setDefault(Locale.forLanguageTag(language))
+                runBlocking {
+                    assertEquals(LEAGUE_EMBLEMS, getStringArray(Res.array.league_emblems).toSet().size, language)
+                    assertEquals(LEAGUE_COLORS, getStringArray(Res.array.league_colors).toSet().size, language)
+                    assertEquals(LEAGUE_EMBLEMS / EMBLEMS_PER_CATEGORY, getStringArray(Res.array.league_categories).size, language)
+                }
+            }
+        } finally {
+            Locale.setDefault(before)
+        }
     }
 
     @Test fun anOldTableIsNotShownAsThisWeek() = english {

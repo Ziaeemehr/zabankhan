@@ -86,7 +86,8 @@
         <item>فضانورد</item>
         <item>فضاپیمای</item>
         <item>آذرخش</item>
-        <item>موج</item>
+        <!-- Not "wave": wave plus a color is an Iranian campaign slogan. -->
+        <item>اقیانوس</item>
         <item>قلهٔ</item>
         <item>گردباد</item>
         <item>آتشفشان</item>
@@ -112,7 +113,7 @@
         <item>دستهٔ بازی</item>
         <item>هدفون</item>
         <item>اسکیت‌بورد</item>
-        <item>ضبط</item>
+        <item>ضبط‌صوت</item>
         <item>کاست</item>
         <item>گیتار</item>
     </string-array>

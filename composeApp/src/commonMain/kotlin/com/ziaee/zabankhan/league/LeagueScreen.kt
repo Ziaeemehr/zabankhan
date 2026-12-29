@@ -307,10 +307,14 @@ internal fun LeagueContent(state: LeagueState, summary: ProgressSummary, review:
                     SheetButton(stringResource(Res.string.league_delete), MaterialTheme.colorScheme.error) { open(LeagueSheet.Delete) }
                 }
                 LeagueSheet.Rename -> {
-                    var name by remember { mutableStateOf(state.league?.me ?: randomName()) }
+                    val first = remember { state.league?.me ?: randomName() }
+                    var emblem by rememberSaveable { mutableIntStateOf(first.emblem) }
+                    var color by rememberSaveable { mutableIntStateOf(first.color) }
+                    val name = LeagueName(emblem, color)
+                    fun pick(next: LeagueName) { emblem = next.emblem; color = next.color }
                     NameStage(name, Modifier.clip(MaterialTheme.shapes.large))
-                    NamePicker(name) { name = it }
-                    SheetButton(stringResource(Res.string.league_other_name)) { name = randomName(name) }
+                    NamePicker(name, ::pick)
+                    SheetButton(stringResource(Res.string.league_other_name)) { pick(randomName(name)) }
                     SheetError(state)
                     EditorialPrimaryButton(stringResource(Res.string.league_save), { perform { actions.rename(name) } }, Modifier.fillMaxWidth(), loading = state.busy)
                 }
@@ -402,11 +406,11 @@ internal fun randomName(previous: LeagueName? = null) = LeagueName(
     }
     val colors = stringArrayResource(Res.array.league_colors)
     Column(Modifier.selectableGroup()) {
-        emblemColors.indices.chunked(8).forEach { row ->
+        emblemColors.indices.chunked(6).forEach { row ->
             Row(Modifier.fillMaxWidth()) {
                 row.forEach { color ->
                     val label = colors.getOrNull(color).orEmpty()
-                    Box(Modifier.weight(1f).height(44.dp).clip(CircleShape).selectable(color == name.color, role = Role.RadioButton) { pick(name.copy(color = color)) }
+                    Box(Modifier.weight(1f).height(48.dp).clip(CircleShape).selectable(color == name.color, role = Role.RadioButton) { pick(name.copy(color = color)) }
                         .semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
                         Box(Modifier.size(36.dp).then(if (color == name.color) Modifier.border(2.dp, ring, CircleShape) else Modifier).padding(4.dp)
                             .background(Brush.linearGradient(emblemColors[color].toList()), CircleShape))

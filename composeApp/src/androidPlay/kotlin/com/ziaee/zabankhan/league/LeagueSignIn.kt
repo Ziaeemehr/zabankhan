@@ -13,7 +13,7 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 
 /** The "Web application" OAuth client of the Google project; the server checks that ID tokens were made for it. Empty hides the league. */
-private const val WEB_CLIENT_ID = ""
+private const val WEB_CLIENT_ID = "229288799193-ppe8abb6nhr476nbono8iunm2m5ihe4m.apps.googleusercontent.com"
 
 private fun Context.activity(): Activity? = when (this) {
     is Activity -> this

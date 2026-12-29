@@ -36,7 +36,7 @@ internal val StageSoft = Color(0xFFDFE5F6)
 
 /** The place in these lists is what the server stores: extend them only at the end. */
 internal const val EMBLEMS_PER_CATEGORY = 6
-private val emblems = listOf(
+internal val emblems = listOf(
     Res.drawable.league_emblem_comet_spark, Res.drawable.league_emblem_galaxy, Res.drawable.league_emblem_ringed_planet,
     Res.drawable.league_emblem_orbital, Res.drawable.league_emblem_astronaut_helmet, Res.drawable.league_emblem_spaceship,
     Res.drawable.league_emblem_electric, Res.drawable.league_emblem_big_wave, Res.drawable.league_emblem_peaks,
