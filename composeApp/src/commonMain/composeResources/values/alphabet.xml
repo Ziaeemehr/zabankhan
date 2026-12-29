@@ -36,6 +36,7 @@
     <string name="alphabet_finished">Station finished</string>
     <string name="alphabet_score">%1$s of %2$s right</string>
     <string name="alphabet_again">Play again</string>
+    <string name="alphabet_to_lesson">Go to lesson 1</string>
     <string name="alphabet_board_cards">Tap a letter to open its card.</string>
     <string name="alphabet_board_names">Tap a letter to hear its name.</string>
     <string name="alphabet_guide_heading">How do I learn the alphabet?</string>

@@ -28,6 +28,10 @@ import com.ziaee.zabankhan.ui.desktopStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.ziaee.zabankhan.ui.FilledTonalIconButton
 import com.ziaee.zabankhan.ui.Icon
+import com.ziaee.zabankhan.ui.SectionTour
+import com.ziaee.zabankhan.ui.TourSection
+import com.ziaee.zabankhan.ui.TourTarget
+import com.ziaee.zabankhan.ui.tourTarget
 
 /** Video shadowing view: sentence card, record card and a fixed control bar. [replay] plays one sentence of the video. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -73,6 +77,7 @@ import com.ziaee.zabankhan.ui.Icon
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_PAUSE) {
         replayJob?.cancel(); controller.cancel()
     }
+    SectionTour(TourSection.SHADOW, ready = phase == ShadowPhase.Idle && sentence.isNotBlank())
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -118,13 +123,13 @@ import com.ziaee.zabankhan.ui.Icon
                         Icon(Icons.Default.SkipPrevious, stringResource(Res.string.watch_shadow_previous)) }
                     FilledTonalIconButton(onClick = {
                         if (phase == ShadowPhase.Playing) { replayJob?.cancel(); pauseOriginal(); controller.cancel() } else playOriginal()
-                    }, enabled = !busy, modifier = Modifier.size(56.dp)) {
+                    }, enabled = !busy, modifier = Modifier.tourTarget(TourTarget.LISTEN).size(56.dp)) {
                         Icon(if (phase == ShadowPhase.Playing) Icons.Default.Pause else Icons.Default.PlayArrow,
                             stringResource(if (phase == ShadowPhase.Playing) Res.string.watch_pause else Res.string.watch_play), Modifier.size(30.dp))
                     }
                     val recording = phase == ShadowPhase.Recording
                     Surface(
-                        modifier = Modifier.size(64.dp).holdToRecord(recording, ::startRecording, controller::finishRecording, controller::cancel),
+                        modifier = Modifier.tourTarget(TourTarget.RECORD).size(64.dp).holdToRecord(recording, ::startRecording, controller::finishRecording, controller::cancel),
                         shape = CircleShape,
                         color = if (recording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                     ) {
@@ -133,13 +138,13 @@ import com.ziaee.zabankhan.ui.Icon
                         }
                     }
                     FilledTonalIconButton(onClick = { pauseOriginal(); controller.replayMine() },
-                        enabled = controller.hasRecording && !busy && phase != ShadowPhase.Playing, modifier = Modifier.size(48.dp)) {
+                        enabled = controller.hasRecording && !busy && phase != ShadowPhase.Playing, modifier = Modifier.tourTarget(TourTarget.COMPARE).size(48.dp)) {
                         Icon(Icons.Default.Headphones, stringResource(Res.string.shadowing_replay_mine))
                     }
                     FilledTonalIconButton(onClick = { if (index < sentences.lastIndex) onIndexChange(index + 1) }, enabled = index < sentences.lastIndex && !busy, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Default.SkipNext, stringResource(Res.string.speech_next)) }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth().tourTarget(TourTarget.OPTIONS), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.weight(1f)) {
                         OutlinedButton(onClick = { speedMenu = true }, enabled = !busy, modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 8.dp)) {
                             Icon(Icons.Default.Speed, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("${rate}×", maxLines = 1) }

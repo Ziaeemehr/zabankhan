@@ -57,7 +57,7 @@ internal fun PlanMiniCard(targets: PlanTargets?, status: PlanStatus?, onExpand: 
 }
 
 @Composable
-private fun MinimizeButton(onClick: () -> Unit) = IconButton(onClick) {
+internal fun MinimizeButton(onClick: () -> Unit) = IconButton(onClick) {
     Icon(Icons.Default.ExpandLess, stringResource(Res.string.plan_minimize), tint = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 

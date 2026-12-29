@@ -14,7 +14,7 @@
     <string name="onboarding_value_read">روان بخوانید و با لمس هر واژه، معنی‌اش را ببینید</string>
     <string name="onboarding_value_review">واژه‌ها را ذخیره کنید و با روش لایتنر مرور کنید</string>
     <string name="onboarding_value_dictionary">واژه‌نامهٔ شخصی‌تان را آفلاین همراه داشته باشید</string>
-    <string name="onboarding_start">شروع</string>
+    <string name="onboarding_start">شروع کنیم</string>
     <string name="save">ذخیره</string>
     <string name="cancel">لغو</string>
     <string name="delete">حذف</string>

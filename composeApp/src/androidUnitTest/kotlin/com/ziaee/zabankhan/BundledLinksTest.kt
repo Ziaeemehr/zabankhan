@@ -1,7 +1,9 @@
 package com.ziaee.zabankhan
 
 import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.learning.DialogueUnitFile
 import com.ziaee.zabankhan.learning.LocalLearningResources
+import com.ziaee.zabankhan.learning.bundledAudioLessons
 import com.ziaee.zabankhan.learning.parseKeepItems
 import com.ziaee.zabankhan.learning.parseNoteVideos
 import com.ziaee.zabankhan.learning.parseTopics
@@ -14,6 +16,13 @@ import kotlin.test.assertTrue
 /** The bundled link files are written by hand or by scripts; one unknown value would empty the resources page. */
 class BundledLinksTest {
     private fun read(path: String) = File("src/commonMain/composeResources/files/$path").readText()
+
+    @Test fun everyBundledLessonBringsItsVoices() {
+        val lessons = DialogueUnitFile.fromJson(read("learning/a1/fr.a1.u1.json")).lessons
+        assertEquals(bundledAudioLessons, lessons.map { it.id }.toSet())
+        val clips = File("src/commonMain/composeResources/files/learning/audio").list().orEmpty().filter { it.endsWith(".mp3") }.toSet()
+        assertEquals(lessons.flatMap { lesson -> lesson.turns.map { "${lesson.id}.${it.id}.mp3" } }.toSet(), clips)
+    }
 
     @Test fun bundledLinksParse() {
         val links = LocalLearningResources.fromJson(read("learning/suggested-links.json"))

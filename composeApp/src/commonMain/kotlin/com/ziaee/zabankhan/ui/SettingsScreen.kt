@@ -46,7 +46,11 @@ import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.speech.*
 import com.ziaee.zabankhan.speech.offline.OfflineTtsSettings
 import com.ziaee.zabankhan.speech.offline.OfflineVoicePolicy
+import com.ziaee.zabankhan.plan.PlanLevelChoices
+import com.ziaee.zabankhan.plan.planMinuteChoices
 import com.ziaee.zabankhan.resources.*
+import com.ziaee.zabankhan.statistics.localToday
+import com.ziaee.zabankhan.ui.reader.formatReaderNumber
 import org.jetbrains.compose.resources.stringResource
 import com.ziaee.zabankhan.backup.rememberDriveAuth
 import com.ziaee.zabankhan.backup.signInToDrive
@@ -55,7 +59,8 @@ import kotlinx.coroutines.launch
 import com.ziaee.zabankhan.ui.IconButton
 import com.ziaee.zabankhan.ui.Icon
 
-/** First launch: pick the app language (top) and tap one learning language to start; everything else lives in Settings. */
+/** First launch: pick the app language (top), one learning language, then the level; everything else lives in Settings. */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable fun Onboarding(vm: AppViewModel, uiLang: String, onAppLocaleSelected: (String) -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
@@ -65,8 +70,15 @@ import com.ziaee.zabankhan.ui.Icon
     var signingIn by remember { mutableStateOf(false) }
     var signInFailed by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
+    // Nothing is saved before the last step, because the app leaves this screen as soon as a learning language is stored.
+    var chosen by rememberSaveable { mutableStateOf<String?>(null) }
+    var level by rememberSaveable { mutableStateOf<String?>(null) }
+    var minutes by rememberSaveable { mutableIntStateOf(planMinuteChoices.first()) }
+    BackHandler(enabled = chosen != null && !busy) { chosen = null }
+    val scroll = rememberScrollState()
+    LaunchedEffect(chosen) { scroll.scrollTo(0) }
     Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(colors.primaryContainer, colors.tertiaryContainer.copy(alpha = .72f), colors.surface)))) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).safeDrawingPadding().padding(horizontal = 20.dp, vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).safeDrawingPadding().padding(horizontal = 20.dp, vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = 560.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Zabankhan · زبان‌خوان", Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.headlineSmall, color = colors.onPrimaryContainer)
@@ -83,11 +95,25 @@ import com.ziaee.zabankhan.ui.Icon
                         }
                     }
                 }
-                Text(stringResource(Res.string.learning_languages), style = MaterialTheme.typography.titleLarge)
+                val language = chosen?.let(Languages::byCode)
+                OnboardingSteps(if (language == null) 1 else 2)
+                if (language != null) {
+                    Text(stringResource(Res.string.plan_level_title, languageName(language)), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+                    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) { PlanLevelChoices(level, minutes, { level = it }, { minutes = it }) }
+                    if (vm.failed) Text(stringResource(Res.string.error_save), color = colors.error, style = MaterialTheme.typography.bodyMedium)
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Button({ startOnboarding(vm, language.code, level, minutes) { busy = it } }, Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                            enabled = level != null && !busy) { Text(stringResource(Res.string.onboarding_start)) }
+                        TextButton({ startOnboarding(vm, language.code, null, minutes) { busy = it } }, Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            enabled = !busy) { Text(stringResource(Res.string.onboarding_later)) }
+                        TextButton({ chosen = null }, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = !busy) { Text(stringResource(Res.string.onboarding_other_language)) }
+                    }
+                    return@Column
+                }
+                Text(stringResource(Res.string.onboarding_language_question), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
                 Languages.enabledLearning.forEach { lang ->
                     Surface(enabled = !busy, onClick = {
-                        // Persian is the default meaning language; English learners get Persian too, Persian never conflicts.
-                        startOnboarding(vm, listOf(lang.code), Languages.PERSIAN.code) { busy = it }
+                        chosen = lang.code
                     }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = colors.surface.copy(alpha = .9f),
                         border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant)) {
                         Row(Modifier.padding(horizontal = 16.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -147,19 +173,42 @@ import com.ziaee.zabankhan.ui.Icon
     }
 }
 
-private fun startOnboarding(vm: AppViewModel, selected: List<String>, meaning: String, setBusy: (Boolean) -> Unit) {
+@Composable
+private fun OnboardingSteps(step: Int) {
+    val colors = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        repeat(ONBOARDING_STEPS) { index ->
+            Box(Modifier.size(width = 28.dp, height = 6.dp).background(if (index < step) colors.primary else colors.outlineVariant, CircleShape))
+        }
+        Text(stringResource(Res.string.onboarding_step, formatReaderNumber(step), formatReaderNumber(ONBOARDING_STEPS)), Modifier.padding(start = 4.dp),
+            style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
+    }
+}
+
+private const val ONBOARDING_STEPS = 2
+
+/** The language comes last: storing it opens Home, which needs the rest. */
+private fun startOnboarding(vm: AppViewModel, language: String, level: String?, minutes: Int, setBusy: (Boolean) -> Unit) {
     setBusy(true)
+    vm.clearError()
     vm.action {
         try {
-            vm.container.settings.setMeaningLang(meaning)
-            selected.reversed().forEach { vm.container.settings.addLearningLang(it) }
+            val settings = vm.container.settings
+            // Persian is the default meaning language; English learners get Persian too, Persian never conflicts.
+            settings.setMeaningLang(Languages.PERSIAN.code)
+            if (level != null) {
+                settings.setDailyGoalMinutes(minutes)
+                settings.dailyPlan.setLevel(language, level, localToday().toString())
+            }
+            settings.start.setHomeView(HomeView.GUIDE)
+            settings.addLearningLang(language)
         } finally { setBusy(false) }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-fun SettingsScreen(
+internal fun SettingsScreen(
     vm: AppViewModel,
     settings: AppSettings,
     progress: () -> Unit = {},
@@ -171,6 +220,7 @@ fun SettingsScreen(
     onBack: (() -> Unit)? = null,
     releaseAnnouncements: (() -> Unit)? = null,
     openReviewSection: Boolean = false,
+    openTour: ((TourSection) -> Unit)? = null,
 ) {
     val repository = vm.container.settings
     val offlineAssistant = vm.container.offlineAssistant
@@ -307,6 +357,28 @@ fun SettingsScreen(
                                     plan?.let { state ->
                                         SettingsSwitchRow(stringResource(Res.string.plan_setting_title), stringResource(Res.string.plan_setting_text), !state.hidden) {
                                             vm.action { repository.dailyPlan.setHidden(!it) }
+                                        }
+                                    }
+                                }
+                                val start by repository.start.state.collectAsState(null)
+                                start?.let { state ->
+                                    SettingsGroup {
+                                        SettingsChoice(stringResource(Res.string.home_view_title), state.homeView,
+                                            listOf(HomeView.GUIDE to stringResource(Res.string.home_view_guide), HomeView.COMPACT to stringResource(Res.string.home_view_compact))) {
+                                            vm.action { repository.start.setHomeView(it) }
+                                        }
+                                        Text(stringResource(if (state.homeView == HomeView.GUIDE) Res.string.home_view_guide_text else Res.string.home_view_compact_text),
+                                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                                openTour?.let { open ->
+                                    SettingsGroup(stringResource(Res.string.tour_settings_title)) {
+                                        Text(stringResource(Res.string.tour_settings_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        TourSection.entries.forEach { section ->
+                                            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open(section); if (section == TourSection.BACKUP) selectedTab = 5 }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                Text(stringResource(section.title), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            }
                                         }
                                     }
                                 }

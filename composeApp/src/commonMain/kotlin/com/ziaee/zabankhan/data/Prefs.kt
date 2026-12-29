@@ -127,6 +127,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     val lessonAnswers = com.ziaee.zabankhan.learning.LessonAnswerPrefs(store)
     val recapAnswers = com.ziaee.zabankhan.learning.LessonAnswerPrefs(store, "learning_unit_recap_best_correct")
     val dailyPlan = com.ziaee.zabankhan.plan.DailyPlanPrefs(store)
+    val start = com.ziaee.zabankhan.ui.StartPrefs(store)
     internal val resourceProgress = com.ziaee.zabankhan.learning.ResourceProgressPrefs(store)
     internal val learningPractice = com.ziaee.zabankhan.learning.LearningPracticePrefs(store)
     internal val lessonFeedback = com.ziaee.zabankhan.learning.LessonFeedbackPrefs(store)

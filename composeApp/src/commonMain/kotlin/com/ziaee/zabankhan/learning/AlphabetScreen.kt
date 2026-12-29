@@ -321,6 +321,11 @@ private fun ColumnScope.AlphabetHome(
         }
     }
     AlphabetFooter {
+        if (done.all { it }) {
+            AlphabetButton(stringResource(Res.string.alphabet_again), colors, null, Modifier.weight(1f)) { openStation(0) }
+            AlphabetButton(stringResource(Res.string.alphabet_to_lesson), colors, alphabetColors[0], Modifier.weight(1f), onClick = openFirstLesson)
+            return@AlphabetFooter
+        }
         AlphabetButton(stringResource(Res.string.alphabet_skip), colors, null, Modifier.weight(1f), onClick = openFirstLesson)
         AlphabetButton(
             stringResource(if (done.any { it }) Res.string.alphabet_continue else Res.string.alphabet_start),
@@ -660,7 +665,7 @@ private fun ColumnScope.AlphabetGuide(taughtByLetter: Boolean, colors: Interacti
 @Composable
 internal fun AlphabetEntryCard(language: String, finished: Map<String, Int>, open: () -> Unit) {
     val lesson by produceState<AlphabetLesson?>(null, language) { value = loadAlphabetLesson(language) }
-    val done = lesson?.stations?.indices?.all { alphabetStationKey(language, it) in finished } == true
+    val done = lesson?.isFinished(language, finished) == true
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(alphabetYellow).clickable(role = Role.Button, onClick = open).heightIn(min = 112.dp),
         contentAlignment = Alignment.CenterStart,

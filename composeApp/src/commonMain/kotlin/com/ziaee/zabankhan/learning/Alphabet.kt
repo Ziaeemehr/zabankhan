@@ -63,6 +63,9 @@ internal fun hasAlphabetLesson(language: String) = language in alphabetLanguages
 
 internal fun alphabetStationKey(language: String, station: Int) = "learning:alphabet:v1:$language:$station"
 
+internal fun AlphabetLesson.isFinished(language: String, finished: Map<String, Int>) =
+    stations.indices.all { alphabetStationKey(language, it) in finished }
+
 /** Rounds with different answers and four different options each. */
 internal fun alphabetQuiz(station: List<AlphabetCard>, random: Random = Random): List<AlphabetRound> {
     // Щ next to Ш cannot be told apart by a beginner's ear alone.
@@ -80,15 +83,18 @@ internal fun alphabetHighlight(card: AlphabetCard): IntRange? {
     return parts.firstNotNullOfOrNull { part -> word.indexOf(part).takeIf { it >= 0 }?.let { it until it + part.length } }
 }
 
-/** The platform players need a file, so a bundled clip is copied to the cache first. */
-internal suspend fun alphabetClipPath(language: String, clip: String): String = withContext(Dispatchers.IO) {
+internal suspend fun alphabetClipPath(language: String, clip: String): String =
+    bundledClipPath("files/alphabet/$language/$clip.mp3", "alphabet/$language/$clip.mp3")
+
+/** The platform players need a file, so a bundled clip is copied to [cachePath] in the cache first. */
+internal suspend fun bundledClipPath(resource: String, cachePath: String): String = withContext(Dispatchers.IO) {
     val files = FileSystem.SYSTEM
-    val directory = AppFiles.cacheDir.toPath() / "alphabet" / language
-    val target = directory / "$clip.mp3"
-    val bytes = Res.readBytes("files/alphabet/$language/$clip.mp3")
+    val target = AppFiles.cacheDir.toPath() / cachePath
+    val bytes = Res.readBytes(resource)
     if (files.metadataOrNull(target)?.size != bytes.size.toLong()) {
+        val directory = requireNotNull(target.parent)
         files.createDirectories(directory)
-        val temporary = directory / "$clip.tmp"
+        val temporary = directory / "${target.name}.tmp"
         files.write(temporary) { write(bytes) }
         files.atomicMove(temporary, target)
     }

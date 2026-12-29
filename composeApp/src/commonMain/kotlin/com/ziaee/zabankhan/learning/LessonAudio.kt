@@ -22,6 +22,8 @@ import okio.Path.Companion.toPath
 
 private val audioFiles = FileSystem.SYSTEM
 private val audioJson = Json { ignoreUnknownKeys = true }
+/** The lessons that come with the app bring their recordings too: one reading voice would give every character the same voice. */
+internal val bundledAudioLessons = setOf("fr.a1.meeting", "fr.a1.family")
 private val audioPathSegment = Regex("[A-Za-z0-9_][A-Za-z0-9._-]*")
 
 @Serializable
@@ -56,7 +58,7 @@ internal fun verifyLessonAudioClip(bytes: ByteArray, clip: LessonAudioClip) {
 
 internal fun appLessonAudioRoot() = AppFiles.filesDir.toPath() / "learning" / "audio"
 
-internal fun lessonTurnAudioPath(lesson: DialoguePreviewLesson, turnId: String): String? {
+internal suspend fun lessonTurnAudioPath(lesson: DialoguePreviewLesson, turnId: String): String? {
     if (!audioPathSegment.matches(lesson.id) || !audioPathSegment.matches(turnId) || lesson.turns.none { it.id == turnId }) return null
     val language = lesson.targetLanguage
     if (!learningPackLanguageCode.matches(language)) return null
@@ -65,10 +67,13 @@ internal fun lessonTurnAudioPath(lesson: DialoguePreviewLesson, turnId: String):
     if (audioFiles.metadataOrNull(path)?.isRegularFile == true) return path.toString()
     if (language != Languages.FRENCH.code) return null
     val legacy = root / lesson.id / "$turnId.mp3"
-    return legacy.toString().takeIf { audioFiles.metadataOrNull(legacy)?.isRegularFile == true }
+    if (audioFiles.metadataOrNull(legacy)?.isRegularFile == true) return legacy.toString()
+    if (lesson.id !in bundledAudioLessons) return null
+    val clip = "${lesson.id}.$turnId.mp3"
+    return bundledClipPath("files/learning/audio/$clip", "lesson-audio/$clip")
 }
 
-internal fun isLessonAudioDownloaded(lesson: DialoguePreviewLesson): Boolean =
+internal suspend fun isLessonAudioDownloaded(lesson: DialoguePreviewLesson): Boolean =
     lesson.turns.all { lessonTurnAudioPath(lesson, it.id) != null }
 
 internal fun lessonPlaybackQueue(

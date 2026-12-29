@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -44,6 +45,7 @@ import com.ziaee.zabankhan.watch.RecentVideo
 import com.ziaee.zabankhan.watch.VideoThumbnail
 import com.ziaee.zabankhan.watch.VideoThumbnailLoader
 import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -167,42 +169,56 @@ internal fun HomeEntryDivider() {
     HorizontalDivider(Modifier.padding(start = 68.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
 }
 
+private enum class ShortcutGroup(val title: StringResource) {
+    WATCH(Res.string.home_group_watch), READ(Res.string.home_group_read), PRACTICE(Res.string.home_group_practice),
+}
+
 private data class HomeShortcut(
     val icon: ImageVector,
     val label: String,
     val tint: Color,
     val details: String,
+    val hint: StringResource,
+    val group: ShortcutGroup,
     val onClick: () -> Unit,
 )
+
+@Composable
+private fun homeShortcuts(
+    language: LanguageSpec, headlineCount: Int, watch: () -> Unit, shadow: () -> Unit,
+    news: () -> Unit, grammar: () -> Unit, resources: () -> Unit, exams: () -> Unit,
+): List<HomeShortcut> {
+    val colors = MaterialTheme.colorScheme
+    val dark = colors.surface.luminance() < .5f
+    fun tone(day: Long, night: Long) = Color(if (dark) night else day)
+    val languageLabel = languageName(language)
+    return buildList {
+        add(HomeShortcut(Icons.Default.PlayCircle, stringResource(Res.string.home_shortcut_videos),
+            tone(0xFF365D9D, 0xFFBDD3FF), stringResource(Res.string.videos_home_support), Res.string.home_hint_videos, ShortcutGroup.WATCH, watch))
+        add(HomeShortcut(Icons.Default.Mic, stringResource(Res.string.home_shortcut_shadow),
+            tone(0xFF7248A5, 0xFFDEC4FF), stringResource(Res.string.shadow_home_support), Res.string.home_hint_shadow, ShortcutGroup.WATCH, shadow))
+        add(HomeShortcut(Icons.Default.Newspaper, stringResource(Res.string.home_shortcut_news),
+            tone(0xFF914D19, 0xFFFFD093),
+            if (headlineCount > 0) pluralStringResource(Res.plurals.home_news_headlines, headlineCount, headlineCount.toString())
+            else stringResource(Res.string.home_news_description, languageLabel), Res.string.home_hint_news, ShortcutGroup.READ, news))
+        add(HomeShortcut(Icons.Default.Spellcheck, stringResource(Res.string.home_shortcut_grammar),
+            colors.primary, stringResource(Res.string.grammar_entry_description, languageLabel), Res.string.home_hint_grammar, ShortcutGroup.PRACTICE, grammar))
+        add(HomeShortcut(Icons.Default.CollectionsBookmark, stringResource(Res.string.resources_title),
+            tone(0xFF80552D, 0xFFEDC698), stringResource(Res.string.resources_home_support), Res.string.home_hint_resources, ShortcutGroup.READ, resources))
+        if (com.ziaee.zabankhan.datapack.LanguageDataPacks.hasExams(language.code)) {
+            add(HomeShortcut(Icons.Default.School, stringResource(Res.string.exams_title),
+                tone(0xFF963F60, 0xFFFFC0D9), stringResource(Res.string.exams_entry_description), Res.string.home_hint_exams, ShortcutGroup.PRACTICE, exams))
+        }
+    }
+}
 
 @Composable
 internal fun HomeShortcuts(
     language: LanguageSpec, headlineCount: Int, watch: () -> Unit, shadow: () -> Unit,
     news: () -> Unit, grammar: () -> Unit, resources: () -> Unit, exams: () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val dark = colors.surface.luminance() < .5f
-    fun tone(day: Long, night: Long) = Color(if (dark) night else day)
-    val languageLabel = languageName(language)
-    val shortcuts = buildList {
-        add(HomeShortcut(Icons.Default.PlayCircle, stringResource(Res.string.home_shortcut_videos),
-            tone(0xFF365D9D, 0xFFBDD3FF), stringResource(Res.string.videos_home_support), watch))
-        add(HomeShortcut(Icons.Default.Mic, stringResource(Res.string.home_shortcut_shadow),
-            tone(0xFF7248A5, 0xFFDEC4FF), stringResource(Res.string.shadow_home_support), shadow))
-        add(HomeShortcut(Icons.Default.Newspaper, stringResource(Res.string.home_shortcut_news),
-            tone(0xFF914D19, 0xFFFFD093),
-            if (headlineCount > 0) pluralStringResource(Res.plurals.home_news_headlines, headlineCount, headlineCount.toString())
-            else stringResource(Res.string.home_news_description, languageLabel), news))
-        add(HomeShortcut(Icons.Default.Spellcheck, stringResource(Res.string.home_shortcut_grammar),
-            colors.primary, stringResource(Res.string.grammar_entry_description, languageLabel), grammar))
-        add(HomeShortcut(Icons.Default.CollectionsBookmark, stringResource(Res.string.resources_title),
-            tone(0xFF80552D, 0xFFEDC698), stringResource(Res.string.resources_home_support), resources))
-        if (com.ziaee.zabankhan.datapack.LanguageDataPacks.hasExams(language.code)) {
-            add(HomeShortcut(Icons.Default.School, stringResource(Res.string.exams_title),
-                tone(0xFF963F60, 0xFFFFC0D9), stringResource(Res.string.exams_entry_description), exams))
-        }
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+    val shortcuts = homeShortcuts(language, headlineCount, watch, shadow, news, grammar, resources, exams)
+    Column(Modifier.tourTarget(TourTarget.EXPLORE), verticalArrangement = Arrangement.spacedBy(7.dp)) {
         shortcuts.chunked(3).forEach { row ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 row.forEach { entry ->
@@ -217,6 +233,36 @@ internal fun HomeShortcuts(
                                 Icon(entry.icon, null, Modifier.size(19.dp), tint = entry.tint)
                             }
                             Text(entry.label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The same shortcuts for the guide view: grouped by what the learner wants to do, each with a line that says what it opens. */
+@Composable
+internal fun HomeShortcutGroups(
+    language: LanguageSpec, headlineCount: Int, watch: () -> Unit, shadow: () -> Unit,
+    news: () -> Unit, grammar: () -> Unit, resources: () -> Unit, exams: () -> Unit,
+) {
+    val groups = homeShortcuts(language, headlineCount, watch, shadow, news, grammar, resources, exams).groupBy { it.group }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ShortcutGroup.entries.forEach { group ->
+            Column(if (group == ShortcutGroup.WATCH) Modifier.tourTarget(TourTarget.EXPLORE) else Modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(group.title), Modifier.padding(top = 6.dp, start = 4.dp).semantics { heading() },
+                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    groups[group].orEmpty().forEach { entry ->
+                        EditorialCard(Modifier.weight(1f).fillMaxHeight(), onClick = entry.onClick) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(entry.tint.copy(alpha = .13f)), contentAlignment = Alignment.Center) {
+                                    Icon(entry.icon, null, Modifier.size(20.dp), tint = entry.tint)
+                                }
+                                Text(entry.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(entry.hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
                 }

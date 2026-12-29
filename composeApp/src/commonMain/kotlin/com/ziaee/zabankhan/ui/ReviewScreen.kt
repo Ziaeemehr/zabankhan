@@ -447,6 +447,9 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
         vm.answer(answer)
         true
     }
+    SectionTour(TourSection.CARDS, ready = vm.stage == ReviewStage.REVIEW && vm.slot != null && !vm.busy && dictionaryWord == null && !showModel,
+        // The answers and the word's meaning are on the other side of the card.
+        onStep = { if (it == TourTarget.ANSWERS) revealedSlot = vm.slot })
     LaunchedEffect(settings.meaningLang) { vm.selectMeaningTarget(meaningTarget(requireNotNull(settings.learningLang), settings)) }
     LaunchedEffect(currentRevealed, vm.slot, vm.current?.word, vm.current?.sentence, vm.meaningTarget) {
         if (currentRevealed) vm.loadMeaningOptions()
@@ -503,7 +506,7 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
                 backLabel = stringResource(Res.string.accessibility_back),
                 windowInsets = TopAppBarDefaults.windowInsets,
                 actions = {
-                    if (vm.stage == ReviewStage.REVIEW) IconToggleButton(checked = vm.pronunciationEnabled, onCheckedChange = { if (it) enablePractice() else vm.setPronunciation(false) }) {
+                    if (vm.stage == ReviewStage.REVIEW) IconToggleButton(checked = vm.pronunciationEnabled, onCheckedChange = { if (it) enablePractice() else vm.setPronunciation(false) }, modifier = Modifier.tourTarget(TourTarget.PRONOUNCE)) {
                         Icon(Icons.Default.Mic, stringResource(Res.string.review_pronunciation_practice))
                     }
                     if (vm.stage == ReviewStage.REVIEW) IconButton(onClick = vm::undo, enabled = vm.canUndo) {
@@ -792,7 +795,7 @@ private fun ReviewCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BoxDots(entry.reviewBox)
+                Box(Modifier.tourTarget(TourTarget.BOXES, enabled = interactive)) { BoxDots(entry.reviewBox) }
                 if (hasClips) IconButton(onClick = onVideo, modifier = Modifier.size(32.dp)) {
                     Icon(Icons.Default.Videocam, stringResource(Res.string.pronunciation_suggestions), tint = MaterialTheme.colorScheme.primary)
                 }
@@ -815,7 +818,7 @@ private fun ReviewCard(
                 meaningTarget = vm.meaningTarget,
                 onMeaningSelected = { vm.edit(entry.copy(meaning = it)) },
                 onLookup = onLookup,
-                modifier = cardModifier
+                modifier = cardModifier.tourTarget(TourTarget.CARD, enabled = interactive)
             )
         },
         practice = {
@@ -829,6 +832,7 @@ private fun ReviewCard(
         }
         }
     ) {
+        Box(Modifier.tourTarget(TourTarget.ANSWERS, enabled = interactive)) {
         if (!revealed) Button(onClick = onReveal, enabled = interactive, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.vocab_reveal_meaning)) }
         else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val thisSession = stringResource(Res.string.interval_this_session)
@@ -846,6 +850,7 @@ private fun ReviewCard(
                 else -> intervalLabel(VocabSrs.previewIntervalDays(state, VocabAnswer.KNEW, vm.intervals, now))
             }
             ReviewAnswerButton(stringResource(Res.string.vocab_answer_good), goodHint, Modifier.weight(1f), MaterialTheme.colorScheme.primary, interactive) { vm.answer(VocabAnswer.KNEW) }
+        }
         }
     }
 }

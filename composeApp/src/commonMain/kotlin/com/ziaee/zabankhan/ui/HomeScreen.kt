@@ -1,6 +1,7 @@
 package com.ziaee.zabankhan.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
@@ -18,8 +19,12 @@ import com.ziaee.zabankhan.data.*
 import com.ziaee.zabankhan.discover.*
 import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.feedback.HomeFeedbackEntry
+import com.ziaee.zabankhan.learning.AlphabetLesson
 import com.ziaee.zabankhan.learning.DialoguePreviewLesson
 import com.ziaee.zabankhan.learning.LessonDownloadsState
+import com.ziaee.zabankhan.learning.hasAlphabetLesson
+import com.ziaee.zabankhan.learning.isFinished
+import com.ziaee.zabankhan.learning.loadAlphabetLesson
 import com.ziaee.zabankhan.learning.loadDialogueBundle
 import com.ziaee.zabankhan.plan.*
 import com.ziaee.zabankhan.resources.*
@@ -30,10 +35,13 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.unit.sp
 import com.ziaee.zabankhan.watch.RecentVideo
 import com.ziaee.zabankhan.watch.WatchHistory
@@ -58,6 +66,8 @@ import com.ziaee.zabankhan.ui.Icon
     library: () -> Unit = {},
     planLevel: () -> Unit = {},
     lessonDownloads: LessonDownloadsState? = null,
+    openAlphabet: () -> Unit = {},
+    openFirstLesson: () -> Unit = {},
 ) {
     val motivation by vm.progress.collectAsState()
     val lang = requireNotNull(settings.learningLang)
@@ -106,6 +116,44 @@ import com.ziaee.zabankhan.ui.Icon
         }
         planStatus(targets, facts)
     }
+    val start by vm.container.settings.start.state.collectAsState(null)
+    val guide = start?.homeView == HomeView.GUIDE
+    val finishedStudies by vm.container.settings.recapAnswers.best.collectAsState(null)
+    val alphabet by produceState<AlphabetLesson?>(null, lang) { value = loadAlphabetLesson(lang) }
+    val recent = recentState?.firstOrNull()
+    val alphabetOpen = lang !in start?.alphabetSkipped.orEmpty() && alphabet?.isFinished(lang, finishedStudies.orEmpty()) == false
+    val mayBeBeginner = guide && startsWithAlphabet(level, alphabetOpen, lessonFinished = false)
+    val practised = planState?.lessons.orEmpty()
+    val lessonFinished by remember(lang, mayBeBeginner, practised) {
+        if (mayBeBeginner) vm.container.texts.observeAll(lang).map { anyLessonFinished(lang, practised, it) } else flowOf(false)
+    }.collectAsState(null)
+    // A minimized plan without a level keeps its small card, so it does not ask for the level here again.
+    val setupMinimized = level == null && planState?.minimized == true
+    val loaded = lessonFinished != null && statsReady && planState != null && finishedStudies != null && recentState != null && (alphabet != null || !hasAlphabetLesson(lang))
+    val next = if (!guide || !loaded) null else nextStep(
+        level, planShown && !setupMinimized, alphabetOpen, lessonFinished == true,
+        planTargets, planStatus, planPicks, due, recent != null, continueWatching != null,
+    )
+    // A list follows its first card when the order changes, so each view has its own.
+    val compactList = rememberLazyListState()
+    val guideList = rememberLazyListState()
+    val list = if (guide) guideList else compactList
+    val listScope = rememberCoroutineScope()
+    val tour = LocalTour.current
+    SectionTour(TourSection.HOME, ready = if (guide) next != null else statsReady, reachable = setOf(TourTarget.EXPLORE),
+        onStep = { target ->
+            if (target == TourTarget.EXPLORE) while (tour?.wholeInView(target) == false && list.canScrollForward) list.animateScrollBy(400f)
+        },
+        onEnd = { listScope.launch { list.animateScrollToItem(0) } })
+    val plan = vm.container.settings.dailyPlan
+    val planActions = PlanActions(
+        lesson = { pick -> vm.action { loadDialogueBundle(lang, requireNotNull(level)).lessons.firstOrNull { it.id == pick.id }?.let(openLesson) } },
+        read = { recentState?.firstOrNull()?.let { open(it.id) } ?: library() },
+        video = { pick -> if (pick == null) watch() else watchVideo(pick.id, "", "") },
+        swapLesson = { vm.action { plan.updatePicks(lang) { old -> requireNotNull(old).let { it.copy(lessonIndex = (it.lessonIndex + 1) % it.lessons.size) } } } },
+        swapVideo = { vm.action { plan.updatePicks(lang) { old -> requireNotNull(old).let { it.copy(videoIndex = (it.videoIndex + 1) % it.videos.size) } } } },
+        changeLevel = planLevel, minimize = { minimizePlan(true) }, hide = ::hidePlan,
+    )
     val spacing = ZabankhanDesign.spacing
     val container = vm.container
     val drive = rememberDriveAuth()
@@ -187,88 +235,125 @@ import com.ziaee.zabankhan.ui.Icon
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            LazyColumn(
+            if (start != null) LazyColumn(
+                state = list,
                 modifier = Modifier.fillMaxSize(),
                 // Tight spacing so the shortcut tiles fit above the bottom bar without scrolling on a ~6.5" phone.
                 contentPadding = PaddingValues(start = spacing.small, end = spacing.small, top = spacing.small, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                item(key = "release-announcement") { com.ziaee.zabankhan.announcements.HomeReleaseAnnouncement(vm, releaseAnnouncements) }
-                if (feedback != null) item(key = "feedback") {
-                    HomeFeedbackEntry(vm.container.settings.feedbackPrompt, today, onOpen = feedback)
+                fun release() {
+                    item(key = "release-announcement") { com.ziaee.zabankhan.announcements.HomeReleaseAnnouncement(vm, releaseAnnouncements) }
                 }
-                if (statsReady) item {
-                    ProgressCard(
-                        HomeProgress(activityStreak(activity, today, reviews, attemptsState.orEmpty()), allWords.count { it.createdAtMs >= com.ziaee.zabankhan.data.nowMs() - 7 * 86_400_000L },
-                            allWords.count { it.srsState().status() == VocabStatus.LEARNED }, (activityMinutes(activity, today, 1).total + (reviewMinutes[today.toString()] ?: 0.0)).roundToInt()),
-                        onOpen = progress, onSavedWords = words, motivation = motivation,
-                    )
+                fun feedbackEntry() {
+                    if (feedback != null) item(key = "feedback") {
+                        HomeFeedbackEntry(vm.container.settings.feedbackPrompt, today, onOpen = feedback)
+                    }
                 }
-                if (statsReady && planShown && level == null) item(key = "plan-setup") {
-                    if (planState?.minimized == true) PlanMiniCard(null, null) { minimizePlan(false) } else PlanSetupCard(planLevel, { minimizePlan(true) }, ::hidePlan)
+                fun progressCard() {
+                    if (statsReady) item {
+                        ProgressCard(
+                            HomeProgress(activityStreak(activity, today, reviews, attemptsState.orEmpty()), allWords.count { it.createdAtMs >= com.ziaee.zabankhan.data.nowMs() - 7 * 86_400_000L },
+                                allWords.count { it.srsState().status() == VocabStatus.LEARNED }, (activityMinutes(activity, today, 1).total + (reviewMinutes[today.toString()] ?: 0.0)).roundToInt()),
+                            onOpen = progress, onSavedWords = words, motivation = motivation,
+                        )
+                    }
                 }
-                if (statsReady && level != null && planTargets != null && planStatus != null && planStatus.total > 0) item(key = "daily-plan") {
-                    val plan = vm.container.settings.dailyPlan
-                    if (planState?.minimized == true) PlanMiniCard(planTargets, planStatus) { minimizePlan(false) } else DailyPlanCard(planTargets, planStatus, planPicks, level, PlanActions(
-                        lesson = { pick -> vm.action { loadDialogueBundle(lang, level).lessons.firstOrNull { it.id == pick.id }?.let(openLesson) } },
-                        read = { recentState?.firstOrNull()?.let { open(it.id) } ?: library() },
-                        video = { pick -> if (pick == null) watch() else watchVideo(pick.id, "", "") },
-                        swapLesson = { vm.action { plan.updatePicks(lang) { old -> requireNotNull(old).let { it.copy(lessonIndex = (it.lessonIndex + 1) % it.lessons.size) } } } },
-                        swapVideo = { vm.action { plan.updatePicks(lang) { old -> requireNotNull(old).let { it.copy(videoIndex = (it.videoIndex + 1) % it.videos.size) } } } },
-                        changeLevel = planLevel, minimize = { minimizePlan(true) }, hide = ::hidePlan,
-                    ), lessonDownload = { lessonDownloads?.let { PlanLessonDownload(lang, level, it) } })
+                fun planCard() {
+                    if (statsReady && planShown && level == null && (!guide || setupMinimized)) item(key = "plan-setup") {
+                        if (planState?.minimized == true) PlanMiniCard(null, null) { minimizePlan(false) } else PlanSetupCard(planLevel, { minimizePlan(true) }, ::hidePlan)
+                    }
+                    if (statsReady && level != null && planTargets != null && planStatus != null && planStatus.total > 0) item(key = "daily-plan") {
+                        if (planState?.minimized == true) PlanMiniCard(planTargets, planStatus) { minimizePlan(false) } else DailyPlanCard(planTargets, planStatus, planPicks, level, planActions, lessonDownload = { lessonDownloads?.let { PlanLessonDownload(lang, level, it) } })
+                    }
                 }
-                if (showSignIn) item(key = "sign-in-reminder") {
-                    SignInCard(
-                        busy = signInBusy,
-                        failed = signInFailed,
-                        onSignIn = {
-                            if (!signInBusy) {
-                                signInBusy = true
-                                signInFailed = false
-                                signInScope.launch {
-                                    try {
-                                        if (signInToDrive(container, drive)) signInConnected = true
-                                    } catch (e: CancellationException) {
-                                        throw e
-                                    } catch (_: Exception) {
-                                        signInFailed = true
-                                    } finally {
-                                        signInBusy = false
+                fun signIn() {
+                    if (showSignIn) item(key = "sign-in-reminder") {
+                        SignInCard(
+                            busy = signInBusy,
+                            failed = signInFailed,
+                            onSignIn = {
+                                if (!signInBusy) {
+                                    signInBusy = true
+                                    signInFailed = false
+                                    signInScope.launch {
+                                        try {
+                                            if (signInToDrive(container, drive)) signInConnected = true
+                                        } catch (e: CancellationException) {
+                                            throw e
+                                        } catch (_: Exception) {
+                                            signInFailed = true
+                                        } finally {
+                                            signInBusy = false
+                                        }
                                     }
                                 }
-                            }
-                        },
-                        onLater = {
-                            if (!signInBusy) {
-                                signInBusy = true
-                                vm.action {
-                                    try {
-                                        backupPrefs.recordSignInDismissal(nowMs())
-                                        signInFailed = false
-                                    } finally {
-                                        signInBusy = false
+                            },
+                            onLater = {
+                                if (!signInBusy) {
+                                    signInBusy = true
+                                    vm.action {
+                                        try {
+                                            backupPrefs.recordSignInDismissal(nowMs())
+                                            signInFailed = false
+                                        } finally {
+                                            signInBusy = false
+                                        }
                                     }
                                 }
-                            }
+                            },
+                        )
+                    }
+                }
+                fun resume() {
+                    val video = continueWatching
+                    if (recent != null || video != null) item(key = "resume") {
+                        HomeResumeCard(recent, video, vm.container.videoThumbnails,
+                            openText = { doc -> open(doc.id) },
+                            openVideo = { next -> watchVideo(next.videoId, next.path.orEmpty(), next.subs.orEmpty()) },
+                            pdfPageCount = { doc ->
+                                vm.container.cache.get("pdf:page-count:${doc.id}")?.toIntOrNull() ?: 0
+                            },
+                        )
+                    }
+                }
+                fun dailyReview() {
+                    if (statsReady) item(key = "daily-review") { DailyReviewCard(due, review) }
+                }
+                fun shortcuts() {
+                    item(key = "shortcuts") {
+                        HomeShortcuts(spec, headlineCount, watch, shadow, news, grammar, resources, exams)
+                    }
+                }
+                if (!guide) {
+                    release(); feedbackEntry(); progressCard(); planCard(); signIn(); resume(); dailyReview(); shortcuts()
+                    return@LazyColumn
+                }
+                // Always the first item, even while empty: a card that came in above the others would open the list scrolled down.
+                item(key = "next-step") {
+                    if (next != null) NextStepCard(next, lang, level, alphabet, recent, continueWatching,
+                        secondary = when (next) {
+                            NextStep.ChooseLevel -> stringResource(Res.string.plan_hide) to ::hidePlan
+                            NextStep.Alphabet -> stringResource(Res.string.next_alphabet_skip) to openFirstLesson
+                            else -> null
                         },
-                    )
+                        minimize = if (next == NextStep.ChooseLevel) ({ minimizePlan(true) }) else null) {
+                        when (next) {
+                            NextStep.ChooseLevel -> planLevel()
+                            NextStep.Alphabet -> openAlphabet()
+                            is NextStep.Lesson -> planActions.lesson(next.lesson)
+                            is NextStep.Reading -> planActions.read()
+                            is NextStep.Video -> planActions.video(next.video)
+                            is NextStep.Review -> review()
+                            NextStep.ContinueText -> recent?.let { open(it.id) }
+                            NextStep.ContinueVideo -> continueWatching?.let { watchVideo(it.videoId, it.path.orEmpty(), it.subs.orEmpty()) }
+                            NextStep.Library -> library()
+                        }
+                    }
                 }
-                val recent = recentState?.firstOrNull()
-                val video = continueWatching
-                if (recent != null || video != null) item(key = "resume") {
-                    HomeResumeCard(recent, video, vm.container.videoThumbnails,
-                        openText = { doc -> open(doc.id) },
-                        openVideo = { next -> watchVideo(next.videoId, next.path.orEmpty(), next.subs.orEmpty()) },
-                        pdfPageCount = { doc ->
-                            vm.container.cache.get("pdf:page-count:${doc.id}")?.toIntOrNull() ?: 0
-                        },
-                    )
-                }
-                if (statsReady) item(key = "daily-review") { DailyReviewCard(due, review) }
-                item(key = "shortcuts") {
-                    HomeShortcuts(spec, headlineCount, watch, shadow, news, grammar, resources, exams)
-                }
+                planCard(); dailyReview(); resume(); signIn()
+                item(key = "shortcut-groups") { HomeShortcutGroups(spec, headlineCount, watch, shadow, news, grammar, resources, exams) }
+                progressCard(); feedbackEntry(); release()
             }
         }
     }

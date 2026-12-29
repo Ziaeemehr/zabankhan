@@ -305,6 +305,10 @@ import com.ziaee.zabankhan.ui.Icon
         }
     }
     LaunchedEffect(controller, rate) { controller?.setRate(rate) }
+    SectionTour(TourSection.VIDEO, ready = !shadowMode && !loading && controller != null && sentences.isNotEmpty() && selection == null && shadowIndex == null && !videoFullscreen && !unavailable)
+    // The player may start on its own after the balloons have opened.
+    val touring = LocalTour.current?.active == true
+    LaunchedEffect(touring, playing) { if (touring && playing) controller?.pause() }
     LaunchedEffect(identity, lang, subtitlePath, attempt) {
         loading = true; failed = false
         try {
@@ -665,20 +669,20 @@ import com.ziaee.zabankhan.ui.Icon
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                        WatchActionButton(Icons.Default.Subtitles, stringResource(Res.string.watch_toolbar_subtitles), false, !loading && !correctionWorking, subtitlePicker)
-                        WatchActionButton(Icons.Default.Translate, stringResource(Res.string.watch_toolbar_translate), settings.watchTranslationEnabled, true) {
+                        WatchActionButton(Icons.Default.Subtitles, stringResource(Res.string.watch_toolbar_subtitles), false, !loading && !correctionWorking, onClick = subtitlePicker)
+                        WatchActionButton(Icons.Default.Translate, stringResource(Res.string.watch_toolbar_translate), settings.watchTranslationEnabled, true, Modifier.tourTarget(TourTarget.TRANSLATE)) {
                             val enable = !settings.watchTranslationEnabled
                             scope.launch { vm.container.settings.setWatchTranslationEnabled(enable) }
                         }
                         WatchEngineMenu(vm, settings, translations.states[sentences.getOrNull(listIndex)?.text]?.provenance)
-                    WatchActionButton(Icons.Default.RecordVoiceOver, stringResource(Res.string.watch_toolbar_shadow), shadowIndex != null, shadowSentenceIndex >= 0) {
+                    WatchActionButton(Icons.Default.RecordVoiceOver, stringResource(Res.string.watch_toolbar_shadow), shadowIndex != null, shadowSentenceIndex >= 0, Modifier.tourTarget(TourTarget.PRACTICE)) {
                             if (shadowIndex == null) { controller?.pause(); shadowIndex = shadowSentenceIndex } else shadowIndex = null
                         }
                         if (shadowIndex != null) WatchActionButton(Icons.Default.PauseCircle, stringResource(Res.string.watch_shadow_auto_pause), autoPauseShadow, true) {
                             autoPauseShadow = !autoPauseShadow
                         }
                         if (wideDesktop) {
-                            WatchActionButton(Icons.Default.ViewSidebar, stringResource(Res.string.watch_transcript_beside), settings.watchTranscriptBeside, true, ::toggleTranscript)
+                            WatchActionButton(Icons.Default.ViewSidebar, stringResource(Res.string.watch_transcript_beside), settings.watchTranscriptBeside, true, onClick = ::toggleTranscript)
                             Box {
                                 var open by remember { mutableStateOf(false) }
                                 WatchActionButton(Icons.Default.Dashboard, stringResource(Res.string.watch_layout_menu), false, true) { open = true }
@@ -759,7 +763,7 @@ import com.ziaee.zabankhan.ui.Icon
                 }
             }
             val caption: @Composable (Modifier) -> Unit = { modifier ->
-                Box(modifier.padding(horizontal = 24.dp).onSizeChanged { captionArea = it }.then(pauseGuard), contentAlignment = Alignment.TopCenter) {
+                Box(modifier.tourTarget(TourTarget.SUBTITLE).padding(horizontal = 24.dp).onSizeChanged { captionArea = it }.then(pauseGuard), contentAlignment = Alignment.TopCenter) {
                     val index = sentenceIndex.takeIf { it in sentences.indices }
                     if (index != null) key(index) {
                         val scroll = rememberScrollState()
@@ -831,6 +835,7 @@ import com.ziaee.zabankhan.ui.Icon
                             val current = index == sentenceIndex
                             Column(
                                 Modifier.fillMaxWidth()
+                                    .tourTarget(TourTarget.SUBTITLE, enabled = !captionBelow && index == sentenceIndex.coerceAtLeast(0), maxHeight = 180.dp)
                                     .then(if (current) Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
                                     .padding(horizontal = if (current) 12.dp else 4.dp, vertical = if (current) 10.dp else 2.dp)
                                     .onSizeChanged { heights[index] = it.height }
@@ -996,7 +1001,7 @@ import com.ziaee.zabankhan.ui.Icon
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun WatchPlaybackBar(seekable: Boolean, position: Long, duration: Long, seek: (Long) -> Unit, playing: Boolean, hasPrevious: Boolean, hasNext: Boolean, previous: () -> Unit, backward: () -> Unit,
     playPause: () -> Unit, forward: () -> Unit, next: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
+    Surface(Modifier.tourTarget(TourTarget.SENTENCES), color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp)) {
                 // The video moves only when the finger lifts, so dragging does not load every point on the way.
@@ -1036,13 +1041,14 @@ private fun WatchActionButton(
     label: String,
     selected: Boolean,
     enabled: Boolean,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.size(40.dp).semantics { contentDescription = label },
+        modifier = modifier.size(40.dp).semantics { contentDescription = label },
         shape = RoundedCornerShape(12.dp),
         color = if (selected) colors.secondaryContainer else Color.Transparent,
     ) {

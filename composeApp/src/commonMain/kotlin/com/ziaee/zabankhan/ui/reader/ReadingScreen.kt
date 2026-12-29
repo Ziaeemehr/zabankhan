@@ -105,6 +105,10 @@ import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.ActionMenuDivider
 import com.ziaee.zabankhan.ui.DesktopShortcuts
 import com.ziaee.zabankhan.ui.LocalSidePanel
+import com.ziaee.zabankhan.ui.SectionTour
+import com.ziaee.zabankhan.ui.TourSection
+import com.ziaee.zabankhan.ui.TourTarget
+import com.ziaee.zabankhan.ui.tourTarget
 import com.ziaee.zabankhan.ui.commandPressed
 import com.ziaee.zabankhan.ui.desktopStringResource
 import com.ziaee.zabankhan.ui.EditorialActionMenu
@@ -181,8 +185,8 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
         }
     }
     val lessonLines = remember(currentLesson, settings.meaningLang) { currentLesson?.linesByBlock(settings.meaningLang) }
-    val turnAudioPaths = remember(currentLesson) {
-        currentLesson?.let { current ->
+    val turnAudioPaths by produceState(emptyMap<String, String>(), currentLesson) {
+        value = currentLesson?.let { current ->
             current.turns.mapNotNull { turn -> lessonTurnAudioPath(current, turn.id)?.let { turn.id to it } }
                 .toMap().takeIf { it.size == current.turns.size }
         }.orEmpty()
@@ -580,6 +584,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
     val videoPhrases by produceState<com.ziaee.zabankhan.watch.PronunciationPhrases?>(null, settings.videoSuggestionsEnabled, lang) {
         value = if (settings.videoSuggestionsEnabled) runCatching { vm.container.videoPronunciation.phrases(lang) }.getOrNull() else null
     }
+    SectionTour(TourSection.READER, ready = chunks.isNotEmpty() && !speaking && selection == null && dictionaryTarget == null && shadowRange == null && !findOpen)
     fun playbackChunk() = if (pageNavigation == PageNavigation.SCROLL) listState.firstVisibleItemIndex else visiblePageAnchor.chunkIndex
     fun previousSentence() = playback.previousSentence(playbackChunk(), rate, settings.ttsVoices[lang.code], settings.speechRepeat)
     fun nextSentence() = playback.nextSentence(playbackChunk(), rate, settings.ttsVoices[lang.code], settings.speechRepeat)
@@ -828,7 +833,7 @@ internal fun ReadingScreen(vm: AppViewModel, settings: AppSettings, textId: Long
                 Text(stringResource(Res.string.offline_french_switched_notice), Modifier.padding(12.dp), color = MaterialTheme.colorScheme.inverseOnSurface)
             }
             var boxOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
-            Box(Modifier.fillMaxSize().padding(padding).onGloballyPositioned { boxOrigin = it.positionInWindow() }
+            Box(Modifier.fillMaxSize().padding(padding).tourTarget(TourTarget.TEXT, maxHeight = 180.dp).onGloballyPositioned { boxOrigin = it.positionInWindow() }
                 .pointerInput(parts, pageNavigation, lang) {
                     awaitEachGesture {
                         val down = awaitFirstDown(false, PointerEventPass.Initial)
@@ -2030,7 +2035,8 @@ private fun PlaybackControls(palette: ReadingPalette, speaking: Boolean, synthes
         color = palette.background,
         tonalElevation = 3.dp,
         shadowElevation = 3.dp,
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        modifier = Modifier.tourTarget(TourTarget.PLAYBACK)
     ) {
         Column(modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)) {
             Box(

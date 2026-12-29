@@ -36,6 +36,7 @@
     <string name="alphabet_finished">Étape terminée</string>
     <string name="alphabet_score">%1$s sur %2$s justes</string>
     <string name="alphabet_again">Rejouer</string>
+    <string name="alphabet_to_lesson">Aller à la leçon 1</string>
     <string name="alphabet_board_cards">Touchez une lettre pour ouvrir sa carte.</string>
     <string name="alphabet_board_names">Touchez une lettre pour entendre son nom.</string>
     <string name="alphabet_guide_heading">Comment apprendre l’alphabet ?</string>

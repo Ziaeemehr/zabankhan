@@ -36,6 +36,7 @@
     <string name="alphabet_finished">ایستگاه تمام شد</string>
     <string name="alphabet_score">%1$s از %2$s درست</string>
     <string name="alphabet_again">تمرین دوباره</string>
+    <string name="alphabet_to_lesson">برو به درس یک</string>
     <string name="alphabet_board_cards">روی حرف بزنید تا کارتش باز شود.</string>
     <string name="alphabet_board_names">روی حرف بزنید تا اسمش را بشنوید.</string>
     <string name="alphabet_guide_heading">چطور الفبا را یاد بگیرم؟</string>

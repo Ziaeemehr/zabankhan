@@ -2,6 +2,8 @@ package com.ziaee.zabankhan.backup
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -14,7 +16,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.ui.EditorialCard
+import com.ziaee.zabankhan.ui.SectionTour
+import com.ziaee.zabankhan.ui.TourSection
+import com.ziaee.zabankhan.ui.TourTarget
 import com.ziaee.zabankhan.ui.contentStyle
+import com.ziaee.zabankhan.ui.tourTarget
 import com.ziaee.zabankhan.app.AppContainer
 import com.ziaee.zabankhan.sync.ConflictChoice
 import com.ziaee.zabankhan.sync.DriveSyncCoordinator
@@ -41,6 +47,16 @@ import kotlin.time.Clock
     LaunchedEffect(container) { lastBackupAtMs = container.settings.backupPrefs.getLastBackupAtMs() }
     val restore = remember(container) { RestoreRunner(container, scope, snackbarHostState) }
     RestoreDialogs(restore)
+    val cards = remember(container, drive.configured) {
+        buildList {
+            add(TourTarget.AUTO_BACKUP)
+            add(TourTarget.BACKUP_FILE)
+            if (drive.configured) add(TourTarget.GOOGLE)
+            if (drive.configured && container.driveSync != null) add(TourTarget.SYNC)
+        }.associateWith { BringIntoViewRequester() }
+    }
+    SectionTour(TourSection.BACKUP, ready = !restore.running && !restore.failed, reachable = cards.keys, onStep = { cards[it]?.bringIntoView() })
+    fun card(target: TourTarget) = Modifier.bringIntoViewRequester(cards.getValue(target)).tourTarget(target, maxHeight = 360.dp)
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Card(
             Modifier.fillMaxWidth(),
@@ -63,11 +79,11 @@ import kotlin.time.Clock
                 Text(stringResource(Res.string.batch_a_backup_overview_description), style = MaterialTheme.typography.bodySmall)
             }
         }
-        BackupMethodCard { AutoBackupSection(container, scope, restore) }
-        BackupMethodCard { LocalBackupSection(container, scope, snackbarHostState, restore) { lastBackupAtMs = it } }
-        if (drive.configured) BackupMethodCard { CloudBackupSection(container, scope, snackbarHostState, drive, restore) { lastBackupAtMs = it } }
+        BackupMethodCard(card(TourTarget.AUTO_BACKUP)) { AutoBackupSection(container, scope, restore) }
+        BackupMethodCard(card(TourTarget.BACKUP_FILE)) { LocalBackupSection(container, scope, snackbarHostState, restore) { lastBackupAtMs = it } }
+        if (drive.configured) BackupMethodCard(card(TourTarget.GOOGLE)) { CloudBackupSection(container, scope, snackbarHostState, drive, restore) { lastBackupAtMs = it } }
         if (drive.configured) container.driveSync?.let { coordinator ->
-            BackupMethodCard { CloudSyncSection(coordinator, scope, snackbarHostState, drive) }
+            BackupMethodCard(card(TourTarget.SYNC)) { CloudSyncSection(coordinator, scope, snackbarHostState, drive) }
         }
         SnackbarHost(snackbarHostState)
     }
@@ -242,8 +258,8 @@ private fun conflictDisplay(payload: String): String = runCatching {
     val value = kotlinx.serialization.json.Json.parseToJsonElement(payload).jsonObject
     value["word"]?.jsonPrimitive?.contentOrNull ?: value["name"]?.jsonPrimitive?.contentOrNull.orEmpty()
 }.getOrDefault("")
-@Composable private fun BackupMethodCard(content: @Composable ColumnScope.() -> Unit) {
-    EditorialCard {
+@Composable private fun BackupMethodCard(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+    EditorialCard(modifier) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
     }
 }

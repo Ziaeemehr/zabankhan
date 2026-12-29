@@ -51,7 +51,7 @@ internal fun railRouteOf(route: String?, tabs: List<String>): String? = when {
 
 @Composable
 internal fun DesktopRail(tabs: List<RailEntry>, language: String, selected: String, colors: ColorScheme, open: (String) -> Unit) {
-    NavigationRail(containerColor = colors.surface) {
+    NavigationRail(Modifier.tourTarget(TourTarget.TABS), containerColor = colors.surface) {
         // A low window cannot hold every entry, so the rail scrolls instead of cutting the last ones off.
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             tabs.forEach { entry ->

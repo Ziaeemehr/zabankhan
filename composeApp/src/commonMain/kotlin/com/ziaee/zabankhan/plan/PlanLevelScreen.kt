@@ -44,30 +44,7 @@ internal fun PlanLevelScreen(vm: AppViewModel, settings: AppSettings, back: () -
             Column(Modifier.fillMaxSize()) {
                 EditorialTopAppBar(stringResource(Res.string.plan_level_title, languageName(language)), back)
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text(stringResource(Res.string.plan_level_question), Modifier.padding(bottom = 4.dp), style = MaterialTheme.typography.bodyLarge)
-                    val texts = listOf(
-                        Res.string.plan_a1_title to Res.string.plan_a1_text, Res.string.plan_a2_title to Res.string.plan_a2_text,
-                        Res.string.plan_b1_title to Res.string.plan_b1_text, Res.string.plan_b2_title to Res.string.plan_b2_text,
-                        Res.string.plan_c1_title to Res.string.plan_c1_text)
-                    planLevels.zip(texts).forEach { (code, text) ->
-                        Choice(level == code, { chosenLevel = code }, Modifier.fillMaxWidth().heightIn(min = 70.dp)) {
-                            Text(code, Modifier.width(48.dp), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
-                            Column(Modifier.weight(1f)) {
-                                Text(stringResource(text.first), style = MaterialTheme.typography.titleSmall)
-                                Text(stringResource(text.second), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
-                    Text(stringResource(Res.string.plan_time_question), Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleMedium)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                        planMinuteChoices.forEach { value ->
-                            Choice(minutes == value, { chosenMinutes = value }, Modifier.weight(1f).heightIn(min = 48.dp)) {
-                                Text(stringResource(Res.string.plan_minutes, formatReaderNumber(value)), Modifier.weight(1f),
-                                    style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
-                            }
-                        }
-                    }
+                    PlanLevelChoices(level, minutes, { chosenLevel = it }, { chosenMinutes = it })
                 }
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(Res.string.plan_level_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
@@ -79,6 +56,35 @@ internal fun PlanLevelScreen(vm: AppViewModel, settings: AppSettings, back: () -
                         }
                     }) { Text(stringResource(Res.string.plan_make)) }
                 }
+            }
+        }
+    }
+}
+
+/** The level and daily time questions, shared by the first launch and the later change. */
+@Composable
+internal fun PlanLevelChoices(level: String?, minutes: Int, pickLevel: (String) -> Unit, pickMinutes: (Int) -> Unit) {
+    Text(stringResource(Res.string.plan_level_question), Modifier.padding(bottom = 4.dp), style = MaterialTheme.typography.bodyLarge)
+    val texts = listOf(
+        Res.string.plan_a1_title to Res.string.plan_a1_text, Res.string.plan_a2_title to Res.string.plan_a2_text,
+        Res.string.plan_b1_title to Res.string.plan_b1_text, Res.string.plan_b2_title to Res.string.plan_b2_text,
+        Res.string.plan_c1_title to Res.string.plan_c1_text)
+    planLevels.zip(texts).forEach { (code, text) ->
+        Choice(level == code, { pickLevel(code) }, Modifier.fillMaxWidth().heightIn(min = 70.dp)) {
+            Text(code, Modifier.width(48.dp), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(text.first), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(text.second), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+    Text(stringResource(Res.string.plan_time_question), Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleMedium)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        planMinuteChoices.forEach { value ->
+            Choice(minutes == value, { pickMinutes(value) }, Modifier.weight(1f).heightIn(min = 48.dp)) {
+                Text(stringResource(Res.string.plan_minutes, formatReaderNumber(value)), Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
             }
         }
     }

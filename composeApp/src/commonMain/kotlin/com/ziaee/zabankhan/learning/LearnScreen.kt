@@ -42,6 +42,9 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.data.TextDocument
 import com.ziaee.zabankhan.lang.Languages
+import com.ziaee.zabankhan.plan.DailyPlanState
+import com.ziaee.zabankhan.plan.anyLessonFinished
+import com.ziaee.zabankhan.plan.startsWithAlphabet
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.EditorialCard
 import com.ziaee.zabankhan.ui.EditorialListRow
@@ -73,6 +76,8 @@ internal fun LearnScreen(
     downloads: LessonDownloadsState,
     finishedStudies: Map<String, Int>,
     openAlphabet: () -> Unit,
+    plan: DailyPlanState?,
+    alphabetSkipped: Boolean,
 ) {
     val bundle by produceState<DialoguePreviewBundle?>(null, language, downloadsRevision) {
         value = try {
@@ -83,6 +88,7 @@ internal fun LearnScreen(
             null
         }
     }
+    val alphabet by produceState<AlphabetLesson?>(null, language) { value = loadAlphabetLesson(language) }
     val documentsByKey = documents.associateBy { it.externalKey }
     fun readingOf(lesson: DialoguePreviewLesson) = dialogueReadingPercent(documentsByKey[lesson.externalKey])
     fun stateOf(lesson: DialoguePreviewLesson): LessonState {
@@ -104,6 +110,9 @@ internal fun LearnScreen(
     val nextLesson = levelProgress?.let { (level, _) ->
         bundle?.let { resumeLesson(it.orderedLessons(language, level), ::readingOf, ::stateOf) }
     }
+    val alphabetFirst = plan != null && startsWithAlphabet(plan.levels[language],
+        alphabetOpen = !alphabetSkipped && alphabet?.isFinished(language, finishedStudies) == false,
+        lessonFinished = anyLessonFinished(language, plan.lessons, documents))
     Column(Modifier.fillMaxSize()) {
         val feedback by feedbackPrefs.options.collectAsState(LessonFeedbackOptions())
         EditorialTopAppBar(stringResource(Res.string.learn_title), back = back, actions = {
@@ -114,27 +123,16 @@ internal fun LearnScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // Bundled, so it also serves a beginner who has not downloaded any lesson.
-            if (hasAlphabetLesson(language)) item { AlphabetEntryCard(language, finishedStudies, openAlphabet) }
+            // No key: the list would follow the card when it moves, and open scrolled down.
+            fun alphabetCard() {
+                if (hasAlphabetLesson(language)) item { AlphabetEntryCard(language, finishedStudies, openAlphabet) }
+            }
+            // One clear start: the alphabet for a beginner, the next lesson for everyone else. Levels follow, then the tools.
+            if (alphabetFirst) alphabetCard()
             if (Languages.byCode(language)?.experimental == true && levelRows.isEmpty()) {
+                if (!alphabetFirst) alphabetCard()
                 item { ResourceMessage(stringResource(Res.string.learn_catalog_empty)) }
                 return@LazyColumn
-            }
-            item { StudyGuideCard() }
-            openDailyWriting?.let { open ->
-                item {
-                    EditorialCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
-                        EditorialListRow(stringResource(Res.string.learn_daily_writing), Icons.Default.Spellcheck, open)
-                    }
-                }
-            }
-            if (levelRows.isNotEmpty()) item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(Res.string.learn_your_levels), style = MaterialTheme.typography.titleMedium)
-                    levelRows.forEach { (level, hasLessons) ->
-                        val progress = progressByLevel[level]
-                        LevelRow(level, progress, if (hasLessons) ({ openLevel(level) }) else openDownloads)
-                    }
-                }
             }
             nextLesson?.let { lesson ->
                 item {
@@ -159,6 +157,24 @@ internal fun LearnScreen(
                                 Text(stringResource(Res.string.learn_continue_lesson))
                             }
                         }
+                    }
+                }
+            }
+            if (levelRows.isNotEmpty()) item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(Res.string.learn_your_levels), style = MaterialTheme.typography.titleMedium)
+                    levelRows.forEach { (level, hasLessons) ->
+                        val progress = progressByLevel[level]
+                        LevelRow(level, progress, if (hasLessons) ({ openLevel(level) }) else openDownloads)
+                    }
+                }
+            }
+            if (!alphabetFirst) alphabetCard()
+            item { StudyGuideCard() }
+            openDailyWriting?.let { open ->
+                item {
+                    EditorialCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
+                        EditorialListRow(stringResource(Res.string.learn_daily_writing), Icons.Default.Spellcheck, open)
                     }
                 }
             }
