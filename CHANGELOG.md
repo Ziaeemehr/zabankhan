@@ -2,6 +2,10 @@
 
 User-visible changes per release. Release notes on GitHub carry the same text in English and Persian.
 
+## 2.3.1
+
+- Video shadowing: the microphone works again after the first recording. Before, it stopped responding until you left the video.
+
 ## 2.3.0
 
 - Weekly league (optional): sign in with Google and compare your weekly points in a group of up to 25 learners, or with friends through an invite code. You appear as an emblem and a color. A first name from a list is optional; only your friend groups see it unless you decide otherwise. You can pause the league or delete its data at any time.
