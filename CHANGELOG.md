@@ -2,6 +2,20 @@
 
 User-visible changes per release. Release notes on GitHub carry the same text in English and Persian.
 
+## 2.3.0
+
+- Weekly league (optional): sign in with Google and compare your weekly points in a group of up to 25 learners, or with friends through an invite code. You appear as an emblem and a color. A first name from a list is optional; only your friend groups see it unless you decide otherwise. You can pause the league or delete its data at any time.
+- Dictation: listen and write in three rounds on typewriter paper, with 30 prepared lessons per language (A1 to B1). Your mistakes are saved for practice. Offline voices download per language.
+- A clearer start: first setup asks for the language, then the level and daily time. Home has a guide view with one next step, and the compact view; Settings switches between them.
+- A question mark on Home opens a picture tour of every section. Short tours explain the main pages.
+- Retelling a lesson: the microphone works, starts and stops with a tap, and keeps up to 60 seconds. Your text is saved.
+- The alphabet card on Learn can be made small, and only beginners see the big one.
+- The two built-in French lessons have a voice for each character.
+- Shadowing offers to download the speech model when it is missing.
+- Desktop: speech recognition works on macOS, video side panels open independently, and Enter sends in the assistant.
+- iPad: a smoother pen in PDFs. PDFs can be renamed.
+- Saved words can be colored by stage, in one color, or not at all.
+
 ## 2.2.0
 
 - Added Italian as an experimental learning language: offline dictionary with Persian and English meanings, grammar from A1 to B2 with posters and exercises, 4 lessons, starter texts and words, online and offline voices, speech recognition, news and recipes, Wikipedia, Wikisource, and video channels.

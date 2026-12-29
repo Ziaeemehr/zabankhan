@@ -519,6 +519,8 @@
     <string name="release_announcement_delete">Delete</string>
     <string name="release_announcements_empty">No announcements.</string>
     <string name="release_announcement_dismiss">Dismiss announcement</string>
+    <string name="release_announcement_230_title">Weekly league and dictation</string>
+    <string name="release_announcement_230_body">The weekly league is new and optional: sign in with Google and compare your weekly points with up to 25 learners, or with friends through an invite code. Others see an emblem; a first name is optional, and only friends see it unless you decide otherwise. In the new dictation section you listen and write, with 30 lessons per language. Home can guide you to one next step, and its question mark opens a picture tour of every section.</string>
     <string name="release_announcement_220_title">Italian, Russian and a daily plan</string>
     <string name="release_announcement_220_body">Italian and Russian are new, experimental learning languages: offline dictionary, grammar, voices, videos and the first lessons. All six languages have an optional alphabet lesson with sounds and pictures. Home can show a short daily plan for your level. In interactive lessons, tap a word to see its meaning. The dictionary card is shorter, and all learning resources are on one page.</string>
     <string name="release_announcement_210_title">Sync fix and Spanish</string>

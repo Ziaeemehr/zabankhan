@@ -515,6 +515,8 @@
     <string name="release_announcement_delete">Supprimer</string>
     <string name="release_announcements_empty">Aucune annonce.</string>
     <string name="release_announcement_dismiss">Masquer l’annonce</string>
+    <string name="release_announcement_230_title">Ligue de la semaine et dictée</string>
+    <string name="release_announcement_230_body">La ligue de la semaine est nouvelle et facultative : connectez-vous avec Google et comparez vos points avec 25 apprenants au maximum, ou avec vos amis grâce à un code. Les autres voient un emblème ; le prénom est facultatif et seuls vos amis le voient, sauf si vous en décidez autrement. Dans la nouvelle section Dictée, vous écoutez et écrivez, avec 30 leçons par langue. L’accueil peut vous guider vers une prochaine étape, et son point d’interrogation ouvre une visite en images de chaque section.</string>
     <string name="release_announcement_220_title">Italien, russe et programme du jour</string>
     <string name="release_announcement_220_body">L’italien et le russe arrivent à titre expérimental : dictionnaire hors ligne, grammaire, voix, vidéos et premières leçons. Les six langues ont une leçon facultative sur l’alphabet, avec sons et images. L’accueil peut afficher un court programme du jour adapté à votre niveau. Dans les leçons interactives, touchez un mot pour voir son sens. La fiche du dictionnaire est plus courte et toutes les ressources sont réunies sur une page.</string>
     <string name="release_announcement_210_title">Synchronisation corrigée et espagnol</string>
