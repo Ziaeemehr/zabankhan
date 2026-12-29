@@ -370,8 +370,8 @@
     <string name="gesture_reading_row_4">Sélection → barre : surligner, définir/enregistrer, plus</string>
     <string name="reader_word_dictionary">Mot en %1$s → dictionnaire</string>
     <string name="shadowing_engine_failed">La reconnaissance vocale a échoué — réessayez</string>
-    <string name="shadowing_hold_to_speak">Maintenir pour parler</string>
-    <string name="shadowing_listening">J'écoute…</string>
+    <string name="shadowing_tap_to_speak">Touchez pour parler, touchez encore pour terminer</string>
+    <string name="shadowing_listening">J'écoute… Touchez encore pour terminer</string>
     <string name="shadowing_next">Suivant</string>
     <string name="shadowing_not_heard">Je n'ai pas compris — réessayez</string>
     <string name="shadowing_pace_fast">Un peu rapide (%1$s×)</string>

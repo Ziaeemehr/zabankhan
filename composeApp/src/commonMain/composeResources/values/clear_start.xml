@@ -59,7 +59,7 @@
     <string name="tour_shadow_listen_title">1. Listen</string>
     <string name="tour_shadow_listen_text">One sentence plays. Notice its melody and pauses.</string>
     <string name="tour_shadow_record_title">2. Repeat</string>
-    <string name="tour_shadow_record_text">Hold the button, say the sentence and let go. You will see which words were right.</string>
+    <string name="tour_shadow_record_text">Tap the button, say the sentence and tap again. You will see which words were right.</string>
     <string name="tour_shadow_record_text_desktop">Click the button, say the sentence and click again. You will see which words were right.</string>
     <string name="tour_shadow_compare_title">3. Compare</string>
     <string name="tour_shadow_compare_text">Hear your own voice and compare it with the original.</string>

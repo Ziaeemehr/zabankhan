@@ -14,14 +14,14 @@ import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class HoldToRecordTest {
+class TapToRecordTest {
     private val log = mutableListOf<String>()
     private var recording by mutableStateOf(false)
     private var visible by mutableStateOf(true)
 
     private fun check(actions: SemanticsNodeInteraction.(ComposeUiTest) -> Unit) = runComposeUiTest {
         setContent {
-            if (visible) Box(Modifier.testTag("mic").size(50.dp).holdToRecord(
+            if (visible) Box(Modifier.testTag("mic").size(50.dp).tapToRecord(
                 recording,
                 { log += "start"; recording = true; true },
                 { log += "release"; recording = false },
@@ -48,10 +48,11 @@ class HoldToRecordTest {
         assertEquals(listOf("start", "start"), log)
     }
 
-    @Test fun touchRecordsWhileHeld() = check {
-        performTouchInput { down(center); advanceEventTime(100) }
+    @Test fun oneTouchStartsAndTheNextTouchStops() = check {
+        performTouchInput { click() }
+        it.waitForIdle()
         assertEquals(listOf("start"), log)
-        performTouchInput { up() }
+        performTouchInput { click() }
         assertEquals(listOf("start", "release"), log)
     }
 

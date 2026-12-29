@@ -1,14 +1,9 @@
 package com.ziaee.zabankhan.speech
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.ui.input.pointer.PointerInputChange
-import androidx.compose.ui.input.pointer.PointerType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -16,6 +11,9 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.contentDescription
@@ -102,40 +100,28 @@ internal fun VoiceSettingsRow(
     }
 }
 
-/** Hold to speak. Nobody holds a mouse button while speaking: there a short click starts and the next click stops. */
+/** One tap starts the recording and the next one ends it. Leaving the screen while recording throws it away. */
 @Composable
-internal fun Modifier.holdToRecord(
+internal fun Modifier.tapToRecord(
     recording: Boolean,
     onStart: () -> Boolean,
-    onRelease: () -> Unit,
+    onStop: () -> Unit,
     onCancel: () -> Unit,
 ): Modifier {
     val isRecording by rememberUpdatedState(recording)
-    val start by rememberUpdatedState(onStart)
-    val release by rememberUpdatedState(onRelease)
     val cancel by rememberUpdatedState(onCancel)
     DisposableEffect(Unit) { onDispose { if (isRecording) cancel() } }
-    return pointerInput(Unit) {
-        awaitEachGesture {
-            val down = awaitFirstDown()
-            down.consume()
-            val mouse = down.type == PointerType.Mouse
-            if (mouse && isRecording) {
-                waitForUpOrCancellation()?.consume()
-                release()
-            } else if (start()) {
-                var up: PointerInputChange? = null
-                try {
-                    up = waitForUpOrCancellation()
-                    up?.consume()
-                } finally {
-                    if (up == null) cancel()
-                    else if (!mouse || up.uptimeMillis - down.uptimeMillis >= 300) release()
-                }
-            }
-        }
-    }
+    return clip(CircleShape).clickable(role = Role.Button) { if (recording) onStop() else onStart() }
 }
+
+/** What the next tap on the microphone does. */
+@Composable
+internal fun RecordIcon(recording: Boolean, modifier: Modifier = Modifier, tint: Color = LocalContentColor.current) = Icon(
+    if (recording) Icons.Default.Stop else Icons.Default.Mic,
+    if (recording) stringResource(Res.string.learn_lesson_repeat_stop)
+    else desktopStringResource(Res.string.shadowing_tap_to_speak, Res.string.shadowing_click_to_speak),
+    modifier, tint,
+)
 
 fun Tts.pronounce(text: String, lang: String, settings: AppSettings, done: () -> Unit = {}) {
     setVoice(settings.ttsVoices[lang]); speak(text, lang, settings.speechRate, done)
@@ -228,30 +214,37 @@ fun Tts.togglePronounce(text: String, lang: String, settings: AppSettings) {
                 Text(stringResource(Res.string.speech_shadow), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                 if (!permission.granted) Text(stringResource(Res.string.speech_permission), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
+                // Always here: appearing among the controls it opened a second row and pushed the microphone away from the finger.
+                IconButton(onClick = controller::retry, enabled = phase is ShadowPhase.Result || phase is ShadowPhase.Error, modifier = Modifier.size(40.dp)) {
+                    Icon(Icons.Default.Refresh, contentDescription = stringResource(Res.string.shadowing_retry))
+                }
                 IconButton(onClick = { replayJob?.cancel(); controller.cancel(); tts.stop(); dismiss() }, modifier = Modifier.size(40.dp)) {
                     Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.accessibility_close))
                 }
             }
-            when (val current = phase) {
-                ShadowPhase.Playing -> Text(stringResource(Res.string.speech_listen), style = MaterialTheme.typography.bodySmall)
-                ShadowPhase.Recording -> Text(stringResource(Res.string.shadowing_listening), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary)
-                ShadowPhase.Saving -> Text(stringResource(Res.string.shadowing_recognizing), style = MaterialTheme.typography.bodySmall)
-                ShadowPhase.Recorded -> Text(stringResource(Res.string.shadowing_replay_mine), style = MaterialTheme.typography.bodySmall)
-                is ShadowPhase.Error -> Text(stringResource(if (current.notHeard) Res.string.shadowing_not_heard else Res.string.shadowing_engine_failed),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                is ShadowPhase.Result -> {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Text(stringResource(Res.string.shadowing_score, current.alignment.matched, current.alignment.total),
-                            style = MaterialTheme.typography.bodySmall)
-                        current.pace?.let { pace ->
-                            Text(stringResource(when (pace.rating) { PaceRating.FAST -> Res.string.shadowing_pace_fast; PaceRating.SLOW -> Res.string.shadowing_pace_slow; PaceRating.GOOD -> Res.string.shadowing_pace_good },
-                                pace.ratio.toString()), style = MaterialTheme.typography.bodySmall)
+            // Room for the usual result, so the panel keeps its height; a longer one grows upwards, away from the microphone.
+            Column(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalArrangement = Arrangement.Bottom) {
+                when (val current = phase) {
+                    ShadowPhase.Playing -> Text(stringResource(Res.string.speech_listen), style = MaterialTheme.typography.bodySmall)
+                    ShadowPhase.Recording -> Text(stringResource(Res.string.shadowing_listening), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary)
+                    ShadowPhase.Saving -> Text(stringResource(Res.string.shadowing_recognizing), style = MaterialTheme.typography.bodySmall)
+                    ShadowPhase.Recorded -> Text(stringResource(Res.string.shadowing_replay_mine), style = MaterialTheme.typography.bodySmall)
+                    is ShadowPhase.Error -> Text(stringResource(if (current.notHeard) Res.string.shadowing_not_heard else Res.string.shadowing_engine_failed),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    is ShadowPhase.Result -> {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Text(stringResource(Res.string.shadowing_score, current.alignment.matched, current.alignment.total),
+                                style = MaterialTheme.typography.bodySmall)
+                            current.pace?.let { pace ->
+                                Text(stringResource(when (pace.rating) { PaceRating.FAST -> Res.string.shadowing_pace_fast; PaceRating.SLOW -> Res.string.shadowing_pace_slow; PaceRating.GOOD -> Res.string.shadowing_pace_good },
+                                    pace.ratio.toString()), style = MaterialTheme.typography.bodySmall)
+                            }
                         }
+                        ShadowingAlignment(current.alignment)
                     }
-                    ShadowingAlignment(current.alignment)
+                    ShadowPhase.Idle -> Unit
                 }
-                ShadowPhase.Idle -> Unit
             }
             Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.medium) {
                 FlowRow(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 1.dp),
@@ -292,18 +285,14 @@ fun Tts.togglePronounce(text: String, lang: String, settings: AppSettings) {
                     val recording = phase == ShadowPhase.Recording
                     Box(Modifier.size(40.dp).background(
                         if (recording) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer,
-                        CircleShape).holdToRecord(recording, { startRecording() }, controller::finishRecording, controller::cancel),
+                        CircleShape).tapToRecord(recording, { startRecording() }, controller::finishRecording, controller::cancel),
                         contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.Mic, contentDescription = desktopStringResource(Res.string.shadowing_hold_to_speak, Res.string.shadowing_click_to_speak),
-                            tint = if (recording) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer)
+                        RecordIcon(recording, tint = if (recording) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                     IconButton(onClick = { pauseOriginal(); controller.replayMine() },
                         enabled = controller.hasRecording && phase != ShadowPhase.Playing && phase != ShadowPhase.Recording && phase != ShadowPhase.Saving,
                         modifier = Modifier.size(40.dp)) {
                         Icon(Icons.Default.Hearing, contentDescription = stringResource(Res.string.shadowing_replay_mine))
-                    }
-                    if (phase is ShadowPhase.Result || phase is ShadowPhase.Error) IconButton(onClick = controller::retry, modifier = Modifier.size(40.dp)) {
-                        Icon(Icons.Default.Refresh, contentDescription = stringResource(Res.string.shadowing_retry))
                     }
                 }
             }

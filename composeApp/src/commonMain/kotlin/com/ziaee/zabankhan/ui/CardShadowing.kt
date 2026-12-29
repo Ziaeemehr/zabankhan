@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Headphones
-import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -24,7 +23,8 @@ import com.ziaee.zabankhan.assistant.buildFeedbackSystemPrompt
 import com.ziaee.zabankhan.assistant.buildSpeechFeedbackUser
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.srs.looksLikeScript
-import com.ziaee.zabankhan.speech.holdToRecord
+import com.ziaee.zabankhan.speech.RecordIcon
+import com.ziaee.zabankhan.speech.tapToRecord
 import com.ziaee.zabankhan.speech.ShadowPhase
 import com.ziaee.zabankhan.speech.ShadowingState
 import kotlin.math.roundToInt
@@ -64,10 +64,10 @@ internal fun CardShadowingRow(
         Surface(
             shape = CircleShape,
             color = if (state.phase == ShadowPhase.Recording) missedColor else MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(56.dp).holdToRecord(state.phase == ShadowPhase.Recording, onPressStart, onPressEnd, onPressCancel)
+            modifier = Modifier.size(56.dp).tapToRecord(state.phase == ShadowPhase.Recording, onPressStart, onPressEnd, onPressCancel)
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Mic, desktopStringResource(Res.string.shadowing_hold_to_speak, Res.string.shadowing_click_to_speak), tint = Color.White, modifier = Modifier.size(24.dp))
+                RecordIcon(state.phase == ShadowPhase.Recording, Modifier.size(24.dp), Color.White)
             }
         }
         Column(Modifier.weight(1f)) {
@@ -83,7 +83,7 @@ internal fun CardShadowingRow(
                 }
             }
             val status = when (val phase = state.phase) {
-                ShadowPhase.Idle -> desktopStringResource(Res.string.shadowing_hold_to_speak, Res.string.shadowing_click_to_speak)
+                ShadowPhase.Idle -> desktopStringResource(Res.string.shadowing_tap_to_speak, Res.string.shadowing_click_to_speak)
                 ShadowPhase.Playing -> stringResource(Res.string.shadowing_waiting_for_audio)
                 ShadowPhase.Recording -> stringResource(Res.string.shadowing_listening)
                 ShadowPhase.Saving -> stringResource(Res.string.shadowing_recognizing)

@@ -247,7 +247,7 @@
     <string name="learn_lesson_play_line">پخش جمله</string>
     <string name="learn_lesson_dictation_prompt">گوش کن و جمله را بنویس</string>
     <string name="learn_lesson_dictation_answer">پاسخ شما</string>
-    <string name="learn_lesson_dictation_hint">Écrivez en français…</string>
+    <string name="learn_lesson_dictation_hint">آنچه می‌شنوید را بنویسید…</string>
     <string name="learn_lesson_repeat_prompt">گوش کن و جمله را بلند تکرار کن</string>
     <string name="learn_lesson_repeat_record">برای ضبط صدایت بزن</string>
     <string name="learn_lesson_repeat_stop">در حال ضبط… برای توقف دوباره بزن</string>

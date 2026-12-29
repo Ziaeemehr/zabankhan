@@ -5,14 +5,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -22,12 +30,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.ziaee.zabankhan.app.AppContainer
 import com.ziaee.zabankhan.app.LocalAppContainer
 import com.ziaee.zabankhan.data.AppSettings
 import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.resources.assistant_feedback_loading
 import com.ziaee.zabankhan.resources.assistant_feedback_no_provider
 import com.ziaee.zabankhan.resources.assistant_failed
+import com.ziaee.zabankhan.resources.assistant_feedback_setup
+import com.ziaee.zabankhan.resources.assistant_settings_title
+import com.ziaee.zabankhan.ui.OfflineModelList
+import com.ziaee.zabankhan.ui.TranslationEngineSettings
 import com.ziaee.zabankhan.resources.assistant_provider_cloud
 import com.ziaee.zabankhan.resources.assistant_provider_offline
 import kotlinx.coroutines.CancellationException
@@ -47,10 +60,12 @@ fun buildFeedbackSystemPrompt(kind: FeedbackKind, targetLanguageName: String, me
 fun buildSpeechFeedbackUser(expected: String, heard: String): String = "Expected sentence:\n$expected\n\nRecognized transcript:\n$heard"
 
 @Composable
-fun AssistantFeedbackPanel(system: String, user: String, languageCode: String?, settings: AppSettings, enabled: Boolean = true, buttonLabel: String) {
+fun AssistantFeedbackPanel(system: String, user: String, languageCode: String?, settings: AppSettings, enabled: Boolean = true, buttonLabel: String, buttonModifier: Modifier = Modifier) {
     val container = LocalAppContainer.current
     val service = container.assistantService
-    val providers = service.availableProviders(settings)
+    val activeModel by service.offline.activeModel.collectAsState() // a finished download adds its provider
+    val providers = key(activeModel) { service.availableProviders(settings) }
+    var setup by remember { mutableStateOf(false) }
     var selected by remember(settings.assistantProvider, providers) { mutableStateOf(service.chosenProvider(settings)) }
     var result by remember(user) { mutableStateOf("") }
     var resultProvider by remember(user) { mutableStateOf<AssistantProvider?>(null) }
@@ -60,7 +75,13 @@ fun AssistantFeedbackPanel(system: String, user: String, languageCode: String?, 
     var requestJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     LaunchedEffect(user) { requestJob?.cancel(); result = ""; resultProvider = null; failure = null; loading = false }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (providers.isEmpty()) Text(stringResource(Res.string.assistant_feedback_no_provider), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (providers.isEmpty()) {
+            Button(onClick = { setup = true }, modifier = buttonModifier) {
+                androidx.compose.material3.Icon(AssistantIcon, null)
+                Text(buttonLabel, Modifier.padding(start = 8.dp))
+            }
+            Text(stringResource(Res.string.assistant_feedback_no_provider), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        }
         else {
             if (providers.size > 1) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 providers.forEach { provider ->
@@ -80,7 +101,7 @@ fun AssistantFeedbackPanel(system: String, user: String, languageCode: String?, 
                     catch (e: Exception) { failure = e.message ?: "" }
                     finally { loading = false }
                 }
-            }, enabled = enabled && user.isNotBlank() && selected != null && !loading) {
+            }, enabled = enabled && user.isNotBlank() && selected != null && !loading, modifier = buttonModifier) {
                 androidx.compose.material3.Icon(AssistantIcon, null)
                 Text(if (loading) stringResource(Res.string.assistant_feedback_loading) else buttonLabel, Modifier.padding(start = 8.dp))
             }
@@ -98,6 +119,27 @@ fun AssistantFeedbackPanel(system: String, user: String, languageCode: String?, 
             if (result.isNotBlank()) AssistantSelectable { AssistantMarkdown(result, languageCode, Modifier.fillMaxWidth()) }
         }
         failure?.let { Text(stringResource(Res.string.assistant_failed, it), color = MaterialTheme.colorScheme.error) }
+    }
+    if (setup) FeedbackSetupSheet(container, settings) { setup = false }
+}
+
+/** The settings that make feedback work, opened in place so the learner's text stays on the screen. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FeedbackSetupSheet(container: AppContainer, settings: AppSettings, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (container.offlineAssistant.isSupported) {
+                Text(stringResource(Res.string.assistant_feedback_setup), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(Res.string.assistant_settings_title), style = MaterialTheme.typography.titleMedium)
+                OfflineModelList(container.offlineAssistant)
+                HorizontalDivider()
+            }
+            TranslationEngineSettings(container, settings, keyOnly = true)
+        }
     }
 }
 

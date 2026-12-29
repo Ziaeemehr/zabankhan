@@ -128,25 +128,26 @@ internal fun LessonFeedbackMenu(
 
 private val soundFileLock = Mutex()
 
-private suspend fun playLessonResponseSound(correct: Boolean) {
-    val clip = if (correct) "lesson-success" else "lesson-retry"
-    try {
-        val path = withContext(Dispatchers.IO) {
-            soundFileLock.withLock {
-                val files = FileSystem.SYSTEM
-                val directory = AppFiles.cacheDir.toPath()
-                val target = directory / "$clip-v1.wav"
-                if (!files.exists(target)) {
-                    val bytes = Res.readBytes("files/learning/$clip.wav")
-                    val temporary = directory / "$clip-v1.tmp"
-                    files.createDirectories(directory)
-                    files.write(temporary) { write(bytes) }
-                    files.atomicMove(temporary, target)
-                }
-                target.toString()
-            }
+/** Players need a real file, so a bundled sound is copied to the cache once. */
+internal suspend fun lessonSoundPath(clip: String): String = withContext(Dispatchers.IO) {
+    soundFileLock.withLock {
+        val files = FileSystem.SYSTEM
+        val directory = AppFiles.cacheDir.toPath()
+        val target = directory / "$clip-v1.wav"
+        if (!files.exists(target)) {
+            val bytes = Res.readBytes("files/learning/$clip.wav")
+            val temporary = directory / "$clip-v1.tmp"
+            files.createDirectories(directory)
+            files.write(temporary) { write(bytes) }
+            files.atomicMove(temporary, target)
         }
-        createAudioPlayer().play(path)
+        target.toString()
+    }
+}
+
+private suspend fun playLessonResponseSound(correct: Boolean) {
+    try {
+        createAudioPlayer().play(lessonSoundPath(if (correct) "lesson-success" else "lesson-retry"))
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (_: Exception) {

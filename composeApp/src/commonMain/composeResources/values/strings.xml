@@ -374,8 +374,8 @@
     <string name="gesture_reading_row_4">Selection → toolbar: highlight, define/save, more</string>
     <string name="reader_word_dictionary">%1$s word → dictionary</string>
     <string name="shadowing_engine_failed">Speech recognition failed — try again</string>
-    <string name="shadowing_hold_to_speak">Hold to speak</string>
-    <string name="shadowing_listening">Listening…</string>
+    <string name="shadowing_tap_to_speak">Tap to speak, tap again to finish</string>
+    <string name="shadowing_listening">Listening… Tap again to finish</string>
     <string name="shadowing_next">Next</string>
     <string name="shadowing_not_heard">Didn't catch that — try again</string>
     <string name="shadowing_pace_fast">A bit fast (%1$s×)</string>

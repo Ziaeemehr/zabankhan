@@ -247,7 +247,7 @@
     <string name="learn_lesson_play_line">Play dialogue line</string>
     <string name="learn_lesson_dictation_prompt">Listen and type the sentence</string>
     <string name="learn_lesson_dictation_answer">Your answer</string>
-    <string name="learn_lesson_dictation_hint">Écrivez en français…</string>
+    <string name="learn_lesson_dictation_hint">Type what you hear…</string>
     <string name="learn_lesson_repeat_prompt">Listen and repeat the sentence aloud</string>
     <string name="learn_lesson_repeat_record">Press to record yourself</string>
     <string name="learn_lesson_repeat_stop">Recording… Press to stop</string>

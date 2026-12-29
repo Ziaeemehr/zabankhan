@@ -246,7 +246,7 @@
     <string name="learn_lesson_play_line">Écouter la réplique</string>
     <string name="learn_lesson_dictation_prompt">Écoutez et écrivez la phrase</string>
     <string name="learn_lesson_dictation_answer">Votre réponse</string>
-    <string name="learn_lesson_dictation_hint">Écrivez en français…</string>
+    <string name="learn_lesson_dictation_hint">Écrivez ce que vous entendez…</string>
     <string name="learn_lesson_repeat_prompt">Écoutez et répétez la phrase à voix haute</string>
     <string name="learn_lesson_repeat_record">Appuyez pour vous enregistrer</string>
     <string name="learn_lesson_repeat_stop">Enregistrement… Appuyez pour arrêter</string>

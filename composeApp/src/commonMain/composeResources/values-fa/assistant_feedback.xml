@@ -2,6 +2,8 @@
 <resources>
     <string name="assistant_feedback_button">بازخورد هوش مصنوعی</string>
     <string name="assistant_feedback_loading">در حال دریافت بازخورد…</string>
-    <string name="assistant_feedback_no_provider">دستیار آفلاین را از تنظیمات دانلود کنید یا کلید API ابری اضافه کنید</string>
+    <string name="assistant_feedback_no_provider">یک بار راه‌اندازی لازم دارد.</string>
+    <string name="assistant_cloud_model">مدل ابری با کلید خودتان</string>
+    <string name="assistant_feedback_setup">برای گرفتن بازخورد داخل برنامه، دستیار آفلاین رایگان را دانلود کنید یا کلید یک مدل ابری را وارد کنید. متن شما سر جایش می‌ماند.</string>
     <string name="assistant_feedback_speech_button">بازخورد هوش مصنوعی درباره گفتارم</string>
 </resources>

@@ -25,19 +25,28 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import com.ziaee.zabankhan.app.LocalAppContainer
 import com.ziaee.zabankhan.data.AppSettings
 import com.ziaee.zabankhan.lang.Languages
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.backhandler.BackHandler
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import com.ziaee.zabankhan.resources.Res
+import com.ziaee.zabankhan.resources.action_clear
 import com.ziaee.zabankhan.resources.learn_retell_detail
 import com.ziaee.zabankhan.resources.learn_retell_edit_hint
 import com.ziaee.zabankhan.resources.learn_retell_dialogue
@@ -56,10 +65,25 @@ import org.jetbrains.compose.resources.stringResource
 import com.ziaee.zabankhan.ui.IconButton
 import com.ziaee.zabankhan.ui.Icon
 
+/** The learner's text for [lesson], kept in the app settings and so in their backup too. */
+@Composable
+private fun rememberSavedRetelling(lesson: DialoguePreviewLesson): MutableState<String> {
+    val store = LocalAppContainer.current.settings.learningPractice
+    val id = "retell:${lesson.targetLanguage}:${lesson.id}"
+    val text = remember(id) { mutableStateOf("") }
+    LaunchedEffect(id) {
+        val saved = store.observe(id).first().draft
+        if (text.value.isEmpty()) text.value = saved
+        // The last change must still reach the disk when the page closes right after it.
+        snapshotFlow { text.value }.dropWhile { it == saved }.collect { withContext(NonCancellable) { store.updateDraft(id, it) } }
+    }
+    return text
+}
+
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 internal fun RetellScreen(lesson: DialoguePreviewLesson, meaningLocale: String, back: () -> Unit, settings: AppSettings?) {
-    var answer by rememberSaveable(lesson.id) { mutableStateOf("") }
+    var answer by rememberSavedRetelling(lesson)
     var editing by remember { mutableStateOf(false) }
     var speaking by remember { mutableStateOf(false) } // the editor would close the recording
     var guide by remember { mutableStateOf(false) }
@@ -83,7 +107,10 @@ internal fun RetellScreen(lesson: DialoguePreviewLesson, meaningLocale: String, 
                 Card(colors = CardDefaults.cardColors(containerColor = colors.card), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(if (answer.isBlank()) stringResource(Res.string.learn_retell_your_answer) else answer, style = MaterialTheme.typography.bodyLarge.merge(contentStyle(answer)), color = if (answer.isBlank()) colors.muted else colors.ink, modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable(enabled = !speaking) { editing = true }.padding(vertical = 12.dp))
-                        if (answer.isNotBlank()) Text(stringResource(Res.string.learn_retell_edit_hint), color = colors.secondary, style = MaterialTheme.typography.bodySmall)
+                        if (answer.isNotBlank()) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(Res.string.learn_retell_edit_hint), Modifier.weight(1f), color = colors.secondary, style = MaterialTheme.typography.bodySmall)
+                            TextButton(onClick = { answer = "" }, enabled = !speaking) { Text(stringResource(Res.string.action_clear)) }
+                        }
                         if (target != null) RetellVoiceButton(target, onBusy = { speaking = it }) { answer = appendRetelling(answer, it) }
                     }
                 }

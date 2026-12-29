@@ -27,10 +27,13 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import com.ziaee.zabankhan.ui.Icon
 
-/** Cloud portion of French Reader's TranslationEngineSettings, using common Ktor and platform secrets. */
+/**
+ * Cloud portion of French Reader's TranslationEngineSettings, using common Ktor and platform secrets.
+ * [keyOnly] shows just the cloud model and its key; saving leaves the chosen translation engine as it is.
+ */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-internal fun TranslationEngineSettings(container: AppContainer, settings: AppSettings) {
+internal fun TranslationEngineSettings(container: AppContainer, settings: AppSettings, keyOnly: Boolean = false) {
     val scope = rememberCoroutineScope()
     var prefs by remember { mutableStateOf(settings.translationPrefs) }
     var draft by remember(prefs.onlineProvider, prefs.customBaseUrl) { mutableStateOf("") }
@@ -41,6 +44,7 @@ internal fun TranslationEngineSettings(container: AppContainer, settings: AppSet
     var loadedProvider by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<String?>(null) }
+    val engine = if (keyOnly) TranslationEngine.ONLINE else prefs.engine
     val provider = prefs.onlineProvider
     val providerId = prefs.onlineProviderId
     val ready = loadedProvider == providerId
@@ -73,12 +77,12 @@ internal fun TranslationEngineSettings(container: AppContainer, settings: AppSet
             finally { busy = false }
         }
     }
-    Text(stringResource(Res.string.cloud_sources), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(if (keyOnly) Res.string.assistant_cloud_model else Res.string.cloud_sources), style = MaterialTheme.typography.titleMedium)
     val assistant = container.offlineAssistant
     val localModel by assistant.activeModel.collectAsState()
     // Phones keep their one small model for the assistant; a computer can run one good enough to translate.
     val engines = if (LocalDesktopLayout.current && assistant.isSupported) TranslationEngine.entries else listOf(TranslationEngine.GOOGLE, TranslationEngine.ONLINE)
-    CompactChoiceColumn(engines, prefs.engine, {
+    if (!keyOnly) CompactChoiceColumn(engines, prefs.engine, {
         stringResource(when (it) {
             TranslationEngine.GOOGLE -> Res.string.cloud_google
             TranslationEngine.COMPUTER -> Res.string.translation_local_model
@@ -90,11 +94,11 @@ internal fun TranslationEngineSettings(container: AppContainer, settings: AppSet
             if (selected != TranslationEngine.ONLINE) save()
         }
     }
-    if (prefs.engine == TranslationEngine.COMPUTER) {
+    if (engine == TranslationEngine.COMPUTER) {
         Text(stringResource(Res.string.translation_local_model_hint), style = MaterialTheme.typography.bodySmall)
         OfflineModelList(assistant)
     }
-    if (prefs.engine == TranslationEngine.ONLINE) {
+    if (engine == TranslationEngine.ONLINE) {
         Text(stringResource(Res.string.cloud_notice), style = MaterialTheme.typography.bodySmall)
         ExposedDropdownMenuBox(providerMenu, { if (!busy) providerMenu = it }) {
             OutlinedTextField(providerLabel(provider), {}, readOnly = true,
@@ -155,7 +159,7 @@ internal fun TranslationEngineSettings(container: AppContainer, settings: AppSet
         Text(stringResource(Res.string.api_key_storage), style = MaterialTheme.typography.bodySmall)
         FilledTonalButton(onClick = { save() }, enabled = valid && !busy) { Text(stringResource(Res.string.save)) }
     }
-    Button(enabled = ready && !busy && when (prefs.engine) {
+    Button(enabled = ready && !busy && when (engine) {
         TranslationEngine.GOOGLE -> true
         TranslationEngine.COMPUTER -> localModel != null
         TranslationEngine.ONLINE -> valid
@@ -167,9 +171,9 @@ internal fun TranslationEngineSettings(container: AppContainer, settings: AppSet
                 val language = Languages.byCode(settings.learningLang.orEmpty()) ?: Languages.learnable.first()
                 val sample = language.voicePreview
                 val installed = localModel
-                val translation = if (prefs.engine == TranslationEngine.GOOGLE) {
+                val translation = if (engine == TranslationEngine.GOOGLE) {
                     TranslationService(container.http).translate(sample, settings.meaningLang, language.code)
-                } else if (prefs.engine == TranslationEngine.COMPUTER && installed != null) {
+                } else if (engine == TranslationEngine.COMPUTER && installed != null) {
                     localTranslator(assistant, installed).translateLines(listOf(sample), null, null, settings.meaningLang, language.code).single()
                 } else {
                     val token = saved.get(providerId)?.takeIf { it.isNotBlank() } ?: throw LlmError(LlmError.Kind.MISSING_KEY)
@@ -195,7 +199,7 @@ internal fun TranslationEngineSettings(container: AppContainer, settings: AppSet
         }
     }) { Text(stringResource(if (busy) Res.string.cloud_testing else Res.string.cloud_test)) }
     result?.let { Text(it, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content), modifier = Modifier.padding(vertical = 8.dp)) }
-    OutlinedButton(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+    if (!keyOnly) OutlinedButton(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
         busy = true
         scope.launch {
             try { container.database.cache().clearTranslations(); result = getString(Res.string.cloud_cache_cleared) }

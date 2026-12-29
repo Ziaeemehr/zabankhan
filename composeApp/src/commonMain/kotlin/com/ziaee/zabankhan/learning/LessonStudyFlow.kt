@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.HorizontalDivider
@@ -33,7 +35,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -128,60 +131,44 @@ internal fun LessonEndPanel(
 private fun LessonProductionCard(lesson: DialoguePreviewLesson, meaningLocale: String, writing: (() -> Unit)?, settings: com.ziaee.zabankhan.data.AppSettings?) {
     val study = lesson.study
     val colors = MaterialTheme.colorScheme
-    EditorialCard {
+    if (study != null && writing != null) EditorialCard {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (study != null && writing != null) {
-                val task = study.production
+            val task = study.production
+            Text(
+                stringResource(Res.string.learn_lesson_writing),
+                Modifier.semantics { heading() },
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                task.promptFr,
+                Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.bodyMedium.merge(contentStyle(task.promptFr)),
+            )
+            if (meaningLocale.substringBefore('-') == "fa") {
+                val support = "\u200F" + isolateLtrRuns(task.promptFa)
                 Text(
-                    stringResource(Res.string.learn_lesson_writing),
-                    Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    task.promptFr,
+                    support,
                     Modifier.fillMaxWidth(),
-                    style = MaterialTheme.typography.bodyMedium.merge(contentStyle(task.promptFr)),
+                    color = colors.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall.merge(contentStyle(support)),
                 )
-                if (meaningLocale.substringBefore('-') == "fa") {
-                    val support = "\u200F" + isolateLtrRuns(task.promptFa)
-                    Text(
-                        support,
-                        Modifier.fillMaxWidth(),
-                        color = colors.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall.merge(contentStyle(support)),
-                    )
-                }
-                OutlinedButton(writing, Modifier.fillMaxWidth()) {
-                    Text(stringResource(Res.string.learn_open_lesson_writing))
-                }
-                HorizontalDivider(color = colors.outlineVariant)
             }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    stringResource(Res.string.learn_retell_title),
-                    Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    stringResource(if (study?.readingText == null) Res.string.learn_retell_dialogue else Res.string.learn_retell_reading),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                listOf(Res.string.learn_retell_main_idea, Res.string.learn_retell_detail, Res.string.learn_retell_rephrase).forEach { step ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("•", Modifier.clearAndSetSemantics {}, color = colors.primary)
-                        Text(stringResource(step), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-                var retelling by rememberSaveable(lesson.id) { mutableStateOf("") }
-                val target = Languages.byCode(lesson.targetLanguage)
-                if (settings != null && target != null) {
-                    OutlinedTextField(retelling, { retelling = it }, Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(Res.string.learn_retell_your_answer)) },
-                        textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(retelling)), minLines = 3)
-                    RetellVoiceButton(target) { retelling = appendRetelling(retelling, it) }
-                    RetellFeedback(lesson, target, meaningLocale, retelling, settings)
-                }
+            OutlinedButton(writing, Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.learn_open_lesson_writing))
             }
+        }
+    }
+    // The tools open on their own page: the lesson text stays short, and both lesson views share one design.
+    var open by rememberSaveable(lesson.id) { mutableStateOf(false) }
+    val page = interactiveLessonColors()
+    SummaryTile(
+        stringResource(Res.string.learn_retell_tile_title), stringResource(Res.string.learn_retell_tile_subtitle), Icons.Default.Mic,
+        page.copy(card = colors.surface, border = colors.outlineVariant, ink = colors.onSurface, muted = colors.onSurfaceVariant, blueInk = colors.primary),
+        { open = true }, Modifier.fillMaxWidth(),
+    )
+    if (open) Dialog({ open = false }, DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize().background(page.page).safeDrawingPadding()) {
+            RetellScreen(lesson, meaningLocale, { open = false }, settings)
         }
     }
 }
@@ -488,7 +475,7 @@ internal fun DialogueQuestionsRoute(
                 nextLabel = nextLabel,
                 requirePass = requirePass,
                 retellPage = { close ->
-RetellScreen(lesson, meaningLocale, close, vm.settings.value)
+                    RetellScreen(lesson, meaningLocale, close, settings)
                 },
                 otherLessonQuestions = remember(bundle, language, level, lesson.id) {
                     bundle.orderedLessons(language, level).filter { it.id != lesson.id }.flatMap { it.questions }
@@ -499,9 +486,10 @@ RetellScreen(lesson, meaningLocale, close, vm.settings.value)
                         "practice.${lesson.id}", lesson.titleFr, questions, {}, close, meaningLocale, language, vm, settings,
                     )
                 },
-                resourcesPage = { close -> InteractiveLessonResourcesPage(
+                resourcesPage = { close, openRetell -> InteractiveLessonResourcesPage(
                     lesson, vm, meaningLocale, interactiveLessonColors(),
                     openGrammarNote = openGrammarNote.takeIf { LanguageDataPacks.available(lesson.targetLanguage) },
+                    openRetell = openRetell,
                     back = close,
                 ) },
             )
@@ -546,6 +534,7 @@ private fun InteractiveLessonResourcesPage(
     meaningLocale: String,
     colors: InteractiveLessonColors,
     openGrammarNote: ((String) -> Unit)?,
+    openRetell: () -> Unit,
     back: () -> Unit,
 ) {
     val language = requireNotNull(Languages.byCode(lesson.targetLanguage))
@@ -558,6 +547,8 @@ private fun InteractiveLessonResourcesPage(
     Column(Modifier.fillMaxSize().background(colors.page)) {
         LessonSubpageTopBar(stringResource(Res.string.learn_resources_tile_title), back, colors)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            // Reachable from any step, so practising it again does not mean repeating the lesson.
+            SummaryTile(stringResource(Res.string.learn_retell_tile_title), stringResource(Res.string.learn_retell_tile_subtitle), Icons.Default.Mic, colors, openRetell, Modifier.fillMaxWidth())
             val savedCount = lesson.vocabulary.count { normalizeVocabWord(it.french, language) in savedByWord }
             val canFill = lesson.vocabulary.any { pair -> savedByWord[normalizeVocabWord(pair.french, language)]?.singleOrNull()?.canFillLessonExample(pair) == true }
             Button(onClick = { vm.action { saveLessonVocabulary(container.database, lesson, getString(Res.string.learn_vocabulary_deck_name, lesson.level)) } }, Modifier.fillMaxWidth().height(56.dp), enabled = savedCount < lesson.vocabulary.size || canFill, colors = ButtonDefaults.buttonColors(disabledContainerColor = colors.disabled, disabledContentColor = colors.ink)) {

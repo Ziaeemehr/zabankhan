@@ -59,7 +59,7 @@
     <string name="tour_shadow_listen_title">1. Écoutez</string>
     <string name="tour_shadow_listen_text">Une phrase est lue. Remarquez la mélodie et les pauses.</string>
     <string name="tour_shadow_record_title">2. Répétez</string>
-    <string name="tour_shadow_record_text">Maintenez le bouton, dites la phrase et relâchez. Vous verrez les mots corrects.</string>
+    <string name="tour_shadow_record_text">Touchez le bouton, dites la phrase et touchez de nouveau. Vous verrez les mots corrects.</string>
     <string name="tour_shadow_record_text_desktop">Cliquez, dites la phrase et cliquez de nouveau. Vous verrez les mots corrects.</string>
     <string name="tour_shadow_compare_title">3. Comparez</string>
     <string name="tour_shadow_compare_text">Écoutez votre voix et comparez-la à l’original.</string>

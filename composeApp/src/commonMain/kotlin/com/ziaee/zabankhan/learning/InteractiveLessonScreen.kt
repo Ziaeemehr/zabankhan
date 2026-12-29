@@ -153,7 +153,7 @@ internal fun InteractiveLessonScreen(
     nextLabel: StringResource,
     requirePass: Boolean,
     retellPage: @Composable (back: () -> Unit) -> Unit,
-    resourcesPage: @Composable (back: () -> Unit) -> Unit,
+    resourcesPage: @Composable (back: () -> Unit, openRetell: () -> Unit) -> Unit,
     otherLessonQuestions: List<DialogueQuestion> = emptyList(),
     openGrammarNote: ((String) -> Unit)? = null,
     practicePage: @Composable (questions: List<DialogueQuestion>, back: () -> Unit) -> Unit = { _, _ -> },
@@ -309,7 +309,7 @@ internal fun InteractiveLessonScreen(
         return
     }
     if (page != InteractiveLessonPage.None) {
-        if (page == InteractiveLessonPage.Retell) retellPage { page = InteractiveLessonPage.None } else resourcesPage { page = InteractiveLessonPage.None }
+        if (page == InteractiveLessonPage.Retell) retellPage { page = InteractiveLessonPage.None } else resourcesPage({ page = InteractiveLessonPage.None }, { page = InteractiveLessonPage.Retell })
         return
     }
     var feedbackHeight by remember { mutableIntStateOf(0) }
@@ -373,6 +373,7 @@ internal fun InteractiveLessonScreen(
                             animateCheck = motion && active && checkAnimation > 0,
                             enabled = active && !working && checked == null,
                             colors = colors,
+                            sound = options.sound,
                             select = { value ->
                                 if (active && !working && !practice.checked) {
                                     val answers = practice.answers - ACTIVE_ANSWER
@@ -440,7 +441,7 @@ internal fun InteractiveLessonScreen(
                         enabled = !working && task.answered(answer),
                         colors = colors,
                     ) {
-                        val selected = answer ?: return@LessonAction
+                        val selected = answer ?: if (task.dictation) "" else return@LessonAction
                         val correct = task.isCorrect(selected)
                         if (task.dictation) focusManager.clearFocus()
                         persist {
@@ -465,7 +466,7 @@ internal fun InteractiveLessonScreen(
             exit = ExitTransition.None,
         ) {
             if (checked != null) {
-                LessonFeedbackSheet(task, answer, checked, continueLabel, !working, colors, ::advance)
+                LessonFeedbackSheet(task, answer ?: "".takeIf { task?.dictation == true }, checked, continueLabel, !working, colors, ::advance)
             }
         }
       }
@@ -498,6 +499,7 @@ private data class InteractiveTask(
     val audioTurnId: String? = null,
     val hint: String? = null,
     val wordDiff: ((String) -> List<DictationWord>)? = null,
+    val dictationLanguage: LanguageSpec? = null,
     val inputDirection: TextDirection = TextDirection.Content,
     val choices: List<Pair<String, String>> = emptyList(),
     val tokens: List<String> = emptyList(),
@@ -546,9 +548,11 @@ private fun interactiveTask(
                 prompt = stringResource(Res.string.learn_lesson_dictation_prompt),
                 audioTurnId = exercise.turnId,
                 wordDiff = { dictationDiff(it, exercise.sentence, language) },
+                dictationLanguage = language,
                 inputDirection = if (language.direction == TextDir.RTL) TextDirection.Rtl else TextDirection.Ltr,
                 correctAnswer = exercise.sentence,
-                answered = { it?.any(Char::isLetter) == true },
+                // Never a dead end: an empty answer shows the sentence and the lesson goes on.
+                answered = { true },
                 isCorrect = { matchesDictation(it, exercise.sentence, language) },
                 explanation = { exercise.why },
             )
@@ -1083,6 +1087,7 @@ private fun LessonTaskContent(
     animateCheck: Boolean,
     enabled: Boolean,
     colors: InteractiveLessonColors,
+    sound: Boolean,
     select: (String?) -> Unit,
     playTurn: ((String) -> Unit)?,
 ) {
@@ -1119,16 +1124,14 @@ private fun LessonTaskContent(
         }
         task.hint?.let { LessonText(it, colors.secondary, 16, modifier = Modifier.fillMaxWidth()) }
         if (task.dictation) {
-            OutlinedTextField(
+            TypewriterField(
                 value = answer.orEmpty(),
                 onValueChange = { select(it.takeUnless(String::isBlank)) },
+                sentence = task.correctAnswer,
+                language = requireNotNull(task.dictationLanguage),
+                direction = task.inputDirection,
                 enabled = enabled && checked == null,
-                singleLine = true,
-                label = { Text(stringResource(Res.string.learn_lesson_dictation_answer)) },
-                placeholder = { Text(stringResource(Res.string.learn_lesson_dictation_hint)) },
-                textStyle = contentStyle(task.correctAnswer).copy(textDirection = TextDirection.Ltr),
-                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
-                modifier = Modifier.fillMaxWidth(),
+                sound = sound,
             )
         } else if (task.tokens.isNotEmpty()) {
             LessonTiles(task.tokens, task.correctAnswer, answer, checked, pop, shake, enabled, colors, select)
@@ -1459,7 +1462,7 @@ private fun InteractiveLessonSummary(
 }
 
 @Composable
-private fun SummaryTile(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, colors: InteractiveLessonColors, onClick: () -> Unit, modifier: Modifier) {
+internal fun SummaryTile(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, colors: InteractiveLessonColors, onClick: () -> Unit, modifier: Modifier) {
     Column(modifier.heightIn(min = 116.dp).clip(RoundedCornerShape(18.dp)).background(colors.card).border(1.dp, colors.border, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
             Icon(icon, null, tint = colors.blueInk)

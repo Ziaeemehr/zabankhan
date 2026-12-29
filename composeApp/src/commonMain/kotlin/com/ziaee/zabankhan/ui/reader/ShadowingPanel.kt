@@ -26,7 +26,8 @@ import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.speech.PaceRating
 
-import com.ziaee.zabankhan.speech.holdToRecord
+import com.ziaee.zabankhan.speech.RecordIcon
+import com.ziaee.zabankhan.speech.tapToRecord
 import com.ziaee.zabankhan.speech.ShadowPhase
 
 import com.ziaee.zabankhan.ui.theme.ReadingPalette
@@ -109,10 +110,10 @@ private fun ShadowingPanel(
             Surface(
                 shape = CircleShape,
                 color = if (recording) MissedColor else palette.accent.copy(alpha = if (isPlaying) 0.4f else 1f),
-                modifier = Modifier.size(72.dp).holdToRecord(recording, onPressStart, onPressEnd, onPressCancel)
+                modifier = Modifier.size(72.dp).tapToRecord(recording, onPressStart, onPressEnd, onPressCancel)
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.Mic, desktopStringResource(Res.string.shadowing_hold_to_speak, Res.string.shadowing_click_to_speak), tint = Color.White, modifier = Modifier.size(32.dp))
+                    RecordIcon(recording, Modifier.size(32.dp), Color.White)
                 }
             }
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {

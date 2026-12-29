@@ -166,6 +166,7 @@ internal fun RetellFeedback(lesson: DialoguePreviewLesson, language: LanguageSpe
             system = buildFeedbackSystemPrompt(FeedbackKind.RETELL, language.englishName, settings.meaningLang, retellContext(lesson)),
             user = retelling, languageCode = language.code, settings = settings,
             buttonLabel = stringResource(Res.string.assistant_feedback_button),
+            buttonModifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         )
         OutlinedButton(onClick = {
             @Suppress("DEPRECATION")

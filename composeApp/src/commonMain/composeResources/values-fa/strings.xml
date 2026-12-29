@@ -374,8 +374,8 @@
     <string name="gesture_reading_row_4">انتخاب ← نوار ابزار: هایلایت، معنی/ذخیره، بیشتر</string>
     <string name="reader_word_dictionary">واژهٔ %1$s ← دیکشنری</string>
     <string name="shadowing_engine_failed">تشخیص گفتار ناموفق بود — دوباره امتحان کنید</string>
-    <string name="shadowing_hold_to_speak">برای صحبت نگه دارید</string>
-    <string name="shadowing_listening">در حال گوش دادن…</string>
+    <string name="shadowing_tap_to_speak">برای صحبت بزنید و برای پایان دوباره بزنید</string>
+    <string name="shadowing_listening">گوش می‌دهم… برای پایان دوباره بزنید</string>
     <string name="shadowing_next">بعدی</string>
     <string name="shadowing_not_heard">متوجه نشدم — دوباره امتحان کنید</string>
     <string name="shadowing_pace_fast">کمی تند (%1$s×)</string>
