@@ -17,6 +17,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -315,6 +320,9 @@ internal fun PaperTypingField(
         visualTransformation = markedTyping(marks, strictAccents, red, orange),
         keyboardOptions = typingKeyboard,
         keyboardActions = KeyboardActions { if (onDone != null) onDone() else defaultKeyboardAction(ImeAction.Done) },
-        modifier = modifier.fillMaxWidth().semantics { contentDescription = label },
+        // The keyboard of a computer has no "done" key, so Enter does its work.
+        modifier = modifier.fillMaxWidth().onPreviewKeyEvent { event ->
+            (onDone != null && event.type == KeyEventType.KeyDown && (event.key == Key.Enter || event.key == Key.NumPadEnter)).also { if (it) onDone?.invoke() }
+        }.semantics { contentDescription = label },
     )
 }
