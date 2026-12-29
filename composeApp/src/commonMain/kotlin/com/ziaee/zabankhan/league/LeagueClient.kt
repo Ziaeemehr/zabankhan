@@ -14,12 +14,14 @@ internal const val LEAGUE_ENDPOINT = "https://zabankhan-league.a-ziaeemehr.worke
 /** Sizes the server accepts; the name lists in league.xml may only grow at their end, together with the server. */
 internal const val LEAGUE_EMBLEMS = 36
 internal const val LEAGUE_COLORS = 24
+internal const val LEAGUE_FIRST_NAMES = 108
 internal const val LEAGUE_GROUP_NAMES = 12
 internal const val LEAGUE_CODE_LENGTH = 6
 
-@Serializable data class LeagueName(val emblem: Int = 0, val color: Int = 0)
-@Serializable data class LeagueMember(val emblem: Int, val color: Int, val points: Int, val me: Boolean = false) {
-    val name get() = LeagueName(emblem, color)
+/** The first name is optional; friend groups see it, and strangers only when it is public. */
+@Serializable data class LeagueName(val emblem: Int = 0, val color: Int = 0, val firstName: Int? = null, val namePublic: Boolean = false)
+@Serializable data class LeagueMember(val emblem: Int, val color: Int, val points: Int, val me: Boolean = false, val firstName: Int? = null) {
+    val name get() = LeagueName(emblem, color, firstName)
 }
 @Serializable data class LeagueGroup(val code: String, val name: Int, val members: List<LeagueMember>)
 @Serializable data class League(
@@ -38,18 +40,22 @@ internal class LeagueClient(private val http: HttpClient, private val endpoint: 
     private val json = Json { ignoreUnknownKeys = true }
 
     suspend fun login(idToken: String, name: LeagueName): String = call(HttpMethod.Post, "/login", null) {
-        put("idToken", idToken); put("emblem", name.emblem); put("color", name.color)
+        put("idToken", idToken); profile(name)
     }.field("token")
 
     suspend fun league(token: String, week: String): League = parse { json.decodeFromString(call(HttpMethod.Get, "/league?week=$week", token).bodyAsText()) }
     suspend fun score(token: String, week: String, points: Long) { call(HttpMethod.Put, "/score", token) { put("week", week); put("points", points) } }
-    suspend fun rename(token: String, name: LeagueName) { call(HttpMethod.Put, "/profile", token) { put("emblem", name.emblem); put("color", name.color) } }
+    suspend fun rename(token: String, name: LeagueName) { call(HttpMethod.Put, "/profile", token) { profile(name) } }
     suspend fun createGroup(token: String, name: Int): String = call(HttpMethod.Post, "/groups", token) { put("name", name) }.field("code")
     suspend fun joinGroup(token: String, code: String) { call(HttpMethod.Post, "/groups/join", token) { put("code", code) } }
     suspend fun leaveGroup(token: String, code: String) { call(HttpMethod.Post, "/groups/leave", token) { put("code", code) } }
     suspend fun logout(token: String) { call(HttpMethod.Post, "/logout", token) }
     suspend fun deleteAccount(token: String) { call(HttpMethod.Delete, "/account", token) }
     fun close() = http.close()
+
+    private fun JsonObjectBuilder.profile(name: LeagueName) {
+        put("emblem", name.emblem); put("color", name.color); put("firstName", name.firstName); put("namePublic", name.namePublic)
+    }
 
     private suspend fun HttpResponse.field(name: String): String =
         parse { json.parseToJsonElement(bodyAsText()).jsonObject.getValue(name).jsonPrimitive.content }

@@ -13,6 +13,7 @@ const MAX_BODY_BYTES = 8 * 1024;
 // The app owns the translated names; the server only checks the ranges.
 const EMBLEMS = 36;
 const COLORS = 24;
+const FIRST_NAMES = 108;
 const GROUP_NAMES = 12;
 // Letters and digits that cannot be mistaken for each other.
 const CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -75,18 +76,22 @@ async function cleanUp(db, now) {
 
 async function login(request, env, now) {
     await limit(env.LOGIN_LIMIT, request.headers.get("CF-Connecting-IP") ?? "unknown");
-    const { idToken, emblem, color } = await readJson(request);
-    if (typeof idToken !== "string" || !validName(emblem, color)) throw new Refused(400);
+    const { idToken, ...input } = await readJson(request);
+    if (typeof idToken !== "string") throw new Refused(400);
+    const profile = readProfile(input);
 
     const subject = await googleSubject(idToken, (env.GOOGLE_CLIENT_IDS ?? "").split(",").filter(Boolean), now);
     if (!subject) throw new Refused(401);
     const key = await hmac(env.ACCOUNT_KEY, subject);
 
-    // An existing player keeps the name they already have.
+    // An existing player keeps their emblem, but who sees their first name follows what they just chose.
+    // An app from before first names sends none, and then the stored one stays.
+    const update = "firstName" in input
+        ? "first_name = excluded.first_name, name_public = excluded.name_public" : "google_key = excluded.google_key";
     const player = await env.LEAGUE.prepare(
-        "INSERT INTO players (google_key, emblem, color, created_at) VALUES (?, ?, ?, ?) " +
-        "ON CONFLICT (google_key) DO UPDATE SET google_key = excluded.google_key RETURNING id, emblem, color"
-    ).bind(key, emblem, color, now).first();
+        "INSERT INTO players (google_key, emblem, color, first_name, name_public, created_at) VALUES (?, ?, ?, ?, ?, ?) " +
+        `ON CONFLICT (google_key) DO UPDATE SET ${update} RETURNING id, emblem, color`
+    ).bind(key, ...profile, now).first();
     const token = hex(crypto.getRandomValues(new Uint8Array(32)));
     await env.LEAGUE.prepare("INSERT INTO sessions (token_hash, player_id, expires_at) VALUES (?, ?, ?)")
         .bind(await sha256(token), player.id, now + SESSION_DAYS * DAY).run();
@@ -101,7 +106,7 @@ async function league(request, env, now, player) {
         table(env.LEAGUE, week, player.id),
         table(env.LEAGUE, previous, player.id),
         env.LEAGUE.prepare(
-            "SELECT g.id, g.code, g.name, p.id AS player, p.emblem, p.color, COALESCE(s.points, 0) AS points " +
+            "SELECT g.id, g.code, g.name, p.id AS player, p.emblem, p.color, p.first_name, COALESCE(s.points, 0) AS points " +
             "FROM friend_members mine JOIN friend_groups g ON g.id = mine.group_id " +
             "JOIN friend_members m ON m.group_id = g.id JOIN players p ON p.id = m.player_id " +
             "LEFT JOIN scores s ON s.player_id = p.id AND s.week = ? " +
@@ -115,7 +120,7 @@ async function league(request, env, now, player) {
     }
     return json({
         week,
-        me: { emblem: player.emblem, color: player.color },
+        me: { emblem: player.emblem, color: player.color, firstName: player.first_name, namePublic: player.name_public === 1 },
         table: current.results.map((row) => member(row, player.id)),
         // Players west of UTC can still add points until then.
         lastWeekFinal: now >= Date.parse(week) + LATE_HOURS * HOUR,
@@ -124,9 +129,10 @@ async function league(request, env, now, player) {
     });
 }
 
+/** Players of a weekly table are strangers, so a first name leaves the server only when its owner made it public. */
 function table(db, week, player) {
     return db.prepare(
-        "SELECT p.id AS player, p.emblem, p.color, s.points FROM scores mine " +
+        "SELECT p.id AS player, p.emblem, p.color, CASE WHEN p.name_public = 1 THEN p.first_name END AS first_name, s.points FROM scores mine " +
         `JOIN scores s ON s.week = mine.week AND s.seat BETWEEN mine.seat / ${SEATS} * ${SEATS} AND mine.seat / ${SEATS} * ${SEATS} + ${SEATS - 1} ` +
         "JOIN players p ON p.id = s.player_id WHERE mine.week = ? AND mine.player_id = ? " +
         "ORDER BY s.points DESC, s.updated_at, p.id"
@@ -134,7 +140,7 @@ function table(db, week, player) {
 }
 
 /** Internal player ids stay on the server. */
-const member = (row, me) => ({ emblem: row.emblem, color: row.color, points: row.points, me: row.player === me });
+const member = (row, me) => ({ emblem: row.emblem, color: row.color, firstName: row.first_name, points: row.points, me: row.player === me });
 
 async function putScore(request, env, now, player) {
     const { week: requested, points } = await readJson(request);
@@ -155,10 +161,10 @@ async function putScore(request, env, now, player) {
 }
 
 async function putProfile(request, env, _now, player) {
-    const { emblem, color } = await readJson(request);
-    if (!validName(emblem, color)) throw new Refused(400);
-    await env.LEAGUE.prepare("UPDATE players SET emblem = ?, color = ? WHERE id = ?")
-        .bind(emblem, color, player.id).run();
+    // An app from before first names sends none: keep the stored one.
+    const profile = readProfile({ firstName: player.first_name, namePublic: player.name_public === 1, ...await readJson(request) });
+    await env.LEAGUE.prepare("UPDATE players SET emblem = ?, color = ?, first_name = ?, name_public = ? WHERE id = ?")
+        .bind(...profile, player.id).run();
     return new Response(null, { status: 204 });
 }
 
@@ -240,7 +246,7 @@ function withPlayer(handler) {
         if (!token) throw new Refused(401);
         const tokenHash = await sha256(token);
         const player = await env.LEAGUE.prepare(
-            "SELECT p.id, p.emblem, p.color FROM sessions s JOIN players p ON p.id = s.player_id " +
+            "SELECT p.id, p.emblem, p.color, p.first_name, p.name_public FROM sessions s JOIN players p ON p.id = s.player_id " +
             "WHERE s.token_hash = ? AND s.expires_at > ?"
         ).bind(tokenHash, now).first();
         if (!player) throw new Refused(401);
@@ -297,7 +303,15 @@ async function readJson(request) {
 }
 
 const inRange = (value, size) => Number.isInteger(value) && value >= 0 && value < size;
-const validName = (emblem, color) => inRange(emblem, EMBLEMS) && inRange(color, COLORS);
+
+/** The four profile columns, in table order. Without a first name nothing can be public. */
+function readProfile({ emblem, color, firstName = null, namePublic = false }) {
+    if (!inRange(emblem, EMBLEMS) || !inRange(color, COLORS)) throw new Refused(400);
+    if (firstName !== null && !inRange(firstName, FIRST_NAMES)) throw new Refused(400);
+    if (typeof namePublic !== "boolean") throw new Refused(400);
+    return [emblem, color, firstName, firstName !== null && namePublic ? 1 : 0];
+}
+
 const isoDate = (ms) => new Date(ms).toISOString().slice(0, 10);
 const json = (value, status = 200) => Response.json(value, { status, headers: { "Cache-Control": "no-store" } });
 const hex = (bytes) => [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, "0")).join("");

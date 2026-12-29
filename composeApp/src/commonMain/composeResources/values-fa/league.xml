@@ -70,6 +70,129 @@
     <string name="league_name">%1$s %2$s</string>
     <string name="league_change_name">انتخاب نشان</string>
     <string name="about_league_emblems_credit">نشان‌های لیگ، کار هنرمندان Game-icons.net</string>
+    <string name="league_first_name">نام کوچک (اختیاری)</string>
+    <string name="league_no_first_name">بدون نام</string>
+    <string name="league_name_public">نام در جدول هفته هم دیده شود</string>
+    <string name="league_name_public_on">غریبه‌های گروه هفتگی هم آن را می‌بینند.</string>
+    <string name="league_name_public_off">الان فقط گروه‌های دوستانت آن را می‌بینند.</string>
+    <string name="league_seen_by_friends">دوستانت این را می‌بینند؛ بقیه فقط نشان را</string>
+    <string name="league_privacy_first_name">نام کوچک اختیاری است. چون می‌تواند جنسیت را نشان دهد، فقط گروه دوستانت آن را می‌بینند، مگر خودت بخواهی.</string>
+    <string name="league_full_name">%1$s · %2$s</string>
+    <string-array name="league_first_name_groups">
+        <item>دخترانه</item>
+        <item>پسرانه</item>
+        <item>مشترک</item>
+    </string-array>
+    <string-array name="league_first_names">
+        <item>آتنا</item>
+        <item>آرزو</item>
+        <item>آیدا</item>
+        <item>الناز</item>
+        <item>الهام</item>
+        <item>الهه</item>
+        <item>بهاره</item>
+        <item>بیتا</item>
+        <item>پرستو</item>
+        <item>پریسا</item>
+        <item>ترانه</item>
+        <item>ثنا</item>
+        <item>حدیث</item>
+        <item>درسا</item>
+        <item>رویا</item>
+        <item>ریحانه</item>
+        <item>زهرا</item>
+        <item>زینب</item>
+        <item>سارا</item>
+        <item>سپیده</item>
+        <item>ستاره</item>
+        <item>سحر</item>
+        <item>سمانه</item>
+        <item>سمیرا</item>
+        <item>سوگند</item>
+        <item>شادی</item>
+        <item>شبنم</item>
+        <item>شیرین</item>
+        <item>شیما</item>
+        <item>غزل</item>
+        <item>فاطمه</item>
+        <item>فرزانه</item>
+        <item>فرشته</item>
+        <item>کیمیا</item>
+        <item>لیلا</item>
+        <item>مائده</item>
+        <item>مریم</item>
+        <item>معصومه</item>
+        <item>مهسا</item>
+        <item>مینا</item>
+        <item>نازنین</item>
+        <item>نرگس</item>
+        <item>نسترن</item>
+        <item>نگار</item>
+        <item>نیلوفر</item>
+        <item>هانیه</item>
+        <item>هستی</item>
+        <item>یلدا</item>
+        <item>آرش</item>
+        <item>آرمان</item>
+        <item>آرین</item>
+        <item>ابوالفضل</item>
+        <item>احسان</item>
+        <item>احمد</item>
+        <item>اشکان</item>
+        <item>امید</item>
+        <item>امیر</item>
+        <item>امیرحسین</item>
+        <item>ایمان</item>
+        <item>بابک</item>
+        <item>بهرام</item>
+        <item>بهزاد</item>
+        <item>پارسا</item>
+        <item>پدرام</item>
+        <item>پوریا</item>
+        <item>پویا</item>
+        <item>جواد</item>
+        <item>حامد</item>
+        <item>حسن</item>
+        <item>حسین</item>
+        <item>حمید</item>
+        <item>رضا</item>
+        <item>سامان</item>
+        <item>سجاد</item>
+        <item>سعید</item>
+        <item>سهراب</item>
+        <item>سیاوش</item>
+        <item>سینا</item>
+        <item>شایان</item>
+        <item>شهاب</item>
+        <item>عباس</item>
+        <item>عرفان</item>
+        <item>علی</item>
+        <item>فرهاد</item>
+        <item>کامران</item>
+        <item>کاوه</item>
+        <item>کیان</item>
+        <item>مازیار</item>
+        <item>مجید</item>
+        <item>محمد</item>
+        <item>مسعود</item>
+        <item>مصطفی</item>
+        <item>مهدی</item>
+        <item>میلاد</item>
+        <item>نیما</item>
+        <item>یاسین</item>
+        <item>آذر</item>
+        <item>آرام</item>
+        <item>افشان</item>
+        <item>باران</item>
+        <item>پرتو</item>
+        <item>رها</item>
+        <item>شمیم</item>
+        <item>صبا</item>
+        <item>مهر</item>
+        <item>نسیم</item>
+        <item>نور</item>
+        <item>همراز</item>
+    </string-array>
     <string-array name="league_categories">
         <item>فضا</item>
         <item>طبیعت</item>

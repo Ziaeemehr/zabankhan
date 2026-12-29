@@ -7,7 +7,7 @@ import * as entry from "./worker.mjs";
 const worker = entry.default;
 const MAX_DAILY_POINTS = 650;
 
-const migration = ["0001_create_league", "0002_emblems"]
+const migration = ["0001_create_league", "0002_emblems", "0003_first_names"]
     .map((name) => readFileSync(new URL(`./migrations/${name}.sql`, import.meta.url), "utf8")).join("\n");
 const WEDNESDAY = Date.parse("2026-12-30T10:00:00Z");
 const WEEK = "2026-12-28";
@@ -128,7 +128,7 @@ test("login keeps one player per account and stores nothing readable from Google
     const first = await login("google-subject-1", 3, 4);
     const second = await login("google-subject-1", 5, 6);
     assert.notEqual(first, second);
-    assert.deepEqual((await league(second)).me, { emblem: 3, color: 4 });
+    assert.deepEqual((await league(second)).me, { emblem: 3, color: 4, firstName: null, namePublic: false });
     const stored = JSON.stringify([db.prepare("SELECT * FROM players").all(), db.prepare("SELECT * FROM sessions").all()]);
     for (const secret of ["google-subject-1", "reader@example.org", "Real Name", first, second]) assert.ok(!stored.includes(secret));
 });
@@ -164,7 +164,7 @@ test("scores rank players, never go down and stay possible", async (t) => {
     await score(b, 150);
     await score(b, 90);
     assert.deepEqual((await league(a)).table, [
-        { emblem: 2, color: 2, points: 150, me: false }, { emblem: 1, color: 1, points: 100, me: true },
+        { emblem: 2, color: 2, firstName: null, points: 150, me: false }, { emblem: 1, color: 1, firstName: null, points: 100, me: true },
     ]);
     // Wednesday: three days, plus one for clocks ahead of UTC.
     assert.equal(await score(a, 4 * MAX_DAILY_POINTS), 204);
@@ -255,8 +255,50 @@ test("a player can change the name", async (t) => {
     const { call, login, league } = setup(t);
     const token = await login("a");
     assert.equal((await call("PUT", "/profile", token, { emblem: 35, color: 23 })).status, 204);
-    assert.deepEqual((await league(token)).me, { emblem: 35, color: 23 });
+    assert.deepEqual((await league(token)).me, { emblem: 35, color: 23, firstName: null, namePublic: false });
     assert.equal((await call("PUT", "/profile", token, { emblem: 35, color: 24 })).status, 400);
+});
+
+test("strangers see a first name only when its owner made it public", async (t) => {
+    const { call, login, score, league } = setup(t);
+    const a = await login("a", 1), b = await login("b", 2);
+    await score(a, 10);
+    await score(b, 20);
+    const { code } = await (await call("POST", "/groups", a, { name: 0 })).json();
+    await call("POST", "/groups/join", b, { code });
+    const seen = async () => {
+        const { table, groups } = await league(b);
+        return [table, groups[0].members].map((rows) => rows.find((row) => !row.me).firstName);
+    };
+    const save = async (profile) => (await call("PUT", "/profile", a, { emblem: 1, color: 2, ...profile })).status;
+
+    assert.deepEqual(await seen(), [null, null]);
+    assert.equal(await save({ firstName: 107 }), 204);
+    assert.deepEqual(await seen(), [null, 107]);
+    // The owner's own row shows what others see.
+    assert.equal((await league(a)).table.find((row) => row.me).firstName, null);
+    assert.equal(await save({ firstName: 107, namePublic: true }), 204);
+    assert.deepEqual(await seen(), [107, 107]);
+    assert.deepEqual((await league(a)).me, { emblem: 1, color: 2, firstName: 107, namePublic: true });
+    // The app from before first names sends neither field.
+    assert.equal(await save({}), 204);
+    assert.deepEqual(await seen(), [107, 107]);
+    assert.equal(await save({ firstName: null, namePublic: true }), 204);
+    assert.deepEqual((await league(a)).me, { emblem: 1, color: 2, firstName: null, namePublic: false });
+    for (const bad of [{ firstName: 108 }, { firstName: -1 }, { firstName: "Sara" }, { namePublic: 1 }]) assert.equal(await save(bad), 400);
+});
+
+test("signing in again applies the name choice just made", async (t) => {
+    const { call, league } = setup(t);
+    const enter = async (choice) => {
+        const answer = await call("POST", "/login", null, { idToken: await idToken("a"), emblem: 1, color: 2, ...choice });
+        return (await league((await answer.json()).token)).me;
+    };
+    const me = { emblem: 1, color: 2 };
+    assert.deepEqual(await enter({ firstName: 5, namePublic: true }), { ...me, firstName: 5, namePublic: true });
+    assert.deepEqual(await enter({}), { ...me, firstName: 5, namePublic: true });
+    assert.deepEqual(await enter({ firstName: 6, namePublic: false }), { ...me, firstName: 6, namePublic: false });
+    assert.deepEqual(await enter({ firstName: null, namePublic: false }), { ...me, firstName: null, namePublic: false });
 });
 
 test("limits and malformed bodies", async (t) => {

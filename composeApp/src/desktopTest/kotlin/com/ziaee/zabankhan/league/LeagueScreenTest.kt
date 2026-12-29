@@ -33,7 +33,7 @@ import org.jetbrains.compose.resources.getStringArray
 class LeagueScreenTest {
     private val monday = Clock.System.todayIn(TimeZone.currentSystemDefault()).let { it.minus(it.dayOfWeek.isoDayNumber - 1, DateTimeUnit.DAY) }.toString()
     private val summary = ProgressSummary(900, 3, 0, 0, 0f, 212, 300, monday, emptyList())
-    private val table = List(12) { LeagueMember(it * 11 % 36, it * 7 % 24, 420 - it * 26, it == 3) }
+    private val table = List(12) { LeagueMember(it * 11 % 36, it * 7 % 24, 420 - it * 26, it == 3, firstName = (it * 23).takeIf { _ -> it % 3 == 0 }) }
     private val league = League(monday, LeagueName(3, 6), table = table, lastWeekFinal = true, lastWeek = table.take(9).map { it.copy(me = it === table[1]) },
         groups = listOf(LeagueGroup("K7M4QX", 2, table.take(5))))
     private val joined = LeagueState(joined = true, league = league, updatedAtMs = nowMs(), lastSummary = summary.copy(weekStart = previousWeek(monday),
@@ -63,6 +63,7 @@ class LeagueScreenTest {
             "join" to { LeagueJoinContent(false, null, {}, LeagueName(4, 1)) {} },
             "week" to { week(joined) },
             "friends" to { week(joined, friends = true) },
+            "named" to { LeagueJoinContent(false, null, {}, LeagueName(19, 0, 18)) {} },
             "nogroups" to { week(joined.copy(league = league.copy(groups = emptyList())), friends = true) },
             "result" to { LeagueResultContent(joined) {} },
             "offline" to { week(joined.copy(error = LeagueError.OFFLINE, league = league.copy(table = table.take(2).map { it.copy(me = it === table[1]) }, lastWeek = emptyList()))) },
@@ -120,6 +121,7 @@ class LeagueScreenTest {
     @Test fun everyNumberTheServerKnowsHasANameAndAPicture() {
         assertEquals(LEAGUE_EMBLEMS, emblems.toSet().size)
         assertEquals(LEAGUE_COLORS, emblemColors.toSet().size)
+        assertEquals((0 until LEAGUE_FIRST_NAMES).toList(), firstNameGroups.flatten())
         val before = Locale.getDefault()
         try {
             for (language in listOf("fa", "en", "fr")) {
@@ -127,12 +129,35 @@ class LeagueScreenTest {
                 runBlocking {
                     assertEquals(LEAGUE_EMBLEMS, getStringArray(Res.array.league_emblems).toSet().size, language)
                     assertEquals(LEAGUE_COLORS, getStringArray(Res.array.league_colors).toSet().size, language)
+                    assertEquals(LEAGUE_FIRST_NAMES, getStringArray(Res.array.league_first_names).toSet().size, language)
+                    assertEquals(firstNameGroups.size, getStringArray(Res.array.league_first_name_groups).size, language)
                     assertEquals(LEAGUE_EMBLEMS / EMBLEMS_PER_CATEGORY, getStringArray(Res.array.league_categories).size, language)
                 }
             }
         } finally {
             Locale.setDefault(before)
         }
+    }
+
+    @Test fun aFirstNameStaysAmongFriendsUntilTheLearnerDecides() = english {
+        var joinedAs: LeagueName? = null
+        setContent { Frame(rtl = false, dark = false) { LeagueJoinContent(false, null, {}, LeagueName(0, 0)) { joinedAs = it } } }
+        val join = onNodeWithText("Join with Google")
+        onNodeWithText("Show the name in the weekly table too").assertDoesNotExist()
+        onNodeWithText("First name (optional)").performScrollTo().performClick()
+        onNodeWithText("Boys").performScrollTo().performClick()
+        onNodeWithText("Arash").performScrollTo().performClick()
+        onNodeWithText("Arash · Violet Comet").assertExists()
+        waitForIdle()
+        ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File("build/league-screens").apply { mkdirs() }.resolve("en-names.png"))
+        join.performClick()
+        assertEquals(LeagueName(0, 0, 48, false), joinedAs)
+        onNodeWithText("Show the name in the weekly table too").performScrollTo().performClick()
+        join.performClick()
+        assertEquals(LeagueName(0, 0, 48, true), joinedAs)
+        onNode(hasText("No name") and hasClickAction()).performScrollTo().performClick()
+        join.performClick()
+        assertEquals(LeagueName(0, 0), joinedAs)
     }
 
     @Test fun anOldTableIsNotShownAsThisWeek() = english {

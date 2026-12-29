@@ -65,8 +65,13 @@ internal val emblemColors = listOf(
     // A newer server may know more names than this version.
     val emblem = stringArrayResource(Res.array.league_emblems).getOrNull(name.emblem).orEmpty()
     val color = stringArrayResource(Res.array.league_colors).getOrNull(name.color).orEmpty()
-    return stringResource(Res.string.league_name, emblem, color).trim()
+    val shown = stringResource(Res.string.league_name, emblem, color).trim()
+    val first = name.firstName?.let { stringArrayResource(Res.array.league_first_names).getOrNull(it) } ?: return shown
+    return stringResource(Res.string.league_full_name, first, shown)
 }
+
+/** Girls, boys and both, only for finding a name: the server never learns the group. New names get ranges of their own. */
+internal val firstNameGroups = listOf(0 until 48, 48 until 96, 96 until 108)
 
 /** A glossy hexagon in the color of the name. */
 @Composable internal fun LeagueAvatar(name: LeagueName, size: Dp, modifier: Modifier = Modifier) {
@@ -149,7 +154,7 @@ private val steps = listOf(
     Column(modifier.clearAndSetSemantics { contentDescription = label }, horizontalAlignment = Alignment.CenterHorizontally) {
         LeagueAvatar(member.name, when { large -> if (place == 0) 104.dp else 84.dp; place == 0 -> 64.dp; else -> 54.dp })
         Text(name, Modifier.padding(horizontal = 2.dp), color = Color.White, style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (member.me) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            fontWeight = if (member.me) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
         Canvas(Modifier.fillMaxWidth().padding(top = 6.dp).height(14.dp)) {
             drawPath(Path().apply {
                 moveTo(size.width * .1f, 0f); lineTo(size.width * .9f, 0f); lineTo(size.width, size.height); lineTo(0f, size.height); close()

@@ -9,6 +9,7 @@ a modified app can still invent plausible points.
 
 - A keyed hash of the Google account id, never the id, email, name or photo
 - The chosen emblem and color, as numbers the app translates
+- Optionally a first name from the app's list, as a number, and whether strangers may see it
 - Points per week, kept for eight weeks
 - A hash of each session token, valid for 180 days
 - Friend groups and their members
@@ -25,10 +26,10 @@ All bodies are JSON. Every address except `/health` and `/login` needs
 | Address | Body | Answer |
 |---|---|---|
 | `GET /health` | | plain text |
-| `POST /login` | `idToken`, `emblem`, `color` | `token`, `emblem`, `color` |
+| `POST /login` | `idToken`, `emblem`, `color`, optional `firstName`, `namePublic` | `token`, `emblem`, `color` |
 | `GET /league?week=` | | `week`, `me`, `table`, `lastWeek`, `lastWeekFinal`, `groups` |
 | `PUT /score` | `week`, `points` | 204 |
-| `PUT /profile` | `emblem`, `color` | 204 |
+| `PUT /profile` | `emblem`, `color`, optional `firstName`, `namePublic` | 204 |
 | `POST /groups` | `name` | `code`, or 409 at three groups |
 | `POST /groups/join` | `code` | 204, 404 for an unknown code, 409 with `reason`: `group_full` or `too_many_groups` |
 | `POST /groups/leave` | `code` | 204 |
@@ -36,8 +37,10 @@ All bodies are JSON. Every address except `/health` and `/login` needs
 
 `lastWeekFinal` turns true on Monday 12:00 UTC; until then the ranking of last week can change.
 
+Friend groups always carry `firstName`; `table` and `lastWeek` only when the player set `namePublic`.
+
 Other answers: 400 bad value, 401 sign in again, 429 wait a minute.
-Ranges: `emblem` 0-35, `color` 0-23, group `name` 0-11. Extend a list only at its end.
+Ranges: `emblem` 0-35, `color` 0-23, `firstName` 0-107 or null, group `name` 0-11. Extend a list only at its end.
 
 ## Deploy
 
@@ -57,6 +60,9 @@ Ranges: `emblem` 0-35, `color` 0-23, group `name` 0-11. Extend a list only at it
    npx wrangler secret put ACCOUNT_KEY
    npx wrangler deploy
    ```
+
+On every later release, apply the migrations before `npx wrangler deploy`: the
+new code reads the new columns.
 
 ## Verify
 

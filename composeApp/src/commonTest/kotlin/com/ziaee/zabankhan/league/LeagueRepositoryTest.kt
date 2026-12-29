@@ -52,7 +52,7 @@ class LeagueRepositoryTest {
         val league = repository()
         assertTrue(league.join("google", LeagueName(1, 2), summary(7)))
         assertEquals(listOf(
-            """POST /login null {"idToken":"google","emblem":1,"color":2}""",
+            """POST /login null {"idToken":"google","emblem":1,"color":2,"firstName":null,"namePublic":false}""",
             """PUT /score Bearer t1 {"week":"2026-12-28","points":7}""",
             "GET /league Bearer t1 ",
         ), requests)
@@ -172,5 +172,7 @@ class LeagueRepositoryTest {
         assertEquals(10, cardsForPoints(25))
         assertEquals("K7M4QX", cleanGroupCode(" k7m-4qx99"))
         repeat(50) { assertNotEquals(3, randomName(LeagueName(3, 1)).emblem) }
+        // Chance changes the emblem only, never the name or who may see it.
+        assertEquals(5 to true, randomName(LeagueName(3, 1, 5, true)).let { it.firstName to it.namePublic })
     }
 }

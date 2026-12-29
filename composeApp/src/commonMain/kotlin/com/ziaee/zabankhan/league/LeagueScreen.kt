@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -13,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -302,19 +304,17 @@ internal fun LeagueContent(state: LeagueState, summary: ProgressSummary, review:
             }), style = MaterialTheme.typography.titleLarge)
             when (sheet) {
                 LeagueSheet.Settings -> {
-                    SheetButton(stringResource(Res.string.league_rename)) { open(LeagueSheet.Rename) }
+                    // Until the league has loaded, saving would replace a name that is not shown.
+                    SheetButton(stringResource(Res.string.league_rename), enabled = state.league != null) { open(LeagueSheet.Rename) }
                     SheetButton(stringResource(Res.string.league_pause)) { open(LeagueSheet.Pause) }
                     SheetButton(stringResource(Res.string.league_delete), MaterialTheme.colorScheme.error) { open(LeagueSheet.Delete) }
                 }
                 LeagueSheet.Rename -> {
-                    val first = remember { state.league?.me ?: randomName() }
-                    var emblem by rememberSaveable { mutableIntStateOf(first.emblem) }
-                    var color by rememberSaveable { mutableIntStateOf(first.color) }
-                    val name = LeagueName(emblem, color)
-                    fun pick(next: LeagueName) { emblem = next.emblem; color = next.color }
+                    var name by rememberSaveable(stateSaver = nameSaver) { mutableStateOf(state.league?.me ?: randomName()) }
                     NameStage(name, Modifier.clip(MaterialTheme.shapes.large))
-                    NamePicker(name, ::pick)
-                    SheetButton(stringResource(Res.string.league_other_name)) { pick(randomName(name)) }
+                    NamePicker(name) { name = it }
+                    SheetButton(stringResource(Res.string.league_other_name)) { name = randomName(name) }
+                    FirstNamePicker(name) { name = it }
                     SheetError(state)
                     EditorialPrimaryButton(stringResource(Res.string.league_save), { perform { actions.rename(name) } }, Modifier.fillMaxWidth(), loading = state.busy)
                 }
@@ -348,8 +348,8 @@ internal fun LeagueContent(state: LeagueState, summary: ProgressSummary, review:
 
 internal fun cleanGroupCode(text: String) = text.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }.take(LEAGUE_CODE_LENGTH)
 
-@Composable private fun SheetButton(text: String, color: Color = MaterialTheme.colorScheme.primary, onClick: () -> Unit) =
-    OutlinedButton(onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = color)) { Text(text) }
+@Composable private fun SheetButton(text: String, color: Color = MaterialTheme.colorScheme.primary, enabled: Boolean = true, onClick: () -> Unit) =
+    OutlinedButton(onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled, colors = ButtonDefaults.outlinedButtonColors(contentColor = color)) { Text(text) }
 
 @Composable private fun SheetError(state: LeagueState) {
     state.error?.let { Text(errorText(it), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
@@ -375,15 +375,19 @@ internal fun cleanGroupCode(text: String) = text.uppercase().filter { it in 'A'.
 })
 
 /** A new emblem every time, so the change is always visible. */
-internal fun randomName(previous: LeagueName? = null) = LeagueName(
-    (0 until LEAGUE_EMBLEMS).filter { it != previous?.emblem }.random(), (0 until LEAGUE_COLORS).random())
+internal fun randomName(previous: LeagueName? = null) = (previous ?: LeagueName()).copy(
+    emblem = (0 until LEAGUE_EMBLEMS).filter { it != previous?.emblem }.random(), color = (0 until LEAGUE_COLORS).random())
+
+private val nameSaver = listSaver<LeagueName, Any?>({ listOf(it.emblem, it.color, it.firstName, it.namePublic) },
+    { LeagueName(it[0] as Int, it[1] as Int, it[2] as Int?, it[3] as Boolean) })
 
 @Composable private fun NameStage(name: LeagueName, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().background(StageColor).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         LeagueAvatar(name, 124.dp)
         Text(leagueName(name), Modifier.padding(top = 4.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = Color.White,
             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        Text(stringResource(Res.string.league_seen_as), color = StageSoft, style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(if (name.firstName == null || name.namePublic) Res.string.league_seen_as else Res.string.league_seen_by_friends),
+            textAlign = TextAlign.Center, color = StageSoft, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -398,7 +402,7 @@ internal fun randomName(previous: LeagueName? = null) = LeagueName(
     Row(Modifier.fillMaxWidth().selectableGroup()) {
         for (emblem in category * EMBLEMS_PER_CATEGORY until (category + 1) * EMBLEMS_PER_CATEGORY) {
             val option = name.copy(emblem = emblem)
-            val label = leagueName(option)
+            val label = leagueName(option.copy(firstName = null))
             Box(Modifier.weight(1f).clip(MaterialTheme.shapes.medium).then(if (option == name) Modifier.border(2.dp, ring, MaterialTheme.shapes.medium) else Modifier)
                 .selectable(option == name, role = Role.RadioButton) { pick(option) }.semantics { contentDescription = label }.padding(vertical = 5.dp),
                 contentAlignment = Alignment.Center) { LeagueAvatar(option, 48.dp) }
@@ -421,13 +425,42 @@ internal fun randomName(previous: LeagueName? = null) = LeagueName(
     }
 }
 
+@Composable private fun FirstNamePicker(name: LeagueName, pick: (LeagueName) -> Unit) {
+    val names = stringArrayResource(Res.array.league_first_names)
+    var open by rememberSaveable { mutableStateOf(false) }
+    var group by rememberSaveable { mutableIntStateOf(firstNameGroups.indexOfFirst { name.firstName != null && name.firstName in it }.coerceAtLeast(0)) }
+    OutlinedButton({ open = !open }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        Text(stringResource(Res.string.league_first_name), Modifier.weight(1f))
+        Text(name.firstName?.let(names::getOrNull) ?: stringResource(Res.string.league_no_first_name), fontWeight = FontWeight.Bold)
+        Icon(if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+    }
+    if (open) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            val titles = stringArrayResource(Res.array.league_first_name_groups)
+            titles.forEachIndexed { index, title -> SegmentedButton(index == group, { group = index }, SegmentedButtonDefaults.itemShape(index, titles.size), icon = {}) { Text(title) } }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(name.firstName == null, { pick(name.copy(firstName = null, namePublic = false)) }, { Text(stringResource(Res.string.league_no_first_name)) })
+            firstNameGroups[group].forEach { index ->
+                names.getOrNull(index)?.let { FilterChip(name.firstName == index, { pick(name.copy(firstName = index)) }, { Text(it) }) }
+            }
+        }
+    }
+    if (name.firstName != null) Row(Modifier.fillMaxWidth().toggleable(name.namePublic, role = Role.Switch) { pick(name.copy(namePublic = it)) }.heightIn(min = 56.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(Res.string.league_name_public))
+            Text(stringResource(if (name.namePublic) Res.string.league_name_public_on else Res.string.league_name_public_off),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(name.namePublic, null)
+    }
+}
+
 @Composable
-internal fun LeagueJoinContent(busy: Boolean, error: String?, back: () -> Unit, firstName: LeagueName = randomName(), join: (LeagueName) -> Unit) {
-    var emblem by rememberSaveable { mutableIntStateOf(firstName.emblem) }
-    var color by rememberSaveable { mutableIntStateOf(firstName.color) }
+internal fun LeagueJoinContent(busy: Boolean, error: String?, back: () -> Unit, initial: LeagueName = randomName(), join: (LeagueName) -> Unit) {
+    var name by rememberSaveable(stateSaver = nameSaver) { mutableStateOf(initial) }
     var choosing by rememberSaveable { mutableStateOf(false) }
-    val name = LeagueName(emblem, color)
-    fun pick(next: LeagueName) { emblem = next.emblem; color = next.color }
     Column(Modifier.fillMaxSize()) {
         EditorialTopAppBar(stringResource(Res.string.league_join_title), back)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -435,12 +468,13 @@ internal fun LeagueJoinContent(busy: Boolean, error: String?, back: () -> Unit, 
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton({ choosing = !choosing }, Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(Res.string.league_change_name)) }
-                    OutlinedButton({ pick(randomName(name)) }, Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(Res.string.league_other_name)) }
+                    OutlinedButton({ name = randomName(name) }, Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(Res.string.league_other_name)) }
                 }
-                if (choosing) NamePicker(name, ::pick)
+                if (choosing) NamePicker(name) { name = it }
+                FirstNamePicker(name) { name = it }
                 Text(stringResource(Res.string.league_join_heading), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(stringResource(Res.string.league_join_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                listOf(Res.string.league_privacy_name, Res.string.league_privacy_points, Res.string.league_privacy_delete).forEach {
+                listOf(Res.string.league_privacy_name, Res.string.league_privacy_first_name, Res.string.league_privacy_points, Res.string.league_privacy_delete).forEach {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("•")
                         Text(stringResource(it), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
