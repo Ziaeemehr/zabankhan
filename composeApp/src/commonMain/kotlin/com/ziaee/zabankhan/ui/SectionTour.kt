@@ -48,17 +48,19 @@ import org.jetbrains.compose.resources.stringResource
 internal enum class TourTarget {
     NEXT, EXPLORE, TABS, TEXT, PLAYBACK, SUBTITLE, TRANSLATE, SENTENCES, PRACTICE,
     LISTEN, RECORD, COMPARE, OPTIONS, CARD, ANSWERS, BOXES, PRONOUNCE,
-    AUTO_BACKUP, BACKUP_FILE, GOOGLE, SYNC, UNLOCK_LESSONS, LESSON_TEXT, SETTINGS,
+    AUTO_BACKUP, BACKUP_FILE, GOOGLE, SYNC, UNLOCK_LESSONS, LESSON_TEXT, HELP,
 }
 
-internal class TourStep(val target: TourTarget, val title: StringResource, val text: StringResource, val desktopText: StringResource = text)
+internal open class TourNote(val title: StringResource, val text: StringResource, val desktopText: StringResource = text)
+
+internal class TourStep(val target: TourTarget, title: StringResource, text: StringResource, desktopText: StringResource = text) : TourNote(title, text, desktopText)
 
 internal enum class TourSection(val title: StringResource, val steps: List<TourStep>) {
     HOME(Res.string.tour_home, listOf(
         TourStep(TourTarget.NEXT, Res.string.tour_home_next_title, Res.string.tour_home_next_text),
         TourStep(TourTarget.EXPLORE, Res.string.tour_home_explore_title, Res.string.tour_home_explore_text),
         TourStep(TourTarget.TABS, Res.string.tour_home_tabs_title, Res.string.tour_home_tabs_text),
-        TourStep(TourTarget.SETTINGS, Res.string.tour_home_help_title, Res.string.tour_home_help_text),
+        TourStep(TourTarget.HELP, Res.string.tour_home_help_title, Res.string.tour_home_help_text),
     )),
     LESSONS(Res.string.tour_lessons, listOf(
         TourStep(TourTarget.UNLOCK_LESSONS, Res.string.tour_lessons_unlock_title, Res.string.tour_lessons_unlock_text),

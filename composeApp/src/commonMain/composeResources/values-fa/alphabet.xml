@@ -55,4 +55,5 @@
     <string name="alphabet_guide_review">فردا مرور کن</string>
     <string name="alphabet_guide_review_body">اول بازی دیروز را تکرار کن، بعد ادامه بده.</string>
     <string name="alphabet_audio_error">صدا پخش نشد. برای تلاش دوباره لمس کنید.</string>
+    <string name="alphabet_minimize">کوچک کردن</string>
 </resources>

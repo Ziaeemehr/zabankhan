@@ -29,7 +29,7 @@
     <string name="home_view_guide_text">اول قدم بعدی را نشان می‌دهد و هر بخش را توضیح می‌دهد.</string>
     <string name="home_view_compact_text">همه چیز را در یک صفحه و بدون توضیح نشان می‌دهد.</string>
     <string name="tour_settings_title">آموزش بخش‌ها</string>
-    <string name="tour_settings_text">بخشی را انتخاب کنید تا آموزش کوتاهش دوباره نشان داده شود. اگر آن بخش متن، ویدیو یا مرور دارد، با باز کردن آن شروع می‌شود.</string>
+    <string name="tour_settings_text">همهٔ بخش‌ها با عکس و توضیح کوتاه، یکی پس از دیگری.</string>
     <string name="tour_skip">رد کردن</string>
     <string name="tour_next">بعدی</string>
     <string name="tour_done">فهمیدم</string>
@@ -90,6 +90,16 @@
     <string name="tour_lesson_text_title">هر درس نمای متن کامل هم دارد</string>
     <string name="tour_lesson_text_text">این دکمه کل درس را در یک صفحه نشان می‌دهد: گفت‌وگو، ترجمه، واژه‌ها و دستور زبان. با برگشت، درس گام‌به‌گام را از همان‌جا ادامه می‌دهید.</string>
     <string name="tour_home_help_title">این راهنما همیشه اینجاست</string>
-    <string name="tour_home_help_text">هر بخش بار اول آموزش کوتاهی نشان می‌دهد. برای دیدن دوباره، در تنظیمات به «عمومی» و بعد «آموزش بخش‌ها» بروید.</string>
-    <string name="tour_again">برای دیدن دوباره: تنظیمات، عمومی، «آموزش بخش‌ها».</string>
+    <string name="tour_home_help_text">هر بخش بار اول آموزش کوتاهی نشان می‌دهد. برای دیدن دوبارهٔ همه، همین علامت سؤال را بزنید.</string>
+    <string name="tour_again">برای دیدن دوباره: علامت سؤال در صفحهٔ خانه.</string>
+    <string name="tour_previous">قبلی</string>
+    <string name="tour_choose">انتخاب بخش</string>
+    <string name="tour_show_live">روی صفحهٔ واقعی نشان بده</string>
+    <string name="tour_live_note">وقتی آنجا درس، متن، ویدیو یا مرور را باز کنید، نشان داده می‌شود.</string>
+    <string name="tour_dictation_voice_title">ویدیو یا صدای آفلاین</string>
+    <string name="tour_dictation_voice_text">جمله را از یک ویدیوی واقعی بشنوید، یا صداها را یک بار دانلود کنید و بدون اینترنت تمرین کنید.</string>
+    <string name="tour_dictation_lesson_title">یک درس انتخاب کنید</string>
+    <string name="tour_dictation_lesson_text">هر درس پنج جمله و سه دور دارد: بشنوید و بخوانید، آنچه می‌شنوید بنویسید، بعد از روی معنی بنویسید.</string>
+    <string name="tour_dictation_options_title">صدا و اکسان</string>
+    <string name="tour_dictation_options_text">صدای ماشین تحریر را انتخاب کنید و بگویید حرف بزرگ و اکسان غلط حساب شود یا نه.</string>
 </resources>

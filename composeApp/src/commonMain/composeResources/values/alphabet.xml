@@ -55,4 +55,5 @@
     <string name="alphabet_guide_review">Review tomorrow</string>
     <string name="alphabet_guide_review_body">Play yesterday’s game again first, then go on.</string>
     <string name="alphabet_audio_error">Could not play the sound. Tap to try again.</string>
+    <string name="alphabet_minimize">Make smaller</string>
 </resources>

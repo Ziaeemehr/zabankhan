@@ -78,6 +78,7 @@ internal fun LearnScreen(
     downloads: LessonDownloadsState,
     finishedStudies: Map<String, Int>,
     openAlphabet: () -> Unit,
+    minimizeAlphabet: () -> Unit,
     plan: DailyPlanState?,
     alphabetSkipped: Boolean,
 ) {
@@ -127,7 +128,7 @@ internal fun LearnScreen(
             // Bundled, so it also serves a beginner who has not downloaded any lesson.
             // No key: the list would follow the card when it moves, and open scrolled down.
             fun alphabetCard() {
-                if (hasAlphabetLesson(language)) item { AlphabetEntryCard(language, finishedStudies, openAlphabet) }
+                if (hasAlphabetLesson(language)) item { AlphabetEntryCard(language, finishedStudies, !alphabetFirst, minimizeAlphabet, openAlphabet) }
             }
             // One clear start: the alphabet for a beginner, the next lesson for everyone else. Levels follow, then the tools.
             if (alphabetFirst) alphabetCard()

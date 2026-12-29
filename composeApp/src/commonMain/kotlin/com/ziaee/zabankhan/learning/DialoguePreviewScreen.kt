@@ -76,6 +76,8 @@ internal fun DialoguePreviewScreen(
     openAssessment: (String) -> Unit = {},
     openMidcourse: (String) -> Unit = {},
     openAlphabet: () -> Unit,
+    alphabetSmall: Boolean,
+    minimizeAlphabet: () -> Unit,
     feedbackPrefs: LessonFeedbackPrefs,
     returnLessonId: String?,
     onReturnLessonShown: () -> Unit,
@@ -207,7 +209,7 @@ internal fun DialoguePreviewScreen(
                 }
             }
             if (showAlphabet) item {
-                Box(Modifier.padding(vertical = 12.dp)) { AlphabetEntryCard(language, bestRecap, openAlphabet) }
+                Box(Modifier.padding(vertical = 12.dp)) { AlphabetEntryCard(language, bestRecap, alphabetSmall, minimizeAlphabet, openAlphabet) }
             }
             when {
                 result == null -> item { CircularProgressIndicator() }

@@ -34,7 +34,7 @@
     <string name="stats_learning">En cours</string>
     <string name="stats_known">Connus</string>
     <string name="stats_time_by_skill">Temps par compétence</string>
-    <string name="stats_time_by_skill_empty">Aucun temps d\'étude</string>
+    <string name="stats_time_by_skill_empty">Aucun temps d'étude</string>
     <string name="stats_duration_min">%1$d min</string>
     <string name="stats_duration_h_min">%1$d h %2$d min</string>
     <string name="stats_writing_week">Écriture · 7 derniers jours</string>

@@ -219,8 +219,9 @@ internal fun SettingsScreen(
     onAppLocaleSelected: (String) -> Unit = {},
     onBack: (() -> Unit)? = null,
     releaseAnnouncements: (() -> Unit)? = null,
-    openReviewSection: Boolean = false,
-    openTour: ((TourSection) -> Unit)? = null,
+    /** Shows only this one of the sections, without the menu. */
+    openSection: Int? = null,
+    openTours: (() -> Unit)? = null,
 ) {
     val repository = vm.container.settings
     val offlineAssistant = vm.container.offlineAssistant
@@ -237,7 +238,7 @@ internal fun SettingsScreen(
             kotlinx.coroutines.delay(300)
         }
     }
-    var guideScreen by remember { mutableStateOf<String?>(null) }
+    var guideScreen by rememberSaveable { mutableStateOf<String?>(null) }
     val learningLanguage = Languages.byCode(settings.learningLang.orEmpty()) ?: Languages.learnable.first()
     val tabTitles = listOf(
         Res.string.ed_settings_general,
@@ -250,8 +251,8 @@ internal fun SettingsScreen(
         Res.string.help_guides_title,
     ) + listOfNotNull(Res.string.feedback_title.takeIf { feedback != null }, Res.string.release_announcements_title.takeIf { releaseAnnouncements != null },
         Res.string.assistant_settings_title.takeIf { offlineAssistant.isSupported })
-    var selectedTab by rememberSaveable { mutableIntStateOf(if (openReviewSection) 4 else -1) }
-    BackHandler(enabled = (!openReviewSection && selectedTab >= 0) || guideScreen != null) {
+    var selectedTab by rememberSaveable { mutableIntStateOf(openSection ?: -1) }
+    BackHandler(enabled = (openSection == null && selectedTab >= 0) || guideScreen != null) {
         when (guideScreen) {
             "gestures" -> guideScreen = "help"
             "help" -> guideScreen = null
@@ -259,7 +260,7 @@ internal fun SettingsScreen(
         }
     }
     when (guideScreen) {
-        "help" -> { HelpGuidesScreen(onOpenGestures = { guideScreen = "gestures" }, onBack = { guideScreen = null }); return }
+        "help" -> { HelpGuidesScreen(openTours, onOpenGestures = { guideScreen = "gestures" }, onBack = { guideScreen = null }); return }
         "gestures" -> { com.ziaee.zabankhan.ui.reader.GestureGuideScreen(learningLanguage) { guideScreen = "help" }; return }
     }
     if (selectedTab == 6) {
@@ -271,7 +272,7 @@ internal fun SettingsScreen(
         topBar = {
             EditorialTopAppBar(
                 title = stringResource(tabTitles.getOrNull(selectedTab) ?: Res.string.nav_settings),
-                back = if (selectedTab >= 0 && !openReviewSection) ({ selectedTab = -1 }) else onBack,
+                back = if (selectedTab >= 0 && openSection == null) ({ selectedTab = -1 }) else onBack,
                 backLabel = stringResource(Res.string.accessibility_back),
                 windowInsets = TopAppBarDefaults.windowInsets,
             )
@@ -369,17 +370,6 @@ internal fun SettingsScreen(
                                         }
                                         Text(stringResource(if (state.homeView == HomeView.GUIDE) Res.string.home_view_guide_text else Res.string.home_view_compact_text),
                                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
-                                }
-                                openTour?.let { open ->
-                                    SettingsGroup(stringResource(Res.string.tour_settings_title)) {
-                                        Text(stringResource(Res.string.tour_settings_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        TourSection.entries.forEach { section ->
-                                            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open(section); if (section == TourSection.BACKUP) selectedTab = 5 }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                Text(stringResource(section.title), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            }
-                                        }
                                     }
                                 }
                                 com.ziaee.zabankhan.reminder.ReviewReminderSettings(vm, settings)
