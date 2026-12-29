@@ -53,11 +53,11 @@ class BundledLinksTest {
 
     @Test fun everyLanguageHasPreparedDictations() {
         for (language in Languages.learnable.map { it.code }) {
-            val lessons = parseDictationCourse(read("$language/dictation.json")).lessons
+            val course = parseDictationCourse(read("$language/dictation.json"))
+            assertTrue(course.voices != null && course.voices.sha256.length == 64, "$language: run tools/video_dictation/voices.py")
+            val lessons = course.lessons
             assertEquals(mapOf("A1" to 10, "A2" to 10, "B1" to 10), lessons.groupingBy { it.level }.eachCount(), language)
             assertEquals(lessons.size, lessons.map { it.id }.toSet().size, language)
-            val clips = File("src/commonMain/composeResources/files/$language/dictation").list().orEmpty().toSet()
-            assertEquals(lessons.flatMap { lesson -> lesson.recorded("fa").map { "${it.clip}.mp3" } }.toSet(), clips, language)
             for (lesson in lessons) {
                 assertEquals(5, lesson.sentences.size, lesson.id)
                 for (sentence in lesson.sentences) {

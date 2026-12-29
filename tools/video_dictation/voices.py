@@ -1,9 +1,12 @@
 """Record every prepared dictation sentence with Edge voices, so a lesson also works without YouTube.
 
-  uv run --with edge-tts,mlx-whisper tools/video_dictation/voices.py <lang>...     needs ffmpeg
+  uv run --with edge-tts,mlx-whisper tools/video_dictation/voices.py <lang or clip>...     needs ffmpeg
 
-Reads files/<lang>/dictation.json and writes files/<lang>/dictation/<lesson>.<number>.mp3. Existing clips are kept; delete one to
-make it again, and delete all of a lesson when its sentences change. Each clip is transcribed: one that is not understood
+The app downloads the recordings of a language as one pack from the zabankhan-langs repository (../zabankhan-langs here), for all
+languages: dictation/<lang>-<start of its sha256>.zip, with <lesson>.<number>.mp3 inside. Clips of the present pack are kept; name a
+clip (fr.a1.greet.2) or a lesson (fr.a1.greet) to record it again, as is needed when its sentences change. The new pack is written
+next to the old one, which published apps still use, and files/<lang>/dictation.json gets its size and sha256: publish the pack
+before the app. Run this after build.py too, which writes dictation.json without them. Each clip is transcribed: one that is not understood
 word for word in the right language is recorded again with another voice, and what is still wrong is listed at the end.
 """
 import asyncio
@@ -12,10 +15,13 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 import unicodedata
+import zipfile
 from pathlib import Path
 
 RESOURCES = Path(__file__).resolve().parents[2] / "composeApp/src/commonMain/composeResources/files"
+PACKS = Path(__file__).resolve().parents[3] / "zabankhan-langs/dictation"
 MODEL = "mlx-community/whisper-large-v3-turbo"
 
 # Women and men; the conversational multilingual voices take turns with the voices of the country.
@@ -110,11 +116,49 @@ def understood(lang, text, path):
     return "" if words(forced) == words(text) and len(text.split()) <= 3 else f"[{free['language']}] {forced.strip()}"
 
 
-async def main(langs):
+def unpack(lang, again, out):
+    """The clips of the present pack, without those that are to be made again."""
+    packs = sorted(PACKS.glob(f"{lang}-*.zip"), key=lambda path: path.stat().st_mtime)
+    if packs:
+        with zipfile.ZipFile(packs[-1]) as pack:
+            for name in pack.namelist():
+                if not any(name.startswith(f"{clip}.") for clip in again):
+                    (out / name).write_bytes(pack.read(name))
+
+
+def pack(lang, folder):
+    """The app reads stored entries only; fixed dates keep the same clips the same pack."""
+    course = json.loads((RESOURCES / lang / "dictation.json").read_text())
+    PACKS.mkdir(exist_ok=True)
+    temporary = PACKS / f"{lang}.tmp"
+    with zipfile.ZipFile(temporary, "w", zipfile.ZIP_STORED) as target:
+        for lesson in course["lessons"]:
+            for number in range(1, len(lesson["sentences"]) + 1):
+                name = f"{lesson['id']}.{number}.mp3"
+                target.writestr(zipfile.ZipInfo(name), (folder / name).read_bytes())
+    data = temporary.read_bytes()
+    sha = hashlib.sha256(data).hexdigest()
+    temporary.rename(PACKS / f"{lang}-{sha[:8]}.zip")
+    course = {"voices": {"sha256": sha, "bytes": len(data)}, "lessons": course["lessons"]}
+    (RESOURCES / lang / "dictation.json").write_text(json.dumps(course, ensure_ascii=False, separators=(",", ":")) + "\n")
+    print(f"{lang}-{sha[:8]}.zip {len(data)} bytes")
+
+
+async def main(names):
+    langs = list(dict.fromkeys(name.split(".")[0] for name in names))
+    with tempfile.TemporaryDirectory() as folder:
+        for lang in langs:
+            (Path(folder) / lang).mkdir()
+            unpack(lang, [name for name in names if name.startswith(f"{lang}.")], Path(folder) / lang)
+        await fill(langs, Path(folder))
+        for lang in langs:
+            pack(lang, Path(folder) / lang)
+
+
+async def fill(langs, folder):
     jobs = []
     for lang in langs:
-        out = RESOURCES / lang / "dictation"
-        out.mkdir(exist_ok=True)
+        out = folder / lang
         for offset, lesson in enumerate(json.loads((RESOURCES / lang / "dictation.json").read_text())["lessons"]):
             for number, sentence in enumerate(lesson["sentences"], 1):
                 clip = f"{lesson['id']}.{number}"
@@ -122,6 +166,8 @@ async def main(langs):
                     jobs.append((lang, clip, sentence["text"], *delivery(sentence, lesson["level"]), casting(lang, clip, number, offset), out / f"{clip}.mp3"))
     best = {}
     for attempt in range(4):
+        if not jobs:
+            break
         gate = asyncio.Semaphore(6)
 
         async def one(job):
@@ -141,8 +187,6 @@ async def main(langs):
                 best.pop(job[1], None)
         print(f"round {attempt + 1}: {len(jobs)} recorded, {len(failed)} not understood", flush=True)
         jobs = failed
-        if not jobs:
-            break
     print("\n".join(best.values()))
 
 

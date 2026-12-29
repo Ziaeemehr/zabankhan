@@ -45,7 +45,12 @@
     <string name="learn_write_key_sound">صدای تایپ</string>
     <string name="dictation_voice_video">ویدیو</string>
     <string name="dictation_voice_offline">صدای آفلاین</string>
-    <string name="dictation_voice_video_text">از یوتیوب پخش می‌شود. اگر باز نشد، صدای آفلاین جایش را می‌گیرد.</string>
-    <string name="dictation_voice_offline_text">صدای ضبط‌شدهٔ همراه برنامه، بدون مصرف اینترنت.</string>
+    <string name="dictation_voice_video_text">از یوتیوب پخش می‌شود. اگر باز نشد و صدای آفلاین را دانلود کرده باشید، آن صدا جایش را می‌گیرد.</string>
+    <string name="dictation_voice_offline_text">صدای ضبط‌شده که یک بار دانلود می‌شود و بعد از آن اینترنت نمی‌خواهد.</string>
+    <string name="dictation_voice_download">دانلود صدای آفلاین · %1$s</string>
+    <string name="dictation_voice_loading">در حال دانلود صدای آفلاین · %1$s٪</string>
+    <string name="dictation_voice_ready">صدای آفلاین دانلود شده · %1$s</string>
+    <string name="dictation_voice_failed">دانلود انجام نشد. اینترنت را بررسی کنید.</string>
+    <string name="dictation_voice_missing">صدای آفلاین دانلود نشده است و دستگاه شما جمله را می‌خواند.</string>
     <string name="dictation_video_replaced">ویدیو باز نشد و صدای آفلاین پخش می‌شود.</string>
 </resources>

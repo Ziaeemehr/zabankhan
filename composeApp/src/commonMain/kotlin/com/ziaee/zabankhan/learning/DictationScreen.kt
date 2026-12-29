@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.AppContainer
 import com.ziaee.zabankhan.app.LocalAppContainer
+import com.ziaee.zabankhan.backup.formatBackupSize
 import com.ziaee.zabankhan.data.AppSettings
 import com.ziaee.zabankhan.lang.LanguageSpec
 import com.ziaee.zabankhan.lang.Languages
@@ -130,12 +131,23 @@ internal fun DictationScreen(
     val options by prefs.options.collectAsState(DictationOptions())
     val mistakes by remember(language) { prefs.mistakes(language.code) }.collectAsState(emptyList())
     val course by produceState(DictationCourse(), language.code) { value = loadDictationCourse(language.code) }
+    val scope = rememberCoroutineScope()
+    val voices = container.dictationVoices
+    val voiceStates by voices.states.collectAsState()
+    LaunchedEffect(language.code, course.voices) { course.voices?.let { voices.check(language.code, it) } }
+    val voiceChoice: @Composable () -> Unit = {
+        DictationVoiceChoice(
+            options.offline, course.voices, voiceStates[language.code],
+            change = { scope.launch { prefs.setOffline(it) } },
+            download = { course.voices?.let { voices.download(language.code, it) } },
+            delete = { voices.delete(language.code) },
+        )
+    }
     val results by remember(language) { prefs.lessonResults(language.code) }.collectAsState(emptyMap())
     val plan by container.settings.dailyPlan.state.collectAsState(null)
     var chosenLevel by rememberSaveable(language.code) { mutableStateOf<String?>(null) }
     val level = chosenLevel ?: course.levelFor(plan?.levels?.get(language.code))
     val colors = interactiveLessonColors()
-    val scope = rememberCoroutineScope()
     val fixed = lesson != null || videoId.isNotBlank() || path.isNotBlank()
     var session by rememberSaveable(language.code, settings.meaningLang, lesson?.id, videoId, path, stateSaver = sessionSaver) { mutableStateOf(null) }
     var setNumber by rememberSaveable { mutableIntStateOf(0) }
@@ -252,8 +264,7 @@ internal fun DictationScreen(
             loading || fixed && current == null && message == null -> Box(page, Alignment.Center) { CircularProgressIndicator() }
             current == null && fixed -> Box(page.padding(22.dp), Alignment.Center) { message?.let { DictationMessage(it, colors) } }
             current == null -> DictationStart(
-                page, colors, course, results, level, settings.meaningLang, mistakes.size, message, options.offline,
-                setOffline = { scope.launch { prefs.setOffline(it) } },
+                page, colors, course, results, level, settings.meaningLang, mistakes.size, message, voiceChoice,
                 selectLevel = { chosenLevel = it },
                 open = ::open,
                 start = { source = it; message = null; if (it == DictationSource.VIDEOS) openVideos() else scope.launch { start() } },
@@ -268,7 +279,7 @@ internal fun DictationScreen(
                 ) { if (next != null) open(next) else session = null }
             }
             current.round == DictationRound.DONE -> DictationResult(page, current, language, options, colors) { scope.launch { start() } }
-            else -> DictationExercise(page, container, settings, language, current, options, options.offline && !fixed, colors, change = { edited ->
+            else -> DictationExercise(page, container, settings, language, current, options, options.offline && !fixed, course.voices, colors, change = { edited ->
                 val live = session
                 if (live != null && live.round == current.round && live.index == current.index) {
                     session = live.copy(typed = edited.typed, hinted = edited.hinted)
@@ -279,7 +290,7 @@ internal fun DictationScreen(
             }
         }
     }
-    if (settingsOpen) DictationSettingsSheet(options, prefs, sources = !fixed && course.lessons.isNotEmpty()) { settingsOpen = false }
+    if (settingsOpen) DictationSettingsSheet(options, prefs, voiceChoice.takeIf { !fixed && course.lessons.isNotEmpty() }) { settingsOpen = false }
 }
 
 /** Sentences of every lesson the learner has read; a beginner gets the first lesson of their level. */
@@ -336,8 +347,7 @@ private fun DictationStart(
     locale: String,
     mistakes: Int,
     message: StringResource?,
-    offline: Boolean,
-    setOffline: (Boolean) -> Unit,
+    voiceChoice: @Composable () -> Unit,
     selectLevel: (String) -> Unit,
     open: (DictationLesson) -> Unit,
     start: (DictationSource) -> Unit,
@@ -351,7 +361,7 @@ private fun DictationStart(
         ) {
             LessonCoverImage("meeting", Modifier.fillMaxWidth().aspectRatio(440 / 176f).clip(RoundedCornerShape(20.dp)))
             if (course.lessons.isNotEmpty()) {
-                DictationVoiceChoice(offline, setOffline)
+                voiceChoice()
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     course.levels.forEach { value ->
                         val done = course.lessons.count { it.level == value && it.id in results }
@@ -430,6 +440,7 @@ private fun DictationExercise(
     session: DictationSession,
     options: DictationOptions,
     offline: Boolean,
+    voices: DictationVoicePack?,
     colors: InteractiveLessonColors,
     change: (DictationSession) -> Unit,
     next: (correct: Boolean) -> Unit,
@@ -453,6 +464,7 @@ private fun DictationExercise(
     var request by remember(sentence.id, round) { mutableStateOf(0 to 1f) }
     var heard by remember(sentence.id, round) { mutableIntStateOf(0) }
     var playing by remember { mutableStateOf(false) }
+    var deviceReads by remember { mutableStateOf(false) }
     val player = remember { createAudioPlayer() }
     val tts = remember { createTts() }
     val lessons = remember { mutableMapOf<String, Map<String, DialoguePreviewLesson>>() }
@@ -468,7 +480,10 @@ private fun DictationExercise(
             if (video != null) {
                 if (!video.playPart(sentence, request.second)) { youtubeDown = true; return@LaunchedEffect }
             } else if (sentence.clip.isNotBlank()) {
-                player.playFrom(dictationClipPath(language.code, sentence.clip), 0, request.second)
+                val clip = container.dictationVoices.clip(language.code, voices, sentence.clip)
+                deviceReads = clip == null
+                if (clip != null) player.playFrom(clip, 0, request.second)
+                else ttsSpeak(tts, sentence.text, language.code, settings.speechRate * request.second)
             } else {
                 val lesson = lessons.getOrPut(sentence.level) {
                     loadDialogueBundle(language.code, sentence.level).lessons.associateBy { it.id }
@@ -518,7 +533,8 @@ private fun DictationExercise(
                 )
             }
             Text(count, color = colors.muted, style = MaterialTheme.typography.labelLarge.forContent(count))
-            if (replaced && !offline) DictationText(stringResource(Res.string.dictation_video_replaced), colors.orangeInk, style = MaterialTheme.typography.bodySmall)
+            if (deviceReads && !showsVideo) DictationText(stringResource(Res.string.dictation_voice_missing), colors.orangeInk, style = MaterialTheme.typography.bodySmall)
+            else if (replaced && !offline) DictationText(stringResource(Res.string.dictation_video_replaced), colors.orangeInk, style = MaterialTheme.typography.bodySmall)
             else if (videoError != null) DictationText(stringResource(Res.string.watch_video_unavailable), colors.orangeInk)
             DictationText(
                 stringResource(when (round) {
@@ -742,7 +758,7 @@ private fun correctedSentence(typed: String, sentence: String, language: Languag
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-private fun DictationSettingsSheet(options: DictationOptions, prefs: DictationPrefs, sources: Boolean, close: () -> Unit) {
+private fun DictationSettingsSheet(options: DictationOptions, prefs: DictationPrefs, voiceChoice: (@Composable () -> Unit)?, close: () -> Unit) {
     val scope = rememberCoroutineScope()
     val clips = rememberKeySounds(options.sound)
     var picked by remember { mutableStateOf<KeySound?>(null) }
@@ -754,7 +770,7 @@ private fun DictationSettingsSheet(options: DictationOptions, prefs: DictationPr
     LaunchedEffect(clips) { if (picked == options.sound) playPreview() }
     EditorialBottomSheet(close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (sources) DictationVoiceChoice(options.offline) { scope.launch { prefs.setOffline(it) } }
+            voiceChoice?.invoke()
             Text(stringResource(Res.string.dictation_key_sound), style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
@@ -775,9 +791,16 @@ private fun DictationSettingsSheet(options: DictationOptions, prefs: DictationPr
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-private fun DictationVoiceChoice(offline: Boolean, change: (Boolean) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+private fun DictationVoiceChoice(
+    offline: Boolean,
+    pack: DictationVoicePack?,
+    state: DictationVoiceState?,
+    change: (Boolean) -> Unit,
+    download: () -> Unit,
+    delete: () -> Unit,
+) = Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         listOf(false to Res.string.dictation_voice_video, true to Res.string.dictation_voice_offline).forEachIndexed { index, (value, label) ->
             SegmentedButton(offline == value, { change(value) }, SegmentedButtonDefaults.itemShape(index, 2)) { Text(stringResource(label)) }
@@ -787,6 +810,24 @@ private fun DictationVoiceChoice(offline: Boolean, change: (Boolean) -> Unit) = 
         stringResource(if (offline) Res.string.dictation_voice_offline_text else Res.string.dictation_voice_video_text), Modifier.fillMaxWidth(),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    if (pack == null || state == null) return@Column
+    val size = formatBackupSize(stringResource(Res.string.batch_a_backup_size_mb), pack.bytes)
+    if (state is DictationVoiceState.Loading) {
+        val percent = formatReaderNumber(state.percent)
+        Text(stringResource(Res.string.dictation_voice_loading, percent), style = MaterialTheme.typography.labelLarge)
+        LinearProgressIndicator({ state.percent / 100f }, Modifier.fillMaxWidth())
+    } else FlowRow(verticalArrangement = Arrangement.Center, itemVerticalAlignment = Alignment.CenterVertically) {
+        if (state == DictationVoiceState.Ready) {
+            Text(stringResource(Res.string.dictation_voice_ready, size), style = MaterialTheme.typography.labelLarge)
+            TextButton(delete) { Text(stringResource(Res.string.delete)) }
+        } else {
+            if (state == DictationVoiceState.Failed) Text(
+                stringResource(Res.string.dictation_voice_failed), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
+            )
+            FilledTonalButton(download) { Text(stringResource(Res.string.dictation_voice_download, size)) }
+        }
+    }
 }
 
 @Composable

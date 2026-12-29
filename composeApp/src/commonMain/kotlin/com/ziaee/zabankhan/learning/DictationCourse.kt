@@ -40,7 +40,7 @@ internal data class DictationLesson(
 }
 
 @Serializable
-internal data class DictationCourse(val lessons: List<DictationLesson> = emptyList()) {
+internal data class DictationCourse(val lessons: List<DictationLesson> = emptyList(), val voices: DictationVoicePack? = null) {
     val levels: List<String> get() = lessons.map { it.level }.distinct()
 
     /** The level of the learner, or the nearest one below it that has lessons. */
@@ -68,9 +68,6 @@ internal data class DictationCourse(val lessons: List<DictationLesson> = emptyLi
 private val courseJson = Json { ignoreUnknownKeys = true }
 
 internal fun parseDictationCourse(text: String): DictationCourse = courseJson.decodeFromString(text)
-
-internal suspend fun dictationClipPath(language: String, clip: String): String =
-    bundledClipPath("files/$language/dictation/$clip.mp3", "dictation/$clip.mp3")
 
 /** Empty when the language has no prepared dictations. */
 internal suspend fun loadDictationCourse(language: String): DictationCourse = try {

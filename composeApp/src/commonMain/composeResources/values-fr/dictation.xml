@@ -45,7 +45,12 @@
     <string name="learn_write_key_sound">Son du clavier</string>
     <string name="dictation_voice_video">Vidéo</string>
     <string name="dictation_voice_offline">Voix hors ligne</string>
-    <string name="dictation_voice_video_text">Depuis YouTube. Sans connexion, la voix hors ligne prend le relais.</string>
-    <string name="dictation_voice_offline_text">Des voix enregistrées, fournies avec l’application. Aucune connexion utilisée.</string>
+    <string name="dictation_voice_video_text">Depuis YouTube. Sans connexion, la voix hors ligne prend le relais si vous l’avez téléchargée.</string>
+    <string name="dictation_voice_offline_text">Des voix enregistrées, à télécharger une seule fois. Ensuite, aucune connexion n’est utilisée.</string>
+    <string name="dictation_voice_download">Télécharger la voix hors ligne · %1$s</string>
+    <string name="dictation_voice_loading">Téléchargement de la voix hors ligne · %1$s %</string>
+    <string name="dictation_voice_ready">Voix hors ligne téléchargée · %1$s</string>
+    <string name="dictation_voice_failed">Le téléchargement a échoué. Vérifiez votre connexion.</string>
+    <string name="dictation_voice_missing">La voix hors ligne n’est pas téléchargée : votre appareil lit la phrase.</string>
     <string name="dictation_video_replaced">La vidéo ne s’est pas ouverte : vous entendez la voix hors ligne.</string>
 </resources>
