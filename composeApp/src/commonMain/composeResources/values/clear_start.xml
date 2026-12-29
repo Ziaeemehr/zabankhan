@@ -29,7 +29,7 @@
     <string name="home_view_guide_text">Shows your next step first and explains each section.</string>
     <string name="home_view_compact_text">Shows everything on one screen, without explanations.</string>
     <string name="tour_settings_title">Section tours</string>
-    <string name="tour_settings_text">Choose a section to see its short tour again. It appears when you open a text, a video or a review there.</string>
+    <string name="tour_settings_text">Every section with a picture and short notes, one after another.</string>
     <string name="tour_skip">Skip</string>
     <string name="tour_next">Next</string>
     <string name="tour_done">Got it</string>
@@ -90,6 +90,16 @@
     <string name="tour_lesson_text_title">Every lesson has a full text</string>
     <string name="tour_lesson_text_text">This button shows the whole lesson on one page: dialogue, translation, words and grammar. Go back to continue step by step from the same place.</string>
     <string name="tour_home_help_title">Where to find this help</string>
-    <string name="tour_home_help_text">Each section shows a short tour the first time you open it. To see one again, go to Settings, General, “Section tours”.</string>
-    <string name="tour_again">See it again: Settings, General, “Section tours”.</string>
+    <string name="tour_home_help_text">Each section shows a short tour the first time you open it. To see them all again, press this question mark.</string>
+    <string name="tour_again">See it again: the question mark on the Home screen.</string>
+    <string name="tour_previous">Back</string>
+    <string name="tour_choose">Choose a section</string>
+    <string name="tour_show_live">Show it on the real screen</string>
+    <string name="tour_live_note">It appears when you open a lesson, a text, a video or a review there.</string>
+    <string name="tour_dictation_voice_title">Video or offline voice</string>
+    <string name="tour_dictation_voice_text">Hear each sentence in a real video, or download the voices once and practise without internet.</string>
+    <string name="tour_dictation_lesson_title">Choose a lesson</string>
+    <string name="tour_dictation_lesson_text">Every lesson has five sentences and three rounds: listen and read, write what you hear, then write it from its meaning.</string>
+    <string name="tour_dictation_options_title">Sound and accents</string>
+    <string name="tour_dictation_options_text">Choose the typewriter sound, and whether capital letters and accents count as mistakes.</string>
 </resources>

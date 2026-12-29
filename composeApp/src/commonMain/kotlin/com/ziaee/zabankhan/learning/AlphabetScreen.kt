@@ -36,14 +36,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CloseFullscreen
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -100,6 +103,8 @@ import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.speech.createAudioPlayer
 import com.ziaee.zabankhan.ui.EditorialIconButton
+import com.ziaee.zabankhan.ui.EditorialListRow
+import com.ziaee.zabankhan.ui.EditorialCard
 import com.ziaee.zabankhan.ui.EditorialTopAppBar
 import com.ziaee.zabankhan.ui.contentStyle
 import com.ziaee.zabankhan.ui.languageName
@@ -661,11 +666,19 @@ private fun ColumnScope.AlphabetGuide(taughtByLetter: Boolean, colors: Interacti
     }
 }
 
-/** The way in: a card on the Learn screen and the first stop of the A1 lesson path. */
+/**
+ * The way in, on the Learn screen and at the start of the A1 lesson path. The big card is for a beginner who has not
+ * put it away with [minimize]; everyone else gets one [small] row.
+ */
 @Composable
-internal fun AlphabetEntryCard(language: String, finished: Map<String, Int>, open: () -> Unit) {
+internal fun AlphabetEntryCard(language: String, finished: Map<String, Int>, small: Boolean, minimize: () -> Unit, open: () -> Unit) {
     val lesson by produceState<AlphabetLesson?>(null, language) { value = loadAlphabetLesson(language) }
-    val done = lesson?.isFinished(language, finished) == true
+    if (small || lesson?.isFinished(language, finished) == true) {
+        EditorialCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
+            EditorialListRow(stringResource(Res.string.alphabet_title), Icons.Default.SortByAlpha, open)
+        }
+        return
+    }
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(alphabetYellow).clickable(role = Role.Button, onClick = open).heightIn(min = 112.dp),
         contentAlignment = Alignment.CenterStart,
@@ -675,7 +688,13 @@ internal fun AlphabetEntryCard(language: String, finished: Map<String, Int>, ope
         }
         Column(Modifier.padding(start = 16.dp, end = 128.dp, top = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             AlphabetText(stringResource(Res.string.alphabet_title), alphabetNavy, 18, FontWeight.ExtraBold)
-            AlphabetText(stringResource(if (done) Res.string.alphabet_station_done else Res.string.alphabet_entry_body), alphabetNavy, 14)
+            AlphabetText(stringResource(Res.string.alphabet_entry_body), alphabetNavy, 14)
+        }
+        IconButton(minimize, Modifier.align(Alignment.TopEnd)) {
+            // A white spot keeps it apart from the big letter.
+            Box(Modifier.size(32.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.CloseFullscreen, stringResource(Res.string.alphabet_minimize), Modifier.size(18.dp), tint = alphabetNavy)
+            }
         }
     }
 }

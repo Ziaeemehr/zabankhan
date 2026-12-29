@@ -295,12 +295,14 @@ private fun NavHostController.navigateToTab(route: String) {
                 }
             }
             /** The learner knows the alphabet, so it stops being the suggested start. */
+            val minimizeAlphabet = { vm.action { container.settings.start.skipAlphabet(prefs.learningLang.orEmpty()) } }
             val openFirstLesson = {
-                vm.action { container.settings.start.skipAlphabet(prefs.learningLang.orEmpty()) }
+                minimizeAlphabet()
                 nav.navigate("learn/dialogues?level=${com.ziaee.zabankhan.learning.learningLevels.first()}") {
                     popUpTo("learn/alphabet") { inclusive = true }
                 }
             }
+            val openTours = { nav.navigate("tours") { launchSingleTop = true } }
             /** Opens the section where its tour will show; a video or a text only when the learner has one. */
             val openTour: (TourSection) -> Unit = { section ->
                 vm.action {
@@ -311,7 +313,7 @@ private fun NavHostController.navigateToTab(route: String) {
                         TourSection.CARDS -> nav.navigateToTab("review")
                         // The tour of a lesson opens with the lesson that the learner chooses there.
                         TourSection.LESSONS, TourSection.LESSON -> nav.navigate("learn/dialogues")
-                        TourSection.BACKUP -> Unit // Settings opens its own backup page.
+                        TourSection.BACKUP -> nav.navigate("backup-settings")
                         TourSection.READER -> container.texts.observeRecent(prefs.learningLang.orEmpty()).first().firstOrNull { it.pdfPath == null }
                             ?.let { nav.navigate(readerRoute(it.id)) } ?: nav.navigateToTab("library")
                         TourSection.VIDEO, TourSection.SHADOW -> {
@@ -395,7 +397,7 @@ private fun NavHostController.navigateToTab(route: String) {
                     },
                 ) { navModifier ->
                 CompositionLocalProvider(LocalOpenTopic provides openTopic) { NavHost(nav, "home", navModifier) {
-                    composable("home") { HomeScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("review") }, { nav.navigate("videos") }, { nav.navigate("statistics") }, { nav.navigate("discover") }, { nav.navigate("grammar") }, { nav.navigate("exams") }, { nav.navigate("settings") }, { nav.navigate("words") { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }, { nav.navigate("news") }, datasets = { nav.navigate("datasets") }, resources = { nav.navigate("resources") }, achievements = { nav.navigate("achievements") }, watchVideo = { video, path, subs -> nav.navigate(watchRoute(video, path, subs)) }, shadow = { nav.navigate("shadow") }, feedback = openFeedback, openDictionary = { nav.navigate("dictionary") }, releaseAnnouncements = { nav.navigate("release-announcements") }, openLesson = openDialogueLesson, library = { nav.navigateToTab("library") }, lessonDownloads = lessonDownloads, planLevel = { nav.navigate("plan-level") { launchSingleTop = true } }, openAlphabet = { nav.navigate("learn/alphabet") { launchSingleTop = true } }, openFirstLesson = openFirstLesson) }
+                    composable("home") { HomeScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("review") }, { nav.navigate("videos") }, { nav.navigate("statistics") }, { nav.navigate("discover") }, { nav.navigate("grammar") }, { nav.navigate("exams") }, { nav.navigate("settings") }, { nav.navigate("words") { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }, { nav.navigate("news") }, datasets = { nav.navigate("datasets") }, resources = { nav.navigate("resources") }, achievements = { nav.navigate("achievements") }, watchVideo = { video, path, subs -> nav.navigate(watchRoute(video, path, subs)) }, shadow = { nav.navigate("shadow") }, feedback = openFeedback, openDictionary = { nav.navigate("dictionary") }, releaseAnnouncements = { nav.navigate("release-announcements") }, openLesson = openDialogueLesson, library = { nav.navigateToTab("library") }, lessonDownloads = lessonDownloads, planLevel = { nav.navigate("plan-level") { launchSingleTop = true } }, openAlphabet = { nav.navigate("learn/alphabet") { launchSingleTop = true } }, openFirstLesson = openFirstLesson, openTours = openTours) }
                     composable("plan-level") { com.ziaee.zabankhan.plan.PlanLevelScreen(vm, prefs) { nav.popBackStack() } }
                     composable("library") { LibraryScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("videos") }, { nav.navigate("discover") }, openAt = { id, query ->
                         nav.navigate(readerRoute(id, query))
@@ -459,6 +461,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             downloadsRevision = lessonDownloads.revision,
                             finishedStudies = bestRecap,
                             openAlphabet = { nav.navigate("learn/alphabet") },
+                            minimizeAlphabet = minimizeAlphabet,
                             plan = plan,
                             alphabetSkipped = start?.alphabetSkipped?.contains(language) != false,
                         )
@@ -483,6 +486,8 @@ private fun NavHostController.navigateToTab(route: String) {
                         val documents by remember(language) { container.texts.observeAll(language) }.collectAsState(emptyList())
                         val bestCorrect by container.settings.lessonAnswers.best.collectAsState(emptyMap())
                         val bestRecap by container.settings.recapAnswers.best.collectAsState(emptyMap())
+                        val plan by container.settings.dailyPlan.state.collectAsState(null)
+                        val start by container.settings.start.state.collectAsState(null)
                         val returnLessonId by navEntry.savedStateHandle
                             .getStateFlow<String?>(lessonPathReturnKey, null).collectAsState()
                         val pathLifecycle by navEntry.lifecycle.currentStateFlow.collectAsState()
@@ -498,6 +503,10 @@ private fun NavHostController.navigateToTab(route: String) {
                             bestRecap = bestRecap,
                             openRecap = { unit -> nav.navigate("learn/recap/${unit.level}/${unit.id}") },
                             openAlphabet = { nav.navigate("learn/alphabet") },
+                            alphabetSmall = !com.ziaee.zabankhan.plan.startsWithAlphabet(plan?.levels?.get(language),
+                                alphabetOpen = start?.alphabetSkipped?.contains(language) == false,
+                                lessonFinished = plan?.let { com.ziaee.zabankhan.plan.anyLessonFinished(language, it.lessons, documents) } != false),
+                            minimizeAlphabet = minimizeAlphabet,
                             openLesson = openDialogueLesson,
                             initialLevel = navEntry.arguments?.read { getString("level") },
                             openAssessment = { level -> nav.navigate("learn/assessment/$level") },
@@ -649,12 +658,16 @@ private fun NavHostController.navigateToTab(route: String) {
                             onManageDecks = { nav.navigate("words") })
                     }
                     composable("review-settings") {
-                        SettingsScreen(vm, prefs, onBack = { nav.popBackStack() }, openReviewSection = true)
+                        SettingsScreen(vm, prefs, onBack = { nav.popBackStack() }, openSection = 4)
                     }
+                    composable("backup-settings") {
+                        SettingsScreen(vm, prefs, onBack = { nav.popBackStack() }, openSection = 5)
+                    }
+                    composable("tours") { TourBookScreen(openTour) { nav.popBackStack() } }
                     composable("settings") {
                         SettingsScreen(vm, prefs, { nav.navigate("statistics") }, { nav.navigate("grammar") },
                             { nav.navigate("exams") }, { nav.navigate("licenses") }, feedback = openFeedback,
-                            onAppLocaleSelected = onAppLocaleSelected, onBack = { nav.popBackStack() }, releaseAnnouncements = { nav.navigate("release-announcements") }, openTour = openTour)
+                            onAppLocaleSelected = onAppLocaleSelected, onBack = { nav.popBackStack() }, releaseAnnouncements = { nav.navigate("release-announcements") }, openTours = openTours)
                     }
                     composable("release-announcements") { com.ziaee.zabankhan.announcements.ReleaseAnnouncementsScreen(vm) { nav.popBackStack() } }
                     container.feedback?.let { client ->

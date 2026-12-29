@@ -29,7 +29,7 @@
     <string name="home_view_guide_text">Montre d’abord la prochaine étape et explique chaque section.</string>
     <string name="home_view_compact_text">Montre tout sur un écran, sans explications.</string>
     <string name="tour_settings_title">Visites guidées</string>
-    <string name="tour_settings_text">Choisissez une section pour revoir sa visite. Elle apparaît quand vous y ouvrez un texte, une vidéo ou une révision.</string>
+    <string name="tour_settings_text">Chaque section en image, avec de courtes explications, l’une après l’autre.</string>
     <string name="tour_skip">Passer</string>
     <string name="tour_next">Suivant</string>
     <string name="tour_done">Compris</string>
@@ -90,6 +90,16 @@
     <string name="tour_lesson_text_title">Chaque leçon a un texte intégral</string>
     <string name="tour_lesson_text_text">Ce bouton montre toute la leçon sur une page : dialogue, traduction, mots et grammaire. Revenez en arrière pour continuer au même endroit.</string>
     <string name="tour_home_help_title">Où retrouver cette aide</string>
-    <string name="tour_home_help_text">Chaque section montre une courte visite la première fois. Pour la revoir, ouvrez Réglages, Général, « Visites guidées ».</string>
-    <string name="tour_again">Pour la revoir : Réglages, Général, « Visites guidées ».</string>
+    <string name="tour_home_help_text">Chaque section montre une courte visite la première fois. Pour tout revoir, appuyez sur ce point d’interrogation.</string>
+    <string name="tour_again">Pour la revoir : le point d’interrogation de l’écran d’accueil.</string>
+    <string name="tour_previous">Précédent</string>
+    <string name="tour_choose">Choisir une section</string>
+    <string name="tour_show_live">Montrer sur le vrai écran</string>
+    <string name="tour_live_note">La visite apparaît quand vous y ouvrez une leçon, un texte, une vidéo ou une révision.</string>
+    <string name="tour_dictation_voice_title">Vidéo ou voix hors ligne</string>
+    <string name="tour_dictation_voice_text">Écoutez chaque phrase dans une vraie vidéo, ou téléchargez les voix une fois pour travailler sans Internet.</string>
+    <string name="tour_dictation_lesson_title">Choisissez une leçon</string>
+    <string name="tour_dictation_lesson_text">Chaque leçon a cinq phrases et trois étapes : écouter et lire, écrire ce que vous entendez, puis écrire à partir du sens.</string>
+    <string name="tour_dictation_options_title">Son et accents</string>
+    <string name="tour_dictation_options_text">Choisissez le son de la machine à écrire, et si les majuscules et les accents comptent comme des fautes.</string>
 </resources>

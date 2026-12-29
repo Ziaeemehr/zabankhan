@@ -55,4 +55,5 @@
     <string name="alphabet_guide_review">Révisez demain</string>
     <string name="alphabet_guide_review_body">Rejouez d’abord le jeu d’hier, puis continuez.</string>
     <string name="alphabet_audio_error">Lecture impossible. Touchez pour réessayer.</string>
+    <string name="alphabet_minimize">Réduire</string>
 </resources>

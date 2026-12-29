@@ -16,10 +16,18 @@ import com.ziaee.zabankhan.resources.*
 
 @Composable
 fun HelpGuidesScreen(
+    onOpenTours: (() -> Unit)?,
     onOpenGestures: () -> Unit,
     onBack: () -> Unit
 ) {
     GuideScaffold(Res.string.help_guides_title, onBack) {
+        if (onOpenTours != null) EditorialCard(onClick = onOpenTours) {
+            ListItem(
+                headlineContent = { Text(stringResource(Res.string.tour_settings_title)) },
+                supportingContent = { Text(stringResource(Res.string.tour_settings_text)) },
+                leadingContent = { Icon(Icons.Default.HelpOutline, contentDescription = null) }
+            )
+        }
         EditorialCard(onClick = onOpenGestures) {
             ListItem(
                 headlineContent = { Text(desktopStringResource(Res.string.gesture_guide_title, Res.string.gesture_guide_title_desktop)) },

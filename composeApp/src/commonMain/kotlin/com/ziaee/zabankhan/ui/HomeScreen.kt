@@ -68,6 +68,7 @@ import com.ziaee.zabankhan.ui.Icon
     lessonDownloads: LessonDownloadsState? = null,
     openAlphabet: () -> Unit = {},
     openFirstLesson: () -> Unit = {},
+    openTours: () -> Unit = {},
 ) {
     val motivation by vm.progress.collectAsState()
     val lang = requireNotNull(settings.learningLang)
@@ -231,7 +232,8 @@ import com.ziaee.zabankhan.ui.Icon
                             Icon(Icons.Default.Add, stringResource(Res.string.add_text))
                         }
                     })
-                    IconButton(onClick = openSettings, modifier = Modifier.tourTarget(TourTarget.SETTINGS)) { Icon(Icons.Default.Settings, stringResource(Res.string.nav_settings)) }
+                    IconButton(onClick = openTours, modifier = Modifier.tourTarget(TourTarget.HELP)) { Icon(Icons.Default.HelpOutline, stringResource(Res.string.tour_settings_title)) }
+                    IconButton(onClick = openSettings) { Icon(Icons.Default.Settings, stringResource(Res.string.nav_settings)) }
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
