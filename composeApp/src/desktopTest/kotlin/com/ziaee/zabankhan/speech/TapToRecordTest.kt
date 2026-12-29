@@ -63,4 +63,19 @@ class TapToRecordTest {
         it.waitForIdle()
         assertEquals(listOf("start", "cancel"), log)
     }
+
+    /** Two references to one local function are equal even when they captured different values. */
+    @Test fun clickAfterSavingUsesTheCurrentStartFunction() = runComposeUiTest {
+        var busy by mutableStateOf(true)
+        setContent {
+            val blocked = busy
+            fun start(): Boolean { if (!blocked) log += "start"; return !blocked }
+            Box(Modifier.testTag("mic").size(50.dp).tapToRecord(false, ::start, {}, {}))
+        }
+        busy = false
+        waitForIdle()
+        onNodeWithTag("mic").performMouseInput { click() }
+        waitForIdle()
+        assertEquals(listOf("start"), log)
+    }
 }

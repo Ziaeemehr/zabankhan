@@ -111,7 +111,8 @@ internal fun Modifier.tapToRecord(
     val isRecording by rememberUpdatedState(recording)
     val cancel by rememberUpdatedState(onCancel)
     DisposableEffect(Unit) { onDispose { if (isRecording) cancel() } }
-    return clip(CircleShape).clickable(role = Role.Button) { if (recording) onStop() else onStart() }
+    // References to one local function are equal whatever they captured, so a remembered click could keep an outdated onStart.
+    return clip(CircleShape).clickable(role = Role.Button, onClick = @DontMemoize { if (recording) onStop() else onStart() })
 }
 
 /** What the next tap on the microphone does. */
