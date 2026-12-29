@@ -26,3 +26,27 @@ suspend fun writePaced(bytes: ByteArray, chunkBytes: Int, pauseMs: Long, write: 
         if (start < bytes.size) delay(pauseMs)
     }
 }
+
+private const val FRAME = SAMPLE_RATE * 30 / 1000
+private const val PAUSE_FRAMES = 20 // 600 ms
+private const val VOICED_FRAMES = 5
+
+/** The spoken parts of a long recording, cut in the middle of its pauses. A system recognizer returns only what comes before the first pause. */
+internal fun splitAtPauses(pcm: ShortArray): List<ShortArray> {
+    val levels = DoubleArray(pcm.size / FRAME) { f -> (f * FRAME until (f + 1) * FRAME).sumOf { abs(pcm[it].toInt()).toDouble() } / FRAME }
+    if (levels.isEmpty()) return listOf(pcm)
+    val limit = maxOf(levels.sorted()[(levels.size - 1) * 9 / 10] * 0.12, 60.0)
+    val parts = mutableListOf<ShortArray>()
+    var start = 0; var voiced = 0; var quiet = 0
+    levels.forEachIndexed { f, level ->
+        if (level < limit) { quiet++; return@forEachIndexed }
+        if (quiet >= PAUSE_FRAMES && voiced >= VOICED_FRAMES) {
+            val cut = (f - quiet / 2) * FRAME
+            parts += pcm.copyOfRange(start, cut)
+            start = cut; voiced = 0
+        }
+        quiet = 0; voiced++
+    }
+    if (voiced >= VOICED_FRAMES || parts.isEmpty()) parts += pcm.copyOfRange(start, pcm.size)
+    return parts
+}

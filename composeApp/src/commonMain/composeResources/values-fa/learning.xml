@@ -162,15 +162,9 @@
     <string name="learn_lesson_cant_speak">الان نمی‌توانم صحبت کنم</string>
     <string name="learn_retell_guide_show">راهنمای دریافت بازخورد</string>
     <string name="learn_retell_guide_hide">پنهان کردن راهنما</string>
-    <string name="learn_retell_guide">روی کپی دستور بزن و آن را در یک برنامهٔ گفت‌وگوی هوش مصنوعی با حالت صوتی (ChatGPT، Gemini یا Claude) بچسبان. بازگویی‌ات را با صدا بگو تا بازخورد بگیری؛ یا آن را تایپ کن / از میکروفون صفحه‌کلید پایین برای بازخورد درون‌برنامه‌ای استفاده کن.</string>
-    <string name="learn_retell_guide_desktop">روی کپی دستور بزن و آن را در یک برنامهٔ گفت‌وگوی هوش مصنوعی با حالت صوتی (ChatGPT، Gemini یا Claude) بچسبان. بازگویی‌ات را با صدا بگو تا بازخورد بگیری؛ یا آن را پایین تایپ کن تا در خود برنامه بازخورد بگیری.</string>
-    <string name="learn_retell_copy_prompt">کپی دستور</string>
+    <string name="learn_retell_guide">بازگویی‌ات را بگو یا بنویس. بعد از مدل آفلاین یا مدل ابری خودت همین‌جا بازخورد بگیر، یا همه را برای چتی مثل ChatGPT، Gemini یا Claude کپی کن.</string>
     <string name="learn_retell_copied">کپی شد</string>
     <string name="learn_retell_your_answer">بازگویی تو</string>
-    <string name="learn_retell_get_feedback">دریافت بازخورد هوش مصنوعی</string>
-    <string name="learn_retell_loading">در حال دریافت بازخورد…</string>
-    <string name="learn_retell_error">دریافت بازخورد ناموفق بود (%1$s)</string>
-    <string name="learn_retell_missing_key">کلید API را در تنظیمات &gt; موتور ترجمه اضافه کن.</string>
     <string name="learn_write_daily_tab">روزانه</string>
     <string name="learn_write_picture_tab">توصیف تصویر</string>
     <string name="learn_write_tcf_tab">TCF کانادا</string>
@@ -275,12 +269,16 @@
     <string name="learn_resources_tile_title">منابع بیشتر</string>
     <string name="learn_resources_tile_subtitle">واژه‌ها را ذخیره کن و دستور زبان را مرور کن.</string>
     <string name="learn_retell_write_edit">نوشتن / ویرایش</string>
-    <string name="learn_retell_mic_start_stop">شروع / توقف میکروفون</string>
-    <string name="learn_retell_mic_short">میکروفون</string>
-    <string name="learn_retell_listening">در حال شنیدن…</string>
-    <string name="learn_speech_not_available">تشخیص گفتار در دسترس نیست.</string>
     <string name="learn_retell_done">تمام</string>
     <string name="learn_weak_topic_wrong">%1$s پاسخ غلط</string>
     <string name="learn_weak_topic_practice">تمرین این مبحث</string>
     <string name="learn_weak_topic_note">یادداشت دستور زبان</string>
+    <string name="learn_retell_speak">بگو تا برایت نوشته شود</string>
+    <string name="learn_retell_stop">توقف و تبدیل به متن</string>
+    <string name="learn_retell_writing">در حال نوشتن گفته‌هایت…</string>
+    <string name="learn_retell_time_left">در حال شنیدن… %1$s ثانیه مانده</string>
+    <string name="learn_retell_edit_hint">روی متن بزن تا واژه‌هایی را که اشتباه شنیده شده درست کنی.</string>
+    <string name="learn_retell_copy_chat">کپی برای چت هوش مصنوعی</string>
+    <string name="learn_retell_copy_hint">متن درس، بازگویی تو و درخواست تصحیح با هم کپی می‌شود. آن را در ChatGPT، Gemini یا Claude بچسبان.</string>
+    <string name="learn_retell_copy_empty_hint">اول بگو یا بنویس تا بازگویی خودت هم فرستاده شود. بدون آن، هوش مصنوعی از تو می‌خواهد درس را تعریف کنی.</string>
 </resources>

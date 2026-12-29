@@ -231,7 +231,7 @@ import com.ziaee.zabankhan.ui.Icon
                             Icon(Icons.Default.Add, stringResource(Res.string.add_text))
                         }
                     })
-                    IconButton(onClick = openSettings) { Icon(Icons.Default.Settings, stringResource(Res.string.nav_settings)) }
+                    IconButton(onClick = openSettings, modifier = Modifier.tourTarget(TourTarget.SETTINGS)) { Icon(Icons.Default.Settings, stringResource(Res.string.nav_settings)) }
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

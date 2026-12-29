@@ -42,6 +42,10 @@ import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.data.TextDocument
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.speech.createAudioPlayer
+import com.ziaee.zabankhan.ui.SectionTour
+import com.ziaee.zabankhan.ui.TourSection
+import com.ziaee.zabankhan.ui.TourTarget
+import com.ziaee.zabankhan.ui.tourTarget
 import com.ziaee.zabankhan.ui.EditorialCard
 import com.ziaee.zabankhan.ui.EditorialIconButton
 import com.ziaee.zabankhan.ui.EditorialProgressIndicator
@@ -153,6 +157,7 @@ internal fun DialoguePreviewScreen(
             onReturnLessonShown()
         }
     }
+    SectionTour(TourSection.LESSONS, ready = lessons.isNotEmpty() && !levelMenuOpen, onStart = { playingLesson = null })
     Column(Modifier.fillMaxSize()) {
         EditorialTopAppBar(
             stringResource(Res.string.learn_general_path),
@@ -166,7 +171,7 @@ internal fun DialoguePreviewScreen(
                     Icons.AutoMirrored.Filled.LibraryBooks,
                     stringResource(Res.string.learn_level_resources, level),
                 )
-                LessonFeedbackMenu(feedbackPrefs, feedback, learningSettings = true)
+                Box(Modifier.tourTarget(TourTarget.UNLOCK_LESSONS)) { LessonFeedbackMenu(feedbackPrefs, feedback, learningSettings = true) }
             },
         )
         LazyColumn(

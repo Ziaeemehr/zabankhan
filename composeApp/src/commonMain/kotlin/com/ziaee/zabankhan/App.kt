@@ -309,6 +309,8 @@ private fun NavHostController.navigateToTab(route: String) {
                     when (section) {
                         TourSection.HOME -> nav.navigateToTab("home")
                         TourSection.CARDS -> nav.navigateToTab("review")
+                        // The tour of a lesson opens with the lesson that the learner chooses there.
+                        TourSection.LESSONS, TourSection.LESSON -> nav.navigate("learn/dialogues")
                         TourSection.BACKUP -> Unit // Settings opens its own backup page.
                         TourSection.READER -> container.texts.observeRecent(prefs.learningLang.orEmpty()).first().firstOrNull { it.pdfPath == null }
                             ?.let { nav.navigate(readerRoute(it.id)) } ?: nav.navigateToTab("library")

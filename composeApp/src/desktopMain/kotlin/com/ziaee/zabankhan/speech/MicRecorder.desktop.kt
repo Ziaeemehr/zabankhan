@@ -11,7 +11,7 @@ import javax.sound.sampled.TargetDataLine
 import kotlin.concurrent.thread
 import kotlinx.coroutines.*
 
-private const val MAX_BYTES = SAMPLE_RATE * 30 * 2
+private const val MAX_BYTES = SAMPLE_RATE * 62 * 2
 private val micFormat = AudioFormat(SAMPLE_RATE.toFloat(), 16, 1, true, false)
 internal fun desktopMicAvailable(): Boolean = AudioSystem.isLineSupported(DataLine.Info(TargetDataLine::class.java, micFormat))
 

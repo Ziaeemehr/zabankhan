@@ -126,6 +126,7 @@ private class IosRecognizer : SpeechRecognizer {
         val previousOptions = session.categoryOptions
         clearRecording()
         var latest: RecognizedSpeech? = null
+        val joined = UtteranceJoiner().takeIf { maxMs > 15_000 }
         try {
             check(authorizeMic()) { "Microphone or speech permission denied" }
             val recognizer = SFSpeechRecognizer(NSLocale(locale)) ?: error("Speech recognition unavailable")
@@ -145,7 +146,9 @@ private class IosRecognizer : SpeechRecognizer {
                             val segments = result.bestTranscription.segments.filterIsInstance<SFTranscriptionSegment>()
                             val first = segments.firstOrNull()?.timestamp ?: 0.0
                             val last = segments.lastOrNull()?.let { it.timestamp + it.duration } ?: first
-                            latest = RecognizedSpeech(result.bestTranscription.formattedString, ((last - first) * 1000).toLong())
+                            val said = result.bestTranscription.formattedString
+                            joined?.add(said, ended = result.speechRecognitionMetadata != null)
+                            latest = RecognizedSpeech(joined?.text ?: said, ((last - first) * 1000).toLong())
                         }
                         if (continuation.isActive && (error != null || result?.final == true)) {
                             val recognized = latest

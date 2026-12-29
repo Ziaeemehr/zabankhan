@@ -162,15 +162,9 @@
     <string name="learn_lesson_cant_speak">Can't speak now</string>
     <string name="learn_retell_guide_show">How to get feedback</string>
     <string name="learn_retell_guide_hide">Hide guide</string>
-    <string name="learn_retell_guide">Tap Copy prompt and paste it into a voice-capable chat AI app (ChatGPT, Gemini, or Claude voice mode). Speak your retelling to get feedback, or type it / use the keyboard mic below for in-app feedback.</string>
-    <string name="learn_retell_guide_desktop">Tap Copy prompt and paste it into a voice-capable chat AI app (ChatGPT, Gemini, or Claude voice mode). Speak your retelling to get feedback, or type it below for in-app feedback.</string>
-    <string name="learn_retell_copy_prompt">Copy prompt</string>
+    <string name="learn_retell_guide">Speak or type your retelling. Then get corrections in the app, from the on-device or your cloud model, or copy everything for a chat AI such as ChatGPT, Gemini or Claude.</string>
     <string name="learn_retell_copied">Copied</string>
     <string name="learn_retell_your_answer">Your retelling</string>
-    <string name="learn_retell_get_feedback">Get AI feedback</string>
-    <string name="learn_retell_loading">Getting feedback…</string>
-    <string name="learn_retell_error">Feedback failed (%1$s)</string>
-    <string name="learn_retell_missing_key">Add an API key in Settings &gt; Translation engine.</string>
     <string name="learn_write_daily_tab">Daily</string>
     <string name="learn_write_picture_tab">Pictures</string>
     <string name="learn_write_tcf_tab">TCF Canada</string>
@@ -275,12 +269,16 @@
     <string name="learn_resources_tile_title">More resources</string>
     <string name="learn_resources_tile_subtitle">Save words, review grammar, and keep learning.</string>
     <string name="learn_retell_write_edit">Write / edit</string>
-    <string name="learn_retell_mic_start_stop">Mic start / stop</string>
-    <string name="learn_retell_mic_short">Mic</string>
-    <string name="learn_retell_listening">Listening…</string>
-    <string name="learn_speech_not_available">Speech recognition is not available.</string>
     <string name="learn_retell_done">Done</string>
     <string name="learn_weak_topic_wrong">%1$s wrong</string>
     <string name="learn_weak_topic_practice">Practice this topic</string>
     <string name="learn_weak_topic_note">Grammar note</string>
+    <string name="learn_retell_speak">Speak, and it is written for you</string>
+    <string name="learn_retell_stop">Stop and write it down</string>
+    <string name="learn_retell_writing">Writing down what you said…</string>
+    <string name="learn_retell_time_left">Listening… %1$s seconds left</string>
+    <string name="learn_retell_edit_hint">Tap the text to fix words that were misheard.</string>
+    <string name="learn_retell_copy_chat">Copy for a chat AI</string>
+    <string name="learn_retell_copy_hint">Copies the lesson text, your retelling and a request for corrections. Paste it into ChatGPT, Gemini or Claude.</string>
+    <string name="learn_retell_copy_empty_hint">Speak or write first to send your own retelling. Without it, the chat AI asks you to retell the lesson.</string>
 </resources>

@@ -48,7 +48,7 @@ import org.jetbrains.compose.resources.stringResource
 internal enum class TourTarget {
     NEXT, EXPLORE, TABS, TEXT, PLAYBACK, SUBTITLE, TRANSLATE, SENTENCES, PRACTICE,
     LISTEN, RECORD, COMPARE, OPTIONS, CARD, ANSWERS, BOXES, PRONOUNCE,
-    AUTO_BACKUP, BACKUP_FILE, GOOGLE, SYNC,
+    AUTO_BACKUP, BACKUP_FILE, GOOGLE, SYNC, UNLOCK_LESSONS, LESSON_TEXT, SETTINGS,
 }
 
 internal class TourStep(val target: TourTarget, val title: StringResource, val text: StringResource, val desktopText: StringResource = text)
@@ -58,6 +58,13 @@ internal enum class TourSection(val title: StringResource, val steps: List<TourS
         TourStep(TourTarget.NEXT, Res.string.tour_home_next_title, Res.string.tour_home_next_text),
         TourStep(TourTarget.EXPLORE, Res.string.tour_home_explore_title, Res.string.tour_home_explore_text),
         TourStep(TourTarget.TABS, Res.string.tour_home_tabs_title, Res.string.tour_home_tabs_text),
+        TourStep(TourTarget.SETTINGS, Res.string.tour_home_help_title, Res.string.tour_home_help_text),
+    )),
+    LESSONS(Res.string.tour_lessons, listOf(
+        TourStep(TourTarget.UNLOCK_LESSONS, Res.string.tour_lessons_unlock_title, Res.string.tour_lessons_unlock_text),
+    )),
+    LESSON(Res.string.tour_lesson, listOf(
+        TourStep(TourTarget.LESSON_TEXT, Res.string.tour_lesson_text_title, Res.string.tour_lesson_text_text),
     )),
     READER(Res.string.tour_reader, listOf(
         TourStep(TourTarget.TEXT, Res.string.tour_reader_word_title, Res.string.tour_reader_word_text),
@@ -200,14 +207,14 @@ internal fun TourHost(prefs: StartPrefs, content: @Composable () -> Unit) {
                 BackHandler { finish() }
                 CoversVideo()
                 val step = run.steps[tour.index.coerceAtMost(run.steps.lastIndex)]
-                TourOverlay(step, tour.index, run.steps.size, tour.bounds(step.target)?.translate(-origin), ::finish, ::next)
+                TourOverlay(step, tour.index, run.steps.size, run.section != TourSection.HOME, tour.bounds(step.target)?.translate(-origin), ::finish, ::next)
             }
         }
     }
 }
 
 @Composable
-private fun TourOverlay(step: TourStep, index: Int, count: Int, target: Rect?, skip: () -> Unit, next: () -> Unit) {
+private fun TourOverlay(step: TourStep, index: Int, count: Int, tellWhereAgain: Boolean, target: Rect?, skip: () -> Unit, next: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val density = LocalDensity.current
     val gap = with(density) { 6.dp.toPx() }
@@ -231,11 +238,13 @@ private fun TourOverlay(step: TourStep, index: Int, count: Int, target: Rect?, s
                     .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(stringResource(step.title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(desktopStringResource(step.text, step.desktopText), style = MaterialTheme.typography.bodyMedium)
+                    // Home shows the place itself; its tour does not open by itself in the compact view.
+                    if (tellWhereAgain && index == count - 1) Text(stringResource(Res.string.tour_again), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     val last = index == count - 1
                     if (!last) TextButton(skip, contentPadding = PaddingValues(horizontal = 8.dp)) { Text(stringResource(Res.string.tour_skip)) }
-                    Text(stringResource(Res.string.tour_count, formatReaderNumber(index + 1), formatReaderNumber(count)), Modifier.weight(1f).padding(horizontal = 8.dp),
+                    Text(if (count == 1) "" else stringResource(Res.string.tour_count, formatReaderNumber(index + 1), formatReaderNumber(count)), Modifier.weight(1f).padding(horizontal = 8.dp),
                         style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
                     Button(next) { Text(stringResource(if (last) Res.string.tour_done else Res.string.tour_next)) }
                 }

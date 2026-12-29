@@ -8,7 +8,7 @@ import android.media.AudioTrack
 import android.media.MediaRecorder
 import kotlin.concurrent.thread
 
-private const val MAX_SAMPLES = SAMPLE_RATE * 30
+private const val MAX_SAMPLES = SAMPLE_RATE * 62
 
 
 /** Records mono 16 kHz PCM into memory. Never touches disk. Caller must hold RECORD_AUDIO. */

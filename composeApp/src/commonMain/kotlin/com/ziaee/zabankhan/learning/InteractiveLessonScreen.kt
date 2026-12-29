@@ -93,6 +93,10 @@ import com.ziaee.zabankhan.speech.createAudioPlayer
 import com.ziaee.zabankhan.speech.createTts
 import com.ziaee.zabankhan.speech.createSpeechRecognizer
 import com.ziaee.zabankhan.speech.passes
+import com.ziaee.zabankhan.ui.SectionTour
+import com.ziaee.zabankhan.ui.TourSection
+import com.ziaee.zabankhan.ui.TourTarget
+import com.ziaee.zabankhan.ui.tourTarget
 import com.ziaee.zabankhan.ui.LocalDesktopLayout
 import com.ziaee.zabankhan.ui.reader.ReaderSelection
 import com.ziaee.zabankhan.ui.reader.ShadowingAlignment
@@ -292,6 +296,10 @@ internal fun InteractiveLessonScreen(
             if (dialogue != null) revealedTurns = dialogue.to
         }
     }
+
+    // The dialogue starts again after the tour, so none of it is lost under the balloon.
+    SectionTour(TourSection.LESSON, ready = !summary && !working && !dictionaryOpen && practiceNote == null && page == InteractiveLessonPage.None,
+        onStart = ::stopTurn, onEnd = { revealedTurns = (step as? LessonStep.Dialogue)?.from ?: 0; audioRequest = null })
 
     val task = interactiveTask(step, lesson, questions, meaningLocale)
     val continueLabel = stringResource(Res.string.learn_lesson_continue)
@@ -702,7 +710,7 @@ private fun InteractiveLessonHeader(
         }
         }
         if (!summary) {
-        IconButton(onClick = openLessonText, enabled = enabled, modifier = Modifier.size(44.dp)) {
+        IconButton(onClick = openLessonText, enabled = enabled, modifier = Modifier.size(44.dp).tourTarget(TourTarget.LESSON_TEXT)) {
             Icon(Icons.AutoMirrored.Outlined.Article, stringResource(Res.string.learn_full_lesson_text), Modifier.size(24.dp), tint = colors.muted)
         }
         IconButton(onClick = openResources, enabled = enabled, modifier = Modifier.size(44.dp)) {

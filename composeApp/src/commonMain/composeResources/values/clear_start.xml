@@ -83,4 +83,13 @@
     <string name="tour_backup_google_text">Optional. Your backups go to your own Google Drive. On a new device, sign in with the same account and choose “Restore”.</string>
     <string name="tour_backup_sync_title">Same words on every device</string>
     <string name="tour_backup_sync_text">With the same Google account, your words, texts and reviews stay in step on your phone and computer.</string>
+    <string name="tour_lessons">Lesson path</string>
+    <string name="tour_lessons_unlock_title">Open any lesson</string>
+    <string name="tour_lessons_unlock_text">Lessons open one after another. To choose freely, open this menu and turn on “Unlock all lessons”.</string>
+    <string name="tour_lesson">Inside a lesson</string>
+    <string name="tour_lesson_text_title">Every lesson has a full text</string>
+    <string name="tour_lesson_text_text">This button shows the whole lesson on one page: dialogue, translation, words and grammar. Go back to continue step by step from the same place.</string>
+    <string name="tour_home_help_title">Where to find this help</string>
+    <string name="tour_home_help_text">Each section shows a short tour the first time you open it. To see one again, go to Settings, General, “Section tours”.</string>
+    <string name="tour_again">See it again: Settings, General, “Section tours”.</string>
 </resources>

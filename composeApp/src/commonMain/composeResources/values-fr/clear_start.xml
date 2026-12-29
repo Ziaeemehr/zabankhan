@@ -83,4 +83,13 @@
     <string name="tour_backup_google_text">Facultatif. Vos sauvegardes vont dans votre propre Google Drive. Sur un nouvel appareil, connectez-vous avec le même compte et choisissez « Restaurer ».</string>
     <string name="tour_backup_sync_title">Les mêmes mots partout</string>
     <string name="tour_backup_sync_text">Avec le même compte Google, vos mots, textes et révisions restent synchronisés entre téléphone et ordinateur.</string>
+    <string name="tour_lessons">Parcours des leçons</string>
+    <string name="tour_lessons_unlock_title">Ouvrez n’importe quelle leçon</string>
+    <string name="tour_lessons_unlock_text">Les leçons s’ouvrent l’une après l’autre. Pour choisir librement, activez « Déverrouiller toutes les leçons » dans ce menu.</string>
+    <string name="tour_lesson">Dans une leçon</string>
+    <string name="tour_lesson_text_title">Chaque leçon a un texte intégral</string>
+    <string name="tour_lesson_text_text">Ce bouton montre toute la leçon sur une page : dialogue, traduction, mots et grammaire. Revenez en arrière pour continuer au même endroit.</string>
+    <string name="tour_home_help_title">Où retrouver cette aide</string>
+    <string name="tour_home_help_text">Chaque section montre une courte visite la première fois. Pour la revoir, ouvrez Réglages, Général, « Visites guidées ».</string>
+    <string name="tour_again">Pour la revoir : Réglages, Général, « Visites guidées ».</string>
 </resources>

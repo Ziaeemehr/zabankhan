@@ -17,6 +17,9 @@ import kotlinx.coroutines.completeWith
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import org.vosk.Model
@@ -60,6 +63,20 @@ internal suspend fun recognizeWithOnlineRetry(preferOffline: Boolean, attempt: s
         try { return attempt(offline) } catch (_: SpeechServiceException) { offline = false; delay(500) }
     }
     return attempt(offline)
+}
+
+/** One failed or stuck part becomes "…" so the learner sees the gap and keeps the rest; it is an error only when nothing works. */
+internal suspend fun recognizeParts(parts: List<ShortArray>, recognize: suspend (ShortArray) -> String): String {
+    val texts = mutableListOf<String?>()
+    for (part in parts) {
+        var failure: Exception? = null
+        texts += try {
+            withTimeoutOrNull(25_000 + durationMsOf(part.size)) { recognize(part).trim() }
+        } catch (e: CancellationException) { throw e } catch (e: Exception) { failure = e; null }
+        // Two failures and no success: the service is not working, so do not make the learner wait for every part.
+        if (texts.none { it != null } && (texts.size == 2 || texts.size == parts.size)) throw failure ?: IllegalStateException("Speech recognition timed out")
+    }
+    return texts.map { it ?: "…" }.filter { it.isNotEmpty() }.joinToString(" ")
 }
 
 /** Some recognizers (Google on-device, fed via EXTRA_AUDIO_SOURCE) deliver the text only as
@@ -125,7 +142,14 @@ class AndroidSpeechEngine(private val context: Context, private val locale: Stri
         if (feedsAudio) recorder.start() else newRecognizer().startListening(baseIntent(locale !in withoutOfflinePack))
     }
 
-    suspend fun stop(): Recording {
+    /** Before API 33 the recognizer owns the microphone and ends by itself at the first pause; otherwise only [stop] ends the recording. */
+    suspend fun awaitOwnEnd() {
+        val live = result.takeUnless { feedsAudio } ?: awaitCancellation()
+        live.join()
+    }
+
+    /** [freeSpeech] has pauses, so its parts are recognized one by one. */
+    suspend fun stop(freeSpeech: Boolean = false): Recording {
         if (!feedsAudio) {
             recognizer?.stopListening()
             // The service owned the microphone, so this audio cannot be sent again: only the next attempt goes online.
@@ -134,13 +158,15 @@ class AndroidSpeechEngine(private val context: Context, private val locale: Stri
             return Recording(text.trim(), null, System.currentTimeMillis() - startedAtMs)
         }
         val pcm = normalizeGain(recorder.stop())
-        val text = recognizeWithOnlineRetry(preferOffline = locale !in withoutOfflinePack) { offline ->
-            try { transcribe(pcm, offline) } catch (e: SpeechServiceException) {
-                if (e.code == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || e.code == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE) withoutOfflinePack += locale
-                throw e
-            }
-        }
+        val text = if (freeSpeech) recognizeParts(withContext(Dispatchers.Default) { splitAtPauses(pcm) }, ::recognize) else recognize(pcm)
         return Recording(text.trim(), pcm, durationMsOf(pcm.size))
+    }
+
+    private suspend fun recognize(pcm: ShortArray): String = recognizeWithOnlineRetry(preferOffline = locale !in withoutOfflinePack) { offline ->
+        try { transcribe(pcm, offline) } catch (e: SpeechServiceException) {
+            if (e.code == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || e.code == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE) withoutOfflinePack += locale
+            throw e
+        }
     }
 
     private suspend fun transcribe(pcm: ShortArray, preferOffline: Boolean): String {

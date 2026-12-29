@@ -42,6 +42,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -54,10 +55,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.AppViewModel
-import com.ziaee.zabankhan.assistant.AssistantFeedbackPanel
-import com.ziaee.zabankhan.assistant.FeedbackKind
-import com.ziaee.zabankhan.resources.assistant_feedback_button
-import com.ziaee.zabankhan.assistant.buildFeedbackSystemPrompt
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.grammar.GrammarNote
@@ -175,19 +172,14 @@ private fun LessonProductionCard(lesson: DialoguePreviewLesson, meaningLocale: S
                         Text(stringResource(step), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                var guideOpen by remember { mutableStateOf(false) }
-                var copied by remember { mutableStateOf(false) }
-                var retelling by remember { mutableStateOf("") }
+                var retelling by rememberSaveable(lesson.id) { mutableStateOf("") }
                 val target = Languages.byCode(lesson.targetLanguage)
                 if (settings != null && target != null) {
                     OutlinedTextField(retelling, { retelling = it }, Modifier.fillMaxWidth(),
                         label = { Text(stringResource(Res.string.learn_retell_your_answer)) },
                         textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(retelling)), minLines = 3)
-                    AssistantFeedbackPanel(
-                        system = buildFeedbackSystemPrompt(FeedbackKind.RETELL, target.englishName, settings.meaningLang, retellPrompt(lesson, meaningLocale)),
-                        user = retelling, languageCode = target.code, settings = settings,
-                        buttonLabel = stringResource(Res.string.assistant_feedback_button),
-                    )
+                    RetellVoiceButton(target) { retelling = appendRetelling(retelling, it) }
+                    RetellFeedback(lesson, target, meaningLocale, retelling, settings)
                 }
             }
         }

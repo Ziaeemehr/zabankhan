@@ -83,4 +83,13 @@
     <string name="tour_backup_google_text">اختیاری است. پشتیبان‌ها در گوگل درایو خودتان می‌مانند. در دستگاه تازه با همان حساب وارد شوید و «بازیابی» را بزنید.</string>
     <string name="tour_backup_sync_title">واژه‌های یکسان در همهٔ دستگاه‌ها</string>
     <string name="tour_backup_sync_text">با همان حساب گوگل، واژه‌ها، متن‌ها و مرورهایتان در گوشی و رایانه هماهنگ می‌ماند.</string>
+    <string name="tour_lessons">مسیر درس‌ها</string>
+    <string name="tour_lessons_unlock_title">هر درسی را باز کنید</string>
+    <string name="tour_lessons_unlock_text">درس‌ها یکی پس از دیگری باز می‌شوند. اگر می‌خواهید آزادانه انتخاب کنید، از این منو «بازکردن همهٔ درس‌ها» را روشن کنید.</string>
+    <string name="tour_lesson">داخل درس</string>
+    <string name="tour_lesson_text_title">هر درس نمای متن کامل هم دارد</string>
+    <string name="tour_lesson_text_text">این دکمه کل درس را در یک صفحه نشان می‌دهد: گفت‌وگو، ترجمه، واژه‌ها و دستور زبان. با برگشت، درس گام‌به‌گام را از همان‌جا ادامه می‌دهید.</string>
+    <string name="tour_home_help_title">این راهنما همیشه اینجاست</string>
+    <string name="tour_home_help_text">هر بخش بار اول آموزش کوتاهی نشان می‌دهد. برای دیدن دوباره، در تنظیمات به «عمومی» و بعد «آموزش بخش‌ها» بروید.</string>
+    <string name="tour_again">برای دیدن دوباره: تنظیمات، عمومی، «آموزش بخش‌ها».</string>
 </resources>

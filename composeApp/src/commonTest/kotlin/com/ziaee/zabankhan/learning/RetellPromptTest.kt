@@ -22,5 +22,10 @@ class RetellPromptTest {
         lesson.turns.forEach { assertTrue(persian.contains("${it.speaker}: ${it.french}")) }
         assertTrue(persian.contains("Persian"))
         assertFalse(retellPrompt(lesson, "en").contains("Persian"))
+
+        val withAnswer = retellPrompt(lesson, "fa-IR", " Paul achète des pommes ")
+        assertTrue("Paul achète des pommes" in withAnswer && "Au marché" in withAnswer && "Persian" in withAnswer)
+        assertFalse("Ask the learner" in withAnswer)
+        assertFalse("Ask the learner" in retellContext(lesson))
     }
 }

@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.speech
 
+import android.os.Build
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -98,9 +99,14 @@ private class AndroidRecognizer(
         engine = current; released = end; clearRecording()
         try {
             current.start()
+            val freeSpeech = maxMs > 15_000
+            // The screen must not count on while nobody listens any more: the learner can start the next take.
+            val ownEnd = if (freeSpeech) launch { current.awaitOwnEnd(); end.complete(Unit) } else null
             withTimeoutOrNull(maxMs) { end.await() }
+            ownEnd?.cancel()
             // Not withTimeout: its exception is a cancellation, which would leave the screen waiting forever.
-            val result = withTimeoutOrNull(25_000) { current.stop() } ?: error("Speech recognition timed out")
+            // Free speech has a limit for each of its parts instead.
+            val result = (if (freeSpeech && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) current.stop(true) else withTimeoutOrNull(25_000) { current.stop() }) ?: error("Speech recognition timed out")
             recording = result.pcm
             Result.success(RecognizedSpeech(result.transcript, result.durationMs))
         } catch (e: CancellationException) { throw e }
