@@ -15,6 +15,7 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 - Desktop: speech recognition works on macOS, video side panels open independently, and Enter sends in the assistant.
 - iPad: a smoother pen in PDFs. PDFs can be renamed.
 - Saved words can be colored by stage, in one color, or not at all.
+- French videos: added the channel Français | Faranak, with beginner lessons explained in Persian.
 
 ## 2.2.0
 
