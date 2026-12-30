@@ -73,4 +73,9 @@ class DictionaryProvidersTest {
             assertFalse(isAllowedDictionaryUrl(it), it)
         }
     }
+
+    @Test
+    fun browserCheckPageIsNotAFailure() {
+        assertEquals(listOf(false, false, true, true), listOf(200, 418, 404, 503).map(::isDictionaryHttpFailure))
+    }
 }
