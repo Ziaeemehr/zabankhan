@@ -29,7 +29,7 @@ private class DictionaryNavigationDelegate(val onFailed: () -> Unit) : NSObject(
         val response = decidePolicyForNavigationResponse.response
         val allowed = isAllowedDictionaryUrl(response.URL?.absoluteString.orEmpty())
         if (decidePolicyForNavigationResponse.forMainFrame &&
-            (!allowed || (response as? NSHTTPURLResponse)?.statusCode?.let { it >= 400 } == true)) onFailed()
+            (!allowed || (response as? NSHTTPURLResponse)?.statusCode?.let { isDictionaryHttpFailure(it.toInt()) } == true)) onFailed()
         decisionHandler(if (allowed) WKNavigationResponsePolicy.WKNavigationResponsePolicyAllow else WKNavigationResponsePolicy.WKNavigationResponsePolicyCancel)
     }
 

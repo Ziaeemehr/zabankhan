@@ -59,7 +59,7 @@ actual fun DictionaryWebView(url: String, modifier: Modifier, onFailed: () -> Un
                         request: WebResourceRequest,
                         errorResponse: WebResourceResponse
                     ) {
-                        if (request.isForMainFrame) onFailedState.value()
+                        if (request.isForMainFrame && isDictionaryHttpFailure(errorResponse.statusCode)) onFailedState.value()
                     }
 
                     override fun onReceivedError(

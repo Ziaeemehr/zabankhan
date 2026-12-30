@@ -62,7 +62,7 @@ actual fun DictionaryWebView(url: String, modifier: Modifier, onFailed: () -> Un
         client.addLoadHandler(object : CefLoadHandlerAdapter() {
             override fun onLoadEnd(browser: CefBrowser, frame: CefFrame, status: Int) {
                 if (!frame.isMain) return
-                if (status >= 400) reportFailure(browser)
+                if (isDictionaryHttpFailure(status)) reportFailure(browser)
                 else if (isAllowedDictionaryUrl(frame.url)) frame.executeJavaScript(DICTIONARY_AD_CSS_SCRIPT, frame.url, 0)
             }
 

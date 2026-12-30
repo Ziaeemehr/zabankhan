@@ -37,6 +37,9 @@ internal fun isAllowedDictionaryUrl(url: String): Boolean = runCatching {
     parsed.protocol.name == "https" && parsed.host.isNotEmpty() && !isDictionaryAdHost(parsed.host)
 }.getOrDefault(false)
 
+// WordReference answers a first visit with 418 and a page that sets a cookie and reloads itself.
+internal fun isDictionaryHttpFailure(status: Int): Boolean = status >= 400 && status != 418
+
 // Larousse's known ad placeholders, copied from the reference WebView setup.
 internal const val DICTIONARY_AD_CSS_SCRIPT = """
 (function() {
