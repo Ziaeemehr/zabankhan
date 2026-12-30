@@ -8,6 +8,7 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 - Dictation: a mechanical keyboard sound.
 - Writing: your draft stays reachable when AI feedback is long, and the editor has a calmer look, with a button for the typing sound.
 - AI feedback: answers of the cloud model are saved, so the same text costs nothing the second time. "Ask again" gets a new answer. Settings can delete them after one or three months, or at once.
+- AI answers in Persian are aligned to the right, also when a line begins with a French word, and arrows of the on-device model show as arrows.
 - Removing a language now asks: only hide it, or delete its words, texts, progress and downloads too. Deleting needs a tick and saves a backup first.
 - Smaller backups: subtitles that can be downloaded again are left out.
 - Desktop: closing the window stops the video and its sound at once. Before, the sound went on until backup and sync had finished.

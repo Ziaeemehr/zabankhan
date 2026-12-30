@@ -14,4 +14,12 @@ class SpeakableSegmentsTest {
         assertEquals(listOf("2 * 3 = six"), speakableSegments("2 * 3 = six"))
         assertEquals(listOf("très bien"), speakableSegments("*très* bien"))
     }
+
+    @Test fun latexFromSmallModelsBecomesPlainText() {
+        assertEquals("* `je prendre` → `je voudrais` یا", withoutLatex("* `je prendre` $\\rightarrow$ `je voudrais` یا"))
+        assertEquals("`a` → `b`", withoutLatex("`a` \\to `b`"))
+        assertEquals("a → bon", withoutLatex("a $\\Rightarrow$ $\\text{bon}$"))
+        assertEquals("5 $ et 6 $", withoutLatex("5 $ et 6 $"))
+        assertEquals("one\n → two", withoutLatex("one\n\\rightarrow two"))
+    }
 }
