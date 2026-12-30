@@ -101,6 +101,8 @@ data class AppSettings(
     val llmApiKey: String = "",
     val llmModel: String = "",
     val assistantProvider: String = "",
+    /** The entries the learner chose for the desktop rail, in order; null is the standard rail. */
+    val railEntries: List<String>? = null,
     val pdfInkPalette: List<String> = emptyList(),
     val pdfPenWidth: Float = PDF_INK_DEFAULT_WIDTH,
     val pdfHighlighterWidth: Float = PDF_INK_DEFAULT_WIDTH,
@@ -167,6 +169,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val savedWordColor = stringPreferencesKey("saved_word_color")
         val autoFollow = androidx.datastore.preferences.core.booleanPreferencesKey("reader_auto_follow")
         val lastHighlight = stringPreferencesKey("last_highlight_color")
+        val railEntries = stringPreferencesKey("rail_entries")
         val pdfInkPalette = stringPreferencesKey("pdf_ink_palette")
         val pdfPenWidth = floatPreferencesKey("pdf_pen_width")
         val pdfHighlighterWidth = floatPreferencesKey("pdf_highlighter_width")
@@ -249,6 +252,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             savedWordColor = p[K.savedWordColor].orEmpty(),
             readerAutoFollow = p[K.autoFollow] ?: true,
             lastHighlightColor = p[K.lastHighlight] ?: "yellow",
+            railEntries = readRail(p),
             pdfInkPalette = p[K.pdfInkPalette]?.split(',').orEmpty(),
             pdfPenWidth = p[K.pdfPenWidth] ?: PDF_INK_DEFAULT_WIDTH,
             pdfHighlighterWidth = p[K.pdfHighlighterWidth] ?: PDF_INK_DEFAULT_WIDTH,
@@ -424,6 +428,12 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     suspend fun setLastHighlightColor(value: String) = store.edit {
         require(value in setOf("yellow", "green", "blue", "pink", "orange"))
         it[K.lastHighlight] = value
+    }
+    private fun readRail(p: Preferences) = p[K.railEntries]?.split(',')?.filter(String::isNotBlank)
+    /** [change] gets and returns null for the standard rail. */
+    suspend fun updateRailEntries(change: (List<String>?) -> List<String>?) = store.edit { prefs ->
+        val changed = change(readRail(prefs))
+        if (changed == null) prefs.remove(K.railEntries) else prefs[K.railEntries] = changed.joinToString(",")
     }
     suspend fun setPdfPenWidth(width: Float) = store.edit { it[K.pdfPenWidth] = width }
     suspend fun setAssistantProvider(name: String) = store.edit { it[K.assistantProvider] = name }

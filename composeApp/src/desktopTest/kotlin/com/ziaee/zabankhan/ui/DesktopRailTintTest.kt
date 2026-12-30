@@ -15,8 +15,7 @@ class DesktopRailTintTest {
     }
 
     @Test fun everyIconIsReadableSelectedOrNotInBothThemes() {
-        val routes = listOf("home", "library", "learn", "dictionary", "review", RAIL_ASSISTANT, RAIL_ADD_STUDY_TIME, railProgress.route) +
-            railTools("fr").map { it.route }
+        val routes = listOf("home", "library", "learn", "dictionary", "review", RAIL_CUSTOMIZE) + railCatalog(emptyList(), "fr").map { it.route }
         listOf(LightColors, DarkColors).flatMap { listOf(it, homeLibraryColors(it)) }.forEach { colors ->
             routes.forEach { route ->
                 val tint = railTint(route, colors.surface)

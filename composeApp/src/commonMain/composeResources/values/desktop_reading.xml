@@ -38,4 +38,10 @@
     <string name="saved_word_by_stage">By learning stage</string>
     <string name="saved_word_one_color">One color</string>
     <string name="saved_word_no_color">No color</string>
+    <string name="rail_writing">Writing</string>
+    <string name="rail_customize">Customize</string>
+    <string name="rail_customize_title">Customize the menu</string>
+    <string name="rail_reset">Reset to standard</string>
+    <string name="rail_move_up">Move %1$s up</string>
+    <string name="rail_move_down">Move %1$s down</string>
 </resources>
