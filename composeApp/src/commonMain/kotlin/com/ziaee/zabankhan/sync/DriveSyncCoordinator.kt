@@ -15,6 +15,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+private const val WINDOW_SYNC_GAP_MS = 60_000L
 
 data class DriveSyncUiState(
     val syncing: Boolean = false,
@@ -35,6 +39,8 @@ class DriveSyncCoordinator(private val container: AppContainer) {
     private var lastSyncEndedAtMs = 0L
     private fun now() = kotlin.time.Clock.System.now().toEpochMilliseconds()
     private var localChangeJob: kotlinx.coroutines.Job? = null
+    private val syncMutex = Mutex()
+    private val windowSync = SpacedSync(scope, WINDOW_SYNC_GAP_MS, ::now, { lastSyncEndedAtMs }, ::syncSilently)
 
     init {
         scope.launch {
@@ -65,6 +71,9 @@ class DriveSyncCoordinator(private val container: AppContainer) {
         }
     }
 
+    /** Desktop: every switch between windows changes the focus, and one sync can take half a minute. */
+    fun onWindowFocusChange() = windowSync.request()
+
     suspend fun syncSilently() {
         val token = try { backgroundDriveAccessToken() } catch (cancelled: CancellationException) { throw cancelled }
         catch (error: Exception) { mutableState.value = mutableState.value.copy(error = error.message); return }
@@ -75,7 +84,7 @@ class DriveSyncCoordinator(private val container: AppContainer) {
         }
     }
 
-    suspend fun syncNow(token: String): SyncResult {
+    suspend fun syncNow(token: String): SyncResult = syncMutex.withLock {
         mutableState.value = mutableState.value.copy(syncing = true, error = null)
         try {
             val result = engine.syncOnce(token) { initial ->
@@ -89,7 +98,7 @@ class DriveSyncCoordinator(private val container: AppContainer) {
             println("ZabanSync: done libraryError=$libraryError")
             lastSyncEndedAtMs = now()
             mutableState.value = mutableState.value.copy(syncing = false, error = libraryError, lastResult = result)
-            return result
+            result
         } catch (cancelled: CancellationException) {
             lastSyncEndedAtMs = now()
             mutableState.value = mutableState.value.copy(syncing = false)

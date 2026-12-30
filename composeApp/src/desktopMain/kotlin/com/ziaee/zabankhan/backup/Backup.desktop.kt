@@ -39,10 +39,14 @@ internal object DesktopBackupLifecycle {
         catch (e: Exception) { BackupRuntime.lastFailure = e.message }
     }
 
-    suspend fun background(current: AppContainer) {
+    suspend fun backUp(current: AppContainer) {
         try { automaticBackupIfDue(current) }
         catch (e: CancellationException) { throw e }
         catch (e: Exception) { BackupRuntime.lastFailure = e.message }
+    }
+
+    suspend fun backUpAndSync(current: AppContainer) {
+        backUp(current)
         current.driveSync?.syncSilently()
     }
 }
