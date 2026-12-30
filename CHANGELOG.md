@@ -4,6 +4,9 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 
 ## Unreleased
 
+- Review: practice a card's example sentence as dictation, in the same three rounds.
+- Dictation: a mechanical keyboard sound.
+- Writing: your draft stays reachable when AI feedback is long, and the editor has a calmer look.
 - Desktop: closing the window stops the video and its sound at once. Before, the sound went on until backup and sync had finished.
 
 ## 2.3.1
