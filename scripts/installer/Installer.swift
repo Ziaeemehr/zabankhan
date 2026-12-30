@@ -3,10 +3,22 @@ import CoreImage.CIFilterBuiltins
 import SwiftUI
 
 enum Device: String, CaseIterable, Identifiable {
-    case android, ipad
+    case android, ipad, mac
     var id: String { rawValue }
-    var title: String { self == .android ? "گوشی" : "آیپد" }
-    var icon: String { self == .android ? "iphone" : "ipad" }
+    var title: String {
+        switch self {
+        case .android: "گوشی"
+        case .ipad: "آیپد"
+        case .mac: "مک"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .android: "iphone"
+        case .ipad: "ipad"
+        case .mac: "laptopcomputer"
+        }
+    }
 }
 
 enum Build: String, CaseIterable, Identifiable {
@@ -65,6 +77,7 @@ func failure(from log: String) -> Outcome {
         ("A connection to this device could not be established", "اتصال به آیپد برقرار نشد. قفل آیپد را باز کن یا کابل را وصل کن و دوباره بزن."),
         ("INSTALL_FAILED_VERSION_DOWNGRADE", "نسخهٔ روی گوشی جدیدتر از این نسخه است."),
         ("INSTALL_FAILED_UPDATE_INCOMPATIBLE", "امضای نسخهٔ روی گوشی فرق دارد. برنامه را پاک نکن، چون داده‌ها هم پاک می‌شوند."),
+        ("The app is still open", "زبان‌خوان هنوز باز است. آن را ببند و دوباره بزن."),
         ("file yet.", "فایل این دستگاه هنوز به آخرین انتشار گیت‌هاب اضافه نشده. کمی بعد دوباره امتحان کن."),
         ("error connecting to", "به گیت‌هاب وصل نشد. اینترنت را بررسی کن."),
         ("gh auth login", "ورود به گیت‌هاب لازم است. در ترمینال gh auth login را بزن."),
@@ -77,7 +90,7 @@ func failure(from log: String) -> Outcome {
 final class Installer: ObservableObject {
     @Published var log = ""
     @Published var outcome = Outcome.idle
-    @Published var status: [Device: String] = [:]
+    @Published var status: [Device: String] = [.mac: "on"]
     @Published var checking = false
     @Published var pairingLog = ""
     private var process: Process?
@@ -294,7 +307,7 @@ struct ContentView: View {
         let (text, color): (String, Color) = switch state {
         case "wifi": ("وصل با وای‌فای", .green)
         case "usb": ("وصل با کابل", .green)
-        case "on": ("در دسترس", .green)
+        case "on": (d == .mac ? "همین دستگاه" : "در دسترس", .green)
         case "off": ("پیدا نشد", .orange)
         default: ("در حال بررسی", .secondary)
         }

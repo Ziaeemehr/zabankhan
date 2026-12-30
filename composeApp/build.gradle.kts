@@ -409,6 +409,8 @@ tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimu
 }
 
 
+// scripts/install.sh mac debug: a second app beside the real one, with its own data folder.
+val desktopDev = providers.gradleProperty("zabankhanDesktopDev").isPresent
 compose.desktop.application {
     mainClass = "com.ziaee.zabankhan.DesktopMainKt"
     buildTypes.release.proguard.isEnabled.set(false)
@@ -420,9 +422,10 @@ compose.desktop.application {
         "--add-opens=java.desktop/sun.lwawt=ALL-UNNAMED",
         "--add-opens=java.desktop/sun.lwawt.macosx=ALL-UNNAMED",
     )
+    if (desktopDev) jvmArgs("-Dzabankhan.home=" + System.getProperty("user.home") + "/Library/Application Support/Zabankhan Dev")
     nativeDistributions {
         targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-        packageName = "Zabankhan"
+        packageName = if (desktopDev) "Zabankhan Dev" else "Zabankhan"
         packageVersion = desktopVersion.get()
         vendor = "Abolfazl Ziaee Mehr"
         includeAllModules = true
@@ -432,7 +435,7 @@ compose.desktop.application {
         fileAssociation("text/plain", "txt", "Text document")
         fileAssociation("text/markdown", "md", "Markdown document")
         macOS {
-            bundleID = "com.ziaee.zabankhan"
+            bundleID = if (desktopDev) "com.ziaee.zabankhan.debug" else "com.ziaee.zabankhan"
             // Chromium, which plays the videos, needs macOS 13.
             minimumSystemVersion = "13.0"
             iconFile.set(project.file("desktop-icons/zabankhan.icns"))
