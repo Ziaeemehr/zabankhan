@@ -105,7 +105,7 @@ fun itemsToApply(localByKey: Map<String, LibraryItem>, winners: Map<String, Libr
 @Serializable
 private data class HashContent(val kind: String, val key: String, val deleted: Boolean, val payload: kotlinx.serialization.json.JsonObject?, val blobs: List<String>)
 
-private fun JsonElement.canonical(): JsonElement = when (this) {
+internal fun JsonElement.canonical(): JsonElement = when (this) {
     is JsonObject -> JsonObject(entries.sortedBy { it.key }.associate { it.key to it.value.canonical() })
     is JsonArray -> JsonArray(map { it.canonical() })
     else -> this

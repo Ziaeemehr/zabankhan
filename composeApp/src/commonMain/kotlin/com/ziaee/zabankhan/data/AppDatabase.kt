@@ -51,6 +51,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun cache(): CacheDao
     abstract fun languageData(): LanguageDataDao
     abstract fun librarySync(): LibrarySyncDao
+    abstract fun progressSync(): ProgressSyncDao
     abstract fun videoChannels(): VideoChannelDao
     abstract fun savedVideos(): SavedVideoDao
     abstract fun videoPlaylists(): VideoPlaylistDao

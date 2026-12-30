@@ -19,6 +19,7 @@ import com.ziaee.zabankhan.speech.edge.*
 import com.ziaee.zabankhan.pdf.AppFiles
 import com.ziaee.zabankhan.backup.driveSyncSupported
 import com.ziaee.zabankhan.sync.DriveSyncCoordinator
+import com.ziaee.zabankhan.sync.progress.finishedProgress
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -80,6 +81,15 @@ class AppContainer(
             appScope.launch {
                 var first = true
                 database.librarySync().observeTextsStamp().distinctUntilChanged().collect {
+                    if (!first) sync.onLibraryChange()
+                    first = false
+                }
+            }
+        }
+        driveSync?.let { sync ->
+            appScope.launch {
+                var first = true
+                settings.syncedStore.data.map(::finishedProgress).distinctUntilChanged().collect {
                     if (!first) sync.onLibraryChange()
                     first = false
                 }

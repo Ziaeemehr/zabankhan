@@ -201,6 +201,7 @@ suspend fun restoreLocalBackup(container: AppContainer, path: String, driveToken
             }
             stagedDatabase.sync().setMetadata(com.ziaee.zabankhan.data.SyncMetadataEntry("restore_pending", "1"))
             stagedDatabase.sync().setMetadata(com.ziaee.zabankhan.data.SyncMetadataEntry("library_restore_pending", "1"))
+            stagedDatabase.sync().setMetadata(com.ziaee.zabankhan.data.SyncMetadataEntry("progress_restore_pending", "1"))
         } finally { stagedDatabase.close() }
         // File paths live inside the database and watch-history JSON. Rebase only the
         // previous sandbox prefix, before swapping the staged database into place.

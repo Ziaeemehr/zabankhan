@@ -34,7 +34,7 @@
   <string name="batch_a_local_backup_save_success">Sauvegarde enregistrée sur l’appareil</string>
   <string name="batch_a_local_backup_section_title">Sauvegarde locale</string>
   <string name="batch_a_drive_sync_title">Synchronisation avec Google Drive</string>
-  <string name="batch_a_drive_sync_description">Les cartes, listes, progrès de révision, documents de la bibliothèque (y compris les PDF), positions de lecture, surlignages, notes PDF et annotations manuscrites se synchronisent via Google Drive.</string>
+  <string name="batch_a_drive_sync_description">Les cartes, listes, progrès de révision, résultats des leçons et des dictées, textes écrits, programme du jour et temps d’étude, documents de la bibliothèque (y compris les PDF), positions de lecture, surlignages, notes PDF et annotations manuscrites se synchronisent via Google Drive.</string>
   <string name="batch_a_drive_sync_connect">Connecter Google Drive et synchroniser</string>
   <string name="batch_a_drive_sync_now">Synchroniser maintenant</string>
   <string name="batch_a_drive_sync_syncing">Synchronisation en cours…</string>

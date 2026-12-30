@@ -136,6 +136,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     internal val learningPractice = com.ziaee.zabankhan.learning.LearningPracticePrefs(store)
     internal val lessonFeedback = com.ziaee.zabankhan.learning.LessonFeedbackPrefs(store)
     internal val dictation = com.ziaee.zabankhan.learning.DictationPrefs(store)
+    internal val syncedStore: DataStore<Preferences> get() = store
     private val secretMutex = Mutex()
     private val secretRevision = MutableStateFlow(0)
 
