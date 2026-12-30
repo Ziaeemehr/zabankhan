@@ -15,18 +15,12 @@ import org.jetbrains.compose.resources.stringResource
 import com.ziaee.zabankhan.ui.IconButton
 import com.ziaee.zabankhan.ui.Icon
 
+/** A chat about no particular text, kept per learning language. */
+internal fun generalAssistantContext(languageCode: String) = AssistantContext("", "", languageCode, threadKey = "general:$languageCode")
+
 /** Floating "ask assistant" button; opens the chat sheet with [context] (evaluated on click). Hidden when nothing is available. */
 @Composable
-fun AssistantFab(modifier: Modifier = Modifier, toolbar: Boolean = false, context: suspend () -> AssistantContext?) {
-    val container = LocalAppContainer.current
-    val service = container.assistantService
-    val settings by container.settings.settings.collectAsState(null)
-    var open by remember { mutableStateOf<AssistantContext?>(null) }
-    val scope = rememberCoroutineScope()
-    var shown by remember { mutableStateOf(false) }
-    val available = settings?.let { service.chosenProvider(it) != null } == true || service.offline.isSupported
-    if (!available) return
-    val onClick: () -> Unit = { scope.launch { open = context(); shown = true } }
+fun AssistantFab(modifier: Modifier = Modifier, toolbar: Boolean = false, context: suspend () -> AssistantContext?) = AssistantAccess(context) { _, onClick ->
     // toolbar = true: a plain icon in a top bar, for screens (PDF) where a floating button would cover the page.
     if (toolbar) IconButton(onClick = onClick, modifier = modifier) { Icon(AssistantIcon, stringResource(Res.string.assistant_ask_fab), Modifier.size(20.dp)) }
     else {
@@ -40,5 +34,19 @@ fun AssistantFab(modifier: Modifier = Modifier, toolbar: Boolean = false, contex
         Icon(AssistantIcon, stringResource(Res.string.assistant_ask_fab))
         }
     }
+}
+
+/** Shows [trigger] when an assistant is available, and the chat sheet once it is clicked. */
+@Composable
+internal fun AssistantAccess(context: suspend () -> AssistantContext?, trigger: @Composable (shown: Boolean, onClick: () -> Unit) -> Unit) {
+    val container = LocalAppContainer.current
+    val service = container.assistantService
+    val settings by container.settings.settings.collectAsState(null)
+    var open by remember { mutableStateOf<AssistantContext?>(null) }
+    val scope = rememberCoroutineScope()
+    var shown by remember { mutableStateOf(false) }
+    val available = settings?.let { service.chosenProvider(it) != null } == true || service.offline.isSupported
+    if (!available) return
+    trigger(shown) { scope.launch { open = context(); shown = true } }
     if (shown) AssistantChatSheet(open) { shown = false }
 }

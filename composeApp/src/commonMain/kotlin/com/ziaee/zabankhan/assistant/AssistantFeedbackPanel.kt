@@ -37,6 +37,7 @@ import com.ziaee.zabankhan.resources.Res
 import com.ziaee.zabankhan.resources.assistant_feedback_again
 import com.ziaee.zabankhan.resources.assistant_feedback_loading
 import com.ziaee.zabankhan.resources.assistant_feedback_no_provider
+import com.ziaee.zabankhan.resources.assistant_feedback_outdated
 import com.ziaee.zabankhan.resources.assistant_failed
 import com.ziaee.zabankhan.resources.assistant_feedback_setup
 import com.ziaee.zabankhan.resources.assistant_settings_title
@@ -60,31 +61,43 @@ fun buildFeedbackSystemPrompt(kind: FeedbackKind, targetLanguageName: String, me
 
 fun buildSpeechFeedbackUser(expected: String, heard: String): String = "Expected sentence:\n$expected\n\nRecognized transcript:\n$heard"
 
+/** With a [taskId] the last feedback stays on the screen while the learner corrects the text; without one it goes away with the text it was about. */
 @Composable
-fun AssistantFeedbackPanel(system: String, user: String, languageCode: String?, settings: AppSettings, enabled: Boolean = true, buttonLabel: String, buttonModifier: Modifier = Modifier) {
+fun AssistantFeedbackPanel(system: String, user: String, languageCode: String?, settings: AppSettings, enabled: Boolean = true, buttonLabel: String, buttonModifier: Modifier = Modifier, taskId: String? = null) {
     val container = LocalAppContainer.current
     val service = container.assistantService
     val activeModel by service.offline.activeModel.collectAsState() // a finished download adds its provider
     val providers = key(activeModel) { service.availableProviders(settings) }
     var setup by remember { mutableStateOf(false) }
     var selected by remember(settings.assistantProvider, providers) { mutableStateOf(service.chosenProvider(settings)) }
-    var result by remember(user) { mutableStateOf("") }
-    var resultProvider by remember(user) { mutableStateOf<AssistantProvider?>(null) }
-    var loading by remember(user) { mutableStateOf(false) }
-    var failure by remember(user) { mutableStateOf<String?>(null) }
+    val subject = taskId ?: user
+    var result by remember(subject) { mutableStateOf("") }
+    var resultProvider by remember(subject) { mutableStateOf<AssistantProvider?>(null) }
+    var resultText by remember(subject) { mutableStateOf(user) }
+    var loading by remember(subject) { mutableStateOf(false) }
+    var failure by remember(subject) { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     var requestJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    LaunchedEffect(user) { requestJob?.cancel(); result = ""; resultProvider = null; failure = null; loading = false }
+    LaunchedEffect(subject) { requestJob?.cancel(); result = ""; resultProvider = null; failure = null; loading = false }
     val cache = container.feedbackCache
     val cacheKey = if (selected == AssistantProvider.CLOUD && user.isNotBlank()) feedbackCacheKey(languageCode, service.cloudModelId(settings), system, user) else null
     // Feedback already paid for shows at once; another task, feedback language or model has its own.
-    LaunchedEffect(cacheKey) {
+    val lastSaved by cache.lastSaved.collectAsState()
+    LaunchedEffect(cacheKey, taskId, lastSaved) {
+        if (taskId != null) {
+            if (loading) return@LaunchedEffect
+            val exact = cacheKey?.let { cache.get(it) }?.let { LastFeedback(user, it, AssistantProvider.CLOUD) }
+            val shown = exact ?: cache.last(languageCode, taskId) ?: return@LaunchedEffect
+            if (!loading) { result = shown.feedback; resultProvider = shown.provider; resultText = shown.text; failure = null }
+            return@LaunchedEffect
+        }
         if (cacheKey == null || loading) return@LaunchedEffect
         if (resultProvider == AssistantProvider.CLOUD) { result = ""; resultProvider = null }
         val saved = cache.get(cacheKey) ?: return@LaunchedEffect
         if (result.isBlank() && !loading) { result = saved; resultProvider = AssistantProvider.CLOUD; failure = null }
     }
-    val askAgain = cacheKey != null && resultProvider == AssistantProvider.CLOUD && result.isNotBlank()
+    val outdated = taskId != null && resultText != user
+    val askAgain = !outdated && cacheKey != null && resultProvider == AssistantProvider.CLOUD && result.isNotBlank()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (providers.isEmpty()) {
             Button(onClick = { setup = true }, modifier = buttonModifier) {
@@ -106,16 +119,19 @@ fun AssistantFeedbackPanel(system: String, user: String, languageCode: String?, 
             Button(onClick = {
                 val provider = selected ?: return@Button
                 val key = cacheKey
+                val before = LastFeedback(resultText, result, resultProvider ?: provider)
                 requestJob = scope.launch {
-                    loading = true; failure = null; result = ""; resultProvider = provider
+                    loading = true; failure = null; result = ""; resultProvider = provider; resultText = user
                     try {
                         service.ask(provider, system, user).collect { result += it }
                         if (key != null && result.isNotBlank()) runCatching { cache.put(key, result) }
+                        if (taskId != null && result.isNotBlank()) runCatching { cache.putLast(languageCode, taskId, LastFeedback(user, result, provider)) }
                     }
                     catch (cancelled: CancellationException) { throw cancelled }
                     catch (e: Exception) {
                         // Asking again failed: the saved answer comes back.
-                        if (key != null) runCatching { cache.get(key) }.getOrNull()?.let { result = it }
+                        if (taskId != null) { result = before.feedback; resultProvider = before.provider; resultText = before.text }
+                        else if (key != null) runCatching { cache.get(key) }.getOrNull()?.let { result = it }
                         failure = e.message ?: ""
                     }
                     finally { loading = false }
@@ -135,6 +151,8 @@ fun AssistantFeedbackPanel(system: String, user: String, languageCode: String?, 
                     Text("  " + if (cloud) stringResource(Res.string.assistant_provider_cloud, service.cloudProviderName(settings)) else stringResource(Res.string.assistant_provider_offline))
                 }
             }
+            if (outdated && result.isNotBlank()) Text(stringResource(Res.string.assistant_feedback_outdated),
+                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             if (result.isNotBlank()) AssistantSelectable { AssistantMarkdown(result, languageCode, Modifier.fillMaxWidth()) }
         }
         failure?.let { Text(stringResource(Res.string.assistant_failed, it), color = MaterialTheme.colorScheme.error) }

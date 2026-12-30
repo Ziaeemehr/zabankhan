@@ -52,6 +52,7 @@ internal fun WritingDraftFeedback(
     instructions: String,
     criteria: List<String>,
     draft: String,
+    taskId: String,
 ) {
     val clipboard = LocalClipboardManager.current
     val savedLanguage by remember(practice) { practice.observeFeedbackLanguage() }.collectAsState(initial = null)
@@ -102,6 +103,7 @@ internal fun WritingDraftFeedback(
                 settings = cfg,
                 buttonLabel = stringResource(Res.string.assistant_feedback_button),
                 buttonModifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                taskId = taskId,
             )
         }
     }

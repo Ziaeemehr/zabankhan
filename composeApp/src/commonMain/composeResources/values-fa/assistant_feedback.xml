@@ -16,4 +16,5 @@
     <string name="feedback_cache_clear">همین حالا پاک کن (%1$s)</string>
     <string name="feedback_cache_clear_title">بازخوردهای ذخیره‌شده پاک شود؟</string>
     <string name="feedback_cache_clear_message">پرسیدن دوباره دربارهٔ همان متن‌ها از مدل ابری استفاده می‌کند و شاید هزینه داشته باشد.</string>
+    <string name="assistant_feedback_outdated">این بازخورد برای نسخهٔ قبلی متن شماست.</string>
 </resources>

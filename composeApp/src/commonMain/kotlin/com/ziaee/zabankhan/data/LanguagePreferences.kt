@@ -8,10 +8,11 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 
 internal fun clearLanguagePreferences(prefs: MutablePreferences, code: String, lessonIds: Set<String>) {
-    val names = setOf("dictation_mistakes:$code", "dictation_results:$code", "review_deck_$code")
+    val names = setOf("dictation_mistakes:$code", "dictation_results:$code", "review_deck_$code", "writing:custom:$code")
     val prefixes = listOf(
         "learning_lesson_best_correct:draft:$code:", "learning_unit_recap_best_correct:draft:$code:",
         "learning_practice:$code:", "learning_practice:retell:$code:", "learning_practice:tcf-writing:$code:",
+        "learning_practice:custom-writing:$code:",
     )
     prefs.asMap().keys.filter { key -> key.name in names || prefixes.any(key.name::startsWith) }.forEach { prefs.remove(it) }
 

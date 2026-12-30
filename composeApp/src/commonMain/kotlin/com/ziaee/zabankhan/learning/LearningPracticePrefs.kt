@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.ziaee.zabankhan.backup.databaseStampKey
 import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -98,9 +99,35 @@ internal class LearningPracticePrefs(private val store: DataStore<Preferences>) 
             val recent = recentDraftIds(prefs[recentWritingDrafts]).filterNot { it == id }
             val updated = if (draft.isBlank()) recent else listOf(id) + recent
             prefs[recentWritingDrafts] = Json.encodeToString(updated.take(30))
+            prefs.remove(databaseStampKey)
             if (draft.isNotBlank() && id.startsWith(DAILY_WRITING_PREFIX)) {
                 prefs[lastDailyWritingDraft] = id
             }
+        }
+    }
+
+    private fun customWritingKey(language: String) = stringPreferencesKey("writing:custom:$language")
+    private fun customWriting(value: String?): CustomWriting = value?.let { Json.decodeFromString(it) } ?: CustomWriting()
+
+    fun observeCustomWriting(language: String): Flow<CustomWriting> =
+        store.data.map { prefs -> runCatching { customWriting(prefs[customWritingKey(language)]) }.getOrDefault(CustomWriting()) }.distinctUntilChanged()
+
+    // Unreadable data fails here instead of being replaced by an empty list.
+    suspend fun updateCustomWriting(language: String, change: (CustomWriting) -> CustomWriting) {
+        store.edit { prefs ->
+            val key = customWritingKey(language)
+            prefs[key] = Json.encodeToString(change(customWriting(prefs[key])))
+            prefs.remove(databaseStampKey)
+        }
+    }
+
+    /** Deletes a question together with what was written for it. */
+    suspend fun deleteCustomTopic(language: String, topicId: String) {
+        val id = customWritingPracticeId(language, topicId)
+        updateCustomWriting(language) { it.withoutTopic(topicId) }
+        store.edit { prefs ->
+            prefs.remove(stringPreferencesKey("$PRACTICE_PREFIX$id"))
+            prefs[recentWritingDrafts] = Json.encodeToString(recentDraftIds(prefs[recentWritingDrafts]) - id)
         }
     }
 
@@ -117,7 +144,10 @@ internal class LearningPracticePrefs(private val store: DataStore<Preferences>) 
     private suspend fun update(lessonId: String, transform: (LearningPracticeState) -> LearningPracticeState) {
         require(lessonId.isNotBlank())
         val key = stringPreferencesKey("$PRACTICE_PREFIX$lessonId")
-        store.edit { prefs -> prefs[key] = Json.encodeToString(LearningPracticeState.serializer(), transform(decode(prefs[key]))) }
+        store.edit { prefs ->
+            prefs[key] = Json.encodeToString(LearningPracticeState.serializer(), transform(decode(prefs[key])))
+            prefs.remove(databaseStampKey)
+        }
     }
 
     private fun decode(value: String?): LearningPracticeState = runCatching {

@@ -45,6 +45,7 @@ class AssistantFeedbackCacheTest {
         val container = AppContainer(db, settings, http)
         var open by mutableStateOf(true)
         var text by mutableStateOf("Bonjour")
+        var task by mutableStateOf<String?>(null)
         fun shown(answer: String) = waitUntil(timeoutMillis = 5_000) { onAllNodesWithText(answer, substring = true).fetchSemanticsNodes().isNotEmpty() }
         fun gone(answer: String) = waitUntil(timeoutMillis = 5_000) { onAllNodesWithText(answer, substring = true).fetchSemanticsNodes().isEmpty() }
         try {
@@ -52,7 +53,7 @@ class AssistantFeedbackCacheTest {
             setContent {
                 CompositionLocalProvider(LocalAppContainer provides container) {
                     val current by settings.settings.collectAsState(initial)
-                    DesktopEnvironment { if (open) AssistantFeedbackPanel("task", text, "fr", current, buttonLabel = "Get feedback") }
+                    DesktopEnvironment { if (open) AssistantFeedbackPanel("task", text, "fr", current, buttonLabel = "Get feedback", taskId = task) }
                 }
             }
             shown("Get feedback")
@@ -76,6 +77,24 @@ class AssistantFeedbackCacheTest {
             onNodeWithText("Ask again").performClick()
             waitUntil(timeoutMillis = 15_000) { requests > 2 }
             shown("answer number 2")
+
+            // A writing task keeps its feedback while the text is corrected, also after the page was closed.
+            fail = false; task = "writing"; text = "Je suis allé"; gone("answer number 2")
+            waitForIdle()
+            onNodeWithText("Get feedback").performClick()
+            val kept = "answer number ${requests.let { before -> waitUntil(timeoutMillis = 5_000) { requests > before }; requests }}"
+            shown(kept); shown("Ask again")
+            waitUntil(timeoutMillis = 5_000) { container.feedbackCache.lastSaved.value > 0 }
+            text = "Je suis allée"; shown("earlier version"); shown(kept)
+            open = false; gone(kept)
+            open = true; shown(kept); shown("earlier version")
+            fail = true
+            waitForIdle()
+            val asked = requests
+            onNodeWithText("Get feedback").performClick()
+            waitUntil(timeoutMillis = 15_000) { requests > asked }
+            shown(kept); shown("earlier version")
+            text = "Je suis allé"; gone("earlier version"); shown(kept)
         } finally {
             scope.cancel(); db.close(); http.close(); directory.deleteRecursively()
         }

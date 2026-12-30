@@ -1,0 +1,16 @@
+<resources>
+    <string name="custom_writing_tab">موضوع‌های من</string>
+    <string name="custom_writing_intro">سؤال‌های نوشتاری خودتان را اضافه کنید و در پوشه‌هایی با نام دلخواه نگه دارید.</string>
+    <string name="custom_writing_new">موضوع جدید</string>
+    <string name="custom_writing_edit">ویرایش موضوع</string>
+    <string name="custom_writing_question">سؤال یا موضوع</string>
+    <string name="custom_writing_title">عنوان (اختیاری)</string>
+    <string name="custom_writing_folder_name">نام پوشه</string>
+    <string name="custom_writing_empty">هنوز موضوعی اینجا نیست.</string>
+    <string name="custom_writing_delete_title">این موضوع حذف شود؟</string>
+    <string name="custom_writing_delete_text">سؤال و متنی که برای آن نوشته‌اید حذف می‌شود.</string>
+    <string name="custom_writing_delete_folder">حذف پوشه</string>
+    <string name="custom_writing_delete_folder_text">پوشهٔ «%1$s» حذف می‌شود. موضوع‌های آن در فهرست می‌مانند.</string>
+    <string name="custom_writing_count">%1$s موضوع</string>
+    <string name="custom_writing_options">گزینه‌ها</string>
+</resources>

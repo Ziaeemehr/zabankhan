@@ -16,4 +16,5 @@
     <string name="feedback_cache_clear">Supprimer maintenant (%1$s)</string>
     <string name="feedback_cache_clear_title">Supprimer les retours enregistrés ?</string>
     <string name="feedback_cache_clear_message">Redemander pour les mêmes textes utilise ton modèle en ligne et peut coûter.</string>
+    <string name="assistant_feedback_outdated">Cet avis porte sur une version précédente de votre texte.</string>
 </resources>

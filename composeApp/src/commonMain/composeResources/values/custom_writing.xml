@@ -1,0 +1,16 @@
+<resources>
+    <string name="custom_writing_tab">My topics</string>
+    <string name="custom_writing_intro">Add your own writing questions and keep them in folders with any name you like.</string>
+    <string name="custom_writing_new">New topic</string>
+    <string name="custom_writing_edit">Edit topic</string>
+    <string name="custom_writing_question">Question or topic</string>
+    <string name="custom_writing_title">Title (optional)</string>
+    <string name="custom_writing_folder_name">Folder name</string>
+    <string name="custom_writing_empty">No topics here yet.</string>
+    <string name="custom_writing_delete_title">Delete this topic?</string>
+    <string name="custom_writing_delete_text">The question and what you wrote for it will be deleted.</string>
+    <string name="custom_writing_delete_folder">Delete folder</string>
+    <string name="custom_writing_delete_folder_text">The folder “%1$s” will be deleted. Its topics stay in your list.</string>
+    <string name="custom_writing_count">Topics: %1$s</string>
+    <string name="custom_writing_options">Options</string>
+</resources>

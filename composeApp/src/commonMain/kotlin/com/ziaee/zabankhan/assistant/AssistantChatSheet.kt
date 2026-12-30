@@ -61,7 +61,7 @@ private var nextMessageId = 0L // main thread only; a stable list key so reused 
 private data class ChatMessage(val user: Boolean, var text: String, val providerLabel: String = "", val cloud: Boolean = false, var error: String? = null, val id: Long = nextMessageId++)
 
 fun buildChatUserPrompt(context: AssistantContext?, history: List<Pair<Boolean, String>>, question: String, budget: Int): String = buildString {
-    context?.let {
+    context?.takeIf { it.title.isNotBlank() || it.text.isNotBlank() }?.let {
         it.selection?.let { selected -> append("Selected by the learner: ").append(selected).append("\n") }
         val prefix = "Reference text (${it.title}; use only if the question is about it):\n"
         val available = budget.coerceAtLeast(0)
