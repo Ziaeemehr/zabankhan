@@ -2,6 +2,7 @@
 
 usage: build.py <lang> <picks.json> <candidates.tsv> <heard.json> <drop.txt> <VideoCatalog.kt> <out.json>
 Sentences that were right in the audio come first, then captions nobody listened to; in both, teaching channels lead.
+Lessons of <out.json> that are not in the picks stay; the new ones follow those of their level. Only a language named in topics.json has its own topics.
 Record the voices again with voices.py when sentences change.
 drop.txt holds the start of sentences rejected by a reader, one a line.
 """
@@ -22,7 +23,8 @@ def main(lang, picks, tsv, heard, drop, catalog, out):
     other = {m[1] for m in re.finditer(r'VideoChannel\("[^"]+",\s*"([^"]+)".*category = "(?!education)', Path(catalog).read_text())}
     heard = json.loads(Path(heard).read_text())
     dropped = tuple(x.strip() for x in Path(drop).read_text().splitlines() if x.strip()) if Path(drop).exists() else ()
-    names = {level: {t[0]: t for t in topics} for level, topics in json.loads((Path(__file__).parent / "topics.json").read_text()).items()}
+    topics = json.loads((Path(__file__).parent / "topics.json").read_text())
+    names = {level: {t[0]: t for t in topics.get(level, []) + topics.get(lang, {}).get(level, [])} for level in ("a1", "a2", "b1", "b2")}
     lessons, short, unheard = [], [], 0
     for level, topics in json.loads(Path(picks).read_text()).items():
         for topic in topics:
@@ -49,6 +51,10 @@ def main(lang, picks, tsv, heard, drop, catalog, out):
             _, fa, en, picture = names[level][topic["topic"]]
             lessons.append({"id": f"{lang}.{level}.{topic['topic']}", "level": level.upper(), "title": topic["title"],
                             "titles": {"fa": fa, "en": en}, "picture": picture, "sentences": chosen})
+    if Path(out).exists():
+        fresh = {x["id"]: x for x in lessons}
+        kept = [fresh.pop(x["id"], x) for x in json.loads(Path(out).read_text())["lessons"]]
+        lessons = sorted(kept + list(fresh.values()), key=lambda x: x["level"])
     Path(out).write_text(json.dumps({"lessons": lessons}, ensure_ascii=False, separators=(",", ":")) + "\n")
     print(lang, len(lessons), "lessons,", sum(len(x["sentences"]) for x in lessons), "sentences,", unheard, "only from captions; short:", " ".join(short) or "none")
 

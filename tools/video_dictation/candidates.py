@@ -32,8 +32,8 @@ def sentences(pack):
 
 def suits(text, seconds):
     words = WORD.findall(text)
-    return (3 <= len(text.split()) <= 11 and text[-1] in ".!?" and text[0].isupper() and not NOISE.search(text)
-            and any(c.islower() for c in text) and 1.0 <= seconds <= 7.5 and 1 <= len(words) / seconds <= 5
+    return (3 <= len(text.split()) <= 14 and text[-1] in ".!?" and text[0].isupper() and not NOISE.search(text)
+            and any(c.islower() for c in text) and 1.0 <= seconds <= 8.5 and 1 <= len(words) / seconds <= 5
             and len(re.findall(r"[.!?]", text)) <= 2)
 
 

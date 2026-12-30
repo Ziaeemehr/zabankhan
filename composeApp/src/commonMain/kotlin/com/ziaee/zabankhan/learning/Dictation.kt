@@ -171,6 +171,9 @@ internal enum class KeySound(private val files: String?) {
 internal data class DictationOptions(val sound: KeySound = KeySound.OLD, val strictAccents: Boolean = false, val strictCase: Boolean = true, val writingSound: Boolean = true, val offline: Boolean = false, val writingKind: KeySound? = null) {
     /** Free writing has its own sound; until one is chosen it takes the one of dictation. */
     val writingKeys: KeySound get() = if (!writingSound) KeySound.OFF else writingKind ?: sound.takeIf { it != KeySound.OFF } ?: KeySound.OLD
+
+    /** Lessons on words that sound alike, such as a and à, always count accents: often nothing else tells the words apart. */
+    fun forLesson(id: String): DictationOptions = if (".trap." in id) copy(strictAccents = true) else this
 }
 
 internal class DictationPrefs(private val store: DataStore<Preferences>) {

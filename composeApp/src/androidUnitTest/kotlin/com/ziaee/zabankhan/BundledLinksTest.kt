@@ -56,7 +56,8 @@ class BundledLinksTest {
             val course = parseDictationCourse(read("$language/dictation.json"))
             assertTrue(course.voices != null && course.voices.sha256.length == 64, "$language: run tools/video_dictation/voices.py")
             val lessons = course.lessons
-            assertEquals(mapOf("A1" to 10, "A2" to 10, "B1" to 10), lessons.groupingBy { it.level }.eachCount(), language)
+            val expected = if (language == "fr") mapOf("A1" to 13, "A2" to 13, "B1" to 13, "B2" to 13) else mapOf("A1" to 10, "A2" to 10, "B1" to 10)
+            assertEquals(expected, lessons.groupingBy { it.level }.eachCount(), language)
             assertEquals(lessons.size, lessons.map { it.id }.toSet().size, language)
             for (lesson in lessons) {
                 assertEquals(5, lesson.sentences.size, lesson.id)

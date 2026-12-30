@@ -38,7 +38,7 @@ VOICES = {
 WOMAN = """fr.a1.feel.1 fr.b1.reason.4 fr.b1.emotion.2 fr.b1.emotion.3 de.b1.emotion.4 es.b1.reason.2 it.a1.feel.2 it.a2.past.4
 it.b1.if.4 it.b1.emotion.3 it.b1.emotion.5 ru.a2.past.4 ru.a2.travel.5 ru.a2.work.3 ru.a2.compare.1 ru.b1.agree.1 ru.b1.experience.2
 ru.b1.experience.4 ru.b1.experience.5 ru.b1.if.5 ru.b1.change.1 ru.b1.change.5""".split()
-MAN = """fr.a1.feel.4 fr.a1.feel.5 es.a1.feel.4 es.b1.change.1 it.b1.experience.3 it.b1.experience.5 it.b1.reason.5 it.b1.emotion.1
+MAN = """fr.a1.feel.4 fr.a1.feel.5 fr.b2.regret.1 es.a1.feel.4 es.b1.change.1 it.b1.experience.3 it.b1.experience.5 it.b1.reason.5 it.b1.emotion.1
 it.b1.emotion.2 it.b1.change.3 ru.a2.need.1 ru.b1.agree.2 ru.b1.agree.3 ru.b1.agree.5 ru.b1.experience.3 ru.b1.emotion.4 ru.b1.emotion.5""".split()
 
 # The mood is read from the Persian meaning, which every language has: speed in percent, pitch in Hz.
@@ -49,7 +49,7 @@ MOODS = [
     ("afraid", r"ترس|نگران|مضطرب|عصبی", (3, 5)),
     ("happy", r"خوشحال|عاشق|عالی|ذوق|هیجان|تبریک|مبارک|خوشمزه|خوش آمد|خوش اومد|به‌به|لذت|فوق‌العاده|چه .*!", (6, 9)),
 ]
-SPEED = {"A1": -12, "A2": -6, "B1": 0}
+SPEED = {"A1": -12, "A2": -6, "B1": 0, "B2": 0}
 
 
 def delivery(sentence, level):
