@@ -1,9 +1,11 @@
 """Cut a sound for every typewriter key out of recordings of real machines.
 
   uv run --with numpy tools/typewriter/build.py <folder>     needs ffmpeg
+  uv run --with numpy tools/typewriter/build.py --mechanical
 
 Downloads three public-domain (CC0) recordings from freesound.org into <folder> and writes files/learning/typewriter-<set>-<n>.wav:
 0-31 are letters (the low five bits of their code, which differ for all of a-z and for all of а-я), 32-33 the space bar, 34 delete.
+The mechanical keyboard set is synthesized locally.
 """
 import subprocess
 import sys
@@ -116,5 +118,35 @@ def main(folder):
         print(f"{name}: {len(found)} strikes, {len(clips)} clips, closest two keys {min(apart):.1f} dB apart, usual {np.median(apart):.1f}")
 
 
+def mechanical():
+    time = np.arange(int(.075 * RATE)) / RATE
+    for key in range(KEYS + SPACES + 1):
+        rng = np.random.default_rng(key)
+        space = KEYS <= key < KEYS + SPACES
+        pitch = (.64 if space else 1) * rng.uniform(.87, 1.13)
+
+        def impact(at, strength, frequencies, decay):
+            elapsed = np.maximum(0, time - at)
+            resonance = sum(np.sin(2 * np.pi * f * pitch * elapsed) for f in frequencies)
+            noise = np.diff(rng.uniform(-1, 1, len(time) + 1))
+            attack = np.minimum(1, elapsed / .00045)
+            return strength * attack * (
+                .32 * resonance * np.exp(-elapsed / decay)
+                + .23 * noise * np.exp(-elapsed / .0011)
+            )
+
+        # Switch click, keycap hitting its stop, then the lighter return.
+        clip = impact(0, .62, (1850, 3320, 5160), .0018)
+        clip += impact(rng.uniform(.003, .005), 1, (370, 910, 1480), .006)
+        clip += impact(rng.uniform(.043, .055), .28, (790, 2310), .003)
+        clip *= np.minimum(1, (time[-1] - time) / .006)
+        with wave.open(str(OUT / f"typewriter-mechanical-{key}.wav"), "wb") as file:
+            file.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
+            file.writeframes((clip * (22000 / np.abs(clip).max())).astype("<i2").tobytes())
+
+
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    if sys.argv[1] == "--mechanical":
+        mechanical()
+    else:
+        main(Path(sys.argv[1]))

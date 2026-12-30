@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.learning
 
+import com.ziaee.zabankhan.data.VocabEntry
 import com.ziaee.zabankhan.lang.Languages
 import com.ziaee.zabankhan.watch.SubtitleCue
 import kotlinx.serialization.json.Json
@@ -14,6 +15,33 @@ class DictationTest {
     private val french = Languages.FRENCH
     private fun sentence(id: Int, meaning: String = "m$id") =
         DictationSentence("Phrase numéro $id", meaning, level = "A1", lessonId = "l", turnId = "$id")
+
+    @Test fun flashcardExampleUsesAllThreeRoundsAndItsSentenceTranslation() {
+        val card = VocabEntry(id = 7, lang = french.code, word = "chat", sentence = "Le chat\ndort.", meaning = "cat")
+        val example = flashcardDictation(card, "The cat is sleeping.", Languages.ENGLISH.code)
+        var session = DictationSession(listOf(example))
+        assertEquals(DictationRound.LISTEN, session.round)
+        assertEquals("Le chat dort.", session.sentence.text)
+        session = session.next(true)
+        assertEquals(DictationRound.HEAR, session.round)
+        session = session.copy(typed = example.text).next(true)
+        assertEquals(DictationRound.MEANING, session.round)
+        assertEquals("The cat is sleeping.", session.sentence.meaningFor(Languages.ENGLISH.code))
+        session = session.copy(typed = example.text).next(true)
+        assertEquals(DictationRound.DONE, session.round)
+        assertTrue(session.missed.isEmpty())
+        assertEquals(":card-7", example.id)
+    }
+
+    @Test fun longFlashcardExamplesCanBeEnteredAndSavedInFull() {
+        val text = "Le chat dort. ".repeat(24).trim()
+        val card = VocabEntry(lang = french.code, word = "chat", sentence = text)
+        val example = flashcardDictation(card, null, Languages.ENGLISH.code)
+        val session = DictationSession(listOf(example), round = DictationRound.HEAR, typed = text)
+        assertTrue(dictationCorrect(text, example.text, french, strictAccents = true, strictCase = true))
+        assertEquals(text, session.next(true).answers.single().typed)
+        assertEquals("", example.meaning)
+    }
 
     @Test fun accentsAreSeparateFromWrongLetters() {
         fun accents(typed: String, expected: String) = typingMarks(typed, expected, french).accents.map { typed[it] }.joinToString("")

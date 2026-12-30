@@ -113,7 +113,7 @@ private val sessionSaver = Saver<DictationSession?, String>(
 )
 
 /**
- * Dictation in three rounds. With a [lesson] or a video it uses only their sentences;
+ * Dictation in three rounds. With an [example], a [lesson], or a video it uses only their sentences;
  * otherwise a first page lets the learner choose where the sentences come from.
  */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
@@ -126,6 +126,7 @@ internal fun DictationScreen(
     subs: String = "",
     openVideos: () -> Unit = {},
     openDownloads: () -> Unit = {},
+    example: DictationSentence? = null,
     back: () -> Unit,
 ) {
     val container = LocalAppContainer.current
@@ -133,7 +134,9 @@ internal fun DictationScreen(
     val prefs = container.settings.dictation
     val options by prefs.options.collectAsState(DictationOptions())
     val mistakes by remember(language) { prefs.mistakes(language.code) }.collectAsState(emptyList())
-    val course by produceState(DictationCourse(), language.code) { value = loadDictationCourse(language.code) }
+    val course by produceState(DictationCourse(), language.code, example) {
+        if (example == null) value = loadDictationCourse(language.code)
+    }
     val scope = rememberCoroutineScope()
     val voices = container.dictationVoices
     val voiceStates by voices.states.collectAsState()
@@ -151,8 +154,8 @@ internal fun DictationScreen(
     var chosenLevel by rememberSaveable(language.code) { mutableStateOf<String?>(null) }
     val level = chosenLevel ?: course.levelFor(plan?.levels?.get(language.code))
     val colors = interactiveLessonColors()
-    val fixed = lesson != null || videoId.isNotBlank() || path.isNotBlank()
-    var session by rememberSaveable(language.code, settings.meaningLang, lesson?.id, videoId, path, stateSaver = sessionSaver) { mutableStateOf(null) }
+    val fixed = example != null || lesson != null || videoId.isNotBlank() || path.isNotBlank()
+    var session by rememberSaveable(language.code, settings.meaningLang, lesson?.id, videoId, path, example, stateSaver = sessionSaver) { mutableStateOf(null) }
     var setNumber by rememberSaveable { mutableIntStateOf(0) }
     var source by rememberSaveable { mutableStateOf(DictationSource.LESSONS) }
     var previous by rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -165,6 +168,7 @@ internal fun DictationScreen(
         message = null
         try {
             val pool = when {
+                example != null -> listOf(example)
                 lesson != null -> lessonDictation(lesson, language, settings.meaningLang)
                 fixed -> videoSentences(container, language, videoId, path, subs)
                 source == DictationSource.MISTAKES -> mistakes.map(course::withRecording)
@@ -193,7 +197,7 @@ internal fun DictationScreen(
             loading = false
         }
     }
-    LaunchedEffect(language.code, settings.meaningLang, lesson?.id, videoId, path, subs) {
+    LaunchedEffect(language.code, settings.meaningLang, lesson?.id, videoId, path, subs, example) {
         if (fixed && session == null) start()
     }
 
@@ -488,9 +492,11 @@ private fun DictationExercise(
                 if (clip != null) player.playFrom(clip, 0, request.second)
                 else ttsSpeak(tts, sentence.text, language.code, settings.speechRate * request.second)
             } else {
-                val lesson = lessons.getOrPut(sentence.level) {
-                    loadDialogueBundle(language.code, sentence.level).lessons.associateBy { it.id }
-                }[sentence.lessonId]
+                val lesson = sentence.lessonId.takeIf(String::isNotBlank)?.let { lessonId ->
+                    lessons.getOrPut(sentence.level) {
+                        loadDialogueBundle(language.code, sentence.level).lessons.associateBy { it.id }
+                    }[lessonId]
+                }
                 val clip = lesson?.let { withContext(Dispatchers.IO) { lessonTurnAudioPath(it, sentence.turnId) } }
                 if (clip != null) player.playFrom(clip, 0, request.second)
                 else ttsSpeak(tts, sentence.text, language.code, settings.speechRate * request.second)
@@ -779,13 +785,17 @@ private fun DictationSettingsSheet(options: DictationOptions, prefs: DictationPr
     }
     LaunchedEffect(clips) { if (picked == options.sound) playPreview() }
     EditorialBottomSheet(close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 22.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             voiceChoice?.invoke()
             Text(stringResource(Res.string.dictation_key_sound), style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
                     KeySound.OLD to Res.string.dictation_sound_old, KeySound.FINE to Res.string.dictation_sound_fine,
-                    KeySound.SOFT to Res.string.dictation_sound_soft, KeySound.OFF to Res.string.dictation_sound_off,
+                    KeySound.SOFT to Res.string.dictation_sound_soft, KeySound.MECHANICAL to Res.string.dictation_sound_mechanical,
+                    KeySound.OFF to Res.string.dictation_sound_off,
                 ).forEach { (sound, label) ->
                     FilterChip(options.sound == sound, {
                         previewJob?.cancel()

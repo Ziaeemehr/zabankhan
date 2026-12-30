@@ -53,4 +53,6 @@
     <string name="dictation_voice_failed">The download failed. Check your connection.</string>
     <string name="dictation_voice_missing">The offline voice is not downloaded, so your device reads the sentence.</string>
     <string name="dictation_video_replaced">The video did not open, so you hear the offline voice.</string>
+    <string name="review_example_dictation">Practice as dictation</string>
+    <string name="dictation_sound_mechanical">Mechanical keyboard</string>
 </resources>
