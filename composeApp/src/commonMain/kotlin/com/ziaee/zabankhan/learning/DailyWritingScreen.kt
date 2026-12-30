@@ -10,9 +10,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -31,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -72,6 +75,7 @@ import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.EditorialCard
 import com.ziaee.zabankhan.ui.EditorialTopAppBar
 import com.ziaee.zabankhan.ui.EditorialPrimaryButton
+import com.ziaee.zabankhan.ui.KeyboardResizeEffect
 import com.ziaee.zabankhan.ui.MetadataBadge
 import com.ziaee.zabankhan.ui.contentStyle
 import com.ziaee.zabankhan.ui.reader.formatReaderNumber
@@ -701,7 +705,8 @@ private fun WritingEditor(
     val typing by dictation.options.collectAsState(null)
     val clips = rememberKeySounds(typing?.writingKeys ?: KeySound.OFF)
     Dialog(onDismissRequest = back, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
+        KeyboardResizeEffect()
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().imePadding()) {
                 EditorialTopAppBar(stringResource(Res.string.learn_personal_draft), back, subtitle = title) {
                     typing?.let { options ->
@@ -713,39 +718,49 @@ private fun WritingEditor(
                         }
                     }
                 }
-                Column(
-                    Modifier.weight(1f)
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp),
-                ) {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    // Above the keyboard the page gets all the room; otherwise feedback stays in sight below it.
+                    val editorHeight = if (maxHeight < 420.dp) (maxHeight - 72.dp).coerceAtLeast(120.dp) else maxHeight * .7f
+                    Column(
+                        Modifier.fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 16.dp),
                     ) {
-                        Text(
-                            wordCount,
-                            Modifier.weight(1f),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        OutlinedTextField(
+                            value = draft,
+                            onValueChange = { typeWithSound(draft, it, clips, onValueChange) },
+                            // Scrolls inside once it is tall, so the cursor stays above the keyboard.
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(max = editorHeight),
+                            enabled = enabled,
+                            placeholder = { Text(stringResource(Res.string.learn_write_placeholder)) },
+                            shape = MaterialTheme.shapes.large,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = .5f),
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                            ),
+                            textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(draft)),
+                            minLines = 6,
                         )
-                        TextButton(onClick = { showInstructions = true }) {
-                            Text(stringResource(Res.string.learn_write_show_task))
+                        Row(
+                            Modifier.fillMaxWidth().padding(start = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                wordCount,
+                                Modifier.weight(1f),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            TextButton(onClick = { showInstructions = true }) {
+                                Text(stringResource(Res.string.learn_write_show_task))
+                            }
                         }
-                    }
-                    OutlinedTextField(
-                        value = draft,
-                        onValueChange = { typeWithSound(draft, it, clips, onValueChange) },
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = enabled,
-                        placeholder = { Text(stringResource(Res.string.learn_write_placeholder)) },
-                        shape = MaterialTheme.shapes.medium,
-                        textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(draft)),
-                        minLines = 6,
-                    )
-                    Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp)) {
-                        feedback(draft)
+                        Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp)) {
+                            feedback(draft)
+                        }
                     }
                 }
             }
