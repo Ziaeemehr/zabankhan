@@ -3,6 +3,7 @@
 package com.ziaee.zabankhan.league
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
@@ -33,17 +34,21 @@ import org.jetbrains.compose.resources.getStringArray
 class LeagueScreenTest {
     private val monday = Clock.System.todayIn(TimeZone.currentSystemDefault()).let { it.minus(it.dayOfWeek.isoDayNumber - 1, DateTimeUnit.DAY) }.toString()
     private val summary = ProgressSummary(900, 3, 0, 0, 0f, 212, 300, monday, emptyList())
-    private val table = List(12) { LeagueMember(it * 11 % 36, it * 7 % 24, 420 - it * 26, it == 3, firstName = (it * 23).takeIf { _ -> it % 3 == 0 }) }
+    private val table = List(12) { LeagueMember(it * 11 % 36, it * 7 % 24, 420 - it * 26, it == 3) }
+    private val friends = table.take(5).mapIndexed { i, m -> m.copy(name = listOf("رها", "Zoé", null, "Kim", "علی‌رضا")[i], ref = i + 1L) }
     private val league = League(monday, LeagueName(3, 6), table = table, lastWeekFinal = true, lastWeek = table.take(9).map { it.copy(me = it === table[1]) },
-        groups = listOf(LeagueGroup("K7M4QX", 2, table.take(5))))
+        groups = listOf(LeagueGroup("K7M4QX", 2, friends)))
     private val joined = LeagueState(joined = true, league = league, updatedAtMs = nowMs(), lastSummary = summary.copy(weekStart = previousWeek(monday),
         weekSources = listOf(PointSource(PointKind.REVIEW, 60, 150), PointSource(PointKind.READING, 42, 42), PointSource(PointKind.STREAK, 2, 20))))
     private val calls = mutableListOf<String>()
     private val actions = object : LeagueActions {
         override suspend fun rename(name: LeagueName) = calls.add("rename")
-        override suspend fun createGroup(name: Int) = calls.add("create $name")
-        override suspend fun joinGroup(code: String) = calls.add("join $code")
+        override suspend fun createGroup(name: Int, me: LeagueName?) = calls.add("create $name")
+        override suspend fun joinGroup(code: String, me: LeagueName?) = calls.add("join $code ${me?.name}")
+        override suspend fun hideName(ref: Long) = calls.add("hide $ref")
         override suspend fun leaveGroup(code: String) = calls.add("leave $code")
+        override val canLink = true
+        override suspend fun link() = calls.add("link")
         override suspend fun pause() = calls.add("pause")
         override suspend fun deleteAccount() = calls.add("delete")
         override fun clearError() = Unit
@@ -60,10 +65,10 @@ class LeagueScreenTest {
 
     @Test fun everyScreenDrawsInPersianAndEnglish() {
         val screens = listOf<Pair<String, @Composable () -> Unit>>(
-            "join" to { LeagueJoinContent(false, null, {}, LeagueName(4, 1)) {} },
+            "join" to { LeagueJoinContent(false, null, {}, LeagueName(4, 1), google = {}) {} },
+            "invite" to { Box(Modifier.padding(16.dp)) { LeagueInvitation(false, null, decline = {}) {} } },
             "week" to { week(joined) },
             "friends" to { week(joined, friends = true) },
-            "named" to { LeagueJoinContent(false, null, {}, LeagueName(19, 0, 18)) {} },
             "nogroups" to { week(joined.copy(league = league.copy(groups = emptyList())), friends = true) },
             "result" to { LeagueResultContent(joined) {} },
             "offline" to { week(joined.copy(error = LeagueError.OFFLINE, league = league.copy(table = table.take(2).map { it.copy(me = it === table[1]) }, lastWeek = emptyList()))) },
@@ -88,12 +93,14 @@ class LeagueScreenTest {
     @Test fun sheetsAskBeforeLosingAnythingAndCleanTheCode() = english {
         setContent { Frame(rtl = false, dark = false) { week(joined, friends = true) } }
         onNodeWithText("Join with a code").performClick()
-        onNode(hasSetTextAction()).performTextInput("k7m-4q")
+        val code = onNode(hasSetTextAction() and hasText("friend", substring = true, ignoreCase = true) and !hasText("optional", substring = true))
+        code.performTextInput("k7m-4q")
         onNode(hasText("Join") and hasClickAction()).assertIsNotEnabled()
-        onNode(hasSetTextAction()).performTextInput("x9")
+        code.performTextInput("x9")
+        onNode(hasSetTextAction() and hasText("optional", substring = true)).performTextInput(" Kim ")
         onNode(hasText("Join") and hasClickAction()).performClick()
         waitForIdle()
-        assertEquals(listOf("join K7M4QX"), calls)
+        assertEquals(listOf("join K7M4QX Kim"), calls)
         onNodeWithContentDescription("League settings").performClick()
         onNodeWithText("Delete league account").performClick()
         waitForIdle()
@@ -106,22 +113,21 @@ class LeagueScreenTest {
     @Test fun theNameFollowsTheChosenCategoryEmblemAndColor() = english {
         var joinedAs: LeagueName? = null
         setContent { Frame(rtl = false, dark = false) { LeagueJoinContent(false, null, {}, LeagueName(0, 0)) { joinedAs = it } } }
-        onNodeWithText("Violet Comet").assertExists()
+        onNodeWithContentDescription("Violet Comet").assertExists()
         onNodeWithText("Choose").performClick()
         onNodeWithText("Cinema").performClick()
         onNodeWithContentDescription("Violet Ninja").performClick()
         onNodeWithContentDescription("Turquoise").performScrollTo().performClick()
-        onNodeWithText("Turquoise Ninja").assertExists()
+        onAllNodesWithContentDescription("Turquoise Ninja").onFirst().assertExists()
         waitForIdle()
         ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File("build/league-screens").apply { mkdirs() }.resolve("en-picker.png"))
-        onNodeWithText("Join with Google").performClick()
+        onNode(hasText("Join the league") and hasClickAction()).performClick()
         assertEquals(LeagueName(19, 3), joinedAs)
     }
 
     @Test fun everyNumberTheServerKnowsHasANameAndAPicture() {
         assertEquals(LEAGUE_EMBLEMS, emblems.toSet().size)
         assertEquals(LEAGUE_COLORS, emblemColors.toSet().size)
-        assertEquals((0 until LEAGUE_FIRST_NAMES).toList(), firstNameGroups.flatten())
         val before = Locale.getDefault()
         try {
             for (language in listOf("fa", "en", "fr")) {
@@ -129,8 +135,6 @@ class LeagueScreenTest {
                 runBlocking {
                     assertEquals(LEAGUE_EMBLEMS, getStringArray(Res.array.league_emblems).toSet().size, language)
                     assertEquals(LEAGUE_COLORS, getStringArray(Res.array.league_colors).toSet().size, language)
-                    assertEquals(LEAGUE_FIRST_NAMES, getStringArray(Res.array.league_first_names).toSet().size, language)
-                    assertEquals(firstNameGroups.size, getStringArray(Res.array.league_first_name_groups).size, language)
                     assertEquals(LEAGUE_EMBLEMS / EMBLEMS_PER_CATEGORY, getStringArray(Res.array.league_categories).size, language)
                 }
             }
@@ -139,25 +143,35 @@ class LeagueScreenTest {
         }
     }
 
-    @Test fun aFirstNameStaysAmongFriendsUntilTheLearnerDecides() = english {
-        var joinedAs: LeagueName? = null
-        setContent { Frame(rtl = false, dark = false) { LeagueJoinContent(false, null, {}, LeagueName(0, 0)) { joinedAs = it } } }
-        val join = onNodeWithText("Join with Google")
-        onNodeWithText("Show the name in the weekly table too").assertDoesNotExist()
-        onNodeWithText("First name (optional)").performScrollTo().performClick()
-        onNodeWithText("Boys").performScrollTo().performClick()
-        onNodeWithText("Arash").performScrollTo().performClick()
-        onNodeWithText("Arash · Violet Comet").assertExists()
+    @Test fun friendsHaveNamesStrangersDoNotAndANameCanBeHidden() = english {
+        var showFriends by mutableStateOf(false)
+        setContent { Frame(rtl = false, dark = false) { key(showFriends) { week(joined.copy(league = league.copy(table = friends)), showFriends) } } }
+        onAllNodesWithText("Zoé").assertCountEquals(0)
+        showFriends = true
         waitForIdle()
-        ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File("build/league-screens").apply { mkdirs() }.resolve("en-names.png"))
-        join.performClick()
-        assertEquals(LeagueName(0, 0, 48, false), joinedAs)
-        onNodeWithText("Show the name in the weekly table too").performScrollTo().performClick()
-        join.performClick()
-        assertEquals(LeagueName(0, 0, 48, true), joinedAs)
-        onNode(hasText("No name") and hasClickAction()).performScrollTo().performClick()
-        join.performClick()
-        assertEquals(LeagueName(0, 0), joinedAs)
+        onNodeWithText("Zoé").assertExists()
+        onNodeWithText("Kim (you)").assertExists()
+        onAllNodesWithContentDescription("Hide this name").assertCountEquals(3)[1].performScrollTo().performClick()
+        waitForIdle()
+        assertTrue(calls.isEmpty())
+        onNode(hasText("Hide this name") and hasClickAction()).performClick()
+        waitForIdle()
+        assertEquals(listOf("hide 2"), calls)
+    }
+
+    @Test fun aGuestIsToldThatLeavingDeletesAndCanConnectGoogleFirst() = english {
+        setContent { Frame(rtl = false, dark = false) { week(joined.copy(league = league.copy(guest = true))) } }
+        onNodeWithContentDescription("League settings").performClick()
+        waitForIdle()
+        onNodeWithText("Connect to Google").performClick()
+        waitForIdle()
+        assertEquals(listOf("link"), calls)
+        onNodeWithContentDescription("League settings").performClick()
+        onNodeWithText("Leave the league on this device").performClick()
+        onNodeWithText("no way back", substring = true).assertExists()
+        onNode(hasText("Leave the league on this device") and hasClickAction()).performClick()
+        waitForIdle()
+        assertEquals(listOf("link", "delete"), calls)
     }
 
     @Test fun anOldTableIsNotShownAsThisWeek() = english {

@@ -39,6 +39,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -75,6 +76,9 @@ import com.ziaee.zabankhan.ui.Icon
 ) {
     val motivation by vm.progress.collectAsState()
     motivation?.let { LaunchedEffect(it.weekStart, it.weeklyPoints) { vm.container.league.syncQuietly(it) } }
+    val leagueState by vm.container.league.state.collectAsState()
+    val leagueScope = rememberCoroutineScope()
+    LaunchedEffect(Unit) { vm.container.league.loadInvitation() }
     val lang = requireNotNull(settings.learningLang)
     val spec = requireNotNull(Languages.byCode(lang))
     val recentState by remember(lang) { vm.container.texts.observeRecent(lang) }.collectAsState(initial = null)
@@ -249,8 +253,19 @@ import com.ziaee.zabankhan.ui.Icon
                         ProgressCard(
                             HomeProgress(activityStreak(activity, today, reviews, attemptsState.orEmpty()), allWords.count { it.createdAtMs >= com.ziaee.zabankhan.data.nowMs() - 7 * 86_400_000L },
                                 allWords.count { it.srsState().status() == VocabStatus.LEARNED }, (activityMinutes(activity, today, 1).total + (reviewMinutes[today.toString()] ?: 0.0)).roundToInt()),
-                            onOpen = progress, onSavedWords = words, motivation = motivation, openLeague = openLeague,
+                            onOpen = progress, onSavedWords = words, motivation = motivation, openLeague = openLeague.takeIf { leagueState.joined },
                         )
+                    }
+                }
+                fun leagueInvitation() {
+                    val points = motivation
+                    if (!leagueState.joined && leagueState.declined == false && points != null) item(key = "league-invitation") {
+                        com.ziaee.zabankhan.league.LeagueInvitation(leagueState.busy, leagueState.error?.let { com.ziaee.zabankhan.league.errorText(it) },
+                            decline = { container.appScope.launch { container.league.decline() } }) {
+                            // The app's scope joins, so leaving Home cannot cut it in half; only who is still here sees the league open.
+                            val joining = container.appScope.async { container.league.join(null, com.ziaee.zabankhan.league.randomName(), points) }
+                            leagueScope.launch { if (joining.await()) openLeague() }
+                        }
                     }
                 }
                 fun planCard() {
@@ -320,7 +335,7 @@ import com.ziaee.zabankhan.ui.Icon
                     }
                 }
                 if (!guide) {
-                    release(); feedbackEntry(); progressCard(); planCard(); signIn(); resume(); dailyReview(); shortcuts()
+                    release(); feedbackEntry(); progressCard(); leagueInvitation(); planCard(); signIn(); resume(); dailyReview(); shortcuts()
                     return@LazyColumn
                 }
                 // Always the first item, even while empty: a card that came in above the others would open the list scrolled down.
@@ -345,7 +360,7 @@ import com.ziaee.zabankhan.ui.Icon
                         }
                     }
                 }
-                planCard(); dailyReview(); resume(); signIn()
+                planCard(); leagueInvitation(); dailyReview(); resume(); signIn()
                 item(key = "shortcut-groups") { HomeShortcutGroups(spec, headlineCount, watch, shadow, news, grammar, resources, exams) }
                 progressCard(); feedbackEntry(); release()
             }

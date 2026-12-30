@@ -33,7 +33,7 @@ class LeagueRepositoryTest {
         requests += "${request.method.value} ${request.url.encodedPath} ${request.headers["Authorization"]} ${request.body.toByteArray().decodeToString()}"
         when {
             status != HttpStatusCode.OK -> respond(conflict, status)
-            request.url.encodedPath == "/login" -> respond("""{"token":"t1","emblem":1,"color":2}""")
+            request.url.encodedPath in listOf("/login", "/guest") -> respond("""{"token":"t1","emblem":1,"color":2}""")
             request.url.encodedPath == "/league" -> respond("""{"week":"${request.url.parameters["week"]}","me":{"emblem":1,"color":2},"table":[{"emblem":1,"color":2,"points":7,"me":true}],"future":1}""")
             else -> respond("", HttpStatusCode.NoContent)
         }
@@ -60,6 +60,51 @@ class LeagueRepositoryTest {
         assertEquals(7, league.state.value.league?.table?.single()?.points)
         val saved = cache.get("league:snapshot").orEmpty()
         assertTrue("points" in saved && "t1" !in saved && "google" !in saved)
+    }
+
+    @Test fun aGuestJoinsOnceWithoutGoogleAndConnectsItLater() = runTest {
+        val league = repository()
+        val taps = List(2) { launch { league.join(null, LeagueName(1, 2), summary(7)) } }
+        taps.forEach { it.join() }
+        assertEquals(listOf("""POST /guest null {"emblem":1,"color":2,"firstName":null,"namePublic":false}"""), requests.filter { "/guest" in it })
+        assertTrue(requests.none { "/login" in it })
+        requests.clear()
+        assertTrue(league.link("google", summary(7)))
+        assertEquals("""POST /link Bearer t1 {"idToken":"google"}""", requests.first())
+        // Google's refusal must not cost the guest the only way in.
+        status = HttpStatusCode.Forbidden
+        assertFalse(league.link("bad", summary(7)))
+        assertTrue(league.state.value.joined)
+        assertEquals("t1", secrets.values[LEAGUE_TOKEN])
+    }
+
+    @Test fun theNameForFriendsIsSavedBeforeJoiningAGroup() = runTest {
+        val league = repository()
+        league.join(null, LeagueName(1, 2), summary(7))
+        requests.clear()
+        assertTrue(league.joinGroup("ABCDEF", summary(7), LeagueName(1, 2)))
+        assertTrue(requests.none { "/profile" in it })
+        requests.clear()
+        assertTrue(league.joinGroup("ABCDEF", summary(7), LeagueName(1, 2, "Kim")))
+        assertEquals(listOf("""PUT /profile Bearer t1 {"emblem":1,"color":2,"firstName":null,"namePublic":false,"name":"Kim"}""",
+            """POST /groups/join Bearer t1 {"code":"ABCDEF"}"""), requests.take(2))
+        status = HttpStatusCode.UnprocessableEntity
+        assertFalse(league.joinGroup("ABCDEF", summary(7), LeagueName(1, 2, "a@b")))
+        assertEquals(LeagueError.NAME, league.state.value.error)
+    }
+
+    @Test fun homeAsksUntilTheLearnerSaysNoOrLeaves() = runTest {
+        val league = repository()
+        assertNull(league.state.value.declined)
+        league.loadInvitation()
+        assertEquals(false, league.state.value.declined)
+        league.decline()
+        assertEquals(true, repository().also { it.loadInvitation() }.state.value.declined)
+        assertTrue(requests.isEmpty())
+        cache.put("league:declined", "1")
+        league.join(null, LeagueName(), summary(7))
+        assertTrue(league.deleteAccount())
+        assertEquals(true, league.state.value.declined)
     }
 
     @Test fun quietSyncWaitsAndSkipsUnchangedPoints() = runTest {
@@ -172,7 +217,7 @@ class LeagueRepositoryTest {
         assertEquals(10, cardsForPoints(25))
         assertEquals("K7M4QX", cleanGroupCode(" k7m-4qx99"))
         repeat(50) { assertNotEquals(3, randomName(LeagueName(3, 1)).emblem) }
-        // Chance changes the emblem only, never the name or who may see it.
-        assertEquals(5 to true, randomName(LeagueName(3, 1, 5, true)).let { it.firstName to it.namePublic })
+        // Chance changes the emblem only, never the name.
+        assertEquals("Kim", randomName(LeagueName(3, 1, "Kim")).name)
     }
 }

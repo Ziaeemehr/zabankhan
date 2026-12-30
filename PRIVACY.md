@@ -2,7 +2,7 @@
 
 _Last updated: 29 December 2026_
 
-Zabankhan is an Android and iOS app for learning languages through reading, listening and review. It has no ads, app-level analytics or crash reporting, and it needs no account. Only the optional weekly league uses one. Android’s bundled ML Kit SDK has its own diagnostics and usage reporting, described below. The developer does not receive your study data, except your weekly points if you join the league.
+Zabankhan is an Android and iOS app for learning languages through reading, listening and review. It has no ads, app-level analytics or crash reporting, and it needs no account. Only the optional weekly league creates one, without personal details unless you connect Google. Android’s bundled ML Kit SDK has its own diagnostics and usage reporting, described below. The developer does not receive your study data, except your weekly points if you join the league.
 
 ## What the app stores
 
@@ -39,20 +39,20 @@ The Home invitation uses a local visit count.
 
 ## Optional weekly league
 
-The league compares your weekly points with other learners. Nothing is sent before you join. You join by signing in with Google; the app asks Google only for proof of identity, not for access to your Google Drive or other data. This proof can contain your Google account id, email address, name and picture, depending on the platform. The league server checks it and does not keep it.
+The league compares your weekly points with other learners. Nothing is sent before you join. You can join with one tap, without an account: the server then creates a random guest account that only your device can open. Or you sign in with Google, at once or later, to keep your league account when you change devices. The app then asks Google only for proof of identity, not for access to your Google Drive or other data. This proof can contain your Google account id, email address, name and picture, depending on the platform. The league server checks it and does not keep it.
 
 The server is run by the developer on Cloudflare. It stores:
 
-- a keyed hash of your Google account id, not your email, name or picture
+- for a guest, a random key; with Google, a keyed hash of your Google account id, not your email, name or picture
 - the emblem and color you chose
-- a first name, only if you pick one from the list in the app, and whether strangers may see it
+- a name, only if you write one, and which members of your friend groups have hidden it
 - your points for each week, kept for eight weeks
-- a hash of your sign-in session, valid for 180 days
+- a hash of your sign-in session, valid for 180 days and renewed while a guest account is in use
 - the friend groups you create or join
 
-Other learners in your weekly group and your friend groups see the emblem, its name and the points. A first name you picked is shown to your friend groups. Learners in your weekly group see it only if you turn that on. A first name can suggest your gender; the app does not ask for or store your gender. Your texts, words and review history are not sent. Cloudflare handles network information such as the IP address, also for rate limiting.
+Other learners in your weekly group and your friend groups see the emblem and the points. A name you wrote is shown only to your friend groups, never to strangers in your weekly group. Any member can hide a name; when two do, nobody else in your groups sees it. Older app versions offered a list of first names instead; a name picked there stays as chosen until you change your profile or join again in a newer version. Your texts, words and review history are not sent. Cloudflare handles network information such as the IP address, also for rate limiting.
 
-You can pause the league or delete your league account at any time under League settings. Deleting removes all of the above from the server at once; Cloudflare's automatic recovery copies of the database expire within 30 days. If you removed the app, install it again, join with the same Google account and delete the account there.
+You can pause the league or delete your league account at any time under League settings. Deleting removes all of the above from the server at once; Cloudflare's automatic recovery copies of the database expire within 30 days. Leaving the league as a guest also deletes the account. A guest account whose app was removed can no longer be opened by anyone; it is deleted within about a week after its session expires, at most 180 days after its last use. If you removed the app and used Google, install it again, join with the same Google account and delete the account there.
 
 ## Backups
 

@@ -24,6 +24,12 @@ name = "LOGIN_LIMIT"
 namespace_id = "873031"
 simple = { limit = 30, period = 60 }
 
+# Guests need no Google account, so invented players are held back here.
+[[ratelimits]]
+name = "GUEST_LIMIT"
+namespace_id = "873034"
+simple = { limit = 10, period = 60 }
+
 [[ratelimits]]
 name = "PLAYER_LIMIT"
 namespace_id = "873032"
