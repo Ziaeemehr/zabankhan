@@ -6,6 +6,8 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 
 - Review: practice a card's example sentence as dictation, in the same three rounds.
 - Dictation: a mechanical keyboard sound.
+- Dictation in French: 22 new lessons. Ten are for level B2, and twelve (three per level) practice words that sound alike but are written differently, such as et and est. Accents always count in those twelve.
+- Dictation: in the round without sound, you hear the sentence as soon as you have written it right, and you can play it again.
 - Writing: your draft stays reachable when AI feedback is long, and the editor has a calmer look, with a button for the typing sound.
 - AI feedback: answers of the cloud model are saved, so the same text costs nothing the second time. "Ask again" gets a new answer. Settings can delete them after one or three months, or at once.
 - AI answers in Persian are aligned to the right, also when a line begins with a French word, and arrows of the on-device model show as arrows.

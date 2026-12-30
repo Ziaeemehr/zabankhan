@@ -132,7 +132,7 @@ internal fun DictationScreen(
     val container = LocalAppContainer.current
     val language = Languages.learnable.firstOrNull { it.code == (lesson?.targetLanguage ?: settings.learningLang) } ?: return
     val prefs = container.settings.dictation
-    val options by prefs.options.collectAsState(DictationOptions())
+    val savedOptions by prefs.options.collectAsState(DictationOptions())
     val mistakes by remember(language) { prefs.mistakes(language.code) }.collectAsState(emptyList())
     val course by produceState(DictationCourse(), language.code, example) {
         if (example == null) value = loadDictationCourse(language.code)
@@ -143,7 +143,7 @@ internal fun DictationScreen(
     LaunchedEffect(language.code, course.voices) { course.voices?.let { voices.check(language.code, it) } }
     val voiceChoice: @Composable () -> Unit = {
         DictationVoiceChoice(
-            options.offline, course.voices, voiceStates[language.code],
+            savedOptions.offline, course.voices, voiceStates[language.code],
             change = { scope.launch { prefs.setOffline(it) } },
             download = { course.voices?.let { voices.download(language.code, it) } },
             delete = { voices.delete(language.code) },
@@ -225,6 +225,7 @@ internal fun DictationScreen(
     }
 
     val current = session
+    val options = current?.let { savedOptions.forLesson(it.lessonId) } ?: savedOptions
     val repository = container.translations(settings)
     val target = settings.meaningLang
     val generation = setNumber
@@ -297,7 +298,7 @@ internal fun DictationScreen(
             }
         }
     }
-    if (settingsOpen) DictationSettingsSheet(options, prefs, voiceChoice.takeIf { !fixed && course.lessons.isNotEmpty() }) { settingsOpen = false }
+    if (settingsOpen) DictationSettingsSheet(savedOptions, prefs, voiceChoice.takeIf { !fixed && course.lessons.isNotEmpty() }) { settingsOpen = false }
 }
 
 /** Sentences of every lesson the learner has read; a beginner gets the first lesson of their level. */
@@ -369,11 +370,16 @@ private fun DictationStart(
             LessonCoverImage("meeting", Modifier.fillMaxWidth().aspectRatio(440 / 176f).clip(RoundedCornerShape(20.dp)))
             if (course.lessons.isNotEmpty()) {
                 voiceChoice()
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     course.levels.forEach { value ->
                         val done = course.lessons.count { it.level == value && it.id in results }
                         val total = course.lessons.count { it.level == value }
-                        FilterChip(level == value, { selectLevel(value) }, { Text("$value · ${formatReaderNumber(done)}/${formatReaderNumber(total)}") })
+                        FilterChip(level == value, { selectLevel(value) }, {
+                            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(value, style = MaterialTheme.typography.titleSmall)
+                                Text("${formatReaderNumber(done)}/${formatReaderNumber(total)}", maxLines = 1, style = MaterialTheme.typography.labelSmall)
+                            }
+                        }, Modifier.weight(1f))
                     }
                 }
                 val suggested = course.suggested(level, results.keys)
@@ -467,7 +473,13 @@ private fun DictationExercise(
     var removed by remember { mutableStateOf(emptySet<String>()) }
     val replaced = sentence.clip.isNotBlank() && (youtubeDown || sentence.id in removed)
     val showsVideo = sentence.video && !replaced && !(offline && sentence.videoId.isNotBlank())
-    var controller by remember(sentence.videoId, sentence.path, showsVideo) { mutableStateOf<VideoController?>(null) }
+    // From its meaning a sentence is written in silence and heard once it is right: at once from the recording, otherwise from the video.
+    val silent = round == DictationRound.MEANING && !solved
+    val voiceStates by container.dictationVoices.states.collectAsState()
+    val recorded = sentence.clip.isNotBlank() && voiceStates[language.code] == DictationVoiceState.Ready
+    val videoHidden = round == DictationRound.MEANING && (silent || recorded)
+    val playsVideo = showsVideo && !videoHidden
+    var controller by remember(sentence.videoId, sentence.path, playsVideo) { mutableStateOf<VideoController?>(null) }
     var request by remember(sentence.id, round) { mutableStateOf(0 to 1f) }
     var heard by remember(sentence.id, round) { mutableIntStateOf(0) }
     var playing by remember { mutableStateOf(false) }
@@ -476,14 +488,14 @@ private fun DictationExercise(
     val tts = remember { createTts() }
     val lessons = remember { mutableMapOf<String, Map<String, DialoguePreviewLesson>>() }
     DisposableEffect(player, tts) { onDispose { player.stop(); tts.stop() } }
-    TrackActivity(container, "dictation", language.code, if (showsVideo) ActivityKind.WATCHING else ActivityKind.LISTENING, playing)
-    LaunchedEffect(sentence.id, round, request, controller, showsVideo) {
+    TrackActivity(container, "dictation", language.code, if (playsVideo) ActivityKind.WATCHING else ActivityKind.LISTENING, playing)
+    LaunchedEffect(sentence.id, round, silent, request, controller, playsVideo) {
         val video = controller
-        if (round == DictationRound.MEANING) { video?.pause(); return@LaunchedEffect }
-        if (showsVideo && video == null) return@LaunchedEffect
+        if (silent || playsVideo && video == null) return@LaunchedEffect
         playing = true
         try {
-            delay(250)
+            // The bell of a right sentence rings first.
+            delay(if (round == DictationRound.MEANING && request.first == 0) 700 else 250)
             if (video != null) {
                 if (!video.playPart(sentence, request.second)) { youtubeDown = true; return@LaunchedEffect }
             } else if (sentence.clip.isNotBlank()) {
@@ -535,8 +547,8 @@ private fun DictationExercise(
                 key(sentence.videoId, sentence.path) {
                     val screen = Modifier.fillMaxWidth().aspectRatio(16 / 9f).clip(frame)
                     when {
-                        round == DictationRound.MEANING && sentence.videoId.isNotBlank() -> VideoThumbnail(screen, container.videoThumbnails, sentence.videoId)
-                        round == DictationRound.MEANING -> Unit
+                        videoHidden && sentence.videoId.isNotBlank() -> VideoThumbnail(screen, container.videoThumbnails, sentence.videoId)
+                        videoHidden -> Unit
                         sentence.path.isNotBlank() -> LocalVideoPlayer(sentence.path, { controller = it }, screen)
                         else -> YoutubePlayer(sentence.videoId, { controller = it }, screen, interactive = false)
                     }
@@ -584,6 +596,7 @@ private fun DictationExercise(
                     repeat(3) { Box(Modifier.size(6.dp).background(if (it < heard) lessonGreen else colors.border, CircleShape)) }
                 }
             } else {
+                if (round == DictationRound.MEANING && solved) sound()
                 if (marks.accents.isNotEmpty() && !options.strictAccents) {
                     DictationText(stringResource(Res.string.dictation_accent_note), colors.orangeInk, style = MaterialTheme.typography.bodySmall)
                 }

@@ -37,6 +37,12 @@ class DictationCourseTest {
         assertEquals(2, course.lessons.first().session("en").pendingMeanings.size)
     }
 
+    @Test fun lessonsOnWordsThatSoundAlikeCountAccents() {
+        assertEquals(true, DictationOptions().forLesson("fr.a1.trap.a").strictAccents)
+        assertEquals(false, DictationOptions().forLesson("fr.a1.greet").strictAccents)
+        assertEquals(true, DictationOptions(strictAccents = true).forLesson("fr.a1.greet").strictAccents)
+    }
+
     @Test fun everyLetterHasItsOwnKeySound() {
         assertEquals(26, ('a'..'z').map { keyClip(it) }.toSet().size)
         assertEquals(32, ('а'..'я').map { keyClip(it) }.toSet().size)
