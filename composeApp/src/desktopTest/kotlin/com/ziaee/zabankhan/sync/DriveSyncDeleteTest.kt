@@ -155,8 +155,24 @@ class DriveSyncDeleteTest {
         val dao = database.vocab()
         val card = dao.getBySyncId("x")!!
         repeat(3) { dao.recordReview(card.copy(leitnerBox = 4, lastReviewedAtMs = 50L + it), ReviewLogEntry(entryId = card.id, lang = "fr", timestampMs = 50L + it, knew = true, boxBefore = 1, boxAfter = 4)) }
-        engine.resolveConflict(database.sync().unresolvedConflicts().single().conflictId, ConflictChoice.KEEP_LOCAL)
+        engine.resolveConflicts(database.sync().unresolvedConflicts().map { it.conflictId }, ConflictChoice.KEEP_LOCAL)
         dao.getBySyncId("x")!!.let { assertEquals(4 to 4L, it.leitnerBox to it.syncRevision) }
+    } }
+
+    /** One transaction for the whole selection: a failure leaves every conflict open, a success closes them all. */
+    @Test fun resolvesSelectedConflictsTogether() = runTest { withEngine { database, engine, sync ->
+        val created = listOf(op("a", 1, "x", null, "upsert", learned = true), op("a", 2, "y", null, "upsert", learned = true))
+        sync(created); sync(created + op("b", 1, "x", 0, "delete") + op("b", 2, "y", 0, "delete"))
+        val dao = database.sync()
+        dao.saveConflict(dao.unresolvedConflicts().first().copy(remotePayload = """{"lang":"fr","word":"other"}""", remoteOperationType = "upsert"))
+        // Keeping both works for the edited card, but not for the deleted one.
+        val ids = dao.unresolvedConflicts().sortedByDescending { it.remoteOperationType }.map { it.conflictId }
+        assertFailsWith<IllegalArgumentException> { engine.resolveConflicts(ids, ConflictChoice.KEEP_BOTH) }
+        assertEquals(2, dao.unresolvedConflicts().size)
+        assertEquals(setOf("x", "y"), database.words())
+        engine.resolveConflicts(ids, ConflictChoice.KEEP_LOCAL)
+        assertEquals(emptyList(), dao.unresolvedConflicts())
+        assertEquals(setOf("x", "y"), database.words())
     } }
 
     /** Restoring rolls the journal back; what was uploaded since must stay in the uploaded file and come back here. */

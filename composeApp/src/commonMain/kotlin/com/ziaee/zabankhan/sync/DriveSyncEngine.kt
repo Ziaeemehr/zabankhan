@@ -459,44 +459,49 @@ class DriveSyncEngine(
         ))
     }
 
-    suspend fun resolveConflict(conflictId: String, choice: ConflictChoice) {
+    /** One transaction for all: observers of the conflict list then reload it once, not once per conflict. */
+    suspend fun resolveConflicts(conflictIds: List<String>, choice: ConflictChoice) {
         database.useWriterConnection { connection -> connection.immediateTransaction {
-            val sync = database.sync()
-            val conflict = sync.getConflict(conflictId) ?: return@immediateTransaction
-            val vocab = database.vocab()
-            val localPayload = conflict.localPayload.takeIf { it.isNotBlank() }?.let(::parsePayload)
-            val remotePayload = conflict.remotePayload.takeIf { it.isNotBlank() }?.let(::parsePayload)
-            when (conflict.entityType) {
-                "card" -> {
-                    val current = vocab.getBySyncId(conflict.entitySyncId)
-                    // The card may have been reviewed or edited since the conflict was saved: "local" is what is here now.
-                    val local = localPayload?.let { current ?: cardFromPayload(it, conflict.entitySyncId, current, vocab) }
-                    val base = maxOf(conflict.baseRevision, current?.syncRevision ?: 0L)
-                    val remote = if (conflict.remoteOperationType.endsWith("delete")) null else
-                        remotePayload?.let { cardFromPayload(it, conflict.entitySyncId, current, vocab) }
-                    when (choice) {
-                        ConflictChoice.KEEP_LOCAL -> vocab.resolveCard(conflict.entitySyncId, local, base)
-                        ConflictChoice.KEEP_DRIVE -> vocab.resolveCard(conflict.entitySyncId, remote, base)
-                        ConflictChoice.KEEP_BOTH -> {
-                            requireNotNull(local) { "There is no local card version to keep" }
-                            requireNotNull(remote) { "There is no Drive card version to keep" }
-                            vocab.resolveCard(conflict.entitySyncId, local, base)
-                            vocab.insert(remote.copy(id = 0L, syncId = newCardSyncId(), syncRevision = 0L, textId = null))
-                        }
+            conflictIds.forEach { resolveConflict(it, choice) }
+        } }
+    }
+
+    private suspend fun resolveConflict(conflictId: String, choice: ConflictChoice) {
+        val sync = database.sync()
+        val conflict = sync.getConflict(conflictId) ?: return
+        val vocab = database.vocab()
+        val localPayload = conflict.localPayload.takeIf { it.isNotBlank() }?.let(::parsePayload)
+        val remotePayload = conflict.remotePayload.takeIf { it.isNotBlank() }?.let(::parsePayload)
+        when (conflict.entityType) {
+            "card" -> {
+                val current = vocab.getBySyncId(conflict.entitySyncId)
+                // The card may have been reviewed or edited since the conflict was saved: "local" is what is here now.
+                val local = localPayload?.let { current ?: cardFromPayload(it, conflict.entitySyncId, current, vocab) }
+                val base = maxOf(conflict.baseRevision, current?.syncRevision ?: 0L)
+                val remote = if (conflict.remoteOperationType.endsWith("delete")) null else
+                    remotePayload?.let { cardFromPayload(it, conflict.entitySyncId, current, vocab) }
+                when (choice) {
+                    ConflictChoice.KEEP_LOCAL -> vocab.resolveCard(conflict.entitySyncId, local, base)
+                    ConflictChoice.KEEP_DRIVE -> vocab.resolveCard(conflict.entitySyncId, remote, base)
+                    ConflictChoice.KEEP_BOTH -> {
+                        requireNotNull(local) { "There is no local card version to keep" }
+                        requireNotNull(remote) { "There is no Drive card version to keep" }
+                        vocab.resolveCard(conflict.entitySyncId, local, base)
+                        vocab.insert(remote.copy(id = 0L, syncId = newCardSyncId(), syncRevision = 0L, textId = null))
                     }
                 }
-                "list" -> {
-                    val current = vocab.getListBySyncId(conflict.entitySyncId)
-                    val local = localPayload?.let { current ?: listFromPayload(it, conflict.entitySyncId, current) }
-                    val base = maxOf(conflict.baseRevision, current?.syncRevision ?: 0L)
-                    val remote = if (conflict.remoteOperationType.endsWith("delete")) null else
-                        remotePayload?.let { listFromPayload(it, conflict.entitySyncId, current) }
-                    val chosen = if (choice == ConflictChoice.KEEP_DRIVE) remote else local
-                    vocab.resolveList(conflict.entitySyncId, chosen, base)
-                }
             }
-            sync.markConflictResolved(conflictId, Clock.System.now().toEpochMilliseconds())
-        } }
+            "list" -> {
+                val current = vocab.getListBySyncId(conflict.entitySyncId)
+                val local = localPayload?.let { current ?: listFromPayload(it, conflict.entitySyncId, current) }
+                val base = maxOf(conflict.baseRevision, current?.syncRevision ?: 0L)
+                val remote = if (conflict.remoteOperationType.endsWith("delete")) null else
+                    remotePayload?.let { listFromPayload(it, conflict.entitySyncId, current) }
+                val chosen = if (choice == ConflictChoice.KEEP_DRIVE) remote else local
+                vocab.resolveList(conflict.entitySyncId, chosen, base)
+            }
+        }
+        sync.markConflictResolved(conflictId, Clock.System.now().toEpochMilliseconds())
     }
 
     private suspend fun cardFromPayload(payload: JsonObject, syncId: String, current: VocabEntry?, vocab: VocabDao): VocabEntry? {

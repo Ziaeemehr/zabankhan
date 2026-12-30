@@ -103,16 +103,10 @@ class DriveSyncCoordinator(private val container: AppContainer) {
 
     suspend fun protectBeforeConflictResolution() = AutoBackup.protectBeforeSync(container)
 
-    suspend fun resolveConflict(conflictId: String, choice: ConflictChoice, token: String): SyncResult {
-        AutoBackup.protectBeforeSync(container)
-        engine.resolveConflict(conflictId, choice)
-        return syncNow(token)
-    }
-
     // One backup + one sync for the whole selection instead of one round trip per conflict.
     suspend fun resolveConflicts(conflictIds: List<String>, choice: ConflictChoice, token: String): SyncResult {
         AutoBackup.protectBeforeSync(container)
-        conflictIds.forEach { engine.resolveConflict(it, choice) }
+        engine.resolveConflicts(conflictIds, choice)
         return syncNow(token)
     }
 
