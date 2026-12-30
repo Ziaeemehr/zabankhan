@@ -4,6 +4,7 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 
 ## Unreleased
 
+- Learn: every group has the same look, writing practice and dictation come right after your next lesson, and the alphabet and the study guide are rows in their groups. The vocabulary review button is gone from this page; Review has its own section.
 - Weekly league: join with one tap, without a Google account. Home asks once and never again after a no. Connect Google later, under League settings, to keep your league account on a new phone.
 - Weekly league: the ready-made names are gone. Strangers see an emblem and points. For your friend groups you can write a name of your own, and any member can hide a name.
 - Phone: choose the three to five buttons of the bottom bar and their order, in Settings or by holding the bar. Main sections you take off the bar stay on Home.

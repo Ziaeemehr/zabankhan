@@ -443,7 +443,6 @@ private fun NavHostController.navigateToTab(route: String) {
                             openDownloads = { nav.navigate("learn/downloads") },
                             openLevel = { nav.navigate("learn/dialogues?level=$it") },
                             downloads = lessonDownloads,
-                            openReview = { nav.navigate("review") },
                             downloadsRevision = lessonDownloads.revision,
                             finishedStudies = bestRecap,
                             openAlphabet = { nav.navigate("learn/alphabet") },
