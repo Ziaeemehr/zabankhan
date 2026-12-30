@@ -44,4 +44,8 @@
     <string name="rail_reset">Reset to standard</string>
     <string name="rail_move_up">Move %1$s up</string>
     <string name="rail_move_down">Move %1$s down</string>
+    <string name="bar_customize_title">Customize the bottom bar</string>
+    <string name="bar_customize_text">Choose three to five buttons. Home always stays.</string>
+    <string name="bar_setting_text">Choose the buttons and their order. You can also press and hold the bottom bar.</string>
+    <string name="bar_other_sections">Other sections</string>
 </resources>

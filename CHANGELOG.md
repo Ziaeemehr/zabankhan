@@ -6,6 +6,7 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 
 - Weekly league: join with one tap, without a Google account. Home asks once and never again after a no. Connect Google later, under League settings, to keep your league account on a new phone.
 - Weekly league: the ready-made names are gone. Strangers see an emblem and points. For your friend groups you can write a name of your own, and any member can hide a name.
+- Phone: choose the three to five buttons of the bottom bar and their order, in Settings or by holding the bar. Main sections you take off the bar stay on Home.
 - Review: practice a card's example sentence as dictation, in the same three rounds.
 - Dictation: a mechanical keyboard sound.
 - Dictation in French: 22 new lessons. Ten are for level B2, and twelve (three per level) practice words that sound alike but are written differently, such as et and est. Accents always count in those twelve.

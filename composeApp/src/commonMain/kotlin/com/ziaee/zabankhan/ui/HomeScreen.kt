@@ -67,6 +67,7 @@ import com.ziaee.zabankhan.ui.Icon
     releaseAnnouncements: () -> Unit = {},
     openLesson: (DialoguePreviewLesson) -> Unit = {},
     library: () -> Unit = {},
+    openTab: (String) -> Unit = {},
     planLevel: () -> Unit = {},
     lessonDownloads: LessonDownloadsState? = null,
     openAlphabet: () -> Unit = {},
@@ -95,6 +96,7 @@ import com.ziaee.zabankhan.ui.Icon
         val sources = ContentSources.forLanguage(spec).filterIsInstance<NewsSource>()
         value = loadNews(sources) { NewsFetcher(vm.container.http).fetchItems(it.feedUrl, 25) }.headlines.size
     }
+    val offBar = if (isWideDesktop()) emptyList() else tabsOffBar(settings)
     val planState by vm.container.settings.dailyPlan.state.collectAsState(null)
     val level = planState?.levels?.get(lang)
     val reviews = reviewState.orEmpty()
@@ -329,13 +331,16 @@ import com.ziaee.zabankhan.ui.Icon
                 fun dailyReview() {
                     if (statsReady) item(key = "daily-review") { DailyReviewCard(due, review) }
                 }
+                fun tabsOffBar() {
+                    if (offBar.isNotEmpty()) item(key = "tabs-off-bar") { TabsOffBar(offBar, openTab) }
+                }
                 fun shortcuts() {
                     item(key = "shortcuts") {
                         HomeShortcuts(spec, headlineCount, watch, shadow, news, grammar, resources, exams)
                     }
                 }
                 if (!guide) {
-                    release(); feedbackEntry(); progressCard(); leagueInvitation(); planCard(); signIn(); resume(); dailyReview(); shortcuts()
+                    release(); feedbackEntry(); progressCard(); leagueInvitation(); planCard(); signIn(); resume(); dailyReview(); tabsOffBar(); shortcuts()
                     return@LazyColumn
                 }
                 // Always the first item, even while empty: a card that came in above the others would open the list scrolled down.
@@ -360,7 +365,7 @@ import com.ziaee.zabankhan.ui.Icon
                         }
                     }
                 }
-                planCard(); leagueInvitation(); dailyReview(); resume(); signIn()
+                planCard(); leagueInvitation(); dailyReview(); resume(); signIn(); tabsOffBar()
                 item(key = "shortcut-groups") { HomeShortcutGroups(spec, headlineCount, watch, shadow, news, grammar, resources, exams) }
                 progressCard(); feedbackEntry(); release()
             }

@@ -44,4 +44,8 @@
     <string name="rail_reset">Rétablir</string>
     <string name="rail_move_up">Monter %1$s</string>
     <string name="rail_move_down">Descendre %1$s</string>
+    <string name="bar_customize_title">Personnaliser la barre du bas</string>
+    <string name="bar_customize_text">Choisissez de trois à cinq boutons. L’accueil reste toujours.</string>
+    <string name="bar_setting_text">Choisissez les boutons et leur ordre. Vous pouvez aussi appuyer longuement sur la barre du bas.</string>
+    <string name="bar_other_sections">Autres sections</string>
 </resources>

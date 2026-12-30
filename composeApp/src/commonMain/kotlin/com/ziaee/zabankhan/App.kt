@@ -195,9 +195,8 @@ private fun NavHostController.navigateToTab(route: String) {
             // Card audio belongs to the review time, which is counted from the answers.
             val reviewRoute = route == "review" || route?.startsWith("review-scope") == true
             spokenLang?.let { lang -> com.ziaee.zabankhan.statistics.TrackActivity(container, "tts", lang, com.ziaee.zabankhan.statistics.ActivityKind.LISTENING, speaking && !reviewRoute) }
-            val labels = listOf(Res.string.nav_home, Res.string.nav_library, Res.string.learn_title, Res.string.nav_dictionary, Res.string.nav_review)
-            val routes = listOf("home", "library", "learn", "dictionary", "review")
-            val icons = listOf(Icons.Default.Home, Icons.AutoMirrored.Filled.LibraryBooks, Icons.Default.School, Icons.Default.Translate, Icons.Default.Style)
+            val routes = mainTabs.map { it.route }
+            val barEntries = barCatalog(prefs.learningLang.orEmpty()).onBar(prefs.barEntries)
             val snackbar = remember { SnackbarHostState() }
             val scope = androidx.compose.runtime.rememberCoroutineScope()
             com.ziaee.zabankhan.update.UpdateReminder(container.http, snackbar, show = route == "home")
@@ -348,28 +347,11 @@ private fun NavHostController.navigateToTab(route: String) {
                     else -> MaterialTheme.colorScheme.background
                 },
                 snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
-                if (!wide && route in routes && route != "dictionary" && !(route == "review" && (if (desktop) hideRail else reviewingCards))) {
+                if (!wide && showsBar(route, barEntries) && !(route == "review" && (if (desktop) hideRail else reviewingCards))) {
                     val baseColors = MaterialTheme.colorScheme
                     val colors = if (route == "home") homeLibraryColors(baseColors) else baseColors
-                    Column {
-                        HorizontalDivider(color = colors.outlineVariant)
-                        NavigationBar(Modifier.tourTarget(TourTarget.TABS), containerColor = colors.surface) {
-                            routes.forEachIndexed { index, target ->
-                                NavigationBarItem(
-                                    selected = route == target,
-                                    onClick = { nav.navigateToTab(target) },
-                                    icon = { Icon(icons[index], null) },
-                                    label = { EditorialNavigationLabel(stringResource(labels[index])) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = colors.onPrimaryContainer,
-                                        selectedTextColor = colors.primary,
-                                        unselectedIconColor = colors.onSurfaceVariant,
-                                        unselectedTextColor = colors.onSurfaceVariant,
-                                        indicatorColor = colors.primaryContainer,
-                                    ),
-                                )
-                            }
-                        }
+                    BottomBar(vm, prefs, route, colors) { target ->
+                        nav.navigateToTab(if (target == RAIL_DICTATION) com.ziaee.zabankhan.watch.dictationRoute() else target)
                     }
                 }
             }) { padding ->
@@ -383,7 +365,7 @@ private fun NavHostController.navigateToTab(route: String) {
                             val baseColors = MaterialTheme.colorScheme
                             val colors = if (selectedTab == "home") homeLibraryColors(baseColors) else baseColors
                             DesktopRail(
-                                tabs = routes.mapIndexed { index, target -> RailEntry(target, labels[index], icons[index]) },
+                                tabs = mainTabs,
                                 language = prefs.learningLang.orEmpty(), chosen = prefs.railEntries, selected = selectedTab, colors = colors,
                                 edit = { change -> vm.action { container.settings.updateRailEntries(change) } },
                             ) { target ->
@@ -399,7 +381,7 @@ private fun NavHostController.navigateToTab(route: String) {
                     },
                 ) { navModifier ->
                 CompositionLocalProvider(LocalOpenTopic provides openTopic) { NavHost(nav, "home", navModifier) {
-                    composable("home") { HomeScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("review") }, { nav.navigate("videos") }, { nav.navigate("statistics") }, { nav.navigate("discover") }, { nav.navigate("grammar") }, { nav.navigate("exams") }, { nav.navigate("settings") }, { nav.navigate("words") { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }, { nav.navigate("news") }, datasets = { nav.navigate("datasets") }, resources = { nav.navigate("resources") }, achievements = { nav.navigate("achievements") }, watchVideo = { video, path, subs -> nav.navigate(watchRoute(video, path, subs)) }, shadow = { nav.navigate("shadow") }, feedback = openFeedback, openDictionary = { nav.navigate("dictionary") }, releaseAnnouncements = { nav.navigate("release-announcements") }, openLesson = openDialogueLesson, library = { nav.navigateToTab("library") }, lessonDownloads = lessonDownloads, planLevel = { nav.navigate("plan-level") { launchSingleTop = true } }, openAlphabet = { nav.navigate("learn/alphabet") { launchSingleTop = true } }, openFirstLesson = openFirstLesson, openTours = openTours, openLeague = { nav.navigate("league") { launchSingleTop = true } }) }
+                    composable("home") { HomeScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("review") }, { nav.navigate("videos") }, { nav.navigate("statistics") }, { nav.navigate("discover") }, { nav.navigate("grammar") }, { nav.navigate("exams") }, { nav.navigate("settings") }, { nav.navigate("words") { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }, { nav.navigate("news") }, datasets = { nav.navigate("datasets") }, resources = { nav.navigate("resources") }, achievements = { nav.navigate("achievements") }, watchVideo = { video, path, subs -> nav.navigate(watchRoute(video, path, subs)) }, shadow = { nav.navigate("shadow") }, feedback = openFeedback, openDictionary = { nav.navigate("dictionary") }, releaseAnnouncements = { nav.navigate("release-announcements") }, openLesson = openDialogueLesson, library = { nav.navigateToTab("library") }, openTab = { nav.navigateToTab(it) }, lessonDownloads = lessonDownloads, planLevel = { nav.navigate("plan-level") { launchSingleTop = true } }, openAlphabet = { nav.navigate("learn/alphabet") { launchSingleTop = true } }, openFirstLesson = openFirstLesson, openTours = openTours, openLeague = { nav.navigate("league") { launchSingleTop = true } }) }
                     composable("plan-level") { com.ziaee.zabankhan.plan.PlanLevelScreen(vm, prefs) { nav.popBackStack() } }
                     composable("library") { LibraryScreen(vm, prefs, { id -> vm.action { val doc = container.texts.getById(id); nav.navigate(if (doc?.pdfPath != null) "pdf/$id" else "reader/$id") } }, { nav.navigate("add") }, { nav.navigate("videos") }, { nav.navigate("discover") }, openAt = { id, query ->
                         nav.navigate(readerRoute(id, query))

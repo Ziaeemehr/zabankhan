@@ -373,6 +373,14 @@ internal fun SettingsScreen(
                                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
+                                // A wide window has the side menu, with its own button.
+                                if (!isWideDesktop()) SettingsGroup {
+                                    var editingBar by remember { mutableStateOf(false) }
+                                    Text(stringResource(Res.string.bar_customize_title), style = MaterialTheme.typography.titleMedium)
+                                    Text(stringResource(Res.string.bar_setting_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    OutlinedButton({ editingBar = true }, Modifier.fillMaxWidth()) { Text(stringResource(Res.string.rail_customize)) }
+                                    if (editingBar) BottomBarEditor(vm, settings) { editingBar = false }
+                                }
                                 com.ziaee.zabankhan.reminder.ReviewReminderSettings(vm, settings)
                                 com.ziaee.zabankhan.update.UpdateSettings(vm.container.http)
                             }
