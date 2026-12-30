@@ -103,6 +103,8 @@ data class AppSettings(
     val assistantProvider: String = "",
     /** The entries the learner chose for the desktop rail, in order; null is the standard rail. */
     val railEntries: List<String>? = null,
+    /** Sections on the bottom bar of the phone, or null for the standard ones. */
+    val barEntries: List<String>? = null,
     val pdfInkPalette: List<String> = emptyList(),
     val pdfPenWidth: Float = PDF_INK_DEFAULT_WIDTH,
     val pdfHighlighterWidth: Float = PDF_INK_DEFAULT_WIDTH,
@@ -171,6 +173,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val autoFollow = androidx.datastore.preferences.core.booleanPreferencesKey("reader_auto_follow")
         val lastHighlight = stringPreferencesKey("last_highlight_color")
         val railEntries = stringPreferencesKey("rail_entries")
+        val barEntries = stringPreferencesKey("bar_entries")
         val pdfInkPalette = stringPreferencesKey("pdf_ink_palette")
         val pdfPenWidth = floatPreferencesKey("pdf_pen_width")
         val pdfHighlighterWidth = floatPreferencesKey("pdf_highlighter_width")
@@ -253,7 +256,8 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             savedWordColor = p[K.savedWordColor].orEmpty(),
             readerAutoFollow = p[K.autoFollow] ?: true,
             lastHighlightColor = p[K.lastHighlight] ?: "yellow",
-            railEntries = readRail(p),
+            railEntries = readEntries(p, K.railEntries),
+            barEntries = readEntries(p, K.barEntries),
             pdfInkPalette = p[K.pdfInkPalette]?.split(',').orEmpty(),
             pdfPenWidth = p[K.pdfPenWidth] ?: PDF_INK_DEFAULT_WIDTH,
             pdfHighlighterWidth = p[K.pdfHighlighterWidth] ?: PDF_INK_DEFAULT_WIDTH,
@@ -430,12 +434,15 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         require(value in setOf("yellow", "green", "blue", "pink", "orange"))
         it[K.lastHighlight] = value
     }
-    private fun readRail(p: Preferences) = p[K.railEntries]?.split(',')?.filter(String::isNotBlank)
-    /** [change] gets and returns null for the standard rail. */
-    suspend fun updateRailEntries(change: (List<String>?) -> List<String>?) = store.edit { prefs ->
-        val changed = change(readRail(prefs))
-        if (changed == null) prefs.remove(K.railEntries) else prefs[K.railEntries] = changed.joinToString(",")
+    private fun readEntries(p: Preferences, key: Preferences.Key<String>) = p[key]?.split(',')?.filter(String::isNotBlank)
+    private suspend fun updateEntries(key: Preferences.Key<String>, change: (List<String>?) -> List<String>?) = store.edit { prefs ->
+        val changed = change(readEntries(prefs, key))
+        if (changed == null) prefs.remove(key) else prefs[key] = changed.joinToString(",")
     }
+    /** [change] gets and returns null for the standard rail. */
+    suspend fun updateRailEntries(change: (List<String>?) -> List<String>?) = updateEntries(K.railEntries, change)
+    /** [change] gets and returns null for the standard bar. */
+    suspend fun updateBarEntries(change: (List<String>?) -> List<String>?) = updateEntries(K.barEntries, change)
     suspend fun setPdfPenWidth(width: Float) = store.edit { it[K.pdfPenWidth] = width }
     suspend fun setAssistantProvider(name: String) = store.edit { it[K.assistantProvider] = name }
     suspend fun setPdfHighlighterWidth(width: Float) = store.edit { it[K.pdfHighlighterWidth] = width }

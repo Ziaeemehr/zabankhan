@@ -35,8 +35,8 @@ internal class RailEntry(val route: String, val label: StringResource, val icon:
 
 internal const val RAIL_ADD_STUDY_TIME = "study-log/entry"
 internal const val RAIL_DICTATION = "dictation"
-private const val RAIL_WRITING = "learn/daily-writing"
-private const val RAIL_LESSONS = "learn/dialogues"
+internal const val RAIL_WRITING = "learn/daily-writing"
+internal const val RAIL_LESSONS = "learn/dialogues"
 private const val RAIL_PROGRESS = "statistics"
 
 internal const val RAIL_ASSISTANT = "assistant"
@@ -222,15 +222,17 @@ private fun RailEditor(catalog: List<RailEntry>, chosen: List<String>?, edit: ((
 }
 
 @Composable
-private fun RailEditorRow(entry: RailEntry, shown: Boolean, toggle: () -> Unit, up: (() -> Unit)?, down: (() -> Unit)?) {
+internal fun RailEditorRow(
+    entry: RailEntry, shown: Boolean, toggle: () -> Unit, up: (() -> Unit)?, down: (() -> Unit)?, enabled: Boolean = entry.route != "home",
+) {
     val label = stringResource(entry.label)
     val colors = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
-            Modifier.weight(1f).fillMaxHeight().toggleable(shown, enabled = entry.route != "home", role = Role.Checkbox) { toggle() },
+            Modifier.weight(1f).fillMaxHeight().toggleable(shown, enabled = enabled, role = Role.Checkbox) { toggle() },
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Checkbox(shown, null, enabled = entry.route != "home")
+            Checkbox(shown, null, enabled = enabled)
             Icon(entry.icon, null, Modifier.size(20.dp), tint = railTint(entry.route, colors.surfaceContainerHigh))
             Text(label, maxLines = 1, style = MaterialTheme.typography.bodyLarge, color = if (shown) colors.onSurface else colors.onSurfaceVariant)
         }

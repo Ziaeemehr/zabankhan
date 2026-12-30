@@ -4,6 +4,7 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 
 ## Unreleased
 
+- Phone: choose the three to five buttons of the bottom bar and their order, in Settings or by holding the bar. Main sections you take off the bar stay on Home.
 - Review: practice a card's example sentence as dictation, in the same three rounds.
 - Dictation: a mechanical keyboard sound.
 - Dictation in French: 22 new lessons. Ten are for level B2, and twelve (three per level) practice words that sound alike but are written differently, such as et and est. Accents always count in those twelve.
