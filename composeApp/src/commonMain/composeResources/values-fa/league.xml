@@ -27,7 +27,7 @@
     <string name="league_privacy_name">نام و ایمیل گوگلت در لیگ دیده یا ذخیره نمی‌شود.</string>
     <string name="league_privacy_points">از مطالعه‌ات فقط امتیاز هفته فرستاده می‌شود، نه متن‌ها و واژه‌ها.</string>
     <string name="league_privacy_delete">هر وقت بخواهی حساب لیگ را پاک می‌کنی.</string>
-    <string name="league_sign_in">ورود با گوگل و عضویت</string>
+    <string name="league_sign_in">با گوگل حساب لیگ دارم</string>
     <string name="league_not_now">فعلاً نه</string>
     <string name="league_group">گروه %1$s</string>
     <string name="league_group_size">%1$s نفر · امتیاز همین هفته</string>
@@ -59,7 +59,7 @@
     <string name="league_result_open">این نتیجه هنوز ممکن است عوض شود</string>
     <string name="league_new_week">شروع هفتهٔ تازه</string>
     <string name="league_error_offline">به سرور لیگ وصل نشدیم.</string>
-    <string name="league_error_signed_out">لطفاً دوباره با گوگل وارد شو.</string>
+    <string name="league_error_signed_out">لطفاً دوباره عضو لیگ شو.</string>
     <string name="league_error_busy">درخواست‌ها زیاد بود. یک دقیقه صبر کن.</string>
     <string name="league_error_no_group">گروهی با این کد پیدا نشد.</string>
     <string name="league_error_full">این گروه پر است.</string>
@@ -76,12 +76,12 @@
     <string name="league_name_public_on">غریبه‌های گروه هفتگی هم آن را می‌بینند.</string>
     <string name="league_name_public_off">الان فقط گروه‌های دوستانت آن را می‌بینند.</string>
     <string name="league_seen_by_friends">دوستانت این را می‌بینند؛ بقیه فقط نشان را</string>
-    <string name="league_privacy_first_name">نام کوچک اختیاری است. چون می‌تواند جنسیت را نشان دهد، فقط گروه دوستانت آن را می‌بینند، مگر خودت بخواهی.</string>
+    <string name="league_privacy_first_name">نام کوچک اختیاری است. فقط گروه دوستانت آن را می‌بینند، مگر خودت بخواهی.</string>
     <string name="league_full_name">%1$s · %2$s</string>
     <string-array name="league_first_name_groups">
         <item>دخترانه</item>
         <item>پسرانه</item>
-        <item>مشترک</item>
+        <item>غیرباینری</item>
     </string-array>
     <string-array name="league_first_names">
         <item>آتنا</item>
@@ -280,4 +280,12 @@
         <item>نویسنده‌ها</item>
         <item>فضانوردها</item>
     </string-array>
+    <string name="league_invite">در لیگ هفتگی شرکت می‌کنی؟</string>
+    <string name="league_invite_body">امتیاز هفته‌ات را با بقیه مقایسه کن. دیگران فقط یک نشان شانسی و امتیازت را می‌بینند، نه نامت را.</string>
+    <string name="league_invite_yes">هستم</string>
+    <string name="league_invite_no">نه، ممنون</string>
+    <string name="league_privacy_guest">حساب گوگل لازم نیست. بدون آن، حساب لیگ فقط روی همین دستگاه است.</string>
+    <string name="league_link">اتصال به گوگل</string>
+    <string name="league_link_body">با اتصال، اگر گوشی را عوض کنی یا برنامه را دوباره نصب کنی، حساب لیگت می‌ماند.</string>
+    <string name="league_pause_guest_body">بدون گوگل عضو شده‌ای، پس راهی برای برگشتن به این حساب نیست. امتیازهای لیگ، نام و گروه‌هایت از سرور پاک می‌شود. اگر می‌خواهی بماند، اول آن را به گوگل وصل کن.</string>
 </resources>

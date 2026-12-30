@@ -57,7 +57,22 @@ fun LeagueScreen(vm: AppViewModel, review: () -> Unit, result: () -> Unit, back:
     val signIn = rememberLeagueSignIn()
     val scope = rememberCoroutineScope()
     var signingIn by remember { mutableStateOf(false) }
-    var googleFailed by remember { mutableStateOf(false) }
+    /** False when the learner cancels or Google fails; only a failure leaves an error. */
+    suspend fun withGoogle(block: suspend (String) -> Boolean): Boolean {
+        if (signingIn) return false
+        signingIn = true
+        league.clearError()
+        return try {
+            signIn.idToken()?.let { block(it) } ?: false
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            league.googleFailed()
+            false
+        } finally {
+            signingIn = false
+        }
+    }
     val current = summary
     if (state.joined && current != null) LaunchedEffect(current.weekStart, current.weeklyPoints) { league.refresh(current) }
     // A finished week is shown once by itself; afterwards the row on the league page opens it.
@@ -68,22 +83,9 @@ fun LeagueScreen(vm: AppViewModel, review: () -> Unit, result: () -> Unit, back:
             EditorialTopAppBar(stringResource(Res.string.league_title), back)
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         }
-        !state.joined -> LeagueJoinContent(signingIn || state.busy,
-            if (googleFailed) stringResource(Res.string.league_error_google) else state.error?.let { errorText(it) }, back) { name ->
-            if (!signingIn) scope.launch {
-                signingIn = true
-                googleFailed = false
-                league.clearError()
-                try {
-                    signIn.idToken()?.let { league.join(it, name, current) }
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    googleFailed = true
-                } finally {
-                    signingIn = false
-                }
-            }
+        !state.joined -> LeagueJoinContent(signingIn || state.busy, state.error?.let { errorText(it) }, back,
+            google = if (signIn.configured) { name -> scope.launch { withGoogle { league.join(it, name, current) } } } else null) { name ->
+            scope.launch { league.join(null, name, current) }
         }
         else -> LeagueContent(state, current, review, result, back, onRetry = { scope.launch { league.refresh(current) } },
             actions = object : LeagueActions {
@@ -91,6 +93,8 @@ fun LeagueScreen(vm: AppViewModel, review: () -> Unit, result: () -> Unit, back:
                 override suspend fun createGroup(name: Int) = league.createGroup(name, current)
                 override suspend fun joinGroup(code: String) = league.joinGroup(code, current)
                 override suspend fun leaveGroup(code: String) = league.leaveGroup(code, current)
+                override val canLink = signIn.configured
+                override suspend fun link() = withGoogle { league.link(it, current) }
                 override suspend fun pause() = league.pause()
                 override suspend fun deleteAccount() = league.deleteAccount()
                 override fun clearError() = league.clearError()
@@ -104,6 +108,8 @@ internal interface LeagueActions {
     suspend fun createGroup(name: Int): Boolean
     suspend fun joinGroup(code: String): Boolean
     suspend fun leaveGroup(code: String): Boolean
+    val canLink: Boolean
+    suspend fun link(): Boolean
     suspend fun pause(): Boolean
     suspend fun deleteAccount(): Boolean
     fun clearError()
@@ -306,7 +312,13 @@ internal fun LeagueContent(state: LeagueState, summary: ProgressSummary, review:
                 LeagueSheet.Settings -> {
                     // Until the league has loaded, saving would replace a name that is not shown.
                     SheetButton(stringResource(Res.string.league_rename), enabled = state.league != null) { open(LeagueSheet.Rename) }
-                    SheetButton(stringResource(Res.string.league_pause)) { open(LeagueSheet.Pause) }
+                    if (state.league?.guest == true && actions.canLink) {
+                        SheetButton(stringResource(Res.string.league_link), enabled = !state.busy) { actions.clearError(); perform(actions::link) }
+                        Text(stringResource(Res.string.league_link_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        SheetError(state)
+                    }
+                    // What leaving means depends on the kind of account, known once the league has loaded.
+                    SheetButton(stringResource(Res.string.league_pause), enabled = state.league != null) { open(LeagueSheet.Pause) }
                     SheetButton(stringResource(Res.string.league_delete), MaterialTheme.colorScheme.error) { open(LeagueSheet.Delete) }
                 }
                 LeagueSheet.Rename -> {
@@ -318,7 +330,13 @@ internal fun LeagueContent(state: LeagueState, summary: ProgressSummary, review:
                     SheetError(state)
                     EditorialPrimaryButton(stringResource(Res.string.league_save), { perform { actions.rename(name) } }, Modifier.fillMaxWidth(), loading = state.busy)
                 }
-                LeagueSheet.Pause -> Confirm(state, stringResource(Res.string.league_pause_body), stringResource(Res.string.league_pause), close) { perform(actions::pause) }
+                LeagueSheet.Pause -> {
+                    // A guest has no way back to a paused account, so nothing may stay on the server.
+                    val guest = state.league?.guest == true
+                    Confirm(state, stringResource(if (guest) Res.string.league_pause_guest_body else Res.string.league_pause_body), stringResource(Res.string.league_pause), close) {
+                        perform(if (guest) actions::deleteAccount else actions::pause)
+                    }
+                }
                 LeagueSheet.Delete -> Confirm(state, stringResource(Res.string.league_delete_body), stringResource(Res.string.league_delete), close, danger = true) { perform(actions::deleteAccount) }
                 is LeagueSheet.Leave -> Confirm(state, stringResource(Res.string.league_group_leave_body), stringResource(Res.string.league_group_leave), close) { perform { actions.leaveGroup(sheet.code) } }
                 LeagueSheet.Create -> {
@@ -364,13 +382,14 @@ internal fun cleanGroupCode(text: String) = text.uppercase().filter { it in 'A'.
     SheetButton(stringResource(Res.string.league_cancel), onClick = close)
 }
 
-@Composable private fun errorText(error: LeagueError) = stringResource(when (error) {
+@Composable internal fun errorText(error: LeagueError) = stringResource(when (error) {
     LeagueError.OFFLINE -> Res.string.league_error_offline
     LeagueError.SIGNED_OUT -> Res.string.league_error_signed_out
     LeagueError.BUSY -> Res.string.league_error_busy
     LeagueError.NO_GROUP -> Res.string.league_error_no_group
     LeagueError.GROUP_FULL -> Res.string.league_error_full
     LeagueError.TOO_MANY_GROUPS -> Res.string.league_error_many
+    LeagueError.GOOGLE -> Res.string.league_error_google
     LeagueError.FAILED -> Res.string.league_error_failed
 })
 
@@ -458,7 +477,8 @@ private val nameSaver = listSaver<LeagueName, Any?>({ listOf(it.emblem, it.color
 }
 
 @Composable
-internal fun LeagueJoinContent(busy: Boolean, error: String?, back: () -> Unit, initial: LeagueName = randomName(), join: (LeagueName) -> Unit) {
+internal fun LeagueJoinContent(busy: Boolean, error: String?, back: () -> Unit, initial: LeagueName = randomName(),
+    google: ((LeagueName) -> Unit)? = null, join: (LeagueName) -> Unit) {
     var name by rememberSaveable(stateSaver = nameSaver) { mutableStateOf(initial) }
     var choosing by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
@@ -474,7 +494,7 @@ internal fun LeagueJoinContent(busy: Boolean, error: String?, back: () -> Unit, 
                 FirstNamePicker(name) { name = it }
                 Text(stringResource(Res.string.league_join_heading), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(stringResource(Res.string.league_join_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                listOf(Res.string.league_privacy_name, Res.string.league_privacy_first_name, Res.string.league_privacy_points, Res.string.league_privacy_delete).forEach {
+                listOf(Res.string.league_privacy_guest, Res.string.league_privacy_name, Res.string.league_privacy_first_name, Res.string.league_privacy_points, Res.string.league_privacy_delete).forEach {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("•")
                         Text(stringResource(it), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
@@ -486,8 +506,11 @@ internal fun LeagueJoinContent(busy: Boolean, error: String?, back: () -> Unit, 
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 error?.let { Text(it, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
-                EditorialPrimaryButton(stringResource(Res.string.league_sign_in), { join(name) }, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp), loading = busy)
-                TextButton(back, Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.league_not_now)) }
+                EditorialPrimaryButton(stringResource(Res.string.league_join_title), { join(name) }, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp), loading = busy)
+                FlowRow(horizontalArrangement = Arrangement.Center) {
+                    google?.let { TextButton({ it(name) }, Modifier.heightIn(min = 48.dp), enabled = !busy) { Text(stringResource(Res.string.league_sign_in)) } }
+                    TextButton(back, Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.league_not_now)) }
+                }
             }
         }
     }

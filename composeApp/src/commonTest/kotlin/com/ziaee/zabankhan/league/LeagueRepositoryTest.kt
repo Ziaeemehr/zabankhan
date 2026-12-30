@@ -33,7 +33,7 @@ class LeagueRepositoryTest {
         requests += "${request.method.value} ${request.url.encodedPath} ${request.headers["Authorization"]} ${request.body.toByteArray().decodeToString()}"
         when {
             status != HttpStatusCode.OK -> respond(conflict, status)
-            request.url.encodedPath == "/login" -> respond("""{"token":"t1","emblem":1,"color":2}""")
+            request.url.encodedPath in listOf("/login", "/guest") -> respond("""{"token":"t1","emblem":1,"color":2}""")
             request.url.encodedPath == "/league" -> respond("""{"week":"${request.url.parameters["week"]}","me":{"emblem":1,"color":2},"table":[{"emblem":1,"color":2,"points":7,"me":true}],"future":1}""")
             else -> respond("", HttpStatusCode.NoContent)
         }
@@ -60,6 +60,36 @@ class LeagueRepositoryTest {
         assertEquals(7, league.state.value.league?.table?.single()?.points)
         val saved = cache.get("league:snapshot").orEmpty()
         assertTrue("points" in saved && "t1" !in saved && "google" !in saved)
+    }
+
+    @Test fun aGuestJoinsOnceWithoutGoogleAndConnectsItLater() = runTest {
+        val league = repository()
+        val taps = List(2) { launch { league.join(null, LeagueName(1, 2), summary(7)) } }
+        taps.forEach { it.join() }
+        assertEquals(listOf("""POST /guest null {"emblem":1,"color":2,"firstName":null,"namePublic":false}"""), requests.filter { "/guest" in it })
+        assertTrue(requests.none { "/login" in it })
+        requests.clear()
+        assertTrue(league.link("google", summary(7)))
+        assertEquals("""POST /link Bearer t1 {"idToken":"google"}""", requests.first())
+        // Google's refusal must not cost the guest the only way in.
+        status = HttpStatusCode.Forbidden
+        assertFalse(league.link("bad", summary(7)))
+        assertTrue(league.state.value.joined)
+        assertEquals("t1", secrets.values[LEAGUE_TOKEN])
+    }
+
+    @Test fun homeAsksUntilTheLearnerSaysNoOrLeaves() = runTest {
+        val league = repository()
+        assertNull(league.state.value.declined)
+        league.loadInvitation()
+        assertEquals(false, league.state.value.declined)
+        league.decline()
+        assertEquals(true, repository().also { it.loadInvitation() }.state.value.declined)
+        assertTrue(requests.isEmpty())
+        cache.put("league:declined", "1")
+        league.join(null, LeagueName(), summary(7))
+        assertTrue(league.deleteAccount())
+        assertEquals(true, league.state.value.declined)
     }
 
     @Test fun quietSyncWaitsAndSkipsUnchangedPoints() = runTest {

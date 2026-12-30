@@ -9,6 +9,8 @@ const MAX_FRIENDS = 30;
 const MAX_GROUPS = 3;
 const SESSION_DAYS = 180;
 const KEEP_WEEKS = 8;
+// Stands in google_key for a player without a Google account; a real key is plain hex.
+const GUEST = "guest:";
 const MAX_BODY_BYTES = 8 * 1024;
 // The app owns the translated names; the server only checks the ranges.
 const EMBLEMS = 36;
@@ -35,6 +37,8 @@ const routes = {
         headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
     }),
     "POST /login": login,
+    "POST /guest": guest,
+    "POST /link": withPlayer(link),
     "GET /league": withPlayer(league),
     "PUT /score": withPlayer(putScore),
     "PUT /profile": withPlayer(putProfile),
@@ -71,6 +75,9 @@ async function cleanUp(db, now) {
     await db.batch([
         db.prepare("DELETE FROM scores WHERE week < ?").bind(isoDate(now - KEEP_WEEKS * 7 * DAY)),
         db.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now),
+        // Without a session nobody can reach a guest again.
+        db.prepare(`DELETE FROM players WHERE google_key LIKE '${GUEST}%' AND NOT EXISTS (SELECT 1 FROM sessions WHERE player_id = players.id)`),
+        db.prepare("DELETE FROM friend_groups WHERE NOT EXISTS (SELECT 1 FROM friend_members WHERE group_id = friend_groups.id)"),
     ]);
 }
 
@@ -98,6 +105,52 @@ async function login(request, env, now) {
     return json({ token, emblem: player.emblem, color: player.color });
 }
 
+/** A player without a Google account: only this session leads to it. */
+async function guest(request, env, now) {
+    await limit(env.GUEST_LIMIT, request.headers.get("CF-Connecting-IP") ?? "unknown");
+    const profile = readProfile(await readJson(request));
+    const key = GUEST + hex(crypto.getRandomValues(new Uint8Array(32)));
+    const token = hex(crypto.getRandomValues(new Uint8Array(32)));
+    const db = env.LEAGUE;
+    await db.batch([
+        db.prepare("INSERT INTO players (google_key, emblem, color, first_name, name_public, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+            .bind(key, ...profile, now),
+        db.prepare("INSERT INTO sessions (token_hash, player_id, expires_at) SELECT ?, id, ? FROM players WHERE google_key = ?")
+            .bind(await sha256(token), now + SESSION_DAYS * DAY, key),
+    ]);
+    return json({ token, emblem: profile[0], color: profile[1] });
+}
+
+/** Ties a guest to a Google account. An account that already plays takes over the guest's points and groups. */
+async function link(request, env, now, player) {
+    const { idToken } = await readJson(request);
+    if (typeof idToken !== "string") throw new Refused(400);
+    const subject = await googleSubject(idToken, (env.GOOGLE_CLIENT_IDS ?? "").split(",").filter(Boolean), now);
+    // Not 401: the app would take that for a dead session and forget the guest.
+    if (!subject) throw new Refused(403);
+    const key = await hmac(env.ACCOUNT_KEY, subject);
+    const db = env.LEAGUE;
+    const owner = await db.prepare("SELECT id FROM players WHERE google_key = ?").bind(key).first();
+    // A repeated request after a lost answer.
+    if (owner?.id === player.id) return new Response(null, { status: 204 });
+    if (!player.guest) throw new Refused(400);
+    if (!owner) {
+        await db.prepare("UPDATE players SET google_key = ? WHERE id = ?").bind(key, player.id).run();
+        return new Response(null, { status: 204 });
+    }
+    const move = (table) => db.prepare(`UPDATE OR IGNORE ${table} SET player_id = ?1 WHERE player_id = ?2`).bind(owner.id, player.id);
+    const remove = (table, column) => db.prepare(`DELETE FROM ${table} WHERE ${column} = ?`).bind(player.id);
+    await db.batch([
+        db.prepare(
+            "UPDATE scores SET points = MAX(points, (SELECT g.points FROM scores g WHERE g.player_id = ?2 AND g.week = scores.week)) " +
+            "WHERE player_id = ?1 AND week IN (SELECT week FROM scores WHERE player_id = ?2)"
+        ).bind(owner.id, player.id),
+        move("scores"), move("friend_members"), move("sessions"),
+        remove("scores", "player_id"), remove("friend_members", "player_id"), remove("players", "id"),
+    ]);
+    return new Response(null, { status: 204 });
+}
+
 /** Tables of this week and of the week before. */
 async function league(request, env, now, player) {
     const week = readWeek(new URL(request.url).searchParams.get("week"), now);
@@ -120,6 +173,7 @@ async function league(request, env, now, player) {
     }
     return json({
         week,
+        guest: player.guest,
         me: { emblem: player.emblem, color: player.color, firstName: player.first_name, namePublic: player.name_public === 1 },
         table: current.results.map((row) => member(row, player.id)),
         // Players west of UTC can still add points until then.
@@ -246,12 +300,18 @@ function withPlayer(handler) {
         if (!token) throw new Refused(401);
         const tokenHash = await sha256(token);
         const player = await env.LEAGUE.prepare(
-            "SELECT p.id, p.emblem, p.color, p.first_name, p.name_public FROM sessions s JOIN players p ON p.id = s.player_id " +
+            "SELECT p.id, p.emblem, p.color, p.first_name, p.name_public, p.google_key, s.expires_at FROM sessions s JOIN players p ON p.id = s.player_id " +
             "WHERE s.token_hash = ? AND s.expires_at > ?"
         ).bind(tokenHash, now).first();
         if (!player) throw new Refused(401);
         await limit(env.PLAYER_LIMIT, String(player.id));
-        return handler(request, env, now, { ...player, tokenHash });
+        const { google_key, expires_at, ...rest } = player;
+        const guest = google_key.startsWith(GUEST);
+        // A guest cannot sign in again, so the session of an active one must not run out.
+        if (guest && expires_at < now + SESSION_DAYS / 2 * DAY) {
+            await env.LEAGUE.prepare("UPDATE sessions SET expires_at = ? WHERE token_hash = ?").bind(now + SESSION_DAYS * DAY, tokenHash).run();
+        }
+        return handler(request, env, now, { ...rest, guest, tokenHash });
     };
 }
 

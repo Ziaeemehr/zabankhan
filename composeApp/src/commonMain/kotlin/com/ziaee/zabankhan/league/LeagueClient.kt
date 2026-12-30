@@ -31,9 +31,11 @@ internal const val LEAGUE_CODE_LENGTH = 6
     val lastWeek: List<LeagueMember> = emptyList(),
     val lastWeekFinal: Boolean = false,
     val groups: List<LeagueGroup> = emptyList(),
+    /** Joined without Google: only this device leads to the account. */
+    val guest: Boolean = false,
 )
 
-enum class LeagueError { OFFLINE, SIGNED_OUT, BUSY, NO_GROUP, GROUP_FULL, TOO_MANY_GROUPS, FAILED }
+enum class LeagueError { OFFLINE, SIGNED_OUT, BUSY, NO_GROUP, GROUP_FULL, TOO_MANY_GROUPS, GOOGLE, FAILED }
 internal class LeagueException(val error: LeagueError) : Exception(error.name)
 
 internal class LeagueClient(private val http: HttpClient, private val endpoint: String = LEAGUE_ENDPOINT) {
@@ -42,6 +44,9 @@ internal class LeagueClient(private val http: HttpClient, private val endpoint: 
     suspend fun login(idToken: String, name: LeagueName): String = call(HttpMethod.Post, "/login", null) {
         put("idToken", idToken); profile(name)
     }.field("token")
+
+    suspend fun guest(name: LeagueName): String = call(HttpMethod.Post, "/guest", null) { profile(name) }.field("token")
+    suspend fun link(token: String, idToken: String) { call(HttpMethod.Post, "/link", token) { put("idToken", idToken) } }
 
     suspend fun league(token: String, week: String): League = parse { json.decodeFromString(call(HttpMethod.Get, "/league?week=$week", token).bodyAsText()) }
     suspend fun score(token: String, week: String, points: Long) { call(HttpMethod.Put, "/score", token) { put("week", week); put("points", points) } }

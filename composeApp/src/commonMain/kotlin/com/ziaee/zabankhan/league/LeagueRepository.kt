@@ -17,6 +17,7 @@ import kotlinx.serialization.json.Json
 
 internal const val LEAGUE_TOKEN = "league_token"
 private const val SNAPSHOT_KEY = "league:snapshot"
+private const val DECLINED_KEY = "league:declined"
 private const val QUIET_INTERVAL_MS = 15 * 60_000L
 
 @Serializable internal data class LeagueSnapshot(
@@ -30,6 +31,8 @@ private const val QUIET_INTERVAL_MS = 15 * 60_000L
 
 data class LeagueState(
     val joined: Boolean = false,
+    /** Whether the learner turned the invitation on Home down; null until it is read. */
+    val declined: Boolean? = null,
     val league: League? = null,
     val updatedAtMs: Long = 0,
     val lastSummary: ProgressSummary? = null,
@@ -68,12 +71,29 @@ class LeagueRepository internal constructor(
 
     suspend fun refresh(summary: ProgressSummary) = signedIn { sync(it, summary) }
 
-    suspend fun join(idToken: String, name: LeagueName, summary: ProgressSummary): Boolean = guarded {
-        val fresh = client.login(idToken, name)
+    /** Without a Google token the learner joins as a guest. */
+    suspend fun join(idToken: String?, name: LeagueName, summary: ProgressSummary): Boolean = guarded {
+        // Two quick taps must not make two guests.
+        if (token != null) return@guarded
+        val fresh = if (idToken == null) client.guest(name) else client.login(idToken, name)
         secrets.set(LEAGUE_TOKEN, fresh)
         token = fresh
         mutable.update { it.copy(joined = true) }
         sync(fresh, summary)
+    }
+
+    suspend fun link(idToken: String, summary: ProgressSummary) = signedIn { client.link(it, idToken); sync(it, summary) }
+
+    suspend fun loadInvitation() {
+        if (state.value.declined != null) return
+        val declined = cache.get(DECLINED_KEY) != null
+        mutable.update { it.copy(declined = it.declined ?: declined) }
+    }
+
+    /** Home never asks again; Achievements keeps the way in. */
+    suspend fun decline() {
+        mutable.update { it.copy(declined = true, error = null) }
+        cache.put(DECLINED_KEY, "1")
     }
 
     suspend fun rename(name: LeagueName, summary: ProgressSummary) = signedIn { client.rename(it, name); sync(it, summary) }
@@ -88,15 +108,17 @@ class LeagueRepository internal constructor(
             try { client.logout(current) } catch (_: LeagueException) { }
         }
         forget()
+        decline()
     }
 
-    suspend fun deleteAccount() = signedIn { client.deleteAccount(it); forget() }
+    suspend fun deleteAccount() = signedIn { client.deleteAccount(it); forget(); decline() }
 
     /** Takes effect at once; only the saving waits for a running request, whose own save then includes it. */
     suspend fun resultSeen(week: String) {
         show(snapshot.copy(seenResultWeek = week))
         mutex.withLock { store(snapshot) }
     }
+    fun googleFailed() = mutable.update { it.copy(error = LeagueError.GOOGLE) }
     fun clearError() = mutable.update { it.copy(error = null) }
     fun close() = client.close()
 

@@ -27,7 +27,7 @@
     <string name="league_privacy_name">Your Google name and email are neither shown nor stored.</string>
     <string name="league_privacy_points">Of your study, only the weekly points are sent, not your texts or words.</string>
     <string name="league_privacy_delete">You can delete your league account at any time.</string>
-    <string name="league_sign_in">Join with Google</string>
+    <string name="league_sign_in">I have a Google league account</string>
     <string name="league_not_now">Not now</string>
     <string name="league_group">%1$s</string>
     <string name="league_group_size">Members: %1$s · this week’s points</string>
@@ -59,7 +59,7 @@
     <string name="league_result_open">This result can still change</string>
     <string name="league_new_week">Start the new week</string>
     <string name="league_error_offline">No connection to the league server.</string>
-    <string name="league_error_signed_out">Please join again with Google.</string>
+    <string name="league_error_signed_out">Please join the league again.</string>
     <string name="league_error_busy">Too many requests. Wait a minute.</string>
     <string name="league_error_no_group">No group has this code.</string>
     <string name="league_error_full">This group is full.</string>
@@ -76,12 +76,12 @@
     <string name="league_name_public_on">Strangers in your weekly group see it.</string>
     <string name="league_name_public_off">Now only your friend groups see it.</string>
     <string name="league_seen_by_friends">Friends see you like this; others see only the emblem</string>
-    <string name="league_privacy_first_name">A first name is optional. It can hint at your gender, so only friend groups see it unless you decide otherwise.</string>
+    <string name="league_privacy_first_name">A first name is optional. Only friend groups see it unless you decide otherwise.</string>
     <string name="league_full_name">%1$s · %2$s</string>
     <string-array name="league_first_name_groups">
         <item>Girls</item>
         <item>Boys</item>
-        <item>Both</item>
+        <item>Non-binary</item>
     </string-array>
     <string-array name="league_first_names">
         <item>Atena</item>
@@ -279,4 +279,12 @@
         <item>Writers</item>
         <item>Astronauts</item>
     </string-array>
+    <string name="league_invite">Join the weekly league?</string>
+    <string name="league_invite_body">Compare your weekly points with other learners. They see only a random emblem and your points, never your name.</string>
+    <string name="league_invite_yes">I’m in</string>
+    <string name="league_invite_no">No, thanks</string>
+    <string name="league_privacy_guest">No Google account is needed. Without one, your league account exists only on this device.</string>
+    <string name="league_link">Connect to Google</string>
+    <string name="league_link_body">Keeps your league account when you change phones or reinstall the app.</string>
+    <string name="league_pause_guest_body">You joined without Google, so there is no way back to this account. Your league points, name and groups are deleted from the server. To keep them, connect to Google first.</string>
 </resources>

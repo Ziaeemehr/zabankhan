@@ -18,7 +18,10 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,7 +73,7 @@ internal val emblemColors = listOf(
     return stringResource(Res.string.league_full_name, first, shown)
 }
 
-/** Girls, boys and both, only for finding a name: the server never learns the group. New names get ranges of their own. */
+/** Girls, boys and non-binary, only for finding a name: the server never learns the group. New names get ranges of their own. */
 internal val firstNameGroups = listOf(0 until 48, 48 until 96, 96 until 108)
 
 /** A glossy hexagon in the color of the name. */
@@ -108,10 +111,30 @@ internal val firstNameGroups = listOf(0 until 48, 48 until 96, 96 until 108)
 @Composable internal fun rankText(rank: Int, size: Int) =
     stringResource(Res.string.league_rank, formatReaderNumber(rank), formatReaderNumber(size))
 
+/** Asks once on Home. Joining takes one tap, so what others will see stands right here. */
+@Composable internal fun LeagueInvitation(busy: Boolean, error: String?, modifier: Modifier = Modifier, decline: () -> Unit, join: () -> Unit) {
+    Column(modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(StageColor).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            LeaguePicture(Res.drawable.league_trophy, 44.dp)
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(Res.string.league_invite), color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(stringResource(Res.string.league_invite_body), color = StageSoft, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        error?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Color.White, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold) }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(join, Modifier.weight(1f).heightIn(min = 48.dp), enabled = !busy, colors = ButtonDefaults.buttonColors(Color.White, StageColor,
+                Color.White.copy(alpha = .6f), StageColor)) { Text(stringResource(Res.string.league_invite_yes)) }
+            TextButton(decline, Modifier.weight(1f).heightIn(min = 48.dp), enabled = !busy, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
+                Text(stringResource(Res.string.league_invite_no))
+            }
+        }
+    }
+}
+
 /** The way into the league on Home and Achievements. */
 @Composable internal fun LeagueEntryRow(weekStart: String?, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val state by LocalAppContainer.current.league.state.collectAsState()
-    if (!state.joined && !rememberLeagueSignIn().configured) return
     val table = state.league?.takeIf { it.week == weekStart }?.table.orEmpty()
     val rank = table.indexOfFirst { it.me } + 1
     Row(modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(StageColor).clickable(onClick = onOpen)

@@ -71,7 +71,7 @@ function setup(t, now = WEDNESDAY) {
     t.after(() => db.close());
     const open = { limit: async () => ({ success: true }) };
     const env = {
-        LEAGUE: d1(db), LOGIN_LIMIT: open, PLAYER_LIMIT: open, GROUP_LIMIT: open,
+        LEAGUE: d1(db), LOGIN_LIMIT: open, GUEST_LIMIT: open, PLAYER_LIMIT: open, GROUP_LIMIT: open,
         GOOGLE_CLIENT_IDS: `other.apps.googleusercontent.com,${CLIENT}`, ACCOUNT_KEY: "test-key-".repeat(5),
     };
     const call = (method, path, token, body) => worker.fetch(new Request(`https://league.test${path}`, {
@@ -83,7 +83,8 @@ function setup(t, now = WEDNESDAY) {
         (await (await call("POST", "/login", null, { idToken: await idToken(sub), emblem, color })).json()).token;
     const score = async (token, points, week = WEEK) => (await call("PUT", "/score", token, { week, points })).status;
     const league = async (token, week = WEEK) => (await call("GET", `/league?week=${week}`, token)).json();
-    return { db, env, call, login, score, league };
+    const guest = async (emblem = 1, color = 2) => (await (await call("POST", "/guest", null, { emblem, color })).json()).token;
+    return { db, env, call, login, guest, score, league };
 }
 
 test("the entry file exports only the handler", () => {
@@ -142,7 +143,7 @@ test("a missing server secret stops login", async (t) => {
 test("every player address needs a live session", async (t) => {
     const { call, login } = setup(t);
     const token = await login("a");
-    for (const [method, path] of [["GET", `/league?week=${WEEK}`], ["PUT", "/score"], ["PUT", "/profile"], ["POST", "/logout"],
+    for (const [method, path] of [["GET", `/league?week=${WEEK}`], ["PUT", "/score"], ["PUT", "/profile"], ["POST", "/logout"], ["POST", "/link"],
         ["DELETE", "/account"], ["POST", "/groups"], ["POST", "/groups/join"], ["POST", "/groups/leave"]]) {
         assert.equal((await call(method, path)).status, 401, path);
         assert.equal((await call(method, path, "0".repeat(64))).status, 401, path);
@@ -312,6 +313,8 @@ test("limits and malformed bodies", async (t) => {
     assert.equal((await call("POST", "/groups/join", token, { code: "ABCDEF" })).status, 429);
     env.PLAYER_LIMIT = closed;
     assert.equal((await call("GET", `/league?week=${WEEK}`, token)).status, 429);
+    env.GUEST_LIMIT = closed;
+    assert.equal((await call("POST", "/guest", null, { emblem: 1, color: 1 })).status, 429);
     env.LOGIN_LIMIT = closed;
     assert.equal((await call("POST", "/login", null, {})).status, 429);
 });
@@ -326,4 +329,56 @@ test("cleaning removes old weeks and dead sessions", async (t) => {
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM scores").get().n, 0);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sessions").get().n, 0);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM players").get().n, 1);
+});
+
+test("a guest plays without Google and can connect it later", async (t) => {
+    const { db, call, login, guest, score, league } = setup(t);
+    assert.equal((await call("POST", "/guest", null, { emblem: 36, color: 0 })).status, 400);
+    const a = await guest(3, 4), b = await login("b");
+    await score(a, 10);
+    await score(b, 20);
+    assert.deepEqual((await league(b)).table.map((row) => row.points), [20, 10]);
+    assert.equal((await league(a)).guest, true);
+    assert.equal((await league(b)).guest, false);
+
+    const forged = await idToken("a", {}, { key: stranger.privateKey });
+    assert.equal((await call("POST", "/link", a, { idToken: forged })).status, 403);
+    assert.equal((await league(a)).guest, true);
+    for (let i = 0; i < 2; i++) assert.equal((await call("POST", "/link", a, { idToken: await idToken("a") })).status, 204);
+    assert.equal((await call("POST", "/link", a, { idToken: await idToken("other") })).status, 400);
+    const again = await league(await login("a", 9, 9));
+    assert.deepEqual([again.guest, again.me.emblem, again.table[1].points], [false, 3, 10]);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM players").get().n, 2);
+});
+
+test("a guest joins into an account that already plays", async (t) => {
+    const { db, call, login, guest, score, league } = setup(t);
+    const old = await login("a", 5, 6), a = await guest(1, 1);
+    await score(old, 30, "2026-12-28");
+    await score(a, 50);
+    t.mock.timers.setTime(WEDNESDAY + 7 * 24 * HOUR);
+    await score(a, 7, "2027-01-04");
+    const shared = await (await call("POST", "/groups", old, { name: 1 })).json();
+    await call("POST", "/groups/join", a, shared);
+    await call("POST", "/groups", a, { name: 2 });
+    assert.equal((await call("POST", "/link", a, { idToken: await idToken("a") })).status, 204);
+    const now = await league(a, "2027-01-04");
+    assert.deepEqual([now.guest, now.me.emblem, now.table.map((row) => row.points), now.lastWeek.map((row) => row.points)], [false, 5, [7], [50]]);
+    assert.deepEqual(now.groups.map((group) => group.members.length), [1, 1]);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM players").get().n, 1);
+});
+
+test("an active guest stays, a lost one is cleaned away", async (t) => {
+    const { db, env, call, login, guest, score, league } = setup(t);
+    const active = await guest(), lost = await guest();
+    await login("a");
+    await score(lost, 5);
+    await call("POST", "/groups", lost, { name: 1 });
+    t.mock.timers.setTime(WEDNESDAY + 98 * 24 * HOUR);
+    assert.equal((await league(active, "2027-04-05")).guest, true);
+    t.mock.timers.setTime(WEDNESDAY + 196 * 24 * HOUR);
+    await worker.scheduled({}, env);
+    assert.equal((await league(active, "2027-07-12")).guest, true);
+    const count = (table) => db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n;
+    assert.deepEqual(["players", "sessions", "scores", "friend_groups", "friend_members"].map(count), [2, 1, 0, 0, 0]);
 });

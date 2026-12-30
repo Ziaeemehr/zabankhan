@@ -94,8 +94,8 @@ Data safety must match the actual shipped dependencies and enabled services. Do 
 
 | Question / category | Preparation answer |
 |---|---|
-| Accounts / account deletion | Optional league account through Google sign-in. Deletion in the app: League settings, Delete league account. For the web address that Play asks for, use the league section of PRIVACY.md. |
-| League | Collected, linked to a pseudonymous account, for app functionality only, optional: user ID (keyed hash), name (optional first name from a list) and app interactions (weekly points, friend groups). Not shared, encrypted in transit, deletable. |
+| Accounts / account deletion | Optional league account, as a guest or through Google sign-in. Deletion in the app: League settings, Delete league account. For the web address that Play asks for, use the league section of PRIVACY.md. |
+| League | Collected, linked to a pseudonymous account, for app functionality only, optional: user ID (random for guests, keyed hash with Google), name (optional first name from a list) and app interactions (weekly points, friend groups). Not shared, encrypted in transit, deletable. |
 | Ads / tracking | No app advertising or cross-app tracking |
 | App diagnostics, usage and identifiers | ML Kit reports device/app information, installation identifiers and performance/usage metrics to Google. Disclose relevant device identifiers, app interactions and diagnostics for analytics as specified by the SDK's current disclosure guide. |
 | User content | Selected text/context goes to translation/LLM providers; text goes to online speech. Declare relevant other user-generated content for app functionality; optional LLM usage is user-selected. |

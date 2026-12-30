@@ -3,6 +3,7 @@
 package com.ziaee.zabankhan.league
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
@@ -44,6 +45,8 @@ class LeagueScreenTest {
         override suspend fun createGroup(name: Int) = calls.add("create $name")
         override suspend fun joinGroup(code: String) = calls.add("join $code")
         override suspend fun leaveGroup(code: String) = calls.add("leave $code")
+        override val canLink = true
+        override suspend fun link() = calls.add("link")
         override suspend fun pause() = calls.add("pause")
         override suspend fun deleteAccount() = calls.add("delete")
         override fun clearError() = Unit
@@ -60,7 +63,8 @@ class LeagueScreenTest {
 
     @Test fun everyScreenDrawsInPersianAndEnglish() {
         val screens = listOf<Pair<String, @Composable () -> Unit>>(
-            "join" to { LeagueJoinContent(false, null, {}, LeagueName(4, 1)) {} },
+            "join" to { LeagueJoinContent(false, null, {}, LeagueName(4, 1), google = {}) {} },
+            "invite" to { Box(Modifier.padding(16.dp)) { LeagueInvitation(false, null, decline = {}) {} } },
             "week" to { week(joined) },
             "friends" to { week(joined, friends = true) },
             "named" to { LeagueJoinContent(false, null, {}, LeagueName(19, 0, 18)) {} },
@@ -114,7 +118,7 @@ class LeagueScreenTest {
         onNodeWithText("Turquoise Ninja").assertExists()
         waitForIdle()
         ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File("build/league-screens").apply { mkdirs() }.resolve("en-picker.png"))
-        onNodeWithText("Join with Google").performClick()
+        onNode(hasText("Join the league") and hasClickAction()).performClick()
         assertEquals(LeagueName(19, 3), joinedAs)
     }
 
@@ -142,9 +146,10 @@ class LeagueScreenTest {
     @Test fun aFirstNameStaysAmongFriendsUntilTheLearnerDecides() = english {
         var joinedAs: LeagueName? = null
         setContent { Frame(rtl = false, dark = false) { LeagueJoinContent(false, null, {}, LeagueName(0, 0)) { joinedAs = it } } }
-        val join = onNodeWithText("Join with Google")
+        val join = onNode(hasText("Join the league") and hasClickAction())
         onNodeWithText("Show the name in the weekly table too").assertDoesNotExist()
         onNodeWithText("First name (optional)").performScrollTo().performClick()
+        onNodeWithText("Non-binary").assertExists()
         onNodeWithText("Boys").performScrollTo().performClick()
         onNodeWithText("Arash").performScrollTo().performClick()
         onNodeWithText("Arash · Violet Comet").assertExists()
@@ -158,6 +163,21 @@ class LeagueScreenTest {
         onNode(hasText("No name") and hasClickAction()).performScrollTo().performClick()
         join.performClick()
         assertEquals(LeagueName(0, 0), joinedAs)
+    }
+
+    @Test fun aGuestIsToldThatLeavingDeletesAndCanConnectGoogleFirst() = english {
+        setContent { Frame(rtl = false, dark = false) { week(joined.copy(league = league.copy(guest = true))) } }
+        onNodeWithContentDescription("League settings").performClick()
+        waitForIdle()
+        onNodeWithText("Connect to Google").performClick()
+        waitForIdle()
+        assertEquals(listOf("link"), calls)
+        onNodeWithContentDescription("League settings").performClick()
+        onNodeWithText("Leave the league on this device").performClick()
+        onNodeWithText("no way back", substring = true).assertExists()
+        onNode(hasText("Leave the league on this device") and hasClickAction()).performClick()
+        waitForIdle()
+        assertEquals(listOf("link", "delete"), calls)
     }
 
     @Test fun anOldTableIsNotShownAsThisWeek() = english {
