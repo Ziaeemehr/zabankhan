@@ -34,6 +34,7 @@ import androidx.compose.ui.input.nestedscroll.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
@@ -256,6 +257,20 @@ private data class PdfTextNoteEditor(
         vm.action { vm.container.cache.put(INK_TOOLBAR_KEY, value) }
     }
     var recentInkColors by rememberSaveable(path) { mutableStateOf(emptyList<String>()) }
+    // The chosen tool, its switches and the recent colors, for all documents. Widths and colors are in the settings.
+    LaunchedEffect(path) {
+        vm.container.cache.get(INK_TOOLS_KEY)?.split(',')?.let { saved ->
+            lastInkToolHighlighter = saved.getOrNull(0) == "true"
+            highlighter = lastInkToolHighlighter && !eraser
+            smoothPen = saved.getOrNull(1) == "true"
+            partialEraser = saved.getOrNull(2) == "true"
+            fingerInk = saved.getOrNull(3) == "true"
+            recentInkColors = saved.drop(4)
+        }
+        snapshotFlow {
+            (listOf(if (eraser) lastInkToolHighlighter else highlighter, smoothPen, partialEraser, fingerInk) + recentInkColors).joinToString(",")
+        }.drop(1).collect { value -> vm.action { vm.container.cache.put(INK_TOOLS_KEY, value) } }
+    }
     var selection by remember(path) { mutableStateOf<ReaderSelection?>(null) }
     var dictionaryOnTap by remember(path) { mutableStateOf(true) }
     var dictionarySearchOpen by rememberSaveable(path) { mutableStateOf(false) }
@@ -1183,7 +1198,7 @@ private data class PdfTextNoteEditor(
         Canvas(Modifier.fillMaxSize().graphicsLayer()) {
             fun rectangle(rect: PdfRect, color: androidx.compose.ui.graphics.Color) {
                 drawRect(color, Offset(rect.left * size.width, rect.top * size.height),
-                    Size((rect.right - rect.left) * size.width, (rect.bottom - rect.top) * size.height))
+                    Size((rect.right - rect.left) * size.width, (rect.bottom - rect.top) * size.height), blendMode = BlendMode.Multiply)
             }
             highlights.forEach { h ->
                 words.filterIndexed { i, _ -> i in h.startWord..h.endWord }.forEach {
@@ -1203,7 +1218,7 @@ private data class PdfTextNoteEditor(
                 val points = stroke.points
                 val radius = stroke.width * size.width / 2f
                 // One path per stroke: overlapping translucent segments would leave darker dots.
-                if (points.size == 2) drawCircle(color, radius, Offset(points[0] * size.width, points[1] * size.height))
+                if (points.size == 2) drawCircle(color, radius, Offset(points[0] * size.width, points[1] * size.height), blendMode = inkBlendMode(stroke.highlighter))
                 else drawPath(Path().apply {
                     moveTo(points[0] * size.width, points[1] * size.height)
                     if (points.size == 4) lineTo(points[2] * size.width, points[3] * size.height)
@@ -1212,7 +1227,7 @@ private data class PdfTextNoteEditor(
                             segment.endX * size.width, segment.endY * size.height)
                     }
                     if (points.size > 4) lineTo(points[points.size - 2] * size.width, points.last() * size.height)
-                }, color, style = Stroke(radius * 2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                }, color, style = Stroke(radius * 2f, cap = StrokeCap.Round, join = StrokeJoin.Round), blendMode = inkBlendMode(stroke.highlighter))
             }
             found.forEach { hit ->
                 for (i in hit.first..minOf(hit.last, words.lastIndex)) rectangle(words[i].rect, Color(0xFFFFB300).copy(alpha = if (hit == currentHit) .6f else .3f))
@@ -1238,7 +1253,7 @@ private data class PdfTextNoteEditor(
             if (points.size >= 2) {
                 val color = inkColor(penColor, primary, secondary, tertiary).copy(alpha = if (highlighter) .35f else .9f)
                 val radius = penWidth * if (highlighter) 3f else 1f
-                if (points.size == 2) drawCircle(color, radius * size.width / 2f, Offset(points[0] * size.width, points[1] * size.height))
+                if (points.size == 2) drawCircle(color, radius * size.width / 2f, Offset(points[0] * size.width, points[1] * size.height), blendMode = inkBlendMode(highlighter))
                 else drawPath(Path().apply {
                     moveTo(points[0] * size.width, points[1] * size.height)
                     if (points.size == 4) lineTo(points[2] * size.width, points[3] * size.height)
@@ -1247,7 +1262,7 @@ private data class PdfTextNoteEditor(
                             segment.endX * size.width, segment.endY * size.height)
                     }
                     if (points.size > 4) lineTo(points[points.size - 2] * size.width, points.last() * size.height)
-                }, color, style = Stroke(radius * size.width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                }, color, style = Stroke(radius * size.width, cap = StrokeCap.Round, join = StrokeJoin.Round), blendMode = inkBlendMode(highlighter))
             }
         }
         }
@@ -1269,6 +1284,9 @@ private data class PdfTextNoteEditor(
 }
 
 private const val INK_TOOLBAR_KEY = "pdf:ink-toolbar"
+private const val INK_TOOLS_KEY = "pdf:ink-tools"
+/** Multiply tints the paper and leaves dark text dark; plain blending would wash the text out. */
+private fun inkBlendMode(highlighter: Boolean) = if (highlighter) BlendMode.Multiply else BlendMode.SrcOver
 private val defaultRecentInkColors = listOf("primary", "secondary", "tertiary", "#FF222222", "#FFB42318", "#FF1570EF")
 
 internal fun inkColor(key: String, primary: androidx.compose.ui.graphics.Color,
