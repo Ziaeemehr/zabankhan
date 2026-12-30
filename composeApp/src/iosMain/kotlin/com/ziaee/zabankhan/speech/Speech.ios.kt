@@ -97,6 +97,7 @@ actual fun recognitionSupport(language: com.ziaee.zabankhan.lang.LanguageSpec): 
 actual suspend fun changeOfflineModel(directory: String, change: () -> Unit) { change() }
 
 private class IosRecognizer : SpeechRecognizer {
+    override var live: LiveSpeech? = null
     private var audio: AVAudioEngine? = null
     private var request: SFSpeechAudioBufferRecognitionRequest? = null
     private var task: SFSpeechRecognitionTask? = null
@@ -148,6 +149,7 @@ private class IosRecognizer : SpeechRecognizer {
                             val last = segments.lastOrNull()?.let { it.timestamp + it.duration } ?: first
                             val said = result.bestTranscription.formattedString
                             joined?.add(said, ended = result.speechRecognitionMetadata != null)
+                            if (continuation.isActive) live?.heard(said)
                             latest = RecognizedSpeech(joined?.text ?: said, ((last - first) * 1000).toLong())
                         }
                         if (continuation.isActive && (error != null || result?.final == true)) {
@@ -163,6 +165,9 @@ private class IosRecognizer : SpeechRecognizer {
                     input.installTapOnBus(0u, bufferSize = 1024u, format = format) { pcm, _ ->
                         if (pcm != null) {
                             buffer.appendAudioPCMBuffer(pcm)
+                            pcm.floatChannelData?.get(0)?.let { samples ->
+                                live?.audio(pcm.frameLength.toInt(), format.sampleRate.toInt()) { samples[it] }
+                            }
                             if (recordedFile?.writeFromBuffer(pcm, error = null) == true) recorded = true
                         }
                     }

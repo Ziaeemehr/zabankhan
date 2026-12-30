@@ -31,6 +31,15 @@ class RecognitionFallbackTest {
         assertEquals("bonjour", heard.onError(SpeechRecognizer.ERROR_CLIENT).getOrThrow())
     }
 
+    @Test fun wordsBeforeAPauseAreKept() {
+        fun heard(vararg partials: String) = TranscriptCollector().apply { partials.forEach { onPartial(listOf(it)) } }
+        val paused = arrayOf("", "le petit", "le petit chat", "", "", "sur", "sur la chaise")
+        assertEquals("le petit chat sur la chaise", heard(*paused).final(null))
+        assertEquals("le petit chat sur la chaise bleue", heard(*paused).final(listOf("sur la chaise bleue")))
+        assertEquals("le petit chat sur la chaise", heard(*paused).final(listOf("le petit chat sur la chaise")))
+        assertEquals("le petit chat", heard("le petit", "", "le petit chat").final(listOf("")))
+    }
+
     @Test fun readsVoskAlternatives() {
         val json = """{"alternatives":[{"confidence":90.1,"text":"le chat d'or"},{"confidence":89.0,"text":" le chat dort"},{"confidence":80.0,"text":""}]}"""
         assertEquals(listOf("le chat d'or", "le chat dort"), parseVoskAlternatives(json))

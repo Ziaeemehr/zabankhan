@@ -44,6 +44,10 @@ fun createTts(): Tts = SpeechEngine.current ?: createDeviceTts()
 /** [alternatives] are other hypotheses for the same audio, best first; empty when the engine gives only [text]. */
 data class RecognizedSpeech(val text: String, val durationMs: Long, val alternatives: List<String> = emptyList())
 interface SpeechRecognizer {
+    /** Set before [listenOnce] to follow the take while the learner speaks; engines without live output ignore it. */
+    var live: LiveSpeech?
+        get() = null
+        set(_) {}
     suspend fun listenOnce(langCode: String, maxMs: Long = 15000): Result<RecognizedSpeech>
     suspend fun recordOnce(langCode: String, maxMs: Long = 15000): Result<RecognizedSpeech> =
         Result.failure(UnsupportedOperationException("Recording is unavailable"))

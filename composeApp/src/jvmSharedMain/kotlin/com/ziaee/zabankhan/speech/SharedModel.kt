@@ -1,6 +1,7 @@
 package com.ziaee.zabankhan.speech
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -15,7 +16,8 @@ class SharedModel<T : Any>(
     private var model: T? = null
 
     suspend fun <R> withModel(block: suspend (T) -> R): R = mutex.withLock {
-        val current = model ?: load().also { model = it }
+        // A cancelled caller must not drop a half-loaded native model.
+        val current = model ?: withContext(NonCancellable) { load().also { model = it } }
         block(current)
     }
 

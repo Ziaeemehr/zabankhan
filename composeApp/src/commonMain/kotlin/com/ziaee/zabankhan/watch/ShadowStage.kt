@@ -18,6 +18,7 @@ import com.ziaee.zabankhan.app.AppContainer
 import com.ziaee.zabankhan.lang.LanguageSpec
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.speech.*
+import com.ziaee.zabankhan.ui.reader.LiveShadowing
 import com.ziaee.zabankhan.ui.reader.ShadowingAlignment
 import com.ziaee.zabankhan.ui.EditorialActionMenu
 import com.ziaee.zabankhan.ui.rememberSpeechModelCheck
@@ -43,7 +44,8 @@ import com.ziaee.zabankhan.ui.tourTarget
 ) {
     val scope = rememberCoroutineScope()
     val recognizer = remember { createSpeechRecognizer() }
-    val controller = remember { ShadowingController(scope, recognizer, { container.database.shadowAttempts().insert(it) }) }
+    val live = remember { LiveSpeech() }
+    val controller = remember { ShadowingController(scope, recognizer, { container.database.shadowAttempts().insert(it) }, live = live) }
     val phase by controller.phase.collectAsState()
     val permission = rememberMicPermission()
     val modelReady = rememberSpeechModelCheck(container.http, lang)
@@ -97,11 +99,12 @@ import com.ziaee.zabankhan.ui.tourTarget
                 ShadowPhase.Recording -> stringResource(Res.string.shadowing_listening)
                 ShadowPhase.Saving -> stringResource(Res.string.shadowing_recognizing)
                 ShadowPhase.Playing -> stringResource(Res.string.speech_listen)
-                is ShadowPhase.Result -> stringResource(Res.string.shadowing_score, p.alignment.matched, p.alignment.total)
+                is ShadowPhase.Result -> ""
                 is ShadowPhase.Error -> stringResource(if (p.notHeard) Res.string.shadowing_not_heard else Res.string.shadowing_engine_failed)
                 else -> desktopStringResource(Res.string.shadowing_tap_to_speak, Res.string.shadowing_click_to_speak)
             }
-            Text(status, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center,
+            if (busy) LiveShadowing(live, sentence, lang)
+            if (status.isNotEmpty()) Text(status, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center,
                 color = if (phase is ShadowPhase.Error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
             (phase as? ShadowPhase.Result)?.let { result ->
                 result.pace?.let { pace ->

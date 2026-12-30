@@ -26,11 +26,13 @@ class ShadowingController(
     private val saveAttempt: suspend (ShadowAttempt) -> Unit,
     private val now: () -> Long = ::nowMs,
     private val scoreRecording: Boolean = true,
+    private val live: LiveSpeech? = null,
 ) {
     private val mutablePhase = MutableStateFlow<ShadowPhase>(ShadowPhase.Idle)
     val phase: StateFlow<ShadowPhase> = mutablePhase.asStateFlow()
     private var job: Job? = null
     private val microphone = Mutex()
+    init { recognizer.live = live }
     private var generation = 0
     private var expectedMs = 0L
     private var sentence = ""
@@ -59,12 +61,14 @@ class ShadowingController(
         val token = ++generation
         val target = sentence
         val id = textId
+        live?.reset()
         mutablePhase.value = ShadowPhase.Recording
         job = scope.launch {
             try {
                 // Cancellation can suspend while native microphone resources are released.
                 // A retry must not replace the recognizer's engine before that cleanup ends.
                 val recording = microphone.withLock {
+                    live?.reset()
                     (if (scoreRecording) recognizer.listenOnce(language.code) else recognizer.recordOnce(language.code)).getOrThrow()
                 }
                 if (token != generation) return@launch

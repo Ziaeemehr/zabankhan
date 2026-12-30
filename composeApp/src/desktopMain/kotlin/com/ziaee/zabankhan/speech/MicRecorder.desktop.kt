@@ -15,6 +15,10 @@ private const val MAX_BYTES = SAMPLE_RATE * 62 * 2
 private val micFormat = AudioFormat(SAMPLE_RATE.toFloat(), 16, 1, true, false)
 internal fun desktopMicAvailable(): Boolean = AudioSystem.isLineSupported(DataLine.Info(TargetDataLine::class.java, micFormat))
 
+private fun ByteArray.toSamples(count: Int) = ShortArray(count / 2).also {
+    ByteBuffer.wrap(this, 0, count).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(it)
+}
+
 actual class MicRecorder {
     private var line: TargetDataLine? = null
     private var worker: Thread? = null
@@ -22,7 +26,7 @@ actual class MicRecorder {
     @Volatile private var running = false
     @Volatile private var failure: Exception? = null
 
-    actual fun start() {
+    actual fun start(onChunk: ((ShortArray, Int) -> Unit)?) {
         if (running) return
         val input = AudioSystem.getTargetDataLine(micFormat)
         bytes.reset()
@@ -41,7 +45,10 @@ actual class MicRecorder {
             try {
                 while (running && bytes.size() < MAX_BYTES) {
                     val count = input.read(chunk, 0, minOf(chunk.size, MAX_BYTES - bytes.size()))
-                    if (count > 0) bytes.write(chunk, 0, count)
+                    if (count > 0) {
+                        bytes.write(chunk, 0, count)
+                        onChunk?.invoke(chunk.toSamples(count), count / 2)
+                    }
                     else if (!input.isOpen) break
                 }
             } catch (e: Exception) { if (running) failure = e }
@@ -58,10 +65,7 @@ actual class MicRecorder {
     actual fun stop(): ShortArray {
         closeLine()
         failure?.let { throw it }
-        val raw = bytes.toByteArray()
-        return ShortArray(raw.size / 2).also {
-            ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(it)
-        }
+        return bytes.toByteArray().let { it.toSamples(it.size) }
     }
     actual fun cancel() { closeLine(); bytes.reset() }
 }
