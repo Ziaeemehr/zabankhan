@@ -713,32 +713,40 @@ private fun WritingEditor(
                         }
                     }
                 }
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                Column(
+                    Modifier.weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp),
                 ) {
-                    Text(
-                        wordCount,
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    TextButton(onClick = { showInstructions = true }) {
-                        Text(stringResource(Res.string.learn_write_show_task))
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            wordCount,
+                            Modifier.weight(1f),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        TextButton(onClick = { showInstructions = true }) {
+                            Text(stringResource(Res.string.learn_write_show_task))
+                        }
                     }
-                }
-                OutlinedTextField(
-                    value = draft,
-                    onValueChange = { typeWithSound(draft, it, clips, onValueChange) },
-                    modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp),
-                    enabled = enabled,
-                    placeholder = { Text(stringResource(Res.string.learn_write_placeholder)) },
-                    shape = MaterialTheme.shapes.medium,
-                    textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(draft)),
-                )
-                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    feedback(draft)
+                    OutlinedTextField(
+                        value = draft,
+                        onValueChange = { typeWithSound(draft, it, clips, onValueChange) },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = enabled,
+                        placeholder = { Text(stringResource(Res.string.learn_write_placeholder)) },
+                        shape = MaterialTheme.shapes.medium,
+                        textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(draft)),
+                        minLines = 6,
+                    )
+                    Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp)) {
+                        feedback(draft)
+                    }
                 }
             }
         }
