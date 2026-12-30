@@ -76,6 +76,6 @@ class DictionaryProvidersTest {
 
     @Test
     fun browserCheckPageIsNotAFailure() {
-        assertEquals(listOf(false, false, true, true), listOf(200, 418, 404, 503).map(::isDictionaryHttpFailure))
+        assertEquals(listOf(false, false, false, true, true), listOf(200, 403, 418, 404, 503).map(::isDictionaryHttpFailure))
     }
 }
