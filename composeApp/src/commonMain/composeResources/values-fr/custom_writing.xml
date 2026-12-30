@@ -1,0 +1,16 @@
+<resources>
+    <string name="custom_writing_tab">Mes sujets</string>
+    <string name="custom_writing_intro">Ajoutez vos propres sujets d’écriture et rangez-les dans des dossiers nommés comme vous voulez.</string>
+    <string name="custom_writing_new">Nouveau sujet</string>
+    <string name="custom_writing_edit">Modifier le sujet</string>
+    <string name="custom_writing_question">Question ou sujet</string>
+    <string name="custom_writing_title">Titre (facultatif)</string>
+    <string name="custom_writing_folder_name">Nom du dossier</string>
+    <string name="custom_writing_empty">Aucun sujet ici pour le moment.</string>
+    <string name="custom_writing_delete_title">Supprimer ce sujet ?</string>
+    <string name="custom_writing_delete_text">La question et votre texte seront supprimés.</string>
+    <string name="custom_writing_delete_folder">Supprimer le dossier</string>
+    <string name="custom_writing_delete_folder_text">Le dossier « %1$s » sera supprimé. Ses sujets restent dans la liste.</string>
+    <string name="custom_writing_count">Sujets : %1$s</string>
+    <string name="custom_writing_options">Options</string>
+</resources>

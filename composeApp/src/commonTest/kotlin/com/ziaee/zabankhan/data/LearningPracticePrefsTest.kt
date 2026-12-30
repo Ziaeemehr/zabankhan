@@ -10,7 +10,10 @@ import com.ziaee.zabankhan.learning.LearningPracticeState
 import com.ziaee.zabankhan.learning.LessonFeedbackOptions
 import com.ziaee.zabankhan.learning.LessonFeedbackPrefs
 import com.ziaee.zabankhan.learning.LessonResponseEffects
+import com.ziaee.zabankhan.learning.CustomWriting
 import com.ziaee.zabankhan.learning.LearningPracticePrefs
+import com.ziaee.zabankhan.learning.WritingTopic
+import com.ziaee.zabankhan.learning.customWritingPracticeId
 import com.ziaee.zabankhan.learning.WritingFeedbackLanguage
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -131,5 +134,27 @@ class LearningPracticePrefsTest {
         assertEquals(mapOf(day to 1), prefs.observeDailyWriting().first())
         restored.setCompleted(a2, false)
         assertEquals(emptyMap(), prefs.observeDailyWriting().first())
+    }
+
+    @Test fun ownWritingTopicsKeepTheirFoldersAndAskForABackup() = runTest {
+        val store = Store()
+        val prefs = LearningPracticePrefs(store)
+        val stamp = com.ziaee.zabankhan.backup.databaseStampKey
+        store.updateData { it.toMutablePreferences().apply { this[stamp] = "1" } }
+        prefs.updateCustomWriting("fr") { it.withTopic(WritingTopic("a", "", " Décris ta ville. ", "Voyage")).withTopic(WritingTopic("b", "B", "Pourquoi ?")) }
+        assertEquals(null, store.data.first()[stamp])
+        prefs.updateCustomWriting("fr") { it.renameFolder("Voyage", "سفر").withTopic(WritingTopic("c", "", "  ")) }
+        val saved = LearningPracticePrefs(store).observeCustomWriting("fr").first()
+        assertEquals(CustomWriting(listOf("سفر"), listOf(WritingTopic("b", "B", "Pourquoi ?"), WritingTopic("a", "", "Décris ta ville.", "سفر"))), saved)
+        assertEquals("Décris ta ville.", saved.topics.last().label)
+        assertEquals(listOf("", ""), saved.withoutFolder("سفر").topics.map { it.folder })
+        assertEquals(CustomWriting(), prefs.observeCustomWriting("de").first())
+
+        val id = customWritingPracticeId("fr", "a")
+        prefs.updateWritingDraft(id, "J'habite à Lyon.")
+        prefs.deleteCustomTopic("fr", "a")
+        assertEquals(listOf("b"), prefs.observeCustomWriting("fr").first().topics.map { it.id })
+        assertEquals("", prefs.observe(id).first().draft)
+        assertEquals(null, prefs.observeLastWritingDraft().first())
     }
 }

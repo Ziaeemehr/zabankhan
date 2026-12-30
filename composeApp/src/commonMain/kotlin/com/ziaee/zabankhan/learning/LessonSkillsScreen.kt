@@ -242,7 +242,7 @@ internal fun LessonSkillsScreen(
                         val feedback: @Composable (String) -> Unit = { text ->
                             WritingDraftFeedback(
                                 vm, practice, "CEFR ${lesson.level}", study.production.promptFr,
-                                study.production.checklistFr, text,
+                                study.production.checklistFr, text, "lesson:${lesson.id}",
                             )
                         }
                         WritingDraftLauncher(lesson.titleFr, listOf(study.production.promptFr), draft, loaded, feedback = feedback) { value ->

@@ -1,6 +1,7 @@
 package com.ziaee.zabankhan.assistant
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertContains
 import kotlin.test.assertFalse
 
@@ -13,5 +14,10 @@ class ChatPromptTest {
         assertContains(prompt, "turn3")
         assertContains(prompt, "turn6")
         assertContains(prompt, "Question: why?")
+    }
+
+    @Test
+    fun generalChatHasNoReferenceText() {
+        assertEquals("Question: why?", buildChatUserPrompt(generalAssistantContext("fr"), emptyList(), "why?", 100))
     }
 }

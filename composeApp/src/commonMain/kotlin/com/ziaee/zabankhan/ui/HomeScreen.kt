@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.AppViewModel
+import com.ziaee.zabankhan.assistant.AssistantFab
+import com.ziaee.zabankhan.assistant.generalAssistantContext
 import com.ziaee.zabankhan.backup.*
 import com.ziaee.zabankhan.data.*
 import com.ziaee.zabankhan.discover.*
@@ -224,11 +226,14 @@ import com.ziaee.zabankhan.ui.Icon
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            // A wide window has the assistant in its side rail.
+            val assistantButton = !isWideDesktop()
+            Box(Modifier.fillMaxSize()) {
             if (start != null) LazyColumn(
                 state = list,
                 modifier = Modifier.fillMaxSize(),
                 // Tight spacing so the shortcut tiles fit above the bottom bar without scrolling on a ~6.5" phone.
-                contentPadding = PaddingValues(start = spacing.small, end = spacing.small, top = spacing.small, bottom = 12.dp),
+                contentPadding = PaddingValues(start = spacing.small, end = spacing.small, top = spacing.small, bottom = if (assistantButton) 72.dp else 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 fun release() {
@@ -343,6 +348,8 @@ import com.ziaee.zabankhan.ui.Icon
                 planCard(); dailyReview(); resume(); signIn()
                 item(key = "shortcut-groups") { HomeShortcutGroups(spec, headlineCount, watch, shadow, news, grammar, resources, exams) }
                 progressCard(); feedbackEntry(); release()
+            }
+            if (assistantButton) AssistantFab(Modifier.align(Alignment.BottomEnd).padding(16.dp)) { generalAssistantContext(lang) }
             }
         }
     }

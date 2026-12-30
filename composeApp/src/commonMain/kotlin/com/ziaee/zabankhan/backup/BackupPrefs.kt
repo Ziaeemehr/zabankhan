@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
+/** Automatic backup runs when the database changed since this stamp. What is kept in preferences removes it to be backed up too. */
+internal val databaseStampKey = stringPreferencesKey("backup:database_stamp")
 internal val signInDismissalsKey = intPreferencesKey("backup:signin_dismissals")
 internal val signInDismissedAtMsKey = longPreferencesKey("backup:signin_dismissed_at_ms")
 

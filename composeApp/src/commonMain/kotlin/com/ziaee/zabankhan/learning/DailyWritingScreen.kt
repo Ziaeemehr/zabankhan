@@ -95,6 +95,7 @@ private enum class WritingMode(val label: StringResource) {
     PICTURE(Res.string.learn_write_picture_tab),
     TCF(Res.string.learn_write_tcf_tab),
     PATHS(Res.string.learn_write_paths_tab),
+    CUSTOM(Res.string.custom_writing_tab),
 }
 
 @OptIn(ExperimentalResourceApi::class)
@@ -141,6 +142,10 @@ internal fun DailyWritingScreen(vm: AppViewModel, language: String, back: () -> 
             "tcf-writing" -> {
                 if (parts.getOrNull(1) != language) return
                 mode = WritingMode.TCF
+            }
+            "custom-writing" -> {
+                if (parts.getOrNull(1) != language) return
+                mode = WritingMode.CUSTOM
             }
             else -> return
         }
@@ -271,6 +276,7 @@ internal fun DailyWritingScreen(vm: AppViewModel, language: String, back: () -> 
                 }
                 WritingMode.TCF -> TcfWritingPractice(vm, practice, language, resumeId)
                 WritingMode.PATHS -> WritingPaths(vm, practice, language, resumeId)
+                WritingMode.CUSTOM -> CustomWritingPractice(vm, practice, language, resumeId)
             }
         }
     }
@@ -285,7 +291,7 @@ private suspend fun <T> loadWritingContent(load: suspend () -> T): Result<T> = t
 }
 
 @Composable
-private fun WritingScroll(
+internal fun WritingScroll(
     scrollState: ScrollState = rememberScrollState(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -396,7 +402,7 @@ private fun GuidedWritingTask(
         }
     }
     val feedback: @Composable (String) -> Unit = { draft ->
-        WritingDraftFeedback(vm, practice, "CEFR $level", task.promptFr, task.checklistFr, draft)
+        WritingDraftFeedback(vm, practice, "CEFR $level", task.promptFr, task.checklistFr, draft, id)
     }
     val draft = WritingDraft(vm, practice, id, state, lengthLabel, title, listOf(task.promptFr), image, feedback)
     WritingReview(task.checklistFr, task.sampleAnswer) { feedback(draft) }
@@ -406,6 +412,27 @@ private fun GuidedWritingTask(
             Text(stringResource(Res.string.learn_daily_next_day))
         }
     }
+}
+
+/** Feedback on the learner's own question; no level or model answer is known for it. */
+private val customWritingCriteria = listOf("Je réponds à toute la question.", "J’organise mes idées clairement.")
+
+@Composable
+internal fun CustomWritingTask(topic: WritingTopic, vm: AppViewModel, practice: LearningPracticePrefs, id: String) {
+    val state by remember(id) { practice.observe(id) }.collectAsState(initial = null)
+    EditorialCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (topic.folder.isNotEmpty()) MetadataBadge(topic.folder)
+            if (topic.title.isNotBlank()) WritingText(topic.title, MaterialTheme.typography.titleLarge)
+            WritingText(topic.question, MaterialTheme.typography.bodyLarge)
+        }
+    }
+    val feedback: @Composable (String) -> Unit = { draft ->
+        WritingDraftFeedback(vm, practice, topic.label, topic.question, customWritingCriteria, draft, id)
+    }
+    val draft = WritingDraft(vm, practice, id, state, null, topic.label, listOf(topic.question), feedback = feedback)
+    if (draft.isNotBlank()) EditorialCard { Column(Modifier.padding(16.dp)) { feedback(draft) } }
+    WritingCompletion(practice, id, state)
 }
 
 @Composable
@@ -598,7 +625,7 @@ private fun TcfWritingPractice(vm: AppViewModel, practice: LearningPracticePrefs
                 val criteria = model?.checklist ?: tcfWritingFeedbackCriteria(task.task)
                 val context = "${exam.variant} · ${task.titleFr} · ${range.first}–${range.last} mots"
                 val feedback: @Composable (String) -> Unit = { draft ->
-                    WritingDraftFeedback(vm, practice, context, instructions.joinToString("\n\n"), criteria, draft)
+                    WritingDraftFeedback(vm, practice, context, instructions.joinToString("\n\n"), criteria, draft, id)
                 }
                 val draft = WritingDraft(vm, practice, id, state, target, task.titleFr, instructions, feedback = feedback)
                 WritingReview(criteria, model?.answer) { feedback(draft) }
@@ -619,7 +646,7 @@ private fun WritingDraft(
     practice: LearningPracticePrefs,
     id: String,
     state: LearningPracticeState?,
-    target: String,
+    target: String?,
     title: String,
     instructions: List<String>,
     image: DrawableResource? = null,
@@ -813,7 +840,7 @@ private fun WritingTranslation(translations: List<String>) {
 }
 
 @Composable
-private fun WritingText(text: String, style: TextStyle) {
+internal fun WritingText(text: String, style: TextStyle) {
     val display = if (grammarIsRtlText(text)) "\u200F" + isolateGrammarText(text, rtl = true).text else text
     Text(display, Modifier.fillMaxWidth(), style = contentStyle(display).merge(style))
 }

@@ -16,4 +16,5 @@
     <string name="feedback_cache_clear">Delete now (%1$s)</string>
     <string name="feedback_cache_clear_title">Delete saved feedback?</string>
     <string name="feedback_cache_clear_message">Asking about the same texts again uses your cloud model and may cost.</string>
+    <string name="assistant_feedback_outdated">This feedback is for an earlier version of your text.</string>
 </resources>

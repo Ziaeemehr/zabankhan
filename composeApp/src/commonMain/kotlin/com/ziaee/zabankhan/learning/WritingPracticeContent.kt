@@ -64,7 +64,7 @@ internal data class TcfWritingModel(val checklist: List<String>, val answer: Str
     init { require(checklist.isNotEmpty() && checklist.all(String::isNotBlank) && answer.isNotBlank()) }
 }
 
-private fun String.writingSearchKey(): String = lowercase().map {
+internal fun String.writingSearchKey(): String = lowercase().map {
     when (it) {
         'à', 'â', 'ä' -> 'a'
         'é', 'è', 'ê', 'ë' -> 'e'

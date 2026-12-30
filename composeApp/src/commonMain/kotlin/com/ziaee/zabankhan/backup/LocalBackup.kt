@@ -223,7 +223,7 @@ suspend fun restoreLocalBackup(container: AppContainer, path: String, driveToken
                 // Older archives included this credential; never restore it.
                 it.remove(stringPreferencesKey("llm_api_key"))
                 it.remove(stringPreferencesKey("backup:auto_counts"))
-                it.remove(stringPreferencesKey("backup:database_stamp"))
+                it.remove(databaseStampKey)
                 // Keep the sign-in prompt history local to this device.
                 if (currentDismissals == null) it.remove(signInDismissalsKey)
                 else it[signInDismissalsKey] = currentDismissals
