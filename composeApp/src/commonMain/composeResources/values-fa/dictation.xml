@@ -53,4 +53,6 @@
     <string name="dictation_voice_failed">دانلود انجام نشد. اینترنت را بررسی کنید.</string>
     <string name="dictation_voice_missing">صدای آفلاین دانلود نشده است و دستگاه شما جمله را می‌خواند.</string>
     <string name="dictation_video_replaced">ویدیو باز نشد و صدای آفلاین پخش می‌شود.</string>
+    <string name="review_example_dictation">دیکتهٔ این مثال</string>
+    <string name="dictation_sound_mechanical">کیبورد مکانیکی</string>
 </resources>

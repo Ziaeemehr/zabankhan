@@ -53,4 +53,6 @@
     <string name="dictation_voice_failed">Le téléchargement a échoué. Vérifiez votre connexion.</string>
     <string name="dictation_voice_missing">La voix hors ligne n’est pas téléchargée : votre appareil lit la phrase.</string>
     <string name="dictation_video_replaced">La vidéo ne s’est pas ouverte : vous entendez la voix hors ligne.</string>
+    <string name="review_example_dictation">S’entraîner en dictée</string>
+    <string name="dictation_sound_mechanical">Clavier mécanique</string>
 </resources>
