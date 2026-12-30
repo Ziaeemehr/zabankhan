@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.ziaee.zabankhan.data.VocabEntry
 import com.ziaee.zabankhan.lang.LanguageSpec
 import com.ziaee.zabankhan.lang.tokenizeSurface
 import com.ziaee.zabankhan.watch.SubtitleCue
@@ -46,6 +47,14 @@ internal data class DictationSentence(
 
 private fun fitsDictation(text: String, language: LanguageSpec): Boolean =
     '♪' !in text && tokenizeSurface(text, language).size in dictationWordCount
+
+internal fun flashcardDictation(entry: VocabEntry, meaning: String?, locale: String): DictationSentence =
+    DictationSentence(
+        text = entry.sentence.lineSequence().map(String::trim).filter(String::isNotEmpty).joinToString(" "),
+        meaning = meaning.orEmpty().trim(),
+        turnId = "card-${entry.id}",
+        meaningLocale = locale,
+    )
 
 internal fun lessonDictation(lesson: DialoguePreviewLesson, language: LanguageSpec, meaningLocale: String): List<DictationSentence> =
     lesson.turns.filter { fitsDictation(it.french, language) }.map { turn ->
@@ -112,7 +121,7 @@ internal data class DictationSession(
     fun next(correct: Boolean): DictationSession {
         if (waitingForMeaning) return this
         val recorded = if (round == DictationRound.LISTEN) answers
-            else answers + DictationAnswer(round, sentence.id, typed.take(DICTATION_INPUT_LIMIT).trim(), correct && !hinted)
+            else answers + DictationAnswer(round, sentence.id, typed.take(dictationInputLimit(sentence.text)).trim(), correct && !hinted)
         return advance(recorded)
     }
 
@@ -138,7 +147,7 @@ internal data class DictationSession(
             word == entered || matchesDictation(entered, word, language)
         }.size
         val hint = words.take(right + 1).joinToString(" ", postfix = if (right + 1 < words.size) " " else "")
-        return copy(typed = hint.take(DICTATION_INPUT_LIMIT), hinted = true)
+        return copy(typed = hint.take(dictationInputLimit(sentence.text)), hinted = true)
     }
 }
 
@@ -154,7 +163,7 @@ internal fun keyClip(char: Char?, even: Boolean = false): Int = when {
 }
 
 internal enum class KeySound(private val files: String?) {
-    OLD("old"), FINE("dry"), SOFT("key"), OFF(null);
+    OLD("old"), FINE("dry"), SOFT("key"), MECHANICAL("mechanical"), OFF(null);
 
     val clips: List<String> get() = files?.let { set -> List(KEY_CLIPS) { "typewriter-$set-$it" } }.orEmpty()
 }

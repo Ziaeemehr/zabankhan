@@ -53,7 +53,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private class TypingKey(val char: Char, val offset: Int, val end: Int, val written: String? = null, val optional: Boolean = false, val upper: Boolean = false)
 
-internal const val DICTATION_INPUT_LIMIT = 300
+internal fun dictationInputLimit(sentence: String): Int = maxOf(300, sentence.length)
 
 /** Positions in the typed text: [wrong] letters, and right letters with a missing or different accent. */
 internal data class TypingMarks(val wrong: Set<Int>, val accents: Set<Int>)
@@ -127,7 +127,7 @@ private data class TypingAlignment(val costs: Array<IntArray>, val entered: List
 private fun alignTyping(typed: String, sentence: String, language: LanguageSpec, complete: Boolean): TypingAlignment {
     val matching = language.dictationLanguage()
     fun List<TypingKey>.withoutTrailingSpace() = if (lastOrNull()?.char == ' ') dropLast(1) else this
-    val entered = typingKeys(typed.take(DICTATION_INPUT_LIMIT), matching).let { if (complete) it.withoutTrailingSpace() else it }
+    val entered = typingKeys(typed.take(dictationInputLimit(sentence)), matching).let { if (complete) it.withoutTrailingSpace() else it }
     val expected = if (complete) typingKeys(sentence, matching).withoutTrailingSpace() else typingKeys("$sentence ", matching)
     val costs = Array(expected.size + 1) { IntArray(entered.size + 1) }
     for (i in expected.size downTo 0) for (j in entered.size downTo 0) {
@@ -230,7 +230,7 @@ internal fun rememberKeySounds(sound: KeySound): SoundClips? {
 internal fun SoundClips.playKey(char: Char?) = play(keyClip(char, Random.nextBoolean()), (if (char == null) .5f else .8f) * (.8f + .2f * Random.nextFloat()))
 internal fun SoundClips.playBell() = play(KEY_CLIPS, .7f)
 
-private fun String.typingInput() = replace("\n", "").take(DICTATION_INPUT_LIMIT)
+private fun String.typingInput(sentence: String) = replace("\n", "").take(dictationInputLimit(sentence))
 
 /** Applies an edit from the keyboard with the sound of its key. */
 internal fun typeWithSound(value: String, next: String, clips: SoundClips?, onValueChange: (String) -> Unit) {
@@ -275,7 +275,7 @@ internal fun TypewriterField(
     val ink = MaterialTheme.colorScheme.onSurface
     OutlinedTextField(
         value = value,
-        onValueChange = { typeWithSound(value, it.typingInput(), clips, onValueChange) },
+        onValueChange = { typeWithSound(value, it.typingInput(sentence), clips, onValueChange) },
         enabled = enabled,
         minLines = 2,
         label = { Text(stringResource(Res.string.learn_lesson_dictation_answer)) },
@@ -311,7 +311,7 @@ internal fun PaperTypingField(
     BasicTextField(
         value = shown,
         onValueChange = {
-            field = it.copy(text = it.text.typingInput())
+            field = it.copy(text = it.text.typingInput(sentence))
             typeWithSound(value, field.text, clips, onValueChange)
         },
         minLines = 2,

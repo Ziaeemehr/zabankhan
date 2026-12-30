@@ -59,12 +59,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ziaee.zabankhan.app.AppContainer
 import com.ziaee.zabankhan.data.*
 import com.ziaee.zabankhan.lang.*
+import com.ziaee.zabankhan.learning.DictationScreen
+import com.ziaee.zabankhan.learning.DictationSentence
+import com.ziaee.zabankhan.learning.flashcardDictation
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.speech.*
 import com.ziaee.zabankhan.srs.*
@@ -375,6 +380,7 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
     val tts = remember { createTts() }
     val cardAudio = rememberCardAudio(tts)
     var revealedSlot by remember { mutableStateOf<CardSlot?>(null) }
+    var dictationExample by remember(vm.slot) { mutableStateOf<DictationSentence?>(null) }
     var dictionaryWord by remember(if (LocalDesktopLayout.current) vm.slot else null) { mutableStateOf<String?>(null) }
     var clipsWord by remember { mutableStateOf<String?>(null) }
     val appVm = viewModel(key = "review-dictionary:${container.hashCode()}") { com.ziaee.zabankhan.app.AppViewModel(container) }
@@ -422,6 +428,7 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
     var confirmDelete by remember(vm.stage, vm.slot, vm.busy) { mutableStateOf(false) }
     val currentRevealed = vm.slot != null && vm.slot === revealedSlot
     DesktopShortcuts { event ->
+        if (dictationExample != null) return@DesktopShortcuts false
         if (event.commandPressed || event.isAltPressed) return@DesktopShortcuts false
         if (event.key == Key.Escape) {
             if (vm.stage == ReviewStage.OVERVIEW) onBack() else vm.backToOverview()
@@ -447,7 +454,7 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
         vm.answer(answer)
         true
     }
-    SectionTour(TourSection.CARDS, ready = vm.stage == ReviewStage.REVIEW && vm.slot != null && !vm.busy && dictionaryWord == null && !showModel,
+    SectionTour(TourSection.CARDS, ready = vm.stage == ReviewStage.REVIEW && vm.slot != null && !vm.busy && dictionaryWord == null && dictationExample == null && !showModel,
         // The answers and the word's meaning are on the other side of the card.
         onStep = { if (it == TourTarget.ANSWERS) revealedSlot = vm.slot })
     LaunchedEffect(settings.meaningLang) { vm.selectMeaningTarget(meaningTarget(requireNotNull(settings.learningLang), settings)) }
@@ -555,9 +562,28 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
                                     vm.cancelCardRecording()
                                     cardAudio.play(text, sl.entry.lang, settings, toggle = true)
                                 },
+                                onPracticeExample = {
+                                    vm.cancelCardRecording()
+                                    cardAudio.stop()
+                                    dictationExample = flashcardDictation(sl.entry, vm.sentenceTranslation?.text, vm.meaningTarget)
+                                },
                                 onLookup = { dictionaryWord = it })
                         }
                     }
+                }
+            }
+        }
+    }
+    dictationExample?.let { example ->
+        val close = { dictationExample = null }
+        Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
+            Surface(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                    DictationScreen(
+                        settings.copy(learningLang = vm.current?.lang, meaningLang = vm.meaningTarget),
+                        example = example,
+                        back = close,
+                    )
                 }
             }
         }
@@ -778,6 +804,7 @@ private fun ReviewCard(
     onReveal: () -> Unit,
     onPlay: (String) -> Unit,
     onLookup: (String) -> Unit,
+    onPracticeExample: () -> Unit,
     hasClips: Boolean = false,
     onVideo: () -> Unit = {},
 ) {
@@ -818,6 +845,7 @@ private fun ReviewCard(
                 meaningTarget = vm.meaningTarget,
                 onMeaningSelected = { vm.edit(entry.copy(meaning = it)) },
                 onLookup = onLookup,
+                onPracticeExample = onPracticeExample,
                 modifier = cardModifier.tourTarget(TourTarget.CARD, enabled = interactive)
             )
         },
@@ -915,6 +943,7 @@ internal fun EntryFlashcard(
     meaningTarget: String = Languages.PERSIAN.code,
     onMeaningSelected: (String) -> Unit = {},
     onLookup: (String) -> Unit = {},
+    onPracticeExample: (() -> Unit)? = null,
 ) {
     var appliedMeaning by remember(entry.id, entry.word, entry.sentence, meaningTarget) { mutableStateOf<String?>(null) }
     var previousMeaning by remember(entry.id, entry.word, entry.sentence, meaningTarget) { mutableStateOf<String?>(null) }
@@ -979,6 +1008,13 @@ internal fun EntryFlashcard(
                     sentenceTranslation != null -> {
                         Text(sentenceTranslation.text, color = MaterialTheme.colorScheme.onSurfaceVariant, fontStyle = FontStyle.Italic, style = centeredContent(MaterialTheme.typography.bodySmall))
                         TranslationSourceIcon(sentenceTranslation)
+                    }
+                }
+                if (revealed && onPracticeExample != null) {
+                    TextButton(onClick = onPracticeExample, enabled = interactive) {
+                        Icon(Icons.Default.Keyboard, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(Res.string.review_example_dictation))
                     }
                 }
             }
