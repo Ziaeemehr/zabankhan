@@ -1,9 +1,6 @@
 package com.ziaee.zabankhan.learning
 
 import com.ziaee.zabankhan.app.LocalAppContainer
-import androidx.compose.material3.IconToggleButton
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
@@ -25,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -60,12 +58,14 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.ziaee.zabankhan.app.AppViewModel
+import com.ziaee.zabankhan.speech.SoundClips
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
 import com.ziaee.zabankhan.exams.ExamQuestionSet
 import com.ziaee.zabankhan.grammar.grammarIsRtlText
@@ -709,14 +709,7 @@ private fun WritingEditor(
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().imePadding()) {
                 EditorialTopAppBar(stringResource(Res.string.learn_personal_draft), back, subtitle = title) {
-                    typing?.let { options ->
-                        IconToggleButton(options.writingSound, { on -> scope.launch { dictation.setWritingSound(on) } }) {
-                            Icon(
-                                if (options.writingSound) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
-                                stringResource(Res.string.learn_write_key_sound),
-                            )
-                        }
-                    }
+                    typing?.let { options -> WritingKeySoundMenu(options.writingKeys, clips) { scope.launch { dictation.setWritingKeys(it) } } }
                 }
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                     // Above the keyboard the page gets all the room; otherwise feedback stays in sight below it.
@@ -740,23 +733,23 @@ private fun WritingEditor(
                                 focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = .5f),
                                 unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                             ),
-                            textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(draft)),
+                            // A new empty line starts on the left too: the languages learned here are written left to right.
+                            textStyle = MaterialTheme.typography.bodyLarge.merge(contentStyle(draft)).copy(textDirection = TextDirection.ContentOrLtr),
                             minLines = 6,
                         )
+                        // The same two columns as the feedback buttons below.
                         Row(
-                            Modifier.fillMaxWidth().padding(start = 4.dp),
+                            Modifier.fillMaxWidth().padding(top = 8.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                wordCount,
+                                wordCount.replace(" · ", "\n"),
                                 Modifier.weight(1f),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            TextButton(onClick = { showInstructions = true }) {
-                                Text(stringResource(Res.string.learn_write_show_task))
-                            }
+                            WritingAction(stringResource(Res.string.learn_write_show_task), Modifier.weight(1f)) { showInstructions = true }
                         }
                         Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp)) {
                             feedback(draft)
@@ -780,6 +773,30 @@ private fun WritingEditor(
                 TextButton(onClick = { showInstructions = false }) { Text(stringResource(Res.string.back)) }
             },
         )
+    }
+}
+
+/** Choosing a sound plays it; the menu stays open so that sounds can be compared. */
+@Composable
+private fun WritingKeySoundMenu(current: KeySound, clips: SoundClips?, choose: (KeySound) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    var picked by remember { mutableStateOf<KeySound?>(null) }
+    LaunchedEffect(clips, picked) { if (clips != null && picked == current) preview(clips) }
+    Box {
+        TextButton(onClick = { picked = null; open = true }) {
+            Icon(Icons.Default.Keyboard, null)
+            Text(stringResource(Res.string.learn_write_key_sound), Modifier.padding(start = 6.dp), maxLines = 1)
+        }
+        DropdownMenu(open, { open = false; picked = null }) {
+            keySoundLabels.forEach { (sound, label) ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(label)) },
+                    onClick = { picked = sound; choose(sound) },
+                    modifier = Modifier.semantics { selected = sound == current },
+                    trailingIcon = { if (sound == current) Icon(Icons.Default.Check, null) },
+                )
+            }
+        }
     }
 }
 

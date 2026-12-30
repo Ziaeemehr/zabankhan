@@ -792,11 +792,7 @@ private fun DictationSettingsSheet(options: DictationOptions, prefs: DictationPr
             voiceChoice?.invoke()
             Text(stringResource(Res.string.dictation_key_sound), style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    KeySound.OLD to Res.string.dictation_sound_old, KeySound.FINE to Res.string.dictation_sound_fine,
-                    KeySound.SOFT to Res.string.dictation_sound_soft, KeySound.MECHANICAL to Res.string.dictation_sound_mechanical,
-                    KeySound.OFF to Res.string.dictation_sound_off,
-                ).forEach { (sound, label) ->
+                keySoundLabels.forEach { (sound, label) ->
                     FilterChip(options.sound == sound, {
                         previewJob?.cancel()
                         picked = sound
@@ -862,7 +858,13 @@ private fun DictationSwitch(checked: Boolean, title: StringResource, text: Strin
     Switch(checked, onCheckedChange = null)
 }
 
-private suspend fun preview(clips: SoundClips) {
+internal val keySoundLabels = listOf(
+    KeySound.OLD to Res.string.dictation_sound_old, KeySound.FINE to Res.string.dictation_sound_fine,
+    KeySound.SOFT to Res.string.dictation_sound_soft, KeySound.MECHANICAL to Res.string.dictation_sound_mechanical,
+    KeySound.OFF to Res.string.dictation_sound_off,
+)
+
+internal suspend fun preview(clips: SoundClips) {
     delay(200) // Android decodes a new sound in the background first.
     for (char in "bonjour ") { clips.playKey(char); delay(if (char == 'n') 210 else 140) }
 }

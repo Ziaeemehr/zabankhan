@@ -130,5 +130,13 @@
     <string name="home_resume_percent">%1$s %</string>
     <string name="add_language">Ajouter une langue</string>
     <string name="remove_language_title">Retirer %1$s ?</string>
-    <string name="remove_language_message">La langue disparaît de ce menu. Tes mots, textes et progrès enregistrés sont conservés et reviennent si tu la rajoutes.</string>
+    <string name="remove_language_message">Masquer la langue la retire de ta liste. Tes mots, textes et progrès sont conservés et reviennent si tu la rajoutes.</string>
+    <string name="remove_language_hide">Seulement la masquer</string>
+    <string name="remove_language_delete_too">Supprimer aussi ses données…</string>
+    <string name="remove_language_failed">L’opération a échoué. Rien n’a été supprimé.</string>
+    <string name="delete_language_title">Supprimer toutes les données : %1$s ?</string>
+    <string name="delete_language_counts">Mots : %1$s · Textes : %2$s · Vidéos : %3$s</string>
+    <string name="delete_language_message">Les mots, textes, progrès et téléchargements de cette langue sont supprimés, aussi sur tes autres appareils si tu utilises la synchronisation. Une sauvegarde est d’abord enregistrée sur cet appareil ; tu peux la restaurer dans les réglages.</string>
+    <string name="delete_language_understood">Je comprends que tout cela sera supprimé</string>
+    <string name="delete_language_confirm">Supprimer les données</string>
 </resources>

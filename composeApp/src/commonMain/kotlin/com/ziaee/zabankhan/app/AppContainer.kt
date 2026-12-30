@@ -21,6 +21,7 @@ import com.ziaee.zabankhan.backup.driveSyncSupported
 import com.ziaee.zabankhan.sync.DriveSyncCoordinator
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -32,6 +33,7 @@ class AppContainer(
 ) {
     val assistantChats = com.ziaee.zabankhan.assistant.AssistantChatStore("${AppFiles.filesDir}/assistant_chats.json") { kotlin.time.Clock.System.now().toEpochMilliseconds() }
     val offlineAssistant = createOfflineAssistant()
+    val feedbackCache = com.ziaee.zabankhan.assistant.FeedbackCache(database)
     val assistantService = AssistantService(offlineAssistant, settings, ::llmClient)
     private val sourceHttp = http
     val http = http.config { install(WebSockets) }
@@ -89,6 +91,11 @@ class AppContainer(
                 ttsCache.configure(value.ttsCacheMaxSizeMb, value.ttsCacheMaxAgeDays)
             }
         }
+        appScope.launch {
+            settings.settings.map { it.feedbackCacheDays }.distinctUntilChanged().collect { days ->
+                runCatching { feedbackCache.deleteOld(days) }
+            }
+        }
     }
 
     @OptIn(ExperimentalUuidApi::class)
@@ -128,6 +135,8 @@ class AppContainer(
     fun grammarPreferences(languageCode: String) = grammarPreferences.getOrPut(languageCode) {
         com.ziaee.zabankhan.grammar.GrammarPrefs(cache, languageCode)
     }
+    /** Drops what is held in memory about a language whose data was deleted. */
+    internal fun forgetLanguage(languageCode: String) { grammarPreferences -= languageCode }
     private var translationConfig: List<String>? = null
     private var repository: TranslationRepository? = null
     private fun llmClient(settings: AppSettings): LlmClient? {

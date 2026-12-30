@@ -190,22 +190,7 @@ import com.ziaee.zabankhan.ui.Icon
                         Text(title, style = editorialStyle(title, EditorialRole.SectionTitle).copy(fontSize = 21.sp, lineHeight = 26.sp),
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                         var removeTarget by remember { mutableStateOf<LanguageSpec?>(null) }
-                        removeTarget?.let { target ->
-                            AlertDialog(
-                                onDismissRequest = { removeTarget = null },
-                                title = { Text(stringResource(Res.string.remove_language_title, languageName(target))) },
-                                text = { Text(stringResource(Res.string.remove_language_message)) },
-                                confirmButton = { TextButton({
-                                    removeTarget = null
-                                    vm.action {
-                                        vm.container.settings.removeLearningLang(target.code)
-                                        val active = vm.container.settings.current().learningLang
-                                        if (active == settings.meaningLang) vm.container.settings.setMeaningLang(if (active == Languages.PERSIAN.code) Languages.ENGLISH.code else Languages.PERSIAN.code)
-                                    }
-                                }) { Text(stringResource(Res.string.remove)) } },
-                                dismissButton = { TextButton({ removeTarget = null }) { Text(stringResource(Res.string.cancel)) } },
-                            )
-                        }
+                        removeTarget?.let { RemoveLanguageDialog(vm.container, it) { removeTarget = null } }
                         LanguageMenu(
                             current = spec,
                             learning = settings.learningLangs.mapNotNull { Languages.byCode(it) },

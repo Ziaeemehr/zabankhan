@@ -34,6 +34,7 @@ import com.ziaee.zabankhan.app.AppContainer
 import com.ziaee.zabankhan.app.LocalAppContainer
 import com.ziaee.zabankhan.data.AppSettings
 import com.ziaee.zabankhan.resources.Res
+import com.ziaee.zabankhan.resources.assistant_feedback_again
 import com.ziaee.zabankhan.resources.assistant_feedback_loading
 import com.ziaee.zabankhan.resources.assistant_feedback_no_provider
 import com.ziaee.zabankhan.resources.assistant_failed
@@ -74,6 +75,16 @@ fun AssistantFeedbackPanel(system: String, user: String, languageCode: String?, 
     val scope = rememberCoroutineScope()
     var requestJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     LaunchedEffect(user) { requestJob?.cancel(); result = ""; resultProvider = null; failure = null; loading = false }
+    val cache = container.feedbackCache
+    val cacheKey = if (selected == AssistantProvider.CLOUD && user.isNotBlank()) feedbackCacheKey(languageCode, service.cloudModelId(settings), system, user) else null
+    // Feedback already paid for shows at once; another task, feedback language or model has its own.
+    LaunchedEffect(cacheKey) {
+        if (cacheKey == null || loading) return@LaunchedEffect
+        if (resultProvider == AssistantProvider.CLOUD) { result = ""; resultProvider = null }
+        val saved = cache.get(cacheKey) ?: return@LaunchedEffect
+        if (result.isBlank() && !loading) { result = saved; resultProvider = AssistantProvider.CLOUD; failure = null }
+    }
+    val askAgain = cacheKey != null && resultProvider == AssistantProvider.CLOUD && result.isNotBlank()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (providers.isEmpty()) {
             Button(onClick = { setup = true }, modifier = buttonModifier) {
@@ -94,16 +105,24 @@ fun AssistantFeedbackPanel(system: String, user: String, languageCode: String?, 
             }
             Button(onClick = {
                 val provider = selected ?: return@Button
+                val key = cacheKey
                 requestJob = scope.launch {
                     loading = true; failure = null; result = ""; resultProvider = provider
-                    try { service.ask(provider, system, user).collect { result += it } }
+                    try {
+                        service.ask(provider, system, user).collect { result += it }
+                        if (key != null && result.isNotBlank()) runCatching { cache.put(key, result) }
+                    }
                     catch (cancelled: CancellationException) { throw cancelled }
-                    catch (e: Exception) { failure = e.message ?: "" }
+                    catch (e: Exception) {
+                        // Asking again failed: the saved answer comes back.
+                        if (key != null) runCatching { cache.get(key) }.getOrNull()?.let { result = it }
+                        failure = e.message ?: ""
+                    }
                     finally { loading = false }
                 }
             }, enabled = enabled && user.isNotBlank() && selected != null && !loading, modifier = buttonModifier) {
                 androidx.compose.material3.Icon(AssistantIcon, null)
-                Text(if (loading) stringResource(Res.string.assistant_feedback_loading) else buttonLabel, Modifier.padding(start = 8.dp))
+                Text(if (loading) stringResource(Res.string.assistant_feedback_loading) else if (askAgain) stringResource(Res.string.assistant_feedback_again) else buttonLabel, Modifier.padding(start = 8.dp))
             }
         }
         resultProvider?.let { provider ->

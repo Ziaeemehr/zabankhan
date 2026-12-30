@@ -67,6 +67,10 @@ class AssistantChatStore(private val path: String, private val now: () -> Long) 
     suspend fun save(threadKey: String, messages: List<StoredChatMessage>) { update { upsertChatThread(it, threadKey, messages, now()) } }
     suspend fun clear(threadKey: String) { update { upsertChatThread(it, threadKey, emptyList(), now()) } }
 
+    suspend fun clearAll(threadKeys: Set<String>) {
+        if (threadKeys.isNotEmpty()) update { threads -> threads.filterNot { it.key in threadKeys } }
+    }
+
     /** For dismiss: the sheet scope is already cancelled then, so write from the store's own scope. */
     fun saveInBackground(threadKey: String, messages: List<StoredChatMessage>) {
         // Launches can run out of order; a numbered snapshot never overwrites a newer one.

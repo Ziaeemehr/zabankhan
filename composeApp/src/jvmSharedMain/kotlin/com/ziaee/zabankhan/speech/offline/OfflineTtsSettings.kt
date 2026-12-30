@@ -118,4 +118,8 @@ actual fun OfflineTtsPromptDownload(langCode: String, onStarted: () -> Unit) {
         dismissButton = { TextButton(onClick = { show = false; onStarted() }) { Text(stringResource(Res.string.cancel)) } })
 }
 
+internal actual fun deleteOfflineVoice(langCode: String) {
+    if (OfflineVoicePolicy.supportsLanguage(langCode)) OfflineModelStore.get(offlineTtsFilesDir(), langCode).delete()
+}
+
 internal expect fun offlineTtsFilesDir(): java.io.File

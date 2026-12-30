@@ -130,5 +130,13 @@
     <string name="home_resume_percent">%1$s٪</string>
     <string name="add_language">افزودن زبان</string>
     <string name="remove_language_title">%1$s حذف شود؟</string>
-    <string name="remove_language_message">از این منو برداشته می‌شود. واژه‌ها، متن‌ها و پیشرفت ذخیره‌شده‌ات می‌ماند و با افزودن دوبارهٔ زبان برمی‌گردد.</string>
+    <string name="remove_language_message">با پنهان کردن، زبان از فهرستت برداشته می‌شود. واژه‌ها، متن‌ها و پیشرفتت می‌ماند و با افزودن دوبارهٔ زبان برمی‌گردد.</string>
+    <string name="remove_language_hide">فقط پنهان کن</string>
+    <string name="remove_language_delete_too">داده‌هایش را هم پاک کن…</string>
+    <string name="remove_language_failed">انجام نشد. چیزی پاک نشد.</string>
+    <string name="delete_language_title">همهٔ داده‌های %1$s پاک شود؟</string>
+    <string name="delete_language_counts">واژه: %1$s · متن: %2$s · ویدیو: %3$s</string>
+    <string name="delete_language_message">واژه‌ها، متن‌ها، پیشرفت و دانلودهای این زبان پاک می‌شود. اگر همگام‌سازی داری، از دستگاه‌های دیگرت هم پاک می‌شود. پیش از آن یک پشتیبان روی همین دستگاه ذخیره می‌شود که از تنظیمات قابل بازگردانی است.</string>
+    <string name="delete_language_understood">می‌دانم که همهٔ این‌ها پاک می‌شود</string>
+    <string name="delete_language_confirm">پاک کردن داده‌ها</string>
 </resources>

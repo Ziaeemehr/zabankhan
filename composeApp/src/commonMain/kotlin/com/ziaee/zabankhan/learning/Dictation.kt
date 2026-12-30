@@ -168,9 +168,9 @@ internal enum class KeySound(private val files: String?) {
     val clips: List<String> get() = files?.let { set -> List(KEY_CLIPS) { "typewriter-$set-$it" } }.orEmpty()
 }
 
-internal data class DictationOptions(val sound: KeySound = KeySound.OLD, val strictAccents: Boolean = false, val strictCase: Boolean = true, val writingSound: Boolean = true, val offline: Boolean = false) {
-    /** Free writing has its own switch and shares the kind of typewriter. */
-    val writingKeys: KeySound get() = if (!writingSound) KeySound.OFF else sound.takeIf { it != KeySound.OFF } ?: KeySound.OLD
+internal data class DictationOptions(val sound: KeySound = KeySound.OLD, val strictAccents: Boolean = false, val strictCase: Boolean = true, val writingSound: Boolean = true, val offline: Boolean = false, val writingKind: KeySound? = null) {
+    /** Free writing has its own sound; until one is chosen it takes the one of dictation. */
+    val writingKeys: KeySound get() = if (!writingSound) KeySound.OFF else writingKind ?: sound.takeIf { it != KeySound.OFF } ?: KeySound.OLD
 }
 
 internal class DictationPrefs(private val store: DataStore<Preferences>) {
@@ -178,6 +178,7 @@ internal class DictationPrefs(private val store: DataStore<Preferences>) {
     private val strict = booleanPreferencesKey("dictation_strict_accents")
     private val strictCase = booleanPreferencesKey("dictation_strict_case")
     private val writingSound = booleanPreferencesKey("writing_key_sound")
+    private val writingKind = stringPreferencesKey("writing_key_sound_kind")
     private val offline = booleanPreferencesKey("dictation_offline")
     private fun mistakesKey(language: String) = stringPreferencesKey("dictation_mistakes:$language")
     private fun resultsKey(language: String) = stringPreferencesKey("dictation_results:$language")
@@ -187,14 +188,20 @@ internal class DictationPrefs(private val store: DataStore<Preferences>) {
         runCatching { Json.decodeFromString<List<DictationSentence>>(value ?: "[]") }.getOrDefault(emptyList())
 
     val options: Flow<DictationOptions> = store.data.map { prefs ->
-        DictationOptions(KeySound.entries.firstOrNull { it.name == prefs[sound] } ?: KeySound.OLD, prefs[strict] ?: false, prefs[strictCase] ?: true, prefs[writingSound] ?: true, prefs[offline] ?: false)
+        DictationOptions(KeySound.entries.firstOrNull { it.name == prefs[sound] } ?: KeySound.OLD, prefs[strict] ?: false, prefs[strictCase] ?: true, prefs[writingSound] ?: true, prefs[offline] ?: false,
+            KeySound.entries.firstOrNull { it.name == prefs[writingKind] })
     }.distinctUntilChanged()
 
     suspend fun setSound(value: KeySound) { store.edit { it[sound] = value.name } }
     suspend fun setStrictAccents(value: Boolean) { store.edit { it[strict] = value } }
     suspend fun setStrictCase(value: Boolean) { store.edit { it[strictCase] = value } }
     suspend fun setOffline(value: Boolean) { store.edit { it[offline] = value } }
-    suspend fun setWritingSound(value: Boolean) { store.edit { it[writingSound] = value } }
+    suspend fun setWritingKeys(value: KeySound) {
+        store.edit {
+            it[writingSound] = value != KeySound.OFF
+            if (value != KeySound.OFF) it[writingKind] = value.name
+        }
+    }
 
     /** Newest first. */
     fun mistakes(language: String): Flow<List<DictationSentence>> =

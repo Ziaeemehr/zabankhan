@@ -43,7 +43,7 @@ import com.ziaee.zabankhan.ui.Icon
             title = {
                 Column {
                     Text(title, style = titleStyle ?: editorialStyle(title).copy(fontSize = 18.sp, lineHeight = 24.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    subtitle?.let { Text(it, style = MaterialTheme.typography.labelMedium.merge(contentStyle(it)), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    subtitle?.let { Text(it, style = contentStyle(it).copy(fontSize = 13.sp, lineHeight = 18.sp), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
             },
             windowInsets = windowInsets,
