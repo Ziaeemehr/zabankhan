@@ -17,6 +17,9 @@ const EMBLEMS = 36;
 const COLORS = 24;
 const FIRST_NAMES = 108;
 const GROUP_NAMES = 12;
+const NAME_LETTERS = 20;
+// So many group members hiding a name hide it for everybody: nobody reviews names by hand.
+const HIDERS = 2;
 // Letters and digits that cannot be mistaken for each other.
 const CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
@@ -47,6 +50,7 @@ const routes = {
     "POST /groups": withPlayer(createGroup),
     "POST /groups/join": withPlayer(joinGroup),
     "POST /groups/leave": withPlayer(leaveGroup),
+    "POST /groups/hide-name": withPlayer(hideName),
 };
 
 export default {
@@ -145,6 +149,11 @@ async function link(request, env, now, player) {
             "UPDATE scores SET points = MAX(points, (SELECT g.points FROM scores g WHERE g.player_id = ?2 AND g.week = scores.week)) " +
             "WHERE player_id = ?1 AND week IN (SELECT week FROM scores WHERE player_id = ?2)"
         ).bind(owner.id, player.id),
+        db.prepare("UPDATE players SET name = COALESCE(name, (SELECT name FROM players WHERE id = ?2)) WHERE id = ?1").bind(owner.id, player.id),
+        // A name hidden from others stays hidden after the move.
+        move("hidden_names"),
+        db.prepare("UPDATE OR IGNORE hidden_names SET hidden_by = ?1 WHERE hidden_by = ?2 AND player_id <> ?1").bind(owner.id, player.id),
+        remove("hidden_names", "player_id"), remove("hidden_names", "hidden_by"),
         move("scores"), move("friend_members"), move("sessions"),
         remove("scores", "player_id"), remove("friend_members", "player_id"), remove("players", "id"),
     ]);
@@ -159,22 +168,25 @@ async function league(request, env, now, player) {
         table(env.LEAGUE, week, player.id),
         table(env.LEAGUE, previous, player.id),
         env.LEAGUE.prepare(
-            "SELECT g.id, g.code, g.name, p.id AS player, p.emblem, p.color, p.first_name, COALESCE(s.points, 0) AS points " +
+            "SELECT g.id, g.code, g.name AS group_name, p.id AS player, p.emblem, p.color, p.first_name, COALESCE(s.points, 0) AS points, m.rowid AS ref, " +
+            // The owner of a name always sees it, and never learns that it is hidden.
+            "CASE WHEN p.id = mine.player_id OR (SELECT COUNT(*) + ? * COALESCE(SUM(h.hidden_by = mine.player_id), 0) " +
+            "FROM hidden_names h WHERE h.player_id = p.id) < ? THEN p.name END AS name " +
             "FROM friend_members mine JOIN friend_groups g ON g.id = mine.group_id " +
             "JOIN friend_members m ON m.group_id = g.id JOIN players p ON p.id = m.player_id " +
             "LEFT JOIN scores s ON s.player_id = p.id AND s.week = ? " +
             "WHERE mine.player_id = ? ORDER BY g.id, points DESC, s.updated_at, p.id"
-        ).bind(week, player.id),
+        ).bind(HIDERS, HIDERS, week, player.id),
     ]);
     const friends = new Map();
     for (const row of groups.results) {
-        if (!friends.has(row.id)) friends.set(row.id, { code: row.code, name: row.name, members: [] });
-        friends.get(row.id).members.push(member(row, player.id));
+        if (!friends.has(row.id)) friends.set(row.id, { code: row.code, name: row.group_name, members: [] });
+        friends.get(row.id).members.push({ ...member(row, player.id), name: row.name, ref: row.ref });
     }
     return json({
         week,
         guest: player.guest,
-        me: { emblem: player.emblem, color: player.color, firstName: player.first_name, namePublic: player.name_public === 1 },
+        me: { emblem: player.emblem, color: player.color, firstName: player.first_name, namePublic: player.name_public === 1, name: player.name },
         table: current.results.map((row) => member(row, player.id)),
         // Players west of UTC can still add points until then.
         lastWeekFinal: now >= Date.parse(week) + LATE_HOURS * HOUR,
@@ -216,9 +228,10 @@ async function putScore(request, env, now, player) {
 
 async function putProfile(request, env, _now, player) {
     // An app from before first names sends none: keep the stored one.
-    const profile = readProfile({ firstName: player.first_name, namePublic: player.name_public === 1, ...await readJson(request) });
-    await env.LEAGUE.prepare("UPDATE players SET emblem = ?, color = ?, first_name = ?, name_public = ? WHERE id = ?")
-        .bind(...profile, player.id).run();
+    const { name = player.name, ...input } = await readJson(request);
+    const profile = readProfile({ firstName: player.first_name, namePublic: player.name_public === 1, ...input });
+    await env.LEAGUE.prepare("UPDATE players SET emblem = ?, color = ?, first_name = ?, name_public = ?, name = ? WHERE id = ?")
+        .bind(...profile, readName(name), player.id).run();
     return new Response(null, { status: 204 });
 }
 
@@ -232,6 +245,7 @@ async function deleteAccount(_request, env, _now, player) {
     const remove = (table, column) => db.prepare(`DELETE FROM ${table} WHERE ${column} = ?`).bind(player.id);
     await db.batch([
         endLonelyGroups(db, player.id), remove("friend_members", "player_id"),
+        remove("hidden_names", "player_id"), remove("hidden_names", "hidden_by"),
         remove("sessions", "player_id"), remove("scores", "player_id"), remove("players", "id"),
     ]);
     return new Response(null, { status: 204 });
@@ -288,6 +302,17 @@ async function leaveGroup(request, env, _now, player) {
     return new Response(null, { status: 204 });
 }
 
+/** Hides the name of one member from this player. `ref` names a membership, so ids stay on the server. */
+async function hideName(request, env, _now, player) {
+    const { ref } = await readJson(request);
+    if (!Number.isInteger(ref)) throw new Refused(400);
+    await env.LEAGUE.prepare(
+        "INSERT OR IGNORE INTO hidden_names (player_id, hidden_by) SELECT m.player_id, ?1 FROM friend_members m " +
+        "JOIN friend_members mine ON mine.group_id = m.group_id AND mine.player_id = ?1 WHERE m.rowid = ?2 AND m.player_id <> ?1"
+    ).bind(player.id, ref).run();
+    return new Response(null, { status: 204 });
+}
+
 /** Deletes the groups in which this player is the only member; the membership goes with them. */
 const endLonelyGroups = (db, player, filter = "", ...values) => db.prepare(
     "DELETE FROM friend_groups WHERE id IN (SELECT group_id FROM friend_members WHERE player_id = ?1) " +
@@ -300,7 +325,7 @@ function withPlayer(handler) {
         if (!token) throw new Refused(401);
         const tokenHash = await sha256(token);
         const player = await env.LEAGUE.prepare(
-            "SELECT p.id, p.emblem, p.color, p.first_name, p.name_public, p.google_key, s.expires_at FROM sessions s JOIN players p ON p.id = s.player_id " +
+            "SELECT p.id, p.emblem, p.color, p.first_name, p.name_public, p.name, p.google_key, s.expires_at FROM sessions s JOIN players p ON p.id = s.player_id " +
             "WHERE s.token_hash = ? AND s.expires_at > ?"
         ).bind(tokenHash, now).first();
         if (!player) throw new Refused(401);
@@ -370,6 +395,19 @@ function readProfile({ emblem, color, firstName = null, namePublic = false }) {
     if (firstName !== null && !inRange(firstName, FIRST_NAMES)) throw new Refused(400);
     if (typeof namePublic !== "boolean") throw new Refused(400);
     return [emblem, color, firstName, firstName !== null && namePublic ? 1 : 0];
+}
+
+/** Null for no name. Refuses with 422 what could carry a contact, an address or a trick of invisible characters. */
+function readName(name) {
+    if (name === null) return null;
+    if (typeof name !== "string") throw new Refused(400);
+    // Persian needs the zero-width non-joiner; every other invisible character is refused.
+    const clean = name.normalize("NFC").trim().replace(/\s+/g, " ");
+    if (!clean) return null;
+    const digits = clean.match(/\p{Nd}/gu)?.length ?? 0;
+    if ([...clean].length > NAME_LETTERS || digits > 4 || !/\p{L}/u.test(clean) || /[^\p{L}\p{M}\p{Nd} \u200c'’._-]/u.test(clean)
+        || /\p{L}\.\p{L}{2,}/u.test(clean) || /\p{M}{4,}/u.test(clean)) throw new Refused(422);
+    return clean;
 }
 
 const isoDate = (ms) => new Date(ms).toISOString().slice(0, 10);

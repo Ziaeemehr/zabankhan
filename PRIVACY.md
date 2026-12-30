@@ -45,12 +45,12 @@ The server is run by the developer on Cloudflare. It stores:
 
 - for a guest, a random key; with Google, a keyed hash of your Google account id, not your email, name or picture
 - the emblem and color you chose
-- a first name, only if you pick one from the list in the app, and whether strangers may see it
+- a name, only if you write one, and which members of your friend groups have hidden it
 - your points for each week, kept for eight weeks
 - a hash of your sign-in session, valid for 180 days and renewed while a guest account is in use
 - the friend groups you create or join
 
-Other learners in your weekly group and your friend groups see the emblem, its name and the points. A first name you picked is shown to your friend groups. Learners in your weekly group see it only if you turn that on. Your texts, words and review history are not sent. Cloudflare handles network information such as the IP address, also for rate limiting.
+Other learners in your weekly group and your friend groups see the emblem and the points. A name you wrote is shown only to your friend groups, never to strangers in your weekly group. Any member can hide a name; when two do, nobody else in your groups sees it. Older app versions offered a list of first names instead; a name picked there stays as chosen until you change your profile or join again in a newer version. Your texts, words and review history are not sent. Cloudflare handles network information such as the IP address, also for rate limiting.
 
 You can pause the league or delete your league account at any time under League settings. Deleting removes all of the above from the server at once; Cloudflare's automatic recovery copies of the database expire within 30 days. Leaving the league as a guest also deletes the account. A guest account whose app was removed can no longer be opened by anyone; it is deleted within about a week after its session expires, at most 180 days after its last use. If you removed the app and used Google, install it again, join with the same Google account and delete the account there.
 

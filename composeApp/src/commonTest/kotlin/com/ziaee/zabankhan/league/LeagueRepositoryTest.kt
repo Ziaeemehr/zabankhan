@@ -78,6 +78,21 @@ class LeagueRepositoryTest {
         assertEquals("t1", secrets.values[LEAGUE_TOKEN])
     }
 
+    @Test fun theNameForFriendsIsSavedBeforeJoiningAGroup() = runTest {
+        val league = repository()
+        league.join(null, LeagueName(1, 2), summary(7))
+        requests.clear()
+        assertTrue(league.joinGroup("ABCDEF", summary(7), LeagueName(1, 2)))
+        assertTrue(requests.none { "/profile" in it })
+        requests.clear()
+        assertTrue(league.joinGroup("ABCDEF", summary(7), LeagueName(1, 2, "Kim")))
+        assertEquals(listOf("""PUT /profile Bearer t1 {"emblem":1,"color":2,"firstName":null,"namePublic":false,"name":"Kim"}""",
+            """POST /groups/join Bearer t1 {"code":"ABCDEF"}"""), requests.take(2))
+        status = HttpStatusCode.UnprocessableEntity
+        assertFalse(league.joinGroup("ABCDEF", summary(7), LeagueName(1, 2, "a@b")))
+        assertEquals(LeagueError.NAME, league.state.value.error)
+    }
+
     @Test fun homeAsksUntilTheLearnerSaysNoOrLeaves() = runTest {
         val league = repository()
         assertNull(league.state.value.declined)
@@ -202,7 +217,7 @@ class LeagueRepositoryTest {
         assertEquals(10, cardsForPoints(25))
         assertEquals("K7M4QX", cleanGroupCode(" k7m-4qx99"))
         repeat(50) { assertNotEquals(3, randomName(LeagueName(3, 1)).emblem) }
-        // Chance changes the emblem only, never the name or who may see it.
-        assertEquals(5 to true, randomName(LeagueName(3, 1, 5, true)).let { it.firstName to it.namePublic })
+        // Chance changes the emblem only, never the name.
+        assertEquals("Kim", randomName(LeagueName(3, 1, "Kim")).name)
     }
 }

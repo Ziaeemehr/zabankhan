@@ -40,7 +40,7 @@
     <string name="league_join_code">Rejoindre avec un code</string>
     <string name="league_join_group">Rejoindre</string>
     <string name="league_code_label">Code à six caractères de ton ami</string>
-    <string name="league_code_privacy">Les membres voient ton nom de ligue et tes points de la semaine.</string>
+    <string name="league_code_privacy">Les membres voient ton emblème, tes points de la semaine et le nom que tu écris ici.</string>
     <string name="league_create">Créer un groupe</string>
     <string name="league_create_body">Choisis un nom. Tu recevras ensuite le code d’invitation.</string>
     <string name="league_settings">Réglages de la ligue</string>
@@ -70,129 +70,6 @@
     <string name="league_name">%1$s %2$s</string>
     <string name="league_change_name">Choisir</string>
     <string name="about_league_emblems_credit">Emblèmes de la ligue, par les artistes de Game-icons.net</string>
-    <string name="league_first_name">Prénom (facultatif)</string>
-    <string name="league_no_first_name">Sans prénom</string>
-    <string name="league_name_public">Montrer aussi le prénom dans le classement</string>
-    <string name="league_name_public_on">Les inconnus de ton groupe de la semaine le voient.</string>
-    <string name="league_name_public_off">Pour l’instant, seuls tes groupes d’amis le voient.</string>
-    <string name="league_seen_by_friends">Tes amis te voient ainsi ; les autres ne voient que l’emblème</string>
-    <string name="league_privacy_first_name">Le prénom est facultatif. Seuls tes groupes d’amis le voient, sauf si tu en décides autrement.</string>
-    <string name="league_full_name">%1$s · %2$s</string>
-    <string-array name="league_first_name_groups">
-        <item>Filles</item>
-        <item>Garçons</item>
-        <item>Non binaire</item>
-    </string-array>
-    <string-array name="league_first_names">
-        <item>Atena</item>
-        <item>Arezoo</item>
-        <item>Aida</item>
-        <item>Elnaz</item>
-        <item>Elham</item>
-        <item>Elaheh</item>
-        <item>Bahareh</item>
-        <item>Bita</item>
-        <item>Parastoo</item>
-        <item>Parisa</item>
-        <item>Taraneh</item>
-        <item>Sana</item>
-        <item>Hadis</item>
-        <item>Dorsa</item>
-        <item>Roya</item>
-        <item>Reyhaneh</item>
-        <item>Zahra</item>
-        <item>Zeynab</item>
-        <item>Sara</item>
-        <item>Sepideh</item>
-        <item>Setareh</item>
-        <item>Sahar</item>
-        <item>Samaneh</item>
-        <item>Samira</item>
-        <item>Sogand</item>
-        <item>Shadi</item>
-        <item>Shabnam</item>
-        <item>Shirin</item>
-        <item>Shima</item>
-        <item>Ghazal</item>
-        <item>Fatemeh</item>
-        <item>Farzaneh</item>
-        <item>Fereshteh</item>
-        <item>Kimia</item>
-        <item>Leila</item>
-        <item>Maedeh</item>
-        <item>Maryam</item>
-        <item>Masoumeh</item>
-        <item>Mahsa</item>
-        <item>Mina</item>
-        <item>Nazanin</item>
-        <item>Narges</item>
-        <item>Nastaran</item>
-        <item>Negar</item>
-        <item>Niloofar</item>
-        <item>Haniyeh</item>
-        <item>Hasti</item>
-        <item>Yalda</item>
-        <item>Arash</item>
-        <item>Arman</item>
-        <item>Arian</item>
-        <item>Abolfazl</item>
-        <item>Ehsan</item>
-        <item>Ahmad</item>
-        <item>Ashkan</item>
-        <item>Omid</item>
-        <item>Amir</item>
-        <item>Amirhossein</item>
-        <item>Iman</item>
-        <item>Babak</item>
-        <item>Bahram</item>
-        <item>Behzad</item>
-        <item>Parsa</item>
-        <item>Pedram</item>
-        <item>Pouria</item>
-        <item>Pouya</item>
-        <item>Javad</item>
-        <item>Hamed</item>
-        <item>Hassan</item>
-        <item>Hossein</item>
-        <item>Hamid</item>
-        <item>Reza</item>
-        <item>Saman</item>
-        <item>Sajjad</item>
-        <item>Saeed</item>
-        <item>Sohrab</item>
-        <item>Siavash</item>
-        <item>Sina</item>
-        <item>Shayan</item>
-        <item>Shahab</item>
-        <item>Abbas</item>
-        <item>Erfan</item>
-        <item>Ali</item>
-        <item>Farhad</item>
-        <item>Kamran</item>
-        <item>Kaveh</item>
-        <item>Kian</item>
-        <item>Maziar</item>
-        <item>Majid</item>
-        <item>Mohammad</item>
-        <item>Masoud</item>
-        <item>Mostafa</item>
-        <item>Mehdi</item>
-        <item>Milad</item>
-        <item>Nima</item>
-        <item>Yasin</item>
-        <item>Azar</item>
-        <item>Aram</item>
-        <item>Afshan</item>
-        <item>Baran</item>
-        <item>Parto</item>
-        <item>Raha</item>
-        <item>Shamim</item>
-        <item>Saba</item>
-        <item>Mehr</item>
-        <item>Nasim</item>
-        <item>Noor</item>
-        <item>Hamraz</item>
-    </string-array>
     <string-array name="league_categories">
         <item>Espace</item>
         <item>Nature</item>
@@ -287,4 +164,11 @@
     <string name="league_link">Associer à Google</string>
     <string name="league_link_body">Garde ton compte de ligue si tu changes de téléphone ou réinstalles l’application.</string>
     <string name="league_pause_guest_body">Tu as rejoint la ligue sans Google : impossible de revenir à ce compte. Tes points, ton nom et tes groupes de ligue seront supprimés du serveur. Pour les garder, associe d’abord Google.</string>
+    <string name="league_me">Toi</string>
+    <string name="league_your_name">Ton nom pour tes amis (facultatif)</string>
+    <string name="league_your_name_hint">Seuls tes groupes d’amis le voient, jamais des inconnus.</string>
+    <string name="league_privacy_friends">Si tu veux, tu pourras écrire un nom plus tard. Seuls tes groupes d’amis le voient.</string>
+    <string name="league_hide_name">Masquer ce nom</string>
+    <string name="league_hide_name_body">Tu ne verras plus le nom « %1$s ». Si deux membres le masquent, personne dans le groupe ne le voit.</string>
+    <string name="league_error_name">Choisis un autre nom : 20 lettres au maximum, sans lien, numéro de téléphone ni symbole.</string>
 </resources>

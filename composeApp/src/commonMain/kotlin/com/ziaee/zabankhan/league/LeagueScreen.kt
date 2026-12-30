@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -90,8 +89,9 @@ fun LeagueScreen(vm: AppViewModel, review: () -> Unit, result: () -> Unit, back:
         else -> LeagueContent(state, current, review, result, back, onRetry = { scope.launch { league.refresh(current) } },
             actions = object : LeagueActions {
                 override suspend fun rename(name: LeagueName) = league.rename(name, current)
-                override suspend fun createGroup(name: Int) = league.createGroup(name, current)
-                override suspend fun joinGroup(code: String) = league.joinGroup(code, current)
+                override suspend fun createGroup(name: Int, me: LeagueName?) = league.createGroup(name, current, me)
+                override suspend fun joinGroup(code: String, me: LeagueName?) = league.joinGroup(code, current, me)
+                override suspend fun hideName(ref: Long) = league.hideName(ref, current)
                 override suspend fun leaveGroup(code: String) = league.leaveGroup(code, current)
                 override val canLink = signIn.configured
                 override suspend fun link() = withGoogle { league.link(it, current) }
@@ -105,8 +105,9 @@ fun LeagueScreen(vm: AppViewModel, review: () -> Unit, result: () -> Unit, back:
 /** Each call returns whether it succeeded; the reason of a failure is in the state. */
 internal interface LeagueActions {
     suspend fun rename(name: LeagueName): Boolean
-    suspend fun createGroup(name: Int): Boolean
-    suspend fun joinGroup(code: String): Boolean
+    suspend fun createGroup(name: Int, me: LeagueName?): Boolean
+    suspend fun joinGroup(code: String, me: LeagueName?): Boolean
+    suspend fun hideName(ref: Long): Boolean
     suspend fun leaveGroup(code: String): Boolean
     val canLink: Boolean
     suspend fun link(): Boolean
@@ -123,6 +124,7 @@ private sealed interface LeagueSheet {
     data object Create : LeagueSheet
     data object Join : LeagueSheet
     data class Leave(val code: String) : LeagueSheet
+    data class HideName(val ref: Long, val name: String) : LeagueSheet
 }
 
 @Composable
@@ -149,7 +151,7 @@ internal fun LeagueContent(state: LeagueState, summary: ProgressSummary, review:
             if (state.error != null && sheet == null) ErrorBanner(state, state.error, onRetry)
             if (league == null) {
                 if (state.busy) Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            } else if (friends) FriendGroups(league.groups, { open(LeagueSheet.Leave(it)) }, { open(LeagueSheet.Join) }, { open(LeagueSheet.Create) })
+            } else if (friends) FriendGroups(league.groups, { open(LeagueSheet.Leave(it)) }, { ref, name -> open(LeagueSheet.HideName(ref, name)) }, { open(LeagueSheet.Join) }, { open(LeagueSheet.Create) })
             else WeekTable(table, summary)
             if (!friends && league != null && league.week == summary.weekStart && league.lastWeek.isNotEmpty()) {
                 val rank = league.lastWeek.indexOfFirst { it.me } + 1
@@ -252,7 +254,7 @@ internal fun LeagueContent(state: LeagueState, summary: ProgressSummary, review:
 @Composable private fun groupTitle(name: Int) =
     stringResource(Res.string.league_group, stringArrayResource(Res.array.league_group_names).getOrNull(name).orEmpty())
 
-@Composable private fun FriendGroups(groups: List<LeagueGroup>, leave: (String) -> Unit, join: () -> Unit, create: () -> Unit) {
+@Composable private fun FriendGroups(groups: List<LeagueGroup>, leave: (String) -> Unit, hide: (Long, String) -> Unit, join: () -> Unit, create: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val clipboard = LocalClipboardManager.current
     var copied by remember { mutableStateOf<String?>(null) }
@@ -283,7 +285,9 @@ internal fun LeagueContent(state: LeagueState, summary: ProgressSummary, review:
                     }
                 }
             }
-            Column(Modifier.padding(6.dp)) { group.members.forEachIndexed { index, member -> RankRow(index + 1, member) } }
+            Column(Modifier.padding(6.dp)) { group.members.forEachIndexed { index, member ->
+                RankRow(index + 1, member, friend = true, hide = member.ref?.let { ref -> { hide(ref, member.name.orEmpty()) } })
+            } }
         }
     }
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -307,6 +311,7 @@ internal fun LeagueContent(state: LeagueState, summary: ProgressSummary, review:
                 LeagueSheet.Create -> Res.string.league_create
                 LeagueSheet.Join -> Res.string.league_join_code
                 is LeagueSheet.Leave -> Res.string.league_group_leave
+                is LeagueSheet.HideName -> Res.string.league_hide_name
             }), style = MaterialTheme.typography.titleLarge)
             when (sheet) {
                 LeagueSheet.Settings -> {
@@ -326,9 +331,9 @@ internal fun LeagueContent(state: LeagueState, summary: ProgressSummary, review:
                     NameStage(name, Modifier.clip(MaterialTheme.shapes.large))
                     NamePicker(name) { name = it }
                     SheetButton(stringResource(Res.string.league_other_name)) { name = randomName(name) }
-                    FirstNamePicker(name) { name = it }
+                    NameField(name.name.orEmpty()) { name = name.copy(name = it) }
                     SheetError(state)
-                    EditorialPrimaryButton(stringResource(Res.string.league_save), { perform { actions.rename(name) } }, Modifier.fillMaxWidth(), loading = state.busy)
+                    EditorialPrimaryButton(stringResource(Res.string.league_save), { perform { actions.rename(name.named(name.name.orEmpty())) } }, Modifier.fillMaxWidth(), loading = state.busy)
                 }
                 LeagueSheet.Pause -> {
                     // A guest has no way back to a paused account, so nothing may stay on the server.
@@ -339,30 +344,37 @@ internal fun LeagueContent(state: LeagueState, summary: ProgressSummary, review:
                 }
                 LeagueSheet.Delete -> Confirm(state, stringResource(Res.string.league_delete_body), stringResource(Res.string.league_delete), close, danger = true) { perform(actions::deleteAccount) }
                 is LeagueSheet.Leave -> Confirm(state, stringResource(Res.string.league_group_leave_body), stringResource(Res.string.league_group_leave), close) { perform { actions.leaveGroup(sheet.code) } }
+                is LeagueSheet.HideName -> Confirm(state, stringResource(Res.string.league_hide_name_body, sheet.name), stringResource(Res.string.league_hide_name), close) { perform { actions.hideName(sheet.ref) } }
                 LeagueSheet.Create -> {
+                    var myName by rememberSaveable { mutableStateOf(state.league?.me?.name.orEmpty()) }
                     var picked by rememberSaveable { mutableIntStateOf(0) }
                     Text(stringResource(Res.string.league_create_body))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         stringArrayResource(Res.array.league_group_names).forEachIndexed { index, name -> FilterChip(index == picked, { picked = index }, { Text(name) }) }
                     }
+                    NameField(myName) { myName = it }
                     SheetError(state)
-                    EditorialPrimaryButton(stringResource(Res.string.league_create), { perform { actions.createGroup(picked) } }, Modifier.fillMaxWidth(), loading = state.busy)
+                    EditorialPrimaryButton(stringResource(Res.string.league_create), { perform { actions.createGroup(picked, state.league?.me?.named(myName)) } }, Modifier.fillMaxWidth(), loading = state.busy)
                 }
                 LeagueSheet.Join -> {
+                    var myName by rememberSaveable { mutableStateOf(state.league?.me?.name.orEmpty()) }
                     var code by rememberSaveable { mutableStateOf("") }
                     OutlinedTextField(code, { code = cleanGroupCode(it) }, Modifier.fillMaxWidth(), singleLine = true,
                         label = { Text(stringResource(Res.string.league_code_label)) },
                         textStyle = MaterialTheme.typography.headlineSmall.copy(textDirection = TextDirection.Ltr, textAlign = TextAlign.Center, letterSpacing = 4.sp),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false))
+                    NameField(myName) { myName = it }
                     Text(stringResource(Res.string.league_code_privacy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     SheetError(state)
-                    EditorialPrimaryButton(stringResource(Res.string.league_join_group), { perform { actions.joinGroup(code) } }, Modifier.fillMaxWidth(),
+                    EditorialPrimaryButton(stringResource(Res.string.league_join_group), { perform { actions.joinGroup(code, state.league?.me?.named(myName)) } }, Modifier.fillMaxWidth(),
                         enabled = code.length == LEAGUE_CODE_LENGTH, loading = state.busy)
                 }
             }
         }
     }
 }
+
+private fun LeagueName.named(typed: String) = copy(name = typed.trim().ifEmpty { null })
 
 internal fun cleanGroupCode(text: String) = text.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }.take(LEAGUE_CODE_LENGTH)
 
@@ -389,6 +401,7 @@ internal fun cleanGroupCode(text: String) = text.uppercase().filter { it in 'A'.
     LeagueError.NO_GROUP -> Res.string.league_error_no_group
     LeagueError.GROUP_FULL -> Res.string.league_error_full
     LeagueError.TOO_MANY_GROUPS -> Res.string.league_error_many
+    LeagueError.NAME -> Res.string.league_error_name
     LeagueError.GOOGLE -> Res.string.league_error_google
     LeagueError.FAILED -> Res.string.league_error_failed
 })
@@ -397,15 +410,13 @@ internal fun cleanGroupCode(text: String) = text.uppercase().filter { it in 'A'.
 internal fun randomName(previous: LeagueName? = null) = (previous ?: LeagueName()).copy(
     emblem = (0 until LEAGUE_EMBLEMS).filter { it != previous?.emblem }.random(), color = (0 until LEAGUE_COLORS).random())
 
-private val nameSaver = listSaver<LeagueName, Any?>({ listOf(it.emblem, it.color, it.firstName, it.namePublic) },
-    { LeagueName(it[0] as Int, it[1] as Int, it[2] as Int?, it[3] as Boolean) })
+private val nameSaver = listSaver<LeagueName, Any?>({ listOf(it.emblem, it.color, it.name) }, { LeagueName(it[0] as Int, it[1] as Int, it[2] as String?) })
 
 @Composable private fun NameStage(name: LeagueName, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().background(StageColor).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        LeagueAvatar(name, 124.dp)
-        Text(leagueName(name), Modifier.padding(top = 4.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = Color.White,
-            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        Text(stringResource(if (name.firstName == null || name.namePublic) Res.string.league_seen_as else Res.string.league_seen_by_friends),
+        val label = emblemLabel(name)
+        LeagueAvatar(name, 124.dp, Modifier.semantics { contentDescription = label; liveRegion = LiveRegionMode.Polite })
+        Text(stringResource(Res.string.league_seen_as), Modifier.padding(top = 4.dp),
             textAlign = TextAlign.Center, color = StageSoft, style = MaterialTheme.typography.bodyMedium)
     }
 }
@@ -421,7 +432,7 @@ private val nameSaver = listSaver<LeagueName, Any?>({ listOf(it.emblem, it.color
     Row(Modifier.fillMaxWidth().selectableGroup()) {
         for (emblem in category * EMBLEMS_PER_CATEGORY until (category + 1) * EMBLEMS_PER_CATEGORY) {
             val option = name.copy(emblem = emblem)
-            val label = leagueName(option.copy(firstName = null))
+            val label = emblemLabel(option)
             Box(Modifier.weight(1f).clip(MaterialTheme.shapes.medium).then(if (option == name) Modifier.border(2.dp, ring, MaterialTheme.shapes.medium) else Modifier)
                 .selectable(option == name, role = Role.RadioButton) { pick(option) }.semantics { contentDescription = label }.padding(vertical = 5.dp),
                 contentAlignment = Alignment.Center) { LeagueAvatar(option, 48.dp) }
@@ -444,36 +455,10 @@ private val nameSaver = listSaver<LeagueName, Any?>({ listOf(it.emblem, it.color
     }
 }
 
-@Composable private fun FirstNamePicker(name: LeagueName, pick: (LeagueName) -> Unit) {
-    val names = stringArrayResource(Res.array.league_first_names)
-    var open by rememberSaveable { mutableStateOf(false) }
-    var group by rememberSaveable { mutableIntStateOf(firstNameGroups.indexOfFirst { name.firstName != null && name.firstName in it }.coerceAtLeast(0)) }
-    OutlinedButton({ open = !open }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-        Text(stringResource(Res.string.league_first_name), Modifier.weight(1f))
-        Text(name.firstName?.let(names::getOrNull) ?: stringResource(Res.string.league_no_first_name), fontWeight = FontWeight.Bold)
-        Icon(if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
-    }
-    if (open) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            val titles = stringArrayResource(Res.array.league_first_name_groups)
-            titles.forEachIndexed { index, title -> SegmentedButton(index == group, { group = index }, SegmentedButtonDefaults.itemShape(index, titles.size), icon = {}) { Text(title) } }
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(name.firstName == null, { pick(name.copy(firstName = null, namePublic = false)) }, { Text(stringResource(Res.string.league_no_first_name)) })
-            firstNameGroups[group].forEach { index ->
-                names.getOrNull(index)?.let { FilterChip(name.firstName == index, { pick(name.copy(firstName = index)) }, { Text(it) }) }
-            }
-        }
-    }
-    if (name.firstName != null) Row(Modifier.fillMaxWidth().toggleable(name.namePublic, role = Role.Switch) { pick(name.copy(namePublic = it)) }.heightIn(min = 56.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(Res.string.league_name_public))
-            Text(stringResource(if (name.namePublic) Res.string.league_name_public_on else Res.string.league_name_public_off),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Switch(name.namePublic, null)
-    }
+@Composable private fun NameField(name: String, change: (String) -> Unit) {
+    OutlinedTextField(name, { change(it.take(LEAGUE_NAME_LETTERS)) }, Modifier.fillMaxWidth(), singleLine = true,
+        label = { Text(stringResource(Res.string.league_your_name)) }, supportingText = { Text(stringResource(Res.string.league_your_name_hint)) },
+        textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Content))
 }
 
 @Composable
@@ -491,10 +476,9 @@ internal fun LeagueJoinContent(busy: Boolean, error: String?, back: () -> Unit, 
                     OutlinedButton({ name = randomName(name) }, Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(Res.string.league_other_name)) }
                 }
                 if (choosing) NamePicker(name) { name = it }
-                FirstNamePicker(name) { name = it }
                 Text(stringResource(Res.string.league_join_heading), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(stringResource(Res.string.league_join_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                listOf(Res.string.league_privacy_guest, Res.string.league_privacy_name, Res.string.league_privacy_first_name, Res.string.league_privacy_points, Res.string.league_privacy_delete).forEach {
+                listOf(Res.string.league_privacy_guest, Res.string.league_privacy_name, Res.string.league_privacy_friends, Res.string.league_privacy_points, Res.string.league_privacy_delete).forEach {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("•")
                         Text(stringResource(it), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
@@ -533,7 +517,7 @@ internal fun LeagueResultContent(state: LeagueState, back: () -> Unit) {
         EditorialTopAppBar(stringResource(Res.string.league_result), back)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             if (rank > 0) Column(Modifier.fillMaxWidth().background(StageColor).padding(start = 24.dp, end = 24.dp, top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                LeagueAvatar(table[rank - 1].name, 104.dp)
+                LeagueAvatar(table[rank - 1].look, 104.dp)
                 Text(stringResource(Res.string.league_result_rank, formatReaderNumber(rank)), color = Color.White, style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 Text(stringResource(Res.string.league_result_of, formatReaderNumber(table.size), formatReaderNumber(table[rank - 1].points)), color = StageSoft, textAlign = TextAlign.Center)

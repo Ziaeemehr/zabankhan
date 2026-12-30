@@ -5,6 +5,7 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 ## Unreleased
 
 - Weekly league: join with one tap, without a Google account. Home asks once and never again after a no. Connect Google later, under League settings, to keep your league account on a new phone.
+- Weekly league: the ready-made names are gone. Strangers see an emblem and points. For your friend groups you can write a name of your own, and any member can hide a name.
 - Review: practice a card's example sentence as dictation, in the same three rounds.
 - Dictation: a mechanical keyboard sound.
 - Writing: your draft stays reachable when AI feedback is long, and the editor has a calmer look, with a button for the typing sound.

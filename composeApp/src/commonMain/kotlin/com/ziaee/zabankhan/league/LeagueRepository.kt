@@ -97,8 +97,11 @@ class LeagueRepository internal constructor(
     }
 
     suspend fun rename(name: LeagueName, summary: ProgressSummary) = signedIn { client.rename(it, name); sync(it, summary) }
-    suspend fun createGroup(name: Int, summary: ProgressSummary) = signedIn { client.createGroup(it, name); sync(it, summary) }
-    suspend fun joinGroup(code: String, summary: ProgressSummary) = signedIn { client.joinGroup(it, code); sync(it, summary) }
+    /** [me] is the profile with the name for friends, saved first when it changed. */
+    suspend fun createGroup(name: Int, summary: ProgressSummary, me: LeagueName? = null) = signedIn { save(it, me); client.createGroup(it, name); sync(it, summary) }
+    suspend fun joinGroup(code: String, summary: ProgressSummary, me: LeagueName? = null) = signedIn { save(it, me); client.joinGroup(it, code); sync(it, summary) }
+    private suspend fun save(token: String, me: LeagueName?) { if (me != null && me != snapshot.league?.me) client.rename(token, me) }
+    suspend fun hideName(ref: Long, summary: ProgressSummary) = signedIn { client.hideName(it, ref); sync(it, summary) }
     suspend fun leaveGroup(code: String, summary: ProgressSummary) = signedIn { client.leaveGroup(it, code); sync(it, summary) }
 
     /** Stops taking part on this device; the account stays for a later return. */

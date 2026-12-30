@@ -40,7 +40,7 @@
     <string name="league_join_code">Join with a code</string>
     <string name="league_join_group">Join</string>
     <string name="league_code_label">Six-character code from your friend</string>
-    <string name="league_code_privacy">Members see your league name and weekly points.</string>
+    <string name="league_code_privacy">Members see your emblem, your weekly points and the name you write here.</string>
     <string name="league_create">Create a group</string>
     <string name="league_create_body">Choose a name. You then get the invitation code.</string>
     <string name="league_settings">League settings</string>
@@ -70,129 +70,6 @@
     <string name="league_name">%2$s %1$s</string>
     <string name="league_change_name">Choose</string>
     <string name="about_league_emblems_credit">Emblems in the league, by the Game-icons.net artists</string>
-    <string name="league_first_name">First name (optional)</string>
-    <string name="league_no_first_name">No name</string>
-    <string name="league_name_public">Show the name in the weekly table too</string>
-    <string name="league_name_public_on">Strangers in your weekly group see it.</string>
-    <string name="league_name_public_off">Now only your friend groups see it.</string>
-    <string name="league_seen_by_friends">Friends see you like this; others see only the emblem</string>
-    <string name="league_privacy_first_name">A first name is optional. Only friend groups see it unless you decide otherwise.</string>
-    <string name="league_full_name">%1$s · %2$s</string>
-    <string-array name="league_first_name_groups">
-        <item>Girls</item>
-        <item>Boys</item>
-        <item>Non-binary</item>
-    </string-array>
-    <string-array name="league_first_names">
-        <item>Atena</item>
-        <item>Arezoo</item>
-        <item>Aida</item>
-        <item>Elnaz</item>
-        <item>Elham</item>
-        <item>Elaheh</item>
-        <item>Bahareh</item>
-        <item>Bita</item>
-        <item>Parastoo</item>
-        <item>Parisa</item>
-        <item>Taraneh</item>
-        <item>Sana</item>
-        <item>Hadis</item>
-        <item>Dorsa</item>
-        <item>Roya</item>
-        <item>Reyhaneh</item>
-        <item>Zahra</item>
-        <item>Zeynab</item>
-        <item>Sara</item>
-        <item>Sepideh</item>
-        <item>Setareh</item>
-        <item>Sahar</item>
-        <item>Samaneh</item>
-        <item>Samira</item>
-        <item>Sogand</item>
-        <item>Shadi</item>
-        <item>Shabnam</item>
-        <item>Shirin</item>
-        <item>Shima</item>
-        <item>Ghazal</item>
-        <item>Fatemeh</item>
-        <item>Farzaneh</item>
-        <item>Fereshteh</item>
-        <item>Kimia</item>
-        <item>Leila</item>
-        <item>Maedeh</item>
-        <item>Maryam</item>
-        <item>Masoumeh</item>
-        <item>Mahsa</item>
-        <item>Mina</item>
-        <item>Nazanin</item>
-        <item>Narges</item>
-        <item>Nastaran</item>
-        <item>Negar</item>
-        <item>Niloofar</item>
-        <item>Haniyeh</item>
-        <item>Hasti</item>
-        <item>Yalda</item>
-        <item>Arash</item>
-        <item>Arman</item>
-        <item>Arian</item>
-        <item>Abolfazl</item>
-        <item>Ehsan</item>
-        <item>Ahmad</item>
-        <item>Ashkan</item>
-        <item>Omid</item>
-        <item>Amir</item>
-        <item>Amirhossein</item>
-        <item>Iman</item>
-        <item>Babak</item>
-        <item>Bahram</item>
-        <item>Behzad</item>
-        <item>Parsa</item>
-        <item>Pedram</item>
-        <item>Pouria</item>
-        <item>Pouya</item>
-        <item>Javad</item>
-        <item>Hamed</item>
-        <item>Hassan</item>
-        <item>Hossein</item>
-        <item>Hamid</item>
-        <item>Reza</item>
-        <item>Saman</item>
-        <item>Sajjad</item>
-        <item>Saeed</item>
-        <item>Sohrab</item>
-        <item>Siavash</item>
-        <item>Sina</item>
-        <item>Shayan</item>
-        <item>Shahab</item>
-        <item>Abbas</item>
-        <item>Erfan</item>
-        <item>Ali</item>
-        <item>Farhad</item>
-        <item>Kamran</item>
-        <item>Kaveh</item>
-        <item>Kian</item>
-        <item>Maziar</item>
-        <item>Majid</item>
-        <item>Mohammad</item>
-        <item>Masoud</item>
-        <item>Mostafa</item>
-        <item>Mehdi</item>
-        <item>Milad</item>
-        <item>Nima</item>
-        <item>Yasin</item>
-        <item>Azar</item>
-        <item>Aram</item>
-        <item>Afshan</item>
-        <item>Baran</item>
-        <item>Parto</item>
-        <item>Raha</item>
-        <item>Shamim</item>
-        <item>Saba</item>
-        <item>Mehr</item>
-        <item>Nasim</item>
-        <item>Noor</item>
-        <item>Hamraz</item>
-    </string-array>
     <string-array name="league_categories">
         <item>Space</item>
         <item>Nature</item>
@@ -287,4 +164,11 @@
     <string name="league_link">Connect to Google</string>
     <string name="league_link_body">Keeps your league account when you change phones or reinstall the app.</string>
     <string name="league_pause_guest_body">You joined without Google, so there is no way back to this account. Your league points, name and groups are deleted from the server. To keep them, connect to Google first.</string>
+    <string name="league_me">You</string>
+    <string name="league_your_name">Your name for friends (optional)</string>
+    <string name="league_your_name_hint">Only your friend groups see it, never strangers.</string>
+    <string name="league_privacy_friends">If you like, you can write a name later. Only your friend groups see it.</string>
+    <string name="league_hide_name">Hide this name</string>
+    <string name="league_hide_name_body">You no longer see the name “%1$s”. If two members hide it, nobody in the group sees it.</string>
+    <string name="league_error_name">Please choose another name: up to 20 letters, without links, phone numbers or symbols.</string>
 </resources>

@@ -7,7 +7,7 @@ import * as entry from "./worker.mjs";
 const worker = entry.default;
 const MAX_DAILY_POINTS = 650;
 
-const migration = ["0001_create_league", "0002_emblems", "0003_first_names"]
+const migration = ["0001_create_league", "0002_emblems", "0003_first_names", "0004_typed_names"]
     .map((name) => readFileSync(new URL(`./migrations/${name}.sql`, import.meta.url), "utf8")).join("\n");
 const WEDNESDAY = Date.parse("2026-12-30T10:00:00Z");
 const WEEK = "2026-12-28";
@@ -129,7 +129,7 @@ test("login keeps one player per account and stores nothing readable from Google
     const first = await login("google-subject-1", 3, 4);
     const second = await login("google-subject-1", 5, 6);
     assert.notEqual(first, second);
-    assert.deepEqual((await league(second)).me, { emblem: 3, color: 4, firstName: null, namePublic: false });
+    assert.deepEqual((await league(second)).me, { emblem: 3, color: 4, firstName: null, namePublic: false, name: null });
     const stored = JSON.stringify([db.prepare("SELECT * FROM players").all(), db.prepare("SELECT * FROM sessions").all()]);
     for (const secret of ["google-subject-1", "reader@example.org", "Real Name", first, second]) assert.ok(!stored.includes(secret));
 });
@@ -144,7 +144,7 @@ test("every player address needs a live session", async (t) => {
     const { call, login } = setup(t);
     const token = await login("a");
     for (const [method, path] of [["GET", `/league?week=${WEEK}`], ["PUT", "/score"], ["PUT", "/profile"], ["POST", "/logout"], ["POST", "/link"],
-        ["DELETE", "/account"], ["POST", "/groups"], ["POST", "/groups/join"], ["POST", "/groups/leave"]]) {
+        ["DELETE", "/account"], ["POST", "/groups"], ["POST", "/groups/join"], ["POST", "/groups/leave"], ["POST", "/groups/hide-name"]]) {
         assert.equal((await call(method, path)).status, 401, path);
         assert.equal((await call(method, path, "0".repeat(64))).status, 401, path);
     }
@@ -256,7 +256,7 @@ test("a player can change the name", async (t) => {
     const { call, login, league } = setup(t);
     const token = await login("a");
     assert.equal((await call("PUT", "/profile", token, { emblem: 35, color: 23 })).status, 204);
-    assert.deepEqual((await league(token)).me, { emblem: 35, color: 23, firstName: null, namePublic: false });
+    assert.deepEqual((await league(token)).me, { emblem: 35, color: 23, firstName: null, namePublic: false, name: null });
     assert.equal((await call("PUT", "/profile", token, { emblem: 35, color: 24 })).status, 400);
 });
 
@@ -280,12 +280,12 @@ test("strangers see a first name only when its owner made it public", async (t) 
     assert.equal((await league(a)).table.find((row) => row.me).firstName, null);
     assert.equal(await save({ firstName: 107, namePublic: true }), 204);
     assert.deepEqual(await seen(), [107, 107]);
-    assert.deepEqual((await league(a)).me, { emblem: 1, color: 2, firstName: 107, namePublic: true });
+    assert.deepEqual((await league(a)).me, { emblem: 1, color: 2, firstName: 107, namePublic: true, name: null });
     // The app from before first names sends neither field.
     assert.equal(await save({}), 204);
     assert.deepEqual(await seen(), [107, 107]);
     assert.equal(await save({ firstName: null, namePublic: true }), 204);
-    assert.deepEqual((await league(a)).me, { emblem: 1, color: 2, firstName: null, namePublic: false });
+    assert.deepEqual((await league(a)).me, { emblem: 1, color: 2, firstName: null, namePublic: false, name: null });
     for (const bad of [{ firstName: 108 }, { firstName: -1 }, { firstName: "Sara" }, { namePublic: 1 }]) assert.equal(await save(bad), 400);
 });
 
@@ -295,7 +295,7 @@ test("signing in again applies the name choice just made", async (t) => {
         const answer = await call("POST", "/login", null, { idToken: await idToken("a"), emblem: 1, color: 2, ...choice });
         return (await league((await answer.json()).token)).me;
     };
-    const me = { emblem: 1, color: 2 };
+    const me = { emblem: 1, color: 2, name: null };
     assert.deepEqual(await enter({ firstName: 5, namePublic: true }), { ...me, firstName: 5, namePublic: true });
     assert.deepEqual(await enter({}), { ...me, firstName: 5, namePublic: true });
     assert.deepEqual(await enter({ firstName: 6, namePublic: false }), { ...me, firstName: 6, namePublic: false });
@@ -381,4 +381,58 @@ test("an active guest stays, a lost one is cleaned away", async (t) => {
     assert.equal((await league(active, "2027-07-12")).guest, true);
     const count = (table) => db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n;
     assert.deepEqual(["players", "sessions", "scores", "friend_groups", "friend_members"].map(count), [2, 1, 0, 0, 0]);
+});
+
+test("only friends see a typed name, and hiding it needs no moderator", async (t) => {
+    const { call, login, score, league } = setup(t);
+    const [a, b, c, stranger] = [await login("a"), await login("b"), await login("c"), await login("d")];
+    for (const token of [a, b, c, stranger]) await score(token, 10);
+    const { code } = await (await call("POST", "/groups", a, { name: 0 })).json();
+    for (const token of [b, c]) await call("POST", "/groups/join", token, { code });
+    const save = async (name) => (await call("PUT", "/profile", a, { emblem: 1, color: 2, name })).status;
+    const row = async (token, find = (m) => m.name === "رها‌جان") => (await league(token)).groups[0].members.find(find);
+
+    assert.equal(await save("  رها‌جان "), 204);
+    assert.equal((await league(a)).me.name, "رها‌جان");
+    assert.ok(!JSON.stringify([(await league(b)).table, (await league(stranger))]).includes("رها"));
+    // An app that knows no typed names keeps it.
+    assert.equal((await call("PUT", "/profile", a, { emblem: 3, color: 2 })).status, 204);
+    const { ref } = await row(b);
+    const hide = async (token, target = ref) => (await call("POST", "/groups/hide-name", token, { ref: target })).status;
+
+    assert.equal(await hide(stranger), 204);
+    assert.equal(await hide(a), 204);
+    assert.equal(await hide(b, "1"), 400);
+    assert.ok(await row(c));
+    await hide(b); await hide(b);
+    assert.equal(await row(b), undefined);
+    assert.ok(await row(c));
+    await save("رها‌جان");
+    assert.equal(await row(b), undefined);
+    const late = await login("e");
+    await call("POST", "/groups/join", late, { code });
+    assert.ok(await row(late));
+    await hide(c);
+    assert.equal(await row(late), undefined);
+    assert.ok(await row(a));
+
+    for (const bad of ["x".repeat(21), "a@b", "t.me/x", "zaban.com", "09123456789", "۰۹۱۲۳۴۵", "\u202eabc", "123", "a\u200bb", "<b>"]) assert.equal(await save(bad), 422, bad);
+    for (const good of ["Zoé 2", "O’Neil", "J. K.", "Анна", "علی ۱۲", "x".repeat(20)]) assert.equal(await save(good), 204, good);
+    assert.equal(await save(5), 400);
+    assert.equal(await save(" "), 204);
+    assert.equal((await league(a)).me.name, null);
+});
+
+test("a linked guest brings the name along, and what was hidden stays hidden", async (t) => {
+    const { call, login, guest, league } = setup(t);
+    await login("a");
+    const a = await guest(), b = await login("b");
+    await call("PUT", "/profile", a, { emblem: 1, color: 1, name: "Kim" });
+    const { code } = await (await call("POST", "/groups", a, { name: 0 })).json();
+    await call("POST", "/groups/join", b, { code });
+    const other = async () => (await league(b)).groups[0].members.find((m) => !m.me);
+    await call("POST", "/groups/hide-name", b, { ref: (await other()).ref });
+    assert.equal((await call("POST", "/link", a, { idToken: await idToken("a") })).status, 204);
+    assert.equal((await league(a)).me.name, "Kim");
+    assert.equal((await other()).name, null);
 });

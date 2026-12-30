@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,6 +19,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -26,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.app.LocalAppContainer
 import com.ziaee.zabankhan.resources.*
@@ -64,17 +67,13 @@ internal val emblemColors = listOf(
     Color(0xFF8088FF) to Color(0xFF2A1F90), Color(0xFFF0DCB0) to Color(0xFF96743A), Color(0xFFCFDBEA) to Color(0xFF7D93B3),
 )
 
-@Composable internal fun leagueName(name: LeagueName): String {
-    // A newer server may know more names than this version.
-    val emblem = stringArrayResource(Res.array.league_emblems).getOrNull(name.emblem).orEmpty()
-    val color = stringArrayResource(Res.array.league_colors).getOrNull(name.color).orEmpty()
-    val shown = stringResource(Res.string.league_name, emblem, color).trim()
-    val first = name.firstName?.let { stringArrayResource(Res.array.league_first_names).getOrNull(it) } ?: return shown
-    return stringResource(Res.string.league_full_name, first, shown)
+/** What the emblem shows, for screen readers only: on screen the picture speaks for itself. */
+@Composable internal fun emblemLabel(look: LeagueName): String {
+    // A newer server may know more emblems than this version.
+    val emblem = stringArrayResource(Res.array.league_emblems).getOrNull(look.emblem).orEmpty()
+    val color = stringArrayResource(Res.array.league_colors).getOrNull(look.color).orEmpty()
+    return stringResource(Res.string.league_name, emblem, color).trim()
 }
-
-/** Girls, boys and non-binary, only for finding a name: the server never learns the group. New names get ranges of their own. */
-internal val firstNameGroups = listOf(0 until 48, 48 until 96, 96 until 108)
 
 /** A glossy hexagon in the color of the name. */
 @Composable internal fun LeagueAvatar(name: LeagueName, size: Dp, modifier: Modifier = Modifier) {
@@ -171,13 +170,13 @@ private val steps = listOf(
 
 @Composable private fun PodiumStep(member: LeagueMember, place: Int, large: Boolean, modifier: Modifier) {
     val look = steps[place]
-    val name = leagueName(member.name)
-    val label = stringResource(Res.string.league_podium_label, if (member.me) stringResource(Res.string.league_you, name) else name,
+    val emblem = emblemLabel(member.look)
+    val label = stringResource(Res.string.league_podium_label, if (member.me) stringResource(Res.string.league_you, emblem) else emblem,
         formatReaderNumber(place + 1), formatReaderNumber(member.points))
     Column(modifier.clearAndSetSemantics { contentDescription = label }, horizontalAlignment = Alignment.CenterHorizontally) {
-        LeagueAvatar(member.name, when { large -> if (place == 0) 104.dp else 84.dp; place == 0 -> 64.dp; else -> 54.dp })
-        Text(name, Modifier.padding(horizontal = 2.dp), color = Color.White, style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (member.me) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        LeagueAvatar(member.look, when { large -> if (place == 0) 104.dp else 84.dp; place == 0 -> 64.dp; else -> 54.dp })
+        // Empty for strangers, but it keeps the three steps in line.
+        Text(if (member.me) stringResource(Res.string.league_me) else "", color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
         Canvas(Modifier.fillMaxWidth().padding(top = 6.dp).height(14.dp)) {
             drawPath(Path().apply {
                 moveTo(size.width * .1f, 0f); lineTo(size.width * .9f, 0f); lineTo(size.width, size.height); lineTo(0f, size.height); close()
@@ -191,17 +190,31 @@ private val steps = listOf(
     }
 }
 
-@Composable internal fun RankRow(rank: Int, member: LeagueMember) {
+/** Friends have names; a stranger of the weekly table is an emblem with points. */
+@Composable internal fun RankRow(rank: Int, member: LeagueMember, friend: Boolean = false, hide: (() -> Unit)? = null) {
     val colors = MaterialTheme.colorScheme
-    val name = leagueName(member.name)
+    val emblem = emblemLabel(member.look)
+    val shown = member.name.takeIf { friend }
     val ink = if (member.me) colors.onPrimaryContainer else colors.onSurface
     val weight = if (member.me) FontWeight.Bold else FontWeight.Medium
     Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(if (member.me) colors.primaryContainer else Color.Transparent)
         .heightIn(min = 52.dp).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(formatReaderNumber(rank), Modifier.widthIn(min = 26.dp), color = ink, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        LeagueAvatar(member.name, 38.dp)
-        Text(if (member.me) stringResource(Res.string.league_you, name) else name, Modifier.weight(1f), color = ink, fontWeight = weight)
+        LeagueAvatar(member.look, 38.dp, Modifier.semantics { contentDescription = emblem })
+        Text(when {
+            member.me && shown != null -> stringResource(Res.string.league_you, shown)
+            member.me -> stringResource(Res.string.league_me)
+            else -> shown.orEmpty()
+        }, Modifier.weight(1f), color = ink, fontWeight = weight, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            // Beside the emblem, also when the name runs the other way than the screen.
+            textAlign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextAlign.Right else TextAlign.Left)
         Text(formatReaderNumber(member.points), color = ink, fontWeight = FontWeight.SemiBold)
+        // The space stays without a button, so the points keep one column.
+        if (friend) Box(Modifier.size(48.dp)) {
+            if (hide != null && shown != null && !member.me) IconButton(hide) {
+                Icon(Icons.Default.MoreVert, stringResource(Res.string.league_hide_name), tint = colors.onSurfaceVariant)
+            }
+        }
     }
 }
