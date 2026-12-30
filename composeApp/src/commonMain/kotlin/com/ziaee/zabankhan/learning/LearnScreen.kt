@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.learning
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
@@ -16,8 +17,8 @@ import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material.icons.filled.Spellcheck
-import androidx.compose.material.icons.filled.Style
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
@@ -40,6 +41,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.data.TextDocument
 import com.ziaee.zabankhan.lang.Languages
@@ -72,7 +75,6 @@ internal fun LearnScreen(
     openExams: (() -> Unit)?,
     openResources: () -> Unit,
     openDownloads: () -> Unit,
-    openReview: () -> Unit,
     downloadsRevision: Int,
     openLevel: (String) -> Unit,
     downloads: LessonDownloadsState,
@@ -163,44 +165,47 @@ internal fun LearnScreen(
                     }
                 }
             }
+            // Short daily work comes right after the lesson, before the long list of levels.
+            item {
+                LearnSection(stringResource(Res.string.home_group_practice), listOfNotNull(
+                    openDailyWriting?.let { { EditorialListRow(stringResource(Res.string.learn_daily_writing), Icons.Default.Spellcheck, it) } },
+                    { EditorialListRow(stringResource(Res.string.dictation_title), Icons.Default.Keyboard, openDictation) },
+                ))
+            }
             if (levelRows.isNotEmpty()) item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(Res.string.learn_your_levels), style = MaterialTheme.typography.titleMedium)
-                    levelRows.forEach { (level, hasLessons) ->
-                        val progress = progressByLevel[level]
-                        LevelRow(level, progress, if (hasLessons) ({ openLevel(level) }) else openDownloads)
-                    }
-                }
-            }
-            if (!alphabetFirst) alphabetCard()
-            item { StudyGuideCard() }
-            openDailyWriting?.let { open ->
-                item {
-                    EditorialCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
-                        EditorialListRow(stringResource(Res.string.learn_daily_writing), Icons.Default.Spellcheck, open)
-                    }
-                }
+                LearnSection(stringResource(Res.string.learn_your_levels), levelRows.map { (level, hasLessons) ->
+                    { LevelRow(level, progressByLevel[level], if (hasLessons) ({ openLevel(level) }) else openDownloads) }
+                })
             }
             item {
-                EditorialCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
-                    EditorialListRow(stringResource(Res.string.dictation_title), Icons.Default.Keyboard, openDictation)
-                }
+                LearnSection(stringResource(Res.string.learn_paths), listOfNotNull(
+                    if (!alphabetFirst && hasAlphabetLesson(language)) {
+                        { EditorialListRow(stringResource(Res.string.alphabet_title), Icons.Default.SortByAlpha, openAlphabet) }
+                    } else null,
+                    { EditorialListRow(stringResource(Res.string.learn_general_path), Icons.Default.AutoStories, openGeneral) },
+                    openExams?.let { { EditorialListRow(stringResource(Res.string.learn_exam_path), Icons.Default.FactCheck, it) } },
+                ))
             }
             item {
-                Text(stringResource(Res.string.learn_paths), style = MaterialTheme.typography.titleMedium)
-                EditorialListRow(stringResource(Res.string.learn_general_path), Icons.Default.AutoStories, openGeneral)
-                openExams?.let {
-                    HorizontalDivider()
-                    EditorialListRow(stringResource(Res.string.learn_exam_path), Icons.Default.FactCheck, it)
-                }
+                LearnSection(stringResource(Res.string.learn_tools), listOf(
+                    { EditorialListRow(stringResource(Res.string.resources_title), Icons.Default.FolderOpen, openResources) },
+                    { EditorialListRow(stringResource(Res.string.learn_downloads_title), Icons.Default.CloudDownload, openDownloads) },
+                    { StudyGuideRow() },
+                ))
             }
-            item {
-                Text(stringResource(Res.string.learn_tools), style = MaterialTheme.typography.titleMedium)
-                EditorialListRow(stringResource(Res.string.resources_title), Icons.Default.FolderOpen, openResources)
-                HorizontalDivider()
-                EditorialListRow(stringResource(Res.string.learn_downloads_title), Icons.Default.CloudDownload, openDownloads)
-                HorizontalDivider()
-                EditorialListRow(stringResource(Res.string.learn_vocab_review), Icons.Default.Style, openReview)
+        }
+    }
+}
+
+/** Every group of the Learn tab looks the same: a title and one card with its rows. */
+@Composable
+private fun LearnSection(title: String, rows: List<@Composable () -> Unit>) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, Modifier.padding(start = 4.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+        EditorialCard {
+            rows.forEachIndexed { index, row ->
+                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .6f))
+                row()
             }
         }
     }
@@ -209,33 +214,31 @@ internal fun LearnScreen(
 @Composable
 private fun LevelRow(level: String, progress: LevelProgress?, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    EditorialCard(onClick = onClick) {
-        Row(
-            Modifier.fillMaxWidth().padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Surface(shape = MaterialTheme.shapes.medium, color = colors.primaryContainer, contentColor = colors.onPrimaryContainer) {
-                Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-                    Text(level, style = MaterialTheme.typography.titleMedium.merge(contentStyle(level)), maxLines = 1)
-                }
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Surface(shape = MaterialTheme.shapes.medium, color = colors.primaryContainer, contentColor = colors.onPrimaryContainer) {
+            Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                Text(level, style = MaterialTheme.typography.titleMedium.merge(contentStyle(level)), maxLines = 1)
             }
-            if (progress == null) {
-                Text(
-                    stringResource(Res.string.learn_level_not_downloaded), Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant,
+        }
+        if (progress == null) {
+            Text(
+                stringResource(Res.string.learn_level_not_downloaded), Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant,
+            )
+            Icon(Icons.Default.CloudDownload, stringResource(Res.string.learn_level_download), Modifier.size(20.dp), tint = colors.primary)
+        } else {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                val summary = pluralStringResource(Res.plurals.learn_downloads_lessons, progress.lessons.total, formatReaderNumber(progress.lessons.total)) +
+                    " · " + pluralStringResource(Res.plurals.learn_downloads_units, progress.units.total, formatReaderNumber(progress.units.total))
+                Text(summary, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(summary)))
+                EditorialProgressIndicator(
+                    progress.lessons.fraction,
+                    stringResource(Res.string.learn_level_row_completed, formatReaderNumber(progress.lessons.completed), formatReaderNumber(progress.lessons.total)),
                 )
-                Icon(Icons.Default.CloudDownload, stringResource(Res.string.learn_level_download), Modifier.size(20.dp), tint = colors.primary)
-            } else {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val summary = pluralStringResource(Res.plurals.learn_downloads_lessons, progress.lessons.total, formatReaderNumber(progress.lessons.total)) +
-                        " · " + pluralStringResource(Res.plurals.learn_downloads_units, progress.units.total, formatReaderNumber(progress.units.total))
-                    Text(summary, style = MaterialTheme.typography.bodyMedium.merge(contentStyle(summary)))
-                    EditorialProgressIndicator(
-                        progress.lessons.fraction,
-                        stringResource(Res.string.learn_level_row_completed, formatReaderNumber(progress.lessons.completed), formatReaderNumber(progress.lessons.total)),
-                    )
-                }
             }
         }
     }

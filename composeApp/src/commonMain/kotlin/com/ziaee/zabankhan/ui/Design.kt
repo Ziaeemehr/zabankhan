@@ -193,14 +193,15 @@ fun EditorialSearchEntry(
         onTextLayout = { if (it.hasVisualOverflow && size.value > 9f) size *= .92f })
 }
 
-@Composable fun EditorialListRow(title: String, icon: ImageVector, onClick: () -> Unit, enabled: Boolean = true) {
+@Composable fun EditorialListRow(title: String, icon: ImageVector, onClick: () -> Unit, enabled: Boolean = true,
+    arrow: ImageVector = Icons.AutoMirrored.Filled.ArrowForwardIos) {
     Row(Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
             Icon(icon, title, Modifier.padding(10.dp).size(20.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
         }
         Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-        Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, title, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(arrow, title, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

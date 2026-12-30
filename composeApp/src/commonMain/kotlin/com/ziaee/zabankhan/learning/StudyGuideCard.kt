@@ -4,6 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -16,37 +20,37 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.ui.EditorialCard
+import com.ziaee.zabankhan.ui.EditorialListRow
 import com.ziaee.zabankhan.ui.contentStyle
 import com.ziaee.zabankhan.ui.reader.formatReaderNumber
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun StudyGuideCard() {
+internal fun StudyGuideRow() {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    EditorialCard {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-            TextButton(onClick = { expanded = !expanded }) {
-                Text(stringResource(if (expanded) Res.string.learn_guide_hide else Res.string.learn_guide_title))
-            }
-            if (expanded) {
-                val steps = listOf(
-                    Res.string.learn_guide_listen,
-                    Res.string.learn_guide_read,
-                    Res.string.learn_guide_practice,
-                    Res.string.learn_guide_review,
-                )
-                Column(Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(stringResource(Res.string.learn_naser_intro), style = MaterialTheme.typography.bodyMedium)
-                    steps.forEachIndexed { index, step ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(
-                                formatReaderNumber(index + 1),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            Text(stringResource(step), style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
+    EditorialListRow(
+        stringResource(if (expanded) Res.string.learn_guide_hide else Res.string.learn_guide_title),
+        Icons.AutoMirrored.Filled.HelpOutline,
+        onClick = { expanded = !expanded },
+        arrow = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+    )
+    if (expanded) {
+        val steps = listOf(
+            Res.string.learn_guide_listen,
+            Res.string.learn_guide_read,
+            Res.string.learn_guide_practice,
+            Res.string.learn_guide_review,
+        )
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(Res.string.learn_naser_intro), style = MaterialTheme.typography.bodyMedium)
+            steps.forEachIndexed { index, step ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        formatReaderNumber(index + 1),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(stringResource(step), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
