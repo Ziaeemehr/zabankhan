@@ -41,6 +41,8 @@ class AssistantService(
         when (it) { LlmProvider.OPENROUTER -> "OpenRouter"; LlmProvider.DEEPSEEK -> "DeepSeek"; LlmProvider.QWEN -> "Qwen"; LlmProvider.KIMI -> "Kimi"; LlmProvider.CUSTOM -> "Custom" }
     }
         ?: settings.cloudProviderId.takeIf { it.startsWith("https://") }?.let { "Custom" }.orEmpty()
+    /** Tells the answers of one cloud model from those of another. */
+    fun cloudModelId(settings: AppSettings): String = "${settings.cloudProviderId}:${settings.llmModel}"
     fun providerLabel(provider: AssistantProvider, settings: AppSettings): String = when (provider) {
         AssistantProvider.OFFLINE -> "On-device · ${offline.activeModel.value?.displayName ?: "Gemma"}"
         AssistantProvider.CLOUD -> "Cloud · ${cloudProviderName(settings)}"

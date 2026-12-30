@@ -61,7 +61,19 @@ suspend fun createLocalBackup(container: AppContainer, automatic: Boolean = fals
     createLocalBackupLocked(container, automatic, embedPdfs)
 }
 
-internal suspend fun createLocalBackupLocked(container: AppContainer, automatic: Boolean = false, embedPdfs: Boolean = false): String = withContext(Dispatchers.IO) {
+/** What the app can fetch or ask for again: subtitles from YouTube and saved AI feedback. Subtitles from the learner's own files stay. */
+internal fun dropCachesFromBackup(databaseCopy: Path) {
+    BundledSQLiteDriver().open(databaseCopy.toString()).use { db ->
+        db.prepare("DELETE FROM kv_cache WHERE key LIKE 'feedback:%' OR (key LIKE 'watch:captions:%' AND instr(value, '\"source\":\"youtube\"') > 0)").use { it.step() }
+        db.prepare("VACUUM").use { it.step() }
+        db.prepare("PRAGMA wal_checkpoint(TRUNCATE)").use { check(it.step() && it.getLong(0) == 0L) { "Backup copy is busy" } }
+    }
+}
+
+internal suspend fun createLocalBackupLocked(container: AppContainer, automatic: Boolean = false, embedPdfs: Boolean = false, onPdfsOmitted: () -> Unit = {}): String = withContext(Dispatchers.IO) {
+        val slim = backupPaths().files.toPath() / "backup-copy.db"
+        fun deleteSlim() = listOf("", "-wal", "-shm", "-journal").forEach { fs.delete((slim.toString() + it).toPath(), mustExist = false) }
+        try {
         container.settings.persistForBackup()
         // Checkpoint through the same Room connection pool before reading the main database file.
         container.database.useWriterConnection { connection ->
@@ -71,7 +83,10 @@ internal suspend fun createLocalBackupLocked(container: AppContainer, automatic:
             val paths = backupPaths()
             val pdfRefs = mutableListOf<BackupPdfRef>()
             var entries = linkedMapOf("manifest.json" to byteArrayOf())
-            val sources = linkedMapOf(DB_NAME to paths.database.toPath())
+            deleteSlim()
+            // Without room for the smaller copy, the database goes in as it is.
+            val database = runCatching { fs.copy(paths.database.toPath(), slim); dropCachesFromBackup(slim); slim }.getOrDefault(paths.database.toPath())
+            val sources = linkedMapOf(DB_NAME to database)
             val base = paths.files.toPath()
             val prefs = base / PREFS_FILE
             check(fs.exists(prefs)) { "Preferences have not been saved yet" }
@@ -106,6 +121,7 @@ internal suspend fun createLocalBackupLocked(container: AppContainer, automatic:
                 if (embedPdfs && sources.keys.any { it.startsWith("pdfs/") }) {
                     sources.keys.filter { it.startsWith("pdfs/") }.forEach(sources::remove)
                     BackupRuntime.lastFailure = "PDFs were omitted because the backup exceeds 256 MiB"
+                    onPdfsOmitted()
                 }
                 if (ZipArchive.storedSize(sizes()) > MAX_BACKUP_BYTES) throw BackupTooLargeException()
             }
@@ -127,6 +143,7 @@ internal suspend fun createLocalBackupLocked(container: AppContainer, automatic:
             if (automatic) container.settings.backupPrefs.setLastDatabaseStamp(databaseModifiedAt())
             target.toString()
         }
+        } finally { deleteSlim() }
 }
 
 suspend fun validateBackup(path: String): BackupManifest = withContext(Dispatchers.IO) {

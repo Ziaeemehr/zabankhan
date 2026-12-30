@@ -85,6 +85,8 @@ data class AppSettings(
     val cardPronunciationPractice: Boolean = false,
     val ttsCacheMaxSizeMb: Int = 500,
     val ttsCacheMaxAgeDays: Int = 30,
+    /** 0 keeps the feedback of the cloud model until the learner deletes it. */
+    val feedbackCacheDays: Int = 0,
     val ttsVoices: Map<String, String> = emptyMap(),
     val lastDictionaryProviders: Map<String, String> = emptyMap(),
     val newsCategories: Map<String, String> = emptyMap(),
@@ -191,6 +193,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         val cardPractice = androidx.datastore.preferences.core.booleanPreferencesKey("card_practice")
         val cacheSize = intPreferencesKey("tts_cache_max_size_mb")
         val cacheAge = intPreferencesKey("tts_cache_max_age_days")
+        val feedbackCacheDays = intPreferencesKey("feedback_cache_days")
         val engine = stringPreferencesKey("voice_engine")
         // Legacy key retained for storage compatibility.
         val legacyOfflineTtsExperimental = androidx.datastore.preferences.core.booleanPreferencesKey("offline_french_experimental")
@@ -277,6 +280,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             cardPronunciationPractice = p[K.cardPractice] ?: false,
             ttsCacheMaxSizeMb = (p[K.cacheSize] ?: 500).coerceIn(50, 5000),
             ttsCacheMaxAgeDays = (p[K.cacheAge] ?: 30).coerceIn(1, 365),
+            feedbackCacheDays = (p[K.feedbackCacheDays] ?: 0).coerceAtLeast(0),
             ttsVoices = runCatching { kotlinx.serialization.json.Json.decodeFromString<Map<String, String>>(p[K.voices] ?: "{}") }.getOrDefault(emptyMap()),
             lastDictionaryProviders = runCatching { kotlinx.serialization.json.Json.decodeFromString<Map<String, String>>(p[K.dictionaryProviders] ?: "{}") }.getOrDefault(emptyMap()),
             newsCategories = runCatching { kotlinx.serialization.json.Json.decodeFromString<Map<String, String>>(p[K.newsCategories] ?: "{}") }.getOrDefault(emptyMap()),
@@ -350,6 +354,9 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         p[K.langs] = list.joinToString(",")
         if (p[K.lang] == code) { if (list.isEmpty()) p.remove(K.lang) else p[K.lang] = list.first() }
     }
+
+    /** Deletes the scores, drafts and plans of a language. [lessonIds] are its lessons, whose scores do not name the language. */
+    internal suspend fun clearLanguage(code: String, lessonIds: Set<String>) = store.edit { clearLanguagePreferences(it, code, lessonIds) }
 
     suspend fun setReminderEnabled(enabled: Boolean) = store.edit { it[K.reminderEnabled] = enabled }
     suspend fun setReminderTime(hour: Int, minute: Int) = store.edit {
@@ -459,6 +466,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     }
     suspend fun setCardPronunciationPractice(enabled: Boolean) = store.edit { it[K.cardPractice] = enabled }
     suspend fun setTtsCacheMaxSizeMb(value: Int) = store.edit { it[K.cacheSize] = value.coerceIn(50, 5000) }
+    suspend fun setFeedbackCacheDays(value: Int) = store.edit { it[K.feedbackCacheDays] = value.coerceAtLeast(0) }
     suspend fun setTtsCacheMaxAgeDays(value: Int) = store.edit { it[K.cacheAge] = value.coerceIn(1, 365) }
     /** Without [lang] this is the engine of every language that has none of its own. */
     suspend fun setVoiceEngine(engine: String, lang: String? = null) = store.edit {

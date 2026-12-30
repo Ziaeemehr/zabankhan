@@ -6,4 +6,14 @@
     <string name="assistant_cloud_model">Cloud model with your own key</string>
     <string name="assistant_feedback_setup">To get feedback in the app, download the free offline assistant or enter a key for a cloud model. Your text stays where it is.</string>
     <string name="assistant_feedback_speech_button">AI feedback on my speech</string>
+    <string name="assistant_feedback_again">Ask again</string>
+    <string name="feedback_cache_title">Saved AI feedback</string>
+    <string name="feedback_cache_description">Feedback from the cloud model is saved, so the same text costs nothing the second time. It is not part of backups.</string>
+    <string name="feedback_cache_delete_after">Delete automatically</string>
+    <string name="feedback_cache_never">Never</string>
+    <string name="feedback_cache_month">After a month</string>
+    <string name="feedback_cache_three_months">After three months</string>
+    <string name="feedback_cache_clear">Delete now (%1$s)</string>
+    <string name="feedback_cache_clear_title">Delete saved feedback?</string>
+    <string name="feedback_cache_clear_message">Asking about the same texts again uses your cloud model and may cost.</string>
 </resources>

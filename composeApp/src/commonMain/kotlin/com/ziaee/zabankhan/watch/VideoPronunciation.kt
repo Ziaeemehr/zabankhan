@@ -138,6 +138,11 @@ class VideoPronunciationRepository(
         PronunciationPhrases(Json.parseToJsonElement(raw).jsonArray.mapIndexed { rank, phrase -> phrase.jsonPrimitive.content to rank }.toMap())
     }
 
+    suspend fun delete(lang: LanguageSpec) = mutex.withLock {
+        indexes -= lang.code
+        fs.deleteRecursively(root / lang.code, mustExist = false)
+    }
+
     private suspend fun index(lang: LanguageSpec): PronunciationIndex {
         indexes[lang.code]?.let { return it }
         val path = root / lang.code / "index.json"

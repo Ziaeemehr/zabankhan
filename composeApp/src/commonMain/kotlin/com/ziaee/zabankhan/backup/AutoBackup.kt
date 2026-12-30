@@ -58,6 +58,15 @@ object AutoBackup {
     internal suspend fun protectBeforeSync(container: AppContainer) = backupMutex.withLock {
         withContext(Dispatchers.IO) { protectCurrentStateLocked(container) }
     }
+    /** A copy to go back to when the learner deletes data. False when the PDFs were too big for it. */
+    internal suspend fun protectBeforeDelete(container: AppContainer, withPdfs: Boolean): Boolean = backupMutex.withLock {
+        withContext(Dispatchers.IO) {
+            var complete = true
+            val archive = createLocalBackupLocked(container, embedPdfs = withPdfs, onPdfsOmitted = { complete = false }).toPath()
+            try { protect(archive) } finally { fs.delete(archive, mustExist = false) }
+            complete
+        }
+    }
     private fun protect(archive: Path) {
         val root = backupPaths().automatic.toPath()
         fs.createDirectories(root)

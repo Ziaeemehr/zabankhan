@@ -237,6 +237,23 @@ interface VocabDao {
         rows.forEach { appendLocalOperation("card", it.syncId, it.syncRevision, "delete", null) }
     }
 
+    /** Deletes the cards and decks of [lang] here and, through the journal, on the other devices. */
+    @Transaction
+    suspend fun deleteLanguage(lang: String) {
+        val cards = getAll(lang)
+        cards.map { it.id }.chunked(500).forEach { deleteIds(it) }
+        val lists = allLists().filter { it.lang == lang }
+        lists.forEach {
+            deleteListRaw(it)
+            appendLocalOperation("list", it.syncId, it.syncRevision, "delete", null)
+        }
+        // Nothing is left to decide about these.
+        (cards.map { it.syncId } + lists.map { it.syncId }).chunked(500).forEach { resolveConflictsOf(it, nowMs()) }
+    }
+
+    @Query("UPDATE sync_conflicts SET resolvedAtMs = :now WHERE resolvedAtMs IS NULL AND entitySyncId IN (:syncIds)")
+    suspend fun resolveConflictsOf(syncIds: List<String>, now: Long)
+
     @Transaction
     suspend fun resolveCard(syncId: String, desired: VocabEntry?, baseRevision: Long) {
         val existing = getBySyncId(syncId)
@@ -594,6 +611,12 @@ interface CacheDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun put(e: CacheEntry)
+
+    @Query("SELECT IFNULL(SUM(length(CAST(value AS BLOB))), 0) FROM kv_cache WHERE `key` LIKE 'feedback:%'")
+    suspend fun feedbackBytes(): Long
+
+    @Query("DELETE FROM kv_cache WHERE `key` LIKE 'feedback:%' AND updatedAtMs < :time")
+    suspend fun deleteFeedbackBefore(time: Long)
 }
 
 @Dao

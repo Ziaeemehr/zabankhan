@@ -131,5 +131,13 @@
     <string name="home_resume_percent">%1$s%</string>
     <string name="add_language">Add a language</string>
     <string name="remove_language_title">Remove %1$s?</string>
-    <string name="remove_language_message">It disappears from this menu. Your saved words, texts and progress are kept, and come back if you add the language again.</string>
+    <string name="remove_language_message">Hiding takes it out of your languages. Your saved words, texts and progress are kept, and come back if you add the language again.</string>
+    <string name="remove_language_hide">Only hide it</string>
+    <string name="remove_language_delete_too">Delete its data too…</string>
+    <string name="remove_language_failed">It did not work. Nothing was deleted.</string>
+    <string name="delete_language_title">Delete all data of %1$s?</string>
+    <string name="delete_language_counts">Words: %1$s · Texts: %2$s · Videos: %3$s</string>
+    <string name="delete_language_message">Words, texts, progress and downloads of this language are deleted, also on your other devices if you use sync. A backup is saved on this device first; you can restore it from Settings.</string>
+    <string name="delete_language_understood">I understand that all of this will be deleted</string>
+    <string name="delete_language_confirm">Delete data</string>
 </resources>

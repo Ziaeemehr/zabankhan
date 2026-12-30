@@ -311,12 +311,13 @@ internal fun SettingsScreen(
 
                                 SettingsGroup {
                                     Text(stringResource(Res.string.learning_languages), style = MaterialTheme.typography.titleMedium)
+                                    var removeTarget by remember { mutableStateOf<com.ziaee.zabankhan.lang.LanguageSpec?>(null) }
+                                    removeTarget?.let { RemoveLanguageDialog(vm.container, it) { removeTarget = null } }
                                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         Languages.enabledLearning.forEach { lang ->
                                             val selected = lang.code in settings.learningLangs
-                                            FilterChip(selected, onClick = { if (!selected || settings.learningLangs.size > 1) vm.action {
-                                                if (selected && settings.learningLangs.size > 1) repository.removeLearningLang(lang.code)
-                                                else if (!selected) repository.addLearningLang(lang.code)
+                                            FilterChip(selected, onClick = { if (selected) { if (settings.learningLangs.size > 1) removeTarget = lang } else vm.action {
+                                                repository.addLearningLang(lang.code)
                                                 val active = repository.current().learningLang
                                                 if (active == settings.meaningLang) repository.setMeaningLang(if (active == Languages.PERSIAN.code) Languages.ENGLISH.code else Languages.PERSIAN.code)
                                             } }, label = { Text(learningLanguageLabel(lang)) },
@@ -457,6 +458,7 @@ internal fun SettingsScreen(
                                 if (searchDictionary) DictionarySearchDialog(vm, settings) { searchDictionary = false }
 
                                 TranslationEngineSettings(vm.container, settings)
+                                FeedbackCacheSettings(vm.container, settings)
 
                             }
                             4 -> {
