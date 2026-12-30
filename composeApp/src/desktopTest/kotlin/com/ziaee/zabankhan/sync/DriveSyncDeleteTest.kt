@@ -173,6 +173,9 @@ class DriveSyncDeleteTest {
         engine.resolveConflicts(ids, ConflictChoice.KEEP_LOCAL)
         assertEquals(emptyList(), dao.unresolvedConflicts())
         assertEquals(setOf("x", "y"), database.words())
+        // A second tap must not undo or repeat a settled choice.
+        engine.resolveConflicts(ids, ConflictChoice.KEEP_DRIVE)
+        assertEquals(setOf("x", "y"), database.words())
     } }
 
     /** Restoring rolls the journal back; what was uploaded since must stay in the uploaded file and come back here. */

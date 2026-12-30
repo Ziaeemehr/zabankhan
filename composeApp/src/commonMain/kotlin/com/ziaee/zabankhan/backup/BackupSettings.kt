@@ -192,6 +192,7 @@ private fun CloudSyncSection(
     }
     if (state.conflicts.isNotEmpty()) {
         var selected by remember { mutableStateOf(setOf<String>()) }
+        var resolving by remember { mutableStateOf(false) }
         val ids = state.conflicts.map { it.conflictId }.toSet()
         selected = selected intersect ids
         Text(stringResource(Res.string.batch_a_drive_sync_conflicts, state.conflicts.size), style = MaterialTheme.typography.titleSmall)
@@ -201,6 +202,7 @@ private fun CloudSyncSection(
         }
         fun apply(choice: ConflictChoice) {
             val chosen = state.conflicts.filter { it.conflictId in selected }
+            resolving = true
             scope.launch {
                 try {
                     val token = drive.accessToken() ?: return@launch
@@ -209,9 +211,11 @@ private fun CloudSyncSection(
                     snackbarHostState.showSnackbar(getString(Res.string.batch_a_drive_sync_resolved))
                 } catch (cancelled: CancellationException) { throw cancelled }
                 catch (error: Exception) { snackbarHostState.showSnackbar(error.message ?: getString(Res.string.batch_a_backup_failure)) }
+                finally { resolving = false }
             }
         }
-        val canApply = !busy && selected.isNotEmpty()
+        // A running sync is no reason to wait: the choice is saved at once and sent by the next sync.
+        val canApply = !resolving && selected.isNotEmpty()
         val canKeepBoth = canApply && state.conflicts.filter { it.conflictId in selected }.all(::canKeepBoth)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(enabled = canApply, onClick = { apply(ConflictChoice.KEEP_LOCAL) }) {

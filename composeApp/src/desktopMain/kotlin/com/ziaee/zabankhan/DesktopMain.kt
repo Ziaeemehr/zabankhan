@@ -8,7 +8,6 @@ import androidx.compose.ui.window.*
 import com.ziaee.zabankhan.app.AppContainer
 import com.ziaee.zabankhan.backup.BackupRuntime
 import com.ziaee.zabankhan.backup.DesktopBackupLifecycle
-import com.ziaee.zabankhan.backup.DriveSyncLifecycle
 import com.ziaee.zabankhan.data.*
 import com.ziaee.zabankhan.files.FileKind
 import com.ziaee.zabankhan.files.copyPickedFile
@@ -112,7 +111,7 @@ private fun runDesktop(args: Array<String>, inbox: File) {
                     closeJob = scope.launch {
                         withTimeoutOrNull(15_000) {
                             backgroundJob?.join()
-                            DesktopBackupLifecycle.background(container)
+                            DesktopBackupLifecycle.backUpAndSync(container)
                         }
                         exitApplication()
                     }
@@ -181,17 +180,20 @@ private fun runDesktop(args: Array<String>, inbox: File) {
                     val listener = object : WindowFocusListener {
                         override fun windowGainedFocus(event: WindowEvent) {
                             if (closing) return
-                            DriveSyncLifecycle.onAppActive(container)
+                            container.driveSync?.onWindowFocusChange()
                             scope.launch { DesktopBackupLifecycle.upload() }
                         }
                         override fun windowLostFocus(event: WindowEvent) {
                             if (!closing && backgroundJob?.isActive != true) {
-                                backgroundJob = scope.launch { DesktopBackupLifecycle.background(container) }
+                                backgroundJob = scope.launch {
+                                    DesktopBackupLifecycle.backUp(container)
+                                    container.driveSync?.onWindowFocusChange()
+                                }
                             }
                         }
                     }
                     window.addWindowFocusListener(listener)
-                    if (window.isFocused) DriveSyncLifecycle.onAppActive(container)
+                    if (window.isFocused) container.driveSync?.onWindowFocusChange()
                     onDispose { window.removeWindowFocusListener(listener) }
                 }
                 LaunchedEffect(state) {

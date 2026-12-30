@@ -468,7 +468,7 @@ class DriveSyncEngine(
 
     private suspend fun resolveConflict(conflictId: String, choice: ConflictChoice) {
         val sync = database.sync()
-        val conflict = sync.getConflict(conflictId) ?: return
+        val conflict = sync.getConflict(conflictId)?.takeIf { it.resolvedAtMs == null } ?: return
         val vocab = database.vocab()
         val localPayload = conflict.localPayload.takeIf { it.isNotBlank() }?.let(::parsePayload)
         val remotePayload = conflict.remotePayload.takeIf { it.isNotBlank() }?.let(::parsePayload)
