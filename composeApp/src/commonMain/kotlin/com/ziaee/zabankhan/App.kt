@@ -328,7 +328,7 @@ private fun NavHostController.navigateToTab(route: String) {
             val desktop = LocalDesktopLayout.current
             val wide = isWideDesktop()
             var lastTab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("home") }
-            val railRoute = if (desktop) railRouteOf(route, routes) else route?.takeIf { it in routes }
+            val railRoute = if (desktop) railRouteOf(route, routes + (prefs.railEntries ?: standardRail)) else route?.takeIf { it in routes }
             if (desktop && railRoute != null) SideEffect { lastTab = railRoute }
             val selectedTab = railRoute ?: lastTab
             var fullscreenWatch by remember { mutableStateOf<NavBackStackEntry?>(null) }
@@ -384,11 +384,13 @@ private fun NavHostController.navigateToTab(route: String) {
                             val colors = if (selectedTab == "home") homeLibraryColors(baseColors) else baseColors
                             DesktopRail(
                                 tabs = routes.mapIndexed { index, target -> RailEntry(target, labels[index], icons[index]) },
-                                language = prefs.learningLang.orEmpty(), selected = selectedTab, colors = colors,
+                                language = prefs.learningLang.orEmpty(), chosen = prefs.railEntries, selected = selectedTab, colors = colors,
+                                edit = { change -> vm.action { container.settings.updateRailEntries(change) } },
                             ) { target ->
                                 when {
                                     target == RAIL_ADD_STUDY_TIME -> nav.navigate(target) { launchSingleTop = true }
                                     target == "review" -> nav.navigateToTab(target)
+                                    target == RAIL_DICTATION -> nav.navigateToTab(com.ziaee.zabankhan.watch.dictationRoute())
                                     // A section already below the current screen is returned to, not opened a second time.
                                     target != route && !nav.popBackStack(target, inclusive = false) -> nav.navigateToTab(target)
                                 }

@@ -38,4 +38,10 @@
     <string name="saved_word_by_stage">بر اساس مرحلهٔ یادگیری</string>
     <string name="saved_word_one_color">یک رنگ ثابت</string>
     <string name="saved_word_no_color">بدون رنگ</string>
+    <string name="rail_writing">نوشتن</string>
+    <string name="rail_customize">تنظیم منو</string>
+    <string name="rail_customize_title">تنظیم منوی کناری</string>
+    <string name="rail_reset">برگشت به حالت اول</string>
+    <string name="rail_move_up">بالا بردن %1$s</string>
+    <string name="rail_move_down">پایین بردن %1$s</string>
 </resources>

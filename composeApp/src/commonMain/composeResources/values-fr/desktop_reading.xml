@@ -38,4 +38,10 @@
     <string name="saved_word_by_stage">Selon l’étape d’apprentissage</string>
     <string name="saved_word_one_color">Une seule couleur</string>
     <string name="saved_word_no_color">Sans couleur</string>
+    <string name="rail_writing">Écriture</string>
+    <string name="rail_customize">Modifier</string>
+    <string name="rail_customize_title">Personnaliser le menu</string>
+    <string name="rail_reset">Rétablir</string>
+    <string name="rail_move_up">Monter %1$s</string>
+    <string name="rail_move_down">Descendre %1$s</string>
 </resources>
