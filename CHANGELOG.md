@@ -2,6 +2,10 @@
 
 User-visible changes per release. Release notes on GitHub carry the same text in English and Persian.
 
+## Unreleased
+
+- Desktop: closing the window stops the video and its sound at once. Before, the sound went on until backup and sync had finished.
+
 ## 2.3.1
 
 - Video shadowing: the microphone works again after the first recording. Before, it stopped responding until you left the video.
