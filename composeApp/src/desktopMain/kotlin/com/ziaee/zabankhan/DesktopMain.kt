@@ -101,6 +101,7 @@ private fun runDesktop(args: Array<String>, inbox: File) {
             )
             val scope = rememberCoroutineScope()
             var closing by remember { mutableStateOf(false) }
+            var screensOpen by remember { mutableStateOf(true) }
             var backgroundJob by remember { mutableStateOf<Job?>(null) }
             var closeJob by remember { mutableStateOf<Job?>(null) }
             // The window goes at once; backup and sync finish behind it.
@@ -169,7 +170,8 @@ private fun runDesktop(args: Array<String>, inbox: File) {
             }
             Window(
                 onCloseRequest = close,
-                visible = !closing,
+                // A hidden window is no longer drawn, so its screens could not leave and a video would play on.
+                visible = !closing || screensOpen,
                 state = state,
                 title = title,
                 icon = icon,
@@ -220,6 +222,10 @@ private fun runDesktop(args: Array<String>, inbox: File) {
                     LocalBrowserHost provides browserHost,
                     LocalNativeVideo provides (browserHost != null),
                 ) { if (!closing) DesktopEnvironment { // leaving the screens stops their videos and sound
+                    DisposableEffect(Unit) {
+                        screensOpen = true
+                        onDispose { screensOpen = false }
+                    }
                     val request = requests.firstOrNull()
                     App(container, request, onRequestHandled = { if (request != null) requests.remove(request) })
                 } }
