@@ -10,6 +10,7 @@ import androidx.core.content.FileProvider
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
+import com.tom_roush.pdfbox.pdmodel.graphics.blend.BlendMode
 import com.tom_roush.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState
 import java.io.File
 
@@ -52,7 +53,10 @@ private fun writeInkedPdf(source: File, target: File, ink: Map<Int, List<InkStro
                 for (stroke in strokes) {
                     val c = color(stroke)
                     out.saveGraphicsState()
-                    out.setGraphicsStateParameters(PDExtendedGraphicsState().apply { strokingAlphaConstant = c.alpha })
+                    out.setGraphicsStateParameters(PDExtendedGraphicsState().apply {
+                        strokingAlphaConstant = c.alpha
+                        if (stroke.highlighter) blendMode = BlendMode.MULTIPLY
+                    })
                     out.setStrokingColor(c.red, c.green, c.blue)
                     out.setLineWidth((stroke.width * geometry.displayedWidth).toFloat())
                     out.setLineCapStyle(1); out.setLineJoinStyle(1)
