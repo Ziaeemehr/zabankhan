@@ -9,7 +9,8 @@
 #   pair: wait for the phone to scan the QR code WIFI:T:ADB;S:<name>;P:<password>;; and pair with it.
 #   status: print which devices are reachable. Read by the Mac app (scripts/installer).
 #   ipad:    DEVICE_ID overrides the iPad id.
-#   mac:     runs the iPad app on this Apple Silicon Mac (Designed for iPad), installed in ~/Applications.
+#   mac:     the desktop app, installed in /Applications. debug is a separate app "Zabankhan Dev" with its own data.
+#   mac latest: download the newest GitHub release DMG and install it (no build).
 # iPad: builds without the device (generic/platform=iOS), then installs over USB or Wi-Fi via devicectl.
 # iPad: free Apple ID profiles expire after 7 days, so reinstall weekly.
 # Reinstalling over an existing app keeps its data. Do not delete the app first.
@@ -24,12 +25,13 @@ Usage: scripts/install.sh <android|ipad|mac> <debug|release|latest> [play]
 Targets:
   android   Install on the Android phone (adb): Wi-Fi first, USB as fallback.
   ipad      Build with Xcode and install on the iPad.
-  mac       Build the iPad app for this Mac and install it in ~/Applications.
+  mac       Install the desktop app on this Mac, in /Applications.
 
 Builds:
   debug     Package com.ziaee.zabankhan.debug (iOS: .dev). Separate app and data.
+            mac: "Zabankhan Dev", also a separate app and data.
   release   Package com.ziaee.zabankhan, minified, signed with the release key.
-  latest    android and ipad only. Download the newest published release from
+  latest    Download the newest published release from
             GitHub and install it. No build.
             iPad: re-signed with this Mac's development profiles. Expired ones
             are renewed first (needs the Apple account signed in to Xcode).
@@ -51,13 +53,14 @@ Examples:
   scripts/install.sh ipad release
   scripts/install.sh ipad latest
   scripts/install.sh mac debug
+  scripts/install.sh mac latest
 HELP
   exit 1
 }
 [[ ${1:-} == -h || ${1:-} == --help ]] && usage
 [[ $# -ge 2 || ${1:-} == status ]] || usage
 TARGET=$1 BUILD=${2:-} FLAVOR=${3:-play}
-[[ $TARGET == status || ($TARGET == pair && $# == 3) || $BUILD == debug || $BUILD == release || ($BUILD == latest && $TARGET != mac) ]] || usage
+[[ $TARGET == status || ($TARGET == pair && $# == 3) || $BUILD == debug || $BUILD == release || $BUILD == latest ]] || usage
 [[ $FLAVOR == play || $TARGET == pair ]] || usage
 
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17
@@ -129,7 +132,7 @@ connect_phone() {
 
 # Set here, not in the function: zsh runs a function's EXIT trap when the function returns.
 WORK=
-trap '[[ -z $WORK ]] || rm -rf "$WORK"' EXIT
+trap '[[ -z $WORK ]] || { hdiutil detach -quiet "$WORK/dmg" 2>/dev/null || true; rm -rf "$WORK"; }' EXIT
 
 # Download the newest release file matching $1 into a temporary folder, verify it and cd there. Sets TAG.
 download_latest() {
@@ -174,6 +177,54 @@ YML
       -destination "generic/platform=iOS" -derivedDataPath renew/dd -allowProvisioningUpdates \
       CONFIGURATION_BUILD_DIR="$PWD/renew/out" build &&
     [[ -f renew/out/Stub.app/embedded.mobileprovision ]]
+}
+
+# Packaging refuses the Homebrew JDK, so keep a Temurin one. Downloaded once.
+use_packaging_jdk() {
+  local jdk=~/Library/Java/JavaVirtualMachines/temurin-17.0.21.1.jdk
+  if [[ ! -x $jdk/Contents/Home/bin/jpackage ]]; then
+    echo "Downloading the Temurin JDK for packaging (once)..."
+    WORK=$(mktemp -d)
+    curl -fL --retry 3 -sS -o "$WORK/jdk.tar.gz" \
+      "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk_aarch64_mac_hotspot_17.0.21.1_2.tar.gz"
+    echo "2a88ccb044a8fb00957be93245da6357c11b55717511509d147cbcc5d93b2109  $WORK/jdk.tar.gz" | shasum -a 256 -c -
+    mkdir "$WORK/jdk"
+    tar -xzf "$WORK/jdk.tar.gz" -C "$WORK/jdk" --strip-components 1
+    mkdir -p "${jdk:h}"
+    rm -rf "$jdk"
+    mv "$WORK/jdk" "$jdk"
+  fi
+  export JAVA_HOME=$jdk/Contents/Home
+}
+
+# Put app bundle $1 at $2 and open it. The app's data is elsewhere and stays.
+install_mac_app() {
+  local src=$1 dest=$2 id
+  codesign --verify --deep "$src"
+  # Copy first, so a failed copy leaves the installed app alone.
+  rm -rf "$dest.new"
+  ditto "$src" "$dest.new"
+  id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$src/Contents/Info.plist")
+  if pgrep -f "^$dest/Contents/MacOS/" >/dev/null; then
+    echo "Closing the running app..."
+    # Unlike "tell application to quit", this needs no Automation permission.
+    osascript -l JavaScript -e "ObjC.import('AppKit');
+      \$.NSRunningApplication.runningApplicationsWithBundleIdentifier('$id').js.forEach(a => a.terminate)" >/dev/null
+    # It backs up and syncs for up to 15 s before it ends.
+    for _ in {1..40}; do
+      pgrep -f "^$dest/Contents/MacOS/" >/dev/null || break
+      sleep 1
+    done
+    if pgrep -f "^$dest/Contents/MacOS/" >/dev/null; then
+      rm -rf "$dest.new"
+      echo "The app is still open. Quit it and try again." >&2
+      exit 1
+    fi
+  fi
+  rm -rf "$dest"
+  mv "$dest.new" "$dest"
+  open "$dest"
+  echo "Installed $dest."
 }
 
 case $TARGET in
@@ -289,32 +340,20 @@ case $TARGET in
     echo "Installed. Next reinstall due: $(date -v+6d '+%Y-%m-%d')"
     ;;
   mac)
-    CONFIG=${(C)BUILD}
-    APP_NAME=Zabankhan; [[ $BUILD == debug ]] && APP_NAME="Zabankhan Dev"
-    DEST="$HOME/Applications/$APP_NAME.app"
-    cd "$ROOT/iosApp"
-    xcodegen generate
-    xcodebuild \
-      -project iosApp.xcodeproj \
-      -scheme iosApp \
-      -configuration "$CONFIG" \
-      -destination "platform=macOS,variant=Designed for iPad" \
-      -derivedDataPath "build/mac-$BUILD" \
-      -allowProvisioningUpdates \
-      build || exit 1
-    APP_PATH="build/mac-$BUILD/Build/Products/$CONFIG-iphoneos/Zabankhan.app"
-    if [[ ! -d "$APP_PATH" ]]; then
-      echo "Build did not produce $APP_PATH" >&2
-      exit 1
+    if [[ $BUILD == latest ]]; then
+      download_latest -macos-arm64.dmg
+      mkdir dmg
+      hdiutil attach -quiet -nobrowse -readonly -mountpoint "$WORK/dmg" ./*-macos-arm64.dmg
+      install_mac_app dmg/Zabankhan.app /Applications/Zabankhan.app
+      echo "Installed $TAG."
+      exit 0
     fi
-    # macOS opens an iOS app only inside a Wrapper bundle, the same layout Xcode uses.
-    pkill -f -- "${DEST//./\\.}/" || true
-    rm -rf "$DEST"
-    mkdir -p "$DEST/Wrapper"
-    cp -R "$APP_PATH" "$DEST/Wrapper/"
-    ln -s Wrapper/Zabankhan.app "$DEST/WrappedBundle"
-    open "$DEST"
-    echo "Installed $DEST. Next reinstall due: $(date -v+6d '+%Y-%m-%d')"
+    cd "$ROOT"
+    use_packaging_jdk
+    NAME=Zabankhan DEV=()
+    [[ $BUILD == release ]] || { NAME="Zabankhan Dev"; DEV=(-PzabankhanDesktopDev) }
+    ./gradlew :composeApp:createDistributable $DEV --console=plain
+    install_mac_app "composeApp/build/compose/binaries/main/app/$NAME.app" "/Applications/$NAME.app"
     ;;
   *) usage ;;
 esac
