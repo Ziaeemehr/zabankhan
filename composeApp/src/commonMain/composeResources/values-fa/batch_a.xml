@@ -39,7 +39,7 @@
   <string name="batch_a_local_backup_save_success">نسخهٔ پشتیبان روی دستگاه ذخیره شد</string>
   <string name="batch_a_local_backup_section_title">پشتیبان‌گیری محلی</string>
   <string name="batch_a_drive_sync_title">همگام‌سازی با Google Drive</string>
-  <string name="batch_a_drive_sync_description">کارت‌ها، فهرست‌ها، پیشرفت مرور، متن‌ها و فایل‌های کتابخانه ازجمله PDFها، جای مطالعه، هایلایت‌ها، یادداشت‌ها و دست‌نوشته‌های PDF از راه Google Drive همگام می‌شوند.</string>
+  <string name="batch_a_drive_sync_description">کارت‌ها، فهرست‌ها، پیشرفت مرور، نتیجهٔ درس‌ها و دیکته‌ها، نوشته‌ها، برنامهٔ روزانه و زمان مطالعه، متن‌ها و فایل‌های کتابخانه ازجمله PDFها، جای مطالعه، هایلایت‌ها، یادداشت‌ها و دست‌نوشته‌های PDF از راه Google Drive همگام می‌شوند.</string>
   <string name="batch_a_drive_sync_connect">اتصال به Google Drive و همگام‌سازی</string>
   <string name="batch_a_drive_sync_now">همگام‌سازی اکنون</string>
   <string name="batch_a_drive_sync_syncing">در حال همگام‌سازی…</string>

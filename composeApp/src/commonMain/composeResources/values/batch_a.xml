@@ -39,7 +39,7 @@
   <string name="batch_a_local_backup_save_success">Backup saved to device</string>
   <string name="batch_a_local_backup_section_title">Local backup</string>
   <string name="batch_a_drive_sync_title">Sync with Google Drive</string>
-  <string name="batch_a_drive_sync_description">Cards, lists, review progress, library documents (including PDFs), reading positions, highlights, PDF notes, and ink sync through Google Drive.</string>
+  <string name="batch_a_drive_sync_description">Cards, lists, review progress, lesson and dictation results, writing, the daily plan and study time, library documents (including PDFs), reading positions, highlights, PDF notes, and ink sync through Google Drive.</string>
   <string name="batch_a_drive_sync_connect">Connect Google Drive and sync</string>
   <string name="batch_a_drive_sync_now">Sync now</string>
   <string name="batch_a_drive_sync_syncing">Syncing…</string>

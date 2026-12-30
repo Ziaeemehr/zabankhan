@@ -20,7 +20,7 @@ import kotlin.random.Random
 
 internal const val DICTATION_SET_SIZE = 5
 private val dictationWordCount = 3..10
-private const val MAX_SAVED_MISTAKES = 60
+internal const val MAX_SAVED_MISTAKES = 60
 
 /** One sentence to write, heard from a lesson recording ([lessonId], [turnId]) or from a piece of a video. */
 @Serializable

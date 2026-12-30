@@ -25,6 +25,10 @@ class GrammarPrefs(private val cache: KeyValueCache, languageCode: String) {
         loadLocked()
         save(mutableState.value.copy(recents = openGrammarRecent(mutableState.value.recents, id, nowMs())))
     }
+    suspend fun update(change: (GrammarPrefsState) -> GrammarPrefsState) = mutex.withLock {
+        loadLocked()
+        save(change(mutableState.value))
+    }
     private suspend fun loadLocked() {
         if (!loaded) {
             mutableState.value = decodeGrammarPrefs(cache.get(key).orEmpty())

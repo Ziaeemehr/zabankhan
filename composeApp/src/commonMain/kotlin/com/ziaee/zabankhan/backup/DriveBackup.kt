@@ -15,6 +15,7 @@ import okio.use
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import com.ziaee.zabankhan.sync.DRIVE_SYNC_FILE_PREFIX
+import com.ziaee.zabankhan.sync.progress.PROGRESS_FILE_PREFIX
 import com.ziaee.zabankhan.sync.MAX_SYNC_FILE_BYTES
 import com.ziaee.zabankhan.sync.library.LibraryItem
 import com.ziaee.zabankhan.sync.library.LibraryWireFormat
@@ -149,25 +150,32 @@ class DriveBackupClient(private val http: HttpClient) {
         return files
     }
 
-    suspend fun listLibraryFiles(token: String): List<DriveSyncFile> {
+    suspend fun listLibraryFiles(token: String): List<DriveSyncFile> = listJsonFiles(token, "zabankhan-library-").filter { libraryFileDeviceId(it.name) != null }
+
+    private suspend fun listJsonFiles(token: String, prefix: String): List<DriveSyncFile> {
         val out = mutableListOf<DriveSyncFile>(); var page: String? = null
         do {
-            val response = http.get(root) { authorize(token); parameter("spaces", "appDataFolder"); parameter("q", "trashed = false and 'appDataFolder' in parents and name contains 'zabankhan-library-'"); parameter("fields", "nextPageToken,files(id,name,modifiedTime)"); parameter("pageSize", "100"); page?.let { parameter("pageToken", it) } }.checked()
+            val response = http.get(root) { authorize(token); parameter("spaces", "appDataFolder"); parameter("q", "trashed = false and 'appDataFolder' in parents and name contains '$prefix'"); parameter("fields", "nextPageToken,files(id,name,modifiedTime)"); parameter("pageSize", "100"); page?.let { parameter("pageToken", it) } }.checked()
             val result = json.decodeFromString<DrivePdfFiles>(response.bodyAsText())
-            out += result.files.filter { libraryFileDeviceId(it.name) != null }; page = result.nextPageToken
+            out += result.files.filter { it.name.startsWith(prefix) && it.name.endsWith(".json") }; page = result.nextPageToken
         } while (page != null)
         return out
     }
+
+    internal suspend fun listProgressFiles(token: String): List<DriveSyncFile> = listJsonFiles(token, PROGRESS_FILE_PREFIX)
+
+    internal suspend fun uploadProgressFile(token: String, deviceId: String, bytes: ByteArray) =
+        uploadJsonFile(token, PROGRESS_FILE_PREFIX, "$PROGRESS_FILE_PREFIX$deviceId.json", bytes, "progress")
 
     suspend fun downloadLibraryFile(token: String, id: String): ByteArray = http.get("$root/${id.encodeURLPathPart()}") { authorize(token); parameter("alt", "media") }.checked().bodyAsBytes().also { require(it.size <= com.ziaee.zabankhan.sync.library.MAX_LIBRARY_FILE_BYTES) { "Remote library file is too large" } }
 
     suspend fun uploadLibraryFile(token: String, deviceId: String, bytes: ByteArray) {
         require(bytes.size <= com.ziaee.zabankhan.sync.library.MAX_LIBRARY_FILE_BYTES)
-        uploadJsonFile(token, "zabankhan-library-$deviceId.json", bytes, "library")
+        uploadJsonFile(token, "zabankhan-library-", "zabankhan-library-$deviceId.json", bytes, "library")
     }
 
-    private suspend fun uploadJsonFile(token: String, name: String, bytes: ByteArray, label: String) {
-        val matches = listLibraryFiles(token).filter { it.name == name }
+    private suspend fun uploadJsonFile(token: String, prefix: String, name: String, bytes: ByteArray, label: String) {
+        val matches = listJsonFiles(token, prefix).filter { it.name == name }
         require(matches.size <= 1) { "Duplicate Drive file name: $name" }
         val old = matches.firstOrNull(); val boundary = "zabankhan-$label-" + kotlin.random.Random.nextLong().toString(16)
         val metadata = if (old == null) json.encodeToString(DriveMetadata(name, listOf("appDataFolder"))) else json.encodeToString(DriveSyncMetadata(name))

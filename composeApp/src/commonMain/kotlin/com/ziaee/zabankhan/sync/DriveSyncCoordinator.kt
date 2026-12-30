@@ -32,6 +32,9 @@ class DriveSyncCoordinator(private val container: AppContainer) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val engine = DriveSyncEngine(container.database, container.http, container.syncDeviceId)
     private val libraryEngine = com.ziaee.zabankhan.sync.library.LibrarySyncEngine(container.database, container.http, container.syncDeviceId)
+    private val progressEngine = com.ziaee.zabankhan.sync.progress.ProgressSyncEngine(
+        container.database, container.settings.syncedStore, container.http, container.syncDeviceId,
+    ) { language, change -> container.grammarPreferences(language).update(change) }
     private val libraryClient = com.ziaee.zabankhan.backup.DriveBackupClient(container.http)
     private var libraryChangeJob: kotlinx.coroutines.Job? = null
     private val mutableState = MutableStateFlow(DriveSyncUiState())
@@ -95,9 +98,14 @@ class DriveSyncCoordinator(private val container: AppContainer) {
                 libraryEngine.syncOnce(token, accountId) { AutoBackup.protectBeforeSync(container) }.errorMessage()
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (error: Exception) { "Library sync: ${error.message ?: "failed"}".also { println("ZabanSync: $it ${error.stackTraceToString().take(1500)}") } }
-            println("ZabanSync: done libraryError=$libraryError")
+            val progressError = try {
+                progressEngine.syncOnce(token) { AutoBackup.protectBeforeSync(container) }
+                null
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) { "Progress sync: ${error.message ?: "failed"}".also { println("ZabanSync: $it ${error.stackTraceToString().take(1500)}") } }
+            println("ZabanSync: done libraryError=$libraryError progressError=$progressError")
             lastSyncEndedAtMs = now()
-            mutableState.value = mutableState.value.copy(syncing = false, error = libraryError, lastResult = result)
+            mutableState.value = mutableState.value.copy(syncing = false, error = listOfNotNull(libraryError, progressError).joinToString("\n").ifEmpty { null }, lastResult = result)
             result
         } catch (cancelled: CancellationException) {
             lastSyncEndedAtMs = now()
