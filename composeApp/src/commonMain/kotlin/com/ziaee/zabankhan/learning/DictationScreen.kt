@@ -2,8 +2,6 @@ package com.ziaee.zabankhan.learning
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,10 +25,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
@@ -104,6 +104,7 @@ import okio.Path.Companion.toPath
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 
 private enum class DictationSource { LESSONS, VIDEOS, MISTAKES }
 
@@ -259,10 +260,10 @@ internal fun DictationScreen(
             if (current == null) {
                 Text(stringResource(Res.string.dictation_title), Modifier.weight(1f), color = colors.ink, style = MaterialTheme.typography.titleLarge)
             } else {
-                val progress by animateFloatAsState(current.progress)
-                LinearProgressIndicator(
-                    { progress }, Modifier.weight(1f).height(4.dp).clip(CircleShape),
-                    color = lessonBlue, trackColor = colors.border, gapSize = 0.dp, drawStopIndicator = {},
+                Box(Modifier.weight(1f), Alignment.Center) { RoundSteps(current.round, colors) }
+                Text(
+                    stringResource(Res.string.learn_downloads_percent, formatReaderNumber((current.progress * 100).roundToInt())),
+                    color = colors.secondary, style = MaterialTheme.typography.labelLarge,
                 )
             }
             IconButton({ settingsOpen = true }) { Icon(Icons.Default.Tune, stringResource(Res.string.dictation_settings), tint = colors.secondary) }
@@ -286,6 +287,10 @@ internal fun DictationScreen(
                     repeat = { course.lessons.firstOrNull { it.id == current.lessonId }?.let(::open) },
                 ) { if (next != null) open(next) else session = null }
             }
+            current.round == DictationRound.DONE && example != null -> DictationResult(
+                page, current, language, options, colors, Res.string.dictation_finish,
+                repeat = { scope.launch { start() } }, repeatLabel = Res.string.dictation_repeat_example, next = back,
+            )
             current.round == DictationRound.DONE -> DictationResult(page, current, language, options, colors) { scope.launch { start() } }
             else -> DictationExercise(page, container, settings, language, current, options, options.offline && !fixed, course.voices, colors, change = { edited ->
                 val live = session
@@ -336,10 +341,13 @@ private fun DictationText(text: String, color: Color, modifier: Modifier = Modif
     Text(text, modifier.fillMaxWidth(), color = color, textAlign = TextAlign.Center, style = style.forContent(text))
 
 @Composable
-private fun DictationButton(label: String, color: Color = lessonBlue, enabled: Boolean = true, onClick: () -> Unit) {
+private fun DictationButton(
+    label: String, color: Color = lessonBlue, enabled: Boolean = true,
+    modifier: Modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 8.dp, bottom = 20.dp), onClick: () -> Unit,
+) {
     val background by animateColorAsState(color)
     Button(
-        onClick, Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 8.dp, bottom = 20.dp).heightIn(min = 52.dp),
+        onClick, modifier.heightIn(min = 52.dp),
         enabled = enabled, shape = CircleShape,
         colors = ButtonDefaults.buttonColors(containerColor = background, contentColor = Color.White),
     ) { Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
@@ -539,8 +547,6 @@ private fun DictationExercise(
             verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) prompt@{
-            // The keyboard leaves little room, and the paper matters more than the picture.
-            AnimatedVisibility(!keyboardOpen) { RoundSteps(round, colors) }
             val count = stringResource(Res.string.dictation_count, formatReaderNumber(session.index + 1), formatReaderNumber(session.sentences.size))
             val frame = RoundedCornerShape(20.dp)
             if (showsVideo) Box(Modifier.fillMaxWidth(if (keyboardOpen) .6f else 1f)) {
@@ -553,61 +559,62 @@ private fun DictationExercise(
                         else -> YoutubePlayer(sentence.videoId, { controller = it }, screen, interactive = false)
                     }
                 }
-            } else AnimatedVisibility(!keyboardOpen) {
+            } else AnimatedVisibility(!keyboardOpen) { // The keyboard leaves little room, and the paper matters more than the picture.
                 LessonCoverImage(
                     sentence.picture, Modifier.fillMaxWidth().clip(frame), showPlaceholder = false,
                     contentScale = androidx.compose.ui.layout.ContentScale.FillWidth,
                 )
             }
-            Text(count, color = colors.muted, style = MaterialTheme.typography.labelLarge.forContent(count))
             if (deviceReads && !showsVideo) DictationText(stringResource(Res.string.dictation_voice_missing), colors.orangeInk, style = MaterialTheme.typography.bodySmall)
             else if (replaced && !offline) DictationText(stringResource(Res.string.dictation_video_replaced), colors.orangeInk, style = MaterialTheme.typography.bodySmall)
             else if (videoError != null) DictationText(stringResource(Res.string.watch_video_unavailable), colors.orangeInk)
-            DictationText(
-                stringResource(when (round) {
-                    DictationRound.LISTEN -> Res.string.dictation_round_listen
-                    DictationRound.HEAR -> Res.string.dictation_round_hear
-                    else -> Res.string.dictation_round_meaning
-                }),
-                colors.secondary, style = MaterialTheme.typography.bodyMedium,
-            )
+            val task = stringResource(when (round) {
+                DictationRound.LISTEN -> Res.string.dictation_round_listen
+                DictationRound.HEAR -> Res.string.dictation_round_hear
+                else -> Res.string.dictation_round_meaning
+            })
+            // The empty paper says it too.
+            if (!keyboardOpen) DictationText(if (session.sentences.size > 1) "$task · $count" else task, colors.secondary, style = MaterialTheme.typography.bodyMedium)
             if (session.waitingForMeaning) {
                 CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                 return@prompt
             }
-            val sound: @Composable () -> Unit = {
-                DictationSpeaker(colors, playing) { rate -> request = request.first + 1 to rate }
-            }
-            if (round == DictationRound.HEAR) sound()
             if (round == DictationRound.MEANING) DictationText(sentence.meaning, colors.ink, style = MaterialTheme.typography.titleMedium)
-            TypewriterPaper(advanced = solved) { ink, red, orange ->
+            RuledPaper(solved) { ink, red, orange ->
                 if (round == DictationRound.LISTEN) {
                     Text(sentence.text, Modifier.fillMaxWidth(), color = ink, style = typewriterStyle(sentence.text, direction))
                 } else PaperTypingField(
                     session.typed, { change(session.copy(typed = it)) }, sentence.text, direction, marks, options.strictAccents,
-                    clips, ink, red, orange, onDone = if (solved) ({ next(true) }) else null,
+                    clips, ink, red, orange, task, onDone = if (solved) ({ next(true) }) else null,
                     modifier = Modifier.focusRequester(paperFocus),
                 )
             }
             if (round == DictationRound.LISTEN) {
                 if (sentence.meaning.isNotBlank()) DictationText(sentence.meaning, colors.secondary)
-                sound()
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     repeat(3) { Box(Modifier.size(6.dp).background(if (it < heard) lessonGreen else colors.border, CircleShape)) }
                 }
             } else {
-                if (round == DictationRound.MEANING && solved) sound()
                 if (marks.accents.isNotEmpty() && !options.strictAccents) {
                     DictationText(stringResource(Res.string.dictation_accent_note), colors.orangeInk, style = MaterialTheme.typography.bodySmall)
-                }
-                OutlinedIconButton({ clips?.playKey(' '); change(session.hint(language)) }, enabled = !solved, border = androidx.compose.foundation.BorderStroke(1.dp, colors.border)) {
-                    androidx.compose.material3.Icon(Icons.Outlined.Lightbulb, stringResource(Res.string.dictation_hint), Modifier.size(20.dp), tint = colors.secondary)
                 }
             }
             Spacer(Modifier.height(4.dp))
         }
         if (!session.waitingForMeaning) {
-            DictationButton(stringResource(Res.string.learn_lesson_continue), if (solved) lessonGreen else lessonBlue) { next(correct) }
+            // One row above the keyboard, so sound and hint stay in reach however long the text gets.
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 8.dp, bottom = if (keyboardOpen) 8.dp else 20.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (!silent) DictationSpeaker(colors, playing) { rate -> request = request.first + 1 to rate }
+                DictationButton(
+                    stringResource(Res.string.learn_lesson_continue), if (solved) lessonGreen else lessonBlue, modifier = Modifier.weight(1f),
+                ) { next(correct) }
+                if (round != DictationRound.LISTEN) RoundTool(
+                    stringResource(Res.string.dictation_hint), colors, enabled = !solved, onClick = { clips?.playKey(' '); change(session.hint(language)) },
+                ) { Icon(Icons.Outlined.Lightbulb, null, Modifier.size(22.dp), tint = if (solved) colors.muted else colors.orangeInk) }
+            }
         }
     }
 }
@@ -638,48 +645,50 @@ private suspend fun VideoController.playPart(sentence: DictationSentence, rate: 
     }
 }
 
+/** A round button beside "continue". */
+@Composable
+private fun RoundTool(label: String, colors: InteractiveLessonColors, enabled: Boolean = true, filled: Boolean = false, onClick: () -> Unit, content: @Composable () -> Unit) {
+    val background by animateColorAsState(if (filled) lessonBlue else colors.card)
+    Box(
+        Modifier.size(48.dp).clip(CircleShape).background(background).border(1.dp, if (filled) lessonBlue else colors.border, CircleShape)
+            .clickable(enabled, role = Role.Button, onClick = onClick).semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content = content) } // "0.7×" and the speaker never turn round.
+}
+
 @Composable
 private fun DictationSpeaker(colors: InteractiveLessonColors, playing: Boolean, play: (rate: Float) -> Unit) {
-    val halo by animateDpAsState(if (playing) 11.dp else 7.dp)
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            val slow = stringResource(Res.string.dictation_play_slow)
-            Box(
-                Modifier.size(48.dp).padding(2.dp).clip(CircleShape).border(1.dp, colors.border, CircleShape)
-                    .clickable(role = Role.Button) { play(.7f) }.semantics { contentDescription = slow },
-                contentAlignment = Alignment.Center,
-            ) { Text("0.7×", color = colors.secondary, style = MaterialTheme.typography.labelMedium) }
-            Box(Modifier.size(86.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(64.dp + halo * 2).background(lessonBlue.copy(alpha = .13f), CircleShape))
-                Box(
-                    Modifier.size(64.dp).clip(CircleShape).background(lessonBlue).clickable(role = Role.Button) { play(1f) },
-                    contentAlignment = Alignment.Center,
-                ) { Icon(Icons.AutoMirrored.Filled.VolumeUp, stringResource(Res.string.dictation_play), Modifier.size(28.dp), tint = Color.White) }
-            }
-            Spacer(Modifier.width(48.dp))
-        }
+    RoundTool(stringResource(Res.string.dictation_play), colors, filled = playing, onClick = { play(1f) }) {
+        Icon(Icons.AutoMirrored.Filled.VolumeUp, null, Modifier.size(24.dp), tint = if (playing) Color.White else colors.blueInk)
+    }
+    RoundTool(stringResource(Res.string.dictation_play_slow), colors, onClick = { play(.7f) }) {
+        Text("0.7×", color = colors.secondary, style = MaterialTheme.typography.labelMedium)
     }
 }
 
-/** A sheet of paper in the roller of a typewriter. It moves up a line when the sentence is right. */
+/** A ruled sheet of paper. Its edge turns green when the sentence is right. */
 @Composable
-private fun TypewriterPaper(advanced: Boolean, content: @Composable (ink: Color, red: Color, orange: Color) -> Unit) {
+private fun RuledPaper(solved: Boolean, content: @Composable (ink: Color, red: Color, orange: Color) -> Unit) {
     val dark = MaterialTheme.colorScheme.surface.luminance() < .5f
     val paper = if (dark) Color(0xFF2C2A25) else Color(0xFFFFFDF7)
-    val roller = if (dark) listOf(Color(0xFF6A779F), Color(0xFF333F6B)) else listOf(Color(0xFF4A5784), Color(0xFF1B2650))
-    val shift by animateDpAsState(if (advanced) 14.dp else 0.dp)
-    Box(Modifier.fillMaxWidth()) {
-        Box(
-            Modifier.padding(start = 12.dp, end = 12.dp, top = 7.dp + shift).fillMaxWidth()
-                .shadow(6.dp, RoundedCornerShape(4.dp)).background(paper).heightIn(min = 112.dp)
-                .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 14.dp),
-        ) {
+    val rule = if (dark) Color(0x24F1ECDF) else Color(0x1F2F6BFF)
+    var focused by remember { mutableStateOf(false) }
+    val edge by animateColorAsState(if (solved) lessonGreen else if (focused) lessonBlue else rule)
+    val sheet = RoundedCornerShape(20.dp)
+    Column(
+        Modifier.fillMaxWidth().onFocusChanged { focused = it.hasFocus }
+            .shadow(6.dp, sheet).background(paper).border(1.5.dp, edge, sheet)
+            .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 16.dp),
+    ) {
+        Box(Modifier.fillMaxWidth().drawBehind {
+            val line = typewriterLine.toPx()
+            for (row in 1..(size.height / line).roundToInt()) {
+                drawLine(rule, Offset(0f, row * line), Offset(size.width, row * line), 1.dp.toPx())
+            }
+        }) {
             if (dark) content(Color(0xFFF1ECDF), Color(0xFFFF9A9A), Color(0xFFFFBE89))
             else content(Color(0xFF1B2340), Color(0xFFD02F37), Color(0xFFA86400))
         }
-        // Behind the moved sheet the paper goes on up to the roller.
-        Box(Modifier.padding(start = 12.dp, end = 12.dp, top = 7.dp).fillMaxWidth().height(shift + 2.dp).background(paper))
-        Box(Modifier.fillMaxWidth().height(14.dp).background(Brush.verticalGradient(roller), RoundedCornerShape(7.dp)))
     }
 }
 
@@ -702,7 +711,7 @@ private fun RoundSteps(round: DictationRound, colors: InteractiveLessonColors) {
     val labels = listOf(Res.string.dictation_round_listen, Res.string.dictation_round_hear, Res.string.dictation_round_meaning)
     Row(verticalAlignment = Alignment.CenterVertically) {
         roundIcons.forEachIndexed { index, icon ->
-            if (index > 0) Box(Modifier.width(22.dp).height(1.dp).background(colors.border))
+            if (index > 0) Box(Modifier.width(10.dp).height(1.dp).background(colors.border))
             Box(
                 Modifier.size(52.dp, 34.dp).background(if (index == round.ordinal) colors.blueTint else Color.Transparent, RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center,
@@ -725,6 +734,7 @@ private fun DictationResult(
     colors: InteractiveLessonColors,
     button: StringResource = Res.string.dictation_again,
     repeat: (() -> Unit)? = null,
+    repeatLabel: StringResource = Res.string.dictation_repeat_lesson,
     next: () -> Unit,
 ) {
     Column(modifier) {
@@ -766,7 +776,7 @@ private fun DictationResult(
             }
             if (session.missed.isNotEmpty()) DictationText(stringResource(Res.string.dictation_result_saved), colors.secondary, style = MaterialTheme.typography.bodySmall)
         }
-        if (repeat != null) TextButton(repeat, Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(Res.string.dictation_repeat_lesson)) }
+        if (repeat != null) TextButton(repeat, Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(repeatLabel)) }
         DictationButton(stringResource(button), onClick = next)
     }
 }

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -63,7 +64,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.ziaee.zabankhan.app.AppViewModel
 import com.ziaee.zabankhan.speech.SoundClips
 import com.ziaee.zabankhan.datapack.LanguageDataPacks
@@ -76,6 +76,7 @@ import com.ziaee.zabankhan.ui.EditorialCard
 import com.ziaee.zabankhan.ui.EditorialTopAppBar
 import com.ziaee.zabankhan.ui.EditorialPrimaryButton
 import com.ziaee.zabankhan.ui.KeyboardResizeEffect
+import com.ziaee.zabankhan.ui.keyboardDialogProperties
 import com.ziaee.zabankhan.ui.MetadataBadge
 import com.ziaee.zabankhan.ui.contentStyle
 import com.ziaee.zabankhan.ui.reader.formatReaderNumber
@@ -731,10 +732,10 @@ private fun WritingEditor(
     val dictation = LocalAppContainer.current.settings.dictation
     val typing by dictation.options.collectAsState(null)
     val clips = rememberKeySounds(typing?.writingKeys ?: KeySound.OFF)
-    Dialog(onDismissRequest = back, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = back, properties = keyboardDialogProperties) {
         KeyboardResizeEffect()
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(Modifier.fillMaxSize().imePadding()) {
+            Column(Modifier.fillMaxSize().safeDrawingPadding()) {
                 EditorialTopAppBar(stringResource(Res.string.learn_personal_draft), back, subtitle = title) {
                     typing?.let { options -> WritingKeySoundMenu(options.writingKeys, clips) { scope.launch { dictation.setWritingKeys(it) } } }
                 }

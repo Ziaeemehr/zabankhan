@@ -598,7 +598,7 @@ private fun NavHostController.navigateToTab(route: String) {
                     composable("grammar/note/{noteId}") { entry ->
                         com.ziaee.zabankhan.grammar.GrammarScreen(prefs, entry.arguments?.read { getString("noteId") }) { nav.popBackStack() }
                     }
-                    composable("exams") { com.ziaee.zabankhan.datapack.TcfPracticeScreen(prefs.learningLang.orEmpty(), container.database.examAttempts()) { nav.popBackStack() } }
+                    composable("exams") { com.ziaee.zabankhan.datapack.TcfPracticeScreen(vm, prefs.learningLang.orEmpty(), container.database.examAttempts()) { nav.popBackStack() } }
                     composable("words") {
                         WordsScreen(vm, prefs,
                             onBack = { nav.popBackStack() },

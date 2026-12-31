@@ -18,6 +18,8 @@ import kotlinx.serialization.json.Json
 internal const val LEAGUE_TOKEN = "league_token"
 private const val SNAPSHOT_KEY = "league:snapshot"
 private const val DECLINED_KEY = "league:declined"
+/** After a no, Home asks again this much later. */
+internal const val INVITATION_PAUSE_MS = 30 * 24 * 60 * 60_000L
 private const val QUIET_INTERVAL_MS = 15 * 60_000L
 
 @Serializable internal data class LeagueSnapshot(
@@ -31,7 +33,7 @@ private const val QUIET_INTERVAL_MS = 15 * 60_000L
 
 data class LeagueState(
     val joined: Boolean = false,
-    /** Whether the learner turned the invitation on Home down; null until it is read. */
+    /** Whether the learner turned the invitation on Home down in the last month; null until it is read. */
     val declined: Boolean? = null,
     val league: League? = null,
     val updatedAtMs: Long = 0,
@@ -86,14 +88,14 @@ class LeagueRepository internal constructor(
 
     suspend fun loadInvitation() {
         if (state.value.declined != null) return
-        val declined = cache.get(DECLINED_KEY) != null
+        val declined = cache.get(DECLINED_KEY)?.toLongOrNull()?.let { now() - it < INVITATION_PAUSE_MS } ?: false
         mutable.update { it.copy(declined = it.declined ?: declined) }
     }
 
-    /** Home never asks again; Achievements keeps the way in. */
+    /** Home asks again after a month; Achievements keeps the way in. */
     suspend fun decline() {
         mutable.update { it.copy(declined = true, error = null) }
-        cache.put(DECLINED_KEY, "1")
+        cache.put(DECLINED_KEY, now().toString())
     }
 
     suspend fun rename(name: LeagueName, summary: ProgressSummary) = signedIn { client.rename(it, name); sync(it, summary) }
