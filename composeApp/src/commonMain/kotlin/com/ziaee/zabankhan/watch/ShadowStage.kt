@@ -46,7 +46,7 @@ import com.ziaee.zabankhan.ui.tourTarget
     container: AppContainer, lang: LanguageSpec, textId: Long?, sentences: List<String>, index: Int, onIndexChange: (Int) -> Unit,
     replay: suspend (Int) -> Long, rate: Float, onRateChange: (Float) -> Unit,
     translationOn: Boolean, onTranslationToggle: () -> Unit,
-    pauseOriginal: () -> Unit, sentenceContent: @Composable (String, List<Pair<IntRange, Color>>) -> Unit, translation: @Composable (String) -> Unit,
+    pauseOriginal: () -> Unit, onDictation: () -> Unit, sentenceContent: @Composable (String, List<Pair<IntRange, Color>>) -> Unit, translation: @Composable (String) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val recognizer = remember { createSpeechRecognizer() }
@@ -181,6 +181,10 @@ import com.ziaee.zabankhan.ui.tourTarget
                                 )
                             }
                         }
+                    }
+                    OutlinedButton(onClick = { replayJob?.cancel(); pauseOriginal(); controller.cancel(); onDictation() }, Modifier.weight(1f), enabled = !busy && sentence.isNotBlank(),
+                        contentPadding = PaddingValues(horizontal = 8.dp)) {
+                        Icon(Icons.Default.Keyboard, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text(stringResource(Res.string.dictation_title), maxLines = 1)
                     }
                 }
             }
