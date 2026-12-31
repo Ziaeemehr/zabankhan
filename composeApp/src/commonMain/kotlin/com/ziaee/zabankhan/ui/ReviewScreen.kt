@@ -23,6 +23,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,6 +46,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -833,6 +836,7 @@ private fun ReviewCard(
             LinearProgressIndicator(progress = { if (total == 0) 0f else position.toFloat() / total }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
         },
         card = { cardModifier ->
+            val phase by vm.shadowing.collectAsState()
             EntryFlashcard(
                 entry = entry,
                 revealed = revealed,
@@ -848,6 +852,7 @@ private fun ReviewCard(
                 onMeaningSelected = { vm.edit(entry.copy(meaning = it)) },
                 onLookup = onLookup,
                 menu = { CardMenu(interactive, screenDirection, onEdit, onDelete) },
+                speaking = interactive && (phase == ShadowPhase.Recording || phase == ShadowPhase.Saving),
                 modifier = cardModifier.tourTarget(TourTarget.CARD, enabled = interactive)
             )
         },
@@ -905,7 +910,7 @@ internal fun ReviewCardLayout(header: @Composable ColumnScope.() -> Unit, card: 
 
 /** FrenchReader FlipCard, filling the height it is given; each face scrolls on its own. */
 @Composable
-private fun FlipCard(revealed: Boolean, onFlip: () -> Unit, interactive: Boolean, modifier: Modifier,
+private fun FlipCard(revealed: Boolean, onFlip: () -> Unit, interactive: Boolean, modifier: Modifier, backScroll: ScrollState,
     front: @Composable ColumnScope.() -> Unit, back: @Composable ColumnScope.() -> Unit) {
     val rotation by animateFloatAsState(if (revealed) 180f else 0f, tween(350), label = "flip")
     val density = LocalDensity.current.density
@@ -915,7 +920,7 @@ private fun FlipCard(revealed: Boolean, onFlip: () -> Unit, interactive: Boolean
             .clickable(enabled = interactive && !revealed, role = Role.Button, onClick = onFlip)
     ) {
         if (rotation <= 90f) CardFace(Modifier, front)
-        else CardFace(Modifier.graphicsLayer { rotationY = 180f }, back, Arrangement.Top)
+        else CardFace(Modifier.graphicsLayer { rotationY = 180f }, back, Arrangement.Top, backScroll)
     }
 }
 
@@ -923,9 +928,9 @@ private fun FlipCard(revealed: Boolean, onFlip: () -> Unit, interactive: Boolean
 private fun CardFace(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) = CardFace(modifier, content, Arrangement.Center)
 
 @Composable
-private fun CardFace(modifier: Modifier, content: @Composable ColumnScope.() -> Unit, arrangement: Arrangement.Vertical) = BoxWithConstraints(modifier.fillMaxSize()) {
+private fun CardFace(modifier: Modifier, content: @Composable ColumnScope.() -> Unit, arrangement: Arrangement.Vertical, scroll: ScrollState = rememberScrollState()) = BoxWithConstraints(modifier.fillMaxSize()) {
     // heightIn(min = viewport) keeps short cards centred; long ones scroll inside the card.
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(horizontal = 16.dp, vertical = 12.dp),
+    Column(Modifier.fillMaxWidth().verticalScroll(scroll).heightIn(min = maxHeight).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = arrangement, horizontalAlignment = Alignment.CenterHorizontally, content = content)
 }
 
@@ -947,6 +952,7 @@ internal fun EntryFlashcard(
     onMeaningSelected: (String) -> Unit = {},
     onLookup: (String) -> Unit = {},
     menu: @Composable () -> Unit = {},
+    speaking: Boolean = false,
 ) {
     var appliedMeaning by remember(entry.id, entry.word, entry.sentence, meaningTarget) { mutableStateOf<String?>(null) }
     var previousMeaning by remember(entry.id, entry.word, entry.sentence, meaningTarget) { mutableStateOf<String?>(null) }
@@ -954,7 +960,12 @@ internal fun EntryFlashcard(
     val meaningLanguage = Languages.byCode(meaningTarget) ?: cardLanguage
     val lookup: (String) -> Unit = { if (interactive) onLookup(it) }
     val wordStyle = centeredContent(MaterialTheme.typography.headlineMedium)
+    val backScroll = rememberScrollState()
+    var sentenceTop by remember { mutableIntStateOf(0) }
+    // The voice panel takes room from the card, more with every line of words, so the sentence to read moves to the top.
+    LaunchedEffect(speaking, backScroll.maxValue) { if (speaking) backScroll.animateScrollTo(sentenceTop) }
     FlipCard(
+        backScroll = backScroll,
         revealed = revealed,
         onFlip = onFlip,
         interactive = interactive,
@@ -999,12 +1010,12 @@ internal fun EntryFlashcard(
                 Spacer(Modifier.height(8.dp))
             }
             if (entry.sentence.isNotBlank()) {
-                CardAudioRow(cardLanguage) {
+                Box(Modifier.onPlaced { sentenceTop = it.positionInParent().y.toInt() }) { CardAudioRow(cardLanguage) {
                     SelectableCardText(entry.sentence, centeredContent(LocalTextStyle.current).copy(fontStyle = FontStyle.Italic), cardLanguage, lookup, modifier = Modifier.weight(1f))
                     IconButton(onClick = onPlaySentence, enabled = interactive) {
                         Icon(Icons.AutoMirrored.Filled.VolumeUp, stringResource(Res.string.accessibility_play_sentence))
                     }
-                }
+                } }
                 when {
                     sentenceTranslationLoading && sentenceTranslation == null -> Text(stringResource(Res.string.translation_loading), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                     sentenceTranslationError -> Text(stringResource(Res.string.error_translation_unavailable), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
