@@ -15,6 +15,7 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 - Phone: choose the three to five buttons of the bottom bar and their order, in Settings or by holding the bar. Main sections you take off the bar stay on Home.
 - Review: practice a card's example sentence as dictation, in the same three rounds. The keyboard button next to the microphone opens it once the card is turned.
 - Review: edit and delete are in a menu on the card itself.
+- Review: in Persian too, the answer buttons run from "Again" on the left to "Good" on the right, under the right thumb. The microphone and dictation buttons have a color.
 - Dictation on Android: the page no longer jumps with every letter when it opens from a card or a lesson. The paper is a plain ruled sheet without the typewriter roller, and it gets most of the room: sound, hint and Continue share one row above the keyboard, and the three rounds and a percentage replace the progress bar.
 - TCF practice: the AI model grades your answer with a level and a mark out of 20, and gives feedback. The self-rating slider is gone.
 - Dictation: a mechanical keyboard sound.
