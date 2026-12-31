@@ -174,7 +174,7 @@ private fun LessonProductionCard(lesson: DialoguePreviewLesson, meaningLocale: S
     }
     var dictation by rememberSaveable(lesson.id) { mutableStateOf(false) }
     DictationTile(tile) { dictation = true }
-    if (dictation && settings != null) Dialog({ dictation = false }, DialogProperties(usePlatformDefaultWidth = false)) {
+    if (dictation && settings != null) Dialog({ dictation = false }, com.ziaee.zabankhan.ui.keyboardDialogProperties) {
         Box(Modifier.fillMaxSize().background(page.page).safeDrawingPadding()) {
             DictationScreen(settings, lesson = lesson, back = { dictation = false })
         }

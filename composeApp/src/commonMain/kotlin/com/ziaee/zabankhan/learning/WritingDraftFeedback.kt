@@ -53,6 +53,7 @@ internal fun WritingDraftFeedback(
     criteria: List<String>,
     draft: String,
     taskId: String,
+    graded: Boolean = false,
 ) {
     val clipboard = LocalClipboardManager.current
     val savedLanguage by remember(practice) { practice.observeFeedbackLanguage() }.collectAsState(initial = null)
@@ -101,9 +102,10 @@ internal fun WritingDraftFeedback(
                 user = draft,
                 languageCode = target.code,
                 settings = cfg,
-                buttonLabel = stringResource(Res.string.assistant_feedback_button),
+                buttonLabel = stringResource(if (graded) Res.string.pack_get_grade else Res.string.assistant_feedback_button),
                 buttonModifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 taskId = taskId,
+                graded = graded,
             )
         }
     }

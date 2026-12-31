@@ -101,10 +101,19 @@ class LeagueRepositoryTest {
         league.decline()
         assertEquals(true, repository().also { it.loadInvitation() }.state.value.declined)
         assertTrue(requests.isEmpty())
-        cache.put("league:declined", "1")
+        cache.put("league:declined", "0")
         league.join(null, LeagueName(), summary(7))
         assertTrue(league.deleteAccount())
         assertEquals(true, league.state.value.declined)
+    }
+
+    @Test fun homeAsksAgainAMonthAfterANo() = runTest {
+        var time = 1_000L
+        repository { time }.decline()
+        time += INVITATION_PAUSE_MS - 1
+        assertEquals(true, repository { time }.also { it.loadInvitation() }.state.value.declined)
+        time += 1
+        assertEquals(false, repository { time }.also { it.loadInvitation() }.state.value.declined)
     }
 
     @Test fun quietSyncWaitsAndSkipsUnchangedPoints() = runTest {

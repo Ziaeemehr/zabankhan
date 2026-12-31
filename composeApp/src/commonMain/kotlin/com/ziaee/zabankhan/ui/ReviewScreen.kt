@@ -60,7 +60,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -70,6 +69,7 @@ import com.ziaee.zabankhan.lang.*
 import com.ziaee.zabankhan.learning.DictationScreen
 import com.ziaee.zabankhan.learning.DictationSentence
 import com.ziaee.zabankhan.learning.flashcardDictation
+import com.ziaee.zabankhan.learning.interactiveLessonColors
 import com.ziaee.zabankhan.resources.*
 import com.ziaee.zabankhan.speech.*
 import com.ziaee.zabankhan.srs.*
@@ -424,7 +424,6 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
         scope.launch { container.settings.setSpeechRecognitionEngine("system"); RecognitionSettings.engine = "system"; showModel = false; vm.setPronunciation(true) }
     }, modelLanguage = languageName(language), modelSizeMb = language.offlineSpeechModel?.downloadMb ?: 0, systemLabel = stringResource(Res.string.shadowing_use_android_engine))
     var editing by remember { mutableStateOf<VocabEntry?>(null) }
-    var menuExpanded by remember(vm.stage, vm.slot, vm.busy) { mutableStateOf(false) }
     var confirmDelete by remember(vm.stage, vm.slot, vm.busy) { mutableStateOf(false) }
     val currentRevealed = vm.slot != null && vm.slot === revealedSlot
     DesktopShortcuts { event ->
@@ -516,23 +515,19 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
                     if (vm.stage == ReviewStage.REVIEW) IconToggleButton(checked = vm.pronunciationEnabled, onCheckedChange = { if (it) enablePractice() else vm.setPronunciation(false) }, modifier = Modifier.tourTarget(TourTarget.PRONOUNCE)) {
                         Icon(Icons.Default.Mic, stringResource(Res.string.review_pronunciation_practice))
                     }
+                    // Off until the card is turned: the dictation shows the word and its meaning.
+                    if (vm.stage == ReviewStage.REVIEW) IconButton(
+                        onClick = {
+                            vm.slot?.entry?.let { entry ->
+                                vm.cancelCardRecording()
+                                cardAudio.stop()
+                                dictationExample = flashcardDictation(entry, vm.sentenceTranslation?.text, vm.meaningTarget)
+                            }
+                        },
+                        enabled = currentRevealed && !vm.busy && vm.slot?.entry?.sentence?.isNotBlank() == true,
+                    ) { Icon(Icons.Default.Keyboard, stringResource(Res.string.review_example_dictation)) }
                     if (vm.stage == ReviewStage.REVIEW) IconButton(onClick = vm::undo, enabled = vm.canUndo) {
                         Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringResource(Res.string.review_undo))
-                    }
-                    if (vm.stage == ReviewStage.REVIEW && vm.slot != null) Box {
-                        IconButton(onClick = { menuExpanded = true }, enabled = !vm.busy && vm.slot != null) {
-                            Icon(Icons.Default.MoreVert, stringResource(Res.string.review_more_options))
-                        }
-                        DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(Res.string.action_edit)) },
-                                onClick = { menuExpanded = false; editing = vm.slot?.entry },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(Res.string.action_delete)) },
-                                onClick = { menuExpanded = false; confirmDelete = true },
-                            )
-                        }
                     }
                     IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, stringResource(Res.string.review_open_settings)) }
                 }
@@ -562,12 +557,9 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
                                     vm.cancelCardRecording()
                                     cardAudio.play(text, sl.entry.lang, settings, toggle = true)
                                 },
-                                onPracticeExample = {
-                                    vm.cancelCardRecording()
-                                    cardAudio.stop()
-                                    dictationExample = flashcardDictation(sl.entry, vm.sentenceTranslation?.text, vm.meaningTarget)
-                                },
-                                onLookup = { dictionaryWord = it })
+                                onLookup = { dictionaryWord = it },
+                                onEdit = { editing = sl.entry },
+                                onDelete = { confirmDelete = true })
                         }
                     }
                 }
@@ -576,8 +568,8 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
     }
     dictationExample?.let { example ->
         val close = { dictationExample = null }
-        Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
-            Surface(Modifier.fillMaxSize()) {
+        Dialog(close, keyboardDialogProperties) {
+            Surface(Modifier.fillMaxSize(), color = interactiveLessonColors().page) {
                 Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                     DictationScreen(
                         settings.copy(learningLang = vm.current?.lang, meaningLang = vm.meaningTarget),
@@ -804,11 +796,13 @@ private fun ReviewCard(
     onReveal: () -> Unit,
     onPlay: (String) -> Unit,
     onLookup: (String) -> Unit,
-    onPracticeExample: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
     hasClips: Boolean = false,
     onVideo: () -> Unit = {},
 ) {
     val session = vm.session
+    val screenDirection = LocalLayoutDirection.current
     ReviewCardLayout(
         header = {
             entry.listId?.let { vm.listNames[it] }?.let { cornerLabel ->
@@ -845,7 +839,7 @@ private fun ReviewCard(
                 meaningTarget = vm.meaningTarget,
                 onMeaningSelected = { vm.edit(entry.copy(meaning = it)) },
                 onLookup = onLookup,
-                onPracticeExample = onPracticeExample,
+                menu = { CardMenu(interactive, screenDirection, onEdit, onDelete) },
                 modifier = cardModifier.tourTarget(TourTarget.CARD, enabled = interactive)
             )
         },
@@ -943,7 +937,7 @@ internal fun EntryFlashcard(
     meaningTarget: String = Languages.PERSIAN.code,
     onMeaningSelected: (String) -> Unit = {},
     onLookup: (String) -> Unit = {},
-    onPracticeExample: (() -> Unit)? = null,
+    menu: @Composable () -> Unit = {},
 ) {
     var appliedMeaning by remember(entry.id, entry.word, entry.sentence, meaningTarget) { mutableStateOf<String?>(null) }
     var previousMeaning by remember(entry.id, entry.word, entry.sentence, meaningTarget) { mutableStateOf<String?>(null) }
@@ -958,7 +952,7 @@ internal fun EntryFlashcard(
         modifier = modifier,
         front = {
             CardAudioRow(cardLanguage) {
-                Spacer(Modifier.size(48.dp)) // balances the speaker so the word stays centred on the card
+                Box(Modifier.size(48.dp)) { menu() } // balances the speaker so the word stays centred on the card
                 Text(entry.word, style = wordStyle, modifier = Modifier.weight(1f))
                 WordAudioButton(interactive, onPlayWord)
             }
@@ -967,7 +961,7 @@ internal fun EntryFlashcard(
         },
         back = {
             CardAudioRow(cardLanguage) {
-                Spacer(Modifier.size(48.dp))
+                Box(Modifier.size(48.dp)) { menu() }
                 SelectableCardText(entry.word, wordStyle, cardLanguage, lookup, modifier = Modifier.weight(1f))
                 WordAudioButton(interactive, onPlayWord)
             }
@@ -1008,13 +1002,6 @@ internal fun EntryFlashcard(
                     sentenceTranslation != null -> {
                         Text(sentenceTranslation.text, color = MaterialTheme.colorScheme.onSurfaceVariant, fontStyle = FontStyle.Italic, style = centeredContent(MaterialTheme.typography.bodySmall))
                         TranslationSourceIcon(sentenceTranslation)
-                    }
-                }
-                if (revealed && onPracticeExample != null) {
-                    TextButton(onClick = onPracticeExample, enabled = interactive) {
-                        Icon(Icons.Default.Keyboard, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(Res.string.review_example_dictation))
                     }
                 }
             }
@@ -1075,6 +1062,21 @@ private fun SelectableCardText(text: String, style: TextStyle, language: Languag
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center, propagateMinConstraints = true) { inner() }
         },
     )
+}
+
+/** The card's row follows the card's language, the words of the menu the [direction] of the screen. */
+@Composable
+private fun CardMenu(enabled: Boolean, direction: LayoutDirection, onEdit: () -> Unit, onDelete: () -> Unit) {
+    var expanded by remember(enabled) { mutableStateOf(false) }
+    IconButton(onClick = { expanded = true }, enabled = enabled) {
+        Icon(Icons.Default.MoreVert, stringResource(Res.string.review_more_options))
+    }
+    CompositionLocalProvider(LocalLayoutDirection provides direction) {
+        DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem({ Text(stringResource(Res.string.action_edit)) }, onClick = { expanded = false; onEdit() })
+            DropdownMenuItem({ Text(stringResource(Res.string.action_delete)) }, onClick = { expanded = false; onDelete() })
+        }
+    }
 }
 
 /** Text plus speaker laid out in the card language's direction, so every speaker on both faces

@@ -5,10 +5,13 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 ## Unreleased
 
 - Learn: every group has the same look, writing practice and dictation come right after your next lesson, and the alphabet and the study guide are rows in their groups. The vocabulary review button is gone from this page; Review has its own section.
-- Weekly league: join with one tap, without a Google account. Home asks once and never again after a no. Connect Google later, under League settings, to keep your league account on a new phone.
+- Weekly league: join with one tap, without a Google account. After a no, Home stays quiet for a month before it asks again. Connect Google later, under League settings, to keep your league account on a new phone.
 - Weekly league: the ready-made names are gone. Strangers see an emblem and points. For your friend groups you can write a name of your own, and any member can hide a name.
 - Phone: choose the three to five buttons of the bottom bar and their order, in Settings or by holding the bar. Main sections you take off the bar stay on Home.
-- Review: practice a card's example sentence as dictation, in the same three rounds.
+- Review: practice a card's example sentence as dictation, in the same three rounds. The keyboard button next to the microphone opens it once the card is turned.
+- Review: edit and delete are in a menu on the card itself.
+- Dictation on Android: the page no longer jumps with every letter when it opens from a card or a lesson. The paper is a plain ruled sheet without the typewriter roller, and it gets most of the room: sound, hint and Continue share one row above the keyboard, and the three rounds and a percentage replace the progress bar.
+- TCF practice: the AI model grades your answer with a level and a mark out of 20, and gives feedback. The self-rating slider is gone.
 - Dictation: a mechanical keyboard sound.
 - Dictation in French: 22 new lessons. Ten are for level B2, and twelve (three per level) practice words that sound alike but are written differently, such as et and est. Accents always count in those twelve.
 - Dictation: in the round without sound, you hear the sentence as soon as you have written it right, and you can play it again.

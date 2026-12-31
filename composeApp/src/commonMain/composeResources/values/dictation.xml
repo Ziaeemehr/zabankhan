@@ -41,6 +41,8 @@
     <string name="dictation_lesson_done">Done</string>
     <string name="dictation_next_lesson">Next lesson</string>
     <string name="dictation_all_lessons">All lessons</string>
+    <string name="dictation_finish">Finish</string>
+    <string name="dictation_repeat_example">Repeat this example</string>
     <string name="dictation_repeat_lesson">Repeat this lesson</string>
     <string name="learn_write_key_sound">Typing sound</string>
     <string name="dictation_voice_video">Video</string>

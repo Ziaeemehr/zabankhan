@@ -41,6 +41,8 @@
     <string name="dictation_lesson_done">انجام شد</string>
     <string name="dictation_next_lesson">درس بعدی</string>
     <string name="dictation_all_lessons">همهٔ درس‌ها</string>
+    <string name="dictation_finish">پایان</string>
+    <string name="dictation_repeat_example">تکرار این مثال</string>
     <string name="dictation_repeat_lesson">تکرار همین درس</string>
     <string name="learn_write_key_sound">صدای تایپ</string>
     <string name="dictation_voice_video">ویدیو</string>

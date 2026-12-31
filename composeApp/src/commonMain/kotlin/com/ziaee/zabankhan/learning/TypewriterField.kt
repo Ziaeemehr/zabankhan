@@ -1,5 +1,6 @@
 package com.ziaee.zabankhan.learning
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -22,6 +23,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -33,6 +35,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.sp
@@ -251,11 +254,14 @@ private fun markedTyping(marks: TypingMarks, strictAccents: Boolean, red: Color,
     )
 }
 
+internal val typewriterLine = 32.sp
+
 private val typingKeyboard = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done)
 
 @Composable
 internal fun typewriterStyle(sentence: String, direction: TextDirection) = contentStyle(sentence).copy(
-    textDirection = direction, fontFamily = FontFamily.Monospace, fontSize = 20.sp, lineHeight = 32.sp,
+    textDirection = direction, fontFamily = FontFamily.Monospace, fontSize = 20.sp, lineHeight = typewriterLine,
+    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None), // Every line fills its ruled row.
 )
 
 /** Types [sentence] from hearing: each key sounds like a typewriter and a wrong letter turns red at once. */
@@ -301,6 +307,7 @@ internal fun PaperTypingField(
     ink: Color,
     red: Color,
     orange: Color,
+    placeholder: String,
     onDone: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -314,7 +321,7 @@ internal fun PaperTypingField(
             field = it.copy(text = it.text.typingInput(sentence))
             typeWithSound(value, field.text, clips, onValueChange)
         },
-        minLines = 2,
+        minLines = 3,
         textStyle = typewriterStyle(sentence, direction).copy(color = ink),
         cursorBrush = SolidColor(lessonBlue),
         visualTransformation = markedTyping(marks, strictAccents, red, orange),
@@ -324,5 +331,15 @@ internal fun PaperTypingField(
         modifier = modifier.fillMaxWidth().onPreviewKeyEvent { event ->
             (onDone != null && event.type == KeyEventType.KeyDown && (event.key == Key.Enter || event.key == Key.NumPadEnter)).also { if (it) onDone?.invoke() }
         }.semantics { contentDescription = label },
+        decorationBox = { input ->
+            // The text keeps the full width, or a left-to-right line would start in the middle of a right-to-left screen.
+            Box(propagateMinConstraints = true) {
+                if (value.isEmpty()) Text(
+                    placeholder, Modifier.fillMaxWidth().clearAndSetSemantics {}, color = ink.copy(alpha = .5f), maxLines = 1,
+                    style = contentStyle(placeholder).copy(fontSize = 16.sp, lineHeight = typewriterLine),
+                )
+                input()
+            }
+        },
     )
 }

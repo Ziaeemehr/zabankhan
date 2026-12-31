@@ -61,9 +61,9 @@ fun buildFeedbackSystemPrompt(kind: FeedbackKind, targetLanguageName: String, me
 
 fun buildSpeechFeedbackUser(expected: String, heard: String): String = "Expected sentence:\n$expected\n\nRecognized transcript:\n$heard"
 
-/** With a [taskId] the last feedback stays on the screen while the learner corrects the text; without one it goes away with the text it was about. */
+/** With [graded] a mark at the start of the feedback shows as a card. With a [taskId] the last feedback stays on the screen while the learner corrects the text; without one it goes away with the text it was about. */
 @Composable
-fun AssistantFeedbackPanel(system: String, user: String, languageCode: String?, settings: AppSettings, enabled: Boolean = true, buttonLabel: String, buttonModifier: Modifier = Modifier, taskId: String? = null) {
+fun AssistantFeedbackPanel(system: String, user: String, languageCode: String?, settings: AppSettings, enabled: Boolean = true, buttonLabel: String, buttonModifier: Modifier = Modifier, taskId: String? = null, graded: Boolean = false) {
     val container = LocalAppContainer.current
     val service = container.assistantService
     val activeModel by service.offline.activeModel.collectAsState() // a finished download adds its provider
@@ -153,7 +153,10 @@ fun AssistantFeedbackPanel(system: String, user: String, languageCode: String?, 
             }
             if (outdated && result.isNotBlank()) Text(stringResource(Res.string.assistant_feedback_outdated),
                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            if (result.isNotBlank()) AssistantSelectable { AssistantMarkdown(result, languageCode, Modifier.fillMaxWidth()) }
+            val grade = remember(result, graded) { if (graded) examGrade(result) else null }
+            grade?.let { ExamGradeCard(it) }
+            val feedback = grade?.feedback ?: result
+            if (feedback.isNotBlank()) AssistantSelectable { AssistantMarkdown(feedback, languageCode, Modifier.fillMaxWidth()) }
         }
         failure?.let { Text(stringResource(Res.string.assistant_failed, it), color = MaterialTheme.colorScheme.error) }
     }
