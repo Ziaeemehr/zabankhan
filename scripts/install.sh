@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Build and install zabankhan on a device.
 # Usage: scripts/install.sh <android|ipad|mac> <debug|release|latest> [play]
-#        scripts/install.sh status
+#        scripts/install.sh status [ipad]
 #        scripts/install.sh pair <name> <password>
 #   android latest: download the newest GitHub release APK and install it (no build).
 #   ipad latest: download the newest GitHub release IPA, re-sign it with the local profiles, install (no build).
@@ -19,7 +19,7 @@ set -euo pipefail
 usage() {
   cat >&2 <<'HELP'
 Usage: scripts/install.sh <android|ipad|mac> <debug|release|latest> [play]
-       scripts/install.sh status
+       scripts/install.sh status [ipad]            (ipad: skip the slower phone check)
        scripts/install.sh pair <name> <password>   (used by the installer's QR code)
 
 Targets:
@@ -229,7 +229,8 @@ install_mac_app() {
 
 case $TARGET in
   status)
-    if connect_phone 2>/dev/null; then echo "android wifi"
+    if [[ $BUILD == ipad ]]; then :
+    elif connect_phone 2>/dev/null; then echo "android wifi"
     elif find_usb; then echo "android usb"
     else echo "android off"; fi
     if xcrun devicectl list devices 2>/dev/null | grep -F "$DEVICE_ID" | grep -qE '[[:space:]](available|connected)'; then
