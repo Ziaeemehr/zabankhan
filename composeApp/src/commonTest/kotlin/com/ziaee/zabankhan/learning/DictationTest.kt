@@ -62,42 +62,53 @@ class DictationTest {
         assertEquals(listOf(true, false, true), dictationDiff("j'habite a paris", "J’habite à Paris", french, true).map { it.matches })
     }
 
-    @Test fun sessionGoesThroughThreeRoundsAndSkipsSentencesWithoutMeaning() {
-        var session = DictationSession(listOf(sentence(1), sentence(2, meaning = "")))
-        session = session.next(true).next(true)
-        assertEquals(DictationRound.HEAR to 0, session.round to session.index)
-        session = session.copy(typed = "x").next(false).next(true)
-        assertEquals(DictationRound.MEANING to 0, session.round to session.index)
-        session = session.next(true)
-        assertEquals(DictationRound.DONE, session.round)
+    @Test fun eachSentenceTakesItsStepsBeforeTheNextAndAllComeBackAtTheEnd() {
+        var session = DictationSession(listOf(sentence(1), sentence(2, meaning = ""), sentence(3)))
+        val steps = mutableListOf<Pair<DictationRound, Int>>()
+        var progress = -1f
+        while (session.round != DictationRound.DONE) {
+            steps += session.round to session.index
+            assertTrue(session.progress > progress)
+            progress = session.progress
+            session = session.copy(typed = "x").next(correct = steps.size != 2)
+        }
+        assertEquals(
+            listOf(
+                DictationRound.LISTEN to 0, DictationRound.HEAR to 0, DictationRound.MEANING to 0,
+                DictationRound.LISTEN to 1, DictationRound.HEAR to 1, // no meaning to write from
+                DictationRound.LISTEN to 2, DictationRound.HEAR to 2, DictationRound.MEANING to 2,
+                DictationRound.REVIEW to 0, DictationRound.REVIEW to 2,
+            ),
+            steps,
+        )
         assertEquals(listOf("l:1"), session.missed.map { it.id })
         assertEquals(1f, session.progress)
-        val untranslated = DictationSession(listOf(sentence(1, ""))).next(true).next(true)
+        assertTrue(session.skippedMeanings)
+        val untranslated = DictationSession(listOf(sentence(1, ""), sentence(2, ""))).next(true).next(true).next(true).next(true)
         assertEquals(DictationRound.DONE, untranslated.round)
     }
 
     @Test fun meaningWaitsForPendingTranslationsAndReportsPartialSkips() {
-        val first = sentence(1)
-        val pending = sentence(2, "")
-        val last = sentence(3, "")
-        var session = DictationSession(listOf(first, pending, last), pendingMeanings = setOf(pending.id, last.id))
-        repeat(6) { session = session.next(true) }
+        val lost = sentence(1, "")
+        val late = sentence(2, "")
+        var session = DictationSession(listOf(lost, late), pendingMeanings = setOf(lost.id, late.id)).next(true).next(true)
         assertEquals(DictationRound.MEANING to 0, session.round to session.index)
-
-        session = session.next(true)
-        assertEquals(pending, session.sentence)
         assertTrue(session.waitingForMeaning)
         assertEquals(session, session.next(false))
-        session = session.resolveMeaning(pending.id, "", Languages.ENGLISH.code)
-        assertEquals(last, session.sentence)
+        session = session.resolveMeaning(lost.id, "", Languages.ENGLISH.code)
+        assertEquals(DictationRound.LISTEN to 1, session.round to session.index)
+
+        session = session.next(true).next(true)
         assertTrue(session.waitingForMeaning)
-        session = session.resolveMeaning(last.id, "The translation", Languages.ENGLISH.code)
+        session = session.resolveMeaning(late.id, "The translation", Languages.ENGLISH.code)
         assertFalse(session.waitingForMeaning)
         assertEquals("The translation", session.sentence.meaning)
         session = session.next(true)
+        assertEquals(DictationRound.REVIEW to 1, session.round to session.index)
+        session = session.next(true)
         assertEquals(DictationRound.DONE, session.round)
         assertTrue(session.skippedMeanings)
-        assertEquals(listOf(first.id, last.id), session.answers.filter { it.round == DictationRound.MEANING }.map { it.sentence })
+        assertEquals(listOf(late.id), session.answers.filter { it.round == DictationRound.MEANING }.map { it.sentence })
     }
 
     @Test fun savedMistakeMeaningsRequireTheCurrentLocale() {
