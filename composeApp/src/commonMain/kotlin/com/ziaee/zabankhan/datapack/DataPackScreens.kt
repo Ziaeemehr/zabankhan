@@ -110,7 +110,7 @@ private const val TCF_EXAM_PREFIX = "tcf:"
                 OutlinedButton(enabled = index > 0, onClick = { index-- }) { Text(stringResource(Res.string.pack_previous)) }
                 Button(enabled = index < task.items.lastIndex, onClick = { index++ }) { Text(stringResource(Res.string.pack_next)) }
             }
-            Text(pack!!.questions.source.title + " — " + pack!!.questions.source.url, style = MaterialTheme.typography.bodySmall)
+            Text(pack!!.questions.source.title, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

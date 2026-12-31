@@ -20,7 +20,7 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 - Review: in Persian too, the answer buttons run from "Again" on the left to "Good" on the right, under the right thumb. The microphone and dictation buttons have a color.
 - Dictation on Android: the page no longer jumps with every letter when it opens from a card or a lesson. The paper is a plain ruled sheet without the typewriter roller, and it gets most of the room: sound, hint and Continue share one row above the keyboard, and the three rounds and a percentage replace the progress bar.
 - TCF practice: the AI model grades your answer with a level and a mark out of 20, and gives feedback. The self-rating slider is gone.
-- Dictation goes sentence by sentence: listen and read, write what you hear, write it from its meaning, then the next sentence. After the last one, all sentences come once more from their meanings. A cat celebrates every right sentence and the end of the set.
+- Dictation goes sentence by sentence: listen and read, write what you hear, write it from its meaning, then the next sentence. After the last one, all sentences come once more from their meanings. A cat celebrates every right sentence and the end of the set. It stays in sight for two seconds, also on a phone with animations turned off.
 - Dictation: a missing or extra apostrophe now counts as a mistake (t'appelles, not tappelles).
 - Dictation: a word with a missing or extra comma turns orange. A new setting, off by default, counts commas as mistakes.
 - Dictation and writing: a mechanical keyboard sound, now the default. A sound you chose yourself stays.
