@@ -49,9 +49,9 @@ import com.ziaee.zabankhan.speech.ShadowPhase
 import com.ziaee.zabankhan.ui.theme.ReadingPalette
 
 private val RecordingColor = Color(0xFFC62828)
-private fun matchedColor(dark: Boolean) = if (dark) Color(0xFF81C784) else Color(0xFF2E7D32)
-private fun missedColor(dark: Boolean) = if (dark) Color(0xFFFF8A80) else Color(0xFFC62828)
-@Composable private fun themeIsDark() = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+internal fun matchedColor(dark: Boolean) = if (dark) Color(0xFF81C784) else Color(0xFF2E7D32)
+internal fun missedColor(dark: Boolean) = if (dark) Color(0xFFFF8A80) else Color(0xFFC62828)
+@Composable internal fun themeIsDark() = MaterialTheme.colorScheme.surface.luminance() < 0.5f
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -84,33 +84,37 @@ internal fun ShadowingPanel(
                     Text(state.sentenceText, Modifier.fillMaxWidth(), color = palette.ink, style = MaterialTheme.typography.bodyLarge)
                 }
                 if (busy) LiveShadowing(live, state.sentenceText, lang, wave = palette.accent, ink = palette.ink, dark = dark)
-                ShadowingStatus(state, palette, dark)
+                ShadowingStatus(state.phase, state.sentenceText, palette.accent, palette.inkFaded, dark)
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            PanelAction(Icons.Default.Refresh, stringResource(Res.string.shadowing_retry), palette, onRetry)
-            PanelAction(Icons.AutoMirrored.Filled.VolumeUp, stringResource(Res.string.shadowing_play_original), palette, onPlayOriginal)
-            Surface(
-                shape = CircleShape,
-                color = if (recording) RecordingColor else palette.accent.copy(alpha = if (isPlaying) 0.4f else 1f),
-                modifier = Modifier.size(72.dp).tapToRecord(recording, onPressStart, onPressEnd, onPressCancel)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    RecordIcon(recording, Modifier.size(32.dp), if (!recording && palette.accent.luminance() > 0.4f) Color(0xFF1A1A1A) else Color.White)
+        // Media buttons keep their order in Persian too, like the playback bar: previous left, next right.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                PanelAction(Icons.Default.Refresh, stringResource(Res.string.shadowing_retry), palette, onRetry)
+                PanelAction(Icons.AutoMirrored.Filled.VolumeUp, stringResource(Res.string.shadowing_play_original), palette, onPlayOriginal)
+                Surface(
+                    shape = CircleShape,
+                    color = if (recording) RecordingColor else palette.accent.copy(alpha = if (isPlaying) 0.4f else 1f),
+                    modifier = Modifier.size(72.dp).tapToRecord(recording, onPressStart, onPressEnd, onPressCancel)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        RecordIcon(recording, Modifier.size(32.dp), if (!recording && palette.accent.luminance() > 0.4f) Color(0xFF1A1A1A) else Color.White)
+                    }
                 }
+                PanelAction(Icons.Default.Headphones, stringResource(Res.string.shadowing_replay_mine), palette, onReplayMine,
+                    enabled = state.hasRecording && state.phase != ShadowPhase.Playing && !busy)
+                PanelAction(Icons.AutoMirrored.Filled.ArrowForward, stringResource(Res.string.shadowing_next), palette, onNext)
             }
-            PanelAction(Icons.Default.Headphones, stringResource(Res.string.shadowing_replay_mine), palette, onReplayMine,
-                enabled = state.hasRecording && state.phase != ShadowPhase.Playing && !busy)
-            PanelAction(Icons.AutoMirrored.Filled.ArrowForward, stringResource(Res.string.shadowing_next), palette, onNext)
         }
     }
 }
 
 /** What to do now, or how the take went. */
 @Composable
-private fun ShadowingStatus(state: ShadowingState, palette: ReadingPalette, dark: Boolean) {
-    val pace = (state.phase as? ShadowPhase.Result)?.pace
-    val text = when (val p = state.phase) {
+internal fun ShadowingStatus(phase: ShadowPhase, sentence: String, accent: Color = MaterialTheme.colorScheme.primary,
+    faded: Color = MaterialTheme.colorScheme.onSurfaceVariant, dark: Boolean = themeIsDark()) {
+    val pace = (phase as? ShadowPhase.Result)?.pace
+    val text = when (phase) {
         ShadowPhase.Recording -> stringResource(Res.string.shadowing_listening)
         ShadowPhase.Saving -> stringResource(Res.string.shadowing_recognizing)
         is ShadowPhase.Result -> pace?.let {
@@ -121,16 +125,16 @@ private fun ShadowingStatus(state: ShadowingState, palette: ReadingPalette, dark
             }, ((it.ratio * 10).toInt() / 10f).toString())
         } ?: return
         ShadowPhase.Recorded -> stringResource(Res.string.shadowing_replay_mine)
-        is ShadowPhase.Error -> stringResource(if (p.notHeard) Res.string.shadowing_not_heard else Res.string.shadowing_engine_failed)
+        is ShadowPhase.Error -> stringResource(if (phase.notHeard) Res.string.shadowing_not_heard else Res.string.shadowing_engine_failed)
         ShadowPhase.Playing -> stringResource(Res.string.speech_listen)
-        ShadowPhase.Idle -> if (state.sentenceText.isEmpty()) stringResource(Res.string.shadowing_waiting_for_audio)
+        ShadowPhase.Idle -> if (sentence.isEmpty()) stringResource(Res.string.shadowing_waiting_for_audio)
             else desktopStringResource(Res.string.shadowing_tap_to_speak, Res.string.shadowing_click_to_speak)
     }
     val color = when {
-        state.phase is ShadowPhase.Error -> missedColor(dark)
+        phase is ShadowPhase.Error -> missedColor(dark)
         pace?.rating == PaceRating.GOOD -> matchedColor(dark)
-        state.phase == ShadowPhase.Recording -> palette.accent
-        else -> palette.inkFaded
+        phase == ShadowPhase.Recording -> accent
+        else -> faded
     }
     Surface(shape = MaterialTheme.shapes.large, color = color.copy(alpha = 0.12f), contentColor = color) {
         Text(text, Modifier.padding(horizontal = 14.dp, vertical = 5.dp), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
@@ -147,7 +151,7 @@ private fun PanelAction(icon: ImageVector, name: String, palette: ReadingPalette
     }
 }
 
-/** Shared word result for reading and video shadowing. */
+/** The sentence with its missed words marked. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ShadowingAlignment(alignment: com.ziaee.zabankhan.speech.AlignmentResult, dark: Boolean = themeIsDark()) {

@@ -6,6 +6,7 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 
 - Shadowing in texts and videos: you see the wave of your voice and your words while you speak, and words of the sentence turn green at once. After the take, missed words are red; the count of right words is no longer shown.
 - Shadowing in texts has a clearer panel: the sentence is in a card, and the buttons are framed icons in one row.
+- Video shadowing: the sentence is easier to read, the word being spoken is bold, and the result colors the sentence itself, so there is nothing to scroll to. Next and previous play the sentence at once, and keep their usual sides in the Persian interface. The auto-pause button is gone, because a sentence always stops at its end here.
 - Shadowing on Android: a pause in the middle of a sentence no longer loses the words before it.
 - Weekly league: join with one tap, without a Google account. Home asks once and never again after a no. Connect Google later, under League settings, to keep your league account on a new phone.
 - Weekly league: the ready-made names are gone. Strangers see an emblem and points. For your friend groups you can write a name of your own, and any member can hide a name.

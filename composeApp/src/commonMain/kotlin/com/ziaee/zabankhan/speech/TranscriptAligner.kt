@@ -6,6 +6,16 @@ import com.ziaee.zabankhan.lang.normalizeForMatch
 data class WordResult(val word: String, val matched: Boolean)
 data class AlignmentResult(val words: List<WordResult>, val matched: Int, val total: Int)
 
+/** Where the compared words stand in [text], so the result can be shown on the sentence itself. */
+internal fun AlignmentResult.rangesIn(text: String): List<Pair<IntRange, Boolean>> {
+    var from = 0
+    return words.mapNotNull { word ->
+        val at = text.indexOf(word.word, from).takeIf { it >= 0 } ?: return@mapNotNull null
+        from = at + word.word.length
+        (at until from) to word.matched
+    }
+}
+
 /** Lenient pass mark: recognizers drop or garble words. */
 fun AlignmentResult.passes(threshold: Float = 0.7f): Boolean = total > 0 && matched.toFloat() / total >= threshold
 

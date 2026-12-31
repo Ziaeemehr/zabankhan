@@ -38,4 +38,10 @@ class LiveSpeechTest {
         assertEquals("le", live.text.value)
         assertIs<ShadowPhase.Result>(c.phase.value)
     }
+    @Test fun resultWordsAreFoundInTheSentence() {
+        val text = "L'ami de l'ami dort, enfin."
+        val ranges = TranscriptAligner.align(text, "l'ami dort enfin", Languages.FRENCH).rangesIn(text)
+        assertEquals(listOf("L'", "ami", "de", "l'", "ami", "dort", "enfin"), ranges.map { text.substring(it.first) })
+        assertEquals(listOf("dort", "enfin"), ranges.takeLast(2).filter { it.second }.map { text.substring(it.first) })
+    }
 }

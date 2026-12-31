@@ -791,18 +791,21 @@ import com.ziaee.zabankhan.ui.Icon
                                     controller?.pause(); controller?.seekTo(sentences[next].startMs)
                                 },
                                 replay = { i -> shadowIndex = i; val cue = sentences[i]; replayShadowCue(checkNotNull(controller), cue.startMs, cue.endMs, rate) },
-                                rate = rate, onRateChange = { rate = it }, autoPause = autoPauseShadow, onAutoPauseChange = { autoPauseShadow = it },
+                                rate = rate, onRateChange = { rate = it },
                                 translationOn = settings.watchTranslationEnabled,
                                 onTranslationToggle = { val enable = !settings.watchTranslationEnabled; scope.launch { vm.container.settings.setWatchTranslationEnabled(enable) } },
                                 pauseOriginal = { controller?.pause() },
-                                sentenceContent = { text ->
+                                sentenceContent = { text, wordColors ->
                                     val unit = sentences[shadowIdx]
                                     val mi = merged.unitIndex(findCueIndex(cueList, unit.startMs).coerceAtLeast(0)).coerceIn(0, (sentences.size - 1).coerceAtLeast(0))
-                                    val big = MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center, textDirection = TextDirection.Content)
-                                    TranscriptSentence(text, lang, highlighter, idiomMatcher, settings.savedWordColor, big, false, null, onLayout = {}, onLookup = { query ->
+                                    // A long sentence must leave room for its translation, the wave and the result.
+                                    val size = if (text.length > 70) MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, lineHeight = 26.sp) else MaterialTheme.typography.titleLarge
+                                    val big = size.copy(textAlign = TextAlign.Center, textDirection = TextDirection.Content)
+                                    val spoken = highlightedRange.takeIf { playing && sentenceIndex == shadowIdx }
+                                    TranscriptSentence(text, lang, highlighter, idiomMatcher, settings.savedWordColor, big, true, spoken, onLayout = {}, onLookup = { query ->
                                         controller?.pause()
                                         sentences.getOrNull(mi)?.let { selection = ReaderSelection(query, it.text, offsets[mi] until offsets[mi] + it.text.length, false) }
-                                    }, onCopy = null)
+                                    }, onCopy = null, restAlpha = if (spoken == null) 1f else .85f, wordColors = wordColors)
                                 },
                                 translation = { text ->
                                     LaunchedEffect(text, settings.watchTranslationEnabled) { if (settings.watchTranslationEnabled) translations.load(text) }

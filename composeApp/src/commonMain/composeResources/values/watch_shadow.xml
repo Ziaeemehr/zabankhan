@@ -5,10 +5,9 @@
     <string name="shadow_repeat_count">Repeat: %1$d×</string>
     <string name="shadow_counter">%1$d / %2$d</string>
     <string name="shadow_speed_label">Speed: %1$s×</string>
-    <string name="shadow_auto_pause_short">Auto-pause</string>
     <string name="shadow_entry_resume_label">Continue where you left off</string>
     <string name="shadow_entry_new_label">Start with a new video</string>
-    <string name="shadow_entry_intro">Shadowing: listen to a sentence, say it the same way, see your score.</string>
+    <string name="shadow_entry_intro">Shadowing: hear a sentence, say it the same way and see which words were right.</string>
     <string name="shadow_step_listen">1. Listen</string>
     <string name="shadow_step_repeat">2. Repeat</string>
     <string name="shadow_step_compare">3. Compare</string>

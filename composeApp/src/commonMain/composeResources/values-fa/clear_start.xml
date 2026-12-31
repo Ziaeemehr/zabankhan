@@ -64,7 +64,7 @@
     <string name="tour_shadow_compare_title">۳. مقایسه کنید</string>
     <string name="tour_shadow_compare_text">صدای خودتان را بشنوید و با جملهٔ اصلی بسنجید.</string>
     <string name="tour_shadow_options_title">سخت بود؟</string>
-    <string name="tour_shadow_options_text">سرعت را کم کنید، تعداد تکرار را بیشتر کنید یا توقف خودکار را روشن بگذارید.</string>
+    <string name="tour_shadow_options_text">سرعت را کم کنید یا تکرار جمله را بیشتر کنید.</string>
     <string name="tour_cards">فلش‌کارت</string>
     <string name="tour_cards_recall_title">اول به یاد بیاورید</string>
     <string name="tour_cards_recall_text">معنی را در ذهنتان بگویید، بعد روی کارت بزنید.</string>
