@@ -64,7 +64,7 @@
     <string name="tour_shadow_compare_title">3. Compare</string>
     <string name="tour_shadow_compare_text">Hear your own voice and compare it with the original.</string>
     <string name="tour_shadow_options_title">Too hard?</string>
-    <string name="tour_shadow_options_text">Lower the speed, repeat the sentence more often or keep auto-pause on.</string>
+    <string name="tour_shadow_options_text">Lower the speed or repeat the sentence more often.</string>
     <string name="tour_cards">Flashcards</string>
     <string name="tour_cards_recall_title">Remember first</string>
     <string name="tour_cards_recall_text">Say the meaning in your mind, then tap the card.</string>

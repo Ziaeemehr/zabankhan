@@ -11,9 +11,11 @@ private const val MAX_GAIN = 8
 fun normalizeGain(pcm: ShortArray): ShortArray {
     val peak = pcm.maxOfOrNull { abs(it.toInt()) } ?: return pcm
     if (peak == 0 || peak >= TARGET_PEAK) return pcm
-    val gain = minOf(TARGET_PEAK.toDouble() / peak, MAX_GAIN.toDouble())
+    val gain = gainFor(peak)
     return ShortArray(pcm.size) { i -> (pcm[i] * gain).toInt().coerceIn(-32_768, 32_767).toShort() }
 }
+
+internal fun gainFor(peak: Int): Double = (TARGET_PEAK.toDouble() / peak).coerceIn(1.0, MAX_GAIN.toDouble())
 
 /** Feeds audio in chunks with short pauses: Google's recognizer overflows its buffer
  * (MICROPHONE_AUDIO_BUFFER_OVERFLOW) when a whole recording arrives at once. */

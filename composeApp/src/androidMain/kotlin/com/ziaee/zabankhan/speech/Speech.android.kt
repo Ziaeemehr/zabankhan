@@ -86,6 +86,7 @@ actual fun createDeviceTts(): Tts = sharedTts
 private class AndroidRecognizer(
     private val resolveLocale: (String) -> String = { learningSpeechLanguage(it).sttLocale },
 ) : SpeechRecognizer {
+    override var live: LiveSpeech? = null
     private var engine: AndroidSpeechEngine? = null
     private var released: CompletableDeferred<Unit>? = null
     private var recording: ShortArray? = null
@@ -98,7 +99,7 @@ private class AndroidRecognizer(
         val end = CompletableDeferred<Unit>()
         engine = current; released = end; clearRecording()
         try {
-            current.start()
+            current.start(this, live)
             val freeSpeech = maxMs > 15_000
             // The screen must not count on while nobody listens any more: the learner can start the next take.
             val ownEnd = if (freeSpeech) launch { current.awaitOwnEnd(); end.complete(Unit) } else null
@@ -119,6 +120,7 @@ private class AndroidRecognizer(
     override fun clearRecording() { stopReplay(); recording = null }
 }
 private class SelectedRecognizer : SpeechRecognizer {
+    override var live: LiveSpeech? = null
     private var current: SpeechRecognizer? = null
     override val hasRecording get() = current?.hasRecording == true
     override suspend fun listenOnce(langCode: String, maxMs: Long): Result<RecognizedSpeech> {
@@ -127,6 +129,7 @@ private class SelectedRecognizer : SpeechRecognizer {
         // Offline selected but model not downloaded yet: use the system recognizer instead of failing.
         // The reverse too: a phone without a recognition service uses the downloaded model.
         val next = if ((RecognitionSettings.engine == "offline" || !AndroidSpeechEngine.isAvailable(speechContext)) && language.offlineSpeechModel != null && VoskModelManager(language).isInstalled()) VoskRecognizer() else AndroidRecognizer()
+        next.live = live
         current = next
         return next.listenOnce(langCode, maxMs)
     }

@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -33,7 +34,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable internal fun TranscriptSentence(
     text: String, lang: LanguageSpec, highlighter: VocabHighlighter, idiomMatcher: IdiomMatcher, savedWordColor: String,
     textStyle: TextStyle, current: Boolean, activeRange: IntRange?, onLayout: (TextLayoutResult) -> Unit,
-    onLookup: (String) -> Unit, onCopy: (() -> Unit)?
+    onLookup: (String) -> Unit, onCopy: (() -> Unit)?,
+    restAlpha: Float = .7f, wordColors: List<Pair<IntRange, Color>> = emptyList(),
 ) {
     val matches = remember(text, highlighter) { highlighter.findMatches(text) }
     val idioms = remember(text, idiomMatcher) { idiomMatcher.match(text) }
@@ -41,7 +43,7 @@ import org.jetbrains.compose.resources.stringResource
     val colors = remember(savedWordColor, dark) { VocabStatus.entries.associateWith { it.savedWordBackground(savedWordColor, dark) } }
     val ink = MaterialTheme.colorScheme.onSurface
     val idiomColor = MaterialTheme.colorScheme.tertiary
-    val annotated = remember(text, lang, matches, colors, current, activeRange, idioms, ink, idiomColor) {
+    val annotated = remember(text, lang, matches, colors, current, activeRange, idioms, ink, idiomColor, restAlpha, wordColors) {
         buildAnnotatedString {
             tokenizeSubtitle(text, lang).forEach { token ->
                 if (token.isWord) pushStringAnnotation("word", token.text)
@@ -50,8 +52,9 @@ import org.jetbrains.compose.resources.stringResource
             }
             matches.forEach { match -> addStyle(SpanStyle(background = colors.getValue(match.status),
                 textDecoration = if (match.status == VocabStatus.LEARNED) null else TextDecoration.Underline), match.range.first, match.range.last + 1) }
-            if (current) addStyle(SpanStyle(color = ink.copy(alpha = .7f)), 0, length)
+            if (current) addStyle(SpanStyle(color = ink.copy(alpha = restAlpha)), 0, length)
             idioms.forEach { addStyle(SpanStyle(color = idiomColor, fontWeight = FontWeight.Medium), it.startChar, it.endChar) }
+            wordColors.forEach { (range, color) -> addStyle(SpanStyle(color = color), range.first, range.last + 1) }
             if (current && activeRange != null) {
                 addStyle(SpanStyle(color = ink, fontWeight = FontWeight.Bold),
                     activeRange.first.coerceIn(0, length), (activeRange.last + 1).coerceIn(0, length))

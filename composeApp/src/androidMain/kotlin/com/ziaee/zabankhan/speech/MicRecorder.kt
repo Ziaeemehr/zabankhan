@@ -20,7 +20,7 @@ actual class MicRecorder {
     @Volatile private var size = 0
 
     @SuppressLint("MissingPermission")
-    actual fun start() {
+    actual fun start(onChunk: ((ShortArray, Int) -> Unit)?) {
         if (running) return
         val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val r = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, SAMPLE_RATE,
@@ -33,7 +33,7 @@ actual class MicRecorder {
             val chunk = ShortArray(1024)
             while (running && size < MAX_SAMPLES) {
                 val n = r.read(chunk, 0, minOf(chunk.size, MAX_SAMPLES - size))
-                if (n > 0) { System.arraycopy(chunk, 0, buffer, size, n); size += n }
+                if (n > 0) { System.arraycopy(chunk, 0, buffer, size, n); size += n; onChunk?.invoke(chunk, n) }
             }
         }
     }

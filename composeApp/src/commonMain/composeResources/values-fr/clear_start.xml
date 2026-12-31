@@ -64,7 +64,7 @@
     <string name="tour_shadow_compare_title">3. Comparez</string>
     <string name="tour_shadow_compare_text">Écoutez votre voix et comparez-la à l’original.</string>
     <string name="tour_shadow_options_title">Trop difficile ?</string>
-    <string name="tour_shadow_options_text">Ralentissez, augmentez les répétitions ou gardez la pause automatique.</string>
+    <string name="tour_shadow_options_text">Réduisez la vitesse ou répétez la phrase plus souvent.</string>
     <string name="tour_cards">Cartes</string>
     <string name="tour_cards_recall_title">Rappelez-vous d’abord</string>
     <string name="tour_cards_recall_text">Dites le sens dans votre tête, puis touchez la carte.</string>
