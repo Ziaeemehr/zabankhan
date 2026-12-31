@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.ziaee.zabankhan.resources.Res
+import com.ziaee.zabankhan.resources.release_announcement_240_body
+import com.ziaee.zabankhan.resources.release_announcement_240_title
 import com.ziaee.zabankhan.resources.release_announcement_230_body
 import com.ziaee.zabankhan.resources.release_announcement_230_title
 import com.ziaee.zabankhan.resources.release_announcement_220_body
@@ -35,6 +37,7 @@ import kotlinx.coroutines.flow.map
 internal data class ReleaseAnnouncement(val id: String, val release: String, val title: StringResource, val body: StringResource, val icon: ImageVector = Icons.Default.Campaign)
 
 internal val releaseAnnouncements = listOf(
+    ReleaseAnnouncement("release-2.4.0-dictation-shadowing", "2.4.0", Res.string.release_announcement_240_title, Res.string.release_announcement_240_body),
     ReleaseAnnouncement("release-2.3.0-league-dictation", "2.3.0", Res.string.release_announcement_230_title, Res.string.release_announcement_230_body),
     ReleaseAnnouncement("release-2.2.0-italian-russian", "2.2.0", Res.string.release_announcement_220_title, Res.string.release_announcement_220_body),
     ReleaseAnnouncement("release-2.1.0-sync-spanish", "2.1.0", Res.string.release_announcement_210_title, Res.string.release_announcement_210_body),

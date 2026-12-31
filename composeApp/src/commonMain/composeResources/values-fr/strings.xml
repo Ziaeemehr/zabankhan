@@ -515,6 +515,8 @@
     <string name="release_announcement_delete">Supprimer</string>
     <string name="release_announcements_empty">Aucune annonce.</string>
     <string name="release_announcement_dismiss">Masquer l’annonce</string>
+    <string name="release_announcement_240_title">Dictée phrase par phrase et shadowing en direct</string>
+    <string name="release_announcement_240_body">La dictée avance maintenant phrase par phrase : écoutez et lisez, écrivez ce que vous entendez, puis écrivez à partir du sens. Vous pouvez aussi la lancer depuis une carte de révision ou une phrase de vidéo, et le français compte 22 nouvelles leçons. Pendant le shadowing, vous voyez l’onde de votre voix et vos mots au moment où vous parlez. Vous rejoignez la ligue de la semaine d’un seul geste, sans Google. Dans l’entraînement au TCF, l’IA donne à votre réponse une note estimée sur 20. La synchronisation Google Drive comprend aussi vos progrès.</string>
     <string name="release_announcement_230_title">Ligue de la semaine et dictée</string>
     <string name="release_announcement_230_body">La ligue de la semaine est nouvelle et facultative : connectez-vous avec Google et comparez vos points avec 25 apprenants au maximum, ou avec vos amis grâce à un code. Les autres voient un emblème ; le prénom est facultatif et seuls vos amis le voient, sauf si vous en décidez autrement. Dans la nouvelle section Dictée, vous écoutez et écrivez, avec 30 leçons par langue. L’accueil peut vous guider vers une prochaine étape, et son point d’interrogation ouvre une visite en images de chaque section.</string>
     <string name="release_announcement_220_title">Italien, russe et programme du jour</string>

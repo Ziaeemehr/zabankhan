@@ -519,6 +519,8 @@
     <string name="release_announcement_delete">Delete</string>
     <string name="release_announcements_empty">No announcements.</string>
     <string name="release_announcement_dismiss">Dismiss announcement</string>
+    <string name="release_announcement_240_title">Dictation by sentence and live shadowing</string>
+    <string name="release_announcement_240_body">Dictation now takes one sentence at a time: listen and read, write what you hear, then write it from its meaning. You can also start it from a review card or a video sentence, and French has 22 new lessons. While you practice shadowing, you see the wave of your voice and your words as you speak. You can join the weekly league with one tap, without Google. In TCF practice, the AI model gives your answer an estimated mark out of 20. Google Drive sync now includes your learning progress.</string>
     <string name="release_announcement_230_title">Weekly league and dictation</string>
     <string name="release_announcement_230_body">The weekly league is new and optional: sign in with Google and compare your weekly points with up to 25 learners, or with friends through an invite code. Others see an emblem; a first name is optional, and only friends see it unless you decide otherwise. In the new dictation section you listen and write, with 30 lessons per language. Home can guide you to one next step, and its question mark opens a picture tour of every section.</string>
     <string name="release_announcement_220_title">Italian, Russian and a daily plan</string>

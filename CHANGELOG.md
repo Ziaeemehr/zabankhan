@@ -2,36 +2,47 @@
 
 User-visible changes per release. Release notes on GitHub carry the same text in English and Persian.
 
-## Unreleased
+## 2.4.0
 
-- Learn: every group has the same look, writing practice and dictation come right after your next lesson, and the alphabet and the study guide are rows in their groups. The vocabulary review button is gone from this page; Review has its own section.
-- Weekly league: join with one tap, without a Google account. After a no, Home stays quiet for a month before it asks again. Connect Google later, under League settings, to keep your league account on a new phone.
-- Shadowing in texts and videos: you see the wave of your voice and your words while you speak, and words of the sentence turn green at once. After the take, missed words are red; the count of right words is no longer shown.
-- Shadowing in texts has a clearer panel: the sentence is in a card, and the buttons are framed icons in one row.
-- Video shadowing: the sentence is easier to read, the word being spoken is bold, and the result colors the sentence itself, so there is nothing to scroll to. Next and previous play the sentence at once, and keep their usual sides in the Persian interface. The auto-pause button is gone, because a sentence always stops at its end here.
-- Video shadowing: a dictation button practices the sentence on the screen in three rounds.
-- Shadowing on Android: a pause in the middle of a sentence no longer loses the words before it.
-- Weekly league: the ready-made names are gone. Strangers see an emblem and points. For your friend groups you can write a name of your own, and any member can hide a name.
-- Phone: choose the three to five buttons of the bottom bar and their order, in Settings or by holding the bar. Main sections you take off the bar stay on Home.
-- Review: practice a card's example sentence as dictation, in the same three rounds. The keyboard button next to the microphone opens it once the card is turned.
-- Review: edit and delete are in a menu on the card itself.
-- Review: speaking practice on a card shows the wave of your voice and your words while you speak, as in texts. The card scrolls to the sentence when you start. After the take, missed words are red; the count of right words is gone. The AI feedback button is gone from here: it only read the recognized words, which the colors already show.
-- Review: the pronunciation plays by itself on both sides of a card, the word on the front and the example sentence on the back. Settings can limit it to one side or turn it off, and a choice you made before stays.
-- Review: in Persian too, the answer buttons run from "Again" on the left to "Good" on the right, under the right thumb. The microphone and dictation buttons have a color.
-- Dictation on Android: the page no longer jumps with every letter when it opens from a card or a lesson. The paper is a plain ruled sheet without the typewriter roller, and it gets most of the room: sound, hint and Continue share one row above the keyboard, and the three rounds and a percentage replace the progress bar.
+Dictation
+- Dictation goes sentence by sentence: listen and read, write what you hear, write it from its meaning, then the next sentence. After the last one, all sentences come once more from their meanings. A cat celebrates every right sentence and the end of the set.
+- French: 22 new lessons. Ten are for level B2, and twelve (three per level) practice words that sound alike but are written differently, such as et and est. Accents always count in those twelve.
+- Practice the example sentence of a card, or the sentence of a shadowed video, as dictation.
+- A missing or extra apostrophe now counts as a mistake (t'appelles, not tappelles). A word with a missing or extra comma turns orange; a new setting, off by default, counts commas as mistakes.
+- When you write from the meaning, you hear the sentence as soon as it is right.
+- The page has more room for your text and no longer jumps while you type on Android. A mechanical keyboard sound is now the default; a sound you chose yourself stays.
+
+Shadowing
+- In texts, in videos and on cards you see the wave of your voice and your words while you speak, and words of the sentence turn green at once. After the take, missed words are red; the count of right words is no longer shown.
+- Texts: the sentence is in a card, and the buttons are framed icons in one row.
+- Videos: the sentence is easier to read, the word being spoken is bold, and the result colors the sentence itself. Next and previous play the sentence at once, and keep their usual sides in the Persian interface. The auto-pause button is gone, because a sentence always stops at its end here.
+- Android: a pause in the middle of a sentence no longer loses the words before it.
+
+Review
+- The pronunciation plays by itself on both sides of a card, the word on the front and the example sentence on the back. Settings can limit it to one side or turn it off, and a choice you made before stays.
+- In Persian too, the answer buttons run from "Again" on the left to "Good" on the right, under the right thumb. The microphone and dictation buttons have a color. Edit and delete are in a menu on the card itself.
+- The AI feedback button on speaking practice is gone from cards: it only read the recognized words, which the colors already show.
+
+Weekly league
+- Join with one tap, without a Google account. After a no, Home stays quiet for a month before it asks again. Connect Google later, under League settings, to keep your league account on a new phone.
+- The ready-made names are gone. Strangers see an emblem and points. For your friend groups you can write a name of your own, and any member can hide a name.
+
+Writing and AI
 - TCF practice: the AI model grades your answer with a level and a mark out of 20, and gives feedback. The self-rating slider is gone.
-- Dictation goes sentence by sentence: listen and read, write what you hear, write it from its meaning, then the next sentence. After the last one, all sentences come once more from their meanings. A cat celebrates every right sentence and the end of the set. It stays in sight for two seconds, also on a phone with animations turned off.
-- Dictation: a missing or extra apostrophe now counts as a mistake (t'appelles, not tappelles).
-- Dictation: a word with a missing or extra comma turns orange. A new setting, off by default, counts commas as mistakes.
-- Dictation and writing: a mechanical keyboard sound, now the default. A sound you chose yourself stays.
-- Dictation in French: 22 new lessons. Ten are for level B2, and twelve (three per level) practice words that sound alike but are written differently, such as et and est. Accents always count in those twelve.
-- Dictation: in the round without sound, you hear the sentence as soon as you have written it right, and you can play it again.
-- Writing: your draft stays reachable when AI feedback is long, and the editor has a calmer look, with a button for the typing sound.
-- AI feedback: answers of the cloud model are saved, so the same text costs nothing the second time. "Ask again" gets a new answer. Settings can delete them after one or three months, or at once.
-- AI answers in Persian are aligned to the right, also when a line begins with a French word, and arrows of the on-device model show as arrows.
+- Add your own writing topics and sort them into folders.
+- Your draft stays reachable when AI feedback is long, feedback stays on screen while you edit, and the editor has a calmer look, with a button for the typing sound.
+- Answers of the cloud model are saved, so the same text costs nothing the second time. "Ask again" gets a new answer. Settings can delete them after one or three months, or at once.
+- The assistant has a button on Home and an entry in the desktop sidebar. AI answers in Persian are aligned to the right, also when a line begins with a French word.
+
+Everything else
+- Google Drive sync now includes learning progress: lesson and dictation results, writing, the daily plan, exam answers and study time.
+- Learn: every group has the same look, and writing practice and dictation come right after your next lesson. The vocabulary review button is gone from this page; Review has its own section.
+- Phone: choose the three to five buttons of the bottom bar and their order, in Settings or by holding the bar. Main sections you take off the bar stay on Home.
+- Desktop: choose and order the entries of the sidebar. Closing the window stops the video and its sound at once.
+- PDF: text stays dark under the highlighter, and the pen tools you chose are remembered.
+- WordReference, Collins and Reverso Context open inside the app again.
 - Removing a language now asks: only hide it, or delete its words, texts, progress and downloads too. Deleting needs a tick and saves a backup first.
 - Smaller backups: subtitles that can be downloaded again are left out.
-- Desktop: closing the window stops the video and its sound at once. Before, the sound went on until backup and sync had finished.
 
 ## 2.3.1
 
