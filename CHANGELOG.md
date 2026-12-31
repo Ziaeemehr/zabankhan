@@ -21,6 +21,7 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 - Dictation on Android: the page no longer jumps with every letter when it opens from a card or a lesson. The paper is a plain ruled sheet without the typewriter roller, and it gets most of the room: sound, hint and Continue share one row above the keyboard, and the three rounds and a percentage replace the progress bar.
 - TCF practice: the AI model grades your answer with a level and a mark out of 20, and gives feedback. The self-rating slider is gone.
 - Dictation goes sentence by sentence: listen and read, write what you hear, write it from its meaning, then the next sentence. After the last one, all sentences come once more from their meanings. A cat celebrates every right sentence and the end of the set.
+- Dictation: a missing or extra apostrophe now counts as a mistake (t'appelles, not tappelles).
 - Dictation and writing: a mechanical keyboard sound, now the default. A sound you chose yourself stays.
 - Dictation in French: 22 new lessons. Ten are for level B2, and twelve (three per level) practice words that sound alike but are written differently, such as et and est. Accents always count in those twelve.
 - Dictation: in the round without sound, you hear the sentence as soon as you have written it right, and you can play it again.
