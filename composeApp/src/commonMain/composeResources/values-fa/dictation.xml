@@ -20,6 +20,7 @@
     <string name="dictation_play_slow">پخش آهسته</string>
     <string name="dictation_hint">یک واژه نشان بده</string>
     <string name="dictation_accent_note">نارنجی یعنی اکسان را نگاه کنید. غلط حساب نمی‌شود.</string>
+    <string name="dictation_comma_note">نارنجی یعنی ویرگول را نگاه کنید. غلط حساب نمی‌شود.</string>
     <string name="dictation_settings">صدا و اکسان</string>
     <string name="dictation_key_sound">صدای کلید</string>
     <string name="dictation_sound_old">قدیمی</string>
@@ -30,6 +31,8 @@
     <string name="dictation_case_text">حرف کوچک به جای بزرگ، یا برعکس، قرمز می‌شود و غلط حساب می‌شود.</string>
     <string name="dictation_strict">اکسان دقیق</string>
     <string name="dictation_strict_text">اکسان جاافتاده قرمز می‌شود و غلط حساب می‌شود.</string>
+    <string name="dictation_commas">ویرگول هم حساب شود</string>
+    <string name="dictation_commas_text">ویرگول جاافتاده یا اضافه قرمز می‌شود و غلط حساب می‌شود.</string>
     <string name="dictation_count">%1$s از %2$s</string>
     <string name="dictation_result_text">جملهٔ درست بدون کمک</string>
     <string name="dictation_result_saved">جمله‌های اشتباه برای مرور می‌مانند.</string>

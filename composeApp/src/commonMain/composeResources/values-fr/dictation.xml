@@ -20,6 +20,7 @@
     <string name="dictation_play_slow">Écouter lentement</string>
     <string name="dictation_hint">Montrer un mot</string>
     <string name="dictation_accent_note">Orange : vérifiez l’accent. Ce n’est pas compté comme faute.</string>
+    <string name="dictation_comma_note">Orange : vérifiez la virgule. Ce n’est pas compté comme faute.</string>
     <string name="dictation_settings">Son et accents</string>
     <string name="dictation_key_sound">Son des touches</string>
     <string name="dictation_sound_old">Ancien</string>
@@ -30,6 +31,8 @@
     <string name="dictation_case_text">Une minuscule à la place d’une majuscule, ou l’inverse, est rouge et compte comme faute.</string>
     <string name="dictation_strict">Accents exigés</string>
     <string name="dictation_strict_text">Un accent oublié est rouge et compte comme faute.</string>
+    <string name="dictation_commas">Compter aussi les virgules</string>
+    <string name="dictation_commas_text">Une virgule oubliée ou en trop est rouge et compte comme faute.</string>
     <string name="dictation_count">%1$s sur %2$s</string>
     <string name="dictation_result_text">phrases justes sans aide</string>
     <string name="dictation_result_saved">Les phrases avec des fautes sont gardées pour la révision.</string>

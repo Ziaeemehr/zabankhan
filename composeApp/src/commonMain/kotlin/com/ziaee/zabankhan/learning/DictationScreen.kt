@@ -471,7 +471,7 @@ private fun DictationExercise(
     val clips = rememberKeySounds(options.sound)
     val marks = remember(session.typed, sentence.text, language, options.strictCase) { typingMarks(session.typed, sentence.text, language, options.strictCase) }
     val correct = remember(round, session.typed, sentence.text, language, options) {
-        round == DictationRound.LISTEN || dictationCorrect(session.typed, sentence.text, language, options.strictAccents, options.strictCase)
+        round == DictationRound.LISTEN || dictationCorrect(session.typed, sentence.text, language, options.strictAccents, options.strictCase, options.strictCommas)
     }
     val solved = correct && round != DictationRound.LISTEN
     LaunchedEffect(solved, sentence.id, round) { if (solved) clips?.playBell() }
@@ -586,7 +586,7 @@ private fun DictationExercise(
                 if (round == DictationRound.LISTEN) {
                     Text(sentence.text, Modifier.fillMaxWidth(), color = ink, style = typewriterStyle(sentence.text, direction))
                 } else PaperTypingField(
-                    session.typed, { change(session.copy(typed = it)) }, sentence.text, direction, marks, options.strictAccents,
+                    session.typed, { change(session.copy(typed = it)) }, sentence.text, direction, marks, options,
                     clips, ink, red, orange, task, onDone = if (solved) ({ next(true) }) else null,
                     modifier = Modifier.focusRequester(paperFocus),
                 )
@@ -599,6 +599,9 @@ private fun DictationExercise(
             } else {
                 if (marks.accents.isNotEmpty() && !options.strictAccents) {
                     DictationText(stringResource(Res.string.dictation_accent_note), colors.orangeInk, style = MaterialTheme.typography.bodySmall)
+                }
+                if (marks.commas.isNotEmpty() && !options.strictCommas) {
+                    DictationText(stringResource(Res.string.dictation_comma_note), colors.orangeInk, style = MaterialTheme.typography.bodySmall)
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -774,7 +777,7 @@ private fun DictationResult(
                     )
                     CompositionLocalProvider(LocalLayoutDirection provides if (language.direction == TextDir.RTL) LayoutDirection.Rtl else LayoutDirection.Ltr) {
                         Text(
-                            if (answer == null || dictationCorrect(answer.typed, sentence.text, language, options.strictAccents, options.strictCase)) buildAnnotatedString { append(sentence.text) }
+                            if (answer == null || dictationCorrect(answer.typed, sentence.text, language, options.strictAccents, options.strictCase, options.strictCommas)) buildAnnotatedString { append(sentence.text) }
                             else correctedSentence(answer.typed, sentence.text, language, options, MaterialTheme.colorScheme.error, colors.greenInk),
                             Modifier.fillMaxWidth(), color = colors.ink,
                             style = MaterialTheme.typography.bodyLarge.forContent(sentence.text),
@@ -794,7 +797,7 @@ private fun correctedSentence(typed: String, sentence: String, language: Languag
         withStyle(SpanStyle(color = green, fontWeight = FontWeight.Bold)) { append(sentence) }
         return@buildAnnotatedString
     }
-    dictationDiff(typed, sentence, language, options.strictAccents, options.strictCase).forEachIndexed { index, word ->
+    dictationDiff(typed, sentence, language, options.strictAccents, options.strictCase, options.strictCommas).forEachIndexed { index, word ->
         if (index > 0) append(' ')
         if (word.matches) { append(word.expected.orEmpty()); return@forEachIndexed }
         word.entered?.let { withStyle(SpanStyle(color = red, textDecoration = TextDecoration.LineThrough)) { append(it) } }
@@ -834,6 +837,7 @@ private fun DictationSettingsSheet(options: DictationOptions, prefs: DictationPr
             }
             DictationSwitch(options.strictCase, Res.string.dictation_case, Res.string.dictation_case_text) { scope.launch { prefs.setStrictCase(it) } }
             DictationSwitch(options.strictAccents, Res.string.dictation_strict, Res.string.dictation_strict_text) { scope.launch { prefs.setStrictAccents(it) } }
+            DictationSwitch(options.strictCommas, Res.string.dictation_commas, Res.string.dictation_commas_text) { scope.launch { prefs.setStrictCommas(it) } }
         }
     }
 }
