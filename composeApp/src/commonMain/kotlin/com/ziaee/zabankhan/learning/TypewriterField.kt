@@ -54,12 +54,15 @@ import kotlinx.coroutines.withContext
 import kotlin.random.Random
 import org.jetbrains.compose.resources.stringResource
 
-private class TypingKey(val char: Char, val offset: Int, val end: Int, val written: String? = null, val optional: Boolean = false, val upper: Boolean = false)
+private class TypingKey(val char: Char, val offset: Int, val end: Int, val written: String? = null, val optional: Boolean = false, val upper: Boolean = false) {
+    /** Where the comma after this letter is, or null. */
+    var comma: Int? = null
+}
 
 internal fun dictationInputLimit(sentence: String): Int = maxOf(300, sentence.length)
 
-/** Positions in the typed text: [wrong] letters, and right letters with a missing or different accent. */
-internal data class TypingMarks(val wrong: Set<Int>, val accents: Set<Int>)
+/** Positions in the typed text: [wrong] letters, right letters with a missing or different accent, and right words with a missing or extra comma. */
+internal data class TypingMarks(val wrong: Set<Int>, val accents: Set<Int>, val commas: Set<Int> = emptySet())
 
 private fun LanguageSpec.dictationLanguage(): LanguageSpec {
     if (matchDistinctAccents.isEmpty()) return this
@@ -83,6 +86,7 @@ private fun typingKeys(text: String, language: LanguageSpec): List<TypingKey> {
     return buildList {
         folded.text.forEachIndexed { index, char ->
             val offset = folded.originalOffsets[index]
+            if (char == ',' || char == '،') lastOrNull { it.char.isLetterOrDigit() }?.comma = offset
             val end = folded.originalEndOffsets[index]
             val next = folded.text.getOrNull(index + 1)
             val joins = lastOrNull()?.char?.isLetter() == true && next?.isLetter() != false
@@ -155,29 +159,39 @@ private fun alignTyping(typed: String, sentence: String, language: LanguageSpec,
 internal fun typingMarks(typed: String, sentence: String, language: LanguageSpec, strictCase: Boolean = false): TypingMarks {
     val wrong = mutableSetOf<Int>()
     val accents = mutableSetOf<Int>()
-    alignTyping(typed, sentence, language, complete = false).walk(
+    val commas = mutableSetOf<Int>()
+    val alignment = alignTyping(typed, sentence, language, complete = false)
+    alignment.walk(
         matched = { entered, expected ->
             if (strictCase && entered.upper != expected.upper) wrong += entered.offset
             if (entered.written != null && expected.written != null && entered.written != expected.written) accents += entered.offset
+            // The comma of the word that is being typed can still come.
+            if ((entered.comma == null) != (expected.comma == null) && entered !== alignment.entered.last()) {
+                var start = entered.offset
+                while (start > 0 && typed[start - 1].isLetterOrDigit()) start--
+                commas += start..entered.offset
+                entered.comma?.let { commas += it }
+            }
         },
         wrong = { wrong += it },
     )
-    return TypingMarks(wrong, accents)
+    return TypingMarks(wrong, accents, commas)
 }
 
-/** Punctuation never counts; accents count only with [strictAccents], capital letters only with [strictCase]. */
-internal fun dictationCorrect(typed: String, sentence: String, language: LanguageSpec, strictAccents: Boolean, strictCase: Boolean = false): Boolean {
+/** Accents count only with [strictAccents], capital letters only with [strictCase], commas only with [strictCommas]; other punctuation never does. */
+internal fun dictationCorrect(typed: String, sentence: String, language: LanguageSpec, strictAccents: Boolean, strictCase: Boolean = false, strictCommas: Boolean = false): Boolean {
     val alignment = alignTyping(typed, sentence, language, complete = true)
     if (alignment.expected.isEmpty() || alignment.costs[0][0] != 0) return false
     var slip = false
     alignment.walk(matched = { entered, expected ->
         if (strictAccents && entered.written != null && expected.written != null && entered.written != expected.written) slip = true
         if (strictCase && entered.upper != expected.upper) slip = true
+        if (strictCommas && (entered.comma == null) != (expected.comma == null)) slip = true
     })
     return !slip
 }
 
-/** Group a spaced spelling with the same word that was written with a joiner. */
+/** Group a spaced spelling with the same word that was written with a joiner. A word keeps its comma. */
 internal fun dictationWordPairs(typed: String, sentence: String, language: LanguageSpec): Pair<List<String>, List<String>> {
     val alignment = alignTyping(typed, sentence, language, complete = true)
     val enteredJoiners = mutableSetOf<Int>()
@@ -191,18 +205,21 @@ internal fun dictationWordPairs(typed: String, sentence: String, language: Langu
     fun words(text: String, keys: List<TypingKey>, joiners: Set<Int>): List<String> = buildList {
         var start: Int? = null
         var end = 0
+        var comma = false
+        fun word(from: Int) = text.substring(from, end) + if (comma) "," else ""
         for (key in keys) {
             if (key.char == ' ') {
                 if (!key.optional && key.offset !in joiners) {
-                    start?.let { add(text.substring(it, end)) }
+                    start?.let { add(word(it)) }
                     start = null
                 }
             } else {
                 if (start == null) start = key.offset
                 end = key.end
+                comma = key.comma != null
             }
         }
-        start?.let { add(text.substring(it, end)) }
+        start?.let { add(word(it)) }
     }
     return words(typed, alignment.entered, enteredJoiners) to words(sentence, alignment.expected, expectedJoiners)
 }
@@ -244,14 +261,15 @@ internal fun typeWithSound(value: String, next: String, clips: SoundClips?, onVa
     onValueChange(next)
 }
 
-/** Wrong letters are red; an accent slip is orange, or red too when [strictAccents] is on. */
+/** Wrong letters are red; an accent or a comma slip is orange, or red too when it counts. */
 @Composable
-private fun markedTyping(marks: TypingMarks, strictAccents: Boolean, red: Color, orange: Color) = VisualTransformation { text ->
+private fun markedTyping(marks: TypingMarks, options: DictationOptions, red: Color, orange: Color) = VisualTransformation { text ->
     fun ranges(positions: Set<Int>, color: Color) = positions.filter { it < text.length }.map {
         AnnotatedString.Range(SpanStyle(color = color, textDecoration = TextDecoration.Underline), it, it + 1)
     }
+    val wrong = marks.wrong + (if (options.strictAccents) marks.accents else emptySet()) + (if (options.strictCommas) marks.commas else emptySet())
     TransformedText(
-        AnnotatedString(text.text, ranges(marks.wrong, red) + ranges(marks.accents - marks.wrong, if (strictAccents) red else orange)),
+        AnnotatedString(text.text, ranges(wrong, red) + ranges(marks.accents + marks.commas - wrong, orange)),
         OffsetMapping.Identity,
     )
 }
@@ -290,7 +308,7 @@ internal fun TypewriterField(
         placeholder = { Text(stringResource(Res.string.learn_lesson_dictation_hint)) },
         textStyle = typewriterStyle(sentence, direction),
         colors = OutlinedTextFieldDefaults.colors(disabledTextColor = ink),
-        visualTransformation = markedTyping(marks, options.strictAccents, MaterialTheme.colorScheme.error, interactiveLessonColors().orangeInk),
+        visualTransformation = markedTyping(marks, options, MaterialTheme.colorScheme.error, interactiveLessonColors().orangeInk),
         keyboardOptions = typingKeyboard,
         modifier = modifier.fillMaxWidth(),
     )
@@ -304,7 +322,7 @@ internal fun PaperTypingField(
     sentence: String,
     direction: TextDirection,
     marks: TypingMarks,
-    strictAccents: Boolean,
+    options: DictationOptions,
     clips: SoundClips?,
     ink: Color,
     red: Color,
@@ -326,7 +344,7 @@ internal fun PaperTypingField(
         minLines = 3,
         textStyle = typewriterStyle(sentence, direction).copy(color = ink),
         cursorBrush = SolidColor(lessonBlue),
-        visualTransformation = markedTyping(marks, strictAccents, red, orange),
+        visualTransformation = markedTyping(marks, options, red, orange),
         keyboardOptions = typingKeyboard,
         keyboardActions = KeyboardActions { if (onDone != null) onDone() else defaultKeyboardAction(ImeAction.Done) },
         // The keyboard of a computer has no "done" key, so Enter does its work.

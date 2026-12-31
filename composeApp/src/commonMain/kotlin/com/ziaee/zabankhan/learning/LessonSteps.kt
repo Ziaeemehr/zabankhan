@@ -206,7 +206,7 @@ internal fun matchesDictation(answer: String, sentence: String, language: Langua
 
 internal data class DictationWord(val entered: String?, val expected: String?, val matches: Boolean = false)
 
-internal fun dictationDiff(answer: String, sentence: String, language: LanguageSpec, strictAccents: Boolean = false, strictCase: Boolean = false): List<DictationWord> {
+internal fun dictationDiff(answer: String, sentence: String, language: LanguageSpec, strictAccents: Boolean = false, strictCase: Boolean = false, strictCommas: Boolean = false): List<DictationWord> {
     val (entered, expected) = dictationWordPairs(answer, sentence, language)
     val matches = Array(expected.size) { i ->
         BooleanArray(entered.size) { j -> matchesDictation(entered[j], expected[i], language) }
@@ -232,7 +232,7 @@ internal fun dictationDiff(answer: String, sentence: String, language: LanguageS
                 i < expected.size && j < entered.size &&
                     (matches[i][j] || cost == 1 + costs[i + 1][j + 1]) -> {
                     add(DictationWord(entered[j], expected[i], matches[i][j] &&
-                        dictationCorrect(entered[j], expected[i], language, strictAccents, strictCase)))
+                        dictationCorrect(entered[j], expected[i], language, strictAccents, strictCase, strictCommas)))
                     i++
                     j++
                 }

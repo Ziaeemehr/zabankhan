@@ -20,6 +20,7 @@
     <string name="dictation_play_slow">Play slowly</string>
     <string name="dictation_hint">Show one word</string>
     <string name="dictation_accent_note">Orange: check the accent. It does not count as a mistake.</string>
+    <string name="dictation_comma_note">Orange: check the comma. It does not count as a mistake.</string>
     <string name="dictation_settings">Sound and accents</string>
     <string name="dictation_key_sound">Key sound</string>
     <string name="dictation_sound_old">Old</string>
@@ -30,6 +31,8 @@
     <string name="dictation_case_text">A small letter in place of a capital, or the reverse, is red and counts as a mistake.</string>
     <string name="dictation_strict">Strict accents</string>
     <string name="dictation_strict_text">A missing accent is red and counts as a mistake.</string>
+    <string name="dictation_commas">Commas count too</string>
+    <string name="dictation_commas_text">A missing or extra comma is red and counts as a mistake.</string>
     <string name="dictation_count">%1$s of %2$s</string>
     <string name="dictation_result_text">sentences right without help</string>
     <string name="dictation_result_saved">Wrong sentences are kept for review.</string>

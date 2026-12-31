@@ -56,6 +56,16 @@ class TypingMistakesTest {
         assertEquals(setOf(5), typingMarks("I dont know", "I don't know", Languages.ENGLISH).wrong)
     }
 
+    @Test fun aMissingOrExtraCommaMarksItsWordOnceTheNextOneBegins() {
+        fun orange(typed: String) = typingMarks(typed, sentence, Languages.FRENCH).also { assertEquals(emptySet(), it.wrong) }
+            .commas.sorted().map { typed[it] }.joinToString("")
+        for (end in 0..sentence.length) assertEquals("", orange(sentence.take(end)))
+        assertEquals("", orange("Non"))
+        assertEquals("Non", orange("Non "))
+        assertEquals("Non", orange("Non j'habite à Lyon"))
+        assertEquals("habite,", orange("Non, j'habite, à Lyon"))
+    }
+
     @Test fun vowelAccentsAreOrangeAndDistinctLettersAreWrong() {
         for (typed in listOf("citta", "cittá", "citta\u0301")) {
             val marks = typingMarks(typed, "città", Languages.ITALIAN)

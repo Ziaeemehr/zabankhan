@@ -144,6 +144,22 @@ class DictationTest {
         assertEquals(listOf("t’appelles"), dictationDiff("Tu tappelles Paul", "Tu t’appelles Paul", french).filterNot { it.matches }.map { it.expected })
     }
 
+    @Test fun commasCountOnlyWhenTheLearnerWantsIt() {
+        val text = "Non, j’habite à Lyon."
+        fun correct(typed: String, strict: Boolean) = dictationCorrect(typed, text, french, strictAccents = true, strictCommas = strict)
+        for (typed in listOf("Non j'habite à Lyon", "Non, j'habite, à Lyon")) {
+            assertTrue(correct(typed, strict = false))
+            assertFalse(correct(typed, strict = true))
+        }
+        assertTrue(correct("Non, j'habite à Lyon", strict = true))
+        assertTrue(correct("Non , j'habite à Lyon", strict = true))
+        assertEquals(
+            listOf("Non" to "Non,"),
+            dictationDiff("Non j'habite à Lyon", text, french, strictCommas = true).filterNot { it.matches }.map { it.entered to it.expected },
+        )
+        assertTrue(dictationDiff("Non j'habite à Lyon", text, french).all { it.matches })
+    }
+
     @Test fun optionalVowelAccentsPreserveDistinctLettersAndGermanMatching() {
         val italian = Languages.ITALIAN
         for (typed in listOf("citta", "cittá", "citta\u0301")) {

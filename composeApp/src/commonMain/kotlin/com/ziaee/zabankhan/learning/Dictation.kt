@@ -176,7 +176,7 @@ internal enum class KeySound(private val files: String?) {
     val clips: List<String> get() = files?.let { set -> List(KEY_CLIPS) { "typewriter-$set-$it" } }.orEmpty()
 }
 
-internal data class DictationOptions(val sound: KeySound = KeySound.MECHANICAL, val strictAccents: Boolean = false, val strictCase: Boolean = true, val writingSound: Boolean = true, val offline: Boolean = false, val writingKind: KeySound? = null) {
+internal data class DictationOptions(val sound: KeySound = KeySound.MECHANICAL, val strictAccents: Boolean = false, val strictCase: Boolean = true, val writingSound: Boolean = true, val offline: Boolean = false, val writingKind: KeySound? = null, val strictCommas: Boolean = false) {
     /** Free writing has its own sound; until one is chosen it takes the one of dictation. */
     val writingKeys: KeySound get() = if (!writingSound) KeySound.OFF else writingKind ?: sound.takeIf { it != KeySound.OFF } ?: KeySound.MECHANICAL
 
@@ -188,6 +188,7 @@ internal class DictationPrefs(private val store: DataStore<Preferences>) {
     private val sound = stringPreferencesKey("dictation_key_sound")
     private val strict = booleanPreferencesKey("dictation_strict_accents")
     private val strictCase = booleanPreferencesKey("dictation_strict_case")
+    private val strictCommas = booleanPreferencesKey("dictation_strict_commas")
     private val writingSound = booleanPreferencesKey("writing_key_sound")
     private val writingKind = stringPreferencesKey("writing_key_sound_kind")
     private val offline = booleanPreferencesKey("dictation_offline")
@@ -200,12 +201,13 @@ internal class DictationPrefs(private val store: DataStore<Preferences>) {
 
     val options: Flow<DictationOptions> = store.data.map { prefs ->
         DictationOptions(KeySound.entries.firstOrNull { it.name == prefs[sound] } ?: KeySound.MECHANICAL, prefs[strict] ?: false, prefs[strictCase] ?: true, prefs[writingSound] ?: true, prefs[offline] ?: false,
-            KeySound.entries.firstOrNull { it.name == prefs[writingKind] })
+            KeySound.entries.firstOrNull { it.name == prefs[writingKind] }, prefs[strictCommas] ?: false)
     }.distinctUntilChanged()
 
     suspend fun setSound(value: KeySound) { store.edit { it[sound] = value.name } }
     suspend fun setStrictAccents(value: Boolean) { store.edit { it[strict] = value } }
     suspend fun setStrictCase(value: Boolean) { store.edit { it[strictCase] = value } }
+    suspend fun setStrictCommas(value: Boolean) { store.edit { it[strictCommas] = value } }
     suspend fun setOffline(value: Boolean) { store.edit { it[offline] = value } }
     suspend fun setWritingKeys(value: KeySound) {
         store.edit {

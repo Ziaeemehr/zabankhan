@@ -563,13 +563,13 @@ private fun interactiveTask(
             InteractiveTask(
                 prompt = stringResource(Res.string.learn_lesson_dictation_prompt),
                 audioTurnId = exercise.turnId,
-                wordDiff = { dictationDiff(it, exercise.sentence, language, typing.strictAccents, typing.strictCase) },
+                wordDiff = { dictationDiff(it, exercise.sentence, language, typing.strictAccents, typing.strictCase, typing.strictCommas) },
                 dictationLanguage = language,
                 inputDirection = if (language.direction == TextDir.RTL) TextDirection.Rtl else TextDirection.Ltr,
                 correctAnswer = exercise.sentence,
                 // Never a dead end: an empty answer shows the sentence and the lesson goes on.
                 answered = { true },
-                isCorrect = { dictationCorrect(it, exercise.sentence, language, typing.strictAccents, typing.strictCase) },
+                isCorrect = { dictationCorrect(it, exercise.sentence, language, typing.strictAccents, typing.strictCase, typing.strictCommas) },
                 explanation = { exercise.why },
             )
         }
