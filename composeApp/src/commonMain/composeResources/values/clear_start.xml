@@ -99,7 +99,7 @@
     <string name="tour_dictation_voice_title">Video or offline voice</string>
     <string name="tour_dictation_voice_text">Hear each sentence in a real video, or download the voices once and practise without internet.</string>
     <string name="tour_dictation_lesson_title">Choose a lesson</string>
-    <string name="tour_dictation_lesson_text">Every lesson has five sentences and three rounds: listen and read, write what you hear, then write it from its meaning.</string>
+    <string name="tour_dictation_lesson_text">Every lesson has five sentences. For each one: listen and read, write what you hear, then write it from its meaning. At the end you write all five from their meanings once more.</string>
     <string name="tour_dictation_options_title">Sound and accents</string>
     <string name="tour_dictation_options_text">Choose the typewriter sound, and whether capital letters and accents count as mistakes.</string>
 </resources>

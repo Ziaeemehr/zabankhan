@@ -99,7 +99,7 @@
     <string name="tour_dictation_voice_title">ویدیو یا صدای آفلاین</string>
     <string name="tour_dictation_voice_text">جمله را از یک ویدیوی واقعی بشنوید، یا صداها را یک بار دانلود کنید و بدون اینترنت تمرین کنید.</string>
     <string name="tour_dictation_lesson_title">یک درس انتخاب کنید</string>
-    <string name="tour_dictation_lesson_text">هر درس پنج جمله و سه دور دارد: بشنوید و بخوانید، آنچه می‌شنوید بنویسید، بعد از روی معنی بنویسید.</string>
+    <string name="tour_dictation_lesson_text">هر درس پنج جمله دارد. هر جمله را بشنوید و بخوانید، آنچه می‌شنوید بنویسید، بعد از روی معنی بنویسید. در پایان هر پنج جمله را یک بار دیگر از روی معنی می‌نویسید.</string>
     <string name="tour_dictation_options_title">صدا و اکسان</string>
     <string name="tour_dictation_options_text">صدای ماشین تحریر را انتخاب کنید و بگویید حرف بزرگ و اکسان غلط حساب شود یا نه.</string>
 </resources>

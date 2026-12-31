@@ -114,7 +114,7 @@ private val sessionSaver = Saver<DictationSession?, String>(
 )
 
 /**
- * Dictation in three rounds. With an [example], a [lesson], or a video it uses only their sentences;
+ * Dictation sentence by sentence, with a last round over all of them. With an [example], a [lesson], or a video it uses only their sentences;
  * otherwise a first page lets the learner choose where the sentences come from.
  */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
@@ -260,7 +260,7 @@ internal fun DictationScreen(
             if (current == null) {
                 Text(stringResource(Res.string.dictation_title), Modifier.weight(1f), color = colors.ink, style = MaterialTheme.typography.titleLarge)
             } else {
-                Box(Modifier.weight(1f), Alignment.Center) { RoundSteps(current.round, colors) }
+                Box(Modifier.weight(1f), Alignment.Center) { RoundSteps(current, colors) }
                 Text(
                     stringResource(Res.string.learn_downloads_percent, formatReaderNumber((current.progress * 100).roundToInt())),
                     color = colors.secondary, style = MaterialTheme.typography.labelLarge,
@@ -482,10 +482,10 @@ private fun DictationExercise(
     val replaced = sentence.clip.isNotBlank() && (youtubeDown || sentence.id in removed)
     val showsVideo = sentence.video && !replaced && !(offline && sentence.videoId.isNotBlank())
     // From its meaning a sentence is written in silence and heard once it is right: at once from the recording, otherwise from the video.
-    val silent = round == DictationRound.MEANING && !solved
+    val silent = round.fromMeaning && !solved
     val voiceStates by container.dictationVoices.states.collectAsState()
     val recorded = sentence.clip.isNotBlank() && voiceStates[language.code] == DictationVoiceState.Ready
-    val videoHidden = round == DictationRound.MEANING && (silent || recorded)
+    val videoHidden = round.fromMeaning && (silent || recorded)
     val playsVideo = showsVideo && !videoHidden
     var controller by remember(sentence.videoId, sentence.path, playsVideo) { mutableStateOf<VideoController?>(null) }
     var request by remember(sentence.id, round) { mutableStateOf(0 to 1f) }
@@ -503,7 +503,7 @@ private fun DictationExercise(
         playing = true
         try {
             // The bell of a right sentence rings first.
-            delay(if (round == DictationRound.MEANING && request.first == 0) 700 else 250)
+            delay(if (round.fromMeaning && request.first == 0) 700 else 250)
             if (video != null) {
                 if (!video.playPart(sentence, request.second)) { youtubeDown = true; return@LaunchedEffect }
             } else if (sentence.clip.isNotBlank()) {
@@ -542,8 +542,9 @@ private fun DictationExercise(
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val direction = if (language.direction == TextDir.RTL) TextDirection.Rtl else TextDirection.Ltr
     Column(modifier) {
+        Box(Modifier.weight(1f)) {
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) prompt@{
@@ -571,6 +572,7 @@ private fun DictationExercise(
             val task = stringResource(when (round) {
                 DictationRound.LISTEN -> Res.string.dictation_round_listen
                 DictationRound.HEAR -> Res.string.dictation_round_hear
+                DictationRound.REVIEW -> Res.string.dictation_round_review
                 else -> Res.string.dictation_round_meaning
             })
             // The empty paper says it too.
@@ -579,7 +581,7 @@ private fun DictationExercise(
                 CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                 return@prompt
             }
-            if (round == DictationRound.MEANING) DictationText(sentence.meaning, colors.ink, style = MaterialTheme.typography.titleMedium)
+            if (round.fromMeaning) DictationText(sentence.meaning, colors.ink, style = MaterialTheme.typography.titleMedium)
             RuledPaper(solved) { ink, red, orange ->
                 if (round == DictationRound.LISTEN) {
                     Text(sentence.text, Modifier.fillMaxWidth(), color = ink, style = typewriterStyle(sentence.text, direction))
@@ -600,6 +602,8 @@ private fun DictationExercise(
                 }
             }
             Spacer(Modifier.height(4.dp))
+        }
+        PeekingCat(solved, sentence.id to round, Modifier.align(Alignment.BottomCenter))
         }
         if (!session.waitingForMeaning) {
             // One row above the keyboard, so sound and hint stay in reach however long the text gets.
@@ -704,16 +708,19 @@ private val roundIcons = listOf(
     lineIcon("Listen", EAR, "M22 11c4-6.5 11-6.5 15 0-4 6.5-11 6.5-15 0z", "M27.2 11a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0z"),
     lineIcon("Hear", EAR, PEN),
     lineIcon("Meaning", "M3 5h14v9H9l-3.5 3.5V14H3zM6.5 9.5h7", PEN),
+    lineIcon("Review", "M3 5.5h14M3 11h14M3 16.5h9", PEN),
 )
 
 @Composable
-private fun RoundSteps(round: DictationRound, colors: InteractiveLessonColors) {
-    val labels = listOf(Res.string.dictation_round_listen, Res.string.dictation_round_hear, Res.string.dictation_round_meaning)
+private fun RoundSteps(session: DictationSession, colors: InteractiveLessonColors) {
+    val round = session.round
+    val labels = listOf(Res.string.dictation_round_listen, Res.string.dictation_round_hear, Res.string.dictation_round_meaning, Res.string.dictation_round_review)
+    val icons = if (session.hasReview) roundIcons else roundIcons.dropLast(1)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        roundIcons.forEachIndexed { index, icon ->
-            if (index > 0) Box(Modifier.width(10.dp).height(1.dp).background(colors.border))
+        icons.forEachIndexed { index, icon ->
+            if (index > 0) Box(Modifier.width(6.dp).height(1.dp).background(colors.border))
             Box(
-                Modifier.size(52.dp, 34.dp).background(if (index == round.ordinal) colors.blueTint else Color.Transparent, RoundedCornerShape(12.dp)),
+                Modifier.size(44.dp, 34.dp).background(if (index == round.ordinal) colors.blueTint else Color.Transparent, RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 androidx.compose.material3.Icon(
@@ -743,6 +750,7 @@ private fun DictationResult(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             val right = session.sentences.size - session.missed.size
+            DancingCat(Modifier.align(Alignment.CenterHorizontally))
             DictationText(
                 stringResource(Res.string.dictation_count, formatReaderNumber(right), formatReaderNumber(session.sentences.size)),
                 colors.greenInk, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold),

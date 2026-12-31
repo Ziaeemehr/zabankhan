@@ -15,6 +15,7 @@
     <string name="dictation_round_listen">Listen and read</string>
     <string name="dictation_round_hear">Write what you hear</string>
     <string name="dictation_round_meaning">Write it from its meaning</string>
+    <string name="dictation_round_review">Last round: from the meaning</string>
     <string name="dictation_play">Play the sentence</string>
     <string name="dictation_play_slow">Play slowly</string>
     <string name="dictation_hint">Show one word</string>
@@ -32,7 +33,7 @@
     <string name="dictation_count">%1$s of %2$s</string>
     <string name="dictation_result_text">sentences right without help</string>
     <string name="dictation_result_saved">Wrong sentences are kept for review.</string>
-    <string name="dictation_no_translation">No translation was available, so the third round was skipped.</string>
+    <string name="dictation_no_translation">Some sentences had no translation, so they were not written from their meaning.</string>
     <plurals name="dictation_source_mistakes_count">
         <item quantity="one">%1$s sentence to review</item>
         <item quantity="other">%1$s sentences to review</item>

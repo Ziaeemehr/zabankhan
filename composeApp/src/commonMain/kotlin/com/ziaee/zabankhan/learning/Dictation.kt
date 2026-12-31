@@ -81,12 +81,17 @@ internal fun pickDictation(pool: List<DictationSentence>, previous: Set<String>,
     return pool.filter { it.id in chosen }.distinctBy { it.id }
 }
 
-internal enum class DictationRound { LISTEN, HEAR, MEANING, DONE }
+/** The first three rounds are the steps of one sentence; [REVIEW] goes through the whole set once more from the meanings. */
+internal enum class DictationRound {
+    LISTEN, HEAR, MEANING, REVIEW, DONE;
+
+    val fromMeaning: Boolean get() = this == MEANING || this == REVIEW
+}
 
 @Serializable
 internal data class DictationAnswer(val round: DictationRound, val sentence: String, val typed: String, val correct: Boolean)
 
-/** The whole set is heard with its text, then written from hearing, then written from its meaning. */
+/** Each sentence is heard with its text, written from hearing and written from its meaning. After the last one all are written from their meanings again. */
 @Serializable
 internal data class DictationSession(
     val sentences: List<DictationSentence>,
@@ -102,11 +107,17 @@ internal data class DictationSession(
 ) {
     val sentence: DictationSentence get() = sentences[index]
     val progress: Float
-        get() = if (round == DictationRound.DONE) 1f else (round.ordinal * sentences.size + index).toFloat() / (3 * sentences.size)
+        get() = when (round) {
+            DictationRound.DONE -> 1f
+            DictationRound.REVIEW -> (3 * sentences.size + index).toFloat() / (4 * sentences.size)
+            else -> (3 * index + round.ordinal).toFloat() / ((if (hasReview) 4 else 3) * sentences.size)
+        }
+    /** A single sentence was written from its meaning a moment ago. */
+    val hasReview: Boolean get() = sentences.size > 1
     /** Sentences with a wrong answer in any round. */
     val missed: List<DictationSentence> get() = sentences.filter { s -> answers.any { it.sentence == s.id && !it.correct } }
 
-    val waitingForMeaning: Boolean get() = round == DictationRound.MEANING && sentence.id in pendingMeanings
+    val waitingForMeaning: Boolean get() = round.fromMeaning && sentence.id in pendingMeanings
     val skippedMeanings: Boolean get() = round == DictationRound.DONE && answers.count { it.round == DictationRound.MEANING } < sentences.size
 
     fun resolveMeaning(id: String, text: String, locale: String): DictationSession {
@@ -126,17 +137,14 @@ internal data class DictationSession(
     }
 
     private fun advance(recorded: List<DictationAnswer>): DictationSession {
-        var nextRound = round
-        var from = index + 1
-        while (nextRound != DictationRound.DONE) {
-            val found = (from..sentences.lastIndex).firstOrNull {
-                nextRound != DictationRound.MEANING || sentences[it].meaning.isNotBlank() || sentences[it].id in pendingMeanings
-            }
-            if (found != null) return copy(round = nextRound, index = found, typed = "", hinted = false, answers = recorded)
-            nextRound = DictationRound.entries[nextRound.ordinal + 1]
-            from = 0
-        }
-        return copy(round = DictationRound.DONE, index = 0, typed = "", hinted = false, answers = recorded)
+        fun at(round: DictationRound, index: Int) = copy(round = round, index = index, typed = "", hinted = false, answers = recorded)
+        fun hasMeaning(index: Int) = sentences[index].meaning.isNotBlank() || sentences[index].id in pendingMeanings
+        if (round == DictationRound.LISTEN) return at(DictationRound.HEAR, index)
+        if (round == DictationRound.HEAR && hasMeaning(index)) return at(DictationRound.MEANING, index)
+        if (round != DictationRound.REVIEW && index < sentences.lastIndex) return at(DictationRound.LISTEN, index + 1)
+        val from = if (round == DictationRound.REVIEW) index + 1 else 0
+        val review = if (hasReview) (from..sentences.lastIndex).firstOrNull(::hasMeaning) else null
+        return if (review != null) at(DictationRound.REVIEW, review) else at(DictationRound.DONE, 0)
     }
 
     /** Keeps the words that are right so far and writes the next one. */

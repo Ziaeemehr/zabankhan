@@ -99,7 +99,7 @@
     <string name="tour_dictation_voice_title">Vidéo ou voix hors ligne</string>
     <string name="tour_dictation_voice_text">Écoutez chaque phrase dans une vraie vidéo, ou téléchargez les voix une fois pour travailler sans Internet.</string>
     <string name="tour_dictation_lesson_title">Choisissez une leçon</string>
-    <string name="tour_dictation_lesson_text">Chaque leçon a cinq phrases et trois étapes : écouter et lire, écrire ce que vous entendez, puis écrire à partir du sens.</string>
+    <string name="tour_dictation_lesson_text">Chaque leçon a cinq phrases. Pour chacune : écouter et lire, écrire ce que vous entendez, puis écrire à partir du sens. À la fin, vous réécrivez les cinq à partir du sens.</string>
     <string name="tour_dictation_options_title">Son et accents</string>
     <string name="tour_dictation_options_text">Choisissez le son de la machine à écrire, et si les majuscules et les accents comptent comme des fautes.</string>
 </resources>

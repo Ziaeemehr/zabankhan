@@ -15,6 +15,7 @@
     <string name="dictation_round_listen">Écoutez et lisez</string>
     <string name="dictation_round_hear">Écrivez ce que vous entendez</string>
     <string name="dictation_round_meaning">Écrivez à partir du sens</string>
+    <string name="dictation_round_review">Dernier tour : à partir du sens</string>
     <string name="dictation_play">Écouter la phrase</string>
     <string name="dictation_play_slow">Écouter lentement</string>
     <string name="dictation_hint">Montrer un mot</string>
@@ -32,7 +33,7 @@
     <string name="dictation_count">%1$s sur %2$s</string>
     <string name="dictation_result_text">phrases justes sans aide</string>
     <string name="dictation_result_saved">Les phrases avec des fautes sont gardées pour la révision.</string>
-    <string name="dictation_no_translation">Sans traduction, la troisième étape a été ignorée.</string>
+    <string name="dictation_no_translation">Certaines phrases n’avaient pas de traduction ; elles n’ont pas été écrites à partir du sens.</string>
     <plurals name="dictation_source_mistakes_count">
         <item quantity="one">%1$s phrase à revoir</item>
         <item quantity="other">%1$s phrases à revoir</item>
