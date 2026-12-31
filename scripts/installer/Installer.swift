@@ -136,15 +136,27 @@ final class Installer: ObservableObject {
     func refresh(phoneIP: String) async {
         guard !checking, outcome != .running else { return }
         checking = true
+        await readStatus(["status"], phoneIP: phoneIP)
+        checking = false
+    }
+
+    /// An iPad leaves the network while it sleeps, so keep its state current while its card is selected.
+    func watchIPad() async {
+        while !Task.isCancelled {
+            if outcome != .running, !checking { await readStatus(["status", "ipad"], phoneIP: "") }
+            try? await Task.sleep(for: .seconds(4))
+        }
+    }
+
+    private func readStatus(_ args: [String], phoneIP: String) async {
         var out = ""
-        _ = await run(["status"], phoneIP: phoneIP) { out += $0 }
+        _ = await run(args, phoneIP: phoneIP) { out += $0 }
         for line in out.split(separator: "\n") {
             let parts = line.split(separator: " ")
             if parts.count == 2, let device = Device(rawValue: String(parts[0])) {
                 status[device] = String(parts[1])
             }
         }
-        checking = false
     }
 
     func install(_ device: Device, _ build: Build, phoneIP: String) async {
@@ -277,6 +289,12 @@ struct ContentView: View {
                     }
                 }
             }
+            if device == .ipad, installer.status[.ipad] == "off" {
+                Label("قفل آیپد را باز کن و صفحه‌اش را روشن نگه دار. آیپد و مک باید روی یک وای‌فای باشند. اگر تا یک دقیقه پیدا نشد، کابل را وصل کن.",
+                      systemImage: "ipad.and.arrow.forward")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             HStack(spacing: 12) {
                 ForEach(Build.allCases) { buildButton($0) }
             }
@@ -300,6 +318,7 @@ struct ContentView: View {
         .frame(minWidth: 640, minHeight: 520)
         .environment(\.layoutDirection, .rightToLeft)
         .task { await installer.refresh(phoneIP: ip) }
+        .task(id: device) { if device == .ipad { await installer.watchIPad() } }
     }
 
     private func deviceCard(_ d: Device) -> some View {
