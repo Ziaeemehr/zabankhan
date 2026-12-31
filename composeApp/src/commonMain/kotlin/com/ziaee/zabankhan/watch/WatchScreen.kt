@@ -1,5 +1,10 @@
 package com.ziaee.zabankhan.watch
 
+import androidx.compose.ui.window.Dialog
+import com.ziaee.zabankhan.learning.DictationScreen
+import com.ziaee.zabankhan.learning.DictationSentence
+import com.ziaee.zabankhan.learning.interactiveLessonColors
+import com.ziaee.zabankhan.ui.keyboardDialogProperties
 import com.ziaee.zabankhan.ui.TranslationSourceIcon
 import com.ziaee.zabankhan.translate.ExampleTranslation
 
@@ -69,6 +74,7 @@ import com.ziaee.zabankhan.ui.Icon
 @Composable fun WatchScreen(vm: AppViewModel, settings: AppSettings, videoId: String, path: String, subs: String, shadowMode: Boolean = false, startMs: Long = 0L, onFullscreenChanged: (Boolean) -> Unit = {}, openDictation: (subs: String) -> Unit = {}, back: () -> Unit) {
     val lang = Languages.learnable.firstOrNull { it.code == settings.learningLang } ?: return
     val identity = path.ifBlank { videoId }
+    var dictationSentence by remember(identity) { mutableStateOf<DictationSentence?>(null) }
     var videoFullscreen by rememberSaveable(identity) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val clock = remember { TimeSource.Monotonic.markNow() }
@@ -795,6 +801,11 @@ import com.ziaee.zabankhan.ui.Icon
                                 translationOn = settings.watchTranslationEnabled,
                                 onTranslationToggle = { val enable = !settings.watchTranslationEnabled; scope.launch { vm.container.settings.setWatchTranslationEnabled(enable) } },
                                 pauseOriginal = { controller?.pause() },
+                                onDictation = {
+                                    val unit = sentences[shadowIdx]
+                                    dictationSentence = DictationSentence(unit.text, translations.states[unit.text]?.text.orEmpty(), videoId = videoId, path = path,
+                                        startMs = unit.startMs, endMs = unit.endMs, meaningLocale = meaningLang.code)
+                                },
                                 sentenceContent = { text, wordColors ->
                                     val unit = sentences[shadowIdx]
                                     val mi = merged.unitIndex(findCueIndex(cueList, unit.startMs).coerceAtLeast(0)).coerceIn(0, (sentences.size - 1).coerceAtLeast(0))
@@ -998,6 +1009,14 @@ import com.ziaee.zabankhan.ui.Icon
                     TextButton(onClick = { scope.launch { translations.save(text, null) }; editingTranslation = null }) { Text(stringResource(Res.string.watch_translation_automatic)) }
                     Button(onClick = { scope.launch { translations.save(text, draft.trim()) }; editingTranslation = null }, enabled = draft.isNotBlank()) { Text(stringResource(Res.string.save)) }
                 }
+            }
+        }
+    }
+    dictationSentence?.let { sentence ->
+        val close = { dictationSentence = null }
+        Dialog(close, keyboardDialogProperties) {
+            Surface(Modifier.fillMaxSize(), color = interactiveLessonColors().page) {
+                Box(Modifier.fillMaxSize().safeDrawingPadding()) { DictationScreen(settings, example = sentence, back = close) }
             }
         }
     }
