@@ -168,9 +168,9 @@ internal enum class KeySound(private val files: String?) {
     val clips: List<String> get() = files?.let { set -> List(KEY_CLIPS) { "typewriter-$set-$it" } }.orEmpty()
 }
 
-internal data class DictationOptions(val sound: KeySound = KeySound.OLD, val strictAccents: Boolean = false, val strictCase: Boolean = true, val writingSound: Boolean = true, val offline: Boolean = false, val writingKind: KeySound? = null) {
+internal data class DictationOptions(val sound: KeySound = KeySound.MECHANICAL, val strictAccents: Boolean = false, val strictCase: Boolean = true, val writingSound: Boolean = true, val offline: Boolean = false, val writingKind: KeySound? = null) {
     /** Free writing has its own sound; until one is chosen it takes the one of dictation. */
-    val writingKeys: KeySound get() = if (!writingSound) KeySound.OFF else writingKind ?: sound.takeIf { it != KeySound.OFF } ?: KeySound.OLD
+    val writingKeys: KeySound get() = if (!writingSound) KeySound.OFF else writingKind ?: sound.takeIf { it != KeySound.OFF } ?: KeySound.MECHANICAL
 
     /** Lessons on words that sound alike, such as a and à, always count accents: often nothing else tells the words apart. */
     fun forLesson(id: String): DictationOptions = if (".trap." in id) copy(strictAccents = true) else this
@@ -191,7 +191,7 @@ internal class DictationPrefs(private val store: DataStore<Preferences>) {
         runCatching { Json.decodeFromString<List<DictationSentence>>(value ?: "[]") }.getOrDefault(emptyList())
 
     val options: Flow<DictationOptions> = store.data.map { prefs ->
-        DictationOptions(KeySound.entries.firstOrNull { it.name == prefs[sound] } ?: KeySound.OLD, prefs[strict] ?: false, prefs[strictCase] ?: true, prefs[writingSound] ?: true, prefs[offline] ?: false,
+        DictationOptions(KeySound.entries.firstOrNull { it.name == prefs[sound] } ?: KeySound.MECHANICAL, prefs[strict] ?: false, prefs[strictCase] ?: true, prefs[writingSound] ?: true, prefs[offline] ?: false,
             KeySound.entries.firstOrNull { it.name == prefs[writingKind] })
     }.distinctUntilChanged()
 

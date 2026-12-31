@@ -18,7 +18,7 @@ User-visible changes per release. Release notes on GitHub carry the same text in
 - Review: in Persian too, the answer buttons run from "Again" on the left to "Good" on the right, under the right thumb. The microphone and dictation buttons have a color.
 - Dictation on Android: the page no longer jumps with every letter when it opens from a card or a lesson. The paper is a plain ruled sheet without the typewriter roller, and it gets most of the room: sound, hint and Continue share one row above the keyboard, and the three rounds and a percentage replace the progress bar.
 - TCF practice: the AI model grades your answer with a level and a mark out of 20, and gives feedback. The self-rating slider is gone.
-- Dictation: a mechanical keyboard sound.
+- Dictation and writing: a mechanical keyboard sound, now the default. A sound you chose yourself stays.
 - Dictation in French: 22 new lessons. Ten are for level B2, and twelve (three per level) practice words that sound alike but are written differently, such as et and est. Accents always count in those twelve.
 - Dictation: in the round without sound, you hear the sentence as soon as you have written it right, and you can play it again.
 - Writing: your draft stays reachable when AI feedback is long, and the editor has a calmer look, with a button for the typing sound.
