@@ -12,6 +12,8 @@ class BatchGReviewTest {
         assertTrue(AudioAutoplay.BOTH.front); assertTrue(AudioAutoplay.BOTH.back)
         assertEquals(AudioAutoplay.FRONT, AudioAutoplay.restored(null, true))
         assertEquals(AudioAutoplay.OFF, AudioAutoplay.restored(null, false))
+        assertEquals(AudioAutoplay.BOTH, AudioAutoplay.restored(null, null))
+        assertEquals(AudioAutoplay.OFF, AudioAutoplay.restored("OFF", null))
         assertEquals(AudioAutoplay.BACK, AudioAutoplay.restored("BACK", true))
         assertEquals(AudioAutoplay.FRONT, AudioAutoplay.restored("invalid", true))
     }

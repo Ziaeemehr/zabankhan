@@ -174,10 +174,11 @@ class ReviewViewModel(
     var pronunciationEnabled by mutableStateOf(settings.cardPronunciationPractice); private set
     private var pronunciationStats by mutableStateOf(CardPronunciationStats())
     val pronunciationAccuracy get() = pronunciationStats.accuracy
+    val live = com.ziaee.zabankhan.speech.LiveSpeech()
     private val shadowingController = ShadowingController(viewModelScope, createSpeechRecognizer(), saveAttempt = {
         container.database.shadowAttempts().insert(it)
         pronunciationStats = pronunciationStats.after(it.matched, it.total)
-    })
+    }, live = live)
     val shadowing = shadowingController.phase
     val hasRecording get() = shadowingController.hasRecording
     fun setPronunciation(enabled: Boolean) {
@@ -562,6 +563,7 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
                                     vm.cancelCardRecording()
                                     cardAudio.play(text, sl.entry.lang, settings, toggle = true)
                                 },
+                                onStopAudio = cardAudio::stop,
                                 onLookup = { dictionaryWord = it },
                                 onEdit = { editing = sl.entry },
                                 onDelete = { confirmDelete = true })
@@ -800,6 +802,7 @@ private fun ReviewCard(
     interactive: Boolean,
     onReveal: () -> Unit,
     onPlay: (String) -> Unit,
+    onStopAudio: () -> Unit,
     onLookup: (String) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
@@ -849,13 +852,13 @@ private fun ReviewCard(
             )
         },
         practice = {
-        if (revealed && interactive && vm.pronunciationEnabled && flashcardShadowText(entry) != null) {
+        val expected = flashcardShadowText(entry)
+        if (revealed && interactive && vm.pronunciationEnabled && expected != null) {
             val phase by vm.shadowing.collectAsState()
-            CardShadowingRow(ShadowingState(phase, vm.hasRecording), vm::startCardRecording, vm::endCardRecording,
-                vm::cancelCardRecording, vm::replayCardRecording,
-                if (learningSpeechLanguage(entry.lang).direction == TextDir.RTL) LayoutDirection.Rtl else LayoutDirection.Ltr,
-                expected = flashcardShadowText(entry), languageName = Languages.byCode(entry.lang)?.englishName.orEmpty(),
-                languageCode = entry.lang, meaningLang = vm.settings.meaningLang, settings = vm.settings)
+            CardShadowingRow(ShadowingState(phase, vm.hasRecording), vm.live, learningSpeechLanguage(entry.lang), expected,
+                // Also drops audio that is still loading; it would start in the middle of the take.
+                onPressStart = { onStopAudio(); vm.startCardRecording() }, onPressEnd = vm::endCardRecording,
+                onPressCancel = vm::cancelCardRecording, onReplayMine = { onStopAudio(); vm.replayCardRecording() })
         }
         }
     ) {

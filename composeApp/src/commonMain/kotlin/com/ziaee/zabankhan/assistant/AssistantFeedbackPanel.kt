@@ -50,16 +50,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collect
 import org.jetbrains.compose.resources.stringResource
 
-enum class FeedbackKind { WRITING, RETELL, SPEECH }
+enum class FeedbackKind { WRITING, RETELL }
 
 fun buildFeedbackSystemPrompt(kind: FeedbackKind, targetLanguageName: String, meaningLangCode: String, extra: String = ""): String =
     assistantSystemPrompt(meaningLangCode, targetLanguageName) + "\n\n" + when (kind) {
         FeedbackKind.WRITING -> "This is a correction task, so the length limit above does not apply. List each mistake as one bullet: the wrong part in backticks, an arrow, the $targetLanguageName correction in backticks, then a short reason in the meaning language. Do not rewrite the whole text. At most 12 bullets, most important first. End with one practical tip. If there are no mistakes, say so in one sentence."
         FeedbackKind.RETELL -> "This is a correction task, so the length limit above does not apply. List each mistake as one bullet: the wrong part in backticks, an arrow, the $targetLanguageName correction in backticks, then a short reason in the meaning language. Do not rewrite the whole text. At most 12 bullets, most important first. End with one practical tip. If there are no mistakes, say so in one sentence."
-        FeedbackKind.SPEECH -> "Give short Markdown feedback in the meaning language. Compare the expected sentence with the recognized transcript. Point out missing or wrong words, likely pronunciation issues, and grammar. Put target-language text inside backticks. Include a corrected version and 1–2 tips. Do not complain about punctuation or casing because the transcript comes from speech recognition."
     } + extra.let { if (it.isBlank()) "" else "\n\n$it" }
-
-fun buildSpeechFeedbackUser(expected: String, heard: String): String = "Expected sentence:\n$expected\n\nRecognized transcript:\n$heard"
 
 /** With [graded] a mark at the start of the feedback shows as a card. With a [taskId] the last feedback stays on the screen while the learner corrects the text; without one it goes away with the text it was about. */
 @Composable

@@ -5,7 +5,6 @@
     <string name="assistant_feedback_no_provider">Needs a one-time setup.</string>
     <string name="assistant_cloud_model">Cloud model with your own key</string>
     <string name="assistant_feedback_setup">To get feedback in the app, download the free offline assistant or enter a key for a cloud model. Your text stays where it is.</string>
-    <string name="assistant_feedback_speech_button">AI feedback on my speech</string>
     <string name="assistant_feedback_again">Ask again</string>
     <string name="feedback_cache_title">Saved AI feedback</string>
     <string name="feedback_cache_description">Feedback from the cloud model is saved, so the same text costs nothing the second time. It is not part of backups.</string>

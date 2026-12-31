@@ -80,7 +80,7 @@ data class AppSettings(
     val defaultVoiceEngine: String = voiceEngine,
     val voiceEngines: Map<String, String> = emptyMap(),
     val offlineTtsPromptLaterCount: Map<String, Int> = emptyMap(),
-    val reviewAudioAutoplay: AudioAutoplay = AudioAutoplay.OFF,
+    val reviewAudioAutoplay: AudioAutoplay = AudioAutoplay.BOTH,
     val speechRecognitionEngine: String = "offline",
     val cardPronunciationPractice: Boolean = false,
     val ttsCacheMaxSizeMb: Int = 500,
@@ -284,7 +284,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             offlineTtsPromptLaterCount = K.offlineTtsPromptLaterCounts.mapValues { (_, key) ->
                 (p[key] ?: 0).coerceIn(0, 2)
             },
-            reviewAudioAutoplay = AudioAutoplay.restored(p[K.autoplay], p[K.autoCards] ?: false),
+            reviewAudioAutoplay = AudioAutoplay.restored(p[K.autoplay], p[K.autoCards]),
             speechRecognitionEngine = p[K.recognitionEngine]?.takeIf { it in listOf("offline", "system") } ?: "offline",
             cardPronunciationPractice = p[K.cardPractice] ?: false,
             ttsCacheMaxSizeMb = (p[K.cacheSize] ?: 500).coerceIn(50, 5000),

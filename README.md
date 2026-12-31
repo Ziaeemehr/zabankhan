@@ -20,6 +20,8 @@
 
 زبان‌خوان، همراه مطالعه و یادگیری فرانسوی، انگلیسی، آلمانی (آزمایشی)، اسپانیایی (آزمایشی)، ایتالیایی (آزمایشی) و روسی (آزمایشی) است؛ متن دلخواهت را بخوان، معنی واژه‌ها را به فارسی یا انگلیسی ببین و آن‌ها را مرور کن.
 
+> **زبان‌خوان دستیار یادگیری زبان است، نه جایگزین معلم و کتاب.** هدف اصلی آن درس‌دادن نیست؛ ابزارهایی برای خواندن، شنیدن، مرور واژه و تمرین در اختیار زبان‌آموز می‌گذارد. درس‌های داخل برنامه مکمل‌اند؛ برای یادگیری اصولی، آن را کنار معلم، کلاس یا یک کتاب آموزشی معتبر به کار ببرید.
+
 ### حمایت مالی
 
 برای کمک به انتشار رایگان زبان‌خوان در اپ‌استور، می‌توانید در تأمین هزینهٔ سالانهٔ حساب توسعه‌دهندگان اپل مشارکت کنید. [حمایت مالی و مشاهدهٔ پیشرفت هدف در Ko-fi](https://ko-fi.com/zabankhan).
@@ -118,6 +120,8 @@
 ## English
 
 Zabankhan helps you learn French, English, German (experimental), Spanish (experimental), Italian (experimental), and Russian (experimental) through reading. Bring your own texts, look up words with Persian or English meanings, and review what you learn.
+
+> **Zabankhan is a language-learning assistant, not a replacement for a teacher or a textbook.** Teaching a course is not its main goal; it gives learners tools for reading, listening, vocabulary review and practice. The built-in lessons are a supplement, so use the app alongside a teacher, a class or an established textbook.
 
 ### Support Zabankhan
 
