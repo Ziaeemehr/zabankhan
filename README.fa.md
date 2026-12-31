@@ -23,11 +23,11 @@
 
 ### نسخه‌ها
 
-آخرین نسخه **۲٫۳٫۱** است. بسته‌های مک و ویندوز امضای رسمی ندارند و سیستم هنگام نصب هشدار می‌دهد. در مک، پس از اولین تلاش برای بازکردن، از **System Settings ← Privacy & Security** گزینهٔ **Open Anyway** را بزنید. در ویندوز **More info** و سپس **Run anyway** را بزنید.
+آخرین نسخه **۲٫۴٫۰** است. بسته‌های مک و ویندوز امضای رسمی ندارند و سیستم هنگام نصب هشدار می‌دهد. در مک، پس از اولین تلاش برای بازکردن، از **System Settings ← Privacy & Security** گزینهٔ **Open Anyway** را بزنید. در ویندوز **More info** و سپس **Run anyway** را بزنید.
 
 | سیستم | فایل | حداقل سیستم | وضعیت |
 | --- | --- | --- | --- |
-| اندروید | `apk` | اندروید ۸ | [دریافت مستقیم](https://github.com/Ziaeemehr/zabankhan/releases/download/v2.3.1/zabankhan-2.3.1-play.apk) · [راهنمای نصب](docs/INSTALL-Android.md) |
+| اندروید | `apk` | اندروید ۸ | [دریافت مستقیم](https://github.com/Ziaeemehr/zabankhan/releases/download/v2.4.0/zabankhan-2.4.0-play.apk) · [راهنمای نصب](docs/INSTALL-Android.md) |
 | آی‌اواس | `ipa` بدون امضا | آی‌اواس ۱۶ | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) · [راهنمای نصب](docs/INSTALL-iOS.md) |
 | مک، پردازندهٔ اپل یا اینتل | `dmg` | مک‌اواس ۱۳ | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
 | ویندوز ۶۴ بیتی | `msi` | — | [دریافت](https://github.com/Ziaeemehr/zabankhan/releases/latest) |
