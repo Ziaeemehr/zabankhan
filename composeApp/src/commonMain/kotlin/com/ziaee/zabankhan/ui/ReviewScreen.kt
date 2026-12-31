@@ -512,7 +512,11 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
                 backLabel = stringResource(Res.string.accessibility_back),
                 windowInsets = TopAppBarDefaults.windowInsets,
                 actions = {
-                    if (vm.stage == ReviewStage.REVIEW) IconToggleButton(checked = vm.pronunciationEnabled, onCheckedChange = { if (it) enablePractice() else vm.setPronunciation(false) }, modifier = Modifier.tourTarget(TourTarget.PRONOUNCE)) {
+                    if (vm.stage == ReviewStage.REVIEW) IconToggleButton(checked = vm.pronunciationEnabled, onCheckedChange = { if (it) enablePractice() else vm.setPronunciation(false) }, modifier = Modifier.tourTarget(TourTarget.PRONOUNCE), colors = IconButtonDefaults.iconToggleButtonColors(
+                        contentColor = MaterialTheme.colorScheme.tertiary,
+                        checkedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        checkedContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                    )) {
                         Icon(Icons.Default.Mic, stringResource(Res.string.review_pronunciation_practice))
                     }
                     // Off until the card is turned: the dictation shows the word and its meaning.
@@ -525,6 +529,7 @@ fun ReviewScreen(container: AppContainer, settings: AppSettings, onBack: () -> U
                             }
                         },
                         enabled = currentRevealed && !vm.busy && vm.slot?.entry?.sentence?.isNotBlank() == true,
+                        colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary),
                     ) { Icon(Icons.Default.Keyboard, stringResource(Res.string.review_example_dictation)) }
                     if (vm.stage == ReviewStage.REVIEW) IconButton(onClick = vm::undo, enabled = vm.canUndo) {
                         Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = stringResource(Res.string.review_undo))
@@ -856,7 +861,8 @@ private fun ReviewCard(
     ) {
         Box(Modifier.tourTarget(TourTarget.ANSWERS, enabled = interactive)) {
         if (!revealed) Button(onClick = onReveal, enabled = interactive, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.vocab_reveal_meaning)) }
-        else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Not mirrored in Persian: "good", the most used answer, stays under the right thumb.
+        else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Absolute.spacedBy(8.dp)) {
             val thisSession = stringResource(Res.string.interval_this_session)
             val state = entry.srsState()
             val now = nowMs()
