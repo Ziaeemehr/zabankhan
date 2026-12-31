@@ -38,14 +38,22 @@ class TypingMistakesTest {
         assertEquals("", red("Allez-", "Allez-vous bien ?"))
     }
 
-    @Test fun digitsAreMarkedAndInternalPunctuationIsOptional() {
+    @Test fun digitsAreMarkedAndHyphensAreOptional() {
         assertEquals("3", red("Il a 13 pommes", "Il a 12 pommes."))
         assertEquals("p", red("Il a pommes", "Il a 12 pommes."))
         assertEquals("", red("Allez vous bien", "Allez-vous bien ?"))
-        assertEquals("", red("jhabite à Lyon", "J’habite à Lyon."))
-        assertEquals("", red("j habite à Lyon", "J’habite à Lyon."))
-        assertEquals("o", red("j hobite à Lyon", "J’habite à Lyon."))
-        assertEquals(emptySet(), typingMarks("I dont know", "I don't know", Languages.ENGLISH).wrong)
+    }
+
+    @Test fun aMissingOrExtraApostropheIsMarkedAtOnce() {
+        val name = "Comment tu t’appelles ?"
+        for (typed in listOf("Comment tu t'appelles", "comment tu t’appelles ?")) {
+            for (end in 0..typed.length) assertEquals("", red(typed.take(end), name), typed.take(end))
+        }
+        assertEquals("a", red("Comment tu ta", name))
+        assertEquals("a", red("Comment tu tappelles", name))
+        assertEquals("t", red("Comment tu t appelles", name))
+        assertEquals("'", red("Comment t'u", name))
+        assertEquals(setOf(5), typingMarks("I dont know", "I don't know", Languages.ENGLISH).wrong)
     }
 
     @Test fun vowelAccentsAreOrangeAndDistinctLettersAreWrong() {

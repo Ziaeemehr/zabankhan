@@ -130,17 +130,18 @@ class DictationTest {
         assertFalse(matchesDictation("Il a pommes", "Il a 12 pommes.", french))
         assertEquals(listOf("12"), dictationDiff("Il a pommes", "Il a 12 pommes.", french).filterNot { it.matches }.map { it.expected })
         val cases = listOf(
-            Triple("I dont know", "I don't know", Languages.ENGLISH),
             Triple("Allez vous bien", "Allez-vous bien ?", french),
-            Triple("jhabite", "j’habite", french),
-            Triple("j habite", "j’habite", french),
+            Triple("Allez-vous bien", "Allez vous bien ?", french),
+            Triple("Je dis 'oui", "Je dis ‘oui’", french),
         )
         for ((typed, expected, language) in cases) {
             assertTrue(dictationCorrect(typed, expected, language, strictAccents = true))
             assertTrue(dictationDiff(typed, expected, language, strictAccents = true).all { it.matches })
         }
-        assertFalse(matchesDictation("j habite", "jhabite", french))
-        assertEquals(listOf("ici"), dictationDiff("j habite ailleurs", "j’habite ici", french).filterNot { it.matches }.map { it.expected })
+        for (typed in listOf("tappelles", "t appelles", "t-appelles")) assertFalse(matchesDictation(typed, "t’appelles", french), typed)
+        for (typed in listOf("t'appelles", "t’appelles", "tʼappelles")) assertTrue(matchesDictation(typed, "t’appelles", french), typed)
+        assertFalse(matchesDictation("I dont know", "I don't know", Languages.ENGLISH))
+        assertEquals(listOf("t’appelles"), dictationDiff("Tu tappelles Paul", "Tu t’appelles Paul", french).filterNot { it.matches }.map { it.expected })
     }
 
     @Test fun optionalVowelAccentsPreserveDistinctLettersAndGermanMatching() {

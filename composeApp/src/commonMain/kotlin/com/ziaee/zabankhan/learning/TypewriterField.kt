@@ -71,7 +71,7 @@ private fun LanguageSpec.dictationLanguage(): LanguageSpec {
     return if (distinctLetters == matchDistinctAccents) this else copy(matchDistinctAccents = distinctLetters)
 }
 
-/** A joiner inside a word can match a word boundary or be omitted. Other punctuation separates words. */
+/** An apostrophe inside a word is part of its spelling. A hyphen there can match a word boundary or be omitted. Other punctuation separates words. */
 private fun typingKeys(text: String, language: LanguageSpec): List<TypingKey> {
     val folded = foldWithOffsets(text, language)
     fun written(index: Int): String? {
@@ -84,11 +84,13 @@ private fun typingKeys(text: String, language: LanguageSpec): List<TypingKey> {
         folded.text.forEachIndexed { index, char ->
             val offset = folded.originalOffsets[index]
             val end = folded.originalEndOffsets[index]
-            val joiner = (char == '\'' || char in "-‐‑") && lastOrNull()?.char?.isLetter() == true &&
-                folded.text.getOrNull(index + 1)?.isLetter() != false
+            val next = folded.text.getOrNull(index + 1)
+            val joins = lastOrNull()?.char?.isLetter() == true && next?.isLetter() != false
             when {
                 char.isLetterOrDigit() -> add(TypingKey(char, offset, end, written(index), upper = text[offset].isUpperCase()))
-                joiner -> add(TypingKey(' ', offset, end, optional = true))
+                // At the end of the text it may be a closing quote as well.
+                joins && char == '\'' -> add(TypingKey(char, offset, end, optional = next == null))
+                joins && char in "-‐‑" -> add(TypingKey(' ', offset, end, optional = true))
                 isNotEmpty() && last().char != ' ' -> add(TypingKey(' ', offset, end))
             }
         }
