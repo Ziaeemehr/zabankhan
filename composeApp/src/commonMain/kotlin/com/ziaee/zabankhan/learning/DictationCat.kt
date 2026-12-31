@@ -25,7 +25,9 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
@@ -49,7 +51,11 @@ internal fun PeekingCat(show: Boolean, key: Any, modifier: Modifier = Modifier) 
         visible = show
         if (show) {
             time.snapTo(0f)
-            time.animateTo(PEEK_MS / 1000f, tween(PEEK_MS, easing = LinearEasing))
+            // The delay keeps the cat in sight where the system has animations off and the moves end at once.
+            coroutineScope {
+                launch { time.animateTo(PEEK_MS / 1000f, tween(PEEK_MS, easing = LinearEasing)) }
+                delay(PEEK_MS.toLong())
+            }
             visible = false
         }
     }
