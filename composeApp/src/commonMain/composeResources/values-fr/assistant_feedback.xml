@@ -5,7 +5,6 @@
     <string name="assistant_feedback_no_provider">Une configuration unique est nécessaire.</string>
     <string name="assistant_cloud_model">Modèle en ligne avec votre clé</string>
     <string name="assistant_feedback_setup">Pour recevoir un avis dans l’application, téléchargez l’assistant hors ligne gratuit ou saisissez la clé d’un modèle en ligne. Votre texte reste en place.</string>
-    <string name="assistant_feedback_speech_button">Avis de l’IA sur ma prononciation</string>
     <string name="assistant_feedback_again">Redemander</string>
     <string name="feedback_cache_title">Retours de l’IA enregistrés</string>
     <string name="feedback_cache_description">Les retours du modèle en ligne sont enregistrés : le même texte ne coûte rien la deuxième fois. Ils ne font pas partie des sauvegardes.</string>

@@ -5,7 +5,6 @@
     <string name="assistant_feedback_no_provider">یک بار راه‌اندازی لازم دارد.</string>
     <string name="assistant_cloud_model">مدل ابری با کلید خودتان</string>
     <string name="assistant_feedback_setup">برای گرفتن بازخورد داخل برنامه، دستیار آفلاین رایگان را دانلود کنید یا کلید یک مدل ابری را وارد کنید. متن شما سر جایش می‌ماند.</string>
-    <string name="assistant_feedback_speech_button">بازخورد هوش مصنوعی درباره گفتارم</string>
     <string name="assistant_feedback_again">دوباره بپرس</string>
     <string name="feedback_cache_title">بازخوردهای ذخیره‌شدهٔ هوش مصنوعی</string>
     <string name="feedback_cache_description">بازخورد مدل ابری ذخیره می‌شود تا برای همان متن دوباره هزینه ندهی. این بازخوردها در پشتیبان نیستند.</string>
