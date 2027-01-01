@@ -964,6 +964,7 @@ internal fun EntryFlashcard(
     var sentenceTop by remember { mutableIntStateOf(0) }
     // The voice panel takes room from the card, more with every line of words, so the sentence to read moves to the top.
     LaunchedEffect(speaking, backScroll.maxValue) { if (speaking) backScroll.animateScrollTo(sentenceTop) }
+    val hasWordAudio = flashcardWordAudioText(entry) != null // a Persian front has no French voice
     FlipCard(
         backScroll = backScroll,
         revealed = revealed,
@@ -974,7 +975,7 @@ internal fun EntryFlashcard(
             CardAudioRow(cardLanguage) {
                 Box(Modifier.size(48.dp)) { menu() } // balances the speaker so the word stays centred on the card
                 Text(entry.word, style = wordStyle, modifier = Modifier.weight(1f))
-                WordAudioButton(interactive, onPlayWord)
+                if (hasWordAudio) WordAudioButton(interactive, onPlayWord) else Spacer(Modifier.size(48.dp))
             }
             Spacer(Modifier.height(12.dp))
             Text(stringResource(Res.string.review_tap_to_reveal), style = MaterialTheme.typography.labelSmall)
@@ -983,7 +984,7 @@ internal fun EntryFlashcard(
             CardAudioRow(cardLanguage) {
                 Box(Modifier.size(48.dp)) { menu() }
                 SelectableCardText(entry.word, wordStyle, cardLanguage, lookup, modifier = Modifier.weight(1f))
-                WordAudioButton(interactive, onPlayWord)
+                if (hasWordAudio) WordAudioButton(interactive, onPlayWord) else Spacer(Modifier.size(48.dp))
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             FlashcardImage(entry.imageBase64, Modifier.padding(bottom = 12.dp), entry.lang, entry.word, large = true)
