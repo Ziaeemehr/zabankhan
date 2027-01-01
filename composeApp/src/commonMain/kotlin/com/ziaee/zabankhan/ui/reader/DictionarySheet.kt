@@ -297,12 +297,10 @@ private fun ReferenceDictionaryPane(
         if (selectedListId != null && lists.none { it.id == selectedListId }) selectedListId = null
     }
     BoxWithConstraints(modifier.fillMaxWidth().imePadding()) {
-      val controlsMaxHeight = if (providers.isEmpty() || selectedDictionarySource == "own") maxHeight else maxHeight * 0.65f
+      val controlsMaxHeight = if (providers.isEmpty() || selectedDictionarySource == "own") maxHeight else (maxHeight * 0.65f - 48.dp).coerceAtLeast(0.dp)
       Column(Modifier.fillMaxSize().padding(horizontal = if (compactControls) 0.dp else 20.dp)
           .padding(top = if (compactControls) 0.dp else 16.dp)) {
-        // Only controls scroll on short screens; the browser owns its bounded viewport.
-        Column(Modifier.heightIn(max = controlsMaxHeight).verticalScroll(controlsScroll)
-            .padding(horizontal = if (compactControls) 8.dp else 0.dp)) {
+            val controlsPadding = Modifier.padding(horizontal = if (compactControls) 8.dp else 0.dp)
             val focusManager = LocalFocusManager.current
             var draft by remember(word) { mutableStateOf(TextFieldValue(word, TextRange(word.length))) }
             fun searchWord(query: String) {
@@ -343,7 +341,8 @@ private fun ReferenceDictionaryPane(
             }
             val typography = MaterialTheme.typography
             val queryStyle = if (compactControls) typography.titleMedium else typography.titleLarge
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // The word and the close button stay in view while the rest scrolls.
+            Row(controlsPadding, verticalAlignment = Alignment.CenterVertically) {
                 WordSuggestionMenu(suggestions, ::searchWord, Modifier.weight(1f)) { anchor, showSuggestions ->
                     BasicTextField(
                         value = draft,
@@ -379,6 +378,8 @@ private fun ReferenceDictionaryPane(
                     Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.accessibility_close))
                 }
             }
+        // Only controls scroll on short screens; the browser owns its bounded viewport.
+        Column(Modifier.heightIn(max = controlsMaxHeight).verticalScroll(controlsScroll).then(controlsPadding)) {
             if (shownLemmas.isNotEmpty() || !isOriginal) {
                 FlowRow(modifier = Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { wordPills(compactControls) }
             }

@@ -124,6 +124,7 @@
     <string name="watch_local_ready">Vidéo importée. Ajoutez des sous-titres ou lancez la lecture.</string>
     <string name="watch_subtitles_ready">Sous-titres importés</string>
     <string name="watch_play">Lire</string>
+    <string name="watch_play_sentence">Lire depuis le début de cette phrase</string>
     <string name="watch_pause">Pause</string>
     <string name="watch_rate">Vitesse</string>
     <string name="watch_repeat">Répéter la phrase actuelle</string>

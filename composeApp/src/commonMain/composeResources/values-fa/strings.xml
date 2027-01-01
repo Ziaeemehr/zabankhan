@@ -124,6 +124,7 @@
     <string name="watch_local_ready">ویدیو وارد شد. زیرنویس اضافه کنید یا پخش را آغاز کنید.</string>
     <string name="watch_subtitles_ready">زیرنویس وارد شد</string>
     <string name="watch_play">پخش</string>
+    <string name="watch_play_sentence">پخش از ابتدای این جمله</string>
     <string name="watch_pause">مکث</string>
     <string name="watch_rate">سرعت</string>
     <string name="watch_repeat">تکرار جملهٔ فعلی</string>
