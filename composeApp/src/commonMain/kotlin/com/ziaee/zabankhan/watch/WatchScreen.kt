@@ -12,7 +12,10 @@ import androidx.compose.animation.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.*
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
@@ -145,7 +148,7 @@ import com.ziaee.zabankhan.ui.Icon
     val listScale = if (captionBelow) 1 / 1.3f else 1f
     fun TextStyle.forList() = copy(fontSize = fontSize * listScale, lineHeight = lineHeight * listScale)
     val textMeasurer = rememberTextMeasurer()
-    val subtitleWidth = with(density) { (viewportSize.width - 24.dp.roundToPx()).coerceAtLeast(0) }
+    val subtitleWidth = with(density) { (viewportSize.width - (if (desktop && !captionBelow) 56.dp else 24.dp).roundToPx()).coerceAtLeast(0) }
     // Leaves room for the card padding, its divider and the faded list edges.
     val usableCaptionHeight = (viewport - with(density) { (if (captionBelow) 24.dp else 100.dp).roundToPx() }).coerceAtLeast(0)
     val translationWidth = (subtitleWidth - with(density) { 24.dp.roundToPx() }).coerceAtLeast(0)
@@ -189,6 +192,12 @@ import com.ziaee.zabankhan.ui.Icon
     var resumeAfterDictionary by remember(identity) { mutableStateOf(false) }
     var following by remember(identity) { mutableStateOf(true) }
     var lastTouch by remember(identity) { mutableLongStateOf(-1L) }
+    // Resting the mouse on the subtitle holds the video at the end of that sentence until the mouse leaves.
+    val subtitleHover = remember(identity) { MutableInteractionSource() }
+    val subtitleHovered by subtitleHover.collectIsHoveredAsState()
+    var hoverPaused by remember(identity) { mutableStateOf(false) }
+    var heldSentence by remember(identity) { mutableIntStateOf(-1) }
+    var lastSeekAt by remember(identity) { mutableLongStateOf(-HOVER_SEEK_SETTLE_MS) }
     val shownTime = freeze.cueTimeMs ?: position
     val active = findCueIndex(cueList, shownTime).takeIf { it >= 0 } ?: cueList.indexOfLast { it.endMs <= shownTime }
     val sentenceIndex = merged.unitIndex(active)
@@ -406,8 +415,22 @@ import com.ziaee.zabankhan.ui.Icon
     LaunchedEffect(playing) {
         if (playing) {
             if (freeze.guardsPlaying(gestureActive, now())) controller?.pause()
-            else { freeze = freeze.resume(); following = true }
+            else { freeze = freeze.resume(); following = true; hoverPaused = false }
         }
+    }
+    LaunchedEffect(subtitleHovered, position, playing, sentenceIndex, shadowIndex) {
+        if (!subtitleHovered || !playing || shadowMode || shadowIndex != null || sentenceIndex == heldSentence) return@LaunchedEffect
+        // Right after a seek the player may still report the old position.
+        if (now() - lastSeekAt < HOVER_SEEK_SETTLE_MS || position < (hoverStopMs(sentences, sentenceIndex, rate) ?: return@LaunchedEffect)) return@LaunchedEffect
+        heldSentence = sentenceIndex
+        hoverPaused = true
+        freeze = PlaybackFreeze(position, now())
+        controller?.pause()
+    }
+    LaunchedEffect(subtitleHovered) {
+        if (subtitleHovered) return@LaunchedEffect
+        heldSentence = -1
+        if (hoverPaused) { hoverPaused = false; freeze = freeze.resume(); following = true; controller?.play() }
     }
     LaunchedEffect(list) { list.interactionSource.interactions.collect { if (it is DragInteraction.Start) following = false } }
     LaunchedEffect(lastTouch, gestureActive) {
@@ -452,6 +475,7 @@ import com.ziaee.zabankhan.ui.Icon
         val sentence = sentences.getOrNull(index) ?: return
         freeze = freeze.resume(); gestureActive = false; following = true; lastTouch = -1
         shadowCueEntered = false
+        heldSentence = -1; lastSeekAt = now()
         followShadow(sentence.startMs)
         controller?.seekTo(sentence.startMs)
         if (startPlayback) controller?.play()
@@ -459,6 +483,7 @@ import com.ziaee.zabankhan.ui.Icon
     fun seekToTime(ms: Long) {
         freeze = freeze.resume(); gestureActive = false; following = true; lastTouch = -1
         shadowCueEntered = false
+        heldSentence = -1; lastSeekAt = now()
         followShadow(ms)
         controller?.seekTo(ms.coerceAtLeast(0))
     }
@@ -712,7 +737,9 @@ import com.ziaee.zabankhan.ui.Icon
             val pauseGuard = Modifier.pointerInput(identity) {
                                 awaitEachGesture {
                                     awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                                    playingBeforeTouch = latestPlaying && freeze.cueTimeMs == null && shadowIndex == null
+                                    playingBeforeTouch = (hoverPaused || latestPlaying && freeze.cueTimeMs == null) && shadowIndex == null
+                                    // After a click the learner decides when the video goes on, not the leaving mouse.
+                                    hoverPaused = false
                                     gestureActive = true; lastTouch = now()
                                     try {
                                         do { val event = awaitPointerEvent(PointerEventPass.Initial); lastTouch = now() } while (event.changes.any { it.pressed })
@@ -773,15 +800,21 @@ import com.ziaee.zabankhan.ui.Icon
                 }
             }
             val caption: @Composable (Modifier) -> Unit = { modifier ->
-                Box(modifier.tourTarget(TourTarget.SUBTITLE).padding(horizontal = 24.dp).onSizeChanged { captionArea = it }.then(pauseGuard), contentAlignment = Alignment.TopCenter) {
+                val edge = with(density) { CAPTION_EDGE.roundToPx() }
+                Box(modifier.tourTarget(TourTarget.SUBTITLE).onSizeChanged { captionArea = IntSize((it.width - 2 * edge).coerceAtLeast(0), it.height) }.then(pauseGuard), contentAlignment = Alignment.TopCenter) {
                     val index = sentenceIndex.takeIf { it in sentences.indices }
-                    if (index != null) key(index) {
-                        val scroll = rememberScrollState()
-                        val lines = activeLinesIn(captionLayouts)
-                        LaunchedEffect(lines) { lines?.let { scroll.animateScrollTo(it.first) } }
-                        Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(vertical = 8.dp)) {
-                            sentenceBody(index, sentences[index], true, TextAlign.Center)
+                    if (index != null) Box(Modifier.fillMaxWidth().hoverable(subtitleHover)) {
+                        key(index) {
+                            val scroll = rememberScrollState()
+                            val lines = activeLinesIn(captionLayouts)
+                            LaunchedEffect(lines) { lines?.let { scroll.animateScrollTo(it.first) } }
+                            Column(Modifier.fillMaxWidth().padding(horizontal = CAPTION_EDGE).verticalScroll(scroll).padding(vertical = 8.dp)) {
+                                sentenceBody(index, sentences[index], true, TextAlign.Center)
+                            }
                         }
+                        // The text is centred, so the button follows the left edge of its longest line.
+                        val textLeft = captionLayouts[index]?.let { layout -> (0 until layout.lineCount).minOf(layout::getLineLeft) } ?: 0f
+                        SentencePlayButton(Modifier.align(AbsoluteAlignment.CenterLeft).absoluteOffset { IntOffset((edge + textLeft - 44.dp.toPx()).toInt(), 0) }) { seekToLine(index, startPlayback = true) }
                     } else if (sentences.isEmpty() && !loading) Text(stringResource(Res.string.watch_no_captions))
                 }
             }
@@ -851,16 +884,21 @@ import com.ziaee.zabankhan.ui.Icon
                         }
                         itemsIndexed(sentences) { index, sentence ->
                             val current = index == sentenceIndex
+                            val playButton = current && desktop
+                            Box(if (playButton) Modifier.hoverable(subtitleHover) else Modifier) {
                             Column(
                                 Modifier.fillMaxWidth()
                                     .tourTarget(TourTarget.SUBTITLE, enabled = !captionBelow && index == sentenceIndex.coerceAtLeast(0), maxHeight = 180.dp)
                                     .then(if (current) Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
                                     .padding(horizontal = if (current) 12.dp else 4.dp, vertical = if (current) 10.dp else 2.dp)
+                                    .absolutePadding(left = if (playButton) 32.dp else 0.dp)
                                     .onSizeChanged { heights[index] = it.height }
                             ) {
                                 if (!current) Text(videoTime(sentence.startMs), Modifier.clickable { seekToLine(index, startPlayback = true) }.padding(vertical = 2.dp),
                                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .6f))
                                 sentenceBody(index, sentence, current, null)
+                            }
+                            if (playButton) SentencePlayButton(Modifier.align(AbsoluteAlignment.CenterLeft).absolutePadding(left = 4.dp)) { seekToLine(index, startPlayback = true) }
                             }
                         }
                     }
@@ -1055,6 +1093,18 @@ import com.ziaee.zabankhan.ui.Icon
                 }
             }
         }
+    }
+}
+
+private val CAPTION_EDGE = 52.dp
+private const val HOVER_SEEK_SETTLE_MS = 700L
+
+/** Faint beside the subtitle until the mouse is on it. */
+@Composable internal fun SentencePlayButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val pointer = remember { MutableInteractionSource() }
+    val hovered by pointer.collectIsHoveredAsState()
+    IconButton(onClick, modifier.size(36.dp).hoverable(pointer).alpha(if (hovered) 1f else .35f)) {
+        Icon(Icons.Default.PlayArrow, stringResource(Res.string.watch_play_sentence), Modifier.size(26.dp), tint = MaterialTheme.colorScheme.primary)
     }
 }
 
