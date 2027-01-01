@@ -803,7 +803,7 @@
 {"word": "weiterhin", "pos": "adverb", "fa": [["also, going further", "همچنین، در ادامه"], ["farther, further", "دورتر، بیشتر"]], "example": ["still", "Ich stehe dir weiterhin zur Verfügung.", "", "من همچنان در دسترس تو هستم."]}
 {"word": "zeihen", "pos": "verb", "example": ["", "Niemand kann mich einer Lüge zeihen.", "Nobody can accuse me of a lie.", "هیچ‌کس نمی‌تواند مرا به دروغ‌گویی متهم کند."]}
 {"word": "ziehen", "pos": "verb", "example": ["to move; to migrate", "Die Menschen ziehen vom Land in die Stadt.", "", "مردم از روستا به شهر مهاجرت می‌کنند."]}
-{"word": "überall", "pos": "adverb", "example": ["", "Wir haben überall nach dem Ball gesucht.", "We've looked for the ball everywhere.", "ما همه‌جا دنبال توپ گشتیم."]}
+{"word": "überall", "pos": "adverb", "example": ["", "Wir haben überall nach dem Ball gesucht.", "We've looked for the ball everywhere.", "ما همه‌جا دنبال توپ گشتیم."], "fa": [["is added to a prepositional adverb in order to express that the latter includes a wide variety of items", "(برای نشان دادن گستردگی و تنوعِ مواردِ شامل‌شده در قیدِ حرف‌اضافه‌ای)"]]}
 {"word": "Antwort", "pos": "noun", "example": ["answer", "Ich weiß keine Antwort auf diese Frage.", "", "پاسخی برای این پرسش نمی‌دانم."]}
 {"word": "antworten", "pos": "verb", "example": ["", "Der König antwortete: „Wenn es einen solchen Menschen gibt, dann muss er verrückt sein.”", "The King answered, \"If such a man exists, he must be mad.\"", "پادشاه پاسخ داد: «اگر چنین مردی وجود داشته باشد، حتماً دیوانه است.»"]}
 {"word": "Bahn", "pos": "noun", "example": ["", "Sie bricht sich ihre eigene Bahn.", "She blazes her own trail.", "او راه خودش را باز می‌کند."]}
@@ -1012,7 +1012,7 @@
 {"word": "aufs", "pos": "contraction", "example": ["", "Ich muss aufs Klo.", "I need to go to the toilet.", "باید بروم دستشویی."]}
 {"word": "gibt's", "pos": "contraction", "example": ["", "Was gibt's?", "What's the matter?", "چه خبر است؟"]}
 {"word": "klingen", "pos": "verb", "example": ["", "Alle Glocken klingen unterschiedlich.", "All bells sound differently.", "همهٔ زنگ‌ها صدای متفاوتی دارند."]}
-{"word": "knapp", "pos": "adjective", "fa": [["a close call, a narrow escape", "فرار از خطر در لحظهٔ آخر"]], "example": ["", "ein knappes Jahr", "a little less than a year", "تقریباً یک سال"]}
+{"word": "knapp", "pos": "adjective", "fa": [["a close call, a narrow escape", "فرار از خطر در لحظهٔ آخر"], ["lean (having little extra)", "کم‌مایه، لاغر"]], "example": ["", "ein knappes Jahr", "a little less than a year", "تقریباً یک سال"]}
 {"word": "knapp", "pos": "adverb", "example": ["", "Wir sind knapp pünktlich.", "We’re just in time.", "ما درست سرِ وقت رسیدیم."]}
 {"word": "live", "pos": "adverb", "example": ["live (as it happens, in real time, directly; of broadcasts)", "Hast du die noch nie live gesehen?", "", "تا حالا آن‌ها را زنده ندیده‌ای؟"]}
 {"word": "Mannschaft", "pos": "noun", "example": ["", "Wenn unsere Mannschaft so weiterspielt, werden wir bestimmt gewinnen!", "If our team keeps playing like this, we will definitely win!", "اگر تیم ما همین‌طور بازی کند، حتماً برنده می‌شویم!"], "first": "team (group of people)"}
@@ -2472,7 +2472,7 @@
 {"word": "lockern", "pos": "verb", "example": ["to loosen, to ease (grip), to relax (standards)", "Die Wolken lockern von Norden ab und zu etwas auf.", "", "ابرها از سمت شمال گاهی کمی پراکنده می‌شوند."]}
 {"word": "Lüge", "pos": "noun", "example": ["lie", "Ich bin sicher, das ist eine Lüge.", "", "مطمئنم که این یک دروغ است."]}
 {"word": "Lügen", "pos": "noun", "example": ["", "Sollen wir Lügen spielen?", "D’you want to play bullshit?", "می‌خواهی دروغ‌بازی کنیم؟"]}
-{"word": "lügen", "pos": "verb", "example": ["", "Wie alt sind Sie? — Ehm... lassen Sie mich nicht lügen... Zweiunddreißig.", "How old are you? — Er... don’t let me tell you something wrong... Thirty-two.", "چند سال دارید؟ — اِ... بگذارید اشتباه نگویم... سی‌ودو."]}
+{"word": "lügen", "pos": "verb", "example": ["", "Wie alt sind Sie? — Ehm... lassen Sie mich nicht lügen... Zweiunddreißig.", "How old are you? — Er... don’t let me tell you something wrong... Thirty-two.", "چند سال دارید؟ — اِ... بگذارید اشتباه نگویم... سی‌ودو."], "fa": [["to give false information (unintentionally)", "اطلاعات نادرست دادن (ناخواسته)"]]}
 {"word": "Schnee", "pos": "noun", "example": ["", "Der Schnee schmilzt wegen des heißen Wetters.", "The snow is melting because of the hot weather.", "برف به‌خاطر هوای گرم در حال آب شدن است."]}
 {"word": "sichtbar", "pos": "adjective", "example": ["visible", "Aber jetzt wird ein neues Problem sichtbar.", "", "اما حالا مشکل تازه‌ای آشکار می‌شود."]}
 {"word": "Stoff", "pos": "noun", "example": ["", "Es gibt dieses Semester viel Stoff durchzunehmen.", "There's a lot of material to cover this semester.", "این ترم مطالب زیادی برای پوشش دادن داریم."]}
@@ -2628,7 +2628,7 @@
 {"word": "Fähigkeit", "pos": "noun", "example": ["ability, capability", "Wir haben die Fähigkeit, das zu tun.", "", "ما توانایی انجام این کار را داریم."]}
 {"word": "gegenseitig", "pos": "adjective", "example": ["", "gegenseitige Achtung.", "mutual respect.", "احترام متقابل."], "fa": [["opposite", "روبه‌رو، مقابل"]]}
 {"word": "gegenseitig", "pos": "adverb", "example": ["", "gegenseitig verständlich", "mutually intelligible", "برای هم قابل‌فهم"]}
-{"word": "gestaltet", "pos": "adjective", "example": ["shaped, designed, arranged", "Wir haben die Küche ganz neu gestaltet.", "", "آشپزخانه را کاملاً از نو طراحی کردیم."]}
+{"word": "gestaltet", "pos": "adjective", "example": ["shaped, designed, arranged", "Wir haben die Küche ganz neu gestaltet.", "", "آشپزخانه را کاملاً از نو طراحی کردیم."], "fa": [["featured", "دارای ویژگی"]]}
 {"word": "Identität", "pos": "noun", "example": ["recurring characteristics that enable recognition, sense of what someone or something is, identity", "Er nahm eine neue Identität an.", "", "او هویت تازه‌ای برای خود برگزید."], "first": "recurring characteristics that enable recognition, sense of what someone or something is, identity"}
 {"word": "jederzeit", "pos": "adverb", "example": ["anytime", "Sie können jederzeit zu mir kommen.", "", "هر وقت بخواهید می‌توانید پیش من بیایید."]}
 {"word": "katholisch", "pos": "adjective", "example": ["Catholic", "Der, der mich kennt, weiß, dass ich katholisch bin.", "", "کسی که مرا می‌شناسد می‌داند که من کاتولیک هستم."]}
@@ -4177,16 +4177,16 @@
 {"word": "besessen", "pos": "adjective", "fa": [["obsessed", "وسواسی، شیفته"]]}
 {"word": "Leihe", "pos": "noun", "fa": [["loan (arrangement where a player joins another club through temporary suspension of their existing contract rather than its termination)", "قرضِ موقت بازیکن به باشگاه دیگر"]]}
 {"word": "verborgen", "pos": "verb", "fa": [["to lend", "قرض دادن"]]}
-{"word": "auseinandersetzen", "pos": "verb", "fa": [["to explain, to make understandable", "توضیح دادن، روشن کردن"], ["to (go to) sit separately, to take seat away from each other", "جدا از هم نشستن، جداگانه نشستن"]]}
+{"word": "auseinandersetzen", "pos": "verb", "fa": [["to explain, to make understandable", "توضیح دادن، روشن کردن"], ["to (go to) sit separately, to take seat away from each other", "جدا از هم نشستن، جداگانه نشستن"], ["to disassemble, to take apart", "از هم باز کردن، قطعه‌قطعه کردن"]]}
 {"word": "ehrenamtlich", "pos": "adjective", "fa": [["honorary", "افتخاری"]]}
 {"word": "synonym", "pos": "adjective", "fa": [["synonymous", "مترادف"]]}
-{"word": "auskommen", "pos": "verb", "fa": [["to succeed, to work out", "موفق شدن، نتیجه دادن"]]}
+{"word": "auskommen", "pos": "verb", "fa": [["to succeed, to work out", "موفق شدن، نتیجه دادن"], ["to be fitting or convenient", "مناسب بودن، به‌کار آمدن"]]}
 {"word": "Brenner", "pos": "noun", "fa": [["burner", "مشعل، شعله‌افکن"], ["distiller", "عرق‌گیر، تقطیرکننده"]]}
 {"word": "Geheimdienste", "pos": "noun", "fa": [["nominative/accusative/genitive plural of Geheimdienst several intelligence agencies", "سازمان‌های اطلاعاتی"], ["nominative/accusative/genitive plural of Geheimdienst intelligence community", "جامعهٔ اطلاعاتی"]]}
 {"word": "Hunter", "pos": "noun", "fa": [["hunting horse", "اسب شکار"]]}
 {"word": "Koordinate", "pos": "noun", "fa": [["coordinate", "مختصات"]]}
 {"word": "Aal", "pos": "noun", "fa": [["torpedo", "اژدر"]]}
-{"word": "Aufbruch", "pos": "noun", "fa": [["breakup", "فروپاشی، ازهم‌پاشیدگی"]]}
+{"word": "Aufbruch", "pos": "noun", "fa": [["breakup", "فروپاشی، ازهم‌پاشیدگی"], ["crack, tear", "ترک، شکاف"]]}
 {"word": "durchziehen", "pos": "verb", "fa": [["to pull through", "از پسِ چیزی برآمدن، به پایان رساندن"]]}
 {"word": "meckern", "pos": "verb", "fa": [["to bleat (of goats)", "بع‌بع کردن"]]}
 {"word": "Mitbürger", "pos": "noun", "fa": [["fellow citizen", "همشهری، هم‌وطن"]]}
@@ -4366,7 +4366,7 @@
 {"word": "strukturell", "pos": "adverb", "fa": [["texturally", "از نظر بافتی"]]}
 {"word": "Aktionstag", "pos": "noun", "fa": [["day of action", "روز اقدام، روز فعالیت"]]}
 {"word": "brauchbar", "pos": "adjective", "fa": [["sound", "کارآمد، قابل‌استفاده"]]}
-{"word": "Koller", "pos": "noun", "fa": [["staggers, megrims", "سُستی، سرگیجه"]]}
+{"word": "Koller", "pos": "noun", "fa": [["staggers, megrims", "سُستی، سرگیجه"], ["yoke (part of an item of clothing which fits around the shoulders)", "یقه"]]}
 {"word": "mahnen", "pos": "verb", "fa": [["to urge (someone) to do a specific, necessary task", "ترغیب کردن، واداشتن"]]}
 {"word": "Alibi", "pos": "noun", "fa": [["alibi", "عذر موجه، دلیل حضور در جای دیگر"]]}
 {"word": "adult", "pos": "adjective", "fa": [["adult", "بزرگسال، بالغ"]]}
@@ -4386,10 +4386,10 @@
 {"word": "abgedreht", "pos": "adjective", "fa": [["crafty, dodgy (of a person)", "حقه‌باز، مشکوک"]]}
 {"word": "abwegig", "pos": "adjective", "fa": [["absurd", "نامعقول، پوچ"]]}
 {"word": "besiedeln", "pos": "verb", "fa": [["to people, to populate (also of other species)", "ساکن کردن، جمعیت‌دار کردن"]]}
-{"word": "Dressur", "pos": "noun", "fa": [["a stunt by a so trained animal", "حرکت نمایشیِ حیوانِ تربیت‌شده"]]}
+{"word": "Dressur", "pos": "noun", "fa": [["a stunt by a so trained animal", "حرکت نمایشیِ حیوانِ تربیت‌شده"], ["dressage (sport, discipline)", "درساژ، اسب‌سواری نمایشی"]]}
 {"word": "unsinnig", "pos": "adverb", "fa": [["nonsensically", "بی‌معنی، نامعقولانه"]]}
 {"word": "Verschmelzung", "pos": "noun", "fa": [["contraction", "انقباض، کوتاه‌شدگی"]]}
-{"word": "Wimmer", "pos": "noun", "fa": [["callus, weal, wart", "پینه، تاول، زگیل"]]}
+{"word": "Wimmer", "pos": "noun", "fa": [["callus, weal, wart", "پینه، تاول، زگیل"], ["hard and knotty area in a piece of wood", "گره چوب"]]}
 {"word": "altmodisch", "pos": "adjective", "fa": [["vintage", "وینتیج، قدیمی‌سبک"]]}
 {"word": "eitel", "pos": "adjective", "fa": [["genuine; pure", "خالص، ناب"]]}
 {"word": "Extras", "pos": "adjective", "fa": [["substantival form of extra used after neuter indefinite pronouns", "(صورت اسمیِ «اضافی» پس از ضمایر نامعینِ خنثی)"]]}
@@ -4556,7 +4556,7 @@
 {"word": "Erlanger", "pos": "proper noun", "fa": [["a surname, Erlanger", "ارلانگر"]]}
 {"word": "Himbeere", "pos": "noun", "fa": [["raspberry", "تمشک"]]}
 {"word": "Kerbe", "pos": "noun", "fa": [["bullseye (nautical)", "مرکز هدف"]]}
-{"word": "Murmel", "pos": "noun", "fa": [["any ball or ball-like object, especially head, noggin", "کله، سر"]]}
+{"word": "Murmel", "pos": "noun", "fa": [["any ball or ball-like object, especially head, noggin", "کله، سر"], ["any ball or ball-like object, especially football, soccer ball", "توپ"], ["any ball or ball-like object, especially testicle", "بیضه"]]}
 {"word": "murmeln", "pos": "verb", "fa": [["to mumble, to murmur, to mutter (a word, sentence, etc.)", "زیر لب گفتن، زمزمه کردن، من‌من کردن"]]}
 {"word": "Patientenverfügung", "pos": "noun", "fa": [["advance directive", "دستورالعمل درمانی پیشاپیش"]]}
 {"word": "stutzen", "pos": "verb", "fa": [["to be a coxcomb, to floss, to ball (to be a Stutzer)", "خودنمایی کردن، شیک‌پوشی کردن"]]}
@@ -4601,11 +4601,11 @@
 {"word": "aussperren", "pos": "verb", "fa": [["to lock out (To prevent from entering a place, particularly oneself, inadvertently)", "از ورود محروم کردن، پشت در ماندن"]]}
 {"word": "bezwecken", "pos": "verb", "fa": [["to intend", "قصد داشتن"]]}
 {"word": "innehaben", "pos": "verb", "fa": [["to master (e.g. a skill)", "تسلط داشتن بر"]]}
-{"word": "Knacker", "pos": "noun", "fa": [["geezer", "پیرمرد"], ["knackwurst; knockwurst", "سوسیس ناک‌وورست"]]}
+{"word": "Knacker", "pos": "noun", "fa": [["geezer", "پیرمرد"], ["knackwurst; knockwurst", "سوسیس ناک‌وورست"], ["cracker", "کراکر"]]}
 {"word": "mopsen", "pos": "verb", "fa": [["to be bored", "حوصله‌اش سر رفتن"]]}
 {"word": "Politologe", "pos": "noun", "fa": [["political scientist (male or of unspecified gender)", "دانشمند علوم سیاسی"]]}
 {"word": "säumen", "pos": "verb", "fa": [["to border; to line; to skirt", "حاشیه داشتن، در امتداد چیزی قرار گرفتن"]]}
-{"word": "ausrücken", "pos": "verb", "fa": [["to disengage", "از درگیری خارج شدن، آزاد شدن"], ["to indent (text etc.)", "تورفتگی دادن"]]}
+{"word": "ausrücken", "pos": "verb", "fa": [["to disengage", "از درگیری خارج شدن، آزاد شدن"], ["to indent (text etc.)", "تورفتگی دادن"], ["to sneak out, to get out, to run away", "یواشکی بیرون زدن، فرار کردن"]]}
 {"word": "Ehrenpreis", "pos": "noun", "fa": [["veronica, speedwell (plant of the genus Veronica)", "گل ورونیکا"]]}
 {"word": "erbleichen", "pos": "verb", "fa": [["to die", "مردن، جان دادن"]]}
 {"word": "Glockenspiel", "pos": "noun", "fa": [["a mechanical construction which plays at certain times, or on demand, melodies with bells, often with figures that are moved during the play", "ساز زنگی مکانیکی"]]}
@@ -4826,3 +4826,540 @@
 {"word": "zum Fick", "pos": "adverb", "fa": [["the fuck", "لعنتی"]]}
 {"word": "Äpfel und Birnen", "pos": "noun", "fa": [["apples and oranges", "مقایسهٔ سیب با پرتقال، مقایسهٔ دو چیز متفاوت"]]}
 {"word": "öffentliche Meinung", "pos": "noun", "fa": [["Used other than figuratively or idiomatically: see öffentlich, Meinung.", "(معنای تحت‌اللفظی: نظر عمومی)"]]}
+{"word": "nach", "pos": "adverb", "fa": [["Separated form of nach-", "(جزء جداشدنیِ فعل‌های پیشوندی)"]]}
+{"word": "Sonntag", "pos": "proper noun", "fa": [["Zyndaki (a village in Mrągowo County, Warmian-Masurian Voivodeship, Poland)", "زینداکی"]]}
+{"word": "J", "pos": "noun", "fa": [["J", "جی"]]}
+{"word": "Franke", "pos": "noun", "fa": [["Nominalised inflection of frank.", "(صورتِ صرف‌شدهٔ اسمیِ صفتِ «فرانکی»)"]]}
+{"word": "Bitter", "pos": "noun", "fa": [["one who asks or pleads; requester.", "درخواست‌کننده، خواهشگر"], ["beggar, supplicant.", "گدا، سائل"], ["a suitor.", "خواستگار"]]}
+{"word": "Enkel", "pos": "noun", "fa": [["ankle", "مچ پا، قوزک پا"]]}
+{"word": "Großmutter", "pos": "noun", "fa": [["old woman, elderly woman, old lady", "پیرزن، زن سالخورده"]]}
+{"word": "wachsend", "pos": "adjective", "fa": [["issuant", "(در نشان‌شناسی: برآمده از سپر)"]]}
+{"word": "geweckt", "pos": "adjective", "fa": [["fusilly (having fusils)", "(دارای نقشِ فوسیلی در نشان‌شناسی)"]]}
+{"word": "Fleck", "pos": "proper noun", "fa": [["a surname", "فلک"]]}
+{"word": "Gebühr", "pos": "proper noun", "fa": [["a surname", "گِبور"]]}
+{"word": "befürchtet", "pos": "adjective", "fa": [["feared, fearfully expected as a negative (unfortunate) possibility", "ترسیده، بیم‌رفته"]]}
+{"word": "schildern", "pos": "verb", "fa": [["to be in full feather and have a characteristic spot on the breast", "(دربارهٔ پرنده: پرهای کامل داشتن و خال مشخصی روی سینه داشتن)"]]}
+{"word": "Heimatstadt", "pos": "noun", "fa": [["hometown", "زادگاه، شهر زادگاه"]]}
+{"word": "Versetzen", "pos": "noun", "fa": [["addition, mixing", "افزودن، مخلوط کردن"]]}
+{"word": "Vorhang", "pos": "noun", "fa": [["drop", "پردهٔ صحنه"]]}
+{"word": "Ratte", "pos": "noun", "fa": [["rat", "موش صحرایی"]]}
+{"word": "kanns", "pos": "contraction", "fa": [["contraction of kann + es", "(صورت کوتاهِ «می‌تواند آن را»)"]]}
+{"word": "Bug", "pos": "noun", "fa": [["joist, joint", "تیرچه، اتصال"]]}
+{"word": "unterdessen", "pos": "adverb", "fa": [["meanwhile, in the meantime", "در این میان، در همین حال"]]}
+{"word": "Menschenleben", "pos": "noun", "fa": [["a (live) human individual", "انسان، فرد زنده"]]}
+{"word": "ever", "pos": "adverb", "fa": [["ever (with superlative)", "از همه ...تر، تاکنون"]]}
+{"word": "gespalten", "pos": "adjective", "fa": [["per pale", "دوپاره‌شده، شکافته"]]}
+{"word": "schier", "pos": "adjective", "fa": [["without bones, fat, or tendons", "(گوشتی که استخوان، چربی یا رگ‌وپی نداشته باشد)"]]}
+{"word": "Ausbildner", "pos": "noun", "fa": [["someone who hires others for vocational training", "کارآموزگیر، مسئول آموزش حرفه‌ای"]]}
+{"word": "Hauser", "pos": "noun", "fa": [["housekeeper; business leader", "خانه‌دار، مدیر کسب‌وکار"]]}
+{"word": "Kreuzfahrt", "pos": "noun", "fa": [["crusade", "جنگ صلیبی"]]}
+{"word": "Haube", "pos": "noun", "fa": [["bonnet, reticulum, the second compartment of the stomach of a ruminant", "(بخش دوم معدهٔ نشخوارکنندگان)"]]}
+{"word": "adden", "pos": "verb", "fa": [["to add, follow", "اضافه کردن، در پی آمدن"]]}
+{"word": "Steg", "pos": "noun", "fa": [["a bridge-like or connecting piece or part of certain objects. the bridge of a pair of glasses", "پلِ عینک"]]}
+{"word": "Zigeuner", "pos": "noun", "fa": [["member of any of several other nomadic minorities", "عضو اقلیت کوچ‌نشین دیگر"]]}
+{"word": "Zeller", "pos": "noun", "fa": [["a native or inhabitant of any of the various places called Zell", "اهل یکی از شهرهای زل"]]}
+{"word": "Hocker", "pos": "noun", "fa": [["perches, sits”)", "می‌نشیند، روی چوب می‌نشیند"]]}
+{"word": "Nylon", "pos": "noun", "fa": [["nylon", "نایلون"]]}
+{"word": "Wirren", "pos": "noun", "fa": [["gerund of wirren the act of moving or acting aimlessly, erroneously or while being lost", "سرگردانی، بی‌هدف حرکت کردن"], ["gerund of wirren the act of moving or acting in a manner which is difficult to understand or random", "رفتار آشفته، حرکت نامفهوم"]]}
+{"word": "Herzschlag", "pos": "noun", "fa": [["heart attack", "حملهٔ قلبی"]]}
+{"word": "Eichel", "pos": "noun", "fa": [["acorn (fruit of an oak tree)", "بلوط"]]}
+{"word": "Propst", "pos": "noun", "fa": [["provost", "پرووست، رئیس کلیسا"]]}
+{"word": "Wespe", "pos": "noun", "fa": [["wasp (insect)", "زنبورِ بی‌عسل"]]}
+{"word": "auslöschen", "pos": "verb", "fa": [["to turn off, to switch off", "خاموش کردن"]]}
+{"word": "Lei", "pos": "noun", "fa": [["a rock, mostly in the Rhenish Massif, typically of slate", "(نوعی صخره، عمدتاً در توده‌کوه راین، معمولاً از جنس سنگ لوح)"]]}
+{"word": "völkisch", "pos": "adjective", "fa": [["national", "ملی"]]}
+{"word": "zeitigen", "pos": "verb", "fa": [["to ripen", "رسیدن، پختن"]]}
+{"word": "Kunstsammler", "pos": "noun", "fa": [["art collector (of male or unspecified sex)", "هنرگردآور، مجموعه‌دار آثار هنری"]]}
+{"word": "südamerikanisch", "pos": "adjective", "fa": [["South American", "آمریکای جنوبی"]]}
+{"word": "birken", "pos": "adjective", "fa": [["birch", "توس"]]}
+{"word": "Leak", "pos": "noun", "fa": [["selfie or other photograph of someone that normally doesn't show their face any IRL photograph", "عکس واقعی از چهرهٔ کسی (که معمولاً صورتش را نشان نمی‌دهد)"]]}
+{"word": "Würze", "pos": "noun", "fa": [["wort", "مَخْمره، شیرهٔ مالت"]]}
+{"word": "kichern", "pos": "verb", "fa": [["to giggle, snicker", "ریز خندیدن، پوزخند زدن"]]}
+{"word": "säbeln", "pos": "verb", "fa": [["to saw away at", "با ضربه‌های پیاپی شمشیر بریدن"]]}
+{"word": "unterbreiten", "pos": "verb", "fa": [["to spread underneath", "زیر چیزی پهن کردن"]]}
+{"word": "Dachdecker", "pos": "noun", "fa": [["tiler, roofer, slater, thatcher (male or of unspecified gender) (profession)", "سقف‌ساز، شیروانی‌کار"]]}
+{"word": "knicken", "pos": "verb", "fa": [["to (deliberately) forget, put out of one's mind", "(عامیانه) بی‌خیال شدن، از ذهن بیرون کردن"]]}
+{"word": "Zugführer", "pos": "noun", "fa": [["leading conductor (on a train)", "رئیس قطار، سرپرست قطار"]]}
+{"word": "Walz", "pos": "noun", "fa": [["journeyman years (time spent as a journeyman craftsman)", "دورهٔ استادکاری در سفر"]]}
+{"word": "Heuschrecke", "pos": "noun", "fa": [["The Heuschrecke 10, a prototype WW2 era tracked weapons carrier.", "«هِویش‌رِکه ۱۰» (نمونهٔ اولیهٔ حامل سلاح زرهی شنی‌دار آلمانی)"]]}
+{"word": "intus", "pos": "adverb", "fa": [["down (alcohol, food etc.)", "(داخل بدن؛ خورده یا نوشیده‌شده)"]]}
+{"word": "Schippe", "pos": "noun", "fa": [["used as a typical property of manual labourers", "(نماد معمول کارگران یدی)"]]}
+{"word": "Umschulung", "pos": "noun", "fa": [["reeducation", "بازآموزی، آموزش مجدد"]]}
+{"word": "Eckstein", "pos": "noun", "fa": [["diamond", "الماس"]]}
+{"word": "Zwickmühle", "pos": "noun", "fa": [["A tactic in which a piece repeatedly gains material, while simultaneously creating an inescapable series of alternating direct and discovered checks.", "(تاکتیک شطرنجیِ گرفتن مهره همراه با ایجاد کیش‌های پیاپی و گریزناپذیر)"]]}
+{"word": "Kelle", "pos": "noun", "fa": [["traffic paddle (Paddle-shaped signalling device used by police, traffic wardens, airport ground staff etc.)", "راکت علامت‌دهی ترافیک"]]}
+{"word": "Baustoff", "pos": "noun", "fa": [["nutrient", "مادهٔ مغذی"]]}
+{"word": "Steckbrief", "pos": "noun", "fa": [["flier", "برگهٔ اطلاع‌رسانی، آگهی‌نامه"]]}
+{"word": "Flitzerin", "pos": "noun", "fa": [["streaker (person who runs naked through a place)", "برهنه‌دو، زنی که برهنه در مکان عمومی می‌دود"]]}
+{"word": "Rarität", "pos": "noun", "fa": [["curiosity, rarity", "چیز نادر، کمیاب"]]}
+{"word": "vertrauensvoll", "pos": "adjective", "fa": [["trusting, trustful", "بااعتماد، اعتمادکننده"]]}
+{"word": "Handwerksbetrieb", "pos": "noun", "fa": [["craft business, craftsman's business", "کسب‌وکار فنی‌وحرفه‌ای، کارگاه صنایع‌دستی"]]}
+{"word": "umtreiben", "pos": "verb", "fa": [["to drive around", "دور و براندن، این‌سو و آن‌سو بردن"]]}
+{"word": "Bündner", "pos": "noun", "fa": [["alliance member", "عضو اتحاد، هم‌پیمان"]]}
+{"word": "schlagfertig", "pos": "adjective", "fa": [["ready and capable to strike, attack", "آماده و قادر به ضربه زدن"]]}
+{"word": "hinfort", "pos": "adverb", "fa": [["away", "به دور"]]}
+{"word": "Rentier", "pos": "noun", "fa": [["rentier (individual who receives an income, usually interest, rent, dividends, capital gains, or profits from his or her assets and investments)", "مستمری‌بگیر، درآمدبَر از سرمایه"]]}
+{"word": "Freundchen", "pos": "noun", "fa": [["a term of address used in warning someone, quite aggressive-sounding when used towards a stranger: buddy; mate; sunshine", "رفیق (خطاب هشدارآمیز و تند)"]]}
+{"word": "geräumig", "pos": "adjective", "fa": [["spacious, roomy", "جای‌دار، جادار"]]}
+{"word": "Einarbeitung", "pos": "noun", "fa": [["practice", "تمرین، ممارست"]]}
+{"word": "munkeln", "pos": "verb", "fa": [["to rumour/rumor", "شایعه کردن"]]}
+{"word": "tragfähig", "pos": "adjective", "fa": [["capable of carrying a load", "باربر"]]}
+{"word": "angewöhnen", "pos": "verb", "fa": [["to take to, to form a habit, to get used to a habit", "عادت کردن"]]}
+{"word": "alkoholisiert", "pos": "adjective", "fa": [["inebriated, intoxicated, alcoholized", "مست"]]}
+{"word": "Fanfare", "pos": "noun", "fa": [["fanfare", "فانفار"]]}
+{"word": "vorstellig", "pos": "adjective", "fa": [["present", "حاضر"]]}
+{"word": "Rezensent", "pos": "noun", "fa": [["creator of a recension of a text", "تصحیح‌گر متن"]]}
+{"word": "zweimalig", "pos": "adjective", "fa": [["two-time", "دو دوره‌ای"]]}
+{"word": "unecht", "pos": "adverb", "fa": [["apocryphally", "به‌طور جعلی"]]}
+{"word": "Schwerverbrecher", "pos": "noun", "fa": [["felon", "مجرم سنگین، جنایتکار خطرناک"]]}
+{"word": "Spindel", "pos": "noun", "fa": [["fusil", "دوک، میل‌گردان"]]}
+{"word": "Kunkel", "pos": "noun", "fa": [["distaff", "دوک نخ‌ریسی"]]}
+{"word": "Romani", "pos": "proper noun", "fa": [["Romani (language)", "رومانی"]]}
+{"word": "Nationalökonomie", "pos": "noun", "fa": [["the study of the economics of nations", "اقتصاد ملی، علم اقتصاد کشورها"]]}
+{"word": "Simplex", "pos": "noun", "fa": [["a simplex (an analogue in any dimension of the triangle or tetrahedron)", "سیمپلکس"]]}
+{"word": "Bläschen", "pos": "noun", "fa": [["cyst", "کیست"]]}
+{"word": "Datensammlung", "pos": "noun", "fa": [["data collection", "گردآوری داده‌ها"]]}
+{"word": "Faktencheck", "pos": "noun", "fa": [["fact check", "راستی‌آزمایی"]]}
+{"word": "gutmachen", "pos": "verb", "fa": [["to regain (something lost)", "بازیابی کردن، پس گرفتن"]]}
+{"word": "Heuhaufen", "pos": "noun", "fa": [["haystack, hayrick", "تودهٔ یونجه"]]}
+{"word": "Leichtbau", "pos": "noun", "fa": [["lightweight construction", "ساخت‌وساز سبک"]]}
+{"word": "Amtseid", "pos": "noun", "fa": [["oath of office", "سوگند اداری، سوگندِ تصدی مقام"]]}
+{"word": "Anbruch", "pos": "noun", "fa": [["rotten wood", "چوب پوسیده"]]}
+{"word": "Falkner", "pos": "noun", "fa": [["falconer (male or of unspecified sex)", "بازدار"]]}
+{"word": "mittelgroß", "pos": "adjective", "fa": [["medium height", "قد متوسط"]]}
+{"word": "muffen", "pos": "verb", "fa": [["to apply sleeves to or in sleeve technique", "به روش اتصال غلافی وصل کردن"]]}
+{"word": "nominal", "pos": "adjective", "fa": [["nominal", "اسمی، ظاهری"]]}
+{"word": "verfeinden", "pos": "verb", "fa": [["to make enemies", "دشمن‌تراشی کردن"]]}
+{"word": "Vermögensverwalter", "pos": "noun", "fa": [["custodian", "امین، متولی"]]}
+{"word": "Zeitenwende", "pos": "noun", "fa": [["the turn from BC to AD, the “year zero”", "چرخش از پیش از میلاد به پس از میلاد"]]}
+{"word": "Crux", "pos": "noun", "fa": [["grief", "اندوه، غم"]]}
+{"word": "Fensterladen", "pos": "noun", "fa": [["window shutter", "کرکرهٔ پنجره"]]}
+{"word": "gallisch", "pos": "adjective", "fa": [["of Gaul; Gaulish", "گالیایی، وابسته به گل"]]}
+{"word": "Gefälligkeit", "pos": "noun", "fa": [["obligingness", "خوش‌خدمتی، همکاری"]]}
+{"word": "Gegenreformation", "pos": "noun", "fa": [["Counter-Reformation", "ضداصلاح دینی"]]}
+{"word": "gestalterisch", "pos": "adjective", "fa": [["artistic (pertaining to composition)", "هنری، مربوط به ترکیب‌بندی"]]}
+{"word": "Streichelzoo", "pos": "noun", "fa": [["petting zoo", "باغ‌وحشِ نوازش حیوانات"]]}
+{"word": "akkreditieren", "pos": "verb", "fa": [["to accredit", "اعتباربخشی کردن"]]}
+{"word": "alemannisch", "pos": "adjective", "fa": [["Alemannic (related to the Alemannic dialect group or language)", "آلمانیِ آلمانیک"]]}
+{"word": "ausholen", "pos": "verb", "fa": [["to tighten the outhaul", "طناب تنظیم بادبان را کشیدن"]]}
+{"word": "Ramsch", "pos": "noun", "fa": [["an unofficial round sometimes played if all three players pass in the bidding, having no declarer and the goal of achieving the lowest score.", "رَمْش (نوعی دورِ بدون برنده در بازی ورق)"], ["plain-trick card game related to rams", "رَمْش (نوعی بازی ورقِ بی‌حکم)"]]}
+{"word": "salopp", "pos": "adjective", "fa": [["very casual, informal, possibly to the degree of being sloppy, rakish, flippant", "خودمانی، غیررسمی، بی‌قیدوبند"]]}
+{"word": "Souk", "pos": "noun", "fa": [["souq", "سوق، بازار سنتی"]]}
+{"word": "Strunk", "pos": "noun", "fa": [["tree trunk", "تنهٔ درخت"]]}
+{"word": "Trapez", "pos": "noun", "fa": [["Trapezium Cluster", "خوشهٔ ذوزنقه"]]}
+{"word": "aufsaugen", "pos": "verb", "fa": [["to vacuum", "جاروبرقی کشیدن"]]}
+{"word": "Hochofen", "pos": "noun", "fa": [["furnace (device for heating in a factory, melting metals, etc)", "کورهٔ بلند"]]}
+{"word": "Informationsdienst", "pos": "noun", "fa": [["helpline (information service)", "مرکز پاسخ‌گویی اطلاعاتی، خط راهنمای تلفنی"]]}
+{"word": "Löwenherz", "pos": "noun", "fa": [["Lionheart (nickname of Richard I of England)", "شیردل"]]}
+{"word": "Schildchen", "pos": "noun", "fa": [["scutellum", "اسکوتلوم (بخش جنینیِ دانهٔ گیاه)"]]}
+{"word": "Schreckgespenst", "pos": "noun", "fa": [["nightmare", "کابوس"]]}
+{"word": "Sexspielzeug", "pos": "noun", "fa": [["sex toy", "اسباب‌بازی جنسی"]]}
+{"word": "vernachlässigbar", "pos": "adverb", "fa": [["ignorably, negligibly", "به‌چشم‌نیامدنی، ناچیز"]]}
+{"word": "Weinberger", "pos": "adjective", "fa": [["Weinberg", "واینبرگی"]]}
+{"word": "Farbenspiel", "pos": "noun", "fa": [["play of colors", "بازی رنگ‌ها"]]}
+{"word": "Kleingedrucktes", "pos": "noun", "fa": [["fine print", "نوشته‌های ریز"]]}
+{"word": "Nadelöhr", "pos": "noun", "fa": [["eye of a needle", "سوزن‌دان، سوراخ سوزن"]]}
+{"word": "soundso", "pos": "adverb", "fa": [["so many (placeholder denoting unspecified quantity)", "این‌همه، چندین (مقدار نامشخص)"]]}
+{"word": "Steinwurf", "pos": "noun", "fa": [["stone's throw", "به فاصلهٔ پرتاب یک سنگ"]]}
+{"word": "Zwerchfell", "pos": "noun", "fa": [["the seat of human emotion, the heart", "دل، جایگاه احساسات"]]}
+{"word": "Ablass", "pos": "noun", "fa": [["cessation", "توقف، قطع‌شدن"]]}
+{"word": "beikommen", "pos": "verb", "fa": [["to come to mind", "به ذهن رسیدن، به خاطر آمدن"]]}
+{"word": "Butch", "pos": "noun", "fa": [["butch", "باتچ"]]}
+{"word": "grunzen", "pos": "verb", "fa": [["to grunt", "خرناس کشیدن، غُرغُر کردن"]]}
+{"word": "Landser", "pos": "noun", "fa": [["infantryman", "سرباز پیاده‌نظام"]]}
+{"word": "lebensmüde", "pos": "adjective", "fa": [["suicidal", "مایل به خودکشی، خودکشی‌گرا"]]}
+{"word": "Machwerk", "pos": "noun", "fa": [["crafted object", "شیء دست‌ساز، ساخته"]]}
+{"word": "Schachspielerin", "pos": "noun", "fa": [["female chess player", "شطرنج‌باز زن"]]}
+{"word": "schnaufen", "pos": "verb", "fa": [["to breathe (in general)", "نفس کشیدن"]]}
+{"word": "unbedacht", "pos": "adjective", "fa": [["without a roof", "بی‌سقف"]]}
+{"word": "Filterblase", "pos": "noun", "fa": [["filter bubble", "حباب فیلتر"]]}
+{"word": "Hasel", "pos": "noun", "fa": [["hazel", "فندق"]]}
+{"word": "tupfen", "pos": "verb", "fa": [["to dab (to touch repeatedly with a soft, often moist, object)", "ضربهٔ آرام زدن، تپ‌تپ کردن"]]}
+{"word": "weinerlich", "pos": "adjective", "fa": [["tearful, weepy, about to - or with a tendency to shed tears", "اشک‌آلود، بغض‌آلود"]]}
+{"word": "Betreiberin", "pos": "noun", "fa": [["operator (female person)", "بهره‌بردار زن، گرداننده"]]}
+{"word": "Kameruner", "pos": "noun", "fa": [["A doughnut-like pastry having an oblong or figure-eight shape.", "شیرینی دونات‌مانند"]]}
+{"word": "popeln", "pos": "verb", "fa": [["to pick one's nose", "بینی را انگشت کردن"]]}
+{"word": "unsportlich", "pos": "adjective", "fa": [["unathletic, unfit, not good at sports", "ناورزیده، ناآمادهٔ جسمانی"]]}
+{"word": "versohlen", "pos": "verb", "fa": [["to spank", "تنبیه بدنی کردن، کتک زدن"]]}
+{"word": "durchbringen", "pos": "verb", "fa": [["to be able to bring (something) through", "از جایی عبور دادن"]]}
+{"word": "Gemüsegarten", "pos": "noun", "fa": [["vegetable garden", "باغچهٔ سبزیجات"]]}
+{"word": "Klopfer", "pos": "noun", "fa": [["a knocker (a person who knocks)", "درزن، کوبنده"]]}
+{"word": "Nachfahrin", "pos": "noun", "fa": [["feminine equivalent of Nachfahre m", "نوادهٔ زن"]]}
+{"word": "unvermindert", "pos": "adjective", "fa": [["unabated, undiminished, unrelenting", "بی‌کاهش، همچنان شدید"]]}
+{"word": "Brotaufstrich", "pos": "noun", "fa": [["spread (food designated to be spread on bread)", "مالیدنیِ روی نان"]]}
+{"word": "Hassrede", "pos": "noun", "fa": [["tirade, a hateful speech", "سخنرانی نفرت‌آمیز"]]}
+{"word": "hofieren", "pos": "verb", "fa": [["to court, to pay court to", "تملق گفتن، چاپلوسی کردن"]]}
+{"word": "Intimbereich", "pos": "noun", "fa": [["privacy, private life", "حریم خصوصی، زندگی خصوصی"]]}
+{"word": "Kegelbahn", "pos": "noun", "fa": [["bowling alley", "سالن بولینگ"]]}
+{"word": "schaulustig", "pos": "adjective", "fa": [["gawping, curious", "تماشاگرِ کنجکاو، فضول"]]}
+{"word": "sympathisieren", "pos": "verb", "fa": [["to be sympathetic to", "همدلی کردن با، طرفدار بودن"]]}
+{"word": "absaufen", "pos": "verb", "fa": [["to stall (of an engine, or something powered by one)", "از کار افتادن"]]}
+{"word": "Döbel", "pos": "noun", "fa": [["European chub (Squalius cephalus)", "ماهی چاب اروپایی"]]}
+{"word": "Harke", "pos": "noun", "fa": [["rake", "شن‌کش"]]}
+{"word": "Hundescheiße", "pos": "noun", "fa": [["dog shit (fecal matter produced by a dog)", "مدفوع سگ"]]}
+{"word": "molar", "pos": "adjective", "fa": [["molar", "آسیابی"]]}
+{"word": "rezent", "pos": "adjective", "fa": [["savoury", "خوش‌طعم، خوشمزه"]]}
+{"word": "spornen", "pos": "verb", "fa": [["to buckle a spur", "مهمیز بستن"]]}
+{"word": "unsozial", "pos": "adjective", "fa": [["antisocial, unsocial, asocial", "ضداجتماعی، ناسازگار با جامعه"]]}
+{"word": "voreinander", "pos": "adverb", "fa": [["from one another / each other", "از یکدیگر"]]}
+{"word": "Wallung", "pos": "noun", "fa": [["boil (point at which water becomes vapor)", "نقطهٔ جوش"]]}
+{"word": "Zwangsjacke", "pos": "noun", "fa": [["straitjacket", "پیراهن مهار"]]}
+{"word": "öff", "pos": "interjection", "fa": [["oink (the grunting sound of a pig)", "صدای خوک"]]}
+{"word": "Abiturientin", "pos": "noun", "fa": [["female Abiturient (roughly, high-school graduate)", "فارغ‌التحصیل دبیرستان"]]}
+{"word": "Bäckermeister", "pos": "noun", "fa": [["master baker", "نانوا و شیرینی‌پز ماهر"]]}
+{"word": "Klimaforschung", "pos": "noun", "fa": [["climate research", "پژوهش اقلیم"]]}
+{"word": "Kunstgegenstand", "pos": "noun", "fa": [["antique", "شیء عتیقه"]]}
+{"word": "sonnenklar", "pos": "adjective", "fa": [["sunny, sunbright", "آفتابی، درخشان"]]}
+{"word": "Tuff", "pos": "noun", "fa": [["tuft", "دسته‌مو"]]}
+{"word": "Alleinunterhalter", "pos": "noun", "fa": [["solo entertainer", "هنرمند تک‌نفره"]]}
+{"word": "Distel", "pos": "noun", "fa": [["thistle", "خارمریم، خار"]]}
+{"word": "durchbrennen", "pos": "verb", "fa": [["to burn through", "از میان سوختن، سوزاندن"]]}
+{"word": "Erhaltungszustand", "pos": "noun", "fa": [["conservation status, state of preservation", "وضعیت حفاظتی، وضعیت نگهداری"]]}
+{"word": "Hausbesetzer", "pos": "noun", "fa": [["squatter (one who occupies an empty house/flat and refuses to leave; male or of unspecified sex)", "متصرف غیرقانونی خانه"]]}
+{"word": "umstrukturieren", "pos": "verb", "fa": [["to restructure", "بازسازی کردن، تجدید ساختار کردن"]]}
+{"word": "Clearing", "pos": "noun", "fa": [["clearing", "اتاق پایاپای، تسویهٔ حساب"]]}
+{"word": "Finte", "pos": "noun", "fa": [["twait shad, Alosa fallax", "شَدِ رودخانه‌ای (نوعی ماهی)"]]}
+{"word": "futuristisch", "pos": "adjective", "fa": [["futuristic", "آینده‌نگر، آینده‌گرایانه"]]}
+{"word": "Garbe", "pos": "noun", "fa": [["garb", "جامه، پوشش"]]}
+{"word": "lesend", "pos": "adjective", "fa": [["reading, scanning", "در حال خواندن، مرورکننده"]]}
+{"word": "nacharbeiten", "pos": "verb", "fa": [["to refinish", "پرداخت نهایی کردن، دوباره پرداخت کردن"]]}
+{"word": "Nerz", "pos": "noun", "fa": [["mink", "مینک، سمور آمریکایی"]]}
+{"word": "Unzuverlässigkeit", "pos": "noun", "fa": [["unreliability (the quality of being unreliable)", "بی‌قابلیتی اعتماد، غیرقابل‌اعتماد بودن"]]}
+{"word": "verkaufsoffen", "pos": "adjective", "fa": [["open for shopping", "باز برای خرید، دارای امکان خرید"]]}
+{"word": "überstimmen", "pos": "verb", "fa": [["to overrule", "وتو کردن، رأیِ مخالف دادن و رد کردن"]]}
+{"word": "Dönerfrau", "pos": "noun", "fa": [["a female person who sells doner kebab", "فروشندهٔ زنِ دونر کباب"]]}
+{"word": "entblößen", "pos": "verb", "fa": [["to expose something hidden, to reveal", "افشا کردن، آشکار کردن"]]}
+{"word": "Uzi", "pos": "noun", "fa": [["uzi (gun)", "اوزی"]]}
+{"word": "Volontär", "pos": "noun", "fa": [["volunteer", "داوطلب"]]}
+{"word": "woke", "pos": "adjective", "fa": [["woke (pertaining to wokeness/wokeism, a certain form of postmaterialist leftism)", "ووک، آگاه به تبعیض‌های اجتماعی"]]}
+{"word": "Kanake", "pos": "noun", "fa": [["A non-Germanic-looking person, particularly one of Balkan, Turkish, Arab or Iranian origin; a wog.", "آدمِ غیرژرمنی‌تبار، مهاجرِ خاورمیانه‌ای (توهین‌آمیز)"]]}
+{"word": "Mitwisser", "pos": "noun", "fa": [["conspirator, confidant", "همدست، محرم راز"]]}
+{"word": "Prüfling", "pos": "noun", "fa": [["specimen", "نمونهٔ آزمایش"]]}
+{"word": "Sardelle", "pos": "noun", "fa": [["anchovy", "ماهی آنچوی"]]}
+{"word": "seriell", "pos": "adjective", "fa": [["serial", "سری، دنباله‌ای"]]}
+{"word": "Vereinshaus", "pos": "noun", "fa": [["clubhouse", "باشگاه، ساختمان انجمن"]]}
+{"word": "vergesellschaftet", "pos": "adjective", "fa": [["socialized", "اجتماعی‌شده، جمعی‌شده"]]}
+{"word": "affin", "pos": "adjective", "fa": [["affine", "وابسته، متمایل"]]}
+{"word": "Eismann", "pos": "noun", "fa": [["the Ice Saints", "قدیسان یخی"]]}
+{"word": "Faltung", "pos": "noun", "fa": [["convolution", "کانولوشن، پیچش"]]}
+{"word": "Heilbad", "pos": "noun", "fa": [["spa (health resort near a mineral spring or hot spring)", "چشمهٔ آب‌درمانی"]]}
+{"word": "ablöschen", "pos": "verb", "fa": [["to deglaze", "ته‌دیگ را با مایع گشودن"]]}
+{"word": "Anästhesiologie", "pos": "noun", "fa": [["anesthesiology", "بیهوشی‌شناسی"]]}
+{"word": "Göppinger", "pos": "proper noun", "fa": [["a surname", "گوپینگر"]]}
+{"word": "Kammerspiel", "pos": "noun", "fa": [["chamber play", "نمایشنامهٔ مجلسی"]]}
+{"word": "Kindesbeine", "pos": "noun", "fa": [["only used in von Kindesbeinen an", "(فقط در ترکیب «از کودکی»)"]]}
+{"word": "Lametta", "pos": "noun", "fa": [["medal, decoration", "مدال، نشان"]]}
+{"word": "Muffel", "pos": "noun", "fa": [["muffle (all senses)", "بوتهٔ آزمایش، کورهٔ کوچک"]]}
+{"word": "schmausen", "pos": "verb", "fa": [["to feast", "ضیافت کردن، با اشتها خوردن"]]}
+{"word": "zudrehen", "pos": "verb", "fa": [["to close the talon", "چنگال را جمع کردن"]]}
+{"word": "Bauchredner", "pos": "noun", "fa": [["ventriloquist", "شکم‌گو"]]}
+{"word": "Brandbeschleuniger", "pos": "noun", "fa": [["fire accelerant", "مادهٔ آتش‌زا"]]}
+{"word": "Freischaffender", "pos": "noun", "fa": [["freelancer", "فریلنسر، آزادکار"]]}
+{"word": "herausputzen", "pos": "verb", "fa": [["to dress up", "آراستن، لباس فاخر پوشیدن"]]}
+{"word": "hinhauen", "pos": "verb", "fa": [["to hurry up", "عجله کردن"]]}
+{"word": "Luftpumpe", "pos": "noun", "fa": [["Antlia", "ذات‌الثلاثه"]]}
+{"word": "Besatz", "pos": "noun", "fa": [["edging, trimming, lining", "حاشیه‌دوزی، خرج‌کار، آستر"]]}
+{"word": "Betriebsvereinbarung", "pos": "noun", "fa": [["works agreement", "توافق‌نامهٔ کارگاهی"]]}
+{"word": "Flickenteppich", "pos": "noun", "fa": [["patchwork quilt", "لحاف چهل‌تکه"]]}
+{"word": "Gemüsehändlerin", "pos": "noun", "fa": [["female greengrocer", "سبزی‌فروش زن"]]}
+{"word": "knattern", "pos": "verb", "fa": [["to rattle, chatter, clatter (make a quick series of banging noises, e.g. like the engine of a motorcycle)", "تق‌تق کردن، ترق‌تروق کردن"]]}
+{"word": "Philologin", "pos": "noun", "fa": [["philologist (female)", "فیلولوژیست زن، زبان‌شناس تاریخی زن"]]}
+{"word": "Rechtsbeugung", "pos": "noun", "fa": [["the crime of knowingly misapplying the law such that a legal decision is deliberately taken in a way that legislation does not prescribe; this crime can be committed only by judges, prosecutors, and related officials in judicature", "تحریف عمدی قانون در صدور رأی"]]}
+{"word": "Redebeitrag", "pos": "noun", "fa": [["speech (to an audience)", "سخنرانی، نطق"]]}
+{"word": "Schwesterpartei", "pos": "noun", "fa": [["sister party", "حزب خواهر"]]}
+{"word": "Zigeunerin", "pos": "noun", "fa": [["gypsy woman", "زن کولی"]]}
+{"word": "Autoscooter", "pos": "noun", "fa": [["bumper car", "ماشین برقیِ شهربازی"]]}
+{"word": "Kustos", "pos": "noun", "fa": [["custos; undersacristan", "معاون خادم کلیسا"], ["custos, direct", "سرعنوان، واژهٔ راهنما"]]}
+{"word": "Nocke", "pos": "noun", "fa": [["gnocchi", "نیوکّی"]]}
+{"word": "Sendling", "pos": "noun", "fa": [["sendling", "سندلینگ"]]}
+{"word": "unerschöpflich", "pos": "adjective", "fa": [["tireless", "خستگی‌ناپذیر"]]}
+{"word": "durchscheinen", "pos": "verb", "fa": [["to enlighten, to fill with light", "روشن کردن، پر از نور کردن"]]}
+{"word": "Generalgouverneurin", "pos": "noun", "fa": [["governor-general (female)", "فرماندار کل زن"]]}
+{"word": "Genitalverstümmelung", "pos": "noun", "fa": [["genital mutilation", "ختنهٔ اجباری، ناقص‌سازی اندام تناسلی"]]}
+{"word": "Hundeführer", "pos": "noun", "fa": [["dog handler", "مربی سگ، راهبر سگ"]]}
+{"word": "Kartoffelchip", "pos": "noun", "fa": [["crisp; chip (fried strip of potato)", "چیپس سیب‌زمینی"]]}
+{"word": "Nachwahl", "pos": "noun", "fa": [["an election that takes place after the general election date, but does not establish a new legislative period election held when the general date could not be kept in a district by an act of God (e.g. when a local candidate died shortly before)", "انتخابات تکمیلی"]]}
+{"word": "Triptychon", "pos": "noun", "fa": [["triptych", "سه‌لته"]]}
+{"word": "Anhängerkupplung", "pos": "noun", "fa": [["hitch (connection point for a trailer)", "اتصال یدک‌کش"]]}
+{"word": "betanken", "pos": "verb", "fa": [["to fuel", "سوخت‌گیری کردن"]]}
+{"word": "Blumenbeet", "pos": "noun", "fa": [["flowerbed", "باغچهٔ گل"]]}
+{"word": "Ritterorden", "pos": "noun", "fa": [["order of knights, order of chivalry, order of knighthood, knightly order, chivalric order, equestrian order", "فرقهٔ شوالیه‌گری"]]}
+{"word": "Singlebörse", "pos": "noun", "fa": [["online dating site", "سایت دوست‌یابی"]]}
+{"word": "zünftig", "pos": "adjective", "fa": [["expert, professional, skilled, competent", "ماهر، حرفه‌ای"]]}
+{"word": "ankotzen", "pos": "verb", "fa": [["to badmouth", "بدگویی کردن"]]}
+{"word": "Baske", "pos": "noun", "fa": [["Basque (male or of unspecified gender)", "باسکی"]]}
+{"word": "befremdet", "pos": "adjective", "fa": [["disconcerted", "متعجب، دلخور"]]}
+{"word": "beschwerdefrei", "pos": "adjective", "fa": [["complaint-free", "بی‌عارضه"]]}
+{"word": "Brechung", "pos": "noun", "fa": [["vowel breaking", "شکست واکه‌ای"]]}
+{"word": "Garnisonkirche", "pos": "noun", "fa": [["garrison church", "کلیسای پادگان"]]}
+{"word": "Philister", "pos": "noun", "fa": [["provincial", "متحجر، شهرستانی"]]}
+{"word": "schulfrei", "pos": "adjective", "fa": [["free of teaching / lessons", "مدرسه‌تعطیل"]]}
+{"word": "stubenrein", "pos": "adjective", "fa": [["house-trained, house-broken", "دستشویی‌رو"]]}
+{"word": "dampfend", "pos": "adjective", "fa": [["steaming", "بخارآلود"]]}
+{"word": "Perlmutt", "pos": "noun", "fa": [["mother-of-pearl, nacre (pearly substance on the interior of shells)", "مادرِ مروارید"]]}
+{"word": "Schnäppchenjäger", "pos": "noun", "fa": [["bargain hunter", "شکارچیِ اجناس ارزان"]]}
+{"word": "Trinkspiel", "pos": "noun", "fa": [["drinking game", "بازیِ نوشیدن"]]}
+{"word": "Bioinformatik", "pos": "noun", "fa": [["bioinformatics", "زیست‌اطلاعات‌شناسی"]]}
+{"word": "durchbeißen", "pos": "verb", "fa": [["to bite through something", "چیزی را گاز زدن و بریدن"]]}
+{"word": "exkommunizieren", "pos": "verb", "fa": [["to excommunicate", "تکفیر کردن، از کلیسا طرد کردن"]]}
+{"word": "Opiat", "pos": "noun", "fa": [["opiate", "افیون، مادهٔ افیونی"]]}
+{"word": "Reservistin", "pos": "noun", "fa": [["reservist (female)", "نیروی ذخیرهٔ زن"]]}
+{"word": "Überlappung", "pos": "noun", "fa": [["lap, lapping", "لایه‌گذاری، روی‌هم‌افتادن"]]}
+{"word": "antarktisch", "pos": "adjective", "fa": [["Antarctic", "قطب جنوب، مربوط به جنوبگان"]]}
+{"word": "Günstling", "pos": "noun", "fa": [["protégé", "محبوب، دست‌پرورده"]]}
+{"word": "Invalider", "pos": "noun", "fa": [["nominalization of invalid", "فرد معلول"]]}
+{"word": "Mischerin", "pos": "noun", "fa": [["mixer (female)", "مخلوط‌کنندهٔ زن"]]}
+{"word": "Müsliriegel", "pos": "noun", "fa": [["cereal bar, granola bar (snack composed of some form of breakfast cereal that has been compressed into a bar shape and is held together with some form of edible adhesive)", "بارِ غلات صبحانه، اسنک غلات فشرده"]]}
+{"word": "Nacheifern", "pos": "noun", "fa": [["emulation", "تقلید، پیروی"]]}
+{"word": "Pflegemutter", "pos": "noun", "fa": [["foster mother", "مادرخواندهٔ سرپرست"]]}
+{"word": "Propstei", "pos": "noun", "fa": [["a church or monastery led by a provost", "کلیسا یا صومعهٔ زیر نظر رئیس دیر"]]}
+{"word": "Schlussstein", "pos": "noun", "fa": [["boss", "سنگ برجستهٔ تزئینی"]]}
+{"word": "Zimmerei", "pos": "noun", "fa": [["carpenter's workshop", "کارگاه نجاری"]]}
+{"word": "Fernsehzuschauer", "pos": "noun", "fa": [["television viewer", "بینندهٔ تلویزیون"]]}
+{"word": "neumodisch", "pos": "adjective", "fa": [["newfangled", "نوظهور، تازه‌مدشده"]]}
+{"word": "Praller", "pos": "noun", "fa": [["synonym of Pralltriller", "تریلِ دوبل"]]}
+{"word": "Sadist", "pos": "noun", "fa": [["sadist", "آزارگر، سادیست"]]}
+{"word": "salafistisch", "pos": "adjective", "fa": [["Salafistic", "سلفی"]]}
+{"word": "Sängerknabe", "pos": "noun", "fa": [["choirboy", "پسر هم‌خوان"]]}
+{"word": "Trauerzug", "pos": "noun", "fa": [["funeral procession", "دستهٔ تشییع جنازه"]]}
+{"word": "Beiboot", "pos": "noun", "fa": [["ship's boat", "قایق همراه کشتی"]]}
+{"word": "Infanterist", "pos": "noun", "fa": [["infantryman, foot soldier", "پیاده‌نظام، سرباز پیاده"]]}
+{"word": "Isthmus", "pos": "noun", "fa": [["isthmus", "برزخ، تنگهٔ باریک زمینی"]]}
+{"word": "Liquida", "pos": "noun", "fa": [["liquid", "همخوان روان"]]}
+{"word": "Tüftler", "pos": "noun", "fa": [["tinkerer (male or unspecified sex)", "اهل وررفتن، مبتکر"]]}
+{"word": "Zeder", "pos": "noun", "fa": [["cedar (tree)", "درخت سدر"]]}
+{"word": "entmündigen", "pos": "verb", "fa": [["to disenfranchise", "سلب حق رأی کردن"]]}
+{"word": "Laubbläser", "pos": "noun", "fa": [["leafblower", "دمندهٔ برگ"]]}
+{"word": "Passepartout", "pos": "noun", "fa": [["season ticket", "بلیط فصلی، اشتراک"]]}
+{"word": "Trinität", "pos": "noun", "fa": [["Trinity (no plural, singular only)", "تثلیث"]]}
+{"word": "abrollen", "pos": "verb", "fa": [["to roll off (of a vehicle)", "از روی وسیله نقلیه غلتیدن"]]}
+{"word": "Federball", "pos": "noun", "fa": [["badminton ball; shuttlecock", "توپ بدمینتون، توپ پَردار بدمینتون"]]}
+{"word": "Großrechner", "pos": "noun", "fa": [["mainframe", "رایانهٔ بزرگ‌مرکزی"]]}
+{"word": "Künstlerkolonie", "pos": "noun", "fa": [["artists' colony", "محلهٔ هنرمندان، کلونی هنرمندان"]]}
+{"word": "Menschenkind", "pos": "noun", "fa": [["human child", "کودک انسان"]]}
+{"word": "Netzwerker", "pos": "noun", "fa": [["networker (one who engages in networking, building social network of professional contacts and acquaintances)", "شبکه‌ساز، اهل شبکه‌سازی"]]}
+{"word": "unterfordern", "pos": "verb", "fa": [["to underchallenge", "کمتر از توانایی به چالش کشیدن"]]}
+{"word": "Urgroßeltern", "pos": "noun", "fa": [["great-grandparents", "پدربزرگ و مادربزرگِ پدربزرگ و مادربزرگ"]]}
+{"word": "zersplitterten", "pos": "verb", "fa": [["Past tense first and third person plural of \"zersplittern\".", "خُرد شدند"]]}
+{"word": "ausströmen", "pos": "verb", "fa": [["to emit, to emanate, to radiate", "منتشر کردن، ساطع کردن"]]}
+{"word": "Badestrand", "pos": "noun", "fa": [["bathing beach", "ساحل شنا"]]}
+{"word": "Binse", "pos": "noun", "fa": [["state of failure, wreckedness, almost exclusively in the following construction", "ورشکستگی، تباهی"]]}
+{"word": "Chefredaktorin", "pos": "noun", "fa": [["editor-in-chief (female)", "سردبیر"]]}
+{"word": "Feuersturm", "pos": "noun", "fa": [["the bombing of Hamburg and Dresden in World War II", "بمباران هامبورگ و درسدن در جنگ جهانی دوم"]]}
+{"word": "Heilwasser", "pos": "noun", "fa": [["curative water(s)", "آب درمانی، آب شفابخش"]]}
+{"word": "Kompagnon", "pos": "noun", "fa": [["companion, partner (especially in informal or small-time ventures or business relationships)", "شریک، همکار"]]}
+{"word": "maurisch", "pos": "adjective", "fa": [["Moorish", "مغربی"]]}
+{"word": "Raumklima", "pos": "noun", "fa": [["indoor climate", "آب‌وهوای داخل ساختمان"]]}
+{"word": "Sondierungsgespräch", "pos": "noun", "fa": [["exploratory discussion", "گفت‌وگوی اکتشافی، گفت‌وگوی مقدماتی"]]}
+{"word": "Vermummung", "pos": "noun", "fa": [["covering of the face", "پوشاندن صورت"]]}
+{"word": "Anthropologin", "pos": "noun", "fa": [["anthropologist (female)", "انسان‌شناس"]]}
+{"word": "Ehrendoktor", "pos": "noun", "fa": [["honorary doctor", "دکترای افتخاری"]]}
+{"word": "einschüchternd", "pos": "adverb", "fa": [["intimidatingly", "به‌شکلی مرعوب‌کننده"]]}
+{"word": "ererbt", "pos": "adjective", "fa": [["inbred", "درون‌زاد، حاصلِ هم‌خونی"]]}
+{"word": "klaglos", "pos": "adjective", "fa": [["non-actionable", "غیرقابل پیگرد"]]}
+{"word": "Paternoster", "pos": "noun", "fa": [["additional side lines on the line", "خطوط فرعی اضافی روی خط"]]}
+{"word": "Überlänge", "pos": "noun", "fa": [["tall size", "بلندقامت"]]}
+{"word": "DJane", "pos": "noun", "fa": [["female DJ", "دی‌جی زن"]]}
+{"word": "Handelsware", "pos": "noun", "fa": [["commodity; a good for trading", "کالای تجاری، کالای دادوستد"]]}
+{"word": "Neidhart", "pos": "noun", "fa": [["envious person, begrudger", "حسود، رشک‌بر"]]}
+{"word": "umeinander", "pos": "adverb", "fa": [["about each other", "دربارهٔ یکدیگر"]]}
+{"word": "unterminiert", "pos": "adjective", "fa": [["undermined", "تضعیف‌شده، سست‌شده"]]}
+{"word": "Ölberg", "pos": "noun", "fa": [["olive grove", "باغ زیتون"]]}
+{"word": "kirre", "pos": "adjective", "fa": [["tame, docile", "رام، اهلی"]]}
+{"word": "Konkubine", "pos": "noun", "fa": [["concubine", "صیغه، همخوابه"]]}
+{"word": "Matchwinner", "pos": "noun", "fa": [["matchwinner", "برندهٔ مسابقه"]]}
+{"word": "Spitzenverdiener", "pos": "noun", "fa": [["top earner (someone in the top income percentile)", "پردرآمدترین فرد"]]}
+{"word": "Blutlacke", "pos": "noun", "fa": [["pool of blood", "حوضچهٔ خون، گودال خون"]]}
+{"word": "Freigänger", "pos": "noun", "fa": [["free-range animal (especially a pet, e.g. a cat)", "حیوان آزادگرد"]]}
+{"word": "hinwollen", "pos": "verb", "fa": [["to want to go there", "خواستنِ رفتن به آنجا"]]}
+{"word": "Jobber", "pos": "noun", "fa": [["jobber", "کارگزار، واسطهٔ معامله"]]}
+{"word": "Umtrunk", "pos": "noun", "fa": [["drinks (social gathering)", "باده‌نوشیِ دوستانه، دورهمیِ نوشیدنی"]]}
+{"word": "begießen", "pos": "verb", "fa": [["to baste", "کره‌مالی کردن"]]}
+{"word": "Besserverdiener", "pos": "noun", "fa": [["high earner (someone in the top 10 income percentile)", "فردِ پردرآمد"]]}
+{"word": "Drall", "pos": "noun", "fa": [["angular momentum", "تکانهٔ زاویه‌ای"]]}
+{"word": "Kreisläufer", "pos": "noun", "fa": [["circle runner, pivot", "بازیکنِ پستِ پیوت"]]}
+{"word": "Schwächling", "pos": "noun", "fa": [["weakling", "ضعیف، ناتوان"]]}
+{"word": "ständisch", "pos": "adjective", "fa": [["estate-based", "طبقاتی، مبتنی بر طبقات اجتماعی"]]}
+{"word": "tanzbar", "pos": "adjective", "fa": [["danceable", "رقص‌پذیر"]]}
+{"word": "Wechselrichter", "pos": "noun", "fa": [["inverter", "مبدل برق"]]}
+{"word": "angeloben", "pos": "verb", "fa": [["to pledge, to swear in (e.g., soldiers, political office, etc.)", "سوگند دادن، سوگند یاد کردن"]]}
+{"word": "eiben", "pos": "adjective", "fa": [["yew, yewen", "سرخداره‌ای"]]}
+{"word": "Heidentum", "pos": "noun", "fa": [["paganism", "بت‌پرستی، آیین‌های شرک‌آمیز"]]}
+{"word": "Keimung", "pos": "noun", "fa": [["gemination", "جوانه‌زنی"]]}
+{"word": "Regeländerung", "pos": "noun", "fa": [["rule change", "تغییر قانون، تغییر قاعده"]]}
+{"word": "Rums", "pos": "noun", "fa": [["fuckery, wass, jazz, a collection of matters serving ennui", "چرندیات، بساط بی‌معنی"]]}
+{"word": "Speichellecker", "pos": "noun", "fa": [["lickspittle, sycophant (stronger: arse-licker)", "چاپلوس، پاچه‌خوار"]]}
+{"word": "verbotenerweise", "pos": "adverb", "fa": [["illicitly, illegally", "غیرقانونی، به‌طور ممنوع"]]}
+{"word": "Verkaufsgespräch", "pos": "noun", "fa": [["sales talk, sales pitch", "گفت‌وگوی فروش، معرفی فروش"]]}
+{"word": "verschwägern", "pos": "verb", "fa": [["to become brothers-in-law", "باجناق شدن"]]}
+{"word": "Biobauer", "pos": "noun", "fa": [["a farmer that practices ecologically sustainable agriculture", "کشاورزِ ارگانیک"]]}
+{"word": "Diskuswerferin", "pos": "noun", "fa": [["discus thrower (female)", "پرتابگر زنِ دیسک"]]}
+{"word": "Faulenzer", "pos": "noun", "fa": [["idler; loafer; layabout", "تنبل، بیکار"]]}
+{"word": "freiwerdend", "pos": "adjective", "fa": [["redundant", "مازاد"]]}
+{"word": "Giersch", "pos": "noun", "fa": [["ground elder (Aegopodium podagraria)", "علف هرزِ ژیرش"]]}
+{"word": "knusper", "pos": "adjective", "fa": [["sane, in one's right mind (of a person)", "عاقل، سرِ عقل"]]}
+{"word": "Körperöffnung", "pos": "noun", "fa": [["body orifice", "دهانهٔ بدن"]]}
+{"word": "lebensrettend", "pos": "adjective", "fa": [["life-saving", "نجات‌بخشِ جان، حیاتی"]]}
+{"word": "mausetot", "pos": "adjective", "fa": [["stone dead, dead as a dodo, dead as a doornail", "مرده‌مرده، کاملاً مرده"]]}
+{"word": "nautisch", "pos": "adjective", "fa": [["nautical", "دریانوردی، دریایی"]]}
+{"word": "Panzerglas", "pos": "noun", "fa": [["screen protector", "محافظ صفحه"]]}
+{"word": "plopp", "pos": "interjection", "fa": [["onomatopoeia for a bottle being uncorked, something breaking through a thin surface, a bouncing ball; pop, plop (but not usually associated with water, for which more often platsch)", "(صدای باز شدن چوب‌پنبه یا شکستن سطح نازک)"]]}
+{"word": "schreckhaft", "pos": "adjective", "fa": [["jumpy", "زودترس، ترسو"]]}
+{"word": "Sonnenfleck", "pos": "noun", "fa": [["freckle", "کک‌ومک"]]}
+{"word": "mittelamerikanisch", "pos": "adjective", "fa": [["Central American", "آمریکای مرکزی"]]}
+{"word": "Nostalgiker", "pos": "noun", "fa": [["nostalgic", "نوستالژی‌گرا، حسرت‌خور"]]}
+{"word": "Traualtar", "pos": "noun", "fa": [["marriage altar", "محراب ازدواج"]]}
+{"word": "unterbelichten", "pos": "verb", "fa": [["to underexpose", "کم‌نوردهی کردن"]]}
+{"word": "unterbelichtet", "pos": "adjective", "fa": [["underexposed", "کم‌نوردهی‌شده"]]}
+{"word": "Verdiener", "pos": "noun", "fa": [["earner", "درآمدزا، نان‌آور"]]}
+{"word": "antiquarisch", "pos": "adjective", "fa": [["archaic", "کهنه، قدیمی"]]}
+{"word": "Entree", "pos": "noun", "fa": [["entrée (dish served before main course)", "پیش‌غذا"]]}
+{"word": "Hörweite", "pos": "noun", "fa": [["earshot (hearing distance)", "برد شنوایی، فاصلهٔ شنیدن"]]}
+{"word": "kleinkariert", "pos": "adjective", "fa": [["exhibiting an obsessive tendency, figuratively OCD", "وسواسی، ریزبین"]]}
+{"word": "Mondphase", "pos": "noun", "fa": [["lunar phase", "مرحلهٔ ماه"]]}
+{"word": "Unfallwagen", "pos": "noun", "fa": [["the car that caused the accident", "خودرویی که باعث تصادف شده"]]}
+{"word": "verpfeifen", "pos": "verb", "fa": [["to piss off", "گورم را گم کردن، زدن به چاک"]]}
+{"word": "c.", "pos": "verb", "fa": [["cito", "سریع، فوراً"]]}
+{"word": "Mordwaffe", "pos": "noun", "fa": [["murder weapon", "سلاح قتل"]]}
+{"word": "Schiebung", "pos": "noun", "fa": [["translation", "ترجمه"]]}
+{"word": "Vierzehnjährige", "pos": "noun", "fa": [["fourteen-year-old", "چهارده‌ساله"]]}
+{"word": "Zehnkämpfer", "pos": "noun", "fa": [["decathlete", "ده‌گانه‌کار"]]}
+{"word": "Franzmann", "pos": "noun", "fa": [["Frenchy", "فرانسوی"]]}
+{"word": "Griffbrett", "pos": "noun", "fa": [["fingerboard", "دستهٔ ساز"]]}
+{"word": "Hellene", "pos": "noun", "fa": [["Hellene (person)", "یونانی"]]}
+{"word": "Partygast", "pos": "noun", "fa": [["party guest", "مهمان مهمانی"]]}
+{"word": "peloponnesisch", "pos": "adjective", "fa": [["Peloponnesian", "پلوپونزی"]]}
+{"word": "Schnute", "pos": "noun", "fa": [["mouth (in general)", "دهان"]]}
+{"word": "stänkern", "pos": "verb", "fa": [["to provoke someone by aggressive criticizing", "بهانه‌گیری کردن، عیب‌جویی تهاجمی کردن"]]}
+{"word": "Warenwirtschaft", "pos": "noun", "fa": [["enterprise resource planning (ERP), merchandise management", "برنامه‌ریزی منابع سازمانی، مدیریت کالا"]]}
+{"word": "Fallobst", "pos": "noun", "fa": [["windfall", "میوهٔ ریخته"]]}
+{"word": "Kormorane", "pos": "noun", "fa": [["cormorants (nominative/accusative/genitive plural of Kormoran)", "باکلان‌ها"]]}
+{"word": "Schalotte", "pos": "noun", "fa": [["shallot", "موسیر"]]}
+{"word": "Abbrecher", "pos": "noun", "fa": [["demolition company, demolition worker", "شرکت تخریب، کارگر تخریب"]]}
+{"word": "Gartentisch", "pos": "noun", "fa": [["garden table", "میز باغ"]]}
+{"word": "Schenkelklopfer", "pos": "noun", "fa": [["unfunny joke", "لطیفهٔ بی‌مزه"]]}
+{"word": "Seelenverwandter", "pos": "noun", "fa": [["soulmate (male or of unspecified gender)", "همزاد روحی"]]}
+{"word": "durchwandern", "pos": "verb", "fa": [["to transmigrate", "تناسخ یافتن"]]}
+{"word": "Einspänner", "pos": "noun", "fa": [["A solitary person; someone who only lives for themselves", "آدم منزوی، خودمحور"]]}
+{"word": "kunstgeschichtlich", "pos": "adjective", "fa": [["art-historical", "تاریخیِ هنر"]]}
+{"word": "Pobacke", "pos": "noun", "fa": [["asscheek", "یک لپ باسن"]]}
+{"word": "Schlitzauge", "pos": "noun", "fa": [["almond-shaped eye; Mongoloid eye; Asian eye", "چشم بادامی"]]}
+{"word": "Unterhalter", "pos": "noun", "fa": [["entertainer", "سرگرم‌کننده"]]}
+{"word": "Zungenbrecher", "pos": "noun", "fa": [["tongue twister", "زبان‌پیچ"]]}
+{"word": "überwerfen", "pos": "verb", "fa": [["to throw", "پرتاب کردن"]]}
+{"word": "Bühnenpräsenz", "pos": "noun", "fa": [["stage presence", "حضور صحنه‌ای"]]}
+{"word": "Existenzangst", "pos": "noun", "fa": [["existential angst", "اضطرابِ وجودی"]]}
+{"word": "gesundheitspolitisch", "pos": "adjective", "fa": [["health policy", "مربوط به سیاستِ سلامت"]]}
+{"word": "Publikumsmagnet", "pos": "noun", "fa": [["crowd-puller", "جاذبِ تماشاگر"]]}
+{"word": "Uchte", "pos": "noun", "fa": [["midnight mass or early morning mass (at Christmas and Easter)", "مراسم نیمه‌شب یا سحرگاهیِ کریسمس و عید پاک"]]}
+{"word": "Welscher", "pos": "noun", "fa": [["Romance language speaker (male or of unspecified gender)", "گویشورِ زبان‌های رومی‌تبار"]]}
+{"word": "ausführbar", "pos": "adjective", "fa": [["exportable", "قابل صدور"]]}
+{"word": "Eberesche", "pos": "noun", "fa": [["rowan (tree)", "درختِ بارانک"]]}
+{"word": "hineinstecken", "pos": "verb", "fa": [["to put into (money, effort, time etc.)", "صرف کردن"]]}
+{"word": "Induktivität", "pos": "noun", "fa": [["inductor", "سلف"]]}
+{"word": "Konifere", "pos": "noun", "fa": [["malapropism for Koryphäe", "بدتلفظیِ طنزآمیزِ «برجسته»"]]}
+{"word": "Mulle", "pos": "noun", "fa": [["woman, broad, femoid", "زن، زنِ زمخت"]]}
+{"word": "Streuselkuchen", "pos": "noun", "fa": [["Streuselkuchen", "کیک آلمانیِ خرده‌شکر"]]}
+{"word": "umschulen", "pos": "verb", "fa": [["to move schools", "مدرسه را عوض کردن"]]}
+{"word": "Commit", "pos": "noun", "fa": [["commit", "ثبت تغییرات"]]}
+{"word": "Kandare", "pos": "noun", "fa": [["curb bit, curb (driving bit for a horse)", "دهانهٔ مهار"]]}
+{"word": "achselzuckend", "pos": "adjective", "fa": [["indifferent (as by shrugging)", "بی‌اعتنا، شانه‌بالاانداز"]]}
+{"word": "Datenkrake", "pos": "noun", "fa": [["datenkraken, data leech (Internet companies that have a large number of users and possess detailed personal information on them)", "شرکتِ اینترنتیِ بلعندهٔ داده‌های شخصی"]]}
+{"word": "schniefen", "pos": "verb", "fa": [["to make a sound similar to the above as an expression of sadness or pity", "با صدای بینی ناله کردن"]]}
+{"word": "abgestrahlt", "pos": "adjective", "fa": [["radiated", "تابش‌یافته"]]}
+{"word": "Einstich", "pos": "noun", "fa": [["puncture, prick", "سوراخ‌شدگی، نیش‌زدگی"]]}
+{"word": "Jaspis", "pos": "noun", "fa": [["jasper", "یشم سرخ"]]}
+{"word": "Milchbar", "pos": "noun", "fa": [["milk bar", "کافهٔ شیر"]]}
+{"word": "Pflegevater", "pos": "noun", "fa": [["foster father", "پدرخواندهٔ پرورشی، پدر سرپرست"]]}
+{"word": "Vorratskammer", "pos": "noun", "fa": [["pantry", "انبار آذوقه، انباری خوراکی"]]}
+{"word": "Aufmerksamkeitsspanne", "pos": "noun", "fa": [["attention span", "دامنهٔ توجه، مدت تمرکز"]]}
+{"word": "Gänger", "pos": "noun", "fa": [["walker", "عابر پیاده، راه‌رونده"]]}
+{"word": "Sonnenwende", "pos": "noun", "fa": [["solstice", "انقلاب خورشیدی"]]}
+{"word": "verlöschen", "pos": "verb", "fa": [["to quench, to extinguish", "خاموش کردن، فرو نشاندن"]]}
+{"word": "Wandervogel", "pos": "noun", "fa": [["migratory bird", "پرندهٔ مهاجر"]]}
+{"word": "Charakterdarsteller", "pos": "noun", "fa": [["character actor", "بازیگر نقش‌های شخصیت‌محور"]]}
+{"word": "endoskopisch", "pos": "adjective", "fa": [["endoscopic", "آندوسکوپی، مربوط به آندوسکوپی"]]}
+{"word": "Geleitschutz", "pos": "noun", "fa": [["convoy protection, escort protection", "حفاظت اسکورت، محافظت کاروان"]]}
+{"word": "Kusshand", "pos": "noun", "fa": [["blown kiss", "بوسهٔ هوایی"]]}
+{"word": "Pflanzenstoff", "pos": "noun", "fa": [["phytochemical", "ترکیب گیاهی، مادهٔ گیاهی"]]}
+{"word": "Spitzbube", "pos": "noun", "fa": [["Jammy Dodger (kind of jammy biscuit)", "بیسکویت مربایی جامی‌داجر"]]}
+{"word": "Stabhochspringer", "pos": "noun", "fa": [["pole vaulter", "ورزشکار پرش با نیزه"]]}
+{"word": "Volkseigentum", "pos": "noun", "fa": [["socialized ownership", "مالکیت اجتماعی‌شده"]]}
+{"word": "Aktienanteil", "pos": "noun", "fa": [["shareholding, stock portion, equity stake (the specific portion or percentage of a company's total capital held by an individual or entity in the form of shares)", "سهم مالکیت، سهم از سهام"]]}
+{"word": "Ausstattungsvariante", "pos": "noun", "fa": [["equipment variant", "گونهٔ تجهیزات، مدلِ امکانات"]]}
+{"word": "Dummerchen", "pos": "noun", "fa": [["silly, fool, dummy (person acting foolishly)", "نادانک، احمق کوچولو"]]}
+{"word": "Ellipsoid", "pos": "noun", "fa": [["ellipsoid (surface all of whose cross sections are elliptic or circular)", "بیضی‌گون"]]}
+{"word": "Ethnologin", "pos": "noun", "fa": [["ethnologist (female)", "قوم‌شناس زن"]]}
+{"word": "Hyperraum", "pos": "noun", "fa": [["hyperspace", "ابر‌فضا"]]}
+{"word": "Chorknabe", "pos": "noun", "fa": [["choirboy", "پسربچهٔ هم‌خوان"]]}
+{"word": "Doppelspiel", "pos": "noun", "fa": [["doubles", "بازی دونفره"]]}
+{"word": "Gutverdiener", "pos": "noun", "fa": [["above-average earner", "فرد پردرآمد، خوش‌حقوق"]]}
+{"word": "Hagebutte", "pos": "noun", "fa": [["rosehip, fruit of a rose plant, especially of Rosa canina.", "نسترن، میوهٔ نسترن"]]}
+{"word": "Handlauf", "pos": "noun", "fa": [["hand railing", "دستگیرهٔ نرده، نردهٔ دستی"]]}
+{"word": "naturkundlich", "pos": "adjective", "fa": [["natural history", "طبیعت‌شناختی، مربوط به علوم طبیعی"]]}
+{"word": "Pfandhaus", "pos": "noun", "fa": [["pawn shop", "مغازهٔ گروگذاری، گروخانه"]]}
+{"word": "schnattern", "pos": "verb", "fa": [["to quack", "قُر قُر کردن (صدای اردک)"]]}
+{"word": "Babyklappe", "pos": "noun", "fa": [["baby hatch", "دریچهٔ رهاسازی نوزاد"]]}
+{"word": "Damwild", "pos": "noun", "fa": [["fallow deer", "گوزن فالو"]]}
+{"word": "Einweihungsparty", "pos": "noun", "fa": [["A housewarming party", "مهمانی خانه‌نو"]]}
+{"word": "Glasmacherin", "pos": "noun", "fa": [["glassmaker (female)", "شیشه‌گر، شیشه‌ساز"]]}
+{"word": "Pflichtschule", "pos": "noun", "fa": [["A school that children are required by law to attend, e.g. elementary school in many countries.", "مدرسهٔ اجباری"]]}
+{"word": "portionsweise", "pos": "adverb", "fa": [["in portions", "به‌صورت وعده‌ای، در سهم‌های جداگانه"]]}
+{"word": "Rangierbahnhof", "pos": "noun", "fa": [["marshalling yard", "ایستگاه مانور راه‌آهن"]]}
+{"word": "Rhetorikerin", "pos": "noun", "fa": [["rhetorician (female)", "سخن‌پرداز، خطیب"]]}
+{"word": "Rottenburger", "pos": "proper noun", "fa": [["a surname", "روتنبورگر"]]}
+{"word": "Stechschritt", "pos": "noun", "fa": [["goose-step (style of marching)", "گام نظامیِ خشک"]]}
+{"word": "wechselständig", "pos": "adjective", "fa": [["alternate", "متناوب، یک‌درمیان"]]}
+{"word": "Azimut", "pos": "noun", "fa": [["azimuth", "سمت، آزیموت"]]}
+{"word": "eingeschneit", "pos": "verb", "fa": [["snowed in; past participle of einschneien", "در برف گرفتار شده، برف‌گیر شده"]]}
+{"word": "ermittelbar", "pos": "adjective", "fa": [["ascertainable", "قابل تعیین، قابل کشف"]]}
+{"word": "Hafenmeisterin", "pos": "noun", "fa": [["harbormistress, harbormaster (female)", "مسئول زن بندر"]]}
+{"word": "Kif", "pos": "noun", "fa": [["kif (kind of cannabis)", "کیف (نوعی حشیش)"]]}
+{"word": "Laborantin", "pos": "noun", "fa": [["female laboratory assistant", "دستیار آزمایشگاه"]]}
+{"word": "pimpern", "pos": "verb", "fa": [["to fuck", "گاییدن"]]}
+{"word": "Polohemd", "pos": "noun", "fa": [["polo shirt", "پیراهن پولو"]]}
+{"word": "Unbefangenheit", "pos": "noun", "fa": [["uninhibitedness", "بی‌پروایی، بی‌تکلفی"]]}
+{"word": "Voicemail", "pos": "noun", "fa": [["voicemail", "پیام صوتی"]]}
+{"word": "Weisel", "pos": "noun", "fa": [["nudge, boot (rejection or dismissal)", "پس‌زدن، بیرون‌کردن"]]}
+{"word": "wiegend", "pos": "adjective", "fa": [["weighing, cradling", "وزن‌کننده، در آغوش گهواره‌وار نگه‌دارنده"]]}
+{"word": "Eisschnellläuferin", "pos": "noun", "fa": [["feminine equivalent of Eisschnellläufer", "اسکیت‌باز سرعت زن"]]}
+{"word": "Flößer", "pos": "noun", "fa": [["raftsman, rafter, log driver (male or of unspecified gender)", "قایق‌رانِ الوار، الوارران"]]}
+{"word": "Polizistenmörder", "pos": "noun", "fa": [["police murderer, cop killer", "قاتل پلیس"]]}
+{"word": "scharlachrot", "pos": "adjective", "fa": [["scarlet (colour)", "سرخِ روشن، قرمزِ شَنگرفی"]]}
+{"word": "schulterzuckend", "pos": "adjective", "fa": [["synonym of achselzuckend", "شانه بالا انداخته"]]}
+{"word": "zuleide", "pos": "adverb", "fa": [["harm, harmful", "آسیب، زیان"]]}
+{"word": "Abstinenzler", "pos": "noun", "fa": [["teetotaler (male or of unspecified gender)", "پرهیزکار از نوشیدنی‌های الکلی"]]}
+{"word": "Achterdeck", "pos": "noun", "fa": [["afterdeck (of a ship or boat)", "عرشهٔ پاشنهٔ کشتی"]]}
+{"word": "altorientalisch", "pos": "adjective", "fa": [["ancient Near Eastern", "مربوط به خاور نزدیک باستان"]]}
+{"word": "Entf", "pos": "verb", "fa": [["Del (delete key)", "کلید حذف"]]}
+{"word": "Hinterlist", "pos": "noun", "fa": [["trap", "دام، تله"]]}
+{"word": "kreditwürdig", "pos": "adjective", "fa": [["creditworthy", "دارای اعتبار مالی، معتبر برای دریافت وام"]]}
+{"word": "Potentat", "pos": "noun", "fa": [["potentate", "صاحب‌قدرت، فرمانروای مستبد"]]}
+{"word": "Siebzehnjährige", "pos": "noun", "fa": [["seventeen-year-old", "فرد هفده‌ساله"]]}
+{"word": "Tertia", "pos": "noun", "fa": [["the third class of Gymnasium", "کلاس سوم دبیرستان ژیمنازیوم"]]}
+{"word": "watscheln", "pos": "verb", "fa": [["to waddle", "تلوتلوخوران راه رفتن"]]}
+{"word": "lösend", "pos": "adjective", "fa": [["solvent", "حلال"]]}
+{"word": "Springkraut", "pos": "noun", "fa": [["balsam, touch-me-not, jewelweed; any of various plants of the genus Impatiens", "گل حنا، ایمپیشن"]]}
+{"word": "Weibsbild", "pos": "noun", "fa": [["woman, female", "زن، جنس مؤنث"]]}
+{"word": "Wucherung", "pos": "noun", "fa": [["overgrowth (excessive growth)", "رشد بیش‌ازحد، رویش غیرطبیعی"], ["metastasis", "متاستاز، گسترش سرطان"]]}
+{"word": "unabsehbar", "pos": "adverb", "fa": [["immeasurably", "به‌طرزی غیرقابل‌اندازه‌گیری"]]}
+{"word": "den Kaffee aufhaben", "pos": "verb", "fa": [["Used other than figuratively or idiomatically: see den, Kaffee, aufhaben.", "طاقت‌اش طاق شدن، کلافه و عصبانی شدن"]]}
+{"word": "falscher Freund", "pos": "noun", "fa": [["Used other than figuratively or idiomatically: see falsch, Freund.", "واژهٔ گمراه‌کننده"]]}
+{"word": "ganz dicht sein", "pos": "verb", "fa": [["Used other than figuratively or idiomatically: see ganz, dicht.", "عاقل بودن، سر عقل بودن"]]}
+{"word": "gemeiner Mitteleuropäer", "pos": "noun", "fa": [["the average person in German-speaking Europe and its environs (not necessarily referring to Central Europe as a geographical term)", "فرد معمولیِ آلمانی‌زبانِ اروپای مرکزی و پیرامون آن"]]}
+{"word": "goldener Schuss", "pos": "noun", "fa": [["windfall", "بادآورده"]]}
+{"word": "haben können", "pos": "verb", "fa": [["Used other than figuratively or idiomatically: see haben, können.", "(کاربرد غیراصطلاحی؛ بسته به فعل‌های «داشتن» و «توانستن»)"]]}
+{"word": "hinter die Schule gehen", "pos": "verb", "fa": [["Used other than figuratively or idiomatically: see hinter, die, Schule, gehen.", "(کاربرد غیراصطلاحی؛ بسته به معنای واژه‌های جمله)"]]}
+{"word": "im Auge haben", "pos": "verb", "fa": [["Used other than figuratively or idiomatically: see im, Auge, haben.", "(کاربرد غیراصطلاحی؛ بسته به معنای واژه‌های جمله)"]]}
+{"word": "im falschen Film", "pos": "phrase", "fa": [["Used other than figuratively or idiomatically: see in, falsch, Film.", "(کاربرد غیراصطلاحی؛ بسته به معنای واژه‌های جمله)"]]}
+{"word": "im Feld bleiben", "pos": "verb", "fa": [["for non-idiomatic use, see the individual lemmas", "(کاربرد غیراصطلاحی؛ بسته به معنای واژه‌ها)"]]}
+{"word": "ins Land ziehen", "pos": "verb", "fa": [["to pass; to elapse", "سپری شدن، گذشتن"]]}
+{"word": "ja moin", "pos": "interjection", "fa": [["Used other than figuratively or idiomatically: see ja, moin.", "(کاربرد غیراصطلاحی؛ ترکیبی از «بله» و «سلام»)"]]}
+{"word": "Loch im Kopf", "pos": "noun", "fa": [["Used other than figuratively or idiomatically: see Loch, im, Kopf.", "(کاربرد غیراصطلاحی؛ سوراخی در سر)"]]}
+{"word": "mit dem Kopf durch die Wand", "pos": "phrase", "fa": [["Used other than figuratively or idiomatically: see mit, dem, Kopf, durch, die, Wand.", "(کاربرد غیراصطلاحی؛ سر را به دیوار زدن)"]]}
+{"word": "mit deutschem Gruß", "pos": "phrase", "fa": [["A way to close a note or letter.", "(عبارت پایانیِ نامه یا یادداشت)"]]}
+{"word": "Rich Internet Application", "pos": "noun", "fa": [["rich Internet application", "برنامهٔ غنی اینترنتی"]]}
+{"word": "schon mal", "pos": "adverb", "fa": [["used for emphasis", "برای تأکید"]]}
+{"word": "wie ein Fisch im Wasser", "pos": "adverb", "fa": [["as it should be; perfectly", "به‌درستی، بی‌نقص"]]}
+{"word": "wissen, was man getan hat", "pos": "verb", "fa": [["Used other than figuratively or idiomatically: see wissen, was, man, getan, hat.", "(کاربرد غیراصطلاحی؛ دانستن کاری که انجام شده)"]]}
+{"word": "über drei Ecken", "pos": "adverb", "fa": [["Used other than figuratively or idiomatically: see über, drei, Ecke.", "(کاربرد غیراصطلاحی؛ بسته به معنای واژه‌ها)"]]}

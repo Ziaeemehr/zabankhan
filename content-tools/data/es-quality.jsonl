@@ -60,7 +60,7 @@
 {"word": "mi", "pos": "article", "example": ["apocopic form of mío, my", "Esta es la historia de mi país.", "", "این داستان کشور من است."]}
 {"word": "mío", "pos": "article", "example": ["", "Ese libro grande es mío.", "That big book is mine.", "آن کتاب بزرگ مال من است."]}
 {"word": "elle", "pos": "pronoun", "fa": [["they, them (singular); a gender-neutral singular third-person personal pronoun", "او"]], "example": ["", "Elle es muy alte", "They are very tall", "او قدبلند است."]}
-{"word": "le", "pos": "pronoun", "example": ["", "Mi mamá va a escribirle una carta.", "My mom is going to write him a letter.", "مامانم قرار است برایش نامه‌ای بنویسد."]}
+{"word": "le", "pos": "pronoun", "example": ["", "Mi mamá va a escribirle una carta.", "My mom is going to write him a letter.", "مامانم قرار است برایش نامه‌ای بنویسد."], "fa": [["to them, for them (singular); accusative of elle", "به آن‌ها، برای آن‌ها (ضمیر مفرد)"]]}
 {"word": "este", "pos": "article", "example": ["", "Este perro es mío.", "This dog is mine.", "این سگ مال من است."]}
 {"word": "este", "pos": "interjection", "example": ["", "Este... ¿qué estabas diciendo?", "Um... what were you saying?", "اِم... داشتی چه می‌گفتی؟"]}
 {"word": "sus", "pos": "adjective", "example": ["sus", "Sus padres estaban fuera de la ciudad.", "", "پدر و مادرش بیرون از شهر بودند."]}
@@ -101,7 +101,7 @@
 {"word": "nos", "pos": "pronoun", "example": ["", "A eso de las cuatro de la mañana todos nos dijimos buenas noches.", "Around four in the morning, we all told each other good night.", "حدود ساعت چهار صبح، همه‌مان به هم شب‌به‌خیر گفتیم."]}
 {"word": "nosotros", "pos": "pronoun", "example": ["we (masculine plural)", "No fuimos nosotros los que lo hicimos.", "", "این ما نبودیم که این کار را کردیم."]}
 {"word": "porque", "pos": "conjunction", "fa": [["So that", "تا، برای اینکه"]], "example": ["", "Los pasteles modernos son sabrosos porque están caramelizados.", "Modern cakes are delicious because they're caramelized.", "کیک‌های امروزی خوشمزه‌اند چون کاراملی شده‌اند."]}
-{"word": "qué", "pos": "adverb", "example": ["", "¡Qué feo!", "How ugly!", "چقدر زشت است!"]}
+{"word": "qué", "pos": "adverb", "example": ["", "¡Qué feo!", "How ugly!", "چقدر زشت است!"], "fa": [["Replaces an interrogative word like cómo, cuándo, etc.", "(جایگزین واژهٔ پرسشی‌ای مانند چگونه یا چه‌وقت)"]]}
 {"word": "qué", "pos": "article", "example": ["", "¿Qué camisa quieres?", "Which shirt do you want?", "کدام پیراهن را می‌خواهی؟"]}
 {"word": "qué", "pos": "pronoun", "example": ["", "¿Qué ves?", "What do you see?", "چه می‌بینی؟"]}
 {"word": "asir", "pos": "verb", "example": ["to grab; to seize", "No logró asir el agarradero a tiempo.", "", "نتوانست به‌موقع دستگیره را بگیرد."]}
@@ -238,7 +238,7 @@
 {"word": "historia", "pos": "noun", "example": ["", "pasar a la historia", "to go down in history", "در تاریخ ماندن"]}
 {"word": "mientras", "pos": "conjunction", "example": ["", "Quédate aquí con los chicos mientras hablo con la gerente.", "Stay here with the kids while I talk with the manager.", "وقتی با مدیر صحبت می‌کنم، اینجا پیش بچه‌ها بمان."]}
 {"word": "nadie", "pos": "pronoun", "example": ["", "No hay nadie en el cuarto.", "There is no one in the room.", "هیچ‌کس در اتاق نیست."]}
-{"word": "primero", "pos": "adjective", "example": ["first, first up", "No eres el primero en decir eso.", "", "تو اولین کسی نیستی که این را می‌گوید."]}
+{"word": "primero", "pos": "adjective", "example": ["first, first up", "No eres el primero en decir eso.", "", "تو اولین کسی نیستی که این را می‌گوید."], "fa": [["top (head)", "بالایی (سر)"]]}
 {"word": "veces", "pos": "preposition", "fa": [["by, times (multiplication)", "به، برابر با"]]}
 {"word": "cual", "pos": "adverb", "example": ["like, as, in the manner of", "Tal cual. Tú lo has dicho.", "", "دقیقاً همین‌طور است. خودت گفتی."]}
 {"word": "cual", "pos": "pronoun", "example": ["", "Tal vez podrías probar de otra manera, cual es simplemente ignorarlo.", "Maybe you could try another way, like to simply ignore it.", "شاید بتوانی راه دیگری را امتحان کنی، مثلاً اینکه به‌سادگی نادیده‌اش بگیری."]}
@@ -345,7 +345,7 @@
 {"word": "hablar", "pos": "verb", "example": ["", "No me gusta hablar con mis amigos sobre política.", "I don't like talking about politics with my friends.", "دوست ندارم با دوستانم دربارهٔ سیاست حرف بزنم."]}
 {"word": "madre", "pos": "noun", "fa": [["thing", "چیز"]], "example": ["mother", "Mi madre me lo había dicho antes.", "", "مادرم قبلاً این را به من گفته بود."]}
 {"word": "padre", "pos": "noun", "example": ["father, parent", "Vi a tu padre y al suyo.", "", "پدرت و پدر او را دیدم."]}
-{"word": "señor", "pos": "adjective", "example": ["", "dale un señor golpe", "give him a good big whack", "یک ضربهٔ حسابی به او بزن."]}
+{"word": "señor", "pos": "adjective", "example": ["", "dale un señor golpe", "give him a good big whack", "یک ضربهٔ حسابی به او بزن."], "fa": [["free", "آزاد"]]}
 {"word": "señor", "pos": "noun", "example": ["", "Señor, cierre la puerta.", "Sir, close the door.", "آقا، لطفاً در را ببندید."]}
 {"word": "señora", "pos": "noun", "example": ["lady", "Esa señora bajita de allí es mi madre.", "", "آن خانم کوتاه‌قد آنجا مادر من است."]}
 {"word": "centrar", "pos": "verb", "example": ["to focus, to center", "Céntrate en lo que estás haciendo.", "", "روی کاری که داری انجام می‌دهی تمرکز کن."]}
@@ -374,7 +374,7 @@
 {"word": "tarde", "pos": "noun", "example": ["", "por la tarde", "in the afternoon", "بعدازظهر"]}
 {"word": "tras", "pos": "preposition", "example": ["", "Tras el mortal sismo, se derrumbaron numerosos edificios.", "In the wake of the deadly earthquake, many buildings collapsed.", "پس از زلزلهٔ مرگبار، ساختمان‌های زیادی فروریختند."]}
 {"word": "mes", "pos": "noun", "example": ["", "Mi mes favorito es enero.", "My favourite month is January.", "ماه موردعلاقه‌ام ژانویه است."]}
-{"word": "realidad", "pos": "noun", "example": ["reality", "En realidad no hay nada más que decir.", "", "در واقع دیگر چیزی برای گفتن نیست."]}
+{"word": "realidad", "pos": "noun", "example": ["reality", "En realidad no hay nada más que decir.", "", "در واقع دیگر چیزی برای گفتن نیست."], "fa": [["commodity", "کالا"]]}
 {"word": "algún", "pos": "article", "example": ["", "¿Haces algún deporte?", "Do you do any sport?", "ورزشی می‌کنی؟"]}
 {"word": "amor", "pos": "noun", "example": ["love", "Sé lo que es el amor.", "", "می‌دانم عشق چیست."]}
 {"word": "dicho", "pos": "adjective", "example": ["mentioned, said, aforementioned", "Todo lo que debía decirse está dicho.", "", "هرچه باید گفته می‌شد، گفته شده است."]}
@@ -852,7 +852,7 @@
 {"word": "cámara", "pos": "noun", "fa": [["bowel movement", "اجابت مزاج"]], "example": ["camera", "¿Qué van a hacer con esta cámara?", "", "با این دوربین چه‌کار می‌خواهند بکنند؟"]}
 {"word": "diario", "pos": "noun", "example": ["daily, newspaper", "No tuve tiempo de leer el diario hoy.", "", "امروز وقت نکردم روزنامه را بخوانم."]}
 {"word": "domingo", "pos": "noun", "example": ["Sunday", "Trabajamos todos los días menos el domingo.", "", "هر روز کار می‌کنیم، جز یکشنبه."]}
-{"word": "empezar", "pos": "verb", "example": ["to start, begin, to get started", "La película está a punto de empezar.", "", "فیلم دارد به‌زودی شروع می‌شود."]}
+{"word": "empezar", "pos": "verb", "example": ["to start, begin, to get started", "La película está a punto de empezar.", "", "فیلم دارد به‌زودی شروع می‌شود."], "fa": [["to lead, to open", "رهبری کردن، گشودن"]]}
 {"word": "entender", "pos": "noun", "example": ["", "No podía apartarlas de mi pensamiento y, según mi entender, discurría acertadamente sobre ellas.", "", "نمی‌توانستم آن‌ها را از فکرم بیرون کنم و، به نظر خودم، درباره‌شان درست استدلال می‌کردم."]}
 {"word": "fuego", "pos": "noun", "example": ["fire", "No dejes que nadie se acerque al fuego.", "", "نگذار کسی به آتش نزدیک شود."]}
 {"word": "perder", "pos": "verb", "example": ["", "La niña se perdió en el bosque.", "The girl got lost in the woods.", "دختر در جنگل گم شد."]}
@@ -1339,7 +1339,7 @@
 {"word": "querido", "pos": "noun", "example": ["sweetheart", "Él es muy querido para nosotros.", "", "او نزد ما بسیار عزیز است."]}
 {"word": "abogado", "pos": "noun", "example": ["lawyer, solicitor, counsel.", "El abogado no hizo bien su trabajo.", "", "وکیل کارش را خوب انجام نداد."]}
 {"word": "anda", "pos": "interjection", "example": ["", "¡Anda, cómo en la película!", "Wow, just like in the movie!", "وای، درست مثل فیلم!"]}
-{"word": "andar", "pos": "verb", "fa": [["to have or carry with oneself, to go around with (money, a vehicle)", "همراه داشتن، با خود گرداندن"]], "example": ["", "Ando en bicicleta.", "I ride a bicycle.", "با دوچرخه می‌روم."]}
+{"word": "andar", "pos": "verb", "fa": [["to have or carry with oneself, to go around with (money, a vehicle)", "همراه داشتن، با خود گرداندن"], ["to take out, to remove oneself", "بیرون آوردن، خود را کنار کشیدن"]], "example": ["", "Ando en bicicleta.", "I ride a bicycle.", "با دوچرخه می‌روم."]}
 {"word": "antiguo", "pos": "adjective", "example": ["", "el antiguo presidente", "the former president", "رئیس‌جمهور پیشین"]}
 {"word": "basta", "pos": "adverb", "add": [["enough!, stop it!", "بس است، کافی است"]], "first": "enough!, stop it!"}
 {"word": "basta", "pos": "interjection", "example": ["", "Ya basta de mentiras.", "Enough with the lies.", "دیگر دروغ بس است."]}
@@ -1353,7 +1353,7 @@
 {"word": "contexto", "pos": "noun", "example": ["context", "¿Qué quiere decir esta expresión en este contexto?", "", "این عبارت در این بافت چه معنایی دارد؟"]}
 {"word": "correo", "pos": "noun", "example": ["", "revisar mi correo", "check my email", "ایمیلم را بررسی کردن"]}
 {"word": "culo", "pos": "adjective", "example": ["", "Es bien culo.", "He's so gutless.", "او خیلی بزدل است."]}
-{"word": "culo", "pos": "noun", "example": ["", "Me caí, dándome un gran golpe en el culo.", "I fell down, hitting my arse hard.", "افتادم و باسنم محکم به زمین خورد."]}
+{"word": "culo", "pos": "noun", "example": ["", "Me caí, dándome un gran golpe en el culo.", "I fell down, hitting my arse hard.", "افتادم و باسنم محکم به زمین خورد."], "fa": [["partner", "شریک"]]}
 {"word": "ejercicio", "pos": "noun", "fa": [["exercise", "تمرین، ورزش"]], "example": ["exercise", "¡Ándale! ¡Tienes que hacer algo de ejercicio!", "", "زود باش! باید کمی ورزش کنی!"]}
 {"word": "elegir", "pos": "verb", "example": ["", "Elijo vivir contento.", "I choose to be happy.", "انتخاب می‌کنم شاد زندگی کنم."]}
 {"word": "figura", "pos": "noun", "example": ["figure", "Tengo que cuidar mi figura.", "", "باید مراقب اندامم باشم."]}
@@ -1988,7 +1988,7 @@
 {"word": "únicamente", "pos": "adverb", "example": ["only, uniquely", "A partir de ahora, hablaremos únicamente en francés.", "", "از این به بعد فقط به زبان فرانسوی حرف می‌زنیم."]}
 {"word": "academia", "pos": "noun", "example": ["academy", "Hoy y mañana iré a la academia de francés.", "", "امروز و فردا به آموزشگاه زبان فرانسه می‌روم."]}
 {"word": "activar", "pos": "verb", "example": ["to activate, to enable (to put a mechanism, device or system into action or motion)", "Tienes que activar el sonido de tu micrófono.", "", "باید صدای میکروفونت را فعال کنی."]}
-{"word": "activo", "pos": "adjective", "example": ["active", "Tienes que hacerte más activo.", "", "باید فعال‌تر شوی."]}
+{"word": "activo", "pos": "adjective", "example": ["active", "Tienes que hacerte más activo.", "", "باید فعال‌تر شوی."], "fa": [["top", "بالا (برای وب‌سایت، سرور یا سامانه)"]]}
 {"word": "antiguos", "pos": "noun", "example": ["the ancients", "Los antiguos dioses están despertando.", "", "خدایان باستانی بیدار می‌شوند."]}
 {"word": "ausencia", "pos": "noun", "example": ["absence", "Alguien se ha presentado en mi ausencia.", "", "کسی در غیاب من آمده است."]}
 {"word": "cabello", "pos": "noun", "example": ["hair (mass of hairs)", "¿Hiciste algo nuevo con tu cabello?", "", "آیا کار تازه‌ای با موهایت کردی؟"]}
@@ -2208,7 +2208,7 @@
 {"word": "montar", "pos": "verb", "example": ["", "montar en burro", "ride a donkey", "الاغ‌سواری کردن"], "fa": [["to whip, beat", "هم زدن (خامه یا تخم‌مرغ)"]]}
 {"word": "monte", "pos": "noun", "fa": [["desert", "بیابان"]], "example": ["mountain, mount", "Los chicos han ido al monte.", "", "پسرها به کوهستان رفته‌اند."]}
 {"word": "olor", "pos": "noun", "example": ["smell, scent, odor", "Sé lo que es ese olor.", "", "می‌دانم آن بو چیست."]}
-{"word": "pleno", "pos": "adjective", "example": ["", "en plena calle", "in the middle of the street", "در وسط خیابان"]}
+{"word": "pleno", "pos": "adjective", "example": ["", "en plena calle", "in the middle of the street", "در وسط خیابان"], "fa": [["fulfilling", "رضایت‌بخش، خشنودکننده"]]}
 {"word": "porcentaje", "pos": "noun", "example": ["percentage", "¿Qué porcentaje de lo que escribí creéis que es correcto?", "", "فکر می‌کنید چند درصد از چیزهایی که نوشتم درست است؟"]}
 {"word": "posterior", "pos": "adjective", "example": ["posterior, later", "La parte posterior del barco se llama popa.", "", "قسمت پشتی کشتی را پاشنه می‌نامند."], "fa": [["posterior, later", "بعدی، پسین، عقبی"]]}
 {"word": "potencia", "pos": "noun", "example": ["power, potency", "El vatio es una unidad de potencia.", "", "وات واحد توان است."]}
@@ -2529,7 +2529,7 @@
 {"word": "favorito", "pos": "adjective", "example": ["favorite/favourite", "¿Cuál es tu grupo de música favorito?", "", "گروه موسیقی موردعلاقه‌ات کدام است؟"]}
 {"word": "favorito", "pos": "noun", "example": ["favorite/favourite", "Creo que todo el mundo tiene un color favorito.", "", "فکر می‌کنم همه یک رنگ موردعلاقه دارند."]}
 {"word": "gordo", "pos": "adjective", "example": ["", "Los jóvenes son gordos.", "The children are fat.", "بچه‌ها چاق هستند."]}
-{"word": "gordo", "pos": "noun", "example": ["", "¿Vamos al cine, gordo?", "Can we go to the movie, honey?", "بریم سینما، عزیزم؟"]}
+{"word": "gordo", "pos": "noun", "example": ["", "¿Vamos al cine, gordo?", "Can we go to the movie, honey?", "بریم سینما، عزیزم؟"], "fa": [["honey", "عزیزم، جانم"]]}
 {"word": "habitual", "pos": "adjective", "example": ["habitual", "Ayer comí más de lo habitual.", "", "دیروز بیشتر از حد معمول غذا خوردم."]}
 {"word": "habitual", "pos": "noun", "fa": [["beans", "لوبیا"]]}
 {"word": "identificación", "pos": "noun", "example": ["identification", "Voy a necesitar ver algún tipo de identificación.", "", "باید نوعی مدرک شناسایی ببینم."]}
@@ -2676,7 +2676,7 @@
 {"word": "urgente", "pos": "adjective", "example": ["urgent", "Creí que dijiste que era urgente.", "", "فکر کردم گفتی فوری است."]}
 {"word": "verdaderamente", "pos": "adverb", "example": ["truthfully", "Te contaré mi vida como fue verdaderamente.", "", "زندگی‌ام را همان‌طور که واقعاً بود برایت تعریف می‌کنم."]}
 {"word": "versar", "pos": "verb", "fa": [["to turn (around)", "چرخاندن، برگرداندن"]]}
-{"word": "virtual", "pos": "adjective", "example": ["virtual (simulated in a computer)", "Dan tiene muchos amigos en este sitio virtual.", "", "دَن در این سایت مجازی دوستان زیادی دارد."]}
+{"word": "virtual", "pos": "adjective", "example": ["virtual (simulated in a computer)", "Dan tiene muchos amigos en este sitio virtual.", "", "دَن در این سایت مجازی دوستان زیادی دارد."], "fa": [["best friend, virtual friend", "دوست صمیمیِ مجازی"]]}
 {"word": "álbum", "pos": "noun", "example": ["album (a book designed to keep photographs, stamps, autographs)", "Me mostró su álbum de fotos.", "", "آلبوم عکس‌هایش را به من نشان داد."]}
 {"word": "árabe", "pos": "adjective", "example": ["Arabic", "Se habla francés y árabe en ese país.", "", "در آن کشور به فرانسوی و عربی صحبت می‌کنند."]}
 {"word": "árabe", "pos": "noun", "example": ["Arabic (Semitic language)", "El árabe se lee de derecha a izquierda.", "", "زبان عربی از راست به چپ خوانده می‌شود."]}
@@ -3011,7 +3011,7 @@
 {"word": "alquiler", "pos": "noun", "example": ["rent (a payment made in exchange for something borrowed, and its amount)", "Todavía no he pagado el alquiler este mes.", "", "هنوز اجارهٔ این ماه را نداده‌ام."]}
 {"word": "amable", "pos": "adjective", "example": ["", "Él es muy amable conmigo.", "He is very kind to me.", "او با من خیلی مهربان است."]}
 {"word": "apariencia", "pos": "noun", "example": ["appearance (personal presence)", "No debes juzgar a un hombre por su apariencia.", "", "نباید آدم‌ها را از روی ظاهرشان قضاوت کنی."]}
-{"word": "banca", "pos": "noun", "example": ["small bench", "Fumando, él se sentó en la banca.", "", "او در حالی که سیگار می‌کشید، روی نیمکت نشست."]}
+{"word": "banca", "pos": "noun", "example": ["small bench", "Fumando, él se sentó en la banca.", "", "او در حالی که سیگار می‌کشید، روی نیمکت نشست."], "fa": [["a small outrigger canoe boat used in the Philippines", "قایق بومیِ باریک"]]}
 {"word": "caos", "pos": "noun", "example": ["chaos", "Esto es un caos.", "", "اینجا هرج‌ومرج است."]}
 {"word": "censo", "pos": "noun", "example": ["census", "En los Estados Unidos tiene lugar cada diez años un censo.", "", "در ایالات متحده هر ده سال یک‌بار سرشماری انجام می‌شود."]}
 {"word": "cincuenta", "pos": "numeral", "example": ["fifty", "El año pasado vi al menos cincuenta películas.", "", "سال گذشته دست‌کم پنجاه فیلم دیدم."]}
@@ -3661,7 +3661,7 @@
 {"word": "miel", "pos": "noun", "example": ["honey", "Cada mañana, como miel en el desayuno.", "", "هر صبح برای صبحانه عسل می‌خورم."]}
 {"word": "naturalmente", "pos": "adverb", "example": ["naturally, of course", "Naturalmente, él puede hacer lo que quiera con su dinero.", "", "البته او می‌تواند با پولش هر کاری که بخواهد بکند."]}
 {"word": "piano", "pos": "noun", "example": ["piano", "¿Toca el piano alguien de tu familia?", "", "کسی از خانواده‌ات پیانو می‌زند؟"]}
-{"word": "pinchar", "pos": "verb", "example": ["to deejay, DJ", "Vamos a pinchar música esta noche.", "", "امشب می‌خواهیم موسیقی بگذاریم."]}
+{"word": "pinchar", "pos": "verb", "example": ["to deejay, DJ", "Vamos a pinchar música esta noche.", "", "امشب می‌خواهیم موسیقی بگذاریم."], "fa": [["to get flirted", "مورد لاس‌زنی قرار گرفتن"]]}
 {"word": "pinche", "pos": "adjective", "example": ["", "Este pinche novato no sabe jugar", "This fucking newbie doesn't know how to play", "این تازه‌کار لعنتی بلد نیست بازی کند."]}
 {"word": "pinche", "pos": "adverb", "example": ["", "¿Por qué estoy tan pinche gordo?", "Why am I so fucking fat?", "چرا من این‌قدر لعنتی چاقم؟"], "fa": [["fucking", "لعنتی"]]}
 {"word": "precisar", "pos": "verb", "example": ["to state, specify", "¿Dónde lo encontraste? En algún sitio del bosque. No podría precisar.", "", "کجا پیدایش کردی؟ یک جایی در جنگل. نمی‌توانم دقیق بگویم."]}
@@ -3727,7 +3727,7 @@
 {"word": "acoso", "pos": "noun", "example": ["harassment", "El acoso sexual se ha convertido actualmente en un tema social.", "", "آزار جنسی امروزه به مسئله‌ای اجتماعی تبدیل شده است."]}
 {"word": "arreglo", "pos": "noun", "example": ["adjustment, arrangement", "Lo hicimos con arreglo a sus instrucciones.", "", "این کار را طبق دستورهای شما انجام دادیم."]}
 {"word": "autopista", "pos": "noun", "example": ["motorway, freeway", "El accidente ocurrió en la autopista.", "", "تصادف در آزادراه اتفاق افتاد."]}
-{"word": "azar", "pos": "noun", "example": ["", "al azar", "at random", "به‌طور تصادفی"], "fa": [["obstacle, hazard", "مانع، خطر"]]}
+{"word": "azar", "pos": "noun", "example": ["", "al azar", "at random", "به‌طور تصادفی"], "fa": [["obstacle, hazard", "مانع، خطر"], ["losing card, losing throw", "کارتِ بازنده، ضربهٔ بازنده"], ["cushion side of a billiard pocket", "لبهٔ بالشتکیِ پاکتِ بیلیارد"]]}
 {"word": "center", "pos": "noun", "example": ["center", "¿Puedes decirme cómo llegar a Lincoln Center?", "", "می‌توانی بگویی چطور به مرکز لینکلن بروم؟"]}
 {"word": "chocar", "pos": "verb", "fa": [["to shock, scandalize", "شوکه کردن، رسوا کردن"]], "example": ["to bump (into), to collide (with)", "Tengo miedo de chocar con un camión como ese.", "", "می‌ترسم با کامیونی مثل آن تصادف کنم."]}
 {"word": "choque", "pos": "noun", "example": ["collision", "Oí un grito y luego un choque.", "", "صدای فریادی شنیدم و بعد صدای برخوردی."]}
@@ -3784,7 +3784,7 @@
 {"word": "barba", "pos": "noun", "example": ["beard", "¿Por qué se cortó la barba?", "", "چرا ریشش را کوتاه کرد؟"]}
 {"word": "cabrón", "pos": "noun", "fa": [["coward", "ترسو، بزدل"]]}
 {"word": "civilización", "pos": "noun", "example": ["civilization", "Era una civilización anterior a ésa.", "", "تمدنی پیش از آن وجود داشت."]}
-{"word": "colocar", "pos": "verb", "example": ["", "No pude colocar palabras.", "I couldn't get a word in.", "نتوانستم حرفی بزنم."]}
+{"word": "colocar", "pos": "verb", "example": ["", "No pude colocar palabras.", "I couldn't get a word in.", "نتوانستم حرفی بزنم."], "fa": [["to get in", "وارد شدن، جا شدن"]]}
 {"word": "consejero", "pos": "noun", "example": ["adviser", "Ya no soy más tu consejero.", "", "دیگر مشاور تو نیستم."]}
 {"word": "contrastar", "pos": "verb", "example": ["to contrast", "Deben contrastar todas las informaciones.", "", "باید همهٔ اطلاعات را با هم مقایسه کنند."], "fa": [["to resist", "مقاومت کردن، ایستادگی کردن"]]}
 {"word": "contraste", "pos": "noun", "example": ["contrast", "¡Vaya contraste entre ellos!", "", "چه تفاوتی بینشان است!"], "fa": [["assayer", "عیارسنج"]]}
@@ -3878,7 +3878,7 @@
 {"word": "prisa", "pos": "noun", "example": ["", "Me voy, que tengo prisa.", "I'm leaving; I'm in a hurry.", "می‌روم، چون عجله دارم."]}
 {"word": "productividad", "pos": "noun", "example": ["", "Medir la productividad de un asesor fiscal es muy difícil.", "Measuring the productivity of a tax advisor is very difficult.", "سنجش بهره‌وری یک مشاور مالیاتی بسیار دشوار است."]}
 {"word": "provenir", "pos": "verb", "example": ["originate, arise (from)", "¡Este olor podría provenir del horno!", "", "ممکن است این بو از فر بیرون آمده باشد!"]}
-{"word": "quemar", "pos": "verb", "example": ["", "Quemad vuestras casas.", "Burn your houses down.", "خانه‌هایتان را بسوزانید."], "fa": [["to be very cold", "بسیار سرد بودن"], ["to lose an election", "در انتخابات شکست خوردن"]]}
+{"word": "quemar", "pos": "verb", "example": ["", "Quemad vuestras casas.", "Burn your houses down.", "خانه‌هایتان را بسوزانید."], "fa": [["to be very cold", "بسیار سرد بودن"], ["to lose an election", "در انتخابات شکست خوردن"], ["to freeze", "یخ زدن، از سرما سوختن"]]}
 {"word": "rasgo", "pos": "noun", "example": ["characteristic, feature, trait", "Me gusta ese rasgo de personalidad suyo.", "", "آن ویژگی شخصیتی‌اش را دوست دارم."], "first": "characteristic, feature, trait"}
 {"word": "repartir", "pos": "verb", "example": ["to share, give out", "Hay que repartir las ganancias.", "", "باید سود را تقسیم کنیم."]}
 {"word": "reparto", "pos": "noun", "example": ["", "coche de reparto", "delivery van", "خودروی توزیع کالا"]}
@@ -3975,11 +3975,11 @@
 {"word": "anciano", "pos": "adjective", "fa": [["ancient", "باستانی، کهن"]]}
 {"word": "honestar", "pos": "verb", "fa": [["to honour; to respect", "ارج نهادن، احترام گذاشتن"]]}
 {"word": "bono", "pos": "noun", "fa": [["Vision", "ویژن"]]}
-{"word": "concluir", "pos": "verb", "fa": [["to silence", "ساکت کردن"]]}
+{"word": "concluir", "pos": "verb", "fa": [["to silence", "ساکت کردن"], ["to overwhelm", "مغلوب کردن، از پا درآوردن"]]}
 {"word": "conserva", "pos": "noun", "fa": [["A conservative", "فرد محافظه‌کار"]]}
 {"word": "localización", "pos": "noun", "fa": [["finding, location", "یافتن، مکان‌یابی"]]}
 {"word": "tercio", "pos": "noun", "fa": [["tercio", "بطری آبجوی یک‌سوم لیتری"]]}
-{"word": "hábito", "pos": "noun", "fa": [["insignia (indicating a military rank)", "نشان درجهٔ نظامی"]]}
+{"word": "hábito", "pos": "noun", "fa": [["insignia (indicating a military rank)", "نشان درجهٔ نظامی"], ["military rank", "درجهٔ نظامی"]]}
 {"word": "mora", "pos": "noun", "fa": [["a blackberry", "شاه‌توت"]]}
 {"word": "proyección", "pos": "noun", "fa": [["slide, transparency", "اسلاید، طلق شفاف"]]}
 {"word": "ratón", "pos": "noun", "fa": [["hangover", "خماری"]]}
@@ -3990,11 +3990,11 @@
 {"word": "latinoamericano", "pos": "noun", "fa": [["Latin American", "آمریکای لاتینی"]]}
 {"word": "rollo", "pos": "noun", "fa": [["reel", "قرقره"]]}
 {"word": "romance", "pos": "adjective", "fa": [["Romance", "رمانس"]]}
-{"word": "romance", "pos": "noun", "fa": [["novel", "رمان"]]}
+{"word": "romance", "pos": "noun", "fa": [["novel", "رمان"], ["Spanish (language)", "زبان اسپانیایی"]]}
 {"word": "fomento", "pos": "noun", "fa": [["stimulus, animus, impulse", "انگیزه، محرک"]]}
 {"word": "reparación", "pos": "noun", "fa": [["comeback", "بازگشت"]]}
 {"word": "borracho", "pos": "adjective", "fa": [["boozy (containing alcohol)", "الکلی"]]}
-{"word": "cagar", "pos": "verb", "fa": [["to get busted", "گیر افتادن"]]}
+{"word": "cagar", "pos": "verb", "fa": [["to get busted", "گیر افتادن"], ["fuck (used to express extreme anger, surprise, joy, shock or to show disrespect)", "لعنتی گفتن، فحش دادن"]]}
 {"word": "foco", "pos": "noun", "fa": [["shame", "شرم"]]}
 {"word": "lastimar", "pos": "verb", "fa": [["to pity", "دل‌سوزاندن، ترحم کردن"]]}
 {"word": "latir", "pos": "verb", "fa": [["to bark", "پارس کردن"]]}
@@ -4086,17 +4086,17 @@
 {"word": "verbal", "pos": "noun", "fa": [["verbal", "گفت‌وگو، مشاجره"]]}
 {"word": "ajar", "pos": "verb", "fa": [["to wear out", "فرسوده کردن، از پا انداختن"]]}
 {"word": "ajo", "pos": "noun", "fa": [["profanity, curse word", "ناسزا، فحش"]]}
-{"word": "asustar", "pos": "verb", "fa": [["to freak out, to get freaked out, to panic", "وحشت‌زده شدن، دستپاچه شدن"]]}
+{"word": "asustar", "pos": "verb", "fa": [["to freak out, to get freaked out, to panic", "وحشت‌زده شدن، دستپاچه شدن"], ["to be scared, frightened", "ترسیدن، وحشت‌زده شدن"]]}
 {"word": "bodega", "pos": "noun", "fa": [["a vintage or great abundance of wine somewhere", "فراوانی شراب، ذخیرهٔ زیاد شراب"], ["cargo hold (cargo space in a ship)", "انبار بار کشتی"]]}
 {"word": "terraza", "pos": "noun", "fa": [["compartment", "بخش، محفظه"]]}
 {"word": "cheque", "pos": "adverb", "fa": [["well, fine, okay", "خوب، عالی، باشه"]]}
-{"word": "clavo", "pos": "noun", "fa": [["headache", "سردرد"]]}
+{"word": "clavo", "pos": "noun", "fa": [["headache", "سردرد"], ["stash", "ذخیرهٔ پنهانی، انبار مخفی"]]}
 {"word": "cuerno", "pos": "noun", "fa": [["croissant", "کروسان"]]}
 {"word": "multimedia", "pos": "noun", "fa": [["multimedia", "چندرسانه‌ای"]]}
 {"word": "atado", "pos": "adjective", "fa": [["confused", "گیج، سردرگم"], ["timid", "ترسو، خجالتی"], ["biased", "جانبدار، مغرض"]]}
 {"word": "pacheco", "pos": "noun", "fa": [["cold", "سرما"]]}
 {"word": "piola", "pos": "noun", "fa": [["a messy ending of old string or wires", "سرِ درهم‌پیچیدهٔ نخ یا سیم"]]}
-{"word": "aguja", "pos": "noun", "fa": [["Venus comb", "ماهی سوزنی"]]}
+{"word": "aguja", "pos": "noun", "fa": [["Venus comb", "ماهی سوزنی"], ["glaive", "نیزهٔ تیغه‌دار"]]}
 {"word": "manuscribir", "pos": "verb", "fa": [["to handwrite; autograph", "دست‌نویس کردن، با دست نوشتن"]]}
 {"word": "procesión", "pos": "noun", "fa": [["procession (act of progressing or proceeding)", "پیشروی، روند"]]}
 {"word": "tita", "pos": "noun", "fa": [["grandma", "مادربزرگ"]]}
@@ -4165,14 +4165,14 @@
 {"word": "porq", "pos": "conjunction", "fa": [["bcs, bcz.", "چون، زیرا"]]}
 {"word": "tráiler", "pos": "noun", "fa": [["trailer (vehicle)", "تریلر، کامیون تریلردار"]]}
 {"word": "chispa", "pos": "adjective", "fa": [["funny", "بامزه، خنده‌دار"], ["smart; intelligent", "باهوش، زیرک"]]}
-{"word": "chispa", "pos": "noun", "fa": [["drunkenness, intoxication (state of being intoxicated with alcohol)", "مستی، حالت مستی"]]}
+{"word": "chispa", "pos": "noun", "fa": [["drunkenness, intoxication (state of being intoxicated with alcohol)", "مستی، حالت مستی"], ["chip", "تراشه، خرده"], ["sprinkle", "پاشیدن، پاشش"]]}
 {"word": "cápita", "pos": "noun", "fa": [["see per cápita", "در عبارت «سرانه» به‌کار می‌رود"]]}
 {"word": "mamada", "pos": "noun", "fa": [["thing", "چیز"]]}
 {"word": "coeficiente", "pos": "adjective", "fa": [["coefficient", "ضریب"]]}
 {"word": "esquí", "pos": "noun", "fa": [["ski", "اسکی"]]}
 {"word": "LP", "pos": "noun", "fa": [["LP", "صفحهٔ بلندمدت"]]}
 {"word": "boludez", "pos": "noun", "fa": [["carelessness, sloppiness", "بی‌دقتی، سرسری‌کاری"]]}
-{"word": "compadre", "pos": "noun", "fa": [["person of the generation whose parents fought in Argentina's war of independence from Spain.", "هم‌نسلِ فرزندانِ مبارزانِ جنگ استقلال آرژانتین"]]}
+{"word": "compadre", "pos": "noun", "fa": [["person of the generation whose parents fought in Argentina's war of independence from Spain.", "هم‌نسلِ فرزندانِ مبارزانِ جنگ استقلال آرژانتین"], ["the relation between a man and his wife's lover, or in the case of divorce, the relation between the previous and current husband (in general, the relation between two men who have been involved with the same woman)", "رابطهٔ دو مردی که با یک زن رابطه داشته‌اند"]]}
 {"word": "ucraniano", "pos": "noun", "fa": [["Ukrainian (language)", "زبان اوکراینی"]]}
 {"word": "alteza", "pos": "noun", "fa": [["highness (the state of being high)", "بلندی، ارتفاع"]]}
 {"word": "decorado", "pos": "noun", "fa": [["recitation", "بازخوانی"]]}
@@ -4193,7 +4193,7 @@
 {"word": "cancillería", "pos": "noun", "fa": [["chancery", "دفتر صدارت، وزارت امور خارجه"]]}
 {"word": "casting", "pos": "noun", "fa": [["(movie, etc.) cast", "گروه بازیگران، هنرپیشگان فیلم"]]}
 {"word": "pretensión", "pos": "noun", "fa": [["intention", "قصد، نیت"]]}
-{"word": "traba", "pos": "noun", "fa": [["a high", "نشئگی"]]}
+{"word": "traba", "pos": "noun", "fa": [["a high", "نشئگی"], ["weed", "علف هرز"]]}
 {"word": "aguacate", "pos": "noun", "fa": [["a loose and lively person", "آدم بی‌بندوبار و سرزنده"], ["policeman, cop", "پلیس، مأمور پلیس"]]}
 {"word": "anteojo", "pos": "noun", "fa": [["lens", "عدسی"]]}
 {"word": "apuntado", "pos": "adjective", "fa": [["targeted", "هدف‌گرفته‌شده"]]}
@@ -4219,7 +4219,7 @@
 {"word": "vehicular", "pos": "adjective", "fa": [["vehicular (of a common language)", "زبان میانجی، زبان ارتباطی مشترک"]]}
 {"word": "vehicular", "pos": "verb", "fa": [["synonym of vehiculizar", "وسیله‌رسانی کردن"]]}
 {"word": "bajón", "pos": "noun", "fa": [["appetite (Desire to eat food or consume drink)", "اشتها"]]}
-{"word": "calvario", "pos": "noun", "fa": [["debt chart, spreadsheet", "جدول بدهی، صفحه‌گسترده"]]}
+{"word": "calvario", "pos": "noun", "fa": [["debt chart, spreadsheet", "جدول بدهی، صفحه‌گسترده"], ["skullcap", "کلاهک جمجمه"]]}
 {"word": "chiva", "pos": "noun", "fa": [["blanket, coverlet", "پتو، روانداز"]]}
 {"word": "chivo", "pos": "noun", "fa": [["bicycle", "دوچرخه"]]}
 {"word": "complacer", "pos": "verb", "fa": [["to take pleasure", "لذت بردن"]]}
@@ -4261,7 +4261,7 @@
 {"word": "encantados", "pos": "noun", "fa": [["the game tunnel tag", "بازی قاپیدن دم"]]}
 {"word": "ganadero", "pos": "adjective", "fa": [["cattle", "دامداری، مربوط به دام"]]}
 {"word": "mamífero", "pos": "adjective", "fa": [["mammalian", "پستاندار، مربوط به پستانداران"]]}
-{"word": "pelado", "pos": "adjective", "fa": [["obscene, filthy", "رکیک، زننده"]]}
+{"word": "pelado", "pos": "adjective", "fa": [["obscene, filthy", "رکیک، زننده"], ["child, young, childish", "بچه‌گانه"]]}
 {"word": "teclo", "pos": "adjective", "fa": [["aged; old", "پیر، سالخورده"]]}
 {"word": "yuca", "pos": "adjective", "fa": [["strict, severe in discipline.", "سخت‌گیر، منضبط"]]}
 {"word": "apología", "pos": "noun", "fa": [["apology (an excuse or expression of remorse for a wrongdoing)", "عذرخواهی، ابراز پشیمانی"]]}
@@ -4317,7 +4317,7 @@
 {"word": "invicto", "pos": "adjective", "fa": [["invincible, unbeatable", "شکست‌ناپذیر"]]}
 {"word": "lagarto", "pos": "noun", "fa": [["beer", "آبجو"]]}
 {"word": "negrito", "pos": "adjective", "fa": [["Excessively enthusiastic or insistent on getting one’s way", "بیش‌ازحد مشتاق یا پافشار در رسیدن به خواستهٔ خود"]]}
-{"word": "negrito", "pos": "noun", "fa": [["Citharexylum berlandieri, a Mexican shrub of the vervain family.", "درختچهٔ مکزیکیِ خانوادهٔ شاه‌پسند"]]}
+{"word": "negrito", "pos": "noun", "fa": [["Citharexylum berlandieri, a Mexican shrub of the vervain family.", "درختچهٔ مکزیکیِ خانوادهٔ شاه‌پسند"], ["Negrito", "نگریتو"]]}
 {"word": "tostar", "pos": "verb", "fa": [["to tan", "برنزه کردن"]]}
 {"word": "venado", "pos": "noun", "fa": [["whore, prostitute", "روسپی، فاحشه"]]}
 {"word": "copado", "pos": "adjective", "fa": [["crowned", "تاج‌دار"]]}
@@ -4344,7 +4344,7 @@
 {"word": "largometraje", "pos": "noun", "fa": [["feature film (full-length film)", "فیلم بلند"]]}
 {"word": "postulado", "pos": "noun", "fa": [["nominee", "نامزد"]]}
 {"word": "tapado", "pos": "noun", "fa": [["A type of coat with long, closed and with sleeves worn primarily by women and children.", "پالتوی بلند و آستین‌دار زنانه یا بچگانه"]]}
-{"word": "bocado", "pos": "noun", "fa": [["snack", "میان‌وعده"]]}
+{"word": "bocado", "pos": "noun", "fa": [["snack", "میان‌وعده"], ["vanilla ice cream", "بستنی وانیلی"]]}
 {"word": "dispar", "pos": "adjective", "fa": [["uneven", "ناهموار، نابرابر"]]}
 {"word": "disparate", "pos": "noun", "fa": [["a great amount; a lot", "مقدار زیاد، فراوانی"]]}
 {"word": "funeraria", "pos": "noun", "fa": [["funeral home", "سالن تشییع جنازه"]]}
@@ -4449,7 +4449,7 @@
 {"word": "sacudido", "pos": "adjective", "fa": [["determined", "مصمم"], ["resolute", "قاطع، استوار"]]}
 {"word": "vocacional", "pos": "adjective", "fa": [["vocational (of or relating to vocation)", "حرفه‌ای، مربوط به حرفه"]]}
 {"word": "autovía", "pos": "noun", "fa": [["dual carriageway, divided highway", "بزرگراه دوطرفهٔ جداشده"]]}
-{"word": "cuca", "pos": "noun", "fa": [["chufa, earth almond, Cyperus esculentus", "چوفا، بادام‌زمینی"]]}
+{"word": "cuca", "pos": "noun", "fa": [["chufa, earth almond, Cyperus esculentus", "چوفا، بادام‌زمینی"], ["woman who likes to gamble", "زن قمارباز"]]}
 {"word": "granadero", "pos": "noun", "fa": [["grenadier (soldier)", "سرباز نارنجک‌انداز"]]}
 {"word": "imantar", "pos": "verb", "fa": [["to make magnetic; to magnetize", "مغناطیسی کردن، آهن‌ربا کردن"]]}
 {"word": "torpedo", "pos": "noun", "fa": [["prompt, script", "برگهٔ راهنما، متنِ اجرا"]]}
@@ -4495,7 +4495,7 @@
 {"word": "perdiz", "pos": "noun", "fa": [["partridge", "کبک"]]}
 {"word": "puchar", "pos": "verb", "fa": [["to push", "هل دادن"]]}
 {"word": "ahumar", "pos": "verb", "fa": [["to get drunk", "مست شدن"]]}
-{"word": "bombear", "pos": "verb", "fa": [["to steal (something)", "دزدیدن"]]}
+{"word": "bombear", "pos": "verb", "fa": [["to steal (something)", "دزدیدن"], ["to cheat", "تقلب کردن"]]}
 {"word": "carnero", "pos": "noun", "fa": [["warty venus", "صدف وِنوس زگیل‌دار"]]}
 {"word": "conector", "pos": "noun", "fa": [["both the plug and the outlet as a whole", "فیش و پریز به‌عنوان یک مجموعه"]]}
 {"word": "conti", "pos": "contraction", "fa": [["together with", "همراه با"]]}
@@ -4520,13 +4520,13 @@
 {"word": "mistral", "pos": "noun", "fa": [["mistral (cold wind from the Atlantic)", "باد میسترال"]]}
 {"word": "orco", "pos": "noun", "fa": [["afterlife", "جهان مردگان، دنیای پس از مرگ"]]}
 {"word": "rumorear", "pos": "verb", "fa": [["to rumble", "غرش کردن، غریدن"]]}
-{"word": "velero", "pos": "noun", "fa": [["sailmaking", "بادبان‌دوزی"], ["sailmaker", "بادبان‌دوز"]]}
+{"word": "velero", "pos": "noun", "fa": [["sailmaking", "بادبان‌دوزی"], ["sailmaker", "بادبان‌دوز"], ["candlemaker", "شمع‌ساز"]]}
 {"word": "violinista", "pos": "noun", "fa": [["third wheel (An unwanted third party accompanying two people on a date)", "نفر اضافه در قرار دونفره، مزاحمِ قرار"]]}
 {"word": "aguado", "pos": "adjective", "fa": [["effeminate or gay.", "زن‌صفت، همجنس‌گرا"]]}
 {"word": "binomio", "pos": "adjective", "fa": [["binomial", "دوجمله‌ای"]]}
 {"word": "hernia", "pos": "verb", "fa": [["only used in se hernia, third-person singular present indicative of herniarse only used in te ... hernia, syntactic variant of hérniate, second-person singular imperative of herniarse", "(شکل صرف‌شدهٔ فعل بازتابیِ فتق کردن)"]]}
 {"word": "prefijar", "pos": "verb", "fa": [["to mention beforehand", "از پیش گفتن، پیشاپیش ذکر کردن"]]}
-{"word": "viejita", "pos": "noun", "fa": [["green heron (Butorides virescens)", "حواصیل سبز"], ["white-throated towhee (Melozone albicollis)", "توئی سفیدگلو"], ["canyon towhee (Melozone fusca)", "توئی دره‌ای"]]}
+{"word": "viejita", "pos": "noun", "fa": [["green heron (Butorides virescens)", "حواصیل سبز"], ["white-throated towhee (Melozone albicollis)", "توئی سفیدگلو"], ["canyon towhee (Melozone fusca)", "توئی دره‌ای"], ["boat-billed heron (Cochlaerius cochlaerius)", "حواصیل قایق‌منقار"]]}
 {"word": "agrónomo", "pos": "adjective", "fa": [["agronomist", "متخصص کشاورزی، کارشناس زراعت"]]}
 {"word": "antártico", "pos": "adjective", "fa": [["Antarctic", "جنوبگان، مربوط به قطب جنوب"]]}
 {"word": "aprieto", "pos": "noun", "fa": [["a push of a button", "فشار دادن یک دکمه"]]}
@@ -4728,7 +4728,7 @@
 {"word": "temporizador", "pos": "noun", "fa": [["egg timer", "تخم‌مرغ‌پز زمان‌دار، زمان‌سنج تخم‌مرغ"]]}
 {"word": "victorino", "pos": "noun", "fa": [["Victorine", "ویکتورین"]]}
 {"word": "bernarda", "pos": "noun", "fa": [["Bernardine", "برناردین"]]}
-{"word": "cerner", "pos": "verb", "fa": [["to drizzle", "نم‌نم باریدن"]]}
+{"word": "cerner", "pos": "verb", "fa": [["to drizzle", "نم‌نم باریدن"], ["to blossom, bud", "شکوفه دادن، جوانه زدن"]]}
 {"word": "choni", "pos": "noun", "fa": [["a foreign tourist, particularly if anglophone", "گردشگر خارجی، به‌ویژه انگلیسی‌زبان"]]}
 {"word": "desamortización", "pos": "noun", "fa": [["seizure, confiscation (of property)", "مصادرهٔ اموال"]]}
 {"word": "deán", "pos": "noun", "fa": [["dean", "رئیس بخش کلیسا، رئیس شورای کلیسا"]]}
@@ -4737,7 +4737,7 @@
 {"word": "solidar", "pos": "verb", "fa": [["to consolidate", "یکپارچه کردن، استحکام بخشیدن"], ["to harden", "سفت کردن، سخت کردن"]]}
 {"word": "cretino", "pos": "noun", "fa": [["a person affected by cretinism", "فرد مبتلا به کرتینیسم"]]}
 {"word": "evasiva", "pos": "noun", "fa": [["escape", "فرار، گریز"]]}
-{"word": "mellado", "pos": "adjective", "fa": [["missing a tooth", "دندان‌افتاده، بی‌دندان"]]}
+{"word": "mellado", "pos": "adjective", "fa": [["missing a tooth", "دندان‌افتاده، بی‌دندان"], ["rough", "ناهموار، زبر"]]}
 {"word": "pingar", "pos": "verb", "fa": [["to leap", "جهیدن، پریدن"]]}
 {"word": "acoplado", "pos": "noun", "fa": [["a tagalong, a gatecrasher, a hanger-on, a third wheel (someone who joins a gathering, group of friends, or couple without being explicitly invited).", "مزاحمِ سرزده، آویزان"]]}
 {"word": "honradamente", "pos": "adverb", "fa": [["honorably", "شرافتمندانه، باافتخار"]]}
@@ -4756,12 +4756,12 @@
 {"word": "calco", "pos": "noun", "fa": [["shoe", "کفش"]]}
 {"word": "conchudo", "pos": "adjective", "fa": [["lucky", "خوش‌شانس، بخت‌یار"]]}
 {"word": "desmonte", "pos": "noun", "fa": [["clearance", "پاک‌سازی، هموارسازی"]]}
-{"word": "enrollar", "pos": "verb", "fa": [["to get it on, get jiggy (have sexual intercourse)", "رابطهٔ جنسی داشتن، هم‌بستر شدن"]]}
+{"word": "enrollar", "pos": "verb", "fa": [["to get it on, get jiggy (have sexual intercourse)", "رابطهٔ جنسی داشتن، هم‌بستر شدن"], ["to get on well with people", "با مردم جور شدن"], ["to be a good sport", "خوش‌مشرب بودن"]]}
 {"word": "esnob", "pos": "noun", "fa": [["snob", "اسنوب، متظاهر"]]}
 {"word": "fuelle", "pos": "noun", "fa": [["bellows (enclosures connecting the lensboard and the camera back)", "بالن دوربین عکاسی"]]}
 {"word": "loli", "pos": "noun", "fa": [["penis", "آلت تناسلی مرد"]]}
 {"word": "pipi", "pos": "noun", "fa": [["louse", "شپش"]]}
-{"word": "plumero", "pos": "noun", "fa": [["feather duster", "گردگیر پر"]]}
+{"word": "plumero", "pos": "noun", "fa": [["feather duster", "گردگیر پر"], ["pencil case", "جامدادی"]]}
 {"word": "torque", "pos": "noun", "fa": [["turkey", "بوقلمون"]]}
 {"word": "cachete", "pos": "noun", "fa": [["buttock, butt-cheek", "باسن، لپ باسن"]]}
 {"word": "consistorial", "pos": "adjective", "fa": [["town hall", "وابسته به شهرداری"]]}
@@ -4769,9 +4769,9 @@
 {"word": "desafuero", "pos": "noun", "fa": [["impeachment", "استیضاح"]]}
 {"word": "desmesurar", "pos": "verb", "fa": [["to shake up, mess up, disrupt", "آشفته کردن، مختل کردن"]]}
 {"word": "limpiamente", "pos": "adverb", "fa": [["cleanly", "به‌طور تمیز، پاکیزه"]]}
-{"word": "pilón", "pos": "noun", "fa": [["pylon", "ستونک، پایهٔ بلند"]]}
+{"word": "pilón", "pos": "noun", "fa": [["pylon", "ستونک، پایهٔ بلند"], ["Hieronyma alchorneoides (plant associated with production of suradanni)", "درخت سورادانی"]]}
 {"word": "reticente", "pos": "adjective", "fa": [["reticent, reluctant", "مردد، بی‌میل"]]}
-{"word": "zozobra", "pos": "noun", "fa": [["capsizing", "واژگون‌شدن"]]}
+{"word": "zozobra", "pos": "noun", "fa": [["capsizing", "واژگون‌شدن"], ["roll of the dice, throw of the dice", "تاس‌ریزی، پرتاب تاس"]]}
 {"word": "agremiado", "pos": "noun", "fa": [["trade unionist", "عضو اتحادیهٔ صنفی"]]}
 {"word": "agreste", "pos": "adjective", "fa": [["rustic, rural", "روستایی، روستایی‌وار"]]}
 {"word": "consternar", "pos": "verb", "fa": [["to consternate, to dismay (to cause consternation)", "مبهوت کردن، پریشان کردن"]]}
@@ -4785,7 +4785,7 @@
 {"word": "antonomasia", "pos": "noun", "fa": [["antonomasia", "نام‌گذاری به‌جای نام خاص (کاربرد لقب یا صفت به‌جای نام)"]]}
 {"word": "arrimar", "pos": "verb", "fa": [["to hang up (give up doing an activity)", "ترک کردن، کنار گذاشتن"]]}
 {"word": "casquillo", "pos": "noun", "fa": [["ferrule, tip", "سرپوش، غلافک"]]}
-{"word": "chorrero", "pos": "adjective", "fa": [["jammy", "خوش‌شانس، بخت‌یار"]]}
+{"word": "chorrero", "pos": "adjective", "fa": [["jammy", "خوش‌شانس، بخت‌یار"], ["Chorrera", "اهل لا چوررا"]]}
 {"word": "cortador", "pos": "adjective", "fa": [["cutting", "برنده، برش‌دهنده"]]}
 {"word": "cortador", "pos": "noun", "fa": [["chopping board", "تختهٔ خردکنی"]]}
 {"word": "doliente", "pos": "adjective", "fa": [["aching, hurting", "دردناک، دردآور"]]}
@@ -4855,7 +4855,7 @@
 {"word": "ambientalmente", "pos": "adverb", "fa": [["environmentally (affecting one's environment)", "از نظر محیطی"]]}
 {"word": "arrepentí", "pos": "verb", "fa": [["only used in me arrepentí, first-person singular preterite indicative of arrepentirse only used in te ... arrepentí, syntactic variant of arrepentite, second-person singular voseo imperative of arrepentirse", "(در عبارت «پشیمان شدم»: گذشتهٔ اول‌شخص مفرد، یا صورت امری «پشیمان شو»)"]]}
 {"word": "autoproclamarse", "pos": "verb", "fa": [["to self-proclaim", "خود را اعلام کردن، خودخوانده بودن"]]}
-{"word": "carroñero", "pos": "adjective", "fa": [["disgusting", "چندش‌آور"]]}
+{"word": "carroñero", "pos": "adjective", "fa": [["disgusting", "چندش‌آور"], ["carrion", "لاشه‌ای، لاشه‌خوار"]]}
 {"word": "decodificador", "pos": "adjective", "fa": [["decoding", "رمزگشا"]]}
 {"word": "gruñón", "pos": "noun", "fa": [["grunion", "ماهی گرانیون"]]}
 {"word": "idílico", "pos": "adjective", "fa": [["idyllic", "آرمانی، خیال‌انگیز"]]}
@@ -4915,7 +4915,7 @@
 {"word": "tartamudo", "pos": "adjective", "fa": [["stuttering", "لکنت‌دار، دارای لکنت زبان"]]}
 {"word": "tartamudo", "pos": "noun", "fa": [["stutterer (someone who stutters)", "لکنت‌زبان"]]}
 {"word": "turro", "pos": "adjective", "fa": [["unsuitable", "نامناسب، ناجور"], ["foolish", "احمقانه، ابلهانه"], ["malicious", "بدخواه، موذی"], ["boring", "کسل‌کننده، حوصله‌سربر"], ["over-adulterated", "بیش‌ازحد دستکاری‌شده، زیادی تقلبی"], ["poor (in both low quality and inadequate meanings)", "بی‌کیفیت، ناکافی"], ["hideous", "زشت، کریه"]]}
-{"word": "turro", "pos": "noun", "fa": [["old shoe", "کفش کهنه"], ["prostitute", "روسپی، فاحشه"], ["fool", "احمق، ابله"], ["miscreant, fiend", "بدکار، پست‌فطرت"]]}
+{"word": "turro", "pos": "noun", "fa": [["old shoe", "کفش کهنه"], ["prostitute", "روسپی، فاحشه"], ["fool", "احمق، ابله"], ["miscreant, fiend", "بدکار، پست‌فطرت"], ["boatload", "بارِ کشتی"]]}
 {"word": "anteceder", "pos": "verb", "fa": [["to antecede, to precede", "پیشی گرفتن، مقدم بودن"]]}
 {"word": "anunciador", "pos": "adjective", "fa": [["announcing", "اعلام‌کننده، آگهی‌دهنده"]]}
 {"word": "carburo", "pos": "noun", "fa": [["trifling, trivial, petty conversation", "گپ بیهوده، گفت‌وگوی پیش‌پاافتاده"]]}
@@ -4979,7 +4979,7 @@
 {"word": "jur", "pos": "noun", "fa": [["right, power", "حق، اختیار"]]}
 {"word": "promiscuo", "pos": "adjective", "fa": [["mixed, ambiguous", "آمیخته، مبهم"]]}
 {"word": "solariego", "pos": "adjective", "fa": [["stately", "باشکوه، مجلل"]]}
-{"word": "vivamente", "pos": "adverb", "fa": [["deeply, profoundly", "عمیقاً، ژرف"]]}
+{"word": "vivamente", "pos": "adverb", "fa": [["deeply, profoundly", "عمیقاً، ژرف"], ["livelily (in a lively manner)", "با سرزندگی، پرجنب‌وجوش"]]}
 {"word": "endocrinología", "pos": "noun", "fa": [["endocrinology", "غدد درون‌ریز‌شناسی"]]}
 {"word": "entremés", "pos": "noun", "fa": [["type of mask, mummery mask", "نقابِ نمایش‌های مقلدانه"]]}
 {"word": "espesura", "pos": "noun", "fa": [["slovenliness, messiness", "شلختگی، آشفته‌کاری"]]}
@@ -5199,3 +5199,832 @@
 {"word": "y eso", "pos": "phrase", "fa": [["Used other than figuratively or idiomatically: see y, eso.", "(در معنای تحت‌اللفظی: و آن)"]]}
 {"word": "ya, ya", "pos": "interjection", "fa": [["there, there", "آروم، آروم"]]}
 {"word": "árbol del cielo", "pos": "noun", "fa": [["tree of heaven (Ailanthus altissima)", "درخت عرعر چینی"]]}
+{"word": "unx", "pos": "article", "fa": [["a/an", "یک"]]}
+{"word": "dos", "pos": "noun", "fa": [["dung, excrement", "سرگین، مدفوع"]]}
+{"word": "tú", "pos": "interjection", "fa": [["expletive", "(واژهٔ زایدِ تأکیدی یا ناسزا)"]]}
+{"word": "friend", "pos": "noun", "fa": [["cam", "میل‌بادامک"]]}
+{"word": "hermandad", "pos": "verb", "fa": [["only used in os ... hermandad, syntactic variant of hermandaos, second-person plural imperative of hermandarse", "(صورت امریِ جمعِ دوم از فعل «هم‌برادر شدن»)"]]}
+{"word": "talla", "pos": "noun", "fa": [["joke", "شوخی، لطیفه"]]}
+{"word": "tallar", "pos": "verb", "fa": [["to measure", "اندازه گرفتن، سنجیدن"]]}
+{"word": "contesta", "pos": "noun", "fa": [["contest", "مسابقه"]]}
+{"word": "duchar", "pos": "verb", "fa": [["to shower", "دوش گرفتن"]]}
+{"word": "gomo", "pos": "adjective", "fa": [["unathletic", "غیرورزشکار، کم‌تحرک"]]}
+{"word": "gomo", "pos": "noun", "fa": [["handyperson", "آچارفرانسه، همه‌کاره"], ["unathletic person", "فرد غیرورزشکار"], ["elder", "بزرگ‌تر، ریش‌سفید"]]}
+{"word": "pos", "pos": "noun", "fa": [["only used in en pos de (“in pursuit of”)", "(فقط در عبارت «در پیِ» به‌کار می‌رود)"]]}
+{"word": "avanzada", "pos": "noun", "fa": [["avanzada", "آوانسادا"]]}
+{"word": "decentar", "pos": "verb", "fa": [["to start", "شروع کردن"], ["to vulgarize; to defame", "عامیانه کردن، بدنام کردن"]]}
+{"word": "digna", "pos": "verb", "fa": [["only used in se digna, third-person singular present indicative of dignarse only used in te ... digna, syntactic variant of dígnate, second-person singular imperative of dignarse", "(صورت سوم‌شخص مفرد مضارع یا امر دوم‌شخص مفرد از فعل «زحمتِ ... را به خود دادن»)"]]}
+{"word": "loguear", "pos": "verb", "fa": [["only used in se ... loguear, syntactic variant of loguearse", "وارد حساب شدن"]]}
+{"word": "viudo", "pos": "adjective", "fa": [["dowager (in the feminine)", "بیوه"]]}
+{"word": "agujero", "pos": "noun", "fa": [["pincushion (device that holds sewing pins)", "جای‌سنجاقی"]]}
+{"word": "visar", "pos": "verb", "fa": [["to study", "مطالعه کردن"]]}
+{"word": "boludo", "pos": "adjective", "fa": [["wealthy", "ثروتمند"]]}
+{"word": "exigencia", "pos": "noun", "fa": [["need, lack", "نیاز، احتیاج"]]}
+{"word": "fragmento", "pos": "noun", "fa": [["clip (a frame containing a number of bullets which is intended to be inserted into the magazine of a firearm to allow for rapid reloading.)", "گیرهٔ فشنگ"]]}
+{"word": "hueco", "pos": "adjective", "fa": [["gay", "همجنس‌گرا"]]}
+{"word": "imperial", "pos": "adjective", "fa": [["imperial", "امپراتوری"]]}
+{"word": "directorio", "pos": "noun", "fa": [["directive", "دستورالعمل"]]}
+{"word": "pirata", "pos": "noun", "fa": [["English, British", "انگلیسی، بریتانیایی"]]}
+{"word": "dragón", "pos": "noun", "fa": [["dragoon (horse soldier)", "سوارنظام"]]}
+{"word": "turco", "pos": "noun", "fa": [["Arab or Jew", "عرب یا یهودی"]]}
+{"word": "marcador", "pos": "adjective", "fa": [["marking", "علامت‌گذار"]]}
+{"word": "patricia", "pos": "noun", "fa": [["foot or leg", "پا، ساق پا"]]}
+{"word": "traidor", "pos": "noun", "fa": [["snake", "مار، آدم فریبکار"]]}
+{"word": "manzanas", "pos": "noun", "fa": [["butterfingers", "دست‌وپاچلفتی"]]}
+{"word": "suyas", "pos": "pronoun", "fa": [["feminine plural of suyo: his, hers, its", "مال او (مونث، جمع)"]]}
+{"word": "cédula", "pos": "noun", "fa": [["warrant, option", "حکم، اختیار"]]}
+{"word": "ciclista", "pos": "adjective", "fa": [["cycling", "دوچرخه‌سواری"]]}
+{"word": "pascual", "pos": "adjective", "fa": [["Paschal", "عید پاک، مربوط به عید پاک"]]}
+{"word": "lío", "pos": "noun", "fa": [["huddle", "جمع شدن، حلقهٔ دورهمی"]]}
+{"word": "pito", "pos": "noun", "fa": [["woodpecker", "دارکوب"]]}
+{"word": "mudo", "pos": "adjective", "fa": [["being a water sign", "متعلق به یکی از برج‌های آبی"]]}
+{"word": "violeta", "pos": "noun", "fa": [["rapist, nonce", "متجاوز، متجاوز جنسی"]]}
+{"word": "conteo", "pos": "noun", "fa": [["bill", "صورت‌حساب"]]}
+{"word": "sendo", "pos": "adjective", "fa": [["great, of large proportions", "بزرگ، عظیم"], ["important", "مهم، پراهمیت"]]}
+{"word": "lomo", "pos": "noun", "fa": [["flesh", "گوشت"]]}
+{"word": "aprovechamiento", "pos": "noun", "fa": [["improvement", "بهبود، پیشرفت"]]}
+{"word": "apasionar", "pos": "verb", "fa": [["to get excited", "هیجان‌زده شدن، به وجد آمدن"]]}
+{"word": "huevada", "pos": "noun", "fa": [["mess, scandal", "آشفتگی، رسوایی"]]}
+{"word": "escalar", "pos": "adjective", "fa": [["scalar", "مقیاسی، نرده‌ای"]]}
+{"word": "jara", "pos": "noun", "fa": [["rockrose (plant in the genus Cistus or the genus Halimium)", "لابدان، گل صخره‌ای"]]}
+{"word": "sen", "pos": "preposition", "fa": [["disused form of sin", "(صورت منسوخ حرف اضافهٔ «بدون»)"]]}
+{"word": "canso", "pos": "adjective", "fa": [["withering", "پژمرده‌کننده، فرساینده"]]}
+{"word": "mamada", "pos": "adverb", "fa": [["the fuck, the hell", "(تشدید عامیانهٔ ناسزا یا تعجب)"]]}
+{"word": "pronunciación", "pos": "noun", "fa": [["pronouncement", "اعلام، اظهارنظر رسمی"]]}
+{"word": "cross", "pos": "noun", "fa": [["cross country", "دو صحرانوردی"]]}
+{"word": "follar", "pos": "verb", "fa": [["to compose (something) in sheets", "(چیزی را) به‌صورت ورق ساختن"]]}
+{"word": "querella", "pos": "verb", "fa": [["only used in se querella, third-person singular present indicative of querellarse only used in te ... querella, syntactic variant of queréllate, second-person singular imperative of querellarse", "شکایت کردن، دادخواهی کردن"]]}
+{"word": "tas", "pos": "verb", "fa": [["apheretic form of estás", "هستی، هستی‌"]]}
+{"word": "tás", "pos": "verb", "fa": [["apheretic form of estás", "هستی، هستی‌"]]}
+{"word": "adquirida", "pos": "noun", "fa": [["acquiree", "چیزی که به دست آمده"]]}
+{"word": "boleta", "pos": "noun", "fa": [["death", "مرگ"]]}
+{"word": "fresar", "pos": "verb", "fa": [["to grunt, gripe, complain", "غرغر کردن، شکایت کردن"]]}
+{"word": "fausto", "pos": "adjective", "fa": [["happy", "خوشحال، شاد"]]}
+{"word": "mula", "pos": "noun", "fa": [["a smart, somewhat abusive person", "آدم زیرک و زبان‌تلخ"]]}
+{"word": "meditar", "pos": "verb", "fa": [["to meditate (rest while remaining conscious)", "مدیتیشن کردن، آرام گرفتن"]]}
+{"word": "mallar", "pos": "verb", "fa": [["synonym of enmallar", "شبکه‌کشی کردن"]]}
+{"word": "trueno", "pos": "noun", "fa": [["privet", "ترون"]]}
+{"word": "marisco", "pos": "noun", "fa": [["edible shellfish or alga", "صدف خوراکی یا جلبک خوراکی"]]}
+{"word": "gatillar", "pos": "verb", "fa": [["to trigger a firearm to start a process; trigger", "ماشه را کشیدن و فرایندی را آغاز کردن"]]}
+{"word": "sacudir", "pos": "verb", "fa": [["to nod (the head, to give a positive response)", "سر را به نشانهٔ تأیید تکان دادن"]]}
+{"word": "prepa", "pos": "noun", "fa": [["a first-year student at a university; a freshman or fresher", "دانشجوی سال اول دانشگاه"]]}
+{"word": "buzón", "pos": "noun", "fa": [["big mouth", "دهان‌گشاد"]]}
+{"word": "escribano", "pos": "noun", "fa": [["bunting (bird)", "پرندهٔ سهره"]]}
+{"word": "faja", "pos": "noun", "fa": [["channel", "کانال"]]}
+{"word": "frescura", "pos": "noun", "fa": [["artillery plant", "گیاه توپخانه‌ای"]]}
+{"word": "intro", "pos": "noun", "fa": [["Enter, enter (the \"Enter\" key on a computer keyboard)", "کلید ورود"]]}
+{"word": "abadía", "pos": "noun", "fa": [["abbeystead", "محوطهٔ صومعه"]]}
+{"word": "karaoke", "pos": "noun", "fa": [["fellatio", "سکس دهانی"]]}
+{"word": "magnesio", "pos": "noun", "fa": [["chalk", "گچ"]]}
+{"word": "azulejo", "pos": "adjective", "fa": [["indigo bunting, Passerina cyanea", "سهرهٔ نیلگون"], ["cornflower, Centaurea cyanus", "گل گندم"]]}
+{"word": "desafiante", "pos": "noun", "fa": [["challenge (a person who is difficult to handle or work with)", "آدم دشوار، آدم چالش‌برانگیز"]]}
+{"word": "fragilidad", "pos": "noun", "fa": [["fragility", "شکنندگی، آسیب‌پذیری"]]}
+{"word": "enganche", "pos": "noun", "fa": [["bounty (money)", "حق‌الزحمه، پاداش نقدی"]]}
+{"word": "pudor", "pos": "noun", "fa": [["stench, malodor, fetidness (bad smell)", "بوی بد، تعفن"]]}
+{"word": "becerra", "pos": "noun", "fa": [["weasel's snout (Misopates orontium)", "گل میمون"]]}
+{"word": "acontecido", "pos": "adjective", "fa": [["crestfallen", "دل‌شکسته، دلسرد"]]}
+{"word": "escasamente", "pos": "adverb", "fa": [["sparsely, scantily", "به‌ندرت، به‌طور پراکنده"]]}
+{"word": "condicionado", "pos": "adjective", "fa": [["synonym of acondicionado", "آماده‌شده، مهیاشده"]]}
+{"word": "evangelista", "pos": "adjective", "fa": [["evangelist, preacher", "مبلغ دینی، واعظ"]]}
+{"word": "morra", "pos": "interjection", "fa": [["used to call a cat", "پیشی!"]]}
+{"word": "hormiguero", "pos": "noun", "fa": [["antbird", "پرندهٔ مورچه‌خوار"]]}
+{"word": "destierro", "pos": "noun", "fa": [["wilderness", "بیابان، برهوت"]]}
+{"word": "asistencial", "pos": "adjective", "fa": [["social security", "مربوط به تأمین اجتماعی"]]}
+{"word": "diapositiva", "pos": "noun", "fa": [["slide, transparency, diapositive (clear object on which a sample may be viewed)", "اسلاید شفاف، طلق نمونه"]]}
+{"word": "antesala", "pos": "noun", "fa": [["third base", "پایگاه سوم"]]}
+{"word": "caparazón", "pos": "noun", "fa": [["caparison", "پوشش اسب، زین و برگ"]]}
+{"word": "encadenado", "pos": "noun", "fa": [["fadeout", "محو تدریجی تصویر"]]}
+{"word": "derretir", "pos": "verb", "fa": [["to spend, waste", "خرج کردن، هدر دادن"]]}
+{"word": "desamor", "pos": "noun", "fa": [["heartbreaking", "دل‌شکستگی، رنج عاطفی"]]}
+{"word": "pasante", "pos": "adjective", "fa": [["passant", "گذرنده"]]}
+{"word": "indulgenciar", "pos": "verb", "fa": [["to indulge", "تساهل کردن، آسان‌گیری کردن"]]}
+{"word": "cubeta", "pos": "noun", "fa": [["cuvette", "کووت، ظرفک آزمایشگاهی"]]}
+{"word": "descabellar", "pos": "verb", "fa": [["to scalp (something)", "پوست سر را کندن"]]}
+{"word": "transportador", "pos": "adjective", "fa": [["transporting", "حمل‌کننده، انتقال‌دهنده"]]}
+{"word": "charca", "pos": "noun", "fa": [["someone who follows trends without their own judgment", "کسی که بی‌فکر از مُد پیروی می‌کند"]]}
+{"word": "binacional", "pos": "adjective", "fa": [["binational", "دو‌ملیتی"]]}
+{"word": "chaparro", "pos": "noun", "fa": [["netleaf oak (Quercus rugosa)", "بلوط نت‌لیف (کوئرکوس روگوزا)"]]}
+{"word": "cagón", "pos": "noun", "fa": [["one who defecates a lot; a shitter", "پرمدفوع، کسی که زیاد می‌راید"]]}
+{"word": "chula", "pos": "noun", "fa": [["Fruit of cactus of species Euphorbia murielii (erroneously Euphorbia candelabrum)", "میوهٔ کاکتوس یوفوربیا موریلی"]]}
+{"word": "fiscalizar", "pos": "verb", "fa": [["to censure, to criticize", "سرزنش کردن، انتقاد کردن"]]}
+{"word": "td", "pos": "pronoun", "fa": [["todo", "همه"]]}
+{"word": "contratante", "pos": "adjective", "fa": [["contracting, that which contracts or makes an agreement", "طرف قرارداد، قراردادبند"]]}
+{"word": "preñada", "pos": "noun", "fa": [["breeding; creampie", "بارداری؛ انزال داخل واژن"]]}
+{"word": "simba", "pos": "adjective", "fa": [["Simba", "سیمبا"]]}
+{"word": "quejen", "pos": "verb", "fa": [["only used in se quejen, third-person plural present subjunctive of quejarse only used in se ... quejen, syntactic variant of quéjense, third-person plural imperative of quejarse", "شکایت کردن، گله کردن"]]}
+{"word": "charlatán", "pos": "noun", "fa": [["laughingthrush", "توکای خنده‌زن"]]}
+{"word": "mortalmente", "pos": "adverb", "fa": [["fatally, mortally", "مرگبارانه، به‌طور کشنده"]]}
+{"word": "morillo", "pos": "noun", "fa": [["andiron", "پایهٔ هیزم‌دان"]]}
+{"word": "reservación", "pos": "noun", "fa": [["reservation, booking", "رزرو، جاگرفتن"]]}
+{"word": "signatario", "pos": "adjective", "fa": [["signatory", "امضاکننده"]]}
+{"word": "chacho", "pos": "adjective", "fa": [["conjoined", "به‌هم‌پیوسته"]]}
+{"word": "toi", "pos": "verb", "fa": [["apheretic form of estoy", "(صورت کوتاه‌شدهٔ «هستم»)"]]}
+{"word": "bloguero", "pos": "adjective", "fa": [["blogging", "وبلاگ‌نویسی"]]}
+{"word": "coronilla", "pos": "noun", "fa": [["coronilla (Coronilla)", "کورونیلا"]]}
+{"word": "hervido", "pos": "noun", "fa": [["pan; pot", "دیگ"]]}
+{"word": "ricamente", "pos": "adverb", "fa": [["richly", "به‌وفور، غنی"]]}
+{"word": "cierne", "pos": "noun", "fa": [["bloom", "شکوفه"]]}
+{"word": "mundillo", "pos": "noun", "fa": [["warming pan", "ظرف زغال‌گردان"]]}
+{"word": "muchachita", "pos": "noun", "fa": [["jailbait", "دختر نابالغ"]]}
+{"word": "oída", "pos": "noun", "fa": [["hearing", "شنوایی"]]}
+{"word": "maraca", "pos": "noun", "fa": [["a gay man", "مرد همجنس‌گرا"]]}
+{"word": "penca", "pos": "noun", "fa": [["radish (large oblong variety)", "تربچهٔ دراز"]]}
+{"word": "blasón", "pos": "noun", "fa": [["heraldry", "نشان‌شناسی"]]}
+{"word": "curtir", "pos": "verb", "fa": [["to do something by oneself (without help)", "کاری را به‌تنهایی انجام دادن"]]}
+{"word": "brega", "pos": "noun", "fa": [["joke; play", "شوخی، بازی"]]}
+{"word": "barritar", "pos": "verb", "fa": [["to trumpet (to make an elephant call)", "شیپور کشیدن، خرطوم‌نواختن"]]}
+{"word": "comadreja", "pos": "noun", "fa": [["marten", "سمور"]]}
+{"word": "destripador", "pos": "noun", "fa": [["ripper (murderer who kills and often mutilates victims with a blade)", "قاتل زنجیره‌ایِ سلاخی‌کننده"]]}
+{"word": "fuste", "pos": "noun", "fa": [["horse saddle", "زین اسب"]]}
+{"word": "torito", "pos": "noun", "fa": [["thornfish (fish of the family Bovichtidae)", "ماهی شاخ‌دار"]]}
+{"word": "coyuntural", "pos": "adjective", "fa": [["occasional, infrequent", "گاه‌به‌گاه، کم‌تکرار"]]}
+{"word": "platero", "pos": "noun", "fa": [["Band-tailed sierra finch (Porphyrospiza alaudina)", "سهرهٔ کوهستانی دم‌نواری"]]}
+{"word": "romaní", "pos": "adjective", "fa": [["Romani", "رُمانی، مربوط به قوم کولی"]]}
+{"word": "valet", "pos": "noun", "fa": [["jack, knave", "سرباز پیاده، سرباز"]]}
+{"word": "dixie", "pos": "noun", "fa": [["dixie", "دیکسی، ظرف فلزی سربازان"]]}
+{"word": "pasamano", "pos": "noun", "fa": [["monkey bars", "نردبان میمون"]]}
+{"word": "travesaño", "pos": "noun", "fa": [["a transvestite or trans woman", "مردی با پوشش زنانه، زن ترنس"]]}
+{"word": "hijastra", "pos": "noun", "fa": [["stepdaughter", "دختر ناتنی"]]}
+{"word": "jato", "pos": "adjective", "fa": [["asleep", "خوابیده، در خواب"]]}
+{"word": "pendón", "pos": "adjective", "fa": [["prostitute", "روسپی، فاحشه"]]}
+{"word": "trey", "pos": "noun", "fa": [["tray", "سینی"]]}
+{"word": "astrólogo", "pos": "noun", "fa": [["astrologer", "ستاره‌بین، منجم"]]}
+{"word": "fraganti", "pos": "particle", "fa": [["only used in in fraganti", "(فقط در عبارت «در حال ارتکاب جرم»)"]]}
+{"word": "rajatabla", "pos": "noun", "fa": [["only used in a rajatabla", "(فقط در عبارت «بی‌چون‌وچرا»)"]]}
+{"word": "altear", "pos": "verb", "fa": [["to tell someone to stop", "به کسی دستور توقف دادن"]]}
+{"word": "macaco", "pos": "noun", "fa": [["Brazilian", "برزیلی"]]}
+{"word": "payo", "pos": "adjective", "fa": [["non-Muslim person", "غیرمسلمان"]]}
+{"word": "xuxa", "pos": "noun", "fa": [["chucha", "چوچا"]]}
+{"word": "dentado", "pos": "noun", "fa": [["perforation", "سوراخ‌کاری، پانچ"]]}
+{"word": "falopa", "pos": "noun", "fa": [["drug addict", "معتاد"]]}
+{"word": "garete", "pos": "noun", "fa": [["only used in irse al garete", "(فقط در عبارت «به باد رفتن»)"]]}
+{"word": "baquero", "pos": "noun", "fa": [["only used in sayo baquero", "(فقط در عبارت «سایو باکرو»)"]]}
+{"word": "AEC", "pos": "adverb", "fa": [["initialism of antes de la era común; BCE", "(سرواژهٔ «پیش از عصر مشترک»، برابر با پیش از میلاد)"]]}
+{"word": "blanqueamiento", "pos": "noun", "fa": [["bloom", "شکوفه، لایهٔ سفید"]]}
+{"word": "fintar", "pos": "verb", "fa": [["to feint", "فریب دادن، وانمود کردن"]]}
+{"word": "lloriquear", "pos": "verb", "fa": [["to cry a little, whimper", "هق‌هق ضعیف کردن، ناله‌ناله گریه کردن"]]}
+{"word": "soldadito", "pos": "noun", "fa": [["blackbird (bird of the family Icteridae)", "پرنده‌ای از خانوادهٔ ایکتریدها"]]}
+{"word": "orfandad", "pos": "noun", "fa": [["hopelessness", "ناامیدی"]]}
+{"word": "moma", "pos": "noun", "fa": [["Moma (language)", "زبان ماما"]]}
+{"word": "cojinete", "pos": "noun", "fa": [["pincushion", "بالشتک سوزن"]]}
+{"word": "fundidor", "pos": "adjective", "fa": [["smelting", "ذوب‌کاری"]]}
+{"word": "niche", "pos": "noun", "fa": [["low-class", "فرومایه، دون‌پایه"]]}
+{"word": "nimiedad", "pos": "noun", "fa": [["excess", "افراط، زیاده‌روی"]]}
+{"word": "snif", "pos": "interjection", "fa": [["boo-hoo", "(آوای گریه و هق‌هق)"]]}
+{"word": "ademán", "pos": "noun", "fa": [["manners", "رفتار، آداب معاشرت"]]}
+{"word": "pichar", "pos": "verb", "fa": [["to pitch", "پرتاب کردن، توپ را پرتاب کردن"]]}
+{"word": "bonete", "pos": "noun", "fa": [["reticulum", "شبکهٔ نگاری"]]}
+{"word": "desestimación", "pos": "noun", "fa": [["underestimation", "کم‌برآوردی، دست‌کم‌گرفتن"]]}
+{"word": "porrón", "pos": "noun", "fa": [["beer", "آبجو"]]}
+{"word": "admirablemente", "pos": "adverb", "fa": [["admirably (to an admirable degree)", "به‌طرز تحسین‌برانگیزی"]]}
+{"word": "ovillo", "pos": "noun", "fa": [["pile, bunch", "توده، دسته"]]}
+{"word": "agüita", "pos": "verb", "fa": [["only used in se agüita, third-person singular present indicative of agüitarse only used in te ... agüita, syntactic variant of agüítate, second-person singular imperative of agüitarse", "(صورت صرف‌شدهٔ فعل بازتابیِ عامیانه، به معنای دل‌سرد یا ناراحت شدن)"]]}
+{"word": "compinche", "pos": "verb", "fa": [["only used in me compinche, first-person singular present subjunctive of compincharse only used in se ... compinche, syntactic variant of compínchese, third-person singular imperative of compincharse", "(صورت صرف‌شدهٔ فعل بازتابی به معنای همدست شدن)"]]}
+{"word": "japo", "pos": "noun", "fa": [["Jap", "ژاپنی"]]}
+{"word": "trinquete", "pos": "noun", "fa": [["buckle", "سگک"]]}
+{"word": "alcahuete", "pos": "noun", "fa": [["drop curtain", "پردهٔ آویز"]]}
+{"word": "lero", "pos": "interjection", "fa": [["blah blah blah; used to indicate a long and dull conversation", "وراجی، حرف‌های کسل‌کننده"], ["used to indicate mockery", "(برای تمسخر به کار می‌رود)"]]}
+{"word": "monigote", "pos": "noun", "fa": [["doodle", "خط‌خطی، نقاشی سرسری"]]}
+{"word": "sumergible", "pos": "adjective", "fa": [["waterproof", "ضدآب"]]}
+{"word": "apalancamiento", "pos": "noun", "fa": [["hiding", "پنهان‌شدن، جا خوش کردن"]]}
+{"word": "salpicadero", "pos": "noun", "fa": [["splash page", "صفحهٔ آغازین"]]}
+{"word": "obo", "pos": "adjective", "fa": [["found in toponyms like Montovo, Torroba; compare Montalbo, Torralba", "(پسوندی در برخی نام‌های مکان)"]]}
+{"word": "autodenomina", "pos": "verb", "fa": [["only used in se autodenomina, third-person singular present indicative of autodenominarse only used in te ... autodenomina, syntactic variant of autodenomínate, second-person singular imperative of autodenominarse", "(خود را نامیدن)"]]}
+{"word": "fondear", "pos": "verb", "fa": [["to fall asleep", "به خواب رفتن"]]}
+{"word": "madrugador", "pos": "noun", "fa": [["small bird of the tyrant flycatcher family", "پرنده‌ای کوچک از خانوادهٔ مگس‌گیران"]]}
+{"word": "maniático", "pos": "adjective", "fa": [["cranky, crazy", "بدعنق، دیوانه‌وار"]]}
+{"word": "postemporada", "pos": "noun", "fa": [["post-season", "پسافصل"]]}
+{"word": "congraciar", "pos": "verb", "fa": [["to make (someone) interested (in something)", "علاقه‌مند کردن"]]}
+{"word": "litigante", "pos": "adjective", "fa": [["litigating", "دادرسی‌کننده، در حال دعوا"]]}
+{"word": "orientalista", "pos": "adjective", "fa": [["orientalist", "خاورشناس"]]}
+{"word": "fortísimo", "pos": "adjective", "fa": [["fortissimo", "فورتیسیمو، بسیار قوی"]]}
+{"word": "balancín", "pos": "noun", "fa": [["swingletree, whiffletree", "تیرک اتصال"]]}
+{"word": "buenamente", "pos": "adverb", "fa": [["best", "بهترین‌طور، به بهترین شکل"]]}
+{"word": "desmilitarización", "pos": "noun", "fa": [["demilitarization", "غیرنظامی‌سازی"]]}
+{"word": "diplomatura", "pos": "noun", "fa": [["diploma course", "دورهٔ اخذ دیپلم"]]}
+{"word": "embotellador", "pos": "adjective", "fa": [["bottling", "بطری‌کنی"]]}
+{"word": "emputa", "pos": "verb", "fa": [["only used in se emputa, third-person singular present indicative of emputarse only used in te ... emputa, syntactic variant of empútate, second-person singular imperative of emputarse", "(عصبانی شدن)"]]}
+{"word": "excombatiente", "pos": "noun", "fa": [["ex-combatant, veteran (someone retired from military service)", "رزمندهٔ پیشین، کهنه‌سرباز"]]}
+{"word": "mierdero", "pos": "adjective", "fa": [["shitter", "آشغال، مزخرف"]]}
+{"word": "pavonar", "pos": "verb", "fa": [["to bronze", "برنزه کردن"]]}
+{"word": "tití", "pos": "noun", "fa": [["aunt", "خاله"]]}
+{"word": "capellanía", "pos": "noun", "fa": [["chapellany", "کاپلانی، منصب کشیشِ کلیسا"]]}
+{"word": "chapín", "pos": "adjective", "fa": [["bow-legged", "پاپرانتزی"]]}
+{"word": "concusión", "pos": "noun", "fa": [["stun", "مبهوتی، گیجی"]]}
+{"word": "corruptor", "pos": "adjective", "fa": [["misleading", "گمراه‌کننده"]]}
+{"word": "escapismo", "pos": "noun", "fa": [["escapology, escape artistry", "هنر فرار از بند"]]}
+{"word": "queque", "pos": "noun", "fa": [["ass, arse, butt", "باسن، کون"]]}
+{"word": "reaseguro", "pos": "noun", "fa": [["reassurance", "اطمینان‌بخشی"]]}
+{"word": "recatar", "pos": "verb", "fa": [["to retaste", "دوباره چشیدن"]]}
+{"word": "apologética", "pos": "noun", "fa": [["apologetics", "دفاعیه‌نویسی دینی"]]}
+{"word": "comedero", "pos": "adjective", "fa": [["eatable", "خوراکی، خوردنی"]]}
+{"word": "comilón", "pos": "noun", "fa": [["A male homosexual", "مرد همجنس‌گرا"]]}
+{"word": "impresionable", "pos": "adjective", "fa": [["impressionable", "تأثیرپذیر"]]}
+{"word": "pedrero", "pos": "noun", "fa": [["quarry", "معدن سنگ"]]}
+{"word": "perpendicularmente", "pos": "adverb", "fa": [["perpendicularly", "عموداً، به‌طور عمودی"]]}
+{"word": "romanización", "pos": "noun", "fa": [["romanization", "رومی‌سازی"]]}
+{"word": "alelo", "pos": "noun", "fa": [["allele (variant of a gene)", "آلل"]]}
+{"word": "ampli", "pos": "noun", "fa": [["amp", "آمپلی‌فایر"]]}
+{"word": "archivador", "pos": "adjective", "fa": [["filing", "بایگانی، مخصوص بایگانی"]]}
+{"word": "balaustrada", "pos": "noun", "fa": [["balustrade (row of balusters)", "نردهٔ بالکن"]]}
+{"word": "catedralicio", "pos": "adjective", "fa": [["cathedral", "کلیسای جامع، وابسته به کلیسای جامع"]]}
+{"word": "criticismo", "pos": "noun", "fa": [["criticism", "نقد، نقادی"]]}
+{"word": "linóleo", "pos": "noun", "fa": [["linoleum", "مشمع کف‌پوش"]]}
+{"word": "locro", "pos": "noun", "fa": [["gay anal sex", "رابطهٔ مقعدی همجنس‌گرایانه"]]}
+{"word": "miao", "pos": "noun", "fa": [["Miao", "مردم میائو"]]}
+{"word": "policlínico", "pos": "adjective", "fa": [["clinical", "بالینی"]]}
+{"word": "posparto", "pos": "adjective", "fa": [["postbirth", "پس از زایمان"]]}
+{"word": "roñoso", "pos": "adjective", "fa": [["scabby", "دلمه‌بسته"]]}
+{"word": "artesanalmente", "pos": "adverb", "fa": [["artisanally", "به‌صورت دست‌ساز"]]}
+{"word": "bailador", "pos": "adjective", "fa": [["dancing", "رقصان"]]}
+{"word": "civilmente", "pos": "adverb", "fa": [["civilly", "به‌طور مدنی"]]}
+{"word": "confidencialmente", "pos": "adverb", "fa": [["confidentially", "محرمانه"]]}
+{"word": "ecocidio", "pos": "noun", "fa": [["ecocide", "بوم‌کشی"]]}
+{"word": "gorgojo", "pos": "noun", "fa": [["small person", "آدم ریزه‌میزه"]]}
+{"word": "invernada", "pos": "noun", "fa": [["winter", "زمستان"]]}
+{"word": "melosa", "pos": "noun", "fa": [["shrubby gumweed, Grindelia chiloensis", "گریندلیا چیلوئنسیس"]]}
+{"word": "perforadora", "pos": "noun", "fa": [["impact driver", "دریل ضربه‌ای"]]}
+{"word": "perimetrar", "pos": "verb", "fa": [["to perimeter", "محیط را اندازه‌گیری کردن"]]}
+{"word": "agrotóxico", "pos": "adjective", "fa": [["agrotoxic", "کشاورزی‌سمی"]]}
+{"word": "desmovilizar", "pos": "verb", "fa": [["to demobilize", "خلع‌سلاح کردن، بسیج‌زدایی کردن"]]}
+{"word": "espadaña", "pos": "noun", "fa": [["bell-gable", "ناقوس‌خانهٔ دیواری"]]}
+{"word": "inercial", "pos": "adjective", "fa": [["inertial", "اینرسی، لَختی"]]}
+{"word": "siniestrado", "pos": "adjective", "fa": [["damaged, wrecked", "خراب‌شده، آسیب‌دیده"]]}
+{"word": "subcontratar", "pos": "verb", "fa": [["to subcontract", "پیمانکاری فرعی کردن"]]}
+{"word": "subinspector", "pos": "noun", "fa": [["vice-inspector", "معاون بازرس"]]}
+{"word": "tipógrafo", "pos": "noun", "fa": [["printer", "چاپگر"]]}
+{"word": "vualá", "pos": "interjection", "fa": [["voilà, lo and behold!", "بفرما، عجب!"]]}
+{"word": "carraca", "pos": "noun", "fa": [["roller (any of the birds in the family Coraciidae)", "سبزقبایان"]]}
+{"word": "jeva", "pos": "noun", "fa": [["a gay man, a male homosexual", "مرد همجنس‌گرا"]]}
+{"word": "paráfrasis", "pos": "noun", "fa": [["snowclone", "الگوی بازگوییِ قالبی"]]}
+{"word": "pulpería", "pos": "noun", "fa": [["a restaurant specializing in octopus", "رستوران تخصصی اختاپوس"]]}
+{"word": "subprime", "pos": "adjective", "fa": [["subprime", "زیرِ درجهٔ ممتاز اعتباری"]]}
+{"word": "ñato", "pos": "adjective", "fa": [["snub-nosed; flat-nosed blunt", "پخ‌بینی و پهن‌نوک"]]}
+{"word": "ñato", "pos": "noun", "fa": [["boxer", "بوکسور"], ["an affectionate address meaning funny face", "(خطاب محبت‌آمیز به کسی با چهرهٔ بامزه)"]]}
+{"word": "acurrucar", "pos": "verb", "fa": [["to squat", "چمباتمه زدن"]]}
+{"word": "climatizado", "pos": "adjective", "fa": [["heated", "گرم‌شده"]]}
+{"word": "envidar", "pos": "verb", "fa": [["to bid", "شرط بستن"]]}
+{"word": "mangosta", "pos": "noun", "fa": [["mongoose", "مانگوس"]]}
+{"word": "entendedor", "pos": "noun", "fa": [["understander (someone who understands (something))", "فهمنده"]]}
+{"word": "erogación", "pos": "noun", "fa": [["distribution", "توزیع"]]}
+{"word": "monograma", "pos": "noun", "fa": [["monogram (a design composed of one or more letters used as an identifying mark)", "مونوگرام، نشان‌وارهٔ حروفی"]]}
+{"word": "municipalización", "pos": "noun", "fa": [["municipalization", "شهرداری‌سازی، واگذاری به شهرداری"]]}
+{"word": "precordillera", "pos": "noun", "fa": [["foothills", "پیش‌کوهپایه"]]}
+{"word": "propositivo", "pos": "adjective", "fa": [["propositional", "گزاره‌ای"]]}
+{"word": "copiador", "pos": "adjective", "fa": [["copying", "رونوشت‌بردار"]]}
+{"word": "enología", "pos": "noun", "fa": [["the study and science of winemaking", "شراب‌شناسی"]]}
+{"word": "envite", "pos": "noun", "fa": [["offering; outing", "پیشنهاد، دعوت به بیرون رفتن"]]}
+{"word": "escatología", "pos": "noun", "fa": [["scatology", "مدفوع‌شناسی"]]}
+{"word": "incunable", "pos": "noun", "fa": [["incunable, incunabulum", "اینکونابول، کتاب چاپیِ پیش از ۱۵۰۱"]]}
+{"word": "mijita", "pos": "noun", "fa": [["sistergirl, homegirl, girlfriend, honey", "عزیزم، رفیق"]]}
+{"word": "orejón", "pos": "adjective", "fa": [["absent-minded", "حواس‌پرت"]]}
+{"word": "abortista", "pos": "noun", "fa": [["abortionist", "سقط‌جنین‌کننده"]]}
+{"word": "bodeguero", "pos": "noun", "fa": [["winemaker (one who produces wine)", "شراب‌ساز"]]}
+{"word": "entronización", "pos": "noun", "fa": [["enthronement", "تخت‌نشانی"]]}
+{"word": "udinese", "pos": "adjective", "fa": [["of, from or relating to the city of Udine, Friuli-Venezia Giulia, Italy", "اهل اودینه، مربوط به اودینه"]]}
+{"word": "campanero", "pos": "noun", "fa": [["campanero (bellbird)", "پرندهٔ زنگوله‌بان"]]}
+{"word": "cortapisa", "pos": "noun", "fa": [["charm (used when speaking)", "لطافت کلام، ظرافت در گفتار"]]}
+{"word": "inadecuadamente", "pos": "adverb", "fa": [["inadequately", "به‌نحو نامناسب، ناکافی"]]}
+{"word": "rocinante", "pos": "noun", "fa": [["workhorse", "اسب بارکش"]]}
+{"word": "rubricar", "pos": "verb", "fa": [["to mark, signal", "علامت‌گذاری کردن، مشخص کردن"]]}
+{"word": "segoviano", "pos": "adjective", "fa": [["Segovian", "سگوویایی"]]}
+{"word": "bronceador", "pos": "adjective", "fa": [["tanning", "برنزه‌کننده"]]}
+{"word": "garantista", "pos": "adjective", "fa": [["with guarantees", "تضمین‌شده، دارای تضمین"]]}
+{"word": "intermunicipal", "pos": "adjective", "fa": [["intermunicipal", "بین‌شهرداری"]]}
+{"word": "pargo", "pos": "noun", "fa": [["red porgy", "ماهی سرخو"]]}
+{"word": "autoproclama", "pos": "verb", "fa": [["only used in se autoproclama, third-person singular present indicative of autoproclamarse only used in te ... autoproclama, syntactic variant of autoproclámate, second-person singular imperative of autoproclamarse", "(فقط در ساخت‌های دستوری یادشده به کار می‌رود)"]]}
+{"word": "copresidente", "pos": "adjective", "fa": [["co-presiding", "هم‌ریاست‌کننده"]]}
+{"word": "dedazo", "pos": "noun", "fa": [["typo, typographical error", "غلط تایپی، اشتباه تایپی"]]}
+{"word": "emplumar", "pos": "verb", "fa": [["to run away from", "از دستِ کسی گریختن"]]}
+{"word": "galio", "pos": "noun", "fa": [["gallium", "گالیم"]]}
+{"word": "psíquicamente", "pos": "adverb", "fa": [["psychically", "از نظر روانی، روان‌شناختی"]]}
+{"word": "andrógino", "pos": "noun", "fa": [["androgyne", "آندروژن، فرد دوجنس‌نما"]]}
+{"word": "antipersona", "pos": "adjective", "fa": [["antipersonnel", "ضدِنفر"]]}
+{"word": "bramante", "pos": "noun", "fa": [["brabant", "برابانتی"]]}
+{"word": "cardumen", "pos": "noun", "fa": [["any large group", "انبوه، گروه بزرگ"]]}
+{"word": "crispar", "pos": "verb", "fa": [["to twitch", "پرش کردن، لرزیدن"]]}
+{"word": "facsimilar", "pos": "adjective", "fa": [["facsimile", "نسخه‌برداری‌شده، فاکسیمیله"]]}
+{"word": "gusanillo", "pos": "noun", "fa": [["bug, bugbear", "دل‌مشغولی، دغدغه"]]}
+{"word": "holotipo", "pos": "noun", "fa": [["holotype", "نمونهٔ تیپ"]]}
+{"word": "mentalista", "pos": "noun", "fa": [["mentalist", "ذهن‌خوان"]]}
+{"word": "recalentamiento", "pos": "noun", "fa": [["reheating", "دوباره‌گرم‌کردن"]]}
+{"word": "venal", "pos": "adjective", "fa": [["venous", "وریدی"]]}
+{"word": "vilela", "pos": "noun", "fa": [["Vilela", "ویله‌لا"]]}
+{"word": "zarzamora", "pos": "noun", "fa": [["blackberry (fruit of the blackberry bush)", "شاه‌توت"]]}
+{"word": "collarín", "pos": "noun", "fa": [["surgical collar", "گردنبند طبی"]]}
+{"word": "cítara", "pos": "noun", "fa": [["zither (musical instrument)", "زیتر"]]}
+{"word": "TCM", "pos": "preposition", "fa": [["abbreviation of también conocido como (In English, a.k.a.)", "مخففِ «همچنین شناخته‌شده به‌عنوان»"]]}
+{"word": "alfar", "pos": "noun", "fa": [["clay workshop", "کارگاه سفالگری"]]}
+{"word": "amague", "pos": "noun", "fa": [["false lead or hint; a feint", "سرنخ گمراه‌کننده، وانمودکاری"]]}
+{"word": "arao", "pos": "noun", "fa": [["guillemot", "اُک"]]}
+{"word": "arciprestazgo", "pos": "noun", "fa": [["archpriesthood", "مقام کشیش ارشد"]]}
+{"word": "barrigón", "pos": "noun", "fa": [["The tree Pseudobombax septanatum.", "درخت پسیودوبومباکس سپتاناتوم"]]}
+{"word": "citerior", "pos": "adjective", "fa": [["citerior", "نزدیک‌تر به مرکز"]]}
+{"word": "cocimiento", "pos": "noun", "fa": [["fermenting", "تخمیر"], ["soaking, steeping (treatment of woolen materials prior to dyeing)", "خیساندن (الیاف پشمی پیش از رنگرزی)"]]}
+{"word": "deslumbramiento", "pos": "noun", "fa": [["blindness", "نابینایی"]]}
+{"word": "tránsfuga", "pos": "noun", "fa": [["fugitive", "فراری"]]}
+{"word": "anastomosis", "pos": "noun", "fa": [["anastomosis", "آناستوموز، پیوند عروقی"]]}
+{"word": "aplicativo", "pos": "adjective", "fa": [["applicative", "کاربردی"]]}
+{"word": "cafetalera", "pos": "noun", "fa": [["coffee pot", "قهوه‌جوش"]]}
+{"word": "agorafobia", "pos": "noun", "fa": [["agoraphobia", "برزن‌هراسی"]]}
+{"word": "antipersonal", "pos": "adjective", "fa": [["antipersonnel", "ضدپرسنلی"]]}
+{"word": "autocaravana", "pos": "noun", "fa": [["motor home", "خودروِ کاروانی، خانهٔ موتوری"]]}
+{"word": "brujita", "pos": "noun", "fa": [["term of affection for a wife or girlfriend", "(خطاب محبت‌آمیز به همسر یا دوست‌دختر)"]]}
+{"word": "descompensación", "pos": "noun", "fa": [["decompensation", "عدم تعادل"], ["unbalance, zero-sum game", "عدم تعادل، بازی حاصل‌جمع صفر"]]}
+{"word": "digitación", "pos": "noun", "fa": [["digitization", "رقومی‌سازی"]]}
+{"word": "laboriosamente", "pos": "adverb", "fa": [["laboriously", "با زحمت، به‌سختی"]]}
+{"word": "mezzo", "pos": "noun", "fa": [["mezzo", "مِتسو (صدای میانی)"]]}
+{"word": "moralizante", "pos": "adjective", "fa": [["moralizing (US), moralising (UK)", "اخلاق‌گرا، پندآموز"]]}
+{"word": "antidoping", "pos": "noun", "fa": [["drug test", "آزمایش دوپینگ"]]}
+{"word": "aplicador", "pos": "noun", "fa": [["applicator", "ابزار استعمال، مالنده"]]}
+{"word": "buscavidas", "pos": "noun", "fa": [["hustler, go-getter (one who is good at finding easy employment, and who can easily exploit any ability he has to succeed in life and earn money)", "زرنگِ فرصت‌جو، جویای کار"]]}
+{"word": "comprensiblemente", "pos": "adverb", "fa": [["understandably", "به‌طور قابل‌درک، قابل‌فهم"]]}
+{"word": "diagramación", "pos": "noun", "fa": [["the adding of a diagram on a page", "افزودن نمودار به صفحه"]]}
+{"word": "estand", "pos": "noun", "fa": [["stand (place to stand)", "جایگاه، غرفه"]]}
+{"word": "fuchi", "pos": "interjection", "fa": [["yuck; eww", "اه، چندش‌آور!"]]}
+{"word": "gusana", "pos": "noun", "fa": [["(female) worm", "کرم ماده"]]}
+{"word": "pelotear", "pos": "verb", "fa": [["to twirl around, to swing about", "چرخاندن، تاب‌دادن"]]}
+{"word": "punga", "pos": "adjective", "fa": [["vulgar, rascal, common person", "عامیانه، فرومایه، اوباش‌صفت"]]}
+{"word": "teletipo", "pos": "noun", "fa": [["a news made by a news agency that sends to other media (newspaper, tv)", "خبرگزاری‌نگاشت، خبر ارسالی به رسانه‌ها"]]}
+{"word": "coterráneo", "pos": "adjective", "fa": [["from the same country; compatriot", "هم‌وطن، از همان کشور"]]}
+{"word": "disentimiento", "pos": "noun", "fa": [["dissent", "مخالفت، اختلاف‌نظر"]]}
+{"word": "horcajadas", "pos": "noun", "fa": [["only used in a horcajadas", "(فقط در عبارت «سوار بر چیزی با پاهای باز»)"]]}
+{"word": "quebrador", "pos": "noun", "fa": [["breaker", "شکننده"]]}
+{"word": "sensualmente", "pos": "adverb", "fa": [["sensually", "حس‌آمیز، شهوانی"]]}
+{"word": "astrológico", "pos": "adjective", "fa": [["astrological (pertaining to astrology)", "اختربینانه، مربوط به طالع‌بینی"]]}
+{"word": "circunstancialmente", "pos": "adverb", "fa": [["circumstantially", "به‌طور موقعیتی، بر اساس شرایط"]]}
+{"word": "desentiende", "pos": "verb", "fa": [["only used in se desentiende, third-person singular present indicative of desentenderse only used in te ... desentiende, syntactic variant of desentiéndete, second-person singular imperative of desentenderse", "بی‌اعتنایی کردن"]]}
+{"word": "academicismo", "pos": "noun", "fa": [["academicism (traditional or orthodox formalism)", "آکادمی‌گرایی، پایبندی خشک به قواعد رسمی"]]}
+{"word": "asá", "pos": "adverb", "fa": [["like that (in the second manner specified)", "به همان شکلِ دومِ گفته‌شده"]]}
+{"word": "engañosamente", "pos": "adverb", "fa": [["deceitfully, misleadingly", "فریبکارانه، گمراه‌کننده"]]}
+{"word": "entronizar", "pos": "verb", "fa": [["to enthrone (put on the throne)", "بر تخت نشاندن"]]}
+{"word": "juanete", "pos": "noun", "fa": [["topgallant sail", "بادبان بالاییِ دکل"]]}
+{"word": "lastimero", "pos": "adjective", "fa": [["harmful; noxious", "زیان‌بار، مضر"]]}
+{"word": "queta", "pos": "noun", "fa": [["chaeta", "مو"]]}
+{"word": "arada", "pos": "noun", "fa": [["acre (land plowable in one day)", "جریب"]]}
+{"word": "cromatismo", "pos": "noun", "fa": [["chromatism", "رنگ‌گرایی"]]}
+{"word": "desenfocar", "pos": "verb", "fa": [["to twist, to distort (to change the truth or meaning of words)", "تحریف کردن، وارونه جلوه دادن"]]}
+{"word": "deshumanizado", "pos": "adjective", "fa": [["dehumanized", "انسانیت‌زدایی‌شده"]]}
+{"word": "inhibitoria", "pos": "noun", "fa": [["a resolution by which a court reclaims competence against another", "قرارِ سلب صلاحیت از دادگاه دیگر و مطالبهٔ رسیدگی"]]}
+{"word": "natilla", "pos": "noun", "fa": [["sour cream", "خامهٔ ترش"]]}
+{"word": "retributivo", "pos": "adjective", "fa": [["retributive", "جبرانی، پاداشی"]]}
+{"word": "anticapitalismo", "pos": "noun", "fa": [["anticapitalism", "ضدسرمایه‌داری"]]}
+{"word": "cerbatana", "pos": "noun", "fa": [["blowgun; blowpipe", "تفنگ بادی، لولهٔ فوتی"]]}
+{"word": "chimuelo", "pos": "adjective", "fa": [["missing at least one tooth", "بی‌دندان، دندان‌افتاده"]]}
+{"word": "desvive", "pos": "verb", "fa": [["only used in se desvive, third-person singular present indicative of desvivirse only used in te ... desvive, syntactic variant of desvívete, second-person singular imperative of desvivirse", "از جان مایه گذاشتن"]]}
+{"word": "grafismo", "pos": "noun", "fa": [["graphology, peculiarities of handwriting", "ویژگی‌های خط‌شناختی، ویژگی‌های دست‌خط"]]}
+{"word": "influenciable", "pos": "adjective", "fa": [["easily influenced or persuaded; influenceable", "تأثیرپذیر، زودباور"]]}
+{"word": "linfa", "pos": "noun", "fa": [["water", "آب"]]}
+{"word": "postración", "pos": "noun", "fa": [["depression", "افسردگی"]]}
+{"word": "preadolescente", "pos": "adjective", "fa": [["preadolescent", "پیش‌نوجوان"]]}
+{"word": "preadolescente", "pos": "noun", "fa": [["preadolescent", "پیش‌نوجوان"]]}
+{"word": "travestido", "pos": "noun", "fa": [["transvestite", "مبدل‌پوش"]]}
+{"word": "xhosa", "pos": "noun", "fa": [["Xhosa", "خوسا"]]}
+{"word": "acabose", "pos": "noun", "fa": [["be all and end all", "آخرِ کار، پایانِ همه‌چیز"]]}
+{"word": "bioinformática", "pos": "noun", "fa": [["bioinformatics", "زیست‌اطلاع‌رسانی"]]}
+{"word": "cabezuela", "pos": "noun", "fa": [["Globularia vulgaris", "گلوبولاریا ولگاریس"], ["Mantisalca salmantica", "مانتیسالکا سالمانتیکا"]]}
+{"word": "colleja", "pos": "noun", "fa": [["campion", "سیلن"]]}
+{"word": "floritura", "pos": "noun", "fa": [["stupidity, foolishness, silliness", "حماقت، ابلهی"]]}
+{"word": "horneada", "pos": "noun", "fa": [["A group of people who arrive simultaneously.", "گروهی از افراد که هم‌زمان می‌رسند"]]}
+{"word": "monoambiente", "pos": "noun", "fa": [["studio apartment", "آپارتمان استودیویی، آپارتمان یک‌اتاقه"]]}
+{"word": "mosqueta", "pos": "noun", "fa": [["cold hard cash", "پول نقد"]]}
+{"word": "bajonear", "pos": "verb", "fa": [["to eat", "خوردن"]]}
+{"word": "ennegrecer", "pos": "verb", "fa": [["to blacken, go dark, darken", "سیاه کردن، تیره شدن"]]}
+{"word": "frizz", "pos": "noun", "fa": [["frizz (of hair)", "وز مو، موی وز"]]}
+{"word": "laicista", "pos": "adjective", "fa": [["lay", "غیردینی، عرفی"]]}
+{"word": "mailing", "pos": "noun", "fa": [["mailing list", "فهرست پستی"]]}
+{"word": "marro", "pos": "noun", "fa": [["a dodging movement in the above game", "حرکت جاخالی در بازی مارو"], ["synonym of calva (game)", "هم‌معنیِ کالوا (بازی)"]]}
+{"word": "trazador", "pos": "adjective", "fa": [["tracing", "ترسیم‌کننده، ردیاب"]]}
+{"word": "túbulo", "pos": "noun", "fa": [["tubule", "لولهٔ کوچک، توبول"]]}
+{"word": "escopetazo", "pos": "noun", "fa": [["gunshot", "صدای شلیک تفنگ، شلیک تفنگ"]]}
+{"word": "espita", "pos": "noun", "fa": [["spile", "میخ چوبیِ بستن سوراخ بشکه"], ["dick; prick (penis)", "آلت تناسلی مرد"]]}
+{"word": "invisibilización", "pos": "noun", "fa": [["ability to make something disappear", "نامرئی‌سازی، ناپدیدکردن"]]}
+{"word": "malditamente", "pos": "adverb", "fa": [["very badly", "به‌شدت بد، بسیار بد"]]}
+{"word": "superalimento", "pos": "noun", "fa": [["superfood", "ابرغذا"]]}
+{"word": "antitoxina", "pos": "noun", "fa": [["antitoxin", "پادزهر"]]}
+{"word": "avecindar", "pos": "verb", "fa": [["to approach; come up", "نزدیک شدن، پیش آمدن"]]}
+{"word": "cóndilo", "pos": "noun", "fa": [["condyle", "کندیل، لقمهٔ استخوانی"]]}
+{"word": "hipertensivo", "pos": "adjective", "fa": [["hypertensive", "پرفشارخونی"]]}
+{"word": "monacato", "pos": "noun", "fa": [["monks, nuns (collectively)", "راهبان و راهبه‌ها"]]}
+{"word": "morbosidad", "pos": "noun", "fa": [["morbosity", "بیماری‌مندی، مرض‌گونگی"]]}
+{"word": "vigués", "pos": "adjective", "fa": [["of, from or relating to the city of Vigo, Galicia, Spain", "وابسته به ویگو"]]}
+{"word": "arcabuz", "pos": "noun", "fa": [["harquebusier", "تفنگ‌دار فتیله‌ای"]]}
+{"word": "biotecnológica", "pos": "noun", "fa": [["biotechnology", "زیست‌فناوری"]]}
+{"word": "endometrial", "pos": "adjective", "fa": [["endometrial", "آندومتریال، مربوط به آندومتر"]]}
+{"word": "madrona", "pos": "noun", "fa": [["disused form of matrona", "(صورت کهنهٔ واژهٔ ماترونا)"]]}
+{"word": "mijita", "pos": "adjective", "fa": [["fussy, exacting", "وسواسی، سخت‌گیر"]]}
+{"word": "municipalista", "pos": "noun", "fa": [["municipalist", "شهرداری‌گرا"]]}
+{"word": "palero", "pos": "noun", "fa": [["pigweed", "سلمه‌تره"]]}
+{"word": "zurrar", "pos": "verb", "fa": [["to fart noiselessly; to pump wind", "بی‌صدا باد رها کردن، بی‌صدا گوزیدن"]]}
+{"word": "antedicho", "pos": "adjective", "fa": [["foretold", "پیش‌گفته، مذکور"]]}
+{"word": "antiniebla", "pos": "adjective", "fa": [["antifog", "ضدِ مه"]]}
+{"word": "desnacionalización", "pos": "noun", "fa": [["denationalization", "سلب تابعیت"]]}
+{"word": "enjuta", "pos": "noun", "fa": [["spandrel", "اسپندرل، فضای میان قوس و قاب"]]}
+{"word": "filoxera", "pos": "noun", "fa": [["drunkenness", "مستی، می‌گساری"]]}
+{"word": "fusilería", "pos": "noun", "fa": [["guns", "تفنگ‌ها، جنگ‌افزارهای تفنگی"]]}
+{"word": "nanai", "pos": "interjection", "fa": [["An exclamation used to denote affection", "(ندای ابراز مهر و محبت)"]]}
+{"word": "proyectivo", "pos": "adjective", "fa": [["projective", "فرافکن"]]}
+{"word": "antigás", "pos": "adjective", "fa": [["antigas (countering gas attacks)", "ضدِ گاز"]]}
+{"word": "chilote", "pos": "noun", "fa": [["a Chilean", "اهل شیلی، شیلیایی"]]}
+{"word": "cuaderna", "pos": "noun", "fa": [["timber", "چوب، الوار"]]}
+{"word": "desclasificación", "pos": "noun", "fa": [["disqualification", "محرومیت از صلاحیت، رد صلاحیت"]]}
+{"word": "madurativo", "pos": "adjective", "fa": [["made mature", "بلوغ‌آور، موجبِ رسیدگی"]]}
+{"word": "oblato", "pos": "noun", "fa": [["oblate", "اُبلات"]]}
+{"word": "podólogo", "pos": "noun", "fa": [["podiatrist", "متخصصِ پا، پودولوژیست"]]}
+{"word": "anaerobio", "pos": "noun", "fa": [["anaerobe", "بی‌هوازی"]]}
+{"word": "ayudantía", "pos": "noun", "fa": [["assistantship (position of employment as an assistant)", "دستیار‌ی، سمتِ دستیاری"]]}
+{"word": "burocratización", "pos": "noun", "fa": [["bureaucratization", "دیوان‌سالاری‌شدن، بوروکراتیزه‌شدن"]]}
+{"word": "cabrita", "pos": "noun", "fa": [["jailbait", "دخترِ کم‌سنِ جذاب برای مردان بزرگسال"]]}
+{"word": "cantoral", "pos": "adjective", "fa": [["cantoral", "مربوط به کتابِ سرودهای کلیسایی"]]}
+{"word": "cilicio", "pos": "noun", "fa": [["cilice, hairshirt", "پلاسِ زبر، جامهٔ پشمینهٔ خشن"]]}
+{"word": "fula", "pos": "noun", "fa": [["a U.S. dollar", "یک دلار آمریکا"]]}
+{"word": "hirsuto", "pos": "adjective", "fa": [["hirsute; hairy", "پرمو، پشمالو"]]}
+{"word": "laparoscópico", "pos": "adjective", "fa": [["laparoscopic (relating to laparoscopy)", "لاپاروسکوپی، مربوط به لاپاروسکوپی"]]}
+{"word": "localizable", "pos": "adjective", "fa": [["available", "در دسترس"]]}
+{"word": "mular", "pos": "adjective", "fa": [["mule", "قاطر، مربوط به قاطر"]]}
+{"word": "oscuramente", "pos": "adverb", "fa": [["obscurely", "به‌طور مبهم، تاریک‌وار"]]}
+{"word": "acerero", "pos": "adjective", "fa": [["steel-making", "فولادسازی"]]}
+{"word": "acerero", "pos": "noun", "fa": [["steelworker", "کارگر فولادسازی"]]}
+{"word": "anteojera", "pos": "noun", "fa": [["glasses case", "قاب عینک"]]}
+{"word": "criogénico", "pos": "adjective", "fa": [["cryogenic", "سرمازایی، کرایوژنیک"]]}
+{"word": "graznido", "pos": "noun", "fa": [["croak", "قارقار"]]}
+{"word": "handling", "pos": "noun", "fa": [["handling", "جابجایی، هندلینگ"]]}
+{"word": "plumilla", "pos": "noun", "fa": [["journo", "خبرنگار"]]}
+{"word": "relojito", "pos": "noun", "fa": [["common stork's-bill, Erodium cicutarium", "شمعدانی شوکرانی"]]}
+{"word": "resquebrajar", "pos": "verb", "fa": [["to crack", "ترک خوردن"]]}
+{"word": "chelito", "pos": "noun", "fa": [["sleep (in the corner of the eye)", "خواب گوشهٔ چشم"]]}
+{"word": "crupier", "pos": "noun", "fa": [["croupier", "کروپیه"]]}
+{"word": "curial", "pos": "adjective", "fa": [["curial", "مربوط به دستگاه کلیسایی"]]}
+{"word": "desabrochar", "pos": "verb", "fa": [["to unbutton", "دکمه باز کردن"]]}
+{"word": "ecónomo", "pos": "noun", "fa": [["interim guardian", "سرپرست موقت"]]}
+{"word": "inocentada", "pos": "noun", "fa": [["April fool (practical joke played on Día de los Inocentes or April Fools' Day)", "دروغ اول آوریل"]]}
+{"word": "masturbador", "pos": "adjective", "fa": [["masturbating", "خودارضاکننده"]]}
+{"word": "mmd", "pos": "noun", "fa": [["censored spelling of mamada", "املای سانسورشدهٔ «ماما‌دا»"]]}
+{"word": "motete", "pos": "noun", "fa": [["pack", "بار، بسته"]]}
+{"word": "pericón", "pos": "noun", "fa": [["any of a number of plants", "(نام چندین گونه گیاه)"]]}
+{"word": "responso", "pos": "noun", "fa": [["response", "پاسخ، جواب"]]}
+{"word": "varear", "pos": "verb", "fa": [["to turn skinny; to become thin as a rake", "لاغر شدن، استخوانی شدن"]]}
+{"word": "bebible", "pos": "adjective", "fa": [["drinkable", "نوشیدنی، قابل نوشیدن"]]}
+{"word": "carretón", "pos": "noun", "fa": [["trailer", "تریلر، یدک‌کش"]]}
+{"word": "chabela", "pos": "adjective", "fa": [["used", "دست‌دوم، کارکرده"]]}
+{"word": "circunvecino", "pos": "adjective", "fa": [["neighbouring, adjacent", "همسایه، مجاور"]]}
+{"word": "competitivamente", "pos": "adverb", "fa": [["competitively", "به‌صورت رقابتی"]]}
+{"word": "ilimitadamente", "pos": "adverb", "fa": [["in an unlimited way; without limit", "بی‌حدوحصر، نامحدود"]]}
+{"word": "laicado", "pos": "noun", "fa": [["laity", "عامه مردم، غیرروحانیان"]]}
+{"word": "ñacar", "pos": "verb", "fa": [["to hit", "زدن، ضربه زدن"]]}
+{"word": "borraja", "pos": "noun", "fa": [["borage (Borago officinalis)", "گل گاوزبان اروپایی"]]}
+{"word": "compadrito", "pos": "noun", "fa": [["person of the generation whose grandfathers fought in Argentina's war of independence from Spain.", "(فردی از نسلی در آرژانتین که پدربزرگ‌هایشان در جنگ استقلال از اسپانیا جنگیدند)"]]}
+{"word": "ecoturístico", "pos": "adjective", "fa": [["ecotouristic", "بوم‌گردشگری، مربوط به بوم‌گردشگری"]]}
+{"word": "escribidor", "pos": "noun", "fa": [["scriptwriter", "فیلمنامه‌نویس"]]}
+{"word": "estamental", "pos": "adjective", "fa": [["social class", "طبقاتی، مربوط به طبقه اجتماعی"]]}
+{"word": "glucémico", "pos": "adjective", "fa": [["glycemic", "قندخونی، مربوط به قند خون"]]}
+{"word": "plañidero", "pos": "adjective", "fa": [["prone to crying or lamenting; crybabylike", "گریه‌دوست، زاری‌کننده"]]}
+{"word": "requisitoria", "pos": "noun", "fa": [["interrogation", "بازجویی"]]}
+{"word": "silbador", "pos": "adjective", "fa": [["whistling", "سوت‌زن، سوت‌کش"]]}
+{"word": "submarinista", "pos": "adjective", "fa": [["underwater", "زیرآبی، زیر آب"]]}
+{"word": "afear", "pos": "verb", "fa": [["to criticize, denounce", "انتقاد کردن، محکوم کردن"]]}
+{"word": "alabarda", "pos": "noun", "fa": [["halberd (hand weapon)", "نیزه‌تبر"]]}
+{"word": "concitar", "pos": "verb", "fa": [["to join; to bring together", "پیوند دادن، گرد هم آوردن"]]}
+{"word": "correoso", "pos": "adjective", "fa": [["flexible", "انعطاف‌پذیر"]]}
+{"word": "patrística", "pos": "noun", "fa": [["patristics", "پدرشناسی کلیسا"]]}
+{"word": "patrístico", "pos": "adjective", "fa": [["patristic", "مربوط به پدران کلیسا"]]}
+{"word": "ufana", "pos": "verb", "fa": [["only used in se ufana, third-person singular present indicative of ufanarse only used in te ... ufana, syntactic variant of ufánate, second-person singular imperative of ufanarse", "(فقط در صورت‌های صرفیِ فعل «به خود بالیدن» به‌کار می‌رود)"]]}
+{"word": "aviario", "pos": "adjective", "fa": [["avian", "پرنده‌ای، وابسته به پرندگان"]]}
+{"word": "balaustre", "pos": "noun", "fa": [["baluster", "نردهٔ راه‌پله"]]}
+{"word": "despachante", "pos": "noun", "fa": [["dispatcher", "متصدی ارسال"]]}
+{"word": "entrometa", "pos": "verb", "fa": [["only used in me entrometa, first-person singular present subjunctive of entrometerse only used in se ... entrometa, syntactic variant of entrométase, third-person singular imperative of entrometerse", "(فقط در صورت‌های صرفیِ فعل «دخالت کردن» به‌کار می‌رود)"]]}
+{"word": "gobiernista", "pos": "adjective", "fa": [["governmental", "دولتی، وابسته به دولت"]]}
+{"word": "incomparablemente", "pos": "adverb", "fa": [["incomparably", "بی‌همتا، بی‌نظیرانه"]]}
+{"word": "persone", "pos": "verb", "fa": [["only used in me persone, first-person singular present subjunctive of personarse only used in se ... persone, syntactic variant of persónese, third-person singular imperative of personarse", "(فقط در صورت‌های صرفیِ فعل «حاضر شدن» به‌کار می‌رود)"]]}
+{"word": "precesión", "pos": "noun", "fa": [["precession", "تقدیم"]]}
+{"word": "tambero", "pos": "noun", "fa": [["innkeeper", "مهمان‌خانه‌دار"]]}
+{"word": "antipatriota", "pos": "adjective", "fa": [["antipatriotic (opposing patriotism)", "ضد میهن‌پرستی"]]}
+{"word": "antipatriota", "pos": "noun", "fa": [["antipatriot (one who shuns or opposes patriotism)", "ضد میهن‌پرست"]]}
+{"word": "carbunco", "pos": "noun", "fa": [["fire beetle", "سوسک آتشین"]]}
+{"word": "descreer", "pos": "verb", "fa": [["to discredit", "بی‌اعتبار کردن"]]}
+{"word": "lateralidad", "pos": "noun", "fa": [["laterality", "جانبی‌بودگی"]]}
+{"word": "psicofísico", "pos": "adjective", "fa": [["psychophysical", "روان‌تنی"]]}
+{"word": "bollera", "pos": "noun", "fa": [["dyke, lez (lesbian)", "لزبین، همجنس‌گرای زن"]]}
+{"word": "dendrita", "pos": "noun", "fa": [["a fossilized tree", "درخت فسیل‌شده"]]}
+{"word": "enervante", "pos": "noun", "fa": [["nerve gas", "گاز اعصاب"]]}
+{"word": "espasticidad", "pos": "noun", "fa": [["spasticity", "اسپاستیسیته، گرفتگی عضلانی"]]}
+{"word": "gomaespuma", "pos": "noun", "fa": [["an industrial product made of latex, spongy and soft to the touch", "فوم لاتکس، لاستیک اسفنجی"]]}
+{"word": "mosquetón", "pos": "noun", "fa": [["musket (firearm)", "تفنگ فتیله‌ای"]]}
+{"word": "pingüe", "pos": "adjective", "fa": [["fat, plump", "چاق، فربه"]]}
+{"word": "tenderete", "pos": "noun", "fa": [["festival, party", "جشن، مهمانی"]]}
+{"word": "trilobites", "pos": "noun", "fa": [["trilobite", "تریلوبیت"]]}
+{"word": "vocalizar", "pos": "verb", "fa": [["to vocalize", "آواز خواندن، با صدا بیان کردن"]]}
+{"word": "lule", "pos": "noun", "fa": [["Lule", "لولِه"]]}
+{"word": "peltre", "pos": "noun", "fa": [["pewter (tin alloy)", "آلیاژ قلع، پیوتر"]]}
+{"word": "rotacional", "pos": "noun", "fa": [["curl", "فر، پیچ‌وتاب"]]}
+{"word": "turbocompresor", "pos": "noun", "fa": [["turbocompressor", "توربوفشرده‌ساز"]]}
+{"word": "climatizador", "pos": "adjective", "fa": [["that climatizes", "تهویه‌کننده، تنظیم‌کنندهٔ آب‌وهوا"]]}
+{"word": "contorsionista", "pos": "noun", "fa": [["contortionist", "آکروباتِ انعطاف‌پذیر"]]}
+{"word": "depresor", "pos": "noun", "fa": [["depressor", "پایین‌آورنده، تضعیف‌کننده"]]}
+{"word": "huevear", "pos": "verb", "fa": [["to steal", "دزدیدن، سرقت کردن"]]}
+{"word": "indemnidad", "pos": "noun", "fa": [["indemnity", "غرامت، جبران خسارت"]]}
+{"word": "inflador", "pos": "noun", "fa": [["inflater, pumper (one who inflated/pumps something)", "بادکننده، پمپ‌کننده"]]}
+{"word": "melenudo", "pos": "adjective", "fa": [["long-haired", "مو بلند، پرمو"]]}
+{"word": "alquímico", "pos": "adjective", "fa": [["alchemical", "کیمیاگری، مربوط به کیمیاگری"]]}
+{"word": "crj", "pos": "noun", "fa": [["censored spelling of carajo", "(املای سانسورشدهٔ «کاراخو»، ناسزای اسپانیایی)"]]}
+{"word": "impostar", "pos": "verb", "fa": [["to project (the voice)", "صدا را رسا و پرطنین ادا کردن"]]}
+{"word": "interbloque", "pos": "noun", "fa": [["coalition", "ائتلاف"]]}
+{"word": "lactal", "pos": "adjective", "fa": [["only used in pan lactal", "(فقط در ترکیب «نان لاکتال» به‌کار می‌رود)"]]}
+{"word": "mingitorio", "pos": "noun", "fa": [["urinal", "ادرارگاه"]]}
+{"word": "monitorio", "pos": "noun", "fa": [["monitory", "اخطاری، هشداردهنده"]]}
+{"word": "neolengua", "pos": "noun", "fa": [["newspeak", "زبان نو"]]}
+{"word": "nomenklatura", "pos": "noun", "fa": [["nomenklatura", "نومنکلاتورا"]]}
+{"word": "partidor", "pos": "noun", "fa": [["divisor", "تقسیم‌کننده، مقسوم‌علیه"]]}
+{"word": "portuense", "pos": "adjective", "fa": [["port city", "شهری بندری"]]}
+{"word": "privatizador", "pos": "adjective", "fa": [["privatization", "خصوصی‌ساز"]]}
+{"word": "vegetable", "pos": "adjective", "fa": [["vegetable", "گیاهی، سبزی‌جاتی"]]}
+{"word": "batracio", "pos": "adjective", "fa": [["batrachian (of a frog or toad)", "قورباغه‌سان"]]}
+{"word": "descodificador", "pos": "adjective", "fa": [["decoding", "رمزگشا"]]}
+{"word": "desplumar", "pos": "verb", "fa": [["to break wind, to fart", "باد شکم خالی کردن، گوزیدن"]]}
+{"word": "eximente", "pos": "adjective", "fa": [["exempt", "معاف"]]}
+{"word": "indeclinable", "pos": "adjective", "fa": [["unavoidable", "اجتناب‌ناپذیر"]]}
+{"word": "racionero", "pos": "noun", "fa": [["prebendary", "مستمری‌بگیر کلیسایی"]]}
+{"word": "sileno", "pos": "noun", "fa": [["silene", "سیلن"]]}
+{"word": "tronista", "pos": "noun", "fa": [["the bachelor on a TV show that focuses on a competition to gain that bachelor's romantic interest", "شرکت‌کنندهٔ اصلی برنامهٔ همسریابی تلویزیونی"]]}
+{"word": "beaterio", "pos": "noun", "fa": [["beguinage", "بِگین‌خانه"]]}
+{"word": "cebollino", "pos": "noun", "fa": [["chive", "تره‌باریک"]]}
+{"word": "isométrico", "pos": "adjective", "fa": [["isometric", "هم‌مقیاس، ایزومتریک"]]}
+{"word": "leonero", "pos": "noun", "fa": [["lion tamer", "رام‌کنندهٔ شیر"]]}
+{"word": "paralelepípedo", "pos": "adjective", "fa": [["parallelepiped-shaped", "متوازی‌السطوح‌شکل"]]}
+{"word": "puchito", "pos": "noun", "fa": [["a buddy", "رفیق، دوست"]]}
+{"word": "requintar", "pos": "verb", "fa": [["to put the tuning up or down by five tones", "کوک را پنج پرده بالا یا پایین بردن"]]}
+{"word": "tejadillo", "pos": "noun", "fa": [["the tiled covering of the gallery of a trinquete", "سقف سفال‌پوشِ ایوانِ زمینِ بازی ترنکته"]]}
+{"word": "teleprompter", "pos": "noun", "fa": [["teleprompter", "تله‌پرومپتر"]]}
+{"word": "bienhechor", "pos": "noun", "fa": [["benefactor, welldoer", "نیکوکار، خیرخواه"]]}
+{"word": "bioceánico", "pos": "adjective", "fa": [["bioceanic", "میان‌اقیانوسی"]]}
+{"word": "blanquillo", "pos": "noun", "fa": [["tilefish (Malacanthidae spp.)", "ماهی کاشی"]]}
+{"word": "cacharrería", "pos": "noun", "fa": [["crockery", "ظروف سفالی و چینی"]]}
+{"word": "chachalaca", "pos": "noun", "fa": [["chatty (said of a person)", "ورّاج، پرحرف"]]}
+{"word": "integrativo", "pos": "adjective", "fa": [["supplementary", "تکمیلی"]]}
+{"word": "irrebatible", "pos": "adjective", "fa": [["unbeatable", "شکست‌ناپذیر"]]}
+{"word": "norvietnamita", "pos": "adjective", "fa": [["North Vietnamese", "ویتنام شمالی"]]}
+{"word": "piamontés", "pos": "adjective", "fa": [["Piedmontese", "پیه‌مونتی"]]}
+{"word": "protohistoria", "pos": "noun", "fa": [["protohistory", "پیشاتاریخ"]]}
+{"word": "republiqueta", "pos": "noun", "fa": [["republiqueta", "جمهوری کوچک"]]}
+{"word": "telemáticamente", "pos": "adverb", "fa": [["telematically", "از راه دور به‌صورت الکترونیکی"]]}
+{"word": "teseracto", "pos": "noun", "fa": [["tesseract", "تسرکت"]]}
+{"word": "encharcar", "pos": "verb", "fa": [["to sodden; to soak; to drench (to make or become very wet)", "غرقاب کردن، خیس کردن"]]}
+{"word": "enseñante", "pos": "adjective", "fa": [["teaching", "آموزشی، تدریسی"]]}
+{"word": "modernizador", "pos": "adjective", "fa": [["modernising", "نوساز، مدرن‌کننده"]]}
+{"word": "salinero", "pos": "adjective", "fa": [["salt-producing", "نمک‌زا، تولیدکنندهٔ نمک"]]}
+{"word": "angulación", "pos": "noun", "fa": [["angle, angulation", "زاویه‌گیری، زاویه"]]}
+{"word": "bulón", "pos": "noun", "fa": [["large bolt", "پیچ‌ومهرهٔ بزرگ، پیچ بزرگ"]]}
+{"word": "copey", "pos": "noun", "fa": [["autograph tree (Clusia rosea).", "درخت کوپی (درختی گرمسیری از گونهٔ کلوسیا روزئا)"]]}
+{"word": "farandulero", "pos": "adjective", "fa": [["conniving", "دسیسه‌چین، حیله‌گر"]]}
+{"word": "latero", "pos": "adjective", "fa": [["dull; boring", "کسل‌کننده، حوصله‌سربر"]]}
+{"word": "rasguear", "pos": "verb", "fa": [["to strum", "با مضراب نواختن، زخمه‌زدن"]]}
+{"word": "robotizar", "pos": "verb", "fa": [["to robotize/robotise, roboticize/roboticise", "رباتیزه کردن، خودکارسازی"]]}
+{"word": "visitadora", "pos": "noun", "fa": [["syringe", "سرنگ"], ["enema", "تنقیه"]]}
+{"word": "ciclístico", "pos": "adjective", "fa": [["cycling", "دوچرخه‌سواری، مربوط به دوچرخه‌سواری"]]}
+{"word": "dorador", "pos": "adjective", "fa": [["gilding", "طلاکاری‌کننده، زراندودکننده"]]}
+{"word": "fidelizar", "pos": "verb", "fa": [["to loyalize", "وفادار کردن، مشتری‌وفادار ساختن"]]}
+{"word": "lagunar", "pos": "adjective", "fa": [["lacunary", "ناقص، دارای خلأ"]]}
+{"word": "marketero", "pos": "adjective", "fa": [["marketing", "بازاریابی، مربوط به بازاریابی"]]}
+{"word": "mimetizar", "pos": "verb", "fa": [["to imitate", "تقلید کردن"]]}
+{"word": "espaciador", "pos": "adjective", "fa": [["space", "فاصله‌گذار، فاصله‌دهنده"]]}
+{"word": "huevazos", "pos": "noun", "fa": [["having brazen-faced, shameless, cheeky; to have some nerve, to be cheeky", "پررو بودن، بی‌شرم بودن"]]}
+{"word": "nonagésimo", "pos": "noun", "fa": [["ninetieth", "نودمین"]]}
+{"word": "pilcha", "pos": "noun", "fa": [["high-quality clothing", "لباس مرغوب، پوشاک باکیفیت"]]}
+{"word": "repoblador", "pos": "adjective", "fa": [["repopulating", "جمعیت‌افزا، دوباره ساکن‌کننده"], ["restocking", "ذخیره‌کننده، دوباره انبارکننده"]]}
+{"word": "repoblador", "pos": "noun", "fa": [["repopulator", "بازجمعیت‌دهنده"]]}
+{"word": "sial", "pos": "noun", "fa": [["sial", "سیال (لایهٔ بالایی پوستهٔ قاره‌ای)"]]}
+{"word": "vacunal", "pos": "adjective", "fa": [["vaccine", "واکسن، مربوط به واکسن"]]}
+{"word": "vinoteca", "pos": "noun", "fa": [["wine shop, winery", "فروشگاه شراب، شراب‌فروشی"]]}
+{"word": "concertino", "pos": "noun", "fa": [["concertmaster", "کنسرت‌مایستر، سرگروه ارکستر"]]}
+{"word": "desequilibrante", "pos": "adjective", "fa": [["unbalanced", "نامتعادل، برهم‌زنندهٔ تعادل"]]}
+{"word": "eutrofización", "pos": "noun", "fa": [["eutrophication", "غنی‌شدن آب از مواد مغذی"]]}
+{"word": "gastrónomo", "pos": "noun", "fa": [["gastronome; gourmet (a person who appreciates good food)", "خوراک‌شناس، خوش‌خوراک‌شناس"]]}
+{"word": "horro", "pos": "adjective", "fa": [["maintained at the expense of the owners or ranchers", "تأمین‌شده به هزینهٔ صاحبان یا دامداران"]]}
+{"word": "ladrador", "pos": "adjective", "fa": [["barking, barky (prone to bark)", "پارس‌کننده"]]}
+{"word": "perigeo", "pos": "noun", "fa": [["perigee", "حضیض زمینی"]]}
+{"word": "perjurar", "pos": "verb", "fa": [["to swear (promise)", "قسم خوردن، سوگند یاد کردن"]]}
+{"word": "preciosismo", "pos": "noun", "fa": [["préciosité (French writing style)", "سبک نازک‌اندیشانهٔ ادبی"]]}
+{"word": "resma", "pos": "noun", "fa": [["ream (quantity of paper)", "بستهٔ کاغذ (معمولاً ۵۰۰ برگ)"]]}
+{"word": "yanacona", "pos": "noun", "fa": [["yanacona", "یاناکونا"]]}
+{"word": "amenazadoramente", "pos": "adverb", "fa": [["menacingly, threateningly", "تهدیدآمیزانه، با لحنی تهدیدکننده"]]}
+{"word": "arroyuelo", "pos": "noun", "fa": [["hyssop loosestrife (Lythrum hyssopifolia)", "لوتروم هیستوپیفولیا"]]}
+{"word": "bailongo", "pos": "adjective", "fa": [["dance", "رقصی"]]}
+{"word": "blandura", "pos": "noun", "fa": [["praise", "ستایش، تحسین"]]}
+{"word": "guarnir", "pos": "verb", "fa": [["to reeve", "طناب را از قرقره گذراندن"]]}
+{"word": "indoamericano", "pos": "noun", "fa": [["Amerindian", "سرخ‌پوست آمریکایی"]]}
+{"word": "infradotar", "pos": "verb", "fa": [["to under-endow", "کمتر از حد لازم وقف یا اعطا کردن"]]}
+{"word": "intestar", "pos": "verb", "fa": [["to fit in; to fit with", "جفت‌وجور شدن، جور درآمدن"]]}
+{"word": "kumite", "pos": "noun", "fa": [["kumite", "کومیتِه"]]}
+{"word": "prevaricador", "pos": "adjective", "fa": [["prevaricating", "خلاف‌گو، دروغ‌پرداز"]]}
+{"word": "cauterizar", "pos": "verb", "fa": [["to brand", "داغ کردن، نشان‌گذاری با داغ"]]}
+{"word": "cuadril", "pos": "noun", "fa": [["hock (meat)", "مغز ران (گوشت)"]]}
+{"word": "fusa", "pos": "noun", "fa": [["demisemiquaver", "دولاچنگ"]]}
+{"word": "gastador", "pos": "noun", "fa": [["sapper", "نیروگذار، سرباز مهندس رزمی"]]}
+{"word": "posgraduado", "pos": "noun", "fa": [["postgraduate", "دانش‌آموختهٔ تحصیلات تکمیلی"]]}
+{"word": "pulsional", "pos": "adjective", "fa": [["impulsive", "تکانه‌ای، غریزی"]]}
+{"word": "remojada", "pos": "noun", "fa": [["soaking", "خیساندن، خیس‌خوردن"]]}
+{"word": "ruralista", "pos": "noun", "fa": [["ruralist", "طرفدار روستانشینی"]]}
+{"word": "tarrina", "pos": "noun", "fa": [["spindle (A plastic container for packaging optical discs. Bulk blank CDs, DVDs, and BDs are often sold in such a package.)", "محفظهٔ پلاستیکی دیسک‌های نوری"]]}
+{"word": "tollo", "pos": "noun", "fa": [["dogfish", "کوسه‌ماهی"]]}
+{"word": "acomodamiento", "pos": "noun", "fa": [["accommodation", "سازگاری، جاگیری"]]}
+{"word": "autodestruye", "pos": "verb", "fa": [["only used in se autodestruye, third-person singular present indicative of autodestruirse only used in te ... autodestruye, syntactic variant of autodestrúyete, second-person singular imperative of autodestruirse", "(در ساخت‌های بازتابیِ مربوط، به معنای نابود کردن خود)"]]}
+{"word": "bise", "pos": "noun", "fa": [["encore", "تشویق دوباره"]]}
+{"word": "fario", "pos": "noun", "fa": [["only used in mal fario", "(فقط در ترکیب بدیمنی)"]]}
+{"word": "impromptu", "pos": "adverb", "fa": [["synonym of in promptu", "بی‌درنگ، فی‌البداهه"]]}
+{"word": "impromptu", "pos": "noun", "fa": [["impromptu", "بداهه‌گویی"]]}
+{"word": "neuroimagen", "pos": "noun", "fa": [["neuroimage", "تصویربرداری عصبی"]]}
+{"word": "ocelo", "pos": "noun", "fa": [["the eye of arthropods", "چشم سادهٔ بندپایان"]]}
+{"word": "petimetre", "pos": "noun", "fa": [["dandy, fop", "جلف‌مآب، شیک‌پوشِ خودنما"]]}
+{"word": "poya", "pos": "adjective", "fa": [["Poya", "پویا"]]}
+{"word": "poya", "pos": "noun", "fa": [["Poya", "پویا"]]}
+{"word": "resienta", "pos": "verb", "fa": [["only used in me resienta, first-person singular present subjunctive of resentirse only used in se ... resienta, syntactic variant of resiéntase, third-person singular imperative of resentirse", "(در ساخت بازتابی، به معنای رنجیدن یا دلخور شدن)"]]}
+{"word": "verticilo", "pos": "noun", "fa": [["whorl", "چرخهٔ برگ"]]}
+{"word": "aguachile", "pos": "noun", "fa": [["a watery chili-based broth from Mexico", "آبگوشت رقیقِ فلفلی مکزیکی"]]}
+{"word": "capulín", "pos": "noun", "fa": [["Jamaican nettletree", "درخت گزنهٔ جامائیکایی"]]}
+{"word": "carlina", "pos": "noun", "fa": [["carline", "خارِ کارلینا"]]}
+{"word": "chufa", "pos": "noun", "fa": [["tiger nut (edible tuber of that plant)", "سعد خوراکی، بادام‌زمینی‌ببری"]]}
+{"word": "etnohistoria", "pos": "noun", "fa": [["ethnohistory", "قوم‌تاریخ‌نگاری"]]}
+{"word": "famosamente", "pos": "adverb", "fa": [["famously", "به‌طرز مشهوری، معروفانه"]]}
+{"word": "inimaginablemente", "pos": "adverb", "fa": [["unimaginably", "به‌طرز تصورناپذیری"]]}
+{"word": "agrarismo", "pos": "noun", "fa": [["agrarianism (philosophy that advocates an equitable distribution of land)", "زمین‌گرایی، طرفداری از توزیع عادلانهٔ زمین"]]}
+{"word": "arfar", "pos": "verb", "fa": [["to nod, to rock (at sea)", "سر تکان دادن، در دریا تاب خوردن"]]}
+{"word": "cabrilla", "pos": "noun", "fa": [["comber (fish)", "ماهی کُمبر"]]}
+{"word": "carlinga", "pos": "noun", "fa": [["carling", "تیرک عرضیِ نگهدارنده"]]}
+{"word": "entrometan", "pos": "verb", "fa": [["only used in se entrometan, third-person plural present subjunctive of entrometerse only used in se ... entrometan, syntactic variant of entrométanse, third-person plural imperative of entrometerse", "(در ساخت بازتابی، به معنای دخالت کردن)"]]}
+{"word": "geoingeniería", "pos": "noun", "fa": [["geoengineering", "مهندسی زمین"]]}
+{"word": "hipotonía", "pos": "noun", "fa": [["hypotonia", "کم‌تونی"]]}
+{"word": "opinólogo", "pos": "noun", "fa": [["opinionated person, especially one who expresses their opinions about all kinds of topics, usually in the media", "همه‌چیزدانِ رسانه‌ای، صاحب‌نظرِ پرحرف"]]}
+{"word": "ponchito", "pos": "noun", "fa": [["antpitta", "مورچه‌پیتا"]]}
+{"word": "valorativo", "pos": "adjective", "fa": [["appraising", "ارزیابانه"]]}
+{"word": "viudita", "pos": "noun", "fa": [["Patagonian tyrant (Colorhamphus parvirostris)", "مگس‌گیر پاتاگونیایی"]]}
+{"word": "volqueta", "pos": "noun", "fa": [["dumpster", "کامیون کمپرسی"]]}
+{"word": "zafo", "pos": "preposition", "fa": [["besides, except, with the exception of", "به‌جز، به‌استثنای"]]}
+{"word": "ñeque", "pos": "noun", "fa": [["synonym of nuco.", "نوکو"]]}
+{"word": "capitación", "pos": "noun", "fa": [["poll tax", "مالیات سرانه"]]}
+{"word": "hullero", "pos": "adjective", "fa": [["bituminous coal", "زغال‌سنگ قیری"]]}
+{"word": "perrero", "pos": "noun", "fa": [["dogcatcher", "گیرندهٔ سگ‌های ولگرد"]]}
+{"word": "plantín", "pos": "noun", "fa": [["pot plant; houseplant", "گیاه گلدانی، گیاه آپارتمانی"]]}
+{"word": "reflexivamente", "pos": "adverb", "fa": [["reflexively", "به‌طور انعکاسی"]]}
+{"word": "altomedieval", "pos": "adjective", "fa": [["Early Middle Ages; early Medieval", "اوایل قرون وسطایی"]]}
+{"word": "cantil", "pos": "noun", "fa": [["a small lizard", "مارمولک کوچک"]]}
+{"word": "constitucionalización", "pos": "noun", "fa": [["constitutionalization", "قانون اساسی‌سازی"]]}
+{"word": "cívicamente", "pos": "adverb", "fa": [["civically", "از نظر مدنی"]]}
+{"word": "motorhome", "pos": "noun", "fa": [["motorhome", "خانه‌موتوری"]]}
+{"word": "prevaricar", "pos": "verb", "fa": [["to prevaricate", "از حقیقت منحرف شدن، خلاف واقع گفتن"], ["to commit perjury", "شهادت دروغ دادن"]]}
+{"word": "terrazo", "pos": "noun", "fa": [["land portrayed in a landscape", "زمینِ نقش‌شده در منظره"]]}
+{"word": "traversa", "pos": "noun", "fa": [["stay", "مهار، پشت‌بند"]]}
+{"word": "contoneo", "pos": "noun", "fa": [["swaying, shimmying, shaking", "تاب‌خوردن، لرزش"]]}
+{"word": "enfiteusis", "pos": "noun", "fa": [["emphyteusis", "اجارهٔ بلندمدت زمین با حق استفاده"]]}
+{"word": "engarzar", "pos": "verb", "fa": [["to get tangled", "گیر کردن، درهم پیچیدن"]]}
+{"word": "ería", "pos": "noun", "fa": [["large parcel of subdivided farmland", "قطعه‌زمین بزرگِ تقسیم‌شده به زمین‌های کشاورزی"]]}
+{"word": "isoterma", "pos": "noun", "fa": [["isotherm", "خط هم‌دما"]]}
+{"word": "macaron", "pos": "noun", "fa": [["macaron", "ماکارون"]]}
+{"word": "pulidor", "pos": "noun", "fa": [["polish", "صیقل، پولیش"]]}
+{"word": "semitismo", "pos": "noun", "fa": [["Semitism", "سامیت‌گرایی"]]}
+{"word": "transístmico", "pos": "adjective", "fa": [["transisthmic", "فراخشکی‌باریکه‌ای"]]}
+{"word": "zampoña", "pos": "noun", "fa": [["pan flute", "پن‌فلوت، نی‌انبان آندی"]]}
+{"word": "anticoagulación", "pos": "noun", "fa": [["anticoagulation", "ضدانعقادسازی، جلوگیری از انعقاد خون"]]}
+{"word": "biotipo", "pos": "noun", "fa": [["biotype", "زیست‌گونه، تیپ زیستی"]]}
+{"word": "demostrador", "pos": "noun", "fa": [["demonstrator", "نمایش‌دهنده، اثبات‌کننده"]]}
+{"word": "inasible", "pos": "adjective", "fa": [["unattainable, unseizable", "دست‌نیافتنی، چنگ‌نیامدنی"]]}
+{"word": "locuacidad", "pos": "noun", "fa": [["flippancy", "پرگوییِ سبک‌سرانه"]]}
+{"word": "platanero", "pos": "noun", "fa": [["bananquit (Coereba flaveola)", "عسلی‌خوار"]]}
+{"word": "serreta", "pos": "noun", "fa": [["merganser (bird in genus Mergus)", "مرگانسر"]]}
+{"word": "zurcir", "pos": "verb", "fa": [["to screw", "پیچاندن، گول‌زدن"]]}
+{"word": "bajel", "pos": "noun", "fa": [["a type of historical ship", "کشتی تاریخی"]]}
+{"word": "clubhouse", "pos": "noun", "fa": [["clubhouse", "باشگاه"]]}
+{"word": "entorchado", "pos": "noun", "fa": [["victory", "پیروزی"]]}
+{"word": "finisecular", "pos": "adjective", "fa": [["fin de siècle", "پایان‌سده‌ای"]]}
+{"word": "mercero", "pos": "noun", "fa": [["dealer; haberdasher; trader", "خرازی‌فروش، بازرگان"]]}
+{"word": "recitador", "pos": "adjective", "fa": [["reciting", "خوانشی، دکلمه‌ای"]]}
+{"word": "achinar", "pos": "verb", "fa": [["to become slant-eyed", "چشم‌بادامی شدن"]]}
+{"word": "autotitulado", "pos": "adjective", "fa": [["self-titled", "خودنامیده، خودعنوان‌داده"]]}
+{"word": "autotitularse", "pos": "verb", "fa": [["to title oneself; to call oneself", "خود را نامیدن، خود را خواندن"]]}
+{"word": "clónico", "pos": "adjective", "fa": [["cloned, identical", "همسانِ شبیه‌سازی‌شده، یکسان"]]}
+{"word": "copetón", "pos": "noun", "fa": [["flycatcher", "مگس‌گیر"]]}
+{"word": "escaleno", "pos": "adjective", "fa": [["scalene (of a triangle, having no sides of equal length)", "ناهم‌ضلع"]]}
+{"word": "pokeparada", "pos": "noun", "fa": [["PokéStop", "پوک‌استاپ"]]}
+{"word": "arquitrabe", "pos": "noun", "fa": [["architrave", "سرستون‌تیر، تیرِ افقیِ بالای ستون‌ها"]]}
+{"word": "capeto", "pos": "noun", "fa": [["boss", "رئیس، سرپرست"]]}
+{"word": "desvirgar", "pos": "verb", "fa": [["to deflower", "بکارت‌زدایی کردن، دوشیزگی را گرفتن"]]}
+{"word": "jícara", "pos": "noun", "fa": [["head", "سر"]]}
+{"word": "resintiendo", "pos": "verb", "fa": [["only used in se ... resintiendo, syntactic variant of resintiéndose, gerund of resentirse", "(صورت صرفیِ فعل «رنجیدن از» در حالت استمراری)"]]}
+{"word": "socaire", "pos": "noun", "fa": [["lee (a place protected from the wind)", "پناهگاهِ باد، جای محفوظ از باد"]]}
+{"word": "titilar", "pos": "verb", "fa": [["to titillate", "برانگیختن، تحریک کردن"]]}
+{"word": "tresillo", "pos": "noun", "fa": [["triplet", "سه‌تایی"]]}
+{"word": "uveítis", "pos": "noun", "fa": [["uveitis", "یووئیت"]]}
+{"word": "cantamañanas", "pos": "noun", "fa": [["bullshitter", "لاف‌زن، یاوه‌گو"]]}
+{"word": "conservativo", "pos": "adjective", "fa": [["conservative (that conserves)", "حافظ، نگه‌دارنده"]]}
+{"word": "festón", "pos": "noun", "fa": [["festoon", "گل‌کاری آویز، ریسهٔ تزئینی"]]}
+{"word": "marquesita", "pos": "noun", "fa": [["a dessert made from a thin wafer rolled into a tube and stuffed with cheese and sweet fillings", "مارکسیتا (وافل نازک لوله‌شده با پنیر و مواد شیرین)"]]}
+{"word": "oficinal", "pos": "adjective", "fa": [["officinal", "دارویی، مربوط به داروخانه"]]}
+{"word": "parcelamiento", "pos": "noun", "fa": [["neighbourhood", "محله"]]}
+{"word": "vestuarista", "pos": "noun", "fa": [["costumer", "طراح لباس، لباس‌دار"]]}
+{"word": "atrapamoscas", "pos": "noun", "fa": [["flycatcher (bird)", "مگس‌گیر"]]}
+{"word": "bauprés", "pos": "noun", "fa": [["bowsprit", "دکلِ دماغهٔ کشتی"]]}
+{"word": "chorotega", "pos": "adjective", "fa": [["Chorotega", "چوروتگا"]]}
+{"word": "descojone", "pos": "verb", "fa": [["only used in me descojone, first-person singular present subjunctive of descojonarse only used in se ... descojone, syntactic variant of descojónese, third-person singular imperative of descojonarse", "(صورت صرفیِ فعل رکیک «از خنده روده‌بُر شدن»)"]]}
+{"word": "excusable", "pos": "adjective", "fa": [["excusable", "قابل بخشش، موجه"]]}
+{"word": "melopea", "pos": "noun", "fa": [["melopoeia", "ملوپیا (آهنگ‌پردازیِ کلام)"]]}
+{"word": "moledor", "pos": "adjective", "fa": [["grinding", "آسیاب‌کننده، خردکننده"]]}
+{"word": "orbitador", "pos": "adjective", "fa": [["orbiting", "مدارگرد"]]}
+{"word": "roncador", "pos": "noun", "fa": [["roncador", "خرناس‌کش"]]}
+{"word": "torete", "pos": "noun", "fa": [["topic", "موضوع"]]}
+{"word": "booktuber", "pos": "noun", "fa": [["booktuber", "بوک‌تیوبر"]]}
+{"word": "criopreservación", "pos": "noun", "fa": [["cryopreservation", "سرمادهانی"]]}
+{"word": "encuerar", "pos": "verb", "fa": [["to live together (as a couple), to shack up", "با هم زندگی کردن"]]}
+{"word": "galantear", "pos": "verb", "fa": [["to make love with", "عشق‌بازی کردن"]]}
+{"word": "guaba", "pos": "noun", "fa": [["synonym of guama", "گواما"]]}
+{"word": "inferiormente", "pos": "adverb", "fa": [["inferiorly", "به‌طور پست‌تر"]]}
+{"word": "lanzón", "pos": "noun", "fa": [["langsat", "لانگسات"]]}
+{"word": "planchazo", "pos": "noun", "fa": [["cock-up", "شیرجهٔ شکم‌رو"]]}
+{"word": "pupú", "pos": "noun", "fa": [["automobile; car", "ماشین، خودرو"]]}
+{"word": "sieso", "pos": "noun", "fa": [["penis", "آلت تناسلی مرد"]]}
+{"word": "absorbancia", "pos": "noun", "fa": [["absorbance", "جذب"]]}
+{"word": "alteño", "pos": "adjective", "fa": [["someone from El Alto, Bolivia", "اهل ال‌آلتو"]]}
+{"word": "coleo", "pos": "noun", "fa": [["synonym of coleadura", "(هم‌معنیِ کولئادورا)"]]}
+{"word": "entrecasa", "pos": "noun", "fa": [["only used in de entrecasa", "(فقط در عبارت «دِ اِنترِکاسا» به‌کار می‌رود)"]]}
+{"word": "penillanura", "pos": "noun", "fa": [["peneplain", "نیمه‌جلگه"]]}
+{"word": "superhumano", "pos": "adjective", "fa": [["superhuman", "ابرانسانی"]]}
+{"word": "trascoro", "pos": "noun", "fa": [["retrochoir", "پشتِ جایگاه گروه کر"]]}
+{"word": "adentre", "pos": "verb", "fa": [["only used in me adentre, first-person singular present subjunctive of adentrarse only used in se ... adentre, syntactic variant of adéntrese, third-person singular imperative of adentrarse", "(فقط در صورت صرف‌شدهٔ فعلِ آدِنترارسِه به‌کار می‌رود)"]]}
+{"word": "eidético", "pos": "adjective", "fa": [["eidetic", "ایدتیک"]]}
+{"word": "futurible", "pos": "adjective", "fa": [["worthy of promotion", "شایستهٔ ارتقا"]]}
+{"word": "osteópata", "pos": "noun", "fa": [["osteopath", "درمانگر استخوان‌درمانی"]]}
+{"word": "paleólogo", "pos": "noun", "fa": [["paleologist", "دیرین‌شناس"]]}
+{"word": "remolón", "pos": "adjective", "fa": [["foolish", "احمقانه، ابلهانه"]]}
+{"word": "remunicipalización", "pos": "noun", "fa": [["remunicipalization", "شهرداری‌سازیِ مجدد"]]}
+{"word": "álabe", "pos": "noun", "fa": [["tappet on a fulling wheel", "زبانهٔ چرخ پُرزکوب"], ["a barrier such as a mat on the side of a carriage so he who drives it does not fall out", "مانعِ کنارهٔ ارابه برای جلوگیری از افتادن راننده"]]}
+{"word": "abrazador", "pos": "adjective", "fa": [["embracing, hugging", "درآغوش‌گیرنده، بغل‌کننده"]]}
+{"word": "casquero", "pos": "noun", "fa": [["offal seller", "فروشندهٔ احشاء"]]}
+{"word": "desairado", "pos": "adjective", "fa": [["underrated", "کم‌ارزش شمرده‌شده، دست‌کم‌گرفته‌شده"]]}
+{"word": "descojonando", "pos": "verb", "fa": [["only used in se ... descojonando, syntactic variant of descojonándose, gerund of descojonarse", "(فقط در ساختار انعکاسی؛ شکلِ مصدریِ استمراریِ فعل عامیانهٔ «از خنده روده‌بُر شدن»)"]]}
+{"word": "pactista", "pos": "noun", "fa": [["pactist", "طرفدار پیمان‌گرایی"]]}
+{"word": "pinnado", "pos": "adjective", "fa": [["pinnate", "شانه‌ای"]]}
+{"word": "putería", "pos": "noun", "fa": [["piss-take", "دست‌انداختن، مسخره‌بازی"]]}
+{"word": "bígamo", "pos": "adjective", "fa": [["bigamous", "دوهمسره"]]}
+{"word": "bígamo", "pos": "noun", "fa": [["bigamist", "دوهمسر"]]}
+{"word": "contera", "pos": "noun", "fa": [["icing on the cake", "چیزِ اضافه و خوشایند، مزیتِ نهایی"]]}
+{"word": "espadín", "pos": "noun", "fa": [["sprat", "ماهی کیلکا"]]}
+{"word": "fotonovela", "pos": "noun", "fa": [["photonovel", "رمان تصویری"]]}
+{"word": "persigna", "pos": "verb", "fa": [["only used in se persigna, third-person singular present indicative of persignarse only used in te ... persigna, syntactic variant of persígnate, second-person singular imperative of persignarse", "(فقط در ساخت‌های انعکاسی؛ شکل صرف‌شدهٔ فعلِ صلیب‌کشیدن)"]]}
+{"word": "trinche", "pos": "noun", "fa": [["fork", "چنگال"]]}
+{"word": "arepera", "pos": "noun", "fa": [["arepa seller (something which sells arepas)", "فروشندهٔ آرپا، آرپا‌فروشی"]]}
+{"word": "caddie", "pos": "noun", "fa": [["caddie (in golf)", "چوب‌بر گلف، دستیار گلف‌باز"]]}
+{"word": "comiquita", "pos": "noun", "fa": [["animated cartoon, cartoon animation", "پویانمایی کارتونی، کارتون"]]}
+{"word": "cuentakilómetros", "pos": "noun", "fa": [["speedometer", "سرعت‌سنج"]]}
+{"word": "masetero", "pos": "noun", "fa": [["masseter", "ماستر، ماهیچهٔ جونده"]]}
+{"word": "papamoscas", "pos": "noun", "fa": [["flycatcher", "مگس‌گیر"]]}
+{"word": "preclasificado", "pos": "noun", "fa": [["seed", "بذر، سید"]]}
+{"word": "tremendista", "pos": "adjective", "fa": [["crude, foul or coarse as typical of the literary technique of tremendismo", "زمخت، رکیک"]]}
+{"word": "témpora", "pos": "noun", "fa": [["Ember day", "روزِ روزهٔ فصلی مسیحیان"]]}
+{"word": "témporas", "pos": "noun", "fa": [["Ember days", "روزهای روزهٔ فصلی مسیحیان"]]}
+{"word": "anterógrado", "pos": "adjective", "fa": [["anterograde", "پیش‌رونده، رو به جلو"]]}
+{"word": "buenista", "pos": "adjective", "fa": [["do-gooding", "خیرخواهانه‌نمایانه"]]}
+{"word": "buenista", "pos": "noun", "fa": [["do-gooder (someone who supports buenismo)", "خیرخواه‌نمای افراطی"]]}
+{"word": "castear", "pos": "verb", "fa": [["to cast", "بازیگری انتخاب کردن"]]}
+{"word": "comecocos", "pos": "noun", "fa": [["Pac-Man", "پک‌من"]]}
+{"word": "estampido", "pos": "noun", "fa": [["hit, blow, strike", "ضربه، کوبش"]]}
+{"word": "litre", "pos": "noun", "fa": [["Lithraea caustica, a Chilean tree or bush.", "درخت لیترا"]]}
+{"word": "odómetro", "pos": "noun", "fa": [["pedometer, step counter (device that measures the number of steps taken)", "قدم‌شمار"]]}
+{"word": "piñuela", "pos": "noun", "fa": [["penguin (Bromelia pinguin)", "پنگوئن‌بروملیا"], ["the edible fruit from this tree", "میوهٔ خوراکی پنگوئن‌بروملیا"]]}
+{"word": "satisfactor", "pos": "noun", "fa": [["basic need", "نیاز پایه"]]}
+{"word": "validador", "pos": "adjective", "fa": [["validating", "اعتباربخش"]]}
+{"word": "antroposofía", "pos": "noun", "fa": [["anthroposophy", "انسان‌شناسی معنوی"]]}
+{"word": "arrorró", "pos": "phrase", "fa": [["Canaries, Cuban, Colombian, Venezuelan, and Uruguayan form of arroró", "لالایی"]]}
+{"word": "biodigestor", "pos": "noun", "fa": [["biodigester", "زیست‌گوار"]]}
+{"word": "boquear", "pos": "verb", "fa": [["to pronounce", "تلفظ کردن"], ["to utter", "بر زبان آوردن، ادا کردن"]]}
+{"word": "desdichadamente", "pos": "adverb", "fa": [["unhappily", "بدبختانه، شوربختانه"]]}
+{"word": "esquematismo", "pos": "noun", "fa": [["schematic", "طرح‌واره‌گرایی، شماتیک‌بودن"]]}
+{"word": "parcialización", "pos": "noun", "fa": [["partialization", "جزئی‌سازی، بخش‌بندی"]]}
+{"word": "pentámetro", "pos": "noun", "fa": [["pentameter, pentametre", "پنج‌پایی"]]}
+{"word": "sertanejo", "pos": "adjective", "fa": [["sertanejo", "سرتانیخو (وابسته به مناطق داخلی برزیل)"]]}
+{"word": "wakeboard", "pos": "noun", "fa": [["wakeboarding", "ویک‌بوردسواری"]]}
+{"word": "cluniacense", "pos": "adjective", "fa": [["Cluniac", "کلونیایی، وابسته به کلونی"]]}
+{"word": "dehiscente", "pos": "adjective", "fa": [["dehiscent", "شکوفا‌شونده (در گیاه‌شناسی: بازشونده برای آزاد کردن دانه یا گرده)"]]}
+{"word": "denominativo", "pos": "adjective", "fa": [["denominative", "اشتقاقی، نام‌ساز"]]}
+{"word": "denominativo", "pos": "noun", "fa": [["denominative", "واژهٔ اشتقاقی، نام‌ساز"]]}
+{"word": "galvanización", "pos": "noun", "fa": [["galvanization", "گالوانیزه‌کردن، برق‌گالوانی"]]}
+{"word": "tipismo", "pos": "noun", "fa": [["typicalness", "ویژگی‌نمایی، شاخص‌بودن"]]}
+{"word": "toche", "pos": "noun", "fa": [["any of various tanagers", "یکی از انواع پرندگان تاناجر"]]}
+{"word": "trasegar", "pos": "noun", "fa": [["travels, journeying", "سفرها، سفرکردن"]]}
+{"word": "al pie", "pos": "adverb", "fa": [["approximately", "تقریباً، حدوداً"]]}
+{"word": "alguna vez", "pos": "adverb", "fa": [["ever (at any time)", "هرگز، زمانی"]]}
+{"word": "anisar", "pos": "noun", "fa": [["anise field", "مزرعهٔ انیسون"]]}
+{"word": "así que asado", "pos": "adverb", "fa": [["synonym of así como así", "همین‌طوری، بی‌دلیل"]]}
+{"word": "banda sonora", "pos": "noun", "fa": [["speed bump", "دست‌انداز"]]}
+{"word": "como si", "pos": "conjunction", "fa": [["even if … it doesn't matter/I don't care", "حتی اگر... مهم نیست، هرچه می‌خواهد بشود"]]}
+{"word": "como un guante", "pos": "adverb", "fa": [["docile; tamed", "رام و مطیع، اهلی"]]}
+{"word": "de previo y especial pronunciamiento", "pos": "adjective", "fa": [["(being a) special rule", "(در حقوق: مربوط به قاعده‌ای ویژه که باید پیشاپیش درباره‌اش تصمیم‌گیری شود)"]]}
+{"word": "dominio público", "pos": "noun", "fa": [["public domain (the feature of intellectual property being not protected under patent or copyright)", "مالکیت عمومی، حوزهٔ آثار فاقد حمایت حق نشر یا ثبت اختراع"]]}
+{"word": "droga de diseño", "pos": "noun", "fa": [["designer drug", "مخدر دست‌ساز"]]}
+{"word": "estar que", "pos": "verb", "fa": [["Used before another conjugated verb (typically in present indicative) to denote a present or ongoing action or state. Not dissimilar to -ing in English.", "(پیش از فعل صرف‌شده برای بیان عمل یا حالت جاری)"]]}
+{"word": "fuera de su acuerdo", "pos": "phrase", "fa": [["insane", "دیوانه، خل‌وچل"]]}
+{"word": "grupo corona", "pos": "noun", "fa": [["crown group", "گروه تاجی"]]}
+{"word": "irse al carajo", "pos": "verb", "fa": [["to go fuck oneself; to go to hell", "به جهنم رفتن، گم‌شدن"]]}
+{"word": "me cago en mi manto", "pos": "phrase", "fa": [["synonym of me cago en la leche", "(ناسزا برای ابراز خشم یا شگفتی)"]]}
+{"word": "me cago en San Pito Pato", "pos": "phrase", "fa": [["synonym of me cago en la leche", "(ناسزا برای ابراز خشم یا شگفتی)"]]}
+{"word": "no tener vuelta de hoja", "pos": "verb", "fa": [["To be untouchable; hold up", "بی‌چون‌وچرا بودن، استوار و پابرجا ماندن"]]}
+{"word": "papel de China", "pos": "noun", "fa": [["tissue paper (for gift bags or to wrap delicate items)", "کاغذ پوستی نازک، کاغذ کادو نازک"]]}
+{"word": "somos el mejor país de Chile", "pos": "phrase", "fa": [["Used to express exaggerated national pride or as a humorous self-deprecating phrase implying that Chile is the best country in the world. Often used ironically, in memes, or simply as a humorous catchphrase.", "(عبارتی طنزآمیز و اغراق‌آمیز برای بیان غرور ملی شیلی یا خودتحقیری)"]]}
+{"word": "vino de mesa", "pos": "noun", "fa": [["table wine", "شراب سفره، شراب معمولی"]]}

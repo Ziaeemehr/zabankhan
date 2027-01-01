@@ -28,7 +28,7 @@ CMU = SRC / "cmudict.dict"
 OEWN = SRC / "oewn.xml.gz"
 WIKT_FA = HERE / "data/en-fa-wiktionary.json"
 SHIRIN = Path("/private/tmp/claude-501/s/294583084924/scratchpad/shirin/dictionary.jsonl")
-MAX_SHARD = 999_999
+MAX_SHARD = 950_000  # the packs refuse 1 MB; improve_pack.py adds text after the split
 VERSION_SRC = ("English Wiktionary via kaikki.org (CC BY-SA 4.0); Open English WordNet 2024 (CC BY 4.0); "
                "CMU Pronouncing Dictionary; wordfreq")
 

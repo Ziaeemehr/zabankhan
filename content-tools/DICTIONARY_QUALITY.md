@@ -28,3 +28,24 @@ Tatoeba sentences are CC BY 2.0 FR. Publish `tatoeba_credits.tsv` with the pack 
 | German | 95.9% | 98.4% | 3,972 |
 | Italian | 97.9% | 98.9% | 3,692 |
 | Russian | 96.9% | 98.3% | 4,333 |
+
+## Growing the packs to 40,000 headwords, January 2027
+
+The published es, de, it and ru packs are built with `--limit 40000`; the builders still default to 25,000.
+Copy the newest work database into the output folder first: a rebuild keeps every Persian sense that already passed.
+The databases of this build are in `out/grow40/<lang>/<lang>_work.sqlite` (not in git).
+
+1. `build_<lang>_dictionary.py --limit 40000 --out DIR`, then `select_en_persian.py`, `judge_en_persian.py --all`,
+   `select_en_persian.py --status uncertain` and the judge once more.
+2. `build_<lang>_dictionary.py --out DIR --with-persian`, then `improve_pack.py apply` with `data/<lang>-quality.jsonl`.
+   Never run `--with-persian` on a pack that was already changed by `apply`: its senses have moved and meanings get lost.
+   Build from the dump again first.
+3. `improve_pack.py fill`, and add the accepted meanings to `data/<lang>-quality.jsonl`.
+4. Import, reverse index, validate. The importer drops `tatoeba_credits.tsv` and its note in `index.json`: put both back.
+
+| Language | Entries | Senses with Persian |
+|---|---|---|
+| Spanish | 50,505 | 98.6% |
+| German | 44,164 | 98.9% |
+| Italian | 48,080 | 99.0% |
+| Russian | 42,398 | 98.4% |

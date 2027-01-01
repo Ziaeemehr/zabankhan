@@ -504,7 +504,7 @@
 {"word": "официальный", "pos": "adjective", "example": ["official", "А у этой программы есть официальный сайт?", "", "این برنامه وب‌سایت رسمی دارد؟"]}
 {"word": "представлять", "pos": "verb", "example": ["to represent, to be", "Технологии также могут представлять опасность для человека.", "", "فناوری‌ها همچنین می‌توانند برای انسان خطرآفرین باشند."]}
 {"word": "умереть", "pos": "verb", "example": ["", "При контро́ле с мое́й стороны́ ни оди́н ребёнок не до́лжен умере́ть от го́лода.", "Not one child will have to die of hunger under my watch.", "در دوران مسئولیت من، هیچ کودکی نباید از گرسنگی بمیرد."]}
-{"word": "уйти", "pos": "verb", "example": ["to leave, to depart, to go (away) (by foot)", "Сейчас я должен уйти, но я вернусь.", "", "الان باید بروم، اما برمی‌گردم."]}
+{"word": "уйти", "pos": "verb", "example": ["to leave, to depart, to go (away) (by foot)", "Сейчас я должен уйти, но я вернусь.", "", "الان باید بروم، اما برمی‌گردم."], "fa": [["to fail", "ناکام ماندن، شکست خوردن"]]}
 {"word": "нравиться", "pos": "verb", "example": ["", "Он мне нра́вится.", "I like him.", "او را دوست دارم."]}
 {"word": "поздно", "pos": "adverb", "example": ["", "уже́ по́здно", "it's already late, it's late already", "دیگر دیر شده."]}
 {"word": "годы", "pos": "noun", "add": [["years", "سال‌ها"]], "first": "years"}
@@ -1382,7 +1382,7 @@
 {"word": "казаться", "pos": "verb", "example": ["", "Мне ка́жется, (что) я его́ где́-то ви́дел.", "It seems to me (i.e. I think) I saw him somewhere.", "به نظرم او را جایی دیده‌ام."]}
 {"word": "промышленный", "pos": "adjective", "example": ["industrial", "Это крупный промышленный город.", "", "این شهر صنعتی بزرگی است."]}
 {"word": "взрыв", "pos": "noun", "example": ["explosion", "Это люди, которые видели взрыв.", "", "این‌ها کسانی هستند که انفجار را دیده‌اند."]}
-{"word": "ремонт", "pos": "noun", "example": ["mending, renovation, refurbishment", "Я делаю у себя в доме ремонт.", "", "دارم خانه‌ام را تعمیر و بازسازی می‌کنم."]}
+{"word": "ремонт", "pos": "noun", "example": ["mending, renovation, refurbishment", "Я делаю у себя в доме ремонт.", "", "دارم خانه‌ام را تعمیر و بازسازی می‌کنم."], "fa": [["remount service", "خدمات بازآماده‌سازی اسب‌ها"]]}
 {"word": "прочий", "pos": "adjective", "example": ["other", "Повсюду валялись бутылки, шелуха от семечек и прочий мусор.", "", "همه‌جا بطری، پوست تخمه و زباله‌های دیگر پخش بود."]}
 {"word": "областной", "pos": "adjective", "example": ["", "областно́е прави́тельство", "oblast government, regional government", "دولت منطقه‌ای"]}
 {"word": "политика", "pos": "noun", "example": ["politics", "Политика не решение, она и есть проблема.", "", "سیاست راه‌حل نیست؛ خودش مشکل است."]}
@@ -2396,7 +2396,7 @@
 {"word": "могила", "pos": "noun", "example": ["", "своди́ть/свести́ кого́-либо в моги́лу", "to bring someone to their grave, to be the death of someone", "کسی را به گور بردن، باعث مرگ کسی شدن"]}
 {"word": "сексуальный", "pos": "adjective", "example": ["sexual", "Никому не интересен твой сексуальный опыт.", "", "تجربهٔ جنسی تو برای هیچ‌کس جالب نیست."]}
 {"word": "довольный", "pos": "adjective", "example": ["content, satisfied, pleased", "Вид у него был очень довольный.", "", "قیافه‌اش خیلی راضی به نظر می‌رسید."]}
-{"word": "литва", "pos": "noun", "add": [["Lithuania", "لیتوانی"]], "first": "Lithuania"}
+{"word": "литва", "pos": "noun", "add": [["Lithuania", "لیتوانی"]], "first": "Lithuania", "fa": [["downpour (heavy rain)", "رگبار، باران سیل‌آسا"], ["foundry workers at a factory", "کارگران ریخته‌گری کارخانه"]]}
 {"word": "вечный", "pos": "adjective", "example": ["eternal, everlasting", "Солнце - вечный источник света, тепла и жизни.", "", "خورشید منبع همیشگی نور، گرما و زندگی است."]}
 {"word": "соединить", "pos": "verb", "example": ["to unite, to join", "Сложно соединить два фрагмента вместе.", "", "وصل کردن دو قطعه به هم دشوار است."]}
 {"word": "завершение", "pos": "noun", "example": ["completion (making complete; conclusion)", "На завершение работы у неё ушла вся вторая половина дня.", "", "تمام کردن کار تمام نیمهٔ دوم روزش را گرفت."]}
@@ -3383,7 +3383,7 @@
 {"word": "доказывать", "pos": "verb", "example": ["to prove, to demonstrate", "Доказывать ничего не нужно, нужно просто объяснить.", "", "لازم نیست چیزی را ثابت کنید؛ فقط باید توضیح دهید."]}
 {"word": "подвиг", "pos": "noun", "example": ["(difficult) labor, struggle", "Какой подвиг у тебя запланирован на сегодня?", "", "امروز چه کار دشواری برای خودت در نظر گرفته‌ای؟"]}
 {"word": "композиция", "pos": "noun", "example": ["composition", "Композиция написана в тональности ля-минор.", "", "این قطعه در گام لا مینور نوشته شده است."]}
-{"word": "служебный", "pos": "adjective", "example": ["office", "Я слышал, что служебный роман - это непросто, удачи вам.", "", "شنیده‌ام رابطهٔ عاشقانهٔ اداری کار ساده‌ای نیست؛ برایتان آرزوی موفقیت می‌کنم."]}
+{"word": "служебный", "pos": "adjective", "example": ["office", "Я слышал, что служебный роман - это непросто, удачи вам.", "", "شنیده‌ام رابطهٔ عاشقانهٔ اداری کار ساده‌ای نیست؛ برایتان آرزوی موفقیت می‌کنم."], "fa": [["relational", "ربطی، نسبی"]]}
 {"word": "глупость", "pos": "noun", "example": ["", "Глупость человека приводит к плохим последствиям.", "Human stupidity leads to bad consequences.", "حماقت انسان به پیامدهای بدی می‌انجامد."]}
 {"word": "храниться", "pos": "verb", "example": ["passive of храни́ть (xranítʹ)", "Молоко должно храниться при относительно низкой температуре.", "", "شیر باید در دمای نسبتاً پایین نگهداری شود."]}
 {"word": "выпускник", "pos": "noun", "example": ["graduate (from a university) (one who leaves school)", "Выпускник университета имеет представление о работе начальника, но только теоретическое.", "", "فارغ‌التحصیل دانشگاه تصوری از کارِ رئیس دارد، اما فقط به‌صورت نظری."]}
@@ -3660,7 +3660,7 @@
 {"word": "дедушка", "pos": "noun", "example": ["diminutive of дед (ded) grandfather", "Отец не такой богатый, как дедушка.", "", "پدرم به‌اندازهٔ پدربزرگ ثروتمند نیست."]}
 {"word": "прокат", "pos": "noun", "example": ["", "пла́та за прока́т", "rental, rent", "هزینهٔ اجاره"]}
 {"word": "превысить", "pos": "verb", "example": ["", "превы́сить власть / полномо́чия", "to exceed one's authority", "از اختیارات خود فراتر رفتن"]}
-{"word": "переть", "pos": "verb", "example": ["", "От тебя́ прёт чесноко́м.", "You reek of garlic.", "از تو بوی سیر می‌آید."]}
+{"word": "переть", "pos": "verb", "example": ["", "От тебя́ прёт чесноко́м.", "You reek of garlic.", "از تو بوی سیر می‌آید."], "fa": [["to ball out, to floss", "قل دادن، نخ دندان کشیدن"]]}
 {"word": "экономист", "pos": "noun", "example": ["economist", "Я экономист, а не адвокат.", "", "من اقتصاددانم، نه وکیل."]}
 {"word": "рыцарь", "pos": "noun", "example": ["", "посвяща́ть (кого́-либо) в ры́цари", "to knight (someone)", "کسی را به مقام شوالیه رساندن"]}
 {"word": "блог", "pos": "noun", "example": ["blog", "О чём твой блог?", "", "وبلاگت دربارهٔ چیست؟"]}
@@ -3715,7 +3715,7 @@
 {"word": "выделяться", "pos": "verb", "example": ["to stand out, to be distinguished (by), to be notable (by)", "Должен же я хоть чем-то выделяться на общем фоне.", "", "باید هم من دست‌کم از بقیه متمایز باشم."]}
 {"word": "женатый", "pos": "adjective", "example": ["", "Они́ давно́ жена́ты.", "they have been married for a long time", "آن‌ها مدت‌هاست که با هم ازدواج کرده‌اند."]}
 {"word": "платёж", "pos": "noun", "example": ["payment (the act of paying)", "Сколько составляет ежедневный платёж?", "", "مبلغ پرداخت روزانه چقدر است؟"]}
-{"word": "секция", "pos": "noun", "example": ["", "се́кция труб", "length of pipe", "یک قطعه لوله"]}
+{"word": "секция", "pos": "noun", "example": ["", "се́кция труб", "length of pipe", "یک قطعه لوله"], "fa": [["breakup group", "گروه تجزیه"]]}
 {"word": "поляк", "pos": "noun", "example": ["Pole, Polish man", "Муж у неё поляк.", "", "شوهرش لهستانی است."]}
 {"word": "земной", "pos": "adjective", "example": ["earth; terrestrial", "Две трети земной поверхности покрыты водой.", "", "دو سوم سطح زمین را آب پوشانده است."]}
 {"word": "файл", "pos": "noun", "example": ["file", "Я не могу открыть этот файл.", "", "نمی‌توانم این فایل را باز کنم."]}
@@ -3810,7 +3810,7 @@
 {"word": "гражданство", "pos": "noun", "example": ["citizenship, nationality", "Каждый имеет право на гражданство.", "", "هر کسی حق داشتن تابعیت دارد."]}
 {"word": "Аргентина", "pos": "proper noun", "example": ["Argentina (a country in South America)", "Аргентина и Чили находятся в Южной Америке.", "", "آرژانتین و شیلی در آمریکای جنوبی قرار دارند."]}
 {"word": "нарисовать", "pos": "verb", "example": ["to draw, to paint, to design, to crayon", "Если хочешь, я могу тебе что-нибудь нарисовать.", "", "اگر بخواهی، می‌توانم چیزی برایت بکشم."]}
-{"word": "вылететь", "pos": "verb", "example": ["to fly out, to fly (from a place)", "Во сколько должен вылететь твой самолёт?", "", "هواپیمای تو چه ساعتی باید پرواز کند؟"]}
+{"word": "вылететь", "pos": "verb", "example": ["to fly out, to fly (from a place)", "Во сколько должен вылететь твой самолёт?", "", "هواپیمای تو چه ساعتی باید پرواز کند؟"], "fa": [["to crash", "تصادف کردن، سقوط کردن"]]}
 {"word": "бокс", "pos": "noun", "example": ["boxing", "Я люблю такие виды спорта, как бокс и хоккей.", "", "من ورزش‌هایی مثل بوکس و هاکی را دوست دارم."]}
 {"word": "суровый", "pos": "adjective", "example": ["severe, strict, harsh, stern, austere, rigorous", "Я не такой суровый, как все думают.", "", "آن‌قدرها هم که همه فکر می‌کنند سخت‌گیر نیستم."]}
 {"word": "велосипед", "pos": "noun", "example": ["bicycle, bike", "Она может взять мой велосипед, если хочет.", "", "اگر بخواهد، می‌تواند دوچرخهٔ مرا ببرد."]}
@@ -3859,7 +3859,7 @@
 {"word": "залив", "pos": "noun", "example": ["", "Перси́дский зали́в", "The Persian Gulf", "خلیج فارس"]}
 {"word": "отнести", "pos": "verb", "example": ["to carry, to deliver", "Мне надо отнести его на почту.", "", "باید آن را به ادارهٔ پست ببرم."]}
 {"word": "пирог", "pos": "noun", "example": ["", "Входя́ в харче́вню, он вы́пил рю́мку во́дки и съел с како́ю-то начи́нкой пиро́г.", "Going into the tavern he drank a glass of vodka and ate a pie of some sort.", "وقتی وارد میخانه شد، یک گیلاس ودکا نوشید و نوعی پیراشکی خورد."]}
-{"word": "рубашка", "pos": "noun", "example": ["button-up shirt", "Есть ли у вас рубашка на размер больше?", "", "پیراهنی یک سایز بزرگ‌تر دارید؟"]}
+{"word": "рубашка", "pos": "noun", "example": ["button-up shirt", "Есть ли у вас рубашка на размер больше?", "", "پیراهنی یک سایز بزرگ‌تر دارید؟"], "fa": [["harness, straitjacket", "لباس مهار، تنگ‌پوش"]]}
 {"word": "делить", "pos": "verb", "example": ["to confide, to tell", "То, что он рассказывает, надо делить на два.", "", "حرف‌هایی را که او می‌زند باید با تردید پذیرفت."]}
 {"word": "подушка", "pos": "noun", "example": ["pillow, cushion", "Мне нужна ещё одна подушка.", "", "یک بالش دیگر لازم دارم."]}
 {"word": "бизнесмен", "pos": "noun", "example": ["businessman", "Ну что, бизнесмен, как дела?", "", "خب تاجر، اوضاع چطور است؟"]}
@@ -3980,7 +3980,7 @@
 {"word": "местами", "pos": "adverb", "example": ["", "На за́падном побере́жье ожида́ется си́льный ве́тер, места́ми бу́ри.", "On the west coast, strong winds are expected, with gales in places.", "در ساحل غربی باد شدیدی پیش‌بینی می‌شود و در بعضی جاها طوفان خواهد بود."]}
 {"word": "градус", "pos": "noun", "example": ["grade", "Градус напряжённости несколько снизился.", "", "شدت تنش کمی کاهش یافته است."]}
 {"word": "боковой", "pos": "adjective", "example": ["side, flank; lateral", "А можно ли как-нибудь настроить цвет боковой панели?", "", "می‌شود رنگ پنل کناری را به‌نحوی تنظیم کرد؟"]}
-{"word": "кружок", "pos": "noun", "example": ["circle, ring", "Студенты сели в кружок.", "", "دانشجویان به‌شکل دایره نشستند."]}
+{"word": "кружок", "pos": "noun", "example": ["circle, ring", "Студенты сели в кружок.", "", "دانشجویان به‌شکل دایره نشستند."], "fa": [["kroužek", "حلقهٔ کوچک"]]}
 {"word": "изобразить", "pos": "verb", "example": ["", "А́льфред Хичко́к изобрази́л ужа́сную нату́ру люде́й в свои́х фи́льмах.", "Alfred Hitchcock depicted the horrible nature of people in his films.", "آلفرد هیچکاک در فیلم‌هایش سرشت هولناک انسان‌ها را به تصویر کشید."]}
 {"word": "наслаждаться", "pos": "verb", "example": ["to enjoy, to be delighted", "Жизнь нужна для того, чтобы ей наслаждаться.", "", "زندگی برای لذت بردن از آن است."]}
 {"word": "бельё", "pos": "noun", "example": ["washing (textiles that have been or are to be washed)", "Если пойдёт дождь, занеси бельё в дом.", "", "اگر باران گرفت، لباس‌ها را به خانه بیاور."]}
@@ -4375,7 +4375,7 @@
 {"word": "снижаться", "pos": "verb", "fa": [["passive of снижа́ть (snižátʹ)", "کاهش یافتن، پایین آمدن"]]}
 {"word": "заря", "pos": "noun", "fa": [["outset, start", "آغاز، شروع"]]}
 {"word": "снятие", "pos": "noun", "fa": [["in expressions", "در ترکیب‌ها (کاربرد در عبارت‌ها)"]]}
-{"word": "сетка", "pos": "noun", "fa": [["reticulum, bonnet, the second compartment of the stomach of a ruminant", "نگاری، کلاهک معدهٔ نشخوارکنندگان"]]}
+{"word": "сетка", "pos": "noun", "fa": [["reticulum, bonnet, the second compartment of the stomach of a ruminant", "نگاری، کلاهک معدهٔ نشخوارکنندگان"], ["scale", "مقیاس، درجه‌بندی"]]}
 {"word": "видеться", "pos": "verb", "fa": [["passive of ви́деть (vídetʹ)", "دیده شدن"]]}
 {"word": "вольный", "pos": "adjective", "fa": [["free, available, at liberty", "آزاد، در دسترس"]]}
 {"word": "палочка", "pos": "noun", "fa": [["baton", "باتوم، چوب فرماندهی"]]}
@@ -4512,7 +4512,7 @@
 {"word": "радиатор", "pos": "noun", "fa": [["grille", "جلوپنجره"]]}
 {"word": "смазка", "pos": "noun", "fa": [["lubricant", "روان‌کننده، گریس"]]}
 {"word": "сенсор", "pos": "noun", "fa": [["person with skin sensitivity", "فرد حساس به لمس"]]}
-{"word": "расправиться", "pos": "verb", "fa": [["to get smoothed out, to even out", "صاف شدن، هموار شدن"]]}
+{"word": "расправиться", "pos": "verb", "fa": [["to get smoothed out, to even out", "صاف شدن، هموار شدن"], ["passive of распра́вить (rasprávitʹ)", "توسط کسی صاف شدن"]]}
 {"word": "причудливый", "pos": "adjective", "fa": [["fancy, complicated", "پیچیده و پرنقش‌ونگار"]]}
 {"word": "доверительный", "pos": "adjective", "fa": [["confidential, secret", "محرمانه، سری"]]}
 {"word": "психически", "pos": "adverb", "fa": [["psychically", "از نظر روانی، ذهنی"]]}
@@ -4574,7 +4574,7 @@
 {"word": "прижаться", "pos": "verb", "fa": [["to press oneself (to), to nestle up (to), to snuggle up (to), to cuddle up (to)", "به کسی چسبیدن، خود را به کسی فشردن"]]}
 {"word": "отделяться", "pos": "verb", "fa": [["passive of отделя́ть (otdeljátʹ)", "جدا شدن"]]}
 {"word": "кум", "pos": "noun", "fa": [["godfather of one's child", "پدرخواندهٔ فرزند خود"]]}
-{"word": "подбираться", "pos": "verb", "fa": [["to form", "شکل گرفتن"], ["to straighten oneself up", "خود را راست کردن"]]}
+{"word": "подбираться", "pos": "verb", "fa": [["to form", "شکل گرفتن"], ["to straighten oneself up", "خود را راست کردن"], ["to tuck, to crouch", "خود را جمع کردن، چمباتمه زدن"]]}
 {"word": "дудка", "pos": "noun", "fa": [["vape", "سیگار الکترونیکی"]]}
 {"word": "мерный", "pos": "adjective", "fa": [["measuring", "اندازه‌گیری"]]}
 {"word": "подоспеть", "pos": "verb", "fa": [["to be mature/ripe", "رسیدن به پختگی، رسیده شدن"]]}
@@ -4661,7 +4661,7 @@
 {"word": "подкупать", "pos": "verb", "fa": [["to buy extra", "اضافه خریدن"]]}
 {"word": "навряд", "pos": "adverb", "fa": [["hardly, unlikely, hardly likely", "بعید است، به‌سختی"]]}
 {"word": "распуститься", "pos": "verb", "fa": [["to dissolve, to melt", "حل شدن، ذوب شدن"]]}
-{"word": "романский", "pos": "adjective", "fa": [["Roman", "رومی"]]}
+{"word": "романский", "pos": "adjective", "fa": [["Roman", "رومی"], ["Romanic", "رومی‌تبار"]]}
 {"word": "сопроводительный", "pos": "adjective", "fa": [["accompanying (document, form, etc.)", "همراه، ضمیمه"]]}
 {"word": "придача", "pos": "noun", "fa": [["in expressions only", "(فقط در عبارت‌ها به کار می‌رود)"]]}
 {"word": "приобщиться", "pos": "verb", "fa": [["passive of приобщи́ть (priobščítʹ)", "با چیزی مرتبط شدن"]]}
@@ -4707,7 +4707,7 @@
 {"word": "невостребованный", "pos": "adjective", "fa": [["unneeded, not in demand", "غیرضروری، موردتقاضا‌نبودن"]]}
 {"word": "щипать", "pos": "verb", "fa": [["to burn, to sting", "سوزاندن، گزیدن"]]}
 {"word": "пепельный", "pos": "adjective", "fa": [["ash", "خاکستریِ خاکستر"]]}
-{"word": "обтекать", "pos": "verb", "fa": [["to feel strongly ashamed and try not to show it", "از خجالت آب شدن، شرمگین شدن"]]}
+{"word": "обтекать", "pos": "verb", "fa": [["to feel strongly ashamed and try not to show it", "از خجالت آب شدن، شرمگین شدن"], ["to streamline", "آیرودینامیک کردن، بهینه‌سازی شکل برای جریان هوا"]]}
 {"word": "скушать", "pos": "verb", "fa": [["to swallow, to pocket", "بلعیدن، بالا کشیدن"]]}
 {"word": "гербовый", "pos": "adjective", "fa": [["coat of arms", "نشان خانوادگی، نشان ملی"]]}
 {"word": "подкидывать", "pos": "verb", "fa": [["to add (a card) to be beaten", "به دست حریف انداختن"]]}
@@ -4761,7 +4761,7 @@
 {"word": "тик", "pos": "noun", "n": 1, "fa": [["tick, ticking (fabric)", "پارچهٔ کتان ضخیم"]]}
 {"word": "тендер", "pos": "noun", "n": 1, "fa": [["tender (offer or proposal made for acceptance)", "مناقصه، پیشنهاد"]]}
 {"word": "ролевой", "pos": "adjective", "n": 1, "fa": [["roll (of paper)", "رولی، طوماری"]]}
-{"word": "попка", "pos": "noun", "n": 1, "fa": [["parrot", "طوطی"]]}
+{"word": "попка", "pos": "noun", "n": 1, "fa": [["parrot", "طوطی"], ["supervisor", "سرپرست، ناظر"]]}
 {"word": "попка", "pos": "noun", "n": 2, "fa": [["monkey wrench, pipe wrench, adjustable spanner", "آچار فرانسه"]]}
 {"word": "скиф", "pos": "noun", "n": 1, "fa": [["skiff (boat)", "قایق کوچک"]]}
 {"word": "мускул", "pos": "noun", "n": 1, "fa": [["MySQL (database)", "مای‌اس‌کیوال"]]}
@@ -4779,3 +4779,670 @@
 {"word": "отпадать", "pos": "verb", "n": 1, "fa": [["to stop falling", "از افتادن بازایستادن"]]}
 {"word": "осыпать", "pos": "verb", "n": 1, "fa": [["to shed", "ریختن"]]}
 {"word": "подкосить", "pos": "verb", "n": 1, "fa": [["to squint slightly", "کمی چپ‌چپ نگاه کردن"]]}
+{"word": "круг", "pos": "noun", "fa": [["average", "میانگین، متوسط"]]}
+{"word": "охота", "pos": "adjective", "fa": [["what makes...do something; what do/does...see in something; what do/does...get out of something", "چه چیزی باعث می‌شود که ... کاری بکند؛ ... چه چیزی در چیزی می‌بیند؟ (تعبیر پرسشی)"]]}
+{"word": "курса", "pos": "noun", "fa": [["prostitute", "روسپی"]]}
+{"word": "перенос", "pos": "noun", "fa": [["hyphen", "خط تیره"]]}
+{"word": "выносить", "pos": "verb", "fa": [["to get, to acquire", "گرفتن، به‌دست‌آوردن"]]}
+{"word": "касса", "pos": "noun", "fa": [["case", "جعبه، صندوق"]]}
+{"word": "ускорить", "pos": "verb", "fa": [["to precipitate", "تسریع کردن"]]}
+{"word": "заряд", "pos": "noun", "fa": [["snow squall", "تندباد برفی"]]}
+{"word": "подписка", "pos": "noun", "fa": [["collection", "جمع‌آوری"]]}
+{"word": "юношеский", "pos": "adjective", "fa": [["junior", "نوجوان"]]}
+{"word": "доставать", "pos": "verb", "fa": [["to reach, to touch", "رسیدن، لمس کردن"]]}
+{"word": "морда", "pos": "noun", "fa": [["face of an animal, muzzle, snout", "پوزه، پوزهٔ حیوان"]]}
+{"word": "пас", "pos": "noun", "fa": [["set", "ست"]]}
+{"word": "корзина", "pos": "noun", "fa": [["(as described below)", "(در بسکتبال) سبد یا حلقهٔ امتیازگیری"]]}
+{"word": "отличиться", "pos": "verb", "fa": [["to differ [with от (ot, + genitive) ‘from someone/something’] (not to have the same characteristics)", "با ... تفاوت داشتن، متفاوت بودن"]]}
+{"word": "относительный", "pos": "adjective", "fa": [["comparative", "تفضیلی، مقایسه‌ای"]]}
+{"word": "дуга", "pos": "noun", "fa": [["shaft bow (of a harness)", "کمانِ یراق"]]}
+{"word": "обозреватель", "pos": "noun", "fa": [["observer; reviewer; editor (newspaper, television, etc)", "تحلیلگر، منتقد، سردبیر"]]}
+{"word": "жизненно", "pos": "adverb", "fa": [["vitally", "به‌طور حیاتی، بسیار ضروری"]]}
+{"word": "слить", "pos": "verb", "fa": [["to have a piss", "ادرار کردن"]]}
+{"word": "таскать", "pos": "verb", "fa": [["to pull (causing pain)", "کشیدن (با ایجاد درد)"]]}
+{"word": "качать", "pos": "verb", "fa": [["(in the expression)", "(در این عبارت)"]]}
+{"word": "горох", "pos": "noun", "fa": [["very small fruit, tubers, etc.", "میوهٔ بسیار کوچک، غده"]]}
+{"word": "умница", "pos": "noun", "fa": [["clear head", "ذهن روشن"]]}
+{"word": "побудить", "pos": "verb", "fa": [["to wake up (all or many people, one by one)", "یکی‌یکی بیدار کردن"]]}
+{"word": "неясно", "pos": "adverb", "fa": [["darkly", "تیره‌وتار، تاریک"]]}
+{"word": "сверкать", "pos": "verb", "fa": [["to glare", "درخشیدن، برق زدن"]]}
+{"word": "складывать", "pos": "verb", "fa": [["to take off, to put down", "درآوردن، پایین گذاشتن"]]}
+{"word": "сверстник", "pos": "noun", "fa": [["contemporary", "هم‌دوره، معاصر"]]}
+{"word": "регистрироваться", "pos": "verb", "fa": [["to register one's marriage", "ازدواج را ثبت کردن"]]}
+{"word": "роспуск", "pos": "noun", "fa": [["pulp slurry", "خمیر کاغذ"]]}
+{"word": "судиться", "pos": "verb", "fa": [["passive of суди́ть (sudítʹ)", "محاکمه شدن، تحت پیگرد قضایی قرار گرفتن"]]}
+{"word": "водо-водяной", "pos": "adjective", "fa": [["water-moderated", "با آب تعدیل‌شده"]]}
+{"word": "проститься", "pos": "verb", "fa": [["passive of прости́ть (prostítʹ)", "مورد بخشش قرار گرفتن"]]}
+{"word": "игрушечный", "pos": "adjective", "fa": [["toy", "اسباب‌بازی"]]}
+{"word": "пул", "pos": "noun", "fa": [["pool (billiards)", "بیلیارد پول"]]}
+{"word": "задаться", "pos": "verb", "fa": [["passive of зада́ть (zadátʹ)", "توسط کسی تعیین شدن"]]}
+{"word": "добить", "pos": "verb", "fa": [["to beat", "زدن، ضربه زدن"]]}
+{"word": "пробудить", "pos": "verb", "fa": [["to spend some time trying to awaken (someone)", "مدتی را صرف تلاش برای بیدار کردن کسی کردن"]]}
+{"word": "доводиться", "pos": "verb", "fa": [["passive of доводи́ть (dovodítʹ)", "از چیزی تشکیل شدن، به شمار آمدن"]]}
+{"word": "подобраться", "pos": "verb", "fa": [["to form", "شکل گرفتن، جور شدن"], ["passive of подобра́ть (podobrátʹ)", "جمع شدن، جور شدن"]]}
+{"word": "жид", "pos": "noun", "fa": [["Jew, yid, kike", "یهودی"]]}
+{"word": "фотон", "pos": "noun", "fa": [["Foton (Soviet and Russian science satellites)", "فوتون"]]}
+{"word": "лебединый", "pos": "adjective", "fa": [["snow-white and buxom (of a neck or bosom)", "سفیدِ برفی و پُر"]]}
+{"word": "пансион", "pos": "noun", "fa": [["meals", "وعده‌های غذایی"]]}
+{"word": "подведение", "pos": "noun", "fa": [["leading", "رساندن، هدایت"]]}
+{"word": "ясли", "pos": "noun", "fa": [["crib", "گهواره"]]}
+{"word": "мя", "pos": "pronoun", "fa": [["syncopic form of меня́ (menjá)", "(صورت کوتاه‌شدهٔ «من را»)"]]}
+{"word": "мутить", "pos": "verb", "fa": [["to make up, to sort out", "ترتیب دادن، سر و سامان دادن"]]}
+{"word": "черенок", "pos": "noun", "fa": [["Cherenkov radiation", "تابش چرنکوف"]]}
+{"word": "калитка", "pos": "noun", "fa": [["Steins;Gate", "دروازهٔ استاینز؛گیت"]]}
+{"word": "выздоравливать", "pos": "verb", "fa": [["get well soon (expressing hope that the listener will recover from illness quickly)", "(آرزوی بهبودی سریع برای بیمار)"], ["cope and seethe; stay mad (used to dismiss or mock someone perceived to be upset or frustrated)", "(با لحنی تمسخرآمیز: ناراحت بمان و بسوز)"]]}
+{"word": "кусаться", "pos": "verb", "fa": [["passive of куса́ть (kusátʹ)", "(مجهولِ «گاز گرفتن»)"]]}
+{"word": "валенок", "pos": "noun", "fa": [["sediment of dust on the fan", "رسوب گردوغبار روی پنکه"], ["old age pension, sixty-six in the lotto game", "(بازنشستگی سالمندی؛ عدد ۶۶ در بازی لوتو)"]]}
+{"word": "отвалиться", "pos": "verb", "fa": [["to lean back", "به پشتی تکیه دادن، لم دادن"]]}
+{"word": "бабай", "pos": "noun", "fa": [["a bachelor (unmarried man)", "مرد مجرد، عزب"]]}
+{"word": "испарение", "pos": "noun", "fa": [["exhalation", "بازدم"]]}
+{"word": "потрепать", "pos": "verb", "fa": [["to pat", "نوازش کردن، دست کشیدن"]]}
+{"word": "низменный", "pos": "adjective", "fa": [["low-lying", "پست، کم‌ارتفاع"]]}
+{"word": "именины", "pos": "noun", "fa": [["name day", "روز نام‌گذاری"]]}
+{"word": "вешалка", "pos": "noun", "fa": [["tab (on clothes)", "زبانه"]]}
+{"word": "валять", "pos": "verb", "fa": [["(only imperative)", "(فقط در حالت امری)"]]}
+{"word": "голодание", "pos": "noun", "fa": [["starvation, famishment", "گرسنگی، قحطی"]]}
+{"word": "прерывание", "pos": "noun", "fa": [["interrupt handler", "مدیریت‌کنندهٔ وقفه"]]}
+{"word": "быль", "pos": "noun", "fa": [["bylina, epic story", "حماسهٔ بیلینا"]]}
+{"word": "катапульта", "pos": "noun", "fa": [["catapult (device for launching an airplane)", "منجنیق هواپیما"]]}
+{"word": "неописуемый", "pos": "adjective", "fa": [["without a name", "بی‌نام"]]}
+{"word": "толкаться", "pos": "verb", "fa": [["to knock at/on someone's door, to attempt to see someone", "در زدن، برای دیدن کسی تلاش کردن"]]}
+{"word": "жужжать", "pos": "verb", "fa": [["to hum, to buzz, to drone, to whirr", "وزوز کردن، همهمه کردن"]]}
+{"word": "тральщик", "pos": "noun", "fa": [["trawler", "کشتی ماهی‌گیری"]]}
+{"word": "нормирование", "pos": "noun", "fa": [["absolute value (type of function in advanced algebra, a generalization of the basic concept of absolute value)", "قدر مطلق"]]}
+{"word": "осыпать", "pos": "verb", "fa": [["to shed", "ریختن، فرو ریختن"]]}
+{"word": "жалея", "pos": "noun", "fa": [["big zhaleika", "ژالیکای بزرگ"]]}
+{"word": "ленивец", "pos": "noun", "fa": [["sloth (mammal)", "تنبل‌خر"]]}
+{"word": "ежедневник", "pos": "noun", "fa": [["daily (newspaper)", "روزنامهٔ روزانه"]]}
+{"word": "гуманитарий", "pos": "noun", "fa": [["humanitarian", "علوم‌انسانی‌دان"]]}
+{"word": "поручаться", "pos": "verb", "fa": [["passive of поруча́ть (poručátʹ)", "مجهولِ سپردن"]]}
+{"word": "стрельнуть", "pos": "verb", "fa": [["to cadge, to scrounge", "قرض گرفتن، کش رفتن"]]}
+{"word": "кредиторский", "pos": "adjective", "fa": [["creditor", "طلبکارانه"]]}
+{"word": "прокручивать", "pos": "verb", "fa": [["to put across, to put through", "جور کردن، پیش بردن"]]}
+{"word": "неукоснительно", "pos": "adverb", "fa": [["unfailingly", "بی‌وقفه، همواره"]]}
+{"word": "глухо", "pos": "adverb", "fa": [["deafly", "به‌طرز ناشنوایانه"]]}
+{"word": "прогнуться", "pos": "verb", "fa": [["to flatter", "چاپلوسی کردن"]]}
+{"word": "мезон", "pos": "noun", "fa": [["meson", "مزون"]]}
+{"word": "озарять", "pos": "verb", "fa": [["thought or idea to strike, to dawn up", "به ذهن خطور کردن، به ذهن رسیدن"]]}
+{"word": "собеседница", "pos": "noun", "fa": [["female equivalent of собесе́дник (sobesédnik): female speaking partner, other person (with whom one is talking), interlocutor", "هم‌صحبت زن، مصاحبه‌شوندهٔ زن"]]}
+{"word": "хват", "pos": "noun", "fa": [["grasping fellow", "آدم زرنگ و چیره‌دست"]]}
+{"word": "стелиться", "pos": "verb", "fa": [["to prepare for bed", "برای خواب آماده شدن"]]}
+{"word": "бездельничать", "pos": "verb", "fa": [["to do nothing, to idle, to laze, to loaf around", "بیکار بودن، تنبلی کردن، علاف بودن"]]}
+{"word": "неплательщик", "pos": "noun", "fa": [["nonpayer, defaulter", "بدهکار، کسی که پرداخت نمی‌کند"]]}
+{"word": "довершение", "pos": "noun", "fa": [["completion, consummation", "تکمیل، به انجام رساندن"]]}
+{"word": "испански", "pos": "adverb", "fa": [["only used in по-испа́нски (po-ispánski)", "(فقط در عبارت «به زبان اسپانیایی»)"]]}
+{"word": "заварной", "pos": "adjective", "fa": [["preboiled, boiled", "پیش‌جوشانده، جوشانده"]]}
+{"word": "кондор", "pos": "noun", "fa": [["condor (coin)", "کندور (سکه)"]]}
+{"word": "перекат", "pos": "noun", "fa": [["sharp sound, crack (of a shot), rumble (of thunder)", "غرش، صدای مهیب"]]}
+{"word": "смотаться", "pos": "verb", "fa": [["passive of смота́ть (smotátʹ)", "پیچانده شدن، دور خود پیچیده شدن"]]}
+{"word": "голь", "pos": "noun", "fa": [["waste, wasteland", "بیابان، زمین بایر"]]}
+{"word": "сходня", "pos": "noun", "fa": [["gangplank, gangboard", "پلکان کشتی، تختهٔ پل"]]}
+{"word": "всенощный", "pos": "adjective", "fa": [["all-night (especially of a religious service or vigil)", "شبانه، تمام‌شب"]]}
+{"word": "изранить", "pos": "verb", "fa": [["to injure (gravely or in many places)", "به‌شدت زخمی کردن، زخمی‌زخمی کردن"]]}
+{"word": "списываться", "pos": "verb", "fa": [["passive of спи́сывать (spísyvatʹ)", "رونویسی شدن، از روی چیزی نوشته شدن"]]}
+{"word": "перекачка", "pos": "noun", "fa": [["swinging (all or many people on a swing)", "تاب‌دادن، تاب خوردن"], ["tossing (all or many people) up on one's hand", "روی دست انداختن و بالا پرتاب کردن"]]}
+{"word": "пишущий", "pos": "adjective", "fa": [["writing, recording", "نویسنده، ثبت‌کننده"]]}
+{"word": "фиолетово", "pos": "adjective", "fa": [["it's all the same, it's no different [with dative ‘to someone’] (idiomatically translated as English not care with the dative object as the subject)", "برای کسی فرقی نمی‌کند، برای کسی مهم نیست"]]}
+{"word": "моросить", "pos": "verb", "fa": [["to be nervous, to fuss, to be slow, to act up, talk/do nonsense", "هذیان گفتن، مزخرف گفتن"]]}
+{"word": "соотечественница", "pos": "noun", "fa": [["female equivalent of сооте́чественник (sootéčestvennik): female compatriot, fellow countrywoman", "هم‌وطن زن، هم‌میهن زن"]]}
+{"word": "ловиться", "pos": "verb", "fa": [["passive of лови́ть (lovítʹ)", "گرفته شدن، به دام افتادن"]]}
+{"word": "фейк", "pos": "noun", "fa": [["fake", "جعلی، تقلبی"]]}
+{"word": "аварский", "pos": "adjective", "fa": [["Avar", "آواری"]]}
+{"word": "исчерпываться", "pos": "verb", "fa": [["passive of исче́рпывать (isčérpyvatʹ)", "به پایان رسیدن، مستهلک شدن"]]}
+{"word": "отмычка", "pos": "noun", "fa": [["unlocking, unlatching", "قفل‌گشایی، باز کردن قفل"], ["unfastening", "باز کردن، گشودن"]]}
+{"word": "прочистить", "pos": "verb", "fa": [["to clean (for a specified amount of time)", "برای مدتی تمیز کردن"]]}
+{"word": "нормировать", "pos": "verb", "fa": [["to standardize (the rates of production)", "میزان تولید را استاندارد کردن"]]}
+{"word": "поживиться", "pos": "verb", "fa": [["to eat, to avail oneself of", "خوردن، بهره‌مند شدن"]]}
+{"word": "беспорядочно", "pos": "adverb", "fa": [["in confusion, in disorder, higgledy-piggledy", "آشفته‌وار، بی‌نظم"]]}
+{"word": "сценография", "pos": "noun", "fa": [["scenography (art of painting or drawing according to the rules of perspective)", "طراحی یا ترسیم پرسپکتیوی"]]}
+{"word": "надрываться", "pos": "verb", "fa": [["to tear slightly", "کمی پاره شدن"]]}
+{"word": "строп", "pos": "noun", "fa": [["parbuckle", "بندِ قرقره‌ای"]]}
+{"word": "посредство", "pos": "noun", "fa": [["in expressions only", "(فقط در ترکیب‌ها و عبارت‌ها به‌کار می‌رود)"]]}
+{"word": "нарт", "pos": "noun", "fa": [["Nart", "نارت"]]}
+{"word": "вага", "pos": "noun", "fa": [["splinter bar", "تیرکِ عرضیِ اتصال‌دهندهٔ دو بازوی کشش"], ["whiffletree", "تیرکِ عرضیِ اتصال‌دهندهٔ دو بازوی کشش"]]}
+{"word": "незапамятный", "pos": "adjective", "fa": [["unforgettable", "فراموش‌نشدنی"]]}
+{"word": "примочка", "pos": "noun", "fa": [["gadget", "ابزارک"]]}
+{"word": "тяжелеть", "pos": "verb", "fa": [["to become heavy with sleep", "از خواب سنگین شدن"]]}
+{"word": "передок", "pos": "noun", "fa": [["limber", "چرخِ جلوی ارابهٔ توپ"]]}
+{"word": "агу", "pos": "interjection", "fa": [["used to call a baby to attract its attention", "(آوایی برای جلب توجه نوزاد)"]]}
+{"word": "неуклюже", "pos": "adverb", "fa": [["clumsily, awkwardly, uncouthly (done without care or finesse, often hurriedly or awkwardly)", "ناشیانه، بی‌دست‌وپا"]]}
+{"word": "сведущий", "pos": "adjective", "fa": [["experienced", "باتجربه"]]}
+{"word": "убывание", "pos": "noun", "fa": [["departure, leaving, going away, disappearance (action or result)", "رفتن، ناپدیدشدن"]]}
+{"word": "осмысленный", "pos": "adjective", "fa": [["meaningful, intelligent, reasonable, sensible (expressing intelligence, making sense; usually of a face, look, tone, etc.; inanimate)", "معنادار، خردمندانه"]]}
+{"word": "выпуститься", "pos": "verb", "fa": [["to be exposed, to stick out", "بیرون‌زدن، نمایان شدن"]]}
+{"word": "козявка", "pos": "noun", "fa": [["little child, baby, toddler", "بچهٔ خردسال، نوزاد"]]}
+{"word": "лунатик", "pos": "noun", "fa": [["lunatic", "دیوانه"]]}
+{"word": "дефис", "pos": "noun", "fa": [["hyphen", "خط تیره"]]}
+{"word": "ералаш", "pos": "noun", "fa": [["eralash", "یارالاش"]]}
+{"word": "послереволюционный", "pos": "adjective", "fa": [["postrevolutionary", "پس از انقلاب، پساانقلابی"]]}
+{"word": "завидно", "pos": "adverb", "fa": [["enviably", "حسرت‌برانگیز"]]}
+{"word": "прогрессивно", "pos": "adverb", "fa": [["progressively", "به‌تدریج، پیش‌رونده"]]}
+{"word": "неопределённо", "pos": "adverb", "fa": [["indefinitely, uncertainly, vaguely", "به‌طور نامعین، نامطمئن، مبهم"]]}
+{"word": "тротуарный", "pos": "adjective", "fa": [["pavement, sidewalk", "پیاده‌رو، مخصوص پیاده‌رو"]]}
+{"word": "петлица", "pos": "noun", "fa": [["buttonhole, tab", "جای دکمه، سردوشی"]]}
+{"word": "проглатывать", "pos": "verb", "fa": [["to swallow, to mutter", "زیر لب گفتن"]]}
+{"word": "липучка", "pos": "noun", "fa": [["a kind of winter tire", "لاستیک زمستانی چسبنده"]]}
+{"word": "скакалка", "pos": "noun", "fa": [["jump rope, skipping rope", "طناب ورزشی، طناب‌بازی"]]}
+{"word": "прожигать", "pos": "verb", "fa": [["to burn a hole in (something)", "سوراخ سوزاندن، سوراخ کردن با سوزاندن"]]}
+{"word": "уздечка", "pos": "noun", "fa": [["frenulum, frenum", "لگامک، بند زیرزبانی"]]}
+{"word": "выжигать", "pos": "verb", "fa": [["to burn out, to burn down, to scorch", "سوزاندن، خاکستر کردن، سوزاندن سطح"]]}
+{"word": "застывать", "pos": "verb", "fa": [["to cool down", "خنک شدن، سرد شدن"]]}
+{"word": "донг", "pos": "noun", "fa": [["dong (the currency of Vietnam)", "دانگ ویتنام"]]}
+{"word": "обеспокоенный", "pos": "adjective", "fa": [["worried, concerned, alarmed (expressing concern, e.g. of a look)", "نگران، دلواپس"]]}
+{"word": "травник", "pos": "noun", "fa": [["herbal", "کتاب گیاهان دارویی"]]}
+{"word": "невыразительный", "pos": "adjective", "fa": [["inexpressive, inarticulate", "بی‌حالت، نامفهوم"]]}
+{"word": "неженатый", "pos": "adjective", "fa": [["celibate", "مجرد، تجردگرا"]]}
+{"word": "именинница", "pos": "noun", "fa": [["name-day woman or girl (woman or girl celebrating her name day, i.e. the day of the saint who she is named after)", "زن یا دختری که روز نامش را جشن می‌گیرد"]]}
+{"word": "посматривать", "pos": "verb", "fa": [["to look (at)", "نگاهی انداختن، گهگاه نگاه کردن"]]}
+{"word": "скоротать", "pos": "verb", "fa": [["to while away, to pass", "وقت را گذراندن، سر کردن"]]}
+{"word": "дайка", "pos": "noun", "fa": [["dyke, dike", "دایک، دیوارهٔ سنگی نفوذی"]]}
+{"word": "наперевес", "pos": "adverb", "fa": [["(of rifle, pistol, sword, knife, etc.) held in front of one, at the ready, at the high port, in a firing position", "در حالت آماده‌باش و رو به جلو (دربارهٔ سلاح)"]]}
+{"word": "обводить", "pos": "verb", "fa": [["to lead (someone around)", "کسی را دور چیزی گرداندن"]]}
+{"word": "бельевой", "pos": "adjective", "fa": [["laundry", "رخت‌شویی، مربوط به شست‌وشوی لباس"]]}
+{"word": "прокрутить", "pos": "verb", "fa": [["to scroll", "پیمایش کردن، اسکرول کردن"]]}
+{"word": "пастушок", "pos": "noun", "fa": [["rail, railbird (type of bird)", "چنگر"]]}
+{"word": "эвфемизм", "pos": "noun", "fa": [["euphemism", "حسن تعبیر، تعبیر مؤدبانه"]]}
+{"word": "позарез", "pos": "adverb", "fa": [["urgently, badly, desperately", "به‌شدت، بسیار، به‌ضرورت"]]}
+{"word": "прилежно", "pos": "adverb", "fa": [["diligently (in a diligent manner)", "با پشتکار، با جدیت"]]}
+{"word": "нерукотворный", "pos": "adjective", "fa": [["not made by hand, not of human making", "دست‌ساز نبودن، ساختهٔ دست انسان نبودن"]]}
+{"word": "перебиваться", "pos": "verb", "fa": [["to break, to shatter (of all or many things)", "شکستن، خرد شدن"]]}
+{"word": "квартирант", "pos": "noun", "fa": [["short-term convict (usually up to two years)", "زندانی کوتاه‌مدت"]]}
+{"word": "инкрустировать", "pos": "verb", "fa": [["to incrust, to inlay", "مرصع‌کاری کردن، خاتم‌کاری کردن"]]}
+{"word": "козлиный", "pos": "adjective", "fa": [["he-goat", "بز نر"]]}
+{"word": "гоп", "pos": "interjection", "fa": [["bam; representing a sudden, abrupt motion, e.g. striking, grabbing, etc.", "هوپ، هپ"]]}
+{"word": "горелки", "pos": "noun", "fa": [["race-and-catch (a Russian outdoor game)", "بازی تعقیب و گریز روسی"]]}
+{"word": "молчаливо", "pos": "adverb", "fa": [["reticently", "کم‌حرفانه، با سکوت"]]}
+{"word": "пигментация", "pos": "noun", "fa": [["pigmentation (coloration of tissue)", "رنگ‌دانه‌سازی، رنگ‌گرفتگی بافت"]]}
+{"word": "упокоение", "pos": "noun", "fa": [["burial place", "محل دفن، آرامگاه"]]}
+{"word": "сплачивать", "pos": "verb", "fa": [["to raft, to join", "به هم پیوند دادن، به هم وصل کردن"]]}
+{"word": "полуось", "pos": "noun", "fa": [["OS/2", "او‌اس/۲"]]}
+{"word": "хряк", "pos": "noun", "fa": [["male pig; boar, hog", "خوک نر، گراز"]]}
+{"word": "нате", "pos": "interjection", "fa": [["(an exclamation of surprise)", "(برای ابراز شگفتی)"]]}
+{"word": "англосакс", "pos": "noun", "fa": [["English-speaking Western countries; especially the United States and Britain.", "کشورهای انگلیسی‌زبان غربی، به‌ویژه آمریکا و بریتانیا"]]}
+{"word": "претворение", "pos": "noun", "fa": [["change, transformation", "تغییر، دگرگونی"]]}
+{"word": "закатиться", "pos": "verb", "fa": [["to go off (to)", "رفتن به جایی، سر زدن به جایی"]]}
+{"word": "пигмей", "pos": "noun", "fa": [["pygmy (a member of various African peoples)", "پیگمه، عضو اقوام آفریقایی پیگمه"]]}
+{"word": "шпат", "pos": "noun", "fa": [["spar", "فلدسپات"]]}
+{"word": "засорять", "pos": "verb", "fa": [["to cause constipation", "یبوست‌آور بودن"]]}
+{"word": "заинтересованный", "pos": "adjective", "fa": [["interested (expressing interest) (of a look, glance, tone, etc.)", "علاقه‌مندانه، مشتاقانه"]]}
+{"word": "дышаться", "pos": "verb", "fa": [["to breathe", "نفس کشیدن"]]}
+{"word": "дебетовый", "pos": "adjective", "fa": [["debit", "بدهکار، دبیت"]]}
+{"word": "гусёк", "pos": "noun", "fa": [["game of the goose (board game)", "بازی مار و پله"]]}
+{"word": "оживлённо", "pos": "adverb", "fa": [["in a lively manner, vibrantly, vividly", "با شور و نشاط، سرزنده‌وار"]]}
+{"word": "претить", "pos": "verb", "fa": [["to hinder, to oppose", "مانع شدن، مخالفت کردن"]]}
+{"word": "мануфактурный", "pos": "adjective", "fa": [["manufactory", "کارخانه‌ای، تولیدی"]]}
+{"word": "обдумывание", "pos": "noun", "fa": [["reflection, pondering, deliberation", "اندیشیدن، تأمل، سنجیدن"]]}
+{"word": "философствовать", "pos": "verb", "fa": [["to philosophize", "فلسفه‌بافی کردن، فلسفه‌ورزی کردن"]]}
+{"word": "окуляр", "pos": "noun", "fa": [["glasses, spectacles", "عینک"]]}
+{"word": "вменяемость", "pos": "noun", "fa": [["sanity, imputability", "سلامت عقل، مسئولیت‌پذیری کیفری"]]}
+{"word": "измазать", "pos": "verb", "fa": [["to make dirty, to smear", "کثیف کردن، مالیدن"]]}
+{"word": "язвить", "pos": "verb", "fa": [["to bite, to sting, to wound", "نیش زدن، آزردن"]]}
+{"word": "радиомаяк", "pos": "noun", "fa": [["radio beacon", "رادیوبیکن، فرستندهٔ راهنما"]]}
+{"word": "кулуары", "pos": "noun", "fa": [["used in the expression", "(در عبارت «در راهروها»)"]]}
+{"word": "завернуться", "pos": "verb", "fa": [["to wrap oneself up", "خود را پیچیدن، در چیزی پیچیدن"]]}
+{"word": "смачно", "pos": "adverb", "fa": [["deliciously, appetizingly", "با لذت، اشتهابرانگیز"]]}
+{"word": "запил", "pos": "noun", "fa": [["a guitar solo (usually the bass guitar or the electric one) or a fast violin solo", "تک‌نوازی گیتار یا ویولن"]]}
+{"word": "сменщик", "pos": "noun", "fa": [["understudy", "جانشین، بدل"]]}
+{"word": "дидактика", "pos": "noun", "fa": [["didactics", "تعلیم و تربیت، فن آموزش"]]}
+{"word": "пушинка", "pos": "noun", "fa": [["tiny snowflake", "دانهٔ برف"]]}
+{"word": "писаный", "pos": "adjective", "fa": [["handwritten", "دست‌نویس"]]}
+{"word": "высь", "pos": "noun", "fa": [["summit", "قله، بلندترین نقطه"]]}
+{"word": "скользящий", "pos": "adjective", "fa": [["sliding", "لغزنده، در حال سر خوردن"]]}
+{"word": "пришивать", "pos": "verb", "fa": [["to falsely accuse of a crime, to pin an accusation", "به دروغ متهم کردن، اتهام چسباندن"]]}
+{"word": "причт", "pos": "noun", "fa": [["the clergy of a parish", "روحانیان یک کلیسا"]]}
+{"word": "подсаживаться", "pos": "verb", "fa": [["to take a seat, to sit down", "نشستن، جا گرفتن"]]}
+{"word": "песчанка", "pos": "noun", "fa": [["gerbil", "موش دوپا"]]}
+{"word": "передвижник", "pos": "noun", "fa": [["Peredvizhnik", "پرِدوژیژنیک"]]}
+{"word": "ханка", "pos": "noun", "fa": [["vodka; homebrew; moonshine", "ودکا، عرق دست‌ساز"]]}
+{"word": "педераст", "pos": "noun", "fa": [["asshole", "آدم عوضی"]]}
+{"word": "передёрнуть", "pos": "verb", "fa": [["to make wince, to make cringe, to make reel, to make squirm, to make flinch", "منقبض کردن، به لرزه انداختن"]]}
+{"word": "выкуривать", "pos": "verb", "fa": [["to smoke (a cigarette etc)", "سیگار کشیدن"]]}
+{"word": "интеллигентность", "pos": "noun", "fa": [["intelligence, intellectuality", "فرهیختگی، روشنفکری"]]}
+{"word": "червоточина", "pos": "noun", "fa": [["wormhole", "کرم‌چاله"]]}
+{"word": "прислониться", "pos": "verb", "fa": [["passive of прислони́ть (prislonítʹ)", "به چیزی تکیه دادن"]]}
+{"word": "маховой", "pos": "adjective", "fa": [["swing, wave, flap, stroke; swinging, waving, flapping", "تاب‌خور، موج‌دار، بال‌زن"]]}
+{"word": "сантименты", "pos": "noun", "fa": [["sentimentality, sentimentalism", "احساساتی‌گری، رمانتیسم"]]}
+{"word": "делание", "pos": "noun", "fa": [["doing, making", "انجام دادن، ساختن"]]}
+{"word": "вырожденный", "pos": "adjective", "fa": [["degenerate (qualitatively simpler than typical objects of the same class)", "تباه، منحط"]]}
+{"word": "подноготный", "pos": "adjective", "fa": [["secret, hidden", "رازآلود، پنهان"]]}
+{"word": "распирать", "pos": "verb", "fa": [["to overflow, to fill up, to fill to the brim, to be brimming over (with), to swell (with), to bloat (with)", "پر کردن، لبریز کردن، باد کردن"]]}
+{"word": "ковыль", "pos": "noun", "fa": [["feathergrass (Any of various perennial hermaphroditic grasses of the genus Stipa)", "علف پرمانند"]]}
+{"word": "борона", "pos": "noun", "fa": [["harrow", "هَرس‌کِش"]]}
+{"word": "мотыль", "pos": "noun", "fa": [["moth, butterfly", "پروانه، شب‌پره"]]}
+{"word": "благая", "pos": "adjective", "fa": [["feminine (singular) nominative of благо́й (blagój)", "نیک، خوب (صورت مؤنث مفردِ صفت)"]]}
+{"word": "бунгало", "pos": "noun", "fa": [["bungalow", "خانهٔ ییلاقی"]]}
+{"word": "канапе", "pos": "noun", "fa": [["canapé (a small piece of toast topped with some savory food)", "نان لقمه‌ای"]]}
+{"word": "косая", "pos": "noun", "fa": [["death", "مرگ"]]}
+{"word": "херово", "pos": "adverb", "fa": [["lousily, wretchedly, crappily, shittily", "بدجوری، افتضاح"]]}
+{"word": "жонглировать", "pos": "verb", "fa": [["to juggle", "شعبده‌بازی کردن، ژانگولر بازی کردن"]]}
+{"word": "буфетчица", "pos": "noun", "fa": [["female equivalent of буфе́тчик (bufétčik): barmaid", "بوفه‌دار، خدمتکار بوفه"]]}
+{"word": "жонглёр", "pos": "noun", "fa": [["juggler", "ژانگولرباز، شعبده‌باز"]]}
+{"word": "застраиваться", "pos": "verb", "fa": [["passive of застра́ивать (zastráivatʹ)", "ساخته شدن، پر از ساختمان شدن"]]}
+{"word": "качнуть", "pos": "verb", "fa": [["to train/pump muscle (once)", "عضله تمرین دادن، وزنه زدن"]]}
+{"word": "беспокойно", "pos": "adverb", "fa": [["unevenly", "ناهموارانه"]]}
+{"word": "устроение", "pos": "noun", "fa": [["placing (a person somewhere)", "جا دادن، اسکان دادن"]]}
+{"word": "надуться", "pos": "verb", "fa": [["passive of наду́ть (nadútʹ)", "باد شدن"]]}
+{"word": "брезгливость", "pos": "noun", "fa": [["squeamishness", "چندش‌پذیری، نفرت از آلودگی"]]}
+{"word": "искромётный", "pos": "adjective", "fa": [["scintillating, sparkling", "درخشان، پرشور"]]}
+{"word": "выплеснуться", "pos": "verb", "fa": [["passive of вы́плеснуть (výplesnutʹ)", "بیرون ریخته شدن"]]}
+{"word": "пастушка", "pos": "noun", "fa": [["female equivalent of пасту́х (pastúx): female shepherd, shepherdess", "چوپان زن"]]}
+{"word": "агитка", "pos": "noun", "fa": [["agitation leaflet", "جزوهٔ تبلیغاتی"]]}
+{"word": "ползунок", "pos": "noun", "fa": [["slider (movable user interface element)", "لغزنده"]]}
+{"word": "мордобой", "pos": "noun", "fa": [["fist fight, scuffle (the one where people are beaten on the face)", "مشت‌زنی، کتک‌کاری"]]}
+{"word": "разгулять", "pos": "verb", "fa": [["to cast away, to lay aside, to put out of mind", "کنار گذاشتن، از ذهن بیرون کردن"]]}
+{"word": "аспирантка", "pos": "noun", "fa": [["female equivalent of аспира́нт (aspiránt): female postgraduate, graduate student (a person continuing to study after completing a degree)", "دانشجوی تحصیلات تکمیلی، دانشجوی دکتری"]]}
+{"word": "щёголь", "pos": "noun", "fa": [["spotted redshank, spotshank (Tringa erythropus)", "آبچلیک خال‌سرخ"]]}
+{"word": "топиться", "pos": "verb", "fa": [["to melt", "ذوب شدن"]]}
+{"word": "шоколадница", "pos": "noun", "fa": [["female thief", "زن دزد"]]}
+{"word": "шпон", "pos": "noun", "fa": [["lead", "سرب"]]}
+{"word": "нестерпимо", "pos": "adverb", "fa": [["unbearably", "تحمل‌ناپذیرانه، به‌طرز تحمل‌ناپذیری"]]}
+{"word": "косплей", "pos": "noun", "fa": [["cosplay", "کاسپلی، نقش‌آفرینی با پوشش شخصیت‌های داستانی"]]}
+{"word": "расплыться", "pos": "verb", "fa": [["to run", "روان شدن، جاری شدن"]]}
+{"word": "сусло", "pos": "noun", "fa": [["wort", "مَش، شیرهٔ مالت"]]}
+{"word": "скалка", "pos": "noun", "fa": [["ram, plunger, plunger piston", "میلهٔ پیستون"]]}
+{"word": "отсечка", "pos": "noun", "fa": [["serif", "سریف"]]}
+{"word": "раскладываться", "pos": "verb", "fa": [["to unpack", "وسایل را باز کردن و بیرون چیدن"]]}
+{"word": "гребенчатый", "pos": "adjective", "fa": [["pectineal, related to the pecten", "مربوط به پکتن"]]}
+{"word": "нырок", "pos": "noun", "fa": [["dive", "شیرجه"]]}
+{"word": "швейка", "pos": "noun", "fa": [["seamstress", "خیاط زن"]]}
+{"word": "подшивка", "pos": "noun", "fa": [["filing (of documents)", "بایگانی کردن، پرونده‌سازی"]]}
+{"word": "медник", "pos": "noun", "fa": [["brazier, coppersmith", "مسگر، دیگ‌ساز"]]}
+{"word": "компаньонка", "pos": "noun", "fa": [["female equivalent of компаньо́н (kompanʹón): female companion, partner (a member of a business or law partnership)", "همراه زن، شریک زن"]]}
+{"word": "типограф", "pos": "noun", "fa": [["typograph", "حروف‌چین"]]}
+{"word": "бабёнка", "pos": "noun", "fa": [["looker", "زن خوش‌قیافه"]]}
+{"word": "подпирать", "pos": "verb", "fa": [["to prop up", "تکیه دادن، حائل شدن"]]}
+{"word": "ельник", "pos": "noun", "fa": [["fir-grove, fir-plantation, fir / spruce forest", "جنگل صنوبر"]]}
+{"word": "антикоагулянт", "pos": "noun", "fa": [["anticoagulant (substance)", "ضدانعقاد، مادهٔ ضدانعقاد"]]}
+{"word": "увязаться", "pos": "verb", "fa": [["to tie in, to coordinate", "هماهنگ شدن، جور درآمدن"]]}
+{"word": "привоз", "pos": "noun", "fa": [["import", "واردات"]]}
+{"word": "дорваться", "pos": "verb", "fa": [["to cause oneself trouble through frivolous behavior", "با رفتار سبک‌سرانه برای خود دردسر درست کردن"]]}
+{"word": "султанат", "pos": "noun", "fa": [["sultanate", "سلطنت"]]}
+{"word": "нильский", "pos": "adjective", "fa": [["Nile", "نیلی"]]}
+{"word": "нелишний", "pos": "adjective", "fa": [["not useless, needed, necessary", "لازم، ضروری"]]}
+{"word": "энергичность", "pos": "noun", "fa": [["boldness", "جسارت، بی‌باکی"]]}
+{"word": "хрю", "pos": "interjection", "fa": [["oink (sound a pig makes)", "خُرخُر"]]}
+{"word": "вытравить", "pos": "verb", "fa": [["to corrode, to etch, (spots) to remove", "خوردن، قلم‌زنی کردن، لکه را زدودن"]]}
+{"word": "спиритизм", "pos": "noun", "fa": [["spiritualism", "روح‌گرایی"]]}
+{"word": "косоглазый", "pos": "adjective", "fa": [["cross-eyed", "چپ‌چشم"]]}
+{"word": "расчесать", "pos": "verb", "fa": [["to beat, to defeat", "کتک زدن، شکست دادن"]]}
+{"word": "слышимость", "pos": "noun", "fa": [["audibility", "شنوایی، قابلیت شنیده‌شدن"]]}
+{"word": "окрик", "pos": "noun", "fa": [["hail, hallo", "ندا، صدا زدن"]]}
+{"word": "писсуар", "pos": "noun", "fa": [["urinal (fixture for standing urination)", "ادرارگاه"]]}
+{"word": "орешник", "pos": "noun", "fa": [["hazel", "درخت فندق"]]}
+{"word": "подчёркивание", "pos": "noun", "fa": [["underline (text character)", "زیرخط"]]}
+{"word": "утопист", "pos": "noun", "fa": [["utopianist", "آرمان‌شهری"]]}
+{"word": "сомелье", "pos": "noun", "fa": [["sommelier (wine steward)", "سوملیه، کارشناس شراب"]]}
+{"word": "баланда", "pos": "noun", "fa": [["meal", "غذا"]]}
+{"word": "шиз", "pos": "noun", "fa": [["schizo", "اسکیزوفرنیایی"]]}
+{"word": "безъядерный", "pos": "adjective", "fa": [["anuclear", "بدون هسته"]]}
+{"word": "душонка", "pos": "noun", "fa": [["pejorative of душа́ (dušá, “soul”)", "(صورت تحقیرآمیزِ «روح»)"]]}
+{"word": "ворковать", "pos": "verb", "fa": [["to bill and coo", "عاشقانه با هم نجوا کردن"]]}
+{"word": "рыбоводный", "pos": "adjective", "fa": [["piscicultural", "پرورش‌ماهی"]]}
+{"word": "обламывать", "pos": "verb", "fa": [["to cajole, to persuade", "راضی کردن، متقاعد کردن"]]}
+{"word": "слойка", "pos": "noun", "fa": [["layer (single thickness of some material covering a surface)", "لایه"]]}
+{"word": "обласкать", "pos": "verb", "fa": [["to commend", "تحسین کردن"]]}
+{"word": "десятилетка", "pos": "noun", "fa": [["ten-year secondary school", "دبیرستان ده‌ساله"]]}
+{"word": "арестантский", "pos": "adjective", "fa": [["convict, prisoner; convict's, prisoner's", "زندانی، مربوط به زندانی"]]}
+{"word": "ажур", "pos": "adverb", "fa": [["up-to-date", "به‌روز"]]}
+{"word": "советница", "pos": "noun", "fa": [["female equivalent of сове́тник (sovétnik): female advisor", "مشاور زن، رایزن زن"]]}
+{"word": "адресоваться", "pos": "verb", "fa": [["passive of адресова́ть (adresovátʹ)", "مخاطب قرار گرفتن، خطاب شدن"]]}
+{"word": "двухтактный", "pos": "adjective", "fa": [["in double measure", "دوضربی"]]}
+{"word": "словообразовательный", "pos": "adjective", "fa": [["word-formative, word-formational, derivational", "واژه‌سازی، اشتقاقی"]]}
+{"word": "жмых", "pos": "noun", "fa": [["raw opium", "تریاک خام"]]}
+{"word": "трахнуться", "pos": "verb", "fa": [["passive of тра́хнуть (tráxnutʹ)", "به‌هم کوبیده شدن"]]}
+{"word": "почудиться", "pos": "verb", "fa": [["to seem (to), to appear (to)", "به نظر آمدن، خیال شدن"]]}
+{"word": "выправка", "pos": "noun", "fa": [["deportment, bearing", "طرز ایستادن، وقار"]]}
+{"word": "мановение", "pos": "noun", "fa": [["nod", "تکان سر، اشارهٔ سر"]]}
+{"word": "дисперсионный", "pos": "adjective", "fa": [["variance", "واریانسی، مربوط به واریانس"]]}
+{"word": "отрешиться", "pos": "verb", "fa": [["passive of отреши́ть (otrešítʹ)", "از چیزی دست کشیدن، چشم پوشیدن"]]}
+{"word": "грейдер", "pos": "noun", "fa": [["graveled road", "جادهٔ شن‌ریزی‌شده"]]}
+{"word": "дебет", "pos": "noun", "fa": [["debit (an entry in the left hand column of an account or a sum of money taken out of a bank account)", "بدهکار، بدهکار کردن حساب"]]}
+{"word": "бассейновый", "pos": "adjective", "fa": [["swimming pool", "مربوط به استخر"]]}
+{"word": "кашемир", "pos": "noun", "fa": [["cashmere", "کشمیر"]]}
+{"word": "безнравственно", "pos": "adverb", "fa": [["immorally", "غیراخلاقی، از نظر اخلاقی ناپسند"]]}
+{"word": "захлёстывать", "pos": "verb", "fa": [["to flow over, to overflow (of a wave)", "از موج سرریز شدن، لبریز شدن"]]}
+{"word": "борщевик", "pos": "noun", "fa": [["hogweed (Heracleum, any of a group of umbelliferous plants, some of which are poisonous)", "گیاه هراکلئوم"]]}
+{"word": "варево", "pos": "noun", "fa": [["broth, slop, liquid food, cooking", "آشِ آبکی، خوراک آبکی"]]}
+{"word": "постыдиться", "pos": "verb", "fa": [["passive of постыди́ть (postydítʹ)", "شرم کردن"]]}
+{"word": "вылупляться", "pos": "verb", "fa": [["to open wide (of the eyes)", "چشم‌ها را از حدقه درآوردن"]]}
+{"word": "пьянь", "pos": "noun", "fa": [["drunkenness", "مستی، می‌خوارگی"]]}
+{"word": "поравняться", "pos": "verb", "fa": [["passive of поравня́ть (poravnjátʹ)", "به موازات رسیدن، هم‌سطح شدن"]]}
+{"word": "гидрокостюм", "pos": "noun", "fa": [["immersion suit.", "لباس غواصی"]]}
+{"word": "вневременной", "pos": "adjective", "fa": [["timeless", "فرازمانی، جاودانه"]]}
+{"word": "омоним", "pos": "noun", "fa": [["homonym", "هم‌نام"]]}
+{"word": "спелеолог", "pos": "noun", "fa": [["speleologist", "غارنورد، غارشناس"]]}
+{"word": "бальзамический", "pos": "adjective", "fa": [["balsam", "بالزامیک"]]}
+{"word": "наложиться", "pos": "verb", "fa": [["passive of наложи́ть (naložítʹ)", "(صورت مجهولِ «گذاشتن» یا «اعمال کردن»)"]]}
+{"word": "вильнуть", "pos": "verb", "fa": [["to wag", "دم تکان دادن"]]}
+{"word": "наружно", "pos": "adverb", "fa": [["outwardly, externally", "از بیرون، ظاهراً"]]}
+{"word": "млеть", "pos": "verb", "fa": [["to relax", "آرام گرفتن، آسوده شدن"]]}
+{"word": "жиган", "pos": "noun", "fa": [["thief in law", "سردستهٔ دزدان، رئیس مافیا"]]}
+{"word": "шестигранный", "pos": "adjective", "fa": [["hexahedral", "شش‌وجهی"]]}
+{"word": "противница", "pos": "noun", "fa": [["female equivalent of проти́вник (protívnik): female opponent, adversary; female enemy", "حریف زن، دشمن زن"]]}
+{"word": "точёный", "pos": "adjective", "fa": [["sharpened", "تیز‌شده"]]}
+{"word": "постав", "pos": "noun", "fa": [["delivery", "تحویل"]]}
+{"word": "отгораживаться", "pos": "verb", "fa": [["to fence oneself off", "خود را با حصار جدا کردن"]]}
+{"word": "коваться", "pos": "verb", "fa": [["passive of кова́ть (kovátʹ)", "(صورت مجهولِ «آهنگری کردن»)"]]}
+{"word": "предварить", "pos": "verb", "fa": [["to forestall, to anticipate", "پیش‌دستی کردن، پیش‌بینی کردن"]]}
+{"word": "знобить", "pos": "verb", "fa": [["to chill", "سرد کردن، لرزاندن"]]}
+{"word": "нощно", "pos": "adverb", "fa": [["only used in де́нно и но́щно (dénno i nóščno)", "(فقط در ترکیب «شب و روز»)"]]}
+{"word": "стремглав", "pos": "adverb", "fa": [["precipitately, very fast, headlong", "با شتاب، با سر"]]}
+{"word": "фисташковый", "pos": "adjective", "fa": [["pistachio", "پسته‌ای"]]}
+{"word": "жестикуляция", "pos": "noun", "fa": [["gesticulation", "حرکات دست و بدن"]]}
+{"word": "сердцевидный", "pos": "adjective", "fa": [["heart-shaped", "قلب‌شکل"]]}
+{"word": "чух", "pos": "interjection", "fa": [["used to drive swine, soo wee", "(برای راندن خوک‌ها)"]]}
+{"word": "алебарда", "pos": "noun", "fa": [["halberd", "تبرزین"]]}
+{"word": "гонт", "pos": "noun", "fa": [["shake (type of wooden shingle)", "تخته‌شینگل، پوشال چوبی"]]}
+{"word": "дядин", "pos": "adjective", "fa": [["uncle's", "متعلق به عمو، متعلق به دایی"]]}
+{"word": "расселять", "pos": "verb", "fa": [["to settle (in a new place)", "در جای تازه اسکان دادن"]]}
+{"word": "рель", "pos": "noun", "fa": [["chicken ladder", "نردبان مرغ‌دانی"]]}
+{"word": "задвигать", "pos": "verb", "fa": [["to start moving", "شروع به حرکت کردن"]]}
+{"word": "шарманщик", "pos": "noun", "fa": [["barrel organ player; barrel organist", "ارگ‌دستی‌نواز"]]}
+{"word": "сдаточный", "pos": "adjective", "fa": [["surrender", "تسلیمی، مربوط به واگذاری"]]}
+{"word": "ябеда", "pos": "noun", "fa": [["tattletale", "خبرچین"]]}
+{"word": "рассерженный", "pos": "adjective", "fa": [["angry (expressing anger; of a look, tone, face, etc.)", "خشمگین، عصبانی"]]}
+{"word": "гомункул", "pos": "noun", "fa": [["homunculus", "هومونکولوس"]]}
+{"word": "синкретизм", "pos": "noun", "fa": [["syncretism", "هم‌جوشی"]]}
+{"word": "абляция", "pos": "noun", "fa": [["ablation (removal of snow or ice)", "فرسایش برف یا یخ"]]}
+{"word": "обертон", "pos": "noun", "fa": [["overtone", "نواختِ بالا، هارمونیک"]]}
+{"word": "стенографический", "pos": "adjective", "fa": [["stenographic", "تندنویسی، مربوط به تندنویسی"]]}
+{"word": "дефективный", "pos": "adjective", "fa": [["defective, handicapped", "معیوب، ناقص"]]}
+{"word": "безлунный", "pos": "adjective", "fa": [["moonless", "بی‌ماه، بدون مهتاب"]]}
+{"word": "осе", "pos": "interjection", "fa": [["here, now, there", "اینک، حالا، آنجا"], ["lo (look, see, behold)", "هان، بنگر"]]}
+{"word": "сыновний", "pos": "adjective", "fa": [["son; filial, son's", "پسرانه، فرزندی"]]}
+{"word": "отцвести", "pos": "verb", "fa": [["to finish blooming", "شکوفه‌دادن را به پایان رساندن، از گل‌دادن افتادن"]]}
+{"word": "двустволка", "pos": "noun", "fa": [["female breasts, tits, boobs", "سینه‌ها، پستان‌ها"]]}
+{"word": "преломлять", "pos": "verb", "fa": [["to refract", "منحرف کردن (مسیر نور)، شکست دادن نور"]]}
+{"word": "альтруист", "pos": "noun", "fa": [["altruist", "دیگردوست، نوع‌دوست"]]}
+{"word": "дневальный", "pos": "noun", "fa": [["orderly; person on duty", "خدمتکار روز، نگهبانِ شیفت روز"]]}
+{"word": "раскосый", "pos": "adjective", "fa": [["slant-eyed", "چشم‌بادامی"]]}
+{"word": "доврачебный", "pos": "adjective", "fa": [["first-aid", "کمک‌های اولیه، پیش از رسیدن پزشک"]]}
+{"word": "женин", "pos": "adjective", "fa": [["wife's", "متعلق به همسر، زنِ"]]}
+{"word": "дребезжать", "pos": "verb", "fa": [["to jingle, to tinkle", "جرنگ‌جرنگ کردن، به صدا درآمدن"]]}
+{"word": "полёвка", "pos": "noun", "fa": [["myagrum (Brassicaceae)", "میاغروم (گیاه تیرهٔ شب‌بویان)"]]}
+{"word": "раздражающий", "pos": "adjective", "fa": [["annoying, irritating, vexing", "آزاردهنده، تحریک‌کننده، کلافه‌کننده"], ["irritative", "محرک"]]}
+{"word": "кашлянуть", "pos": "verb", "fa": [["to cough", "سرفه کردن"]]}
+{"word": "халатный", "pos": "adjective", "fa": [["bathrobe", "روپوشی، مربوط به ردا"]]}
+{"word": "рассесться", "pos": "verb", "fa": [["to crack, to split", "ترک برداشتن، شکاف خوردن"]]}
+{"word": "годить", "pos": "verb", "fa": [["to wait", "منتظر ماندن"], ["to delay", "به تأخیر انداختن"], ["to loiter", "پرسه زدن، وقت‌گذرانی کردن"]]}
+{"word": "неуловимо", "pos": "adverb", "fa": [["imperceptibly, subtly", "نامحسوس، به‌طور نامحسوس"]]}
+{"word": "нигга", "pos": "noun", "fa": [["nigger, coon, blackie", "سیاه‌پوست (واژه‌ای توهین‌آمیز)"]]}
+{"word": "пидорский", "pos": "adjective", "fa": [["faggoty", "همجنس‌گراستیزانه، زننده و تحقیرآمیز"]]}
+{"word": "крестики-нолики", "pos": "noun", "fa": [["tic-tac-toe, noughts and crosses", "دوز"]]}
+{"word": "горчичник", "pos": "noun", "fa": [["yellow card", "کارت زرد"]]}
+{"word": "примешиваться", "pos": "verb", "fa": [["passive of приме́шивать (priméšivatʹ)", "(صورت مجهولِ «درآمیختن»)"]]}
+{"word": "прищур", "pos": "noun", "fa": [["squint (an expression in which the eyes are partly closed)", "چشم‌تنگی، نیمه‌بستن چشم"]]}
+{"word": "язычный", "pos": "adjective", "fa": [["language; linguistic", "زبانی، مربوط به زبان"]]}
+{"word": "фамильярность", "pos": "noun", "fa": [["familiarity, unceremoniousness", "خودمانی‌گری، بی‌تکلفی"]]}
+{"word": "совёнок", "pos": "noun", "fa": [["owlet", "جغد کوچک"]]}
+{"word": "спуд", "pos": "noun", "fa": [["heaviness, weight", "سنگینی، وزن"], ["burden, oppression", "بار، ستم"]]}
+{"word": "дноуглубительный", "pos": "adjective", "fa": [["dredging", "لایروبی، مربوط به لایروبی"]]}
+{"word": "анилин", "pos": "noun", "fa": [["aniline", "آنيلین"]]}
+{"word": "дополниться", "pos": "verb", "fa": [["to become fuller, to be replenished", "کامل‌تر شدن، تجدید شدن"]]}
+{"word": "предполётный", "pos": "adjective", "fa": [["preflight", "پیش از پرواز، مربوط به پیش از پرواز"]]}
+{"word": "жовто-блакитный", "pos": "adjective", "fa": [["Ukrainian nationalist", "ملی‌گرای اوکراینی"]]}
+{"word": "замениться", "pos": "verb", "fa": [["passive of замени́ть (zamenítʹ)", "(صورت مجهولِ «جایگزین کردن»)"]]}
+{"word": "печатка", "pos": "noun", "fa": [["signet", "انگشتر مُهر"]]}
+{"word": "лучиться", "pos": "verb", "fa": [["passive of лучи́ть (lučítʹ)", "(صورت مجهولِ «پرتو افکندن»)"]]}
+{"word": "завесить", "pos": "verb", "fa": [["to weigh", "وزن کردن"]]}
+{"word": "сушняк", "pos": "noun", "fa": [["dry wine", "شراب خشک"]]}
+{"word": "гуж", "pos": "noun", "fa": [["tug", "یراق، بندِ کشش"]]}
+{"word": "современница", "pos": "noun", "fa": [["female equivalent of совреме́нник (sovreménnik): female contemporary (someone living (or something existing) at the same time)", "هم‌عصر، زنِ هم‌دوره"]]}
+{"word": "кряква", "pos": "noun", "fa": [["wild duck, mallard", "اردک سرسبز"]]}
+{"word": "ближняя", "pos": "noun", "fa": [["female equivalent of бли́жний (blížnij)", "زنِ نزدیک، خویشاوندِ نزدیکِ مؤنث"]]}
+{"word": "водогрейный", "pos": "adjective", "fa": [["heating water, hot water", "آب‌گرم‌کن، گرم‌کنندهٔ آب"]]}
+{"word": "европеизация", "pos": "noun", "fa": [["Europeanisation (assimilation)", "اروپایی‌سازی، اروپایی‌شدن"]]}
+{"word": "перекурить", "pos": "verb", "fa": [["to smoke (all or many kinds of something)", "همه یا بسیاری را دود کردن"], ["to take a smoking break", "برای سیگار کشیدن استراحت کردن"]]}
+{"word": "веснянка", "pos": "noun", "fa": [["spring draba, shadflower, nailwort, whitlowgrass (Draba verna)", "دراپا ورنا (گیاه بهاری)"]]}
+{"word": "эксгибиционист", "pos": "noun", "fa": [["exhibitionist", "خودنما، عورت‌نما"]]}
+{"word": "таксидермист", "pos": "noun", "fa": [["taxidermist", "تاکسیدرمیست، جانورآرای"]]}
+{"word": "книготорговый", "pos": "adjective", "fa": [["bookselling", "کتاب‌فروشی، مربوط به فروش کتاب"]]}
+{"word": "глупыш", "pos": "noun", "fa": [["fulmar (seabird, genus Fulmarus)", "مرغ طوفان شمالی"]]}
+{"word": "проговариваться", "pos": "verb", "fa": [["to let out a secret, to blab (out), to let the cat out of the bag", "راز را لو دادن، ناخواسته فاش کردن"]]}
+{"word": "припекать", "pos": "verb", "fa": [["to roast with fire", "با آتش کباب کردن"]]}
+{"word": "заворачиваться", "pos": "verb", "fa": [["to wrap oneself up", "خود را پیچیدن"]]}
+{"word": "начитанность", "pos": "noun", "fa": [["erudition", "دانشِ گسترده، فرهیختگی"]]}
+{"word": "пучить", "pos": "verb", "fa": [["to swell, to inflate", "ورم کردن، متورم کردن"], ["to burst from the inside", "از درون ترکیدن"]]}
+{"word": "копец", "pos": "noun", "fa": [["worker who digs up or puts manure on a cart", "کارگری که کود را با بیل روی گاری می‌ریزد"]]}
+{"word": "разевать", "pos": "verb", "fa": [["to open (wide)", "گشودن، باز کردن"]]}
+{"word": "гюрза", "pos": "noun", "fa": [["blunt-nosed viper (Macrovipera lebetina)", "افعی گورزا"]]}
+{"word": "расторопность", "pos": "noun", "fa": [["lightness", "چابکی، چالاکی"]]}
+{"word": "картавый", "pos": "adjective", "fa": [["incorrectly pronouncing the sound of р (r) or, less commonly, л (l)", "کسی که «ر» را نادرست تلفظ می‌کند"]]}
+{"word": "картавый", "pos": "noun", "fa": [["someone who incorrectly pronounces the sound of р (r) or л (l)", "کسی که «ر» را نادرست تلفظ می‌کند"]]}
+{"word": "невтерпёж", "pos": "adverb", "fa": [["being impatient (in anticipation of something), hard to bear, hard to be patient, hard to wait", "بی‌تابانه، از شدت بی‌تابی"]]}
+{"word": "траверз", "pos": "noun", "fa": [["beam, traverse", "تیر عرضی، تیرک عرضی"]]}
+{"word": "алебастровый", "pos": "adjective", "fa": [["alabaster", "گچی، از جنس آلاباستر"]]}
+{"word": "суфлёр", "pos": "noun", "fa": [["prompter (person in a theater)", "تلقین‌گر تئاتر"]]}
+{"word": "групи", "pos": "noun", "fa": [["groupie (young fan seeking intimacy with a celebrity)", "هوادارِ جویای رابطه با چهرهٔ مشهور"]]}
+{"word": "кружевница", "pos": "noun", "fa": [["female equivalent of круже́вник (kružévnik, “lacemaker”)", "تورباف"]]}
+{"word": "втихомолку", "pos": "adverb", "fa": [["quietly", "در خفا، پنهانی"]]}
+{"word": "искус", "pos": "noun", "fa": [["trial, test", "آزمایش، آزمون"]]}
+{"word": "четырёхугольный", "pos": "adjective", "fa": [["quadrangular", "چهارضلعی"]]}
+{"word": "дергач", "pos": "noun", "fa": [["corncrake, crake", "ریل‌مرغ"]]}
+{"word": "местоименный", "pos": "adjective", "fa": [["pronominal", "ضمیرگونه، مربوط به ضمیر"]]}
+{"word": "дуля", "pos": "noun", "fa": [["fig sign (a rude gesture in which the hand makes a fist and the thumb is stuck between the index and middle fingers); indicates \"nothing for you\", \"nuts to you\"", "انگشتِ بی‌ادبی (اشارهٔ توهین‌آمیز با دست)"]]}
+{"word": "жасминовый", "pos": "adjective", "fa": [["jasmine", "یاس، یاسمنی"]]}
+{"word": "распахиваться", "pos": "verb", "fa": [["to throw open one's coat", "کت خود را کاملاً باز کردن"]]}
+{"word": "напускать", "pos": "verb", "fa": [["to let in, to allow to enter (a large amount of liquid, gas or small items)", "وارد کردن، راه دادن"]]}
+{"word": "задымить", "pos": "verb", "fa": [["to begin to emit smoke", "دود کردن، شروع به دود کردن"]]}
+{"word": "припечь", "pos": "verb", "fa": [["to harass, to offend", "آزار دادن، رنجاندن"]]}
+{"word": "стопор", "pos": "noun", "fa": [["stopper (metal clamp for stopping running rigging)", "بستِ مهارِ طناب"]]}
+{"word": "плюш", "pos": "noun", "fa": [["plush", "مخملِ پرزبلند"]]}
+{"word": "рогожа", "pos": "noun", "fa": [["matting, burlap (coarse fabric)", "پارچهٔ زبرِ حصیرباف، گونی"]]}
+{"word": "крысёнок", "pos": "noun", "fa": [["a baby rat, a young rat", "موش صحرایی کوچک، بچه‌موش"]]}
+{"word": "таращить", "pos": "verb", "fa": [["in expressions only", "(در ترکیب‌ها به کار می‌رود)"]]}
+{"word": "лепиться", "pos": "verb", "fa": [["passive of лепи́ть (lepítʹ)", "چسبانده شدن"]]}
+{"word": "преломить", "pos": "verb", "fa": [["to overcome", "غلبه کردن، از پسِ چیزی برآمدن"]]}
+{"word": "реваншизм", "pos": "noun", "fa": [["revanchism (political policy of endeavouring to regain lost territory)", "تجدیدنظرطلبی ارضی"]]}
+{"word": "гиперзвуковой", "pos": "adjective", "fa": [["hypersonic", "فراصوتی"]]}
+{"word": "вломить", "pos": "verb", "fa": [["to give a negative mark", "نمرهٔ منفی دادن"], ["to imprison (for a specified amount of time)", "(برای مدتی معین) زندانی کردن"]]}
+{"word": "нелюбимый", "pos": "adjective", "fa": [["unloved", "دوست‌نداشتنی، نامحبوب"]]}
+{"word": "бесступенчатый", "pos": "adjective", "fa": [["stepless", "بی‌پله، پیوسته"]]}
+{"word": "буфетчик", "pos": "noun", "fa": [["barman, bartender", "متصدی بوفه، بارمن"]]}
+{"word": "левкой", "pos": "noun", "fa": [["stock-gillyflower", "گل شب‌بو"]]}
+{"word": "именинный", "pos": "adjective", "fa": [["name day", "مربوط به روز نام"]]}
+{"word": "переброситься", "pos": "verb", "fa": [["to throw at each other", "به سوی هم پرتاب کردن"]]}
+{"word": "квадра", "pos": "noun", "fa": [["quadra", "کوادرا"]]}
+{"word": "невосприимчивость", "pos": "noun", "fa": [["lack of receptivity, unreceptiveness", "عدم پذیرش، ناپذیرندگی"]]}
+{"word": "эгрегор", "pos": "noun", "fa": [["an egregore", "اِگِرِگور"]]}
+{"word": "грязнуля", "pos": "noun", "fa": [["slut", "زن هرزه"]]}
+{"word": "пырей", "pos": "noun", "fa": [["couch grass, dog grass, quitch grass (Elymus repens)", "علف گندمی"]]}
+{"word": "муштра", "pos": "noun", "fa": [["drill; drilling", "مشاق، تمرین نظامی"]]}
+{"word": "гарцевать", "pos": "verb", "fa": [["to prance", "جَست‌وخیز کردن"]]}
+{"word": "бесчувствие", "pos": "noun", "fa": [["absence of desire to work", "بی‌میلی به کار"]]}
+{"word": "хмурить", "pos": "verb", "fa": [["to frown", "اخم کردن"]]}
+{"word": "мшанка", "pos": "noun", "fa": [["bryozoan (invertebrate in the phylum Bryozoa)", "بریوزوآ"]]}
+{"word": "потёртый", "pos": "adjective", "fa": [["emaciated", "لاغر و نحیف"]]}
+{"word": "дрессировщица", "pos": "noun", "fa": [["female equivalent of дрессиро́вщик (dressiróvščik): (animal) trainer", "مربی حیوانات"]]}
+{"word": "услужливо", "pos": "adverb", "fa": [["helpfully, obligingly", "با میل به کمک، خدمت‌گزارانه"]]}
+{"word": "гречишный", "pos": "adjective", "fa": [["buckwheat (plant)", "گندمیِ سیاه"]]}
+{"word": "спех", "pos": "noun", "fa": [["in expressions only", "(فقط در ترکیب‌ها و عبارت‌ها به کار می‌رود)"]]}
+{"word": "облекать", "pos": "verb", "fa": [["to invest (with), to vest (with), to envelop (in)", "مجهز کردن، اعطا کردن"]]}
+{"word": "кажущийся", "pos": "adjective", "fa": [["apparent, seeming", "ظاهری، به‌نظررسنده"]]}
+{"word": "обрат", "pos": "noun", "fa": [["skim milk", "شیر پس‌چرخ"]]}
+{"word": "умилиться", "pos": "verb", "fa": [["passive of умили́ть (umilítʹ)", "مورد مهر و شفقت قرار گرفتن"]]}
+{"word": "гвоздичный", "pos": "adjective", "fa": [["carnation, dianthus, clove", "میخی، میخکی"]]}
+{"word": "хлебало", "pos": "noun", "fa": [["mouth, piehole", "دهان، پوزه"]]}
+{"word": "похитительница", "pos": "noun", "fa": [["female equivalent of похити́тель (poxitítelʹ): female abductor (kidnapper)", "آدم‌ربای زن"]]}
+{"word": "комиссионка", "pos": "noun", "fa": [["commission shop (type of secondhand store where people who sell goods to the store receive no money until the item is bought, at which point the store owner takes a commission)", "مغازهٔ فروش امانی"]]}
+{"word": "дисфория", "pos": "noun", "fa": [["dysphoria", "دیسفوریا"]]}
+{"word": "обсчитать", "pos": "verb", "fa": [["to do the calculation(s) (for), to count", "محاسبه کردن، شمردن"]]}
+{"word": "говноед", "pos": "noun", "fa": [["an omnivorous person who does not care about the quality of their food", "آدم همه‌چیزخواری که کیفیت غذا برایش مهم نیست"]]}
+{"word": "гранка", "pos": "noun", "fa": [["galley", "فرمِ حروف‌چینی‌شده"]]}
+{"word": "изотерма", "pos": "noun", "fa": [["isotherm", "هم‌دما"]]}
+{"word": "вменяем", "pos": "adjective", "fa": [["masculine short of вменя́емый (vmenjájemyj)", "صورت کوتاه مذکرِ «قابل انتساب»"]]}
+{"word": "корч", "pos": "noun", "fa": [["the top part of the stempost", "بخش بالاییِ ستونِ عقبِ کشتی"]]}
+{"word": "ксива", "pos": "noun", "fa": [["false document", "مدرک جعلی"]]}
+{"word": "ехидна", "pos": "noun", "fa": [["red-bellied black snake", "مار سیاه شکم‌قرمز"]]}
+{"word": "шипящий", "pos": "adjective", "fa": [["sibilant, of hushing sounds in Russian orthography (relating to /ʂ/, /ʐ/, /ɕː/, and /ʑː/)", "صفیری، مربوط به صداهای سایشیِ روسی"]]}
+{"word": "пятнашки", "pos": "noun", "fa": [["tag (children's game)", "بازی گرگم‌به‌هوا"]]}
+{"word": "благоустраиваться", "pos": "verb", "fa": [["passive of благоустра́ивать (blagoustráivatʹ)", "سامان‌دهی شدن، بهسازی شدن"]]}
+{"word": "разъесть", "pos": "verb", "fa": [["to eat away, to corrode", "خوردن، ساییدن"]]}
+{"word": "подрез", "pos": "noun", "fa": [["runner", "رانر، تیغهٔ زیرین سورتمه"]]}
+{"word": "разуваться", "pos": "verb", "fa": [["passive of разува́ть (razuvátʹ)", "از کفش درآمدن"]]}
+{"word": "овцебык", "pos": "noun", "fa": [["musk ox", "گاو مُشک"]]}
+{"word": "рыбоконсервный", "pos": "adjective", "fa": [["fish canning", "مربوط به کنسرو ماهی"]]}
+{"word": "чоха", "pos": "noun", "fa": [["kaftan of blue cloth, with a standing collar and sleeves to the elbow (among some Caucasian peoples)", "چوخا"]]}
+{"word": "биллион", "pos": "numeral", "fa": [["billion (long scale), million million (1,000,000,000,000, 10¹²)", "یک تریلیون"]]}
+{"word": "ксилофон", "pos": "noun", "fa": [["xylophone", "زیلوفون"]]}
+{"word": "шестигранник", "pos": "noun", "fa": [["hexahedron", "شش‌وجهی"]]}
+{"word": "рекордер", "pos": "noun", "fa": [["recorder (judge)", "قاضی ثبت‌کنندهٔ رکورد"]]}
+{"word": "кашевар", "pos": "noun", "fa": [["person who prepares kasha", "آشپزِ کاشا"]]}
+{"word": "тарань", "pos": "noun", "fa": [["sea roach", "ماهی روچ دریایی"]]}
+{"word": "желторотый", "pos": "adjective", "fa": [["yellowmouth", "نوک‌زرد"]]}
+{"word": "мормышка", "pos": "noun", "fa": [["mormyshka", "طعمهٔ مصنوعی ماهیگیری"]]}
+{"word": "взволноваться", "pos": "verb", "fa": [["to surge, to ripple", "موج برداشتن، موج‌دار شدن"]]}
+{"word": "неуживчивый", "pos": "adjective", "fa": [["socially inept", "ناشی در روابط اجتماعی"]]}
+{"word": "порос", "pos": "noun", "fa": [["uncastrated domestic deer", "گوزن اهلیِ اخته‌نشده"]]}
+{"word": "приготовляться", "pos": "verb", "fa": [["passive of приготовля́ть (prigotovljátʹ)", "(صورت مجهولِ «آماده کردن»)"]]}
+{"word": "мотивировочный", "pos": "adjective", "fa": [["motivational", "انگیزشی، ترغیب‌کننده"]]}
+{"word": "загонщик", "pos": "noun", "fa": [["beater (a person who drives game towards shooters in a hunting party, often working in a group)", "رانندهٔ شکار به سوی شکارچیان"]]}
+{"word": "бадан", "pos": "noun", "fa": [["pigsqueak (Bergenia spp.)", "بادان (گیاه)"]]}
+{"word": "крабб", "pos": "noun", "fa": [["crocket", "قرنیز دندانه‌دار"]]}
+{"word": "проболтать", "pos": "verb", "fa": [["to shake completely, to shake thoroughly", "کاملاً تکان دادن، خوب تکان دادن"], ["to shake (for a specified quantity of time)", "به‌مدت مشخصی تکان دادن"]]}
+{"word": "чуха", "pos": "noun", "fa": [["pig", "خوک"]]}
+{"word": "наждак", "pos": "noun", "fa": [["big club, battle axe (16th to 18th century)", "گرز بزرگ، تبر جنگی"]]}
+{"word": "нейродегенеративный", "pos": "adjective", "fa": [["neurodegenerative (of, pertaining to, or resulting in the progressive loss of nerve cells and of neurologic function)", "عصبی‌ـ‌تحلیل‌برنده"]]}
+{"word": "снежник", "pos": "noun", "fa": [["ground which occasionally remains frozen year-round", "زمینی که گاهی در تمام سال یخ‌زده می‌ماند"]]}
+{"word": "преемственный", "pos": "adjective", "fa": [["successive (following one after another)", "پی‌درپی، متوالی"]]}
+{"word": "солнцеворот", "pos": "noun", "fa": [["kolovrat", "کولوورات (نشان خورشیدی)"]]}
+{"word": "тресковый", "pos": "adjective", "fa": [["cod (marine fish of the family Gadidae)", "ماهی کاد"]]}
+{"word": "облатка", "pos": "noun", "fa": [["capsule", "کپسول"], ["paper seal", "مُهر کاغذی"]]}
+{"word": "личка", "pos": "noun", "fa": [["personal standings, personal rankings", "رتبه‌بندی شخصی"]]}
+{"word": "одёргивать", "pos": "verb", "fa": [["to pull up, to call to order", "توبیخ کردن، به نظم فراخواندن"]]}
+{"word": "амбивалентный", "pos": "adjective", "fa": [["ambivalent", "دوگانه، دوسوگرا"]]}
+{"word": "просодия", "pos": "noun", "fa": [["prosody", "نواخت‌شناسی، پروسودی"]]}
+{"word": "архидьякон", "pos": "noun", "fa": [["archdeacon", "ارشدشماس"]]}
+{"word": "нагон", "pos": "noun", "fa": [["hydraulics pileup", "انباشت هیدرولیکی"]]}
+{"word": "гуран", "pos": "noun", "fa": [["roe deer", "شوکا"]]}
+{"word": "массовик-затейник", "pos": "noun", "fa": [["mass entertainer", "سرگرم‌کنندهٔ جمعی"]]}
+{"word": "воспаляться", "pos": "verb", "fa": [["passive of воспаля́ть (vospaljátʹ)", "(موردِ التهاب قرار گرفتن)"]]}
+{"word": "богоносец", "pos": "noun", "fa": [["God-bearer (someone who carries God within himself; someone who directly expresses the idea of God; someone charged with a great religious mission)", "خداوندبر"]]}
+{"word": "пендель", "pos": "noun", "fa": [["seating pad (a piece of soft plastic used as a portable seat)", "زیراندازِ نشیمن"]]}
+{"word": "удильщик", "pos": "noun", "fa": [["angler (angler fish)", "ماهی قلاب‌دار"]]}
+{"word": "ёбнуть", "pos": "verb", "fa": [["to make (unexpectedly or randomly)", "(ناگهان یا بی‌مقدمه کاری کردن)"]]}
+{"word": "высмотреть", "pos": "verb", "fa": [["to spy out", "ردگیری کردن"]]}
+{"word": "вытаращить", "pos": "verb", "fa": [["in expressions only", "(فقط در عبارت‌ها به‌کار می‌رود)"]]}
+{"word": "облекаться", "pos": "verb", "fa": [["passive of облека́ть (oblekátʹ)", "(موردِ پوشاندن قرار گرفتن)"]]}
+{"word": "намести", "pos": "verb", "fa": [["to cause to drift (by wind) (a quantity of)", "(بر اثر باد انباشتن)"]]}
+{"word": "прикуп", "pos": "noun", "fa": [["widow (cards played face down in some card games)", "کارت‌های کنارگذاشته‌شده"]]}
+{"word": "веско", "pos": "adverb", "fa": [["in a weighty manner", "به‌شیوه‌ای سنگین"]]}
+{"word": "метательница", "pos": "noun", "fa": [["female equivalent of мета́тель (metátelʹ): female thrower", "پرتاب‌کنندهٔ زن"]]}
+{"word": "обнулять", "pos": "verb", "fa": [["to finish off, to waste, to khalass", "تمام کردن، هدر دادن"]]}
+{"word": "затирать", "pos": "verb", "fa": [["to begin to rub", "شروع به مالیدن کردن"]]}
+{"word": "тулить", "pos": "verb", "fa": [["[with dative ‘to whom?’] to tell lies or half-truths that benefit the self, to bullshit", "دروغ مصلحتی گفتن، چرت‌وپرت گفتن"]]}
+{"word": "ухват", "pos": "noun", "fa": [["oven fork", "چنگکِ تنور"]]}
+{"word": "дырочный", "pos": "adjective", "fa": [["hole; p-type", "مربوط به حفره، نوعِ پی"]]}
+{"word": "агорафобия", "pos": "noun", "fa": [["agoraphobia", "بازارهراسی"]]}
+{"word": "рдест", "pos": "noun", "fa": [["pondweed", "پوتاموژتون، گیاه آبزی"]]}
+{"word": "никаб", "pos": "noun", "fa": [["niqab (veil which covers the face)", "نقاب"]]}
+{"word": "слад", "pos": "noun", "fa": [["ability to cope, ability to manage", "توانایی از پسِ کار برآمدن، توان مدیریت"]]}
+{"word": "фтизиатрия", "pos": "noun", "fa": [["phthisiology", "فیزیاتیری (شاخهٔ پزشکیِ درمان سل)"]]}
+{"word": "розовощёкий", "pos": "adjective", "fa": [["rosy-cheeked", "سرخ‌گونه"]]}
+{"word": "остроносый", "pos": "adjective", "fa": [["having a pointed, narrow nose", "نوک‌دماغ، دارای بینی باریک و نوک‌تیز"]]}
+{"word": "племяшка", "pos": "noun", "fa": [["nephew or (more commonly) niece", "خواهرزاده یا برادرزاده"]]}
+{"word": "куколь", "pos": "noun", "fa": [["cockle, corncockle (Agrostemma githago)", "گل میخکِ ذرت"]]}
+{"word": "обложиться", "pos": "verb", "fa": [["passive of обложи́ть (obložítʹ)", "(صورت مجهولِ فعل «دور چیزی را چیدن»)"]]}
+{"word": "затрясти", "pos": "verb", "fa": [["to begin to shake", "شروع به لرزاندن، به لرزه انداختن"]]}
+{"word": "обвязывать", "pos": "verb", "fa": [["to encircle by tying [with accusative ‘something’ and instrumental ‘with something else’] (idiomatically translated by English tie around with the instrumental object as the direct object and the accusative object preceded by around)", "دور چیزی را با چیز دیگری بستن، پیچیدن"]]}
+{"word": "смотать", "pos": "verb", "fa": [["(idiomatic)", "(اصطلاحی) فرار کردن، جیم شدن"]]}
+{"word": "религиоведческий", "pos": "adjective", "fa": [["religious studies; religiological", "مربوط به دین‌پژوهی"]]}
+{"word": "мизгирь", "pos": "noun", "fa": [["a spider in general", "عنکبوت"]]}
+{"word": "перебывать", "pos": "verb", "fa": [["to visit", "دیدار کردن، سر زدن"]]}
+{"word": "позднесоветский", "pos": "adjective", "fa": [["late Soviet", "اواخر دورهٔ شوروی"]]}
+{"word": "уничтожиться", "pos": "verb", "fa": [["to disappear, to go missing", "ناپدید شدن، گم شدن"]]}
+{"word": "атеистических", "pos": "adjective", "fa": [["of atheistic (genitive/prepositional plural of атеистический (ateističeskij))", "(حالت اضافی یا حرف‌اضافه‌ایِ جمعِ صفت «خداناباورانه»)"]]}
+{"word": "добрейшая", "pos": "adjective", "fa": [["feminine (singular) nominative of добре́йший (dobréjšij)", "(صورت مؤنثِ مفردِ فاعلیِ صفت «بسیار مهربان»)"]]}
+{"word": "газонокосильщик", "pos": "noun", "fa": [["A person who mows lawns or grass.", "چمن‌زن"]]}
+{"word": "зеленушка", "pos": "noun", "fa": [["greenfinch (European greenfinch, Chloris chloris)", "سهرهٔ سبز اروپایی"]]}
+{"word": "потоптаться", "pos": "verb", "fa": [["passive of потопта́ть (potoptátʹ)", "(صورت مجهولِ فعل «پایمال کردن»)"]]}
+{"word": "упад", "pos": "noun", "fa": [["in expressions only", "(فقط در ترکیب‌ها به کار می‌رود)"]]}
+{"word": "расплавлять", "pos": "verb", "fa": [["to melt (down), to found, to fuse", "ذوب کردن، گداختن"]]}
+{"word": "отравляться", "pos": "verb", "fa": [["passive of отравля́ть (otravljátʹ)", "(صورت مجهولِ فعل «مسموم کردن»)"]]}
+{"word": "жеребей", "pos": "noun", "fa": [["a piece of metal", "قطعه‌ای فلزی"]]}
+{"word": "мутиться", "pos": "verb", "fa": [["passive of мути́ть (mutítʹ)", "آشفته شدن (حالت مجهولِ «کدر کردن»)"]]}
+{"word": "фасетка", "pos": "noun", "fa": [["facet (one member of a compound eye)", "وجهِ چشم مرکب حشرات"]]}
+{"word": "причмокивать", "pos": "verb", "fa": [["to smack one's lips (usually out of pleasure or surprise)", "با لذت یا تعجب لب‌چاپ‌چاپ کردن"]]}
+{"word": "самозабвение", "pos": "noun", "fa": [["absorption, reverie", "غرق‌شدگی، رؤیاپردازی"]]}
+{"word": "яблонный", "pos": "adjective", "fa": [["Used in the names of pests that attack apple trees.", "سیب‌درختی (در نام آفت‌های درخت سیب)"]]}
+{"word": "аметистовый", "pos": "adjective", "fa": [["amethyst", "آمیتیستی"]]}
+{"word": "подобострастие", "pos": "noun", "fa": [["servility, obsequiousness, subservience", "چاپلوسی، تملق، بندگی"]]}
+{"word": "премоляр", "pos": "noun", "fa": [["molar tooth", "دندان آسیای کوچک"]]}
+{"word": "почтальонша", "pos": "noun", "fa": [["female equivalent of почтальо́н (počtalʹón): postwoman, mailwoman, female letter carrier, mail carrier (woman who delivers the post, woman who delivers the mail)", "نامه‌رسان زن، پستچی زن"]]}
+{"word": "приблудный", "pos": "adjective", "fa": [["stray", "سرگردان، ولگرد"]]}
+{"word": "гашёный", "pos": "adjective", "fa": [["cancelled", "لغوشده"]]}
+{"word": "злоумышленница", "pos": "noun", "fa": [["female equivalent of злоумы́шленник (zloumýšlennik): female malefactor", "بدکار زن، مجرم زن"]]}
+{"word": "иммуноферментный", "pos": "adjective", "fa": [["immunoassay", "ایمنی‌سنجی آنزیمی"]]}
+{"word": "всплеснуть", "pos": "verb", "fa": [["to clasp", "در آغوش گرفتن، دست‌ها را به هم فشردن"]]}
+{"word": "влом", "pos": "adjective", "fa": [["one is too lazy", "حوصله نداشتن، تنبلی‌اش آمدن"]]}
+{"word": "приручаться", "pos": "verb", "fa": [["passive of прируча́ть (priručátʹ)", "اهلی شدن (حالت مجهولِ «اهلی کردن»)"]]}
+{"word": "лабазник", "pos": "noun", "fa": [["dropwort", "اسپیره"]]}
+{"word": "пришвартовать", "pos": "verb", "fa": [["to moor", "لنگر انداختن، پهلو گرفتن"]]}
+{"word": "кы-кы", "pos": "interjection", "fa": [["sound a swan makes", "کی‌کی (صدای قو)"]]}
+{"word": "траекторный", "pos": "adjective", "fa": [["trajectory", "مسیر‌وار، مربوط به مسیر"]]}
+{"word": "мульчировать", "pos": "verb", "fa": [["to mulch", "مالچ‌پاشی کردن، با مالچ پوشاندن"]]}
+{"word": "разнохарактерный", "pos": "adjective", "fa": [["variously characteristic", "دارای ویژگی‌های گوناگون، ناهمگون"]]}
+{"word": "отстроиться", "pos": "verb", "fa": [["passive of отстро́ить (otstróitʹ)", "(ساخته شدن به پایان رسیدن؛ صورت مجهولِ «ساختن» است)"]]}
+{"word": "халапеньо", "pos": "noun", "fa": [["jalapeño", "فلفل هالوپینو"]]}
+{"word": "наплывать", "pos": "verb", "fa": [["to move/sweep", "به حرکت درآمدن، روان شدن"]]}
+{"word": "камнеломка", "pos": "noun", "fa": [["saxifrage (Saxifraga sp.)", "گل سنگ‌شکن"]]}
+{"word": "штырить", "pos": "verb", "fa": [["to look, to peer", "نگریستن، سرک کشیدن"]]}
+{"word": "сухостойный", "pos": "adjective", "fa": [["snag", "خشک‌مانده، مربوط به درخت خشکیده"]]}
+{"word": "сестринство", "pos": "noun", "fa": [["sisterhood", "خواهرانگی، همبستگی خواهرانه"]]}
+{"word": "спроситься", "pos": "verb", "fa": [["passive of спроси́ть (sprosítʹ)", "(صورت مجهولِ «پرسیدن» است)"]]}
+{"word": "агонизировать", "pos": "verb", "fa": [["to collapse", "فروپاشیدن، از کار افتادن"]]}
+{"word": "закрепитель", "pos": "noun", "fa": [["fixer", "تثبیت‌کننده، مادهٔ تثبیت‌کننده"]]}
+{"word": "миловаться", "pos": "verb", "fa": [["passive of ми́ловать (mílovatʹ); to be pardoned, to get pardoned", "(بخشوده شدن؛ صورت مجهولِ «بخشودن» است)"]]}
+{"word": "трельяж", "pos": "noun", "fa": [["trellis", "داربست، شبکهٔ چوبی"]]}
+{"word": "капор", "pos": "noun", "fa": [["hood, bonnet", "کلاه‌بونت، کلاه‌پوش"]]}
+{"word": "однобортный", "pos": "adjective", "fa": [["single-breasted", "یک‌ردیفه، تک‌دکمه"]]}
+{"word": "метаязык", "pos": "noun", "fa": [["metalanguage", "فَرازبان"]]}
+{"word": "восьмигранник", "pos": "noun", "fa": [["octahedron", "هشت‌وجهی"]]}
+{"word": "катапультировать", "pos": "verb", "fa": [["to catapult", "پرتاب کردن"]]}
+{"word": "грантоед", "pos": "noun", "fa": [["a recipient of money grants, especially from foreign entities, who advocates the policies of the donors", "دریافت‌کنندهٔ کمک‌هزینهٔ خارجیِ حامی سیاست‌های اعطاکنندگان"]]}
+{"word": "тримаран", "pos": "noun", "fa": [["trimaran", "تریماران"]]}
+{"word": "выговариваться", "pos": "verb", "fa": [["passive of выгова́ривать (vygovárivatʹ)", "به‌صورت شفاهی بیان شدن"]]}
+{"word": "ватер", "pos": "noun", "fa": [["spinning machine in which the threads are continuously pulled through the rollers, twisting and winding", "دستگاه ریسندگی"]]}
+{"word": "макаронник", "pos": "noun", "fa": [["macaroni, spaghetti twirler", "کسی که اسپاگتی را دور چنگال می‌پیچد"]]}
+{"word": "сверхпопулярный", "pos": "adjective", "fa": [["superpopular", "بسیار محبوب"]]}
+{"word": "благозвучно", "pos": "adverb", "fa": [["euphoniously, mellifluously, in a pleasant-sounding manner", "خوش‌آهنگ، گوش‌نواز"]]}
+{"word": "к чёрту", "pos": "phrase", "fa": [["Traditional response to ни пу́ха ни пера́ (ni púxa ni perá).", "(پاسخ سنتی به آرزوی موفقیت) به درک"]]}
+{"word": "тем самым", "pos": "adverb", "fa": [["Used other than figuratively or idiomatically: see тем (tem), са́мым (sámym).", "(کاربرد تحت‌اللفظی) با همان"]]}
+{"word": "строить", "pos": "verb", "n": 1, "fa": [["to strike three items", "سه قلم را خط زدن"]]}
+{"word": "покупать", "pos": "verb", "n": 1, "fa": [["to bathe, to bath", "آبتنی کردن"]]}
+{"word": "плата", "pos": "noun", "n": 1, "fa": [["card, cardboard, deck", "ورق، مقوا، دستهٔ ورق"]]}
+{"word": "спор", "pos": "noun", "n": 1, "fa": [["short male of спо́рый (spóryj)", "نرِ کوتاه‌قد"]]}
+{"word": "нападать", "pos": "verb", "n": 1, "fa": [["to fall (some quantity)", "به مقدار معینی باریدن"]]}
+{"word": "бунт", "pos": "noun", "n": 1, "fa": [["bale, packet, bundle", "عدول، بسته، دسته"]]}
+{"word": "пи", "pos": "noun", "n": 1, "fa": [["the English letter P/p; a pee", "حرف انگلیسی پی"]]}
+{"word": "закупать", "pos": "verb", "n": 1, "fa": [["to bathe (till/until)", "تا ... حمام کردن"]]}
+{"word": "ужинать", "pos": "verb", "n": 1, "fa": [["to cut (grain, etc.) at the root using a scythe or reaper", "از ته درو کردن، با داس یا دروگر بریدن"], ["to harvest (all of a field)", "تمام محصولِ مزرعه را برداشت کردن"]]}
+{"word": "износ", "pos": "noun", "n": 1, "fa": [["rape", "تجاوز جنسی"]]}
+{"word": "бан", "pos": "noun", "n": 2, "fa": [["a railway station", "ایستگاه راه‌آهن"], ["a pier", "اسکله"], ["a place where a lot of people gather", "محل تجمع مردم"]]}
+{"word": "кобра", "pos": "noun", "n": 1, "fa": [["hand", "دست"]]}
+{"word": "бутик", "pos": "noun", "n": 1, "fa": [["sandwich", "ساندویچ"]]}
+{"word": "замыкать", "pos": "verb", "n": 1, "fa": [["to start mooing; to start moaning", "شروع به ماغ کشیدن، شروع به ناله کردن"]]}
+{"word": "самовар", "pos": "noun", "n": 1, "fa": [["A person without legs and arms; a basket case.", "فردی کاملاً ناتوان و ازکارافتاده"]]}
+{"word": "суживать", "pos": "verb", "n": 1, "fa": [["to judge (repeatedly or frequently); iterative of суди́ть (sudítʹ)", "قضاوت کردن، داوری کردن"]]}
+{"word": "перевязка", "pos": "noun", "n": 1, "fa": [["marbled polecat", "راسو خالدار"]]}
+{"word": "пенс", "pos": "noun", "n": 1, "fa": [["pensioner, retiree", "بازنشسته"]]}
+{"word": "кура", "pos": "noun", "n": 1, "fa": [["blizzard, snowstorm", "کولاک، بوران"]]}
+{"word": "поджать", "pos": "verb", "n": 1, "fa": [["to harvest further", "برداشت محصول را ادامه دادن"]]}
+{"word": "конотоп", "pos": "noun", "n": 1, "fa": [["plantain", "بارهنگ"], ["knotweed", "هفت‌بند"]]}
+{"word": "многозначный", "pos": "adjective", "n": 1, "fa": [["meaningful", "معنادار، پرمعنا"]]}
+{"word": "облечь", "pos": "verb", "n": 1, "fa": [["to invest (with), to vest (with), to envelop (in)", "مجهز کردن، اعطا کردن، دربرگرفتن"]]}
+{"word": "западать", "pos": "verb", "n": 1, "fa": [["to start to fall", "شروع به افتادن کردن"]]}
+{"word": "миловать", "pos": "verb", "n": 1, "fa": [["to caress, to fondle", "نوازش کردن، دست‌مالی کردن"]]}
+{"word": "описаться", "pos": "verb", "n": 1, "fa": [["passive of опи́сать (opísatʹ)", "(مجهولِ «توصیف کردن»)"]]}
+{"word": "разряжаться", "pos": "verb", "n": 1, "fa": [["to dress oneself (in a fancy way)", "آراسته لباس پوشیدن"]]}
+{"word": "отваживаться", "pos": "verb", "n": 1, "fa": [["passive of отва́живать (otváživatʹ)", "(مجهولِ «جرئت دادن»)"]]}
+{"word": "амазонский", "pos": "adjective", "n": 1, "fa": [["Amazon (referring to the Amazons of Greek mythology)", "آمازونی"]]}
+{"word": "кубовый", "pos": "adjective", "n": 1, "fa": [["cubic meter, cubic centimeter, cc (as a suffix in a compound adjective where the first part is a number)", "(پسوندِ صفت برای بیان حجم بر حسب متر مکعب، سانتی‌متر مکعب یا سی‌سی)"]]}
+{"word": "мокша", "pos": "noun", "n": 1, "fa": [["moksha", "موکشا"]]}
+{"word": "заметаться", "pos": "verb", "n": 1, "fa": [["passive of замета́ть (zametátʹ, “to cover, to sweep, to seize”)", "(مجهولِ «پوشاندن، جارو کردن، تصرف کردن»)"]]}
+{"word": "головешка", "pos": "noun", "n": 1, "fa": [["Amur sleeper (Perccottus glenii)", "ماهی خواب‌آلود آمور"]]}
+{"word": "пендель", "pos": "noun", "n": 1, "fa": [["embroidery punch (a stylus-like tool, traditionally made of bone, used to open holes in fabric)", "سوزن سوراخ‌کاری گلدوزی"], ["bodice, short cardigan, short jacket", "نیم‌تنه، ژاکت کوتاه"]]}
+{"word": "драп", "pos": "noun", "n": 2, "fa": [["marijuana", "ماری‌جوانا"]]}
+{"word": "хохлушка", "pos": "noun", "n": 2, "fa": [["lid", "درپوش"]]}
+{"word": "миловаться", "pos": "verb", "n": 1, "fa": [["to caress together (with someone else)", "یکدیگر را نوازش کردن"]]}
+{"word": "слизнуть", "pos": "verb", "n": 1, "fa": [["to be covered with slime", "با لایه‌ای از لجن پوشیده شدن"]]}
