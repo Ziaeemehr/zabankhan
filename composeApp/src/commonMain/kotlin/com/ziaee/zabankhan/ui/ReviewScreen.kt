@@ -917,6 +917,7 @@ internal fun EntryFlashcard(
     val meaningLanguage = Languages.byCode(meaningTarget) ?: cardLanguage
     val lookup: (String) -> Unit = { if (interactive) onLookup(it) }
     val wordStyle = centeredContent(MaterialTheme.typography.headlineMedium)
+    val hasWordAudio = flashcardWordAudioText(entry) != null // a Persian front has no French voice
     FlipCard(
         revealed = revealed,
         onFlip = onFlip,
@@ -924,18 +925,18 @@ internal fun EntryFlashcard(
         modifier = modifier,
         front = {
             CardAudioRow(cardLanguage) {
-                Spacer(Modifier.size(48.dp)) // balances the speaker so the word stays centred on the card
+                if (hasWordAudio) Spacer(Modifier.size(48.dp)) // balances the speaker so the word stays centred on the card
                 Text(entry.word, style = wordStyle, modifier = Modifier.weight(1f))
-                WordAudioButton(interactive, onPlayWord)
+                if (hasWordAudio) WordAudioButton(interactive, onPlayWord)
             }
             Spacer(Modifier.height(12.dp))
             Text(stringResource(Res.string.review_tap_to_reveal), style = MaterialTheme.typography.labelSmall)
         },
         back = {
             CardAudioRow(cardLanguage) {
-                Spacer(Modifier.size(48.dp))
+                if (hasWordAudio) Spacer(Modifier.size(48.dp))
                 SelectableCardText(entry.word, wordStyle, cardLanguage, lookup, modifier = Modifier.weight(1f))
-                WordAudioButton(interactive, onPlayWord)
+                if (hasWordAudio) WordAudioButton(interactive, onPlayWord)
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             FlashcardImage(entry.imageBase64, Modifier.padding(bottom = 12.dp), entry.lang, entry.word, large = true)
