@@ -314,9 +314,10 @@ internal class ComposeCefBrowser(
         if (!created || disposed || rotation == 0.0) return
         val p = inputPoint(x, y)
         val steps = rotation.roundToInt().takeIf { it != 0 } ?: if (rotation > 0) 1 else -1
+        // Chromium counts up and left as positive, AWT down and right; JCEF passes the number on as it is.
         sendMouseWheelEvent(MouseWheelEvent(
             eventSource, MouseEvent.MOUSE_WHEEL, System.currentTimeMillis(), modifiers, p.x, p.y,
-            p.x, p.y, 0, false, MouseWheelEvent.WHEEL_UNIT_SCROLL, 3, steps, rotation,
+            p.x, p.y, 0, false, MouseWheelEvent.WHEEL_UNIT_SCROLL, 3, -steps, -rotation,
         ))
     }
 
